@@ -2307,14 +2307,21 @@ locret_1117A:                           ; CODE XREF: interrupts_install+8↑j
 interrupts_install endp
 
 ; ---------------------------------------------------------------------------
-critical_error_flag dw 0                ; DATA XREF: seg000:117D↓w
+critical_error_flag dw 0                ; DATA XREF: critical_error_isr↓w
                                         ; savegame_write_section+2F↓r ...
                                         ; Cleared before a DOS call and tested after it.
-; ---------------------------------------------------------------------------
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 24h: marks critical_error_flag and ignores the error.
+
+critical_error_isr proc far
                 mov     cs:critical_error_flag, 0FFFFh ; Cleared before a DOS call and tested after it.
                 mov     al, 0
                 iret
+critical_error_isr endp
+
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR input_key_ready_raw
 ;   ADDITIONAL PARENT FUNCTION input_key_read_raw
@@ -3892,10 +3899,31 @@ collision_cache_invalidate proc near    ; CODE XREF: game_step+537↑p
 collision_cache_invalidate endp
 
 ; ---------------------------------------------------------------------------
-                db 0Fh, 0, 93h, 1Dh, 40h, 0, 61h, 1Dh, 1, 0, 8Bh, 1Dh
-                db 9, 0, 83h, 1Dh, 8, 0, 79h, 1Dh, 0Ah, 0, 67h, 1Dh, 2
-                db 0, 6Fh, 1Dh, 6, 0, 95h, 1Dh, 4, 0, 9Dh, 1Dh, 5, 0, 0A7h
-                db 1Dh, 20h, 0, 0C4h, 1Dh, 10h, 0, 0B9h, 1Dh, 2 dup(0FFh)
+arrival_step_table dw 0Fh               ; Pairs of direction mask and step routine, ended by FFFFh. Mask bits: 1 -y, 2 +y, 4 -x, 8 +x, 10h +z, 20h -z.
+                dw offset arrival_step_here
+                dw 40h
+                dw offset arrival_step_fail
+                dw 1
+                dw offset arrival_step_yn
+                dw 9
+                dw offset arrival_step_xp_yn
+                dw 8
+                dw offset arrival_step_xp
+                dw 0Ah
+                dw offset arrival_step_xp_yp
+                dw 2
+                dw offset arrival_step_yp
+                dw 6
+                dw offset arrival_step_xn_yp
+                dw 4
+                dw offset arrival_step_xn
+                dw 5
+                dw offset arrival_step_xn_yn
+                dw 20h
+                dw offset arrival_step_zn
+                dw 10h
+                dw offset arrival_step_zp
+                dw 0FFFFh
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -3981,43 +4009,67 @@ loc_11D5B:                              ; CODE XREF: arrival_free_spot+7C↑j
 arrival_free_spot endp
 
 ; ---------------------------------------------------------------------------
+
+arrival_step_fail:                      ; DATA XREF: seg000:1C95↑o
                 add     sp, 8
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp_yp:                     ; DATA XREF: seg000:1CA5↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
+
+arrival_step_yp:                        ; DATA XREF: seg000:1CA9↑o
                 add     dh, scratch_byte_1
                 add     bl, scratch_byte_1
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp:                        ; DATA XREF: seg000:1CA1↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp_yn:                     ; DATA XREF: seg000:1C9D↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
+
+arrival_step_yn:                        ; DATA XREF: seg000:1C99↑o
                 sub     dh, scratch_byte_1
                 sub     bl, scratch_byte_1
+
+arrival_step_here:                      ; DATA XREF: seg000:1C91↑o
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_xn_yp:                     ; DATA XREF: seg000:1CAD↑o
                 add     dh, scratch_byte_1
                 add     bl, scratch_byte_1
+
+arrival_step_xn:                        ; DATA XREF: seg000:1CB1↑o
                 sub     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_xn_yn:                     ; DATA XREF: seg000:1CB5↑o
                 sub     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     dh, scratch_byte_1
                 sub     bl, scratch_byte_1
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_zp:                        ; DATA XREF: seg000:1CBD↑o
                 or      scratch_byte_3, 80h
                 inc     ch
                 inc     bh
                 jmp     short loc_11DCD
 ; ---------------------------------------------------------------------------
+
+arrival_step_zn:                        ; DATA XREF: seg000:1CB9↑o
                 or      scratch_byte_3, 80h
                 dec     ch
                 dec     bh
@@ -4192,7 +4244,11 @@ loc_11EA5:                              ; CODE XREF: bounds_hit_y_min+5↑j
 bounds_hit_ceiling endp
 
 ; ---------------------------------------------------------------------------
-                db 2 dup(0), 0CDh, 20h, 94h, 20h, 5Bh, 20h, 22h, 20h
+room_zone_test_table dw 0               ; Near pointers, by zone number; 0 is unused.
+                dw offset room_zone_test_1
+                dw offset room_zone_test_2
+                dw offset room_zone_test_3
+                dw offset room_zone_test_4
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -4380,128 +4436,130 @@ locret_12021:                           ; CODE XREF: room_timer_step+100↑j
 room_timer_step endp
 
 ; ---------------------------------------------------------------------------
+
+room_zone_test_4:                       ; DATA XREF: seg000:1EB3↑o
                 mov     ax, 4
                 cmp     dl, [si+14h]
                 jge     short loc_12031
                 cmp     dl, [si+12h]
                 jge     short loc_12036
-                jmp     short loc_1205B
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12031:                              ; CODE XREF: seg000:2028↑j
                 cmp     cl, [si+14h]
-                jg      short loc_1205B
+                jg      short room_zone_test_3
 
 loc_12036:                              ; CODE XREF: seg000:202D↑j
                 cmp     dh, [si+15h]
                 jge     short loc_12042
                 cmp     dh, [si+13h]
                 jge     short loc_12047
-                jmp     short loc_1205B
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12042:                              ; CODE XREF: seg000:2039↑j
                 cmp     bl, [si+15h]
-                jg      short loc_1205B
+                jg      short room_zone_test_3
 
 loc_12047:                              ; CODE XREF: seg000:203E↑j
                 cmp     bh, [si+17h]
                 jge     short loc_12053
                 cmp     bh, [si+16h]
                 jge     short loc_12058
-                jmp     short loc_1205B
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12053:                              ; CODE XREF: seg000:204A↑j
                 cmp     ch, [si+17h]
-                jg      short loc_1205B
+                jg      short room_zone_test_3
 
 loc_12058:                              ; CODE XREF: seg000:204F↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_1205B:                              ; CODE XREF: seg000:202F↑j
+room_zone_test_3:                       ; CODE XREF: seg000:202F↑j
                                         ; seg000:2034↑j ...
                 mov     ax, 3
                 cmp     dl, [si+0Eh]
                 jge     short loc_1206A
                 cmp     dl, [si+0Ch]
                 jge     short loc_1206F
-                jmp     short loc_12094
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_1206A:                              ; CODE XREF: seg000:2061↑j
                 cmp     cl, [si+0Eh]
-                jg      short loc_12094
+                jg      short room_zone_test_2
 
 loc_1206F:                              ; CODE XREF: seg000:2066↑j
                 cmp     dh, [si+0Fh]
                 jge     short loc_1207B
                 cmp     dh, [si+0Dh]
                 jge     short loc_12080
-                jmp     short loc_12094
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_1207B:                              ; CODE XREF: seg000:2072↑j
                 cmp     bl, [si+0Fh]
-                jg      short loc_12094
+                jg      short room_zone_test_2
 
 loc_12080:                              ; CODE XREF: seg000:2077↑j
                 cmp     bh, [si+11h]
                 jge     short loc_1208C
                 cmp     bh, [si+10h]
                 jge     short loc_12091
-                jmp     short loc_12094
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_1208C:                              ; CODE XREF: seg000:2083↑j
                 cmp     ch, [si+11h]
-                jg      short loc_12094
+                jg      short room_zone_test_2
 
 loc_12091:                              ; CODE XREF: seg000:2088↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_12094:                              ; CODE XREF: seg000:2068↑j
+room_zone_test_2:                       ; CODE XREF: seg000:2068↑j
                                         ; seg000:206D↑j ...
                 mov     ax, 2
                 cmp     dl, [si+8]
                 jge     short loc_120A3
                 cmp     dl, [si+6]
                 jge     short loc_120A8
-                jmp     short loc_120CD
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_120A3:                              ; CODE XREF: seg000:209A↑j
                 cmp     cl, [si+8]
-                jg      short loc_120CD
+                jg      short room_zone_test_1
 
 loc_120A8:                              ; CODE XREF: seg000:209F↑j
                 cmp     dh, [si+9]
                 jge     short loc_120B4
                 cmp     dh, [si+7]
                 jge     short loc_120B9
-                jmp     short loc_120CD
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_120B4:                              ; CODE XREF: seg000:20AB↑j
                 cmp     bl, [si+9]
-                jg      short loc_120CD
+                jg      short room_zone_test_1
 
 loc_120B9:                              ; CODE XREF: seg000:20B0↑j
                 cmp     bh, [si+0Bh]
                 jge     short loc_120C5
                 cmp     bh, [si+0Ah]
                 jge     short loc_120CA
-                jmp     short loc_120CD
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_120C5:                              ; CODE XREF: seg000:20BC↑j
                 cmp     ch, [si+0Bh]
-                jg      short loc_120CD
+                jg      short room_zone_test_1
 
 loc_120CA:                              ; CODE XREF: seg000:20C1↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_120CD:                              ; CODE XREF: seg000:20A1↑j
+room_zone_test_1:                       ; CODE XREF: seg000:20A1↑j
                                         ; seg000:20A6↑j ...
                 mov     ax, 1
                 cmp     dl, [si+2]
@@ -6451,10 +6509,23 @@ loc_12E08:                              ; CODE XREF: throw_or_drop_held+6↑j
 throw_or_drop_held endp
 
 ; ---------------------------------------------------------------------------
-                db 0A8h, 2Eh, 0Eh, 2Fh, 0A9h, 2Eh, 0A3h, 31h, 59h, 31h
-                db 0F2h, 2Eh, 0A8h, 2Eh, 63h, 31h, 0D4h, 2Fh, 0B5h, 32h
-                db 6Ah, 33h, 0FEh, 30h, 81h, 33h, 0Dh, 34h, 83h, 34h, 4Dh
-                db 34h, 40h, 2Eh
+verb_handler_table dw offset verb_none  ; Near pointers to the verb handlers, by verb number.
+                dw offset verb_drop     ; Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
+                dw offset verb_take     ; Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
+                dw offset verb_chest_toggle ; Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
+                dw offset verb_operate_4 ; Verb 4: sound 30h, then on as verb_operate.
+                dw offset verb_put_into ; Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
+                dw offset verb_none
+                dw offset verb_operate  ; Verb 7: sound 3Dh, animates the thing and queues event 5.
+                dw offset verb_read     ; Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
+                dw offset verb_drink    ; Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
+                dw offset verb_grab     ; Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
+                dw offset verb_look     ; Verb 11.
+                dw offset verb_put_in_container ; Verb 12: puts the carried thing into an open container (content word A[0..1]) or a receptacle, sound 1Eh, event 18.
+                dw offset verb_hold     ; Verb 13: hold / unhold the carried thing (ds:27A = held thing); holding queues event 27.
+                dw offset verb_eat      ; Food: class 17h == 7 queues event 5, otherwise the thing is queued for deletion (thing_queue_delete) and sound 0Ah plays.
+                dw offset verb_give     ; Verb 15 (insert / give): queues event 26 for the touched thing with the carried thing as argument.
+                dw offset verb_cast_on  ; Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -6477,7 +6548,7 @@ verb_menu       endp
 
 ; Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
 
-verb_cast_on    proc near
+verb_cast_on    proc near               ; DATA XREF: seg000:2E2B↑o
                 push    si
                 push    di
                 push    es
@@ -6515,6 +6586,9 @@ verb_cast_on    proc near
                 mov     dx, [si+4]
                 call    loc_1689C
                 mov     cast_on_target, 0 ; 1 while a spell is cast on the touched thing (verb_cast_on), 0 for a spell fired with the fire key.
+
+verb_none:                              ; DATA XREF: seg000:verb_handler_table↑o
+                                        ; seg000:2E17↑o
                 retn
 verb_cast_on    endp
 
@@ -6523,7 +6597,7 @@ verb_cast_on    endp
 
 ; Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
 
-verb_take       proc near
+verb_take       proc near               ; DATA XREF: seg000:2E0F↑o
                 mov     dx, [si+4]
                 xor     ah, ah
                 mov     al, carried_count ; Number of carried things (0 at start).
@@ -6560,7 +6634,7 @@ verb_take       endp
 
 ; Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
 
-verb_put_into   proc near
+verb_put_into   proc near               ; DATA XREF: seg000:2E15↑o
 
 ; FUNCTION CHUNK AT 2F1C SIZE 000000B8 BYTES
 
@@ -6581,7 +6655,7 @@ verb_put_into   endp
 
 ; Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
 
-verb_drop       proc near
+verb_drop       proc near               ; DATA XREF: seg000:2E0D↑o
                 xor     cl, cl
                 mov     es, held_header_segment ; Segment of the table 2 record (header) of the held thing.
                 mov     di, held_header_offset ; Offset of the table 2 record (header) of the held thing.
@@ -6701,7 +6775,7 @@ loc_12FCF:                              ; CODE XREF: throw_or_drop_held+169↑j
 
 ; Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
 
-verb_read       proc near
+verb_read       proc near               ; DATA XREF: seg000:2E1B↑o
 
 ; FUNCTION CHUNK AT 3183 SIZE 00000020 BYTES
 
@@ -6841,7 +6915,12 @@ draw_next_number_line proc near         ; CODE XREF: verb_read+74↑p
                 retn
 draw_next_number_line endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 11.
+
+verb_look       proc near               ; DATA XREF: seg000:2E21↑o
                 test    byte ptr [si+3], 20h
                 jnz     short loc_13126
                 mov     al, es:[di+16h]
@@ -6860,7 +6939,7 @@ draw_next_number_line endp
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13126:                              ; CODE XREF: seg000:3102↑j
+loc_13126:                              ; CODE XREF: verb_look+4↑j
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
                 mov     word ptr [si], 10h
@@ -6875,8 +6954,8 @@ loc_13126:                              ; CODE XREF: seg000:3102↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13146:                              ; CODE XREF: seg000:310A↑j
-                                        ; seg000:310E↑j ...
+loc_13146:                              ; CODE XREF: verb_look+C↑j
+                                        ; verb_look+10↑j ...
                 mov     bp, di
                 mov     di, bx
                 mov     si, 7C4h
@@ -6885,19 +6964,36 @@ loc_13146:                              ; CODE XREF: seg000:310A↑j
                 mov     cl, 0Ch
                 call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines).
                 retn
-; ---------------------------------------------------------------------------
+verb_look       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 4: sound 30h, then on as verb_operate.
+
+verb_operate_4  proc near               ; DATA XREF: seg000:2E13↑o
                 push    ax
                 mov     ax, 30h ; '0'
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound).
                 pop     ax
                 jmp     short loc_1316B
-; ---------------------------------------------------------------------------
+verb_operate_4  endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 7: sound 3Dh, animates the thing and queues event 5.
+
+verb_operate    proc near               ; DATA XREF: seg000:2E19↑o
+
+; FUNCTION CHUNK AT 3183 SIZE 00000020 BYTES
+
                 push    ax
                 mov     ax, 3Dh ; '='
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound).
                 pop     ax
 
-loc_1316B:                              ; CODE XREF: seg000:3161↑j
+loc_1316B:                              ; CODE XREF: verb_operate_4+8↑j
                 test    byte ptr es:[di+0Ch], 4
                 jz      short loc_13183
                 push    si
@@ -6910,10 +7006,13 @@ loc_1316B:                              ; CODE XREF: seg000:3161↑j
                 pop     es
                 pop     di
                 pop     si
+verb_operate    endp
+
 ; START OF FUNCTION CHUNK FOR verb_read
+;   ADDITIONAL PARENT FUNCTION verb_operate
 
 loc_13183:                              ; CODE XREF: verb_read+7↑j
-                                        ; seg000:3170↑j
+                                        ; verb_operate+D↑j
                 mov     ax, si
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
@@ -6932,7 +7031,7 @@ loc_13183:                              ; CODE XREF: verb_read+7↑j
 
 ; Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
 
-verb_chest_toggle proc near
+verb_chest_toggle proc near             ; DATA XREF: seg000:2E11↑o
                 cmp     byte ptr es:[di+16h], 8
                 jz      short loc_131AD
                 jmp     loc_1327D
@@ -7094,7 +7193,7 @@ verb_chest_toggle endp
 
 ; Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
 
-verb_drink      proc near
+verb_drink      proc near               ; DATA XREF: seg000:2E1D↑o
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
                 mov     word ptr [si], 5
@@ -7191,7 +7290,7 @@ verb_drink      endp ; sp-analysis failed
 
 ; Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
 
-verb_grab       proc near
+verb_grab       proc near               ; DATA XREF: seg000:2E1F↑o
                 mov     grabbed_object, si ; Engine entry of the grabbed thing (verb_grab), 0 = none.
                 push    si
                 push    bx
@@ -7210,7 +7309,7 @@ verb_grab       endp
 
 ; Verb 12: puts the carried thing into an open container (content word A[0..1]) or a receptacle, sound 1Eh, event 18.
 
-verb_put_in_container proc near
+verb_put_in_container proc near         ; DATA XREF: seg000:2E23↑o
                 mov     dx, touched_thing ; The thing touched ahead of the player (0 = none).
                 push    di
                 mov     ax, 6
@@ -7277,7 +7376,7 @@ verb_put_in_container endp
 
 ; Verb 13: hold / unhold the carried thing (ds:27A = held thing); holding queues event 27.
 
-verb_hold       proc near
+verb_hold       proc near               ; DATA XREF: seg000:2E25↑o
                 mov     dx, [si+4]
                 cmp     dx, held_thing  ; The held thing (id) or 0; set by verb_hold.
                 jnz     short loc_13420
@@ -7311,7 +7410,7 @@ verb_hold       endp
 
 ; Verb 15 (insert / give): queues event 26 for the touched thing with the carried thing as argument.
 
-verb_give       proc near
+verb_give       proc near               ; DATA XREF: seg000:2E29↑o
                 mov     dx, touched_thing ; The thing touched ahead of the player (0 = none).
                 mov     ax, 6
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
@@ -7338,7 +7437,7 @@ verb_give       endp
 
 ; Food: class 17h == 7 queues event 5, otherwise the thing is queued for deletion (thing_queue_delete) and sound 0Ah plays.
 
-verb_eat        proc near
+verb_eat        proc near               ; DATA XREF: seg000:2E27↑o
                 cmp     byte ptr es:[di+17h], 7
                 jnz     short loc_134AA
                 push    si
@@ -7513,7 +7612,7 @@ message_show_string endp
 
 ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines).
 
-message_scroll_show proc near           ; CODE XREF: seg000:3155↑p
+message_scroll_show proc near           ; CODE XREF: verb_look+57↑p
                                         ; acl_op_48_look+51↓p ...
                 push    ax
                 push    bx
@@ -18156,7 +18255,7 @@ acl_op_03_resume_anim endp
 
 ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
 
-thing_anim_toggle proc near             ; CODE XREF: seg000:317A↑p
+thing_anim_toggle proc near             ; CODE XREF: verb_operate+17↑p
                                         ; verb_chest_toggle+D1↑p ...
                 mov     anim_object_ptr, di ; ds offset of the object whose animation is being stepped (anim_step_object).
                 xor     ah, ah
@@ -20325,7 +20424,7 @@ acl_op_48_look  endp
 ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct.
 
 describe_item_text proc near            ; CODE XREF: rucksack_describe_selected+89↑p
-                                        ; seg000:314D↑p ...
+                                        ; verb_look+4F↑p ...
 
 ; FUNCTION CHUNK AT 853B SIZE 00000115 BYTES
 ; FUNCTION CHUNK AT 8651 SIZE 0000000D BYTES
@@ -22040,8 +22139,16 @@ sprite_blit     proc near               ; CODE XREF: panel_draw_verb_icon+30↑p
 sprite_blit     endp
 
 ; ---------------------------------------------------------------------------
-sprite_blit_mode_table db 81h, 8Eh, 80h, 90h, 0FFh, 92h, 2, 96h, 2, 96h, 2, 96h ; Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
-                db 2, 96h, 2, 96h, 2, 96h, 2, 96h
+sprite_blit_mode_table dw offset sprite_blit_mode1 ; Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
+                dw offset sprite_blit_mode2 ; Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
+                dw offset sprite_blit_mode3 ; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -22058,7 +22165,12 @@ sprite_blit_dispatch proc near          ; CODE XREF: object_redraw_composed+BD�
                 jmp     ax
 sprite_blit_dispatch endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Sprites 1 word wide.
+
+sprite_blit_mode1 proc near             ; DATA XREF: seg000:sprite_blit_mode_table↑o
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -22067,13 +22179,13 @@ sprite_blit_dispatch endp
                 jz      short loc_18E90
                 inc     di
 
-loc_18E90:                              ; CODE XREF: seg000:8E8D↑j
+loc_18E90:                              ; CODE XREF: sprite_blit_mode1+C↑j
                 and     cl, 7
                 jnz     short loc_18E98
                 jmp     loc_18FB5
 ; ---------------------------------------------------------------------------
 
-loc_18E98:                              ; CODE XREF: seg000:8E93↑j
+loc_18E98:                              ; CODE XREF: sprite_blit_mode1+12↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22094,7 +22206,7 @@ loc_18E98:                              ; CODE XREF: seg000:8E93↑j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18EB7:                              ; CODE XREF: seg000:8ED2↓j
+loc_18EB7:                              ; CODE XREF: sprite_blit_mode1+51↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22138,7 +22250,7 @@ loc_18EB7:                              ; CODE XREF: seg000:8ED2↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18EFA:                              ; CODE XREF: seg000:8F0E↓j
+loc_18EFA:                              ; CODE XREF: sprite_blit_mode1+8D↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22164,7 +22276,7 @@ loc_18EFA:                              ; CODE XREF: seg000:8F0E↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F2E:                              ; CODE XREF: seg000:8F42↓j
+loc_18F2E:                              ; CODE XREF: sprite_blit_mode1+C1↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22190,7 +22302,7 @@ loc_18F2E:                              ; CODE XREF: seg000:8F42↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F62:                              ; CODE XREF: seg000:8F76↓j
+loc_18F62:                              ; CODE XREF: sprite_blit_mode1+F5↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22216,7 +22328,7 @@ loc_18F62:                              ; CODE XREF: seg000:8F76↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F96:                              ; CODE XREF: seg000:8FAA↓j
+loc_18F96:                              ; CODE XREF: sprite_blit_mode1+129↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22235,7 +22347,7 @@ loc_18F96:                              ; CODE XREF: seg000:8FAA↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_18FB5:                              ; CODE XREF: seg000:8E95↑j
+loc_18FB5:                              ; CODE XREF: sprite_blit_mode1+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22254,7 +22366,7 @@ loc_18FB5:                              ; CODE XREF: seg000:8E95↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_18FCF:                              ; CODE XREF: seg000:8FDD↓j
+loc_18FCF:                              ; CODE XREF: sprite_blit_mode1+15C↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -22290,7 +22402,7 @@ loc_18FCF:                              ; CODE XREF: seg000:8FDD↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19000:                              ; CODE XREF: seg000:9009↓j
+loc_19000:                              ; CODE XREF: sprite_blit_mode1+188↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
@@ -22309,7 +22421,7 @@ loc_19000:                              ; CODE XREF: seg000:9009↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19024:                              ; CODE XREF: seg000:902D↓j
+loc_19024:                              ; CODE XREF: sprite_blit_mode1+1AC↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
@@ -22328,7 +22440,7 @@ loc_19024:                              ; CODE XREF: seg000:902D↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19048:                              ; CODE XREF: seg000:9051↓j
+loc_19048:                              ; CODE XREF: sprite_blit_mode1+1D0↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
@@ -22347,7 +22459,7 @@ loc_19048:                              ; CODE XREF: seg000:9051↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1906C:                              ; CODE XREF: seg000:9075↓j
+loc_1906C:                              ; CODE XREF: sprite_blit_mode1+1F4↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
@@ -22358,6 +22470,8 @@ loc_1906C:                              ; CODE XREF: seg000:9075↓j
                 pop     ds
                 assume ds:seg002
                 retn
+sprite_blit_mode1 endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -22365,6 +22479,7 @@ loc_1906C:                              ; CODE XREF: seg000:9075↓j
 
 sprite_blit_mode2 proc near             ; CODE XREF: object_list_draw+40↓p
                                         ; room_draw_floor+9C↓p
+                                        ; DATA XREF: ...
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -22735,6 +22850,7 @@ sprite_blit_mode2 endp
 ; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
 
 sprite_blit_mode3 proc near             ; CODE XREF: object_list_draw+33↓p
+                                        ; DATA XREF: seg000:8E61↑o
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -23159,7 +23275,13 @@ loc_195E0:                              ; CODE XREF: sprite_blit_mode3+2F8↓j
                 retn
 sprite_blit_mode3 endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Sprites 4 or more words wide.
+
+sprite_blit_wide proc near              ; DATA XREF: seg000:8E63↑o
+                                        ; seg000:8E65↑o ...
                 push    ds
                 mov     ss:vram_row_offsets+3B12h, dl ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 xor     dh, dh
@@ -23174,13 +23296,13 @@ sprite_blit_mode3 endp
                 jz      short loc_19623
                 inc     di
 
-loc_19623:                              ; CODE XREF: seg000:9620↑j
+loc_19623:                              ; CODE XREF: sprite_blit_wide+1E↑j
                 and     cl, 7
                 jnz     short loc_1962B
                 jmp     loc_19881
 ; ---------------------------------------------------------------------------
 
-loc_1962B:                              ; CODE XREF: seg000:9626↑j
+loc_1962B:                              ; CODE XREF: sprite_blit_wide+24↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23199,18 +23321,18 @@ loc_1962B:                              ; CODE XREF: seg000:9626↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19645:                              ; CODE XREF: seg000:96A6↓j
+loc_19645:                              ; CODE XREF: sprite_blit_wide+A4↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1964F:                              ; CODE XREF: seg000:9699↓j
+loc_1964F:                              ; CODE XREF: sprite_blit_wide+97↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_19657:                              ; CODE XREF: seg000:965D↓j
+loc_19657:                              ; CODE XREF: sprite_blit_wide+5B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23227,13 +23349,13 @@ loc_19657:                              ; CODE XREF: seg000:965D↓j
                 jmp     short loc_1969F
 ; ---------------------------------------------------------------------------
 
-loc_19678:                              ; CODE XREF: seg000:9670↑j
+loc_19678:                              ; CODE XREF: sprite_blit_wide+6E↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_19680:                              ; CODE XREF: seg000:9686↓j
+loc_19680:                              ; CODE XREF: sprite_blit_wide+84↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23248,7 +23370,7 @@ loc_19680:                              ; CODE XREF: seg000:9686↓j
                 not     bh
                 and     [di], bh
 
-loc_1969F:                              ; CODE XREF: seg000:9676↑j
+loc_1969F:                              ; CODE XREF: sprite_blit_wide+74↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_19645
@@ -23280,18 +23402,18 @@ loc_1969F:                              ; CODE XREF: seg000:9676↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_196C9:                              ; CODE XREF: seg000:9720↓j
+loc_196C9:                              ; CODE XREF: sprite_blit_wide+11E↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_196D3:                              ; CODE XREF: seg000:9715↓j
+loc_196D3:                              ; CODE XREF: sprite_blit_wide+113↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_196DB:                              ; CODE XREF: seg000:96E1↓j
+loc_196DB:                              ; CODE XREF: sprite_blit_wide+DF↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23306,13 +23428,13 @@ loc_196DB:                              ; CODE XREF: seg000:96E1↓j
                 jmp     short loc_19719
 ; ---------------------------------------------------------------------------
 
-loc_196F7:                              ; CODE XREF: seg000:96F1↑j
+loc_196F7:                              ; CODE XREF: sprite_blit_wide+EF↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_196FF:                              ; CODE XREF: seg000:9705↓j
+loc_196FF:                              ; CODE XREF: sprite_blit_wide+103↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23325,7 +23447,7 @@ loc_196FF:                              ; CODE XREF: seg000:9705↓j
                 jnz     short loc_196D3
                 or      [di], bh
 
-loc_19719:                              ; CODE XREF: seg000:96F5↑j
+loc_19719:                              ; CODE XREF: sprite_blit_wide+F3↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_196C9
@@ -23342,18 +23464,18 @@ loc_19719:                              ; CODE XREF: seg000:96F5↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1973B:                              ; CODE XREF: seg000:9792↓j
+loc_1973B:                              ; CODE XREF: sprite_blit_wide+190↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19745:                              ; CODE XREF: seg000:9787↓j
+loc_19745:                              ; CODE XREF: sprite_blit_wide+185↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1974D:                              ; CODE XREF: seg000:9753↓j
+loc_1974D:                              ; CODE XREF: sprite_blit_wide+151↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23368,13 +23490,13 @@ loc_1974D:                              ; CODE XREF: seg000:9753↓j
                 jmp     short loc_1978B
 ; ---------------------------------------------------------------------------
 
-loc_19769:                              ; CODE XREF: seg000:9763↑j
+loc_19769:                              ; CODE XREF: sprite_blit_wide+161↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_19771:                              ; CODE XREF: seg000:9777↓j
+loc_19771:                              ; CODE XREF: sprite_blit_wide+175↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23387,7 +23509,7 @@ loc_19771:                              ; CODE XREF: seg000:9777↓j
                 jnz     short loc_19745
                 or      [di], bh
 
-loc_1978B:                              ; CODE XREF: seg000:9767↑j
+loc_1978B:                              ; CODE XREF: sprite_blit_wide+165↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1973B
@@ -23404,18 +23526,18 @@ loc_1978B:                              ; CODE XREF: seg000:9767↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_197AD:                              ; CODE XREF: seg000:9804↓j
+loc_197AD:                              ; CODE XREF: sprite_blit_wide+202↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_197B7:                              ; CODE XREF: seg000:97F9↓j
+loc_197B7:                              ; CODE XREF: sprite_blit_wide+1F7↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_197BF:                              ; CODE XREF: seg000:97C5↓j
+loc_197BF:                              ; CODE XREF: sprite_blit_wide+1C3↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23430,13 +23552,13 @@ loc_197BF:                              ; CODE XREF: seg000:97C5↓j
                 jmp     short loc_197FD
 ; ---------------------------------------------------------------------------
 
-loc_197DB:                              ; CODE XREF: seg000:97D5↑j
+loc_197DB:                              ; CODE XREF: sprite_blit_wide+1D3↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_197E3:                              ; CODE XREF: seg000:97E9↓j
+loc_197E3:                              ; CODE XREF: sprite_blit_wide+1E7↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23449,7 +23571,7 @@ loc_197E3:                              ; CODE XREF: seg000:97E9↓j
                 jnz     short loc_197B7
                 or      [di], bh
 
-loc_197FD:                              ; CODE XREF: seg000:97D9↑j
+loc_197FD:                              ; CODE XREF: sprite_blit_wide+1D7↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_197AD
@@ -23466,18 +23588,18 @@ loc_197FD:                              ; CODE XREF: seg000:97D9↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1981F:                              ; CODE XREF: seg000:9876↓j
+loc_1981F:                              ; CODE XREF: sprite_blit_wide+274↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19829:                              ; CODE XREF: seg000:986B↓j
+loc_19829:                              ; CODE XREF: sprite_blit_wide+269↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_19831:                              ; CODE XREF: seg000:9837↓j
+loc_19831:                              ; CODE XREF: sprite_blit_wide+235↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23492,13 +23614,13 @@ loc_19831:                              ; CODE XREF: seg000:9837↓j
                 jmp     short loc_1986F
 ; ---------------------------------------------------------------------------
 
-loc_1984D:                              ; CODE XREF: seg000:9847↑j
+loc_1984D:                              ; CODE XREF: sprite_blit_wide+245↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_19855:                              ; CODE XREF: seg000:985B↓j
+loc_19855:                              ; CODE XREF: sprite_blit_wide+259↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23511,7 +23633,7 @@ loc_19855:                              ; CODE XREF: seg000:985B↓j
                 jnz     short loc_19829
                 or      [di], bh
 
-loc_1986F:                              ; CODE XREF: seg000:984B↑j
+loc_1986F:                              ; CODE XREF: sprite_blit_wide+249↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1981F
@@ -23523,7 +23645,7 @@ loc_1986F:                              ; CODE XREF: seg000:984B↑j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_19881:                              ; CODE XREF: seg000:9628↑j
+loc_19881:                              ; CODE XREF: sprite_blit_wide+26↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23542,11 +23664,11 @@ loc_19881:                              ; CODE XREF: seg000:9628↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1989B:                              ; CODE XREF: seg000:98BD↓j
+loc_1989B:                              ; CODE XREF: sprite_blit_wide+2BB↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_198A3:                              ; CODE XREF: seg000:98B4↓j
+loc_198A3:                              ; CODE XREF: sprite_blit_wide+2B2↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -23585,11 +23707,11 @@ loc_198A3:                              ; CODE XREF: seg000:98B4↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_198E0:                              ; CODE XREF: seg000:98FD↓j
+loc_198E0:                              ; CODE XREF: sprite_blit_wide+2FB↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_198E8:                              ; CODE XREF: seg000:98F4↓j
+loc_198E8:                              ; CODE XREF: sprite_blit_wide+2F2↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -23611,11 +23733,11 @@ loc_198E8:                              ; CODE XREF: seg000:98F4↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19918:                              ; CODE XREF: seg000:9935↓j
+loc_19918:                              ; CODE XREF: sprite_blit_wide+333↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19920:                              ; CODE XREF: seg000:992C↓j
+loc_19920:                              ; CODE XREF: sprite_blit_wide+32A↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -23637,11 +23759,11 @@ loc_19920:                              ; CODE XREF: seg000:992C↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19950:                              ; CODE XREF: seg000:996D↓j
+loc_19950:                              ; CODE XREF: sprite_blit_wide+36B↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19958:                              ; CODE XREF: seg000:9964↓j
+loc_19958:                              ; CODE XREF: sprite_blit_wide+362↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -23663,11 +23785,11 @@ loc_19958:                              ; CODE XREF: seg000:9964↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19988:                              ; CODE XREF: seg000:99A5↓j
+loc_19988:                              ; CODE XREF: sprite_blit_wide+3A3↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19990:                              ; CODE XREF: seg000:999C↓j
+loc_19990:                              ; CODE XREF: sprite_blit_wide+39A↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -23681,6 +23803,8 @@ loc_19990:                              ; CODE XREF: seg000:999C↓j
                 pop     ds
                 assume ds:seg002
                 retn
+sprite_blit_wide endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -24580,27 +24704,18 @@ loc_19DB3:                              ; CODE XREF: key_wait_nonzero+E↑j
 key_wait_nonzero endp
 
 ; ---------------------------------------------------------------------------
-                push    es
-                sahf
-                xor     [bp-61A1h], bl
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
-                xchg    ax, bx
-                sahf
+blit_clear_region_table dw offset blit_clear_region_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_clear_region_w2 ; Width 2 words.
+                dw offset blit_clear_region_w3 ; Width 3 words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -24631,7 +24746,12 @@ loc_19DF8:                              ; CODE XREF: blit_clear_region+19↑j
                 jmp     ax
 blit_clear_region endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_clear_region_w1 proc near          ; DATA XREF: seg000:blit_clear_region_table↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24655,7 +24775,7 @@ blit_clear_region endp
                 mov     cl, ch
                 xor     ax, ax
 
-loc_19E1E:                              ; CODE XREF: seg000:9E25↓j
+loc_19E1E:                              ; CODE XREF: blit_clear_region_w1+1F↓j
                 mov     [di], ax
                 add     di, 28h ; '('
                 dec     cl
@@ -24665,8 +24785,15 @@ loc_19E1E:                              ; CODE XREF: seg000:9E25↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_clear_region_w2 proc near          ; DATA XREF: seg000:9DC6↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24690,7 +24817,7 @@ loc_19E1E:                              ; CODE XREF: seg000:9E25↓j
                 mov     bl, ch
                 xor     ax, ax
 
-loc_19E48:                              ; CODE XREF: seg000:9E54↓j
+loc_19E48:                              ; CODE XREF: blit_clear_region_w2+24↓j
                 mov     [di], ax
                 add     di, 2
                 mov     [di], ax
@@ -24702,8 +24829,15 @@ loc_19E48:                              ; CODE XREF: seg000:9E54↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_clear_region_w3 proc near          ; DATA XREF: seg000:9DC8↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24727,7 +24861,7 @@ loc_19E48:                              ; CODE XREF: seg000:9E54↓j
                 mov     cl, ch
                 xor     ax, ax
 
-loc_19E77:                              ; CODE XREF: seg000:9E88↓j
+loc_19E77:                              ; CODE XREF: blit_clear_region_w3+29↓j
                 mov     [di], ax
                 add     di, 2
                 mov     [di], ax
@@ -24741,8 +24875,16 @@ loc_19E77:                              ; CODE XREF: seg000:9E88↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_clear_region_wide proc near        ; DATA XREF: seg000:9DCA↑o
+                                        ; seg000:9DCC↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -24771,11 +24913,11 @@ loc_19E77:                              ; CODE XREF: seg000:9E88↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19EBA:                              ; CODE XREF: seg000:9ED7↓j
+loc_19EBA:                              ; CODE XREF: blit_clear_region_wide+44↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_19EC2:                              ; CODE XREF: seg000:9ECE↓j
+loc_19EC2:                              ; CODE XREF: blit_clear_region_wide+3B↓j
                 xor     ax, ax
                 mov     [di], ax
                 add     di, 2
@@ -24789,10 +24931,21 @@ loc_19EC2:                              ; CODE XREF: seg000:9ECE↓j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_clear_region_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 24h, 9Fh, 5Ah, 0A0h, 0BCh, 0A1h, 72h, 0A3h, 72h, 0A3h
-                db 72h, 0A3h, 72h, 0A3h, 72h, 0A3h, 72h, 0A3h, 72h, 0A3h
-                db 72h, 0A3h, 72h, 0A3h
+blit_copy_to_buffer_table dw offset blit_copy_to_buffer_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_copy_to_buffer_w2 ; Width 2 words.
+                dw offset blit_copy_to_buffer_w3 ; Width 3 words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -24822,13 +24975,18 @@ loc_19F16:                              ; CODE XREF: blit_copy_to_buffer+19↑j
                 jmp     ax
 blit_copy_to_buffer endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_copy_to_buffer_w1 proc near        ; DATA XREF: seg000:blit_copy_to_buffer_table↑o
                 and     cl, 7
                 jnz     short loc_19F2C
                 jmp     loc_19FE5
 ; ---------------------------------------------------------------------------
 
-loc_19F2C:                              ; CODE XREF: seg000:9F27↑j
+loc_19F2C:                              ; CODE XREF: blit_copy_to_buffer_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24853,7 +25011,7 @@ loc_19F2C:                              ; CODE XREF: seg000:9F27↑j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19F47:                              ; CODE XREF: seg000:9F59↓j
+loc_19F47:                              ; CODE XREF: blit_copy_to_buffer_w1+35↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -24875,7 +25033,7 @@ loc_19F47:                              ; CODE XREF: seg000:9F59↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19F72:                              ; CODE XREF: seg000:9F84↓j
+loc_19F72:                              ; CODE XREF: blit_copy_to_buffer_w1+60↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -24897,7 +25055,7 @@ loc_19F72:                              ; CODE XREF: seg000:9F84↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19F9D:                              ; CODE XREF: seg000:9FAF↓j
+loc_19F9D:                              ; CODE XREF: blit_copy_to_buffer_w1+8B↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -24919,7 +25077,7 @@ loc_19F9D:                              ; CODE XREF: seg000:9FAF↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19FC8:                              ; CODE XREF: seg000:9FDA↓j
+loc_19FC8:                              ; CODE XREF: blit_copy_to_buffer_w1+B6↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -24938,7 +25096,7 @@ loc_19FC8:                              ; CODE XREF: seg000:9FDA↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_19FE5:                              ; CODE XREF: seg000:9F29↑j
+loc_19FE5:                              ; CODE XREF: blit_copy_to_buffer_w1+5↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24961,7 +25119,7 @@ loc_19FE5:                              ; CODE XREF: seg000:9F29↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19FFB:                              ; CODE XREF: seg000:A001↓j
+loc_19FFB:                              ; CODE XREF: blit_copy_to_buffer_w1+DD↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
@@ -24975,7 +25133,7 @@ loc_19FFB:                              ; CODE XREF: seg000:A001↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A015:                              ; CODE XREF: seg000:A01B↓j
+loc_1A015:                              ; CODE XREF: blit_copy_to_buffer_w1+F7↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
@@ -24989,7 +25147,7 @@ loc_1A015:                              ; CODE XREF: seg000:A01B↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A02F:                              ; CODE XREF: seg000:A035↓j
+loc_1A02F:                              ; CODE XREF: blit_copy_to_buffer_w1+111↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
@@ -25003,7 +25161,7 @@ loc_1A02F:                              ; CODE XREF: seg000:A035↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A049:                              ; CODE XREF: seg000:A04F↓j
+loc_1A049:                              ; CODE XREF: blit_copy_to_buffer_w1+12B↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
@@ -25013,8 +25171,20 @@ loc_1A049:                              ; CODE XREF: seg000:A04F↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_copy_to_buffer_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_copy_to_buffer_w2 proc near        ; DATA XREF: seg000:9EE4↑o
+
+; FUNCTION CHUNK AT A0D5 SIZE 00000023 BYTES
+; FUNCTION CHUNK AT A129 SIZE 00000023 BYTES
+; FUNCTION CHUNK AT A17D SIZE 00000023 BYTES
+
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25039,13 +25209,13 @@ loc_1A049:                              ; CODE XREF: seg000:A04F↓j
                 jmp     loc_1A17D
 ; ---------------------------------------------------------------------------
 
-loc_1A074:                              ; CODE XREF: seg000:A06F↑j
+loc_1A074:                              ; CODE XREF: blit_copy_to_buffer_w2+15↑j
                 cmp     cl, 6
                 jnz     short loc_1A07C
                 jmp     loc_1A129
 ; ---------------------------------------------------------------------------
 
-loc_1A07C:                              ; CODE XREF: seg000:A077↑j
+loc_1A07C:                              ; CODE XREF: blit_copy_to_buffer_w2+1D↑j
                 cmp     cl, 4
                 jz      short loc_1A0D5
                 call    blit_copy_w2_plane_shifted ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
@@ -25067,14 +25237,16 @@ loc_1A07C:                              ; CODE XREF: seg000:A077↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_copy_to_buffer_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
 
-blit_copy_w2_plane_shifted proc near    ; CODE XREF: seg000:A081↑p
-                                        ; seg000:A08B↑p ...
+blit_copy_w2_plane_shifted proc near    ; CODE XREF: blit_copy_to_buffer_w2+27↑p
+                                        ; blit_copy_to_buffer_w2+31↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25105,8 +25277,9 @@ loc_1A0AC:                              ; CODE XREF: blit_copy_w2_plane_shifted+
 blit_copy_w2_plane_shifted endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A0D5:                              ; CODE XREF: seg000:A07F↑j
+loc_1A0D5:                              ; CODE XREF: blit_copy_to_buffer_w2+25↑j
                 call    blit_copy_w2_plane_shift4 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25126,14 +25299,15 @@ loc_1A0D5:                              ; CODE XREF: seg000:A07F↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
 
-blit_copy_w2_plane_shift4 proc near     ; CODE XREF: seg000:loc_1A0D5↑p
-                                        ; seg000:A0DF↑p ...
+blit_copy_w2_plane_shift4 proc near     ; CODE XREF: blit_copy_to_buffer_w2:loc_1A0D5↑p
+                                        ; blit_copy_to_buffer_w2+85↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25164,8 +25338,9 @@ loc_1A100:                              ; CODE XREF: blit_copy_w2_plane_shift4+2
 blit_copy_w2_plane_shift4 endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A129:                              ; CODE XREF: seg000:A079↑j
+loc_1A129:                              ; CODE XREF: blit_copy_to_buffer_w2+1F↑j
                 call    blit_copy_w2_plane_shift6 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25185,14 +25360,15 @@ loc_1A129:                              ; CODE XREF: seg000:A079↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
 
-blit_copy_w2_plane_shift6 proc near     ; CODE XREF: seg000:loc_1A129↑p
-                                        ; seg000:A133↑p ...
+blit_copy_w2_plane_shift6 proc near     ; CODE XREF: blit_copy_to_buffer_w2:loc_1A129↑p
+                                        ; blit_copy_to_buffer_w2+D9↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25223,8 +25399,9 @@ loc_1A154:                              ; CODE XREF: blit_copy_w2_plane_shift6+2
 blit_copy_w2_plane_shift6 endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A17D:                              ; CODE XREF: seg000:A071↑j
+loc_1A17D:                              ; CODE XREF: blit_copy_to_buffer_w2+17↑j
                 call    blit_copy_w2_plane_unshifted ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25244,14 +25421,15 @@ loc_1A17D:                              ; CODE XREF: seg000:A071↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
 
-blit_copy_w2_plane_unshifted proc near  ; CODE XREF: seg000:loc_1A17D↑p
-                                        ; seg000:A187↑p ...
+blit_copy_w2_plane_unshifted proc near  ; CODE XREF: blit_copy_to_buffer_w2:loc_1A17D↑p
+                                        ; blit_copy_to_buffer_w2+12D↑p ...
                 mov     dx, cx
                 mov     bp, di
                 mov     bl, ch
@@ -25268,13 +25446,18 @@ loc_1A1A6:                              ; CODE XREF: blit_copy_w2_plane_unshifte
                 retn
 blit_copy_w2_plane_unshifted endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_copy_to_buffer_w3 proc near        ; DATA XREF: seg000:9EE6↑o
                 and     cl, 7
                 jnz     short loc_1A1C4
                 jmp     loc_1A2DD
 ; ---------------------------------------------------------------------------
 
-loc_1A1C4:                              ; CODE XREF: seg000:A1BF↑j
+loc_1A1C4:                              ; CODE XREF: blit_copy_to_buffer_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25299,7 +25482,7 @@ loc_1A1C4:                              ; CODE XREF: seg000:A1BF↑j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A1DE:                              ; CODE XREF: seg000:A208↓j
+loc_1A1DE:                              ; CODE XREF: blit_copy_to_buffer_w3+4C↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25336,7 +25519,7 @@ loc_1A1DE:                              ; CODE XREF: seg000:A208↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A221:                              ; CODE XREF: seg000:A24B↓j
+loc_1A221:                              ; CODE XREF: blit_copy_to_buffer_w3+8F↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25373,7 +25556,7 @@ loc_1A221:                              ; CODE XREF: seg000:A24B↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A264:                              ; CODE XREF: seg000:A28E↓j
+loc_1A264:                              ; CODE XREF: blit_copy_to_buffer_w3+D2↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25410,7 +25593,7 @@ loc_1A264:                              ; CODE XREF: seg000:A28E↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A2A7:                              ; CODE XREF: seg000:A2D1↓j
+loc_1A2A7:                              ; CODE XREF: blit_copy_to_buffer_w3+115↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25444,7 +25627,7 @@ loc_1A2A7:                              ; CODE XREF: seg000:A2D1↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A2DD:                              ; CODE XREF: seg000:A1C1↑j
+loc_1A2DD:                              ; CODE XREF: blit_copy_to_buffer_w3+5↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25468,7 +25651,7 @@ loc_1A2DD:                              ; CODE XREF: seg000:A1C1↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A2F5:                              ; CODE XREF: seg000:A2FF↓j
+loc_1A2F5:                              ; CODE XREF: blit_copy_to_buffer_w3+143↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
@@ -25485,7 +25668,7 @@ loc_1A2F5:                              ; CODE XREF: seg000:A2FF↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A317:                              ; CODE XREF: seg000:A321↓j
+loc_1A317:                              ; CODE XREF: blit_copy_to_buffer_w3+165↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
@@ -25502,7 +25685,7 @@ loc_1A317:                              ; CODE XREF: seg000:A321↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A339:                              ; CODE XREF: seg000:A343↓j
+loc_1A339:                              ; CODE XREF: blit_copy_to_buffer_w3+187↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
@@ -25519,7 +25702,7 @@ loc_1A339:                              ; CODE XREF: seg000:A343↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A35B:                              ; CODE XREF: seg000:A365↓j
+loc_1A35B:                              ; CODE XREF: blit_copy_to_buffer_w3+1A9↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
@@ -25531,8 +25714,16 @@ loc_1A35B:                              ; CODE XREF: seg000:A365↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_copy_to_buffer_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_copy_to_buffer_wide proc near      ; DATA XREF: seg000:9EE8↑o
+                                        ; seg000:9EEA↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -25567,22 +25758,22 @@ loc_1A35B:                              ; CODE XREF: seg000:A365↓j
                 jmp     loc_1A54C
 ; ---------------------------------------------------------------------------
 
-loc_1A3A5:                              ; CODE XREF: seg000:A3A0↑j
+loc_1A3A5:                              ; CODE XREF: blit_copy_to_buffer_wide+2E↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A3A9:                              ; CODE XREF: seg000:A400↓j
+loc_1A3A9:                              ; CODE XREF: blit_copy_to_buffer_wide+8E↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A3B3:                              ; CODE XREF: seg000:A3F5↓j
+loc_1A3B3:                              ; CODE XREF: blit_copy_to_buffer_wide+83↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A3BB:                              ; CODE XREF: seg000:A3C1↓j
+loc_1A3BB:                              ; CODE XREF: blit_copy_to_buffer_wide+4F↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25597,13 +25788,13 @@ loc_1A3BB:                              ; CODE XREF: seg000:A3C1↓j
                 jmp     short loc_1A3F9
 ; ---------------------------------------------------------------------------
 
-loc_1A3D7:                              ; CODE XREF: seg000:A3D1↑j
+loc_1A3D7:                              ; CODE XREF: blit_copy_to_buffer_wide+5F↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A3DF:                              ; CODE XREF: seg000:A3E5↓j
+loc_1A3DF:                              ; CODE XREF: blit_copy_to_buffer_wide+73↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25616,7 +25807,7 @@ loc_1A3DF:                              ; CODE XREF: seg000:A3E5↓j
                 jnz     short loc_1A3B3
                 mov     [di], bh
 
-loc_1A3F9:                              ; CODE XREF: seg000:A3D5↑j
+loc_1A3F9:                              ; CODE XREF: blit_copy_to_buffer_wide+63↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1A3A9
@@ -25629,18 +25820,18 @@ loc_1A3F9:                              ; CODE XREF: seg000:A3D5↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A414:                              ; CODE XREF: seg000:A46B↓j
+loc_1A414:                              ; CODE XREF: blit_copy_to_buffer_wide+F9↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A41E:                              ; CODE XREF: seg000:A460↓j
+loc_1A41E:                              ; CODE XREF: blit_copy_to_buffer_wide+EE↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A426:                              ; CODE XREF: seg000:A42C↓j
+loc_1A426:                              ; CODE XREF: blit_copy_to_buffer_wide+BA↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25655,13 +25846,13 @@ loc_1A426:                              ; CODE XREF: seg000:A42C↓j
                 jmp     short loc_1A464
 ; ---------------------------------------------------------------------------
 
-loc_1A442:                              ; CODE XREF: seg000:A43C↑j
+loc_1A442:                              ; CODE XREF: blit_copy_to_buffer_wide+CA↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A44A:                              ; CODE XREF: seg000:A450↓j
+loc_1A44A:                              ; CODE XREF: blit_copy_to_buffer_wide+DE↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25674,7 +25865,7 @@ loc_1A44A:                              ; CODE XREF: seg000:A450↓j
                 jnz     short loc_1A41E
                 mov     [di], bh
 
-loc_1A464:                              ; CODE XREF: seg000:A440↑j
+loc_1A464:                              ; CODE XREF: blit_copy_to_buffer_wide+CE↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1A414
@@ -25687,18 +25878,18 @@ loc_1A464:                              ; CODE XREF: seg000:A440↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A47F:                              ; CODE XREF: seg000:A4D6↓j
+loc_1A47F:                              ; CODE XREF: blit_copy_to_buffer_wide+164↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A489:                              ; CODE XREF: seg000:A4CB↓j
+loc_1A489:                              ; CODE XREF: blit_copy_to_buffer_wide+159↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A491:                              ; CODE XREF: seg000:A497↓j
+loc_1A491:                              ; CODE XREF: blit_copy_to_buffer_wide+125↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25713,13 +25904,13 @@ loc_1A491:                              ; CODE XREF: seg000:A497↓j
                 jmp     short loc_1A4CF
 ; ---------------------------------------------------------------------------
 
-loc_1A4AD:                              ; CODE XREF: seg000:A4A7↑j
+loc_1A4AD:                              ; CODE XREF: blit_copy_to_buffer_wide+135↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A4B5:                              ; CODE XREF: seg000:A4BB↓j
+loc_1A4B5:                              ; CODE XREF: blit_copy_to_buffer_wide+149↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25732,7 +25923,7 @@ loc_1A4B5:                              ; CODE XREF: seg000:A4BB↓j
                 jnz     short loc_1A489
                 mov     [di], bh
 
-loc_1A4CF:                              ; CODE XREF: seg000:A4AB↑j
+loc_1A4CF:                              ; CODE XREF: blit_copy_to_buffer_wide+139↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1A47F
@@ -25745,18 +25936,18 @@ loc_1A4CF:                              ; CODE XREF: seg000:A4AB↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A4EA:                              ; CODE XREF: seg000:A541↓j
+loc_1A4EA:                              ; CODE XREF: blit_copy_to_buffer_wide+1CF↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A4F4:                              ; CODE XREF: seg000:A536↓j
+loc_1A4F4:                              ; CODE XREF: blit_copy_to_buffer_wide+1C4↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A4FC:                              ; CODE XREF: seg000:A502↓j
+loc_1A4FC:                              ; CODE XREF: blit_copy_to_buffer_wide+190↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25771,13 +25962,13 @@ loc_1A4FC:                              ; CODE XREF: seg000:A502↓j
                 jmp     short loc_1A53A
 ; ---------------------------------------------------------------------------
 
-loc_1A518:                              ; CODE XREF: seg000:A512↑j
+loc_1A518:                              ; CODE XREF: blit_copy_to_buffer_wide+1A0↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A520:                              ; CODE XREF: seg000:A526↓j
+loc_1A520:                              ; CODE XREF: blit_copy_to_buffer_wide+1B4↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25790,7 +25981,7 @@ loc_1A520:                              ; CODE XREF: seg000:A526↓j
                 jnz     short loc_1A4F4
                 mov     [di], bh
 
-loc_1A53A:                              ; CODE XREF: seg000:A516↑j
+loc_1A53A:                              ; CODE XREF: blit_copy_to_buffer_wide+1A4↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1A4EA
@@ -25802,15 +25993,15 @@ loc_1A53A:                              ; CODE XREF: seg000:A516↑j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A54C:                              ; CODE XREF: seg000:A3A2↑j
+loc_1A54C:                              ; CODE XREF: blit_copy_to_buffer_wide+30↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A550:                              ; CODE XREF: seg000:A56D↓j
+loc_1A550:                              ; CODE XREF: blit_copy_to_buffer_wide+1FB↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A558:                              ; CODE XREF: seg000:A564↓j
+loc_1A558:                              ; CODE XREF: blit_copy_to_buffer_wide+1F2↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
@@ -25828,11 +26019,11 @@ loc_1A558:                              ; CODE XREF: seg000:A564↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A581:                              ; CODE XREF: seg000:A59E↓j
+loc_1A581:                              ; CODE XREF: blit_copy_to_buffer_wide+22C↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A589:                              ; CODE XREF: seg000:A595↓j
+loc_1A589:                              ; CODE XREF: blit_copy_to_buffer_wide+223↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
@@ -25850,11 +26041,11 @@ loc_1A589:                              ; CODE XREF: seg000:A595↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A5B2:                              ; CODE XREF: seg000:A5CF↓j
+loc_1A5B2:                              ; CODE XREF: blit_copy_to_buffer_wide+25D↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A5BA:                              ; CODE XREF: seg000:A5C6↓j
+loc_1A5BA:                              ; CODE XREF: blit_copy_to_buffer_wide+254↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
@@ -25872,11 +26063,11 @@ loc_1A5BA:                              ; CODE XREF: seg000:A5C6↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A5E3:                              ; CODE XREF: seg000:A600↓j
+loc_1A5E3:                              ; CODE XREF: blit_copy_to_buffer_wide+28E↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A5EB:                              ; CODE XREF: seg000:A5F7↓j
+loc_1A5EB:                              ; CODE XREF: blit_copy_to_buffer_wide+285↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
@@ -25890,10 +26081,20 @@ loc_1A5EB:                              ; CODE XREF: seg000:A5F7↓j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_copy_to_buffer_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 43h, 0A6h, 0C0h, 0A6h, 5Dh, 0A7h, 1Eh, 0A8h, 1Eh, 0A8h
-                db 1Eh, 0A8h, 1Eh, 0A8h, 1Eh, 0A8h, 1Eh, 0A8h, 1Eh, 0A8h
-                db 1Eh, 0A8h
+blit_masked_to_buffer_table dw offset blit_masked_to_buffer_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_masked_to_buffer_w2 ; Width 2 words.
+                dw offset blit_masked_to_buffer_w3 ; Width 3 words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -25932,7 +26133,12 @@ loc_1A635:                              ; CODE XREF: blit_masked_to_buffer+F↑j
                 jmp     ax
 blit_masked_to_buffer endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_masked_to_buffer_w1 proc near      ; DATA XREF: seg000:blit_masked_to_buffer_table↑o
                 and     cl, 7
                 jz      short loc_1A68D
                 mov     dx, 3C4h
@@ -25955,7 +26161,7 @@ blit_masked_to_buffer endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1A667:                              ; CODE XREF: seg000:A682↓j
+loc_1A667:                              ; CODE XREF: blit_masked_to_buffer_w1+3F↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -25977,7 +26183,7 @@ loc_1A667:                              ; CODE XREF: seg000:A682↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A68D:                              ; CODE XREF: seg000:A646↑j
+loc_1A68D:                              ; CODE XREF: blit_masked_to_buffer_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25996,7 +26202,7 @@ loc_1A68D:                              ; CODE XREF: seg000:A646↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A6A7:                              ; CODE XREF: seg000:A6B5↓j
+loc_1A6A7:                              ; CODE XREF: blit_masked_to_buffer_w1+72↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26009,8 +26215,15 @@ loc_1A6A7:                              ; CODE XREF: seg000:A6B5↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_masked_to_buffer_w2 proc near      ; DATA XREF: seg000:A60D↑o
                 and     cl, 7
                 jz      short loc_1A720
                 mov     dx, 3C4h
@@ -26033,7 +26246,7 @@ loc_1A6A7:                              ; CODE XREF: seg000:A6B5↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A6E3:                              ; CODE XREF: seg000:A714↓j
+loc_1A6E3:                              ; CODE XREF: blit_masked_to_buffer_w2+54↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26066,7 +26279,7 @@ loc_1A6E3:                              ; CODE XREF: seg000:A714↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A720:                              ; CODE XREF: seg000:A6C3↑j
+loc_1A720:                              ; CODE XREF: blit_masked_to_buffer_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26085,7 +26298,7 @@ loc_1A720:                              ; CODE XREF: seg000:A6C3↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1A73A:                              ; CODE XREF: seg000:A752↓j
+loc_1A73A:                              ; CODE XREF: blit_masked_to_buffer_w2+92↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26102,8 +26315,15 @@ loc_1A73A:                              ; CODE XREF: seg000:A752↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_masked_to_buffer_w3 proc near      ; DATA XREF: seg000:A60F↑o
                 and     cl, 7
                 jz      short loc_1A7D3
                 mov     dx, 3C4h
@@ -26126,7 +26346,7 @@ loc_1A73A:                              ; CODE XREF: seg000:A752↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A780:                              ; CODE XREF: seg000:A7C7↓j
+loc_1A780:                              ; CODE XREF: blit_masked_to_buffer_w3+6A↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26169,7 +26389,7 @@ loc_1A780:                              ; CODE XREF: seg000:A7C7↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A7D3:                              ; CODE XREF: seg000:A760↑j
+loc_1A7D3:                              ; CODE XREF: blit_masked_to_buffer_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26188,7 +26408,7 @@ loc_1A7D3:                              ; CODE XREF: seg000:A760↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A7ED:                              ; CODE XREF: seg000:A813↓j
+loc_1A7ED:                              ; CODE XREF: blit_masked_to_buffer_w3+B6↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26211,8 +26431,16 @@ loc_1A7ED:                              ; CODE XREF: seg000:A813↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_masked_to_buffer_wide proc near    ; DATA XREF: seg000:A611↑o
+                                        ; seg000:A613↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -26224,7 +26452,7 @@ loc_1A7ED:                              ; CODE XREF: seg000:A813↓j
                 jmp     loc_1A8BD
 ; ---------------------------------------------------------------------------
 
-loc_1A837:                              ; CODE XREF: seg000:A832↑j
+loc_1A837:                              ; CODE XREF: blit_masked_to_buffer_wide+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26243,18 +26471,18 @@ loc_1A837:                              ; CODE XREF: seg000:A832↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A851:                              ; CODE XREF: seg000:A8B2↓j
+loc_1A851:                              ; CODE XREF: blit_masked_to_buffer_wide+94↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A85B:                              ; CODE XREF: seg000:A8A5↓j
+loc_1A85B:                              ; CODE XREF: blit_masked_to_buffer_wide+87↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A863:                              ; CODE XREF: seg000:A869↓j
+loc_1A863:                              ; CODE XREF: blit_masked_to_buffer_wide+4B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -26271,13 +26499,13 @@ loc_1A863:                              ; CODE XREF: seg000:A869↓j
                 jmp     short loc_1A8AB
 ; ---------------------------------------------------------------------------
 
-loc_1A884:                              ; CODE XREF: seg000:A87C↑j
+loc_1A884:                              ; CODE XREF: blit_masked_to_buffer_wide+5E↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A88C:                              ; CODE XREF: seg000:A892↓j
+loc_1A88C:                              ; CODE XREF: blit_masked_to_buffer_wide+74↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -26292,7 +26520,7 @@ loc_1A88C:                              ; CODE XREF: seg000:A892↓j
                 not     bh
                 and     [di], bh
 
-loc_1A8AB:                              ; CODE XREF: seg000:A882↑j
+loc_1A8AB:                              ; CODE XREF: blit_masked_to_buffer_wide+64↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1A851
@@ -26304,7 +26532,7 @@ loc_1A8AB:                              ; CODE XREF: seg000:A882↑j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A8BD:                              ; CODE XREF: seg000:A834↑j
+loc_1A8BD:                              ; CODE XREF: blit_masked_to_buffer_wide+16↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26323,11 +26551,11 @@ loc_1A8BD:                              ; CODE XREF: seg000:A834↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1A8D7:                              ; CODE XREF: seg000:A8F9↓j
+loc_1A8D7:                              ; CODE XREF: blit_masked_to_buffer_wide+DB↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1A8DF:                              ; CODE XREF: seg000:A8F0↓j
+loc_1A8DF:                              ; CODE XREF: blit_masked_to_buffer_wide+D2↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26343,14 +26571,22 @@ loc_1A8DF:                              ; CODE XREF: seg000:A8F0↓j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_masked_to_buffer_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                adc     bp, [bp+di-54EDh]
-                adc     bp, [bp+di-54EDh]
-                adc     bp, [bp+di-54EDh]
-                adc     bp, [bp+di-54EDh]
-                adc     bp, [bp+di-54EDh]
-                adc     bp, [bp+di-54EDh]
+blit_masked_buffer_to_screen_table dw offset blit_masked_buffer_to_screen_wide ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -26376,7 +26612,12 @@ loc_1A92A:                              ; CODE XREF: blit_masked_buffer_to_scree
                 jmp     ax
 blit_masked_buffer_to_screen endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w1 proc near
                 and     cl, 7
                 jz      short loc_1A982
                 mov     dx, 3C4h
@@ -26399,7 +26640,7 @@ blit_masked_buffer_to_screen endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1A95C:                              ; CODE XREF: seg000:A977↓j
+loc_1A95C:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+3F↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26419,7 +26660,7 @@ loc_1A95C:                              ; CODE XREF: seg000:A977↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1A982:                              ; CODE XREF: seg000:A93B↑j
+loc_1A982:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26438,7 +26679,7 @@ loc_1A982:                              ; CODE XREF: seg000:A93B↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A99C:                              ; CODE XREF: seg000:A9AA↓j
+loc_1A99C:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+72↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26450,7 +26691,14 @@ loc_1A99C:                              ; CODE XREF: seg000:A9AA↓j
                 add     si, word ptr ss:vram_row_offsets+3B16h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w1 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w2 proc near
                 and     cl, 7
                 jz      short loc_1AA15
                 mov     dx, 3C4h
@@ -26473,7 +26721,7 @@ loc_1A99C:                              ; CODE XREF: seg000:A9AA↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A9D8:                              ; CODE XREF: seg000:AA09↓j
+loc_1A9D8:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+54↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26504,7 +26752,7 @@ loc_1A9D8:                              ; CODE XREF: seg000:AA09↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1AA15:                              ; CODE XREF: seg000:A9B8↑j
+loc_1AA15:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26523,7 +26771,7 @@ loc_1AA15:                              ; CODE XREF: seg000:A9B8↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1AA2F:                              ; CODE XREF: seg000:AA47↓j
+loc_1AA2F:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+92↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26539,7 +26787,14 @@ loc_1AA2F:                              ; CODE XREF: seg000:AA47↓j
                 add     si, word ptr ss:vram_row_offsets+3B16h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w2 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w3 proc near
                 and     cl, 7
                 jz      short loc_1AAC8
                 mov     dx, 3C4h
@@ -26562,7 +26817,7 @@ loc_1AA2F:                              ; CODE XREF: seg000:AA47↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1AA75:                              ; CODE XREF: seg000:AABC↓j
+loc_1AA75:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+6A↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26603,7 +26858,7 @@ loc_1AA75:                              ; CODE XREF: seg000:AABC↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1AAC8:                              ; CODE XREF: seg000:AA55↑j
+loc_1AAC8:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26622,7 +26877,7 @@ loc_1AAC8:                              ; CODE XREF: seg000:AA55↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1AAE2:                              ; CODE XREF: seg000:AB08↓j
+loc_1AAE2:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+B6↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26644,7 +26899,16 @@ loc_1AAE2:                              ; CODE XREF: seg000:AB08↓j
                 add     si, word ptr ss:vram_row_offsets+3B16h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w3 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Used for every width.
+
+blit_masked_buffer_to_screen_wide proc near
+                                        ; DATA XREF: seg000:blit_masked_buffer_to_screen_table↑o
+                                        ; seg000:A906↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -26678,16 +26942,16 @@ loc_1AAE2:                              ; CODE XREF: seg000:AB08↓j
                 jmp     loc_1AC82
 ; ---------------------------------------------------------------------------
 
-loc_1AB4E:                              ; CODE XREF: seg000:AB49↑j
+loc_1AB4E:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+36↑j
                 push    di
                 push    si
                 mov     bl, ch
 
-loc_1AB52:                              ; CODE XREF: seg000:AB7B↓j
+loc_1AB52:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+68↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AB5A:                              ; CODE XREF: seg000:AB68↓j
+loc_1AB5A:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+55↓j
                 lodsw
                 or      es:[di], al
                 inc     di
@@ -26734,11 +26998,11 @@ loc_1AB5A:                              ; CODE XREF: seg000:AB68↓j
                 push    si
                 mov     dl, ch
 
-loc_1AB9D:                              ; CODE XREF: seg000:ABC4↓j
+loc_1AB9D:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+B1↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1ABA5:                              ; CODE XREF: seg000:ABB1↓j
+loc_1ABA5:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+9E↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26764,11 +27028,11 @@ loc_1ABA5:                              ; CODE XREF: seg000:ABB1↓j
                 push    si
                 mov     dl, ch
 
-loc_1ABDA:                              ; CODE XREF: seg000:AC01↓j
+loc_1ABDA:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+EE↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1ABE2:                              ; CODE XREF: seg000:ABEE↓j
+loc_1ABE2:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+DB↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26794,11 +27058,11 @@ loc_1ABE2:                              ; CODE XREF: seg000:ABEE↓j
                 push    si
                 mov     dl, ch
 
-loc_1AC17:                              ; CODE XREF: seg000:AC3E↓j
+loc_1AC17:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+12B↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AC1F:                              ; CODE XREF: seg000:AC2B↓j
+loc_1AC1F:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+118↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26824,11 +27088,11 @@ loc_1AC1F:                              ; CODE XREF: seg000:AC2B↓j
                 push    si
                 mov     dl, ch
 
-loc_1AC54:                              ; CODE XREF: seg000:AC7B↓j
+loc_1AC54:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+168↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AC5C:                              ; CODE XREF: seg000:AC68↓j
+loc_1AC5C:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+155↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26845,16 +27109,16 @@ loc_1AC5C:                              ; CODE XREF: seg000:AC68↓j
                 jmp     loc_1AD9A
 ; ---------------------------------------------------------------------------
 
-loc_1AC82:                              ; CODE XREF: seg000:AB4B↑j
+loc_1AC82:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+38↑j
                 push    di
                 push    si
                 mov     cl, ch
 
-loc_1AC86:                              ; CODE XREF: seg000:ACAA↓j
+loc_1AC86:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+197↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AC8E:                              ; CODE XREF: seg000:AC9C↓j
+loc_1AC8E:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+189↓j
                 lodsw
                 or      es:[di], al
                 inc     di
@@ -26899,11 +27163,11 @@ loc_1AC8E:                              ; CODE XREF: seg000:AC9C↓j
                 push    si
                 mov     cl, ch
 
-loc_1ACCC:                              ; CODE XREF: seg000:ACEE↓j
+loc_1ACCC:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+1DB↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1ACD4:                              ; CODE XREF: seg000:ACE0↓j
+loc_1ACD4:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+1CD↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26927,11 +27191,11 @@ loc_1ACD4:                              ; CODE XREF: seg000:ACE0↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD04:                              ; CODE XREF: seg000:AD26↓j
+loc_1AD04:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+213↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AD0C:                              ; CODE XREF: seg000:AD18↓j
+loc_1AD0C:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+205↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26955,11 +27219,11 @@ loc_1AD0C:                              ; CODE XREF: seg000:AD18↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD3C:                              ; CODE XREF: seg000:AD5E↓j
+loc_1AD3C:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+24B↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AD44:                              ; CODE XREF: seg000:AD50↓j
+loc_1AD44:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+23D↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -26983,11 +27247,11 @@ loc_1AD44:                              ; CODE XREF: seg000:AD50↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD74:                              ; CODE XREF: seg000:AD96↓j
+loc_1AD74:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+283↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AD7C:                              ; CODE XREF: seg000:AD88↓j
+loc_1AD7C:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+275↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27000,18 +27264,26 @@ loc_1AD7C:                              ; CODE XREF: seg000:AD88↓j
                 pop     si
                 pop     di
 
-loc_1AD9A:                              ; CODE XREF: seg000:AC7F↑j
+loc_1AD9A:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+16C↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_masked_buffer_to_screen_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                shr     byte ptr [di-5230h], 1
-                shr     byte ptr [di-5230h], 1
-                shr     byte ptr [di-5230h], 1
-                shr     byte ptr [di-5230h], 1
-                shr     byte ptr [di-5230h], 1
-                shr     byte ptr [di-5230h], 1
+blit_buffer_to_screen_table dw offset blit_buffer_to_screen_wide ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -27037,7 +27309,13 @@ loc_1ADC2:                              ; CODE XREF: blit_buffer_to_screen+A↑j
                 jmp     ax
 blit_buffer_to_screen endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Used for every width.
+
+blit_buffer_to_screen_wide proc near    ; DATA XREF: seg000:blit_buffer_to_screen_table↑o
+                                        ; seg000:AD9E↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -27071,7 +27349,7 @@ blit_buffer_to_screen endp
                 jmp     loc_1AF0E
 ; ---------------------------------------------------------------------------
 
-loc_1AE0B:                              ; CODE XREF: seg000:AE06↑j
+loc_1AE0B:                              ; CODE XREF: blit_buffer_to_screen_wide+36↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27103,11 +27381,11 @@ loc_1AE0B:                              ; CODE XREF: seg000:AE06↑j
                 push    si
                 mov     dl, ch
 
-loc_1AE29:                              ; CODE XREF: seg000:AE50↓j
+loc_1AE29:                              ; CODE XREF: blit_buffer_to_screen_wide+80↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AE31:                              ; CODE XREF: seg000:AE3D↓j
+loc_1AE31:                              ; CODE XREF: blit_buffer_to_screen_wide+6D↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27133,11 +27411,11 @@ loc_1AE31:                              ; CODE XREF: seg000:AE3D↓j
                 push    si
                 mov     dl, ch
 
-loc_1AE66:                              ; CODE XREF: seg000:AE8D↓j
+loc_1AE66:                              ; CODE XREF: blit_buffer_to_screen_wide+BD↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AE6E:                              ; CODE XREF: seg000:AE7A↓j
+loc_1AE6E:                              ; CODE XREF: blit_buffer_to_screen_wide+AA↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27163,11 +27441,11 @@ loc_1AE6E:                              ; CODE XREF: seg000:AE7A↓j
                 push    si
                 mov     dl, ch
 
-loc_1AEA3:                              ; CODE XREF: seg000:AECA↓j
+loc_1AEA3:                              ; CODE XREF: blit_buffer_to_screen_wide+FA↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AEAB:                              ; CODE XREF: seg000:AEB7↓j
+loc_1AEAB:                              ; CODE XREF: blit_buffer_to_screen_wide+E7↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27193,11 +27471,11 @@ loc_1AEAB:                              ; CODE XREF: seg000:AEB7↓j
                 push    si
                 mov     dl, ch
 
-loc_1AEE0:                              ; CODE XREF: seg000:AF07↓j
+loc_1AEE0:                              ; CODE XREF: blit_buffer_to_screen_wide+137↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AEE8:                              ; CODE XREF: seg000:AEF4↓j
+loc_1AEE8:                              ; CODE XREF: blit_buffer_to_screen_wide+124↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27214,7 +27492,7 @@ loc_1AEE8:                              ; CODE XREF: seg000:AEF4↓j
                 jmp     loc_1AFFA
 ; ---------------------------------------------------------------------------
 
-loc_1AF0E:                              ; CODE XREF: seg000:AE08↑j
+loc_1AF0E:                              ; CODE XREF: blit_buffer_to_screen_wide+38↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27246,11 +27524,11 @@ loc_1AF0E:                              ; CODE XREF: seg000:AE08↑j
                 push    si
                 mov     cl, ch
 
-loc_1AF2C:                              ; CODE XREF: seg000:AF4E↓j
+loc_1AF2C:                              ; CODE XREF: blit_buffer_to_screen_wide+17E↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AF34:                              ; CODE XREF: seg000:AF40↓j
+loc_1AF34:                              ; CODE XREF: blit_buffer_to_screen_wide+170↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27274,11 +27552,11 @@ loc_1AF34:                              ; CODE XREF: seg000:AF40↓j
                 push    si
                 mov     cl, ch
 
-loc_1AF64:                              ; CODE XREF: seg000:AF86↓j
+loc_1AF64:                              ; CODE XREF: blit_buffer_to_screen_wide+1B6↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AF6C:                              ; CODE XREF: seg000:AF78↓j
+loc_1AF6C:                              ; CODE XREF: blit_buffer_to_screen_wide+1A8↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27302,11 +27580,11 @@ loc_1AF6C:                              ; CODE XREF: seg000:AF78↓j
                 push    si
                 mov     cl, ch
 
-loc_1AF9C:                              ; CODE XREF: seg000:AFBE↓j
+loc_1AF9C:                              ; CODE XREF: blit_buffer_to_screen_wide+1EE↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AFA4:                              ; CODE XREF: seg000:AFB0↓j
+loc_1AFA4:                              ; CODE XREF: blit_buffer_to_screen_wide+1E0↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27330,11 +27608,11 @@ loc_1AFA4:                              ; CODE XREF: seg000:AFB0↓j
                 push    si
                 mov     cl, ch
 
-loc_1AFD4:                              ; CODE XREF: seg000:AFF6↓j
+loc_1AFD4:                              ; CODE XREF: blit_buffer_to_screen_wide+226↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1AFDC:                              ; CODE XREF: seg000:AFE8↓j
+loc_1AFDC:                              ; CODE XREF: blit_buffer_to_screen_wide+218↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
@@ -27347,14 +27625,24 @@ loc_1AFDC:                              ; CODE XREF: seg000:AFE8↓j
                 pop     si
                 pop     di
 
-loc_1AFFA:                              ; CODE XREF: seg000:AF0B↑j
+loc_1AFFA:                              ; CODE XREF: blit_buffer_to_screen_wide+13B↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_buffer_to_screen_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 2Dh, 0B0h, 0A4h, 0B0h, 37h, 0B1h, 0EAh, 0B1h, 0EAh
-                db 0B1h, 0EAh, 0B1h, 0EAh, 0B1h, 0EAh, 0B1h, 0EAh, 0B1h
-                db 0EAh, 0B1h, 0EAh, 0B1h
+blit_mask_out_table dw offset blit_mask_out_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_mask_out_w2 ; Width 2 words.
+                dw offset blit_mask_out_w3 ; Width 3 words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -27378,7 +27666,12 @@ loc_1B01F:                              ; CODE XREF: blit_mask_out+A↑j
                 jmp     ax
 blit_mask_out   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_mask_out_w1 proc near              ; DATA XREF: seg000:blit_mask_out_table↑o
                 and     cl, 7
                 jz      short loc_1B073
                 mov     dx, 3C4h
@@ -27401,7 +27694,7 @@ blit_mask_out   endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1B051:                              ; CODE XREF: seg000:B068↓j
+loc_1B051:                              ; CODE XREF: blit_mask_out_w1+3B↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27421,7 +27714,7 @@ loc_1B051:                              ; CODE XREF: seg000:B068↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B073:                              ; CODE XREF: seg000:B030↑j
+loc_1B073:                              ; CODE XREF: blit_mask_out_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27440,7 +27733,7 @@ loc_1B073:                              ; CODE XREF: seg000:B030↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1B08D:                              ; CODE XREF: seg000:B099↓j
+loc_1B08D:                              ; CODE XREF: blit_mask_out_w1+6C↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27452,8 +27745,15 @@ loc_1B08D:                              ; CODE XREF: seg000:B099↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_mask_out_w2 proc near              ; DATA XREF: seg000:AFFE↑o
                 and     cl, 7
                 jz      short loc_1B0FE
                 mov     dx, 3C4h
@@ -27476,7 +27776,7 @@ loc_1B08D:                              ; CODE XREF: seg000:B099↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1B0C7:                              ; CODE XREF: seg000:B0F2↓j
+loc_1B0C7:                              ; CODE XREF: blit_mask_out_w2+4E↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27506,7 +27806,7 @@ loc_1B0C7:                              ; CODE XREF: seg000:B0F2↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B0FE:                              ; CODE XREF: seg000:B0A7↑j
+loc_1B0FE:                              ; CODE XREF: blit_mask_out_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27525,7 +27825,7 @@ loc_1B0FE:                              ; CODE XREF: seg000:B0A7↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1B118:                              ; CODE XREF: seg000:B12C↓j
+loc_1B118:                              ; CODE XREF: blit_mask_out_w2+88↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27540,8 +27840,15 @@ loc_1B118:                              ; CODE XREF: seg000:B12C↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_mask_out_w3 proc near              ; DATA XREF: seg000:B000↑o
                 and     cl, 7
                 jz      short loc_1B1A5
                 mov     dx, 3C4h
@@ -27564,7 +27871,7 @@ loc_1B118:                              ; CODE XREF: seg000:B12C↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1B15A:                              ; CODE XREF: seg000:B199↓j
+loc_1B15A:                              ; CODE XREF: blit_mask_out_w3+62↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27603,7 +27910,7 @@ loc_1B15A:                              ; CODE XREF: seg000:B199↓j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B1A5:                              ; CODE XREF: seg000:B13A↑j
+loc_1B1A5:                              ; CODE XREF: blit_mask_out_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27622,7 +27929,7 @@ loc_1B1A5:                              ; CODE XREF: seg000:B13A↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1B1BF:                              ; CODE XREF: seg000:B1DF↓j
+loc_1B1BF:                              ; CODE XREF: blit_mask_out_w3+A8↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27642,8 +27949,16 @@ loc_1B1BF:                              ; CODE XREF: seg000:B1DF↓j
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_mask_out_wide proc near            ; DATA XREF: seg000:B002↑o
+                                        ; seg000:B004↑o ...
                 mov     al, dl
                 shr     al, 1
                 mov     ss:vram_row_offsets+3B12h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
@@ -27655,7 +27970,7 @@ loc_1B1BF:                              ; CODE XREF: seg000:B1DF↓j
                 jmp     loc_1B281
 ; ---------------------------------------------------------------------------
 
-loc_1B203:                              ; CODE XREF: seg000:B1FE↑j
+loc_1B203:                              ; CODE XREF: blit_mask_out_wide+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27674,18 +27989,18 @@ loc_1B203:                              ; CODE XREF: seg000:B1FE↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1B21D:                              ; CODE XREF: seg000:B276↓j
+loc_1B21D:                              ; CODE XREF: blit_mask_out_wide+8C↓j
                 xor     bh, bh
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1B227:                              ; CODE XREF: seg000:B26B↓j
+loc_1B227:                              ; CODE XREF: blit_mask_out_wide+81↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1B22F:                              ; CODE XREF: seg000:B235↓j
+loc_1B22F:                              ; CODE XREF: blit_mask_out_wide+4B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -27700,13 +28015,13 @@ loc_1B22F:                              ; CODE XREF: seg000:B235↓j
                 jmp     short loc_1B26F
 ; ---------------------------------------------------------------------------
 
-loc_1B24C:                              ; CODE XREF: seg000:B246↑j
+loc_1B24C:                              ; CODE XREF: blit_mask_out_wide+5C↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1B254:                              ; CODE XREF: seg000:B25A↓j
+loc_1B254:                              ; CODE XREF: blit_mask_out_wide+70↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -27719,7 +28034,7 @@ loc_1B254:                              ; CODE XREF: seg000:B25A↓j
                 jnz     short loc_1B227
                 and     [di], bh
 
-loc_1B26F:                              ; CODE XREF: seg000:B24A↑j
+loc_1B26F:                              ; CODE XREF: blit_mask_out_wide+60↑j
                 add     di, word ptr ss:vram_row_offsets+3B14h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 dec     bl
                 jnz     short loc_1B21D
@@ -27731,7 +28046,7 @@ loc_1B26F:                              ; CODE XREF: seg000:B24A↑j
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B281:                              ; CODE XREF: seg000:B200↑j
+loc_1B281:                              ; CODE XREF: blit_mask_out_wide+16↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27750,11 +28065,11 @@ loc_1B281:                              ; CODE XREF: seg000:B200↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1B29B:                              ; CODE XREF: seg000:B2BB↓j
+loc_1B29B:                              ; CODE XREF: blit_mask_out_wide+D1↓j
                 mov     al, ss:vram_row_offsets+3B12h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ss:vram_row_offsets+3B13h, al ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
-loc_1B2A3:                              ; CODE XREF: seg000:B2B2↓j
+loc_1B2A3:                              ; CODE XREF: blit_mask_out_wide+C8↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27769,6 +28084,8 @@ loc_1B2A3:                              ; CODE XREF: seg000:B2B2↓j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_mask_out_wide endp ; sp-analysis failed
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -34386,7 +34703,7 @@ loc_1E509:                              ; CODE XREF: seg001:0564↓j
                 mov     ax, 40h ; '@'
                 call    far_memcpy      ; Far memory copy (cdecl, retn 8): source and destination far pointers on the stack, count in cx (word moves when the destination is even).
                 lea     ax, [si+0Eh]
-                push    word ptr dword_6B85C+2
+                push    word ptr dcl_work_ptr+2
                 push    ax
                 mov     ax, 8Ah
                 push    cs
@@ -34425,11 +34742,11 @@ var_2           = word ptr -2
                 sub     sp, 0Eh
                 push    di
                 push    si
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 add     bx, es:[bx+0Ch]
                 lea     ax, [bx+25B0h]
                 mov     [bp+var_6], ax
-                mov     bx, word ptr dword_6B85C
+                mov     bx, word ptr dcl_work_ptr
                 mov     al, es:[bx+0Ah]
                 mov     es:[bx+1BAAh], al
                 mov     al, es:[bx+6]
@@ -34443,7 +34760,7 @@ var_2           = word ptr -2
                 mov     [bp+var_C], ax
                 mov     dx, 800h
                 call    far_memset      ; Far memory fill (retn 4): fills cx bytes at the far pointer on the stack with al.
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 mov     word ptr es:[bx+4], 0
 
 loc_1E5C3:                              ; CODE XREF: dcl_implode_main+2B7↓j
@@ -34451,7 +34768,7 @@ loc_1E5C3:                              ; CODE XREF: dcl_implode_main+2B7↓j
                 sub     si, si
 
 loc_1E5CA:                              ; CODE XREF: dcl_implode_main+87↓j
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 add     bx, es:[bx+0Ch]
                 lea     di, [bp+var_A]
                 push    [bp+var_A]
@@ -34461,7 +34778,7 @@ loc_1E5CA:                              ; CODE XREF: dcl_implode_main+87↓j
                 push    bx
                 push    ss
                 push    di
-                mov     bx, word ptr dword_6B85C
+                mov     bx, word ptr dcl_work_ptr
                 call    dword ptr es:[bx+9A0h]
                 pop     si
                 pop     [bp+var_A]
@@ -34494,7 +34811,7 @@ loc_1E610:                              ; CODE XREF: dcl_implode_main+99↑j
 
 loc_1E619:                              ; CODE XREF: dcl_implode_main+A2↑j
                                         ; dcl_implode_main:loc_1E82C↓j
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 push    es
                 push    bx
                 mov     al, es:[bx+393h]
@@ -34531,7 +34848,7 @@ loc_1E654:                              ; CODE XREF: dcl_implode_main+20D↓j
                 mov     di, ax
 
 loc_1E65B:                              ; CODE XREF: dcl_implode_main+187↓j
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 or      di, di
                 jz      short loc_1E691
                 cmp     di, 2
@@ -34688,7 +35005,7 @@ loc_1E783:                              ; CODE XREF: dcl_implode_main+9B↑j
 
 loc_1E788:                              ; CODE XREF: dcl_implode_main+8E↑j
                 mov     di, cx
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 add     di, es:[bx+0Ch]
                 lea     di, [bx+di+23ACh]
                 cmp     [bp+var_C], 0
@@ -34703,7 +35020,7 @@ loc_1E7A0:                              ; CODE XREF: dcl_implode_main+228↑j
                 jz      short loc_1E7DB
                 mov     si, [bp+var_6]
                 lea     ax, [di+1]
-                mov     bx, word ptr dword_6B85C
+                mov     bx, word ptr dcl_work_ptr
                 mov     cx, es:[bx+0Ch]
                 mov     bx, si
                 sub     bx, cx
@@ -34712,7 +35029,7 @@ loc_1E7A0:                              ; CODE XREF: dcl_implode_main+228↑j
 ; ---------------------------------------------------------------------------
 
 loc_1E7C1:                              ; CODE XREF: dcl_implode_main+233↑j
-                mov     bx, word ptr dword_6B85C
+                mov     bx, word ptr dcl_work_ptr
                 cmp     word ptr es:[bx+0Ch], 1000h
                 jz      short loc_1E7D0
                 inc     [bp+var_E]
@@ -34729,7 +35046,7 @@ loc_1E7D0:                              ; CODE XREF: dcl_implode_main+259↑j
 loc_1E7DB:                              ; CODE XREF: dcl_implode_main+236↑j
                 mov     si, [bp+var_6]
                 lea     ax, [di+1]
-                mov     bx, word ptr dword_6B85C
+                mov     bx, word ptr dcl_work_ptr
                 mov     cx, es:[bx+0Ch]
                 lea     bx, [si+204h]
                 sub     bx, cx
@@ -34748,7 +35065,7 @@ loc_1E7FC:                              ; CODE XREF: dcl_implode_main+20B↑j
                                         ; dcl_implode_main+285↑j
                 cmp     [bp+var_C], 0
                 jnz     short loc_1E820
-                les     bx, dword_6B85C
+                les     bx, dcl_work_ptr
                 lea     ax, [bx+23ACh]
                 push    es
                 push    ax
@@ -34780,10 +35097,10 @@ dcl_implode_main endp
 
 dcl_find_repetition proc near           ; CODE XREF: dcl_implode_main+E4↑p
                                         ; dcl_implode_main+155↑p
-                mov     word_6C06E, ss
-                mov     word_6C070, sp
+                mov     dcl_saved_ss, ss
+                mov     dcl_saved_sp, sp
                 mov     ax, ds
-                cmp     word_6B85A, 0
+                cmp     dcl_use_own_stack, 0
                 jz      short loc_1E84B
                 cli
                 mov     ss, ax
@@ -34808,7 +35125,7 @@ loc_1E850:                              ; CODE XREF: dcl_find_repetition+18↑j
                 push    si
                 mov     word ptr [bp-6], 1
                 push    ds
-                mov     ds, word ptr dword_6B85C+2
+                mov     ds, word ptr dcl_work_ptr+2
                 assume ds:nothing
                 cld
                 mov     di, bx
@@ -34919,7 +35236,7 @@ loc_1E903:                              ; CODE XREF: dcl_find_repetition+D0↑j
                 ja      short loc_1E8D6
                 lea     ax, [si-1]
                 sub     ax, di
-                mov     bx, word ptr ss:dword_6B85C
+                mov     bx, word ptr ss:dcl_work_ptr
                 mov     [bx], ax
                 mov     [bp-6], cx
                 cmp     cx, 0Eh
@@ -35077,7 +35394,7 @@ loc_1EA1D:                              ; CODE XREF: dcl_find_repetition+1EA↑j
 loc_1EA26:                              ; CODE XREF: dcl_find_repetition+1F0↑j
                 lea     ax, [si-1]
                 sub     ax, di
-                mov     bx, word ptr ss:dword_6B85C
+                mov     bx, word ptr ss:dcl_work_ptr
                 mov     [bx], ax
                 cmp     [bp-6], cx
                 jb      short loc_1EA3A
@@ -349150,8 +349467,8 @@ rand_state_hi   dw 2Dh                  ; DATA XREF: map_show+12↑r
                                         ; map_show+6C↑w ...
 rand_multiplier_lo dw 0DE6Dh            ; DATA XREF: rand_next+9↑r
 rand_multiplier_hi dw 278Dh             ; DATA XREF: rand_next+F↑r
-word_6B85A      dw 0                    ; DATA XREF: dcl_find_repetition+A↑r
-dword_6B85C     dd 0                    ; DATA XREF: dcl_implode_main+8↑r
+dcl_use_own_stack dw 0                  ; DATA XREF: dcl_find_repetition+A↑r
+dcl_work_ptr    dd 0                    ; DATA XREF: dcl_implode_main+8↑r
                                         ; dcl_implode_main+17↑r ...
                 db    0
                 db    0
@@ -351213,8 +351530,8 @@ word_6B866      dw 0                    ; DATA XREF: dcl_find_repetition+113↑w
                 db    0
                 db    0
                 db    0
-word_6C06E      dw 0                    ; DATA XREF: dcl_find_repetition↑w
-word_6C070      dw 0                    ; DATA XREF: dcl_find_repetition+4↑w
+dcl_saved_ss    dw 0                    ; DATA XREF: dcl_find_repetition↑w
+dcl_saved_sp    dw 0                    ; DATA XREF: dcl_find_repetition+4↑w
                 align 10h
 seg009          ends
 

@@ -388,9 +388,9 @@ loc_10316:                              ; CODE XREF: game_step+BD↑j
                 call    save_load_hotkeys ; Game-step helper: F5 / F6 (ds:703 bits 3 / 4) call game_save / game_load.
 
 loc_10328:                              ; CODE XREF: game_step+E7↓j
-                cmp     cs:word_114DF, 2
+                cmp     cs:timer_ticks, 2 ; Incremented by every timer_isr call (~50 Hz).
                 jb      short loc_10328
-                mov     cs:word_114DF, 0
+                mov     cs:timer_ticks, 0 ; Incremented by every timer_isr call (~50 Hz).
                 test    map_mode, 80h   ; 0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
                 pushf
                 and     map_mode, 7Fh   ; 0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
@@ -2411,14 +2411,21 @@ locret_111BF:                           ; CODE XREF: interrupts_install+8↑j
 interrupts_install endp
 
 ; ---------------------------------------------------------------------------
-critical_error_flag dw 0                ; DATA XREF: seg000:11C2↓w
+critical_error_flag dw 0                ; DATA XREF: critical_error_isr↓w
                                         ; savegame_write_section+2F↓r ...
                                         ; Cleared before a DOS call and tested after it.
-; ---------------------------------------------------------------------------
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 24h: marks critical_error_flag and ignores the error.
+
+critical_error_isr proc far
                 mov     cs:critical_error_flag, 0FFFFh ; Cleared before a DOS call and tested after it.
                 mov     al, 0
                 iret
+critical_error_isr endp
+
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR input_key_ready_raw
 ;   ADDITIONAL PARENT FUNCTION input_key_read_raw
@@ -2613,16 +2620,19 @@ keyboard_state_latch proc near          ; CODE XREF: joystick_poll+7↑p
 keyboard_state_latch endp
 
 ; ---------------------------------------------------------------------------
-                db 1FEh dup(0)
-dword_114D1     dd 0                    ; DATA XREF: timer_restore+2↓r
+key_bit_table   db 1FEh dup(0)          ; 256 words indexed by scancode (make code = bits to set; break code = AND mask of the cleared bits). Filled from cadaver.ini at start-up (zeros in the EXE). With the default INI: Up 01, Down 02, Left 04, Right 08, PgUp 09, PgDn 0A, Ins 05, Del 06 (diagonals = OR of two directions), End 80.
+old_int8_vector dd 0                    ; DATA XREF: timer_restore+2↓r
                                         ; timer_isr+82↓r
-dword_114D5     dd 0                    ; DATA XREF: timer_isr+1C↓r
+                                        ; Original INT 8 vector saved by timer_install.
+timer_callback  dd 0                    ; DATA XREF: timer_isr+1C↓r
                                         ; timer_isr+9↓r ...
+                                        ; Optional far pointer called from the timer ISR; segment 0 = none.
 sound_driver_init_ptr dd 4              ; DATA XREF: load_cadaver_ini+184↓r
                                         ; load_cadaver_ini+11E↓w
 timer_chain_accum db 2 dup(0)           ; DATA XREF: timer_isr+6F↓w
-word_114DF      dw 0                    ; DATA XREF: game_step:loc_10328↑r
+timer_ticks     dw 0                    ; DATA XREF: game_step:loc_10328↑r
                                         ; game_step+E9↑w ...
+                                        ; Incremented by every timer_isr call (~50 Hz).
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -2668,7 +2678,7 @@ timer_install   endp
 timer_restore   proc near               ; CODE XREF: interrupts_restore↑p
                 cli
                 push    ds
-                lds     dx, cs:dword_114D1
+                lds     dx, cs:old_int8_vector ; Original INT 8 vector saved by timer_install.
                 assume ds:nothing
                 or      dx, dx
                 jz      short loc_11527
@@ -2705,7 +2715,7 @@ timer_isr       proc far
                 push    si
                 push    es
                 push    ds
-                cmp     word ptr cs:dword_114D5+2, 0
+                cmp     word ptr cs:timer_callback+2, 0 ; Optional far pointer called from the timer ISR; segment 0 = none.
                 jz      short loc_1154F
                 push    ax
                 mov     ax, seg seg002
@@ -2713,12 +2723,12 @@ timer_isr       proc far
                 assume ds:seg002
                 pop     ax
                 push    tile_table_offset ; Offset of the 360-byte floor tiles in the segment at ds:[0E]; tile id n is at +360*n. Filled by the level loader from LEVn.MP3.
-                call    cs:dword_114D5
+                call    cs:timer_callback ; Optional far pointer called from the timer ISR; segment 0 = none.
                 pop     tile_table_offset ; Offset of the 360-byte floor tiles in the segment at ds:[0E]; tile id n is at +360*n. Filled by the level loader from LEVn.MP3.
                 assume ds:nothing
 
 loc_1154F:                              ; CODE XREF: timer_isr+F↑j
-                inc     cs:word_114DF
+                inc     cs:timer_ticks  ; Incremented by every timer_isr call (~50 Hz).
                 mov     ax, seg seg002
                 mov     ds, ax
                 assume ds:seg002
@@ -2761,7 +2771,7 @@ loc_115A9:                              ; CODE XREF: timer_isr+76↑j
                 pop     ds
                 pop     ax
                 sti
-                jmp     cs:dword_114D1
+                jmp     cs:old_int8_vector ; Original INT 8 vector saved by timer_install.
 timer_isr       endp
 
                 assume ds:seg002
@@ -2772,7 +2782,7 @@ timer_isr       endp
 
 sound_play      proc near               ; CODE XREF: game_step+2FE↑p
                                         ; game_step+715↑p ...
-                cmp     word ptr cs:dword_114D5+2, 0
+                cmp     word ptr cs:timer_callback+2, 0 ; Optional far pointer called from the timer ISR; segment 0 = none.
                 jz      short locret_1162F
                 push    bx
                 push    ax
@@ -2866,7 +2876,7 @@ sound_play      endp
 
 sound_reset_wait proc near              ; CODE XREF: game_step+15A↑p
                                         ; game_step+210↑p ...
-                cmp     word ptr cs:dword_114D5+2, 0
+                cmp     word ptr cs:timer_callback+2, 0 ; Optional far pointer called from the timer ISR; segment 0 = none.
                 jz      short locret_11657
                 push    es
                 push    ds
@@ -2896,7 +2906,7 @@ sound_reset_wait endp
 
 sound_stop      proc near               ; CODE XREF: game_step+5C5↑p
                                         ; game_step+89A↑p ...
-                cmp     word ptr cs:dword_114D5+2, 0
+                cmp     word ptr cs:timer_callback+2, 0 ; Optional far pointer called from the timer ISR; segment 0 = none.
                 jz      short locret_11692
                 push    bx
                 push    es
@@ -3993,10 +4003,31 @@ collision_cache_invalidate proc near    ; CODE XREF: game_step+537↑p
 collision_cache_invalidate endp
 
 ; ---------------------------------------------------------------------------
-                db 0Fh, 0, 0D8h, 1Dh, 40h, 0, 0A6h, 1Dh, 1, 0, 0D0h, 1Dh
-                db 9, 0, 0C8h, 1Dh, 8, 0, 0BEh, 1Dh, 0Ah, 0, 0ACh, 1Dh
-                db 2, 0, 0B4h, 1Dh, 6, 0, 0DAh, 1Dh, 4, 0, 0E2h, 1Dh, 5
-                db 0, 0ECh, 1Dh, 20h, 0, 9, 1Eh, 10h, 0, 0FEh, 1Dh, 2 dup(0FFh)
+arrival_step_table dw 0Fh               ; Pairs of direction mask and step routine, ended by FFFFh. Mask bits: 1 -y, 2 +y, 4 -x, 8 +x, 10h +z, 20h -z.
+                dw offset arrival_step_here
+                dw 40h
+                dw offset arrival_step_fail
+                dw 1
+                dw offset arrival_step_yn
+                dw 9
+                dw offset arrival_step_xp_yn
+                dw 8
+                dw offset arrival_step_xp
+                dw 0Ah
+                dw offset arrival_step_xp_yp
+                dw 2
+                dw offset arrival_step_yp
+                dw 6
+                dw offset arrival_step_xn_yp
+                dw 4
+                dw offset arrival_step_xn
+                dw 5
+                dw offset arrival_step_xn_yn
+                dw 20h
+                dw offset arrival_step_zn
+                dw 10h
+                dw offset arrival_step_zp
+                dw 0FFFFh
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -4082,43 +4113,67 @@ loc_11DA0:                              ; CODE XREF: arrival_free_spot+7C↑j
 arrival_free_spot endp
 
 ; ---------------------------------------------------------------------------
+
+arrival_step_fail:                      ; DATA XREF: seg000:1CDA↑o
                 add     sp, 8
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp_yp:                     ; DATA XREF: seg000:1CEA↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
+
+arrival_step_yp:                        ; DATA XREF: seg000:1CEE↑o
                 add     dh, scratch_byte_1
                 add     bl, scratch_byte_1
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp:                        ; DATA XREF: seg000:1CE6↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_xp_yn:                     ; DATA XREF: seg000:1CE2↑o
                 add     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 add     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
+
+arrival_step_yn:                        ; DATA XREF: seg000:1CDE↑o
                 sub     dh, scratch_byte_1
                 sub     bl, scratch_byte_1
+
+arrival_step_here:                      ; DATA XREF: seg000:1CD6↑o
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_xn_yp:                     ; DATA XREF: seg000:1CF2↑o
                 add     dh, scratch_byte_1
                 add     bl, scratch_byte_1
+
+arrival_step_xn:                        ; DATA XREF: seg000:1CF6↑o
                 sub     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_xn_yn:                     ; DATA XREF: seg000:1CFA↑o
                 sub     dl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     cl, scratch_byte_0 ; Work byte reused by unrelated routines.
                 sub     dh, scratch_byte_1
                 sub     bl, scratch_byte_1
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_zp:                        ; DATA XREF: seg000:1D02↑o
                 or      scratch_byte_3, 80h
                 inc     ch
                 inc     bh
                 jmp     short loc_11E12
 ; ---------------------------------------------------------------------------
+
+arrival_step_zn:                        ; DATA XREF: seg000:1CFE↑o
                 or      scratch_byte_3, 80h
                 dec     ch
                 dec     bh
@@ -4293,7 +4348,11 @@ loc_11EEA:                              ; CODE XREF: bounds_hit_y_min+5↑j
 bounds_hit_ceiling endp
 
 ; ---------------------------------------------------------------------------
-                db 2 dup(0), 12h, 21h, 0D9h, 20h, 0A0h, 20h, 67h, 20h
+room_zone_test_table dw 0               ; Near pointers, by zone number; 0 is unused.
+                dw offset room_zone_test_1
+                dw offset room_zone_test_2
+                dw offset room_zone_test_3
+                dw offset room_zone_test_4
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -4481,128 +4540,130 @@ locret_12066:                           ; CODE XREF: room_timer_step+100↑j
 room_timer_step endp
 
 ; ---------------------------------------------------------------------------
+
+room_zone_test_4:                       ; DATA XREF: seg000:1EF8↑o
                 mov     ax, 4
                 cmp     dl, [si+14h]
                 jge     short loc_12076
                 cmp     dl, [si+12h]
                 jge     short loc_1207B
-                jmp     short loc_120A0
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12076:                              ; CODE XREF: seg000:206D↑j
                 cmp     cl, [si+14h]
-                jg      short loc_120A0
+                jg      short room_zone_test_3
 
 loc_1207B:                              ; CODE XREF: seg000:2072↑j
                 cmp     dh, [si+15h]
                 jge     short loc_12087
                 cmp     dh, [si+13h]
                 jge     short loc_1208C
-                jmp     short loc_120A0
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12087:                              ; CODE XREF: seg000:207E↑j
                 cmp     bl, [si+15h]
-                jg      short loc_120A0
+                jg      short room_zone_test_3
 
 loc_1208C:                              ; CODE XREF: seg000:2083↑j
                 cmp     bh, [si+17h]
                 jge     short loc_12098
                 cmp     bh, [si+16h]
                 jge     short loc_1209D
-                jmp     short loc_120A0
+                jmp     short room_zone_test_3
 ; ---------------------------------------------------------------------------
 
 loc_12098:                              ; CODE XREF: seg000:208F↑j
                 cmp     ch, [si+17h]
-                jg      short loc_120A0
+                jg      short room_zone_test_3
 
 loc_1209D:                              ; CODE XREF: seg000:2094↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_120A0:                              ; CODE XREF: seg000:2074↑j
+room_zone_test_3:                       ; CODE XREF: seg000:2074↑j
                                         ; seg000:2079↑j ...
                 mov     ax, 3
                 cmp     dl, [si+0Eh]
                 jge     short loc_120AF
                 cmp     dl, [si+0Ch]
                 jge     short loc_120B4
-                jmp     short loc_120D9
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_120AF:                              ; CODE XREF: seg000:20A6↑j
                 cmp     cl, [si+0Eh]
-                jg      short loc_120D9
+                jg      short room_zone_test_2
 
 loc_120B4:                              ; CODE XREF: seg000:20AB↑j
                 cmp     dh, [si+0Fh]
                 jge     short loc_120C0
                 cmp     dh, [si+0Dh]
                 jge     short loc_120C5
-                jmp     short loc_120D9
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_120C0:                              ; CODE XREF: seg000:20B7↑j
                 cmp     bl, [si+0Fh]
-                jg      short loc_120D9
+                jg      short room_zone_test_2
 
 loc_120C5:                              ; CODE XREF: seg000:20BC↑j
                 cmp     bh, [si+11h]
                 jge     short loc_120D1
                 cmp     bh, [si+10h]
                 jge     short loc_120D6
-                jmp     short loc_120D9
+                jmp     short room_zone_test_2
 ; ---------------------------------------------------------------------------
 
 loc_120D1:                              ; CODE XREF: seg000:20C8↑j
                 cmp     ch, [si+11h]
-                jg      short loc_120D9
+                jg      short room_zone_test_2
 
 loc_120D6:                              ; CODE XREF: seg000:20CD↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_120D9:                              ; CODE XREF: seg000:20AD↑j
+room_zone_test_2:                       ; CODE XREF: seg000:20AD↑j
                                         ; seg000:20B2↑j ...
                 mov     ax, 2
                 cmp     dl, [si+8]
                 jge     short loc_120E8
                 cmp     dl, [si+6]
                 jge     short loc_120ED
-                jmp     short loc_12112
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_120E8:                              ; CODE XREF: seg000:20DF↑j
                 cmp     cl, [si+8]
-                jg      short loc_12112
+                jg      short room_zone_test_1
 
 loc_120ED:                              ; CODE XREF: seg000:20E4↑j
                 cmp     dh, [si+9]
                 jge     short loc_120F9
                 cmp     dh, [si+7]
                 jge     short loc_120FE
-                jmp     short loc_12112
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_120F9:                              ; CODE XREF: seg000:20F0↑j
                 cmp     bl, [si+9]
-                jg      short loc_12112
+                jg      short room_zone_test_1
 
 loc_120FE:                              ; CODE XREF: seg000:20F5↑j
                 cmp     bh, [si+0Bh]
                 jge     short loc_1210A
                 cmp     bh, [si+0Ah]
                 jge     short loc_1210F
-                jmp     short loc_12112
+                jmp     short room_zone_test_1
 ; ---------------------------------------------------------------------------
 
 loc_1210A:                              ; CODE XREF: seg000:2101↑j
                 cmp     ch, [si+0Bh]
-                jg      short loc_12112
+                jg      short room_zone_test_1
 
 loc_1210F:                              ; CODE XREF: seg000:2106↑j
                 call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-loc_12112:                              ; CODE XREF: seg000:20E6↑j
+room_zone_test_1:                       ; CODE XREF: seg000:20E6↑j
                                         ; seg000:20EB↑j ...
                 mov     ax, 1
                 cmp     dl, [si+2]
@@ -6552,10 +6613,23 @@ loc_12E4D:                              ; CODE XREF: throw_or_drop_held+6↑j
 throw_or_drop_held endp
 
 ; ---------------------------------------------------------------------------
-                db 0EDh, 2Eh, 53h, 2Fh, 0EEh, 2Eh, 0E8h, 31h, 9Eh, 31h
-                db 37h, 2Fh, 0EDh, 2Eh, 0A8h, 31h, 19h, 30h, 0FAh, 32h
-                db 0AFh, 33h, 43h, 31h, 0C6h, 33h, 52h, 34h, 0C8h, 34h
-                db 92h, 34h, 85h, 2Eh
+verb_handler_table dw offset verb_none  ; Near pointers to the verb handlers, by verb number.
+                dw offset verb_drop     ; Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
+                dw offset verb_take     ; Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
+                dw offset verb_chest_toggle ; Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
+                dw offset verb_operate_4 ; Verb 4: sound 30h, then on as verb_operate.
+                dw offset verb_put_into ; Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
+                dw offset verb_none
+                dw offset verb_operate  ; Verb 7: sound 3Dh, animates the thing and queues event 5.
+                dw offset verb_read     ; Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
+                dw offset verb_drink    ; Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
+                dw offset verb_grab     ; Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
+                dw offset verb_look     ; Verb 11.
+                dw offset verb_put_in_container ; Verb 12: puts the carried thing into an open container (content word A[0..1]) or a receptacle, sound 1Eh, event 18.
+                dw offset verb_hold     ; Verb 13: hold / unhold the carried thing (ds:27A = held thing); holding queues event 27.
+                dw offset verb_eat      ; Food: class 17h == 7 queues event 5, otherwise the thing is queued for deletion (thing_queue_delete) and sound 0Ah plays.
+                dw offset verb_give     ; Verb 15 (insert / give): queues event 26 for the touched thing with the carried thing as argument.
+                dw offset verb_cast_on  ; Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -6578,7 +6652,7 @@ verb_menu       endp
 
 ; Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
 
-verb_cast_on    proc near
+verb_cast_on    proc near               ; DATA XREF: seg000:2E70↑o
                 push    si
                 push    di
                 push    es
@@ -6616,6 +6690,9 @@ verb_cast_on    proc near
                 mov     dx, [si+4]
                 call    loc_168E8
                 mov     cast_on_target, 0 ; 1 while a spell is cast on the touched thing (verb_cast_on), 0 for a spell fired with the fire key.
+
+verb_none:                              ; DATA XREF: seg000:verb_handler_table↑o
+                                        ; seg000:2E5C↑o
                 retn
 verb_cast_on    endp
 
@@ -6624,7 +6701,7 @@ verb_cast_on    endp
 
 ; Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
 
-verb_take       proc near
+verb_take       proc near               ; DATA XREF: seg000:2E54↑o
                 mov     dx, [si+4]
                 xor     ah, ah
                 mov     al, carried_count ; Number of carried things (0 at start).
@@ -6661,7 +6738,7 @@ verb_take       endp
 
 ; Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
 
-verb_put_into   proc near
+verb_put_into   proc near               ; DATA XREF: seg000:2E5A↑o
 
 ; FUNCTION CHUNK AT 2F61 SIZE 000000B8 BYTES
 
@@ -6682,7 +6759,7 @@ verb_put_into   endp
 
 ; Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
 
-verb_drop       proc near
+verb_drop       proc near               ; DATA XREF: seg000:2E52↑o
                 xor     cl, cl
                 mov     es, held_header_segment ; Segment of the table 2 record (header) of the held thing.
                 mov     di, held_header_offset ; Offset of the table 2 record (header) of the held thing.
@@ -6802,7 +6879,7 @@ loc_13014:                              ; CODE XREF: throw_or_drop_held+169↑j
 
 ; Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
 
-verb_read       proc near
+verb_read       proc near               ; DATA XREF: seg000:2E60↑o
 
 ; FUNCTION CHUNK AT 31C8 SIZE 00000020 BYTES
 
@@ -6942,7 +7019,12 @@ draw_next_number_line proc near         ; CODE XREF: verb_read+74↑p
                 retn
 draw_next_number_line endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 11.
+
+verb_look       proc near               ; DATA XREF: seg000:2E66↑o
                 test    byte ptr [si+3], 20h
                 jnz     short loc_1316B
                 mov     al, es:[di+16h]
@@ -6961,7 +7043,7 @@ draw_next_number_line endp
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1316B:                              ; CODE XREF: seg000:3147↑j
+loc_1316B:                              ; CODE XREF: verb_look+4↑j
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
                 mov     word ptr [si], 10h
@@ -6976,8 +7058,8 @@ loc_1316B:                              ; CODE XREF: seg000:3147↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1318B:                              ; CODE XREF: seg000:314F↑j
-                                        ; seg000:3153↑j ...
+loc_1318B:                              ; CODE XREF: verb_look+C↑j
+                                        ; verb_look+10↑j ...
                 mov     bp, di
                 mov     di, bx
                 mov     si, 7C4h
@@ -6986,19 +7068,36 @@ loc_1318B:                              ; CODE XREF: seg000:314F↑j
                 mov     cl, 0Ch
                 call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+verb_look       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 4: sound 30h, then on as verb_operate.
+
+verb_operate_4  proc near               ; DATA XREF: seg000:2E58↑o
                 push    ax
                 mov     ax, 30h ; '0'
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 jmp     short loc_131B0
-; ---------------------------------------------------------------------------
+verb_operate_4  endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 7: sound 3Dh, animates the thing and queues event 5.
+
+verb_operate    proc near               ; DATA XREF: seg000:2E5E↑o
+
+; FUNCTION CHUNK AT 31C8 SIZE 00000020 BYTES
+
                 push    ax
                 mov     ax, 3Dh ; '='
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
-loc_131B0:                              ; CODE XREF: seg000:31A6↑j
+loc_131B0:                              ; CODE XREF: verb_operate_4+8↑j
                 test    byte ptr es:[di+0Ch], 4
                 jz      short loc_131C8
                 push    si
@@ -7011,10 +7110,13 @@ loc_131B0:                              ; CODE XREF: seg000:31A6↑j
                 pop     es
                 pop     di
                 pop     si
+verb_operate    endp
+
 ; START OF FUNCTION CHUNK FOR verb_read
+;   ADDITIONAL PARENT FUNCTION verb_operate
 
 loc_131C8:                              ; CODE XREF: verb_read+7↑j
-                                        ; seg000:31B5↑j
+                                        ; verb_operate+D↑j
                 mov     ax, si
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
@@ -7033,7 +7135,7 @@ loc_131C8:                              ; CODE XREF: verb_read+7↑j
 
 ; Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
 
-verb_chest_toggle proc near
+verb_chest_toggle proc near             ; DATA XREF: seg000:2E56↑o
                 cmp     byte ptr es:[di+16h], 8
                 jz      short loc_131F2
                 jmp     loc_132C2
@@ -7195,7 +7297,7 @@ verb_chest_toggle endp
 
 ; Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
 
-verb_drink      proc near
+verb_drink      proc near               ; DATA XREF: seg000:2E62↑o
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
                 mov     word ptr [si], 5
@@ -7292,7 +7394,7 @@ verb_drink      endp ; sp-analysis failed
 
 ; Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
 
-verb_grab       proc near
+verb_grab       proc near               ; DATA XREF: seg000:2E64↑o
                 mov     grabbed_object, si ; Engine entry of the grabbed thing (verb_grab), 0 = none.
                 push    si
                 push    bx
@@ -7311,7 +7413,7 @@ verb_grab       endp
 
 ; Verb 12: puts the carried thing into an open container (content word A[0..1]) or a receptacle, sound 1Eh, event 18.
 
-verb_put_in_container proc near
+verb_put_in_container proc near         ; DATA XREF: seg000:2E68↑o
                 mov     dx, touched_thing ; The thing touched ahead of the player (0 = none).
                 push    di
                 mov     ax, 6
@@ -7378,7 +7480,7 @@ verb_put_in_container endp
 
 ; Verb 13: hold / unhold the carried thing (ds:27A = held thing); holding queues event 27.
 
-verb_hold       proc near
+verb_hold       proc near               ; DATA XREF: seg000:2E6A↑o
                 mov     dx, [si+4]
                 cmp     dx, held_thing  ; The held thing (id) or 0; set by verb_hold.
                 jnz     short loc_13465
@@ -7412,7 +7514,7 @@ verb_hold       endp
 
 ; Verb 15 (insert / give): queues event 26 for the touched thing with the carried thing as argument.
 
-verb_give       proc near
+verb_give       proc near               ; DATA XREF: seg000:2E6E↑o
                 mov     dx, touched_thing ; The thing touched ahead of the player (0 = none).
                 mov     ax, 6
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
@@ -7439,7 +7541,7 @@ verb_give       endp
 
 ; Food: class 17h == 7 queues event 5, otherwise the thing is queued for deletion (thing_queue_delete) and sound 0Ah plays.
 
-verb_eat        proc near
+verb_eat        proc near               ; DATA XREF: seg000:2E6C↑o
                 cmp     byte ptr es:[di+17h], 7
                 jnz     short loc_134EF
                 push    si
@@ -7614,7 +7716,7 @@ message_show_string endp
 
 ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
 
-message_scroll_show proc near           ; CODE XREF: seg000:319A↑p
+message_scroll_show proc near           ; CODE XREF: verb_look+57↑p
                                         ; acl_op_48_look+51↓p ...
                 push    ax
                 push    bx
@@ -10470,7 +10572,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A9↓p
                 add     dx, 0Ah
                 mov     cx, 2
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -10502,7 +10604,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A9↓p
                 mov     dx, si
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -10535,7 +10637,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A9↓p
                 mov     dx, si
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -10587,7 +10689,7 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+102↓p
                 mov     dx, 0A62h
                 mov     cx, 2
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to read
@@ -10623,7 +10725,7 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+102↓p
                 mov     dx, bp
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to read
@@ -10656,7 +10758,7 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+102↓p
                 mov     dx, si
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                add     word ptr ss:byte_6C3A0+3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to read
@@ -12782,7 +12884,7 @@ loc_155E3:                              ; CODE XREF: object_redraw_composed+3C�
                 mov     dl, cl
                 mov     cl, [di+11h]
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ax, [di+2Ah]
                 mov     blit_source_segment, ax
                 mov     si, [di+2Ch]
@@ -12798,7 +12900,7 @@ loc_15628:                              ; CODE XREF: object_redraw_composed+90�
                 lodsw
                 mov     di, ax
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     cl, [di+28h]
                 mov     ch, [di+29h]
                 xor     dh, dh
@@ -12849,7 +12951,7 @@ loc_15693:                              ; CODE XREF: object_redraw_composed+129�
                 mov     redraw_composed_ptr, si
                 mov     di, ax
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 xor     bh, bh
                 mov     bl, [di+10h]
                 sub     bx, redraw_composed_self
@@ -12921,7 +13023,7 @@ loc_1572A:                              ; CODE XREF: object_redraw_composed+12B�
                 mov     dl, [di+28h]
                 mov     ch, [di+29h]
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     bp, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
                 mov     cl, [di+11h]
                 mov     di, bx
@@ -13115,7 +13217,7 @@ loc_15848:                              ; CODE XREF: object_redraw+62↑j
                 mov     blit_source_segment, ax
                 mov     si, [si+2Ch]
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 call    blit_masked_to_buffer_entry ; A jump to the next instruction: falls into the code of blit_masked_to_buffer.
                 pop     ds
                 pop     es
@@ -13164,7 +13266,7 @@ loc_15895:                              ; CODE XREF: object_redraw+D1↑j
 loc_158C9:                              ; CODE XREF: object_redraw+106↑j
                 sub     bx, dx
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     bp, compose_buffer_segment ; Segment of the off screen buffer in which overlapping objects are composed.
                 xor     dl, dl
                 mov     compose_pending_screen_offset, bx
@@ -13249,7 +13351,7 @@ object_redraw_flush proc near           ; CODE XREF: object_redraw+169↑p
                 mov     blit_source_segment, ax
                 mov     si, [si+2Ch]
                 mov     ax, [di+30h]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 call    blit_mask_out   ; Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.
                 mov     si, compose_pending_object_ptr
                 mov     dl, [si+28h]
@@ -13259,7 +13361,7 @@ object_redraw_flush proc near           ; CODE XREF: object_redraw+169↑p
                 mov     ax, compose_buffer_segment ; Segment of the off screen buffer in which overlapping objects are composed.
                 mov     blit_source_segment, ax
                 mov     ax, 0
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     di, [si+0Ch]
                 mov     si, compose_pending_screen_offset
                 call    blit_buffer_to_screen ; Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.
@@ -13291,7 +13393,7 @@ object_redraw_piece_clipped proc near   ; CODE XREF: object_redraw+15F↑j
                 mov     ax, [bp+0Ah]
                 mov     blit_source_segment, ax
                 mov     ax, [bp+0Eh]
-                mov     word ptr ss:byte_6C3A0+3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     al, [bp+0]
                 sub     al, redraw_object_top
                 mov     redraw_piece_bottom, al
@@ -13313,7 +13415,7 @@ object_redraw_piece_clipped proc near   ; CODE XREF: object_redraw+15F↑j
                 xor     ah, ah
                 mul     dl
                 shl     ax, 1
-                add     word ptr ss:byte_6C3A0+3B22h, ax
+                add     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 jmp     short loc_15A4A
 ; ---------------------------------------------------------------------------
 
@@ -13341,7 +13443,7 @@ loc_159F8:                              ; CODE XREF: object_redraw_piece_clipped
                 mov     ch, [bp+3]
                 mul     dl
                 shl     ax, 1
-                add     word ptr ss:byte_6C3A0+3B22h, ax
+                add     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 add     si, ax
                 pop     ax
                 sub     ch, al
@@ -13353,7 +13455,7 @@ loc_159F8:                              ; CODE XREF: object_redraw_piece_clipped
                 sub     al, ch
                 mul     dl
                 shl     ax, 1
-                add     word ptr ss:byte_6C3A0+3B22h, ax
+                add     word ptr ss:vram_row_offsets+3B22h, ax ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 
 loc_15A4A:                              ; CODE XREF: object_redraw_piece_clipped+3D↑j
                                         ; object_redraw_piece_clipped+55↑j ...
@@ -18044,10 +18146,10 @@ loc_17804:                              ; CODE XREF: event_cond_23_add_score+12�
                 cmp     al, 0FFh
                 jz      short loc_1782B
                 call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
-                mov     ax, cs:word_114DF
+                mov     ax, cs:timer_ticks ; Incremented by every timer_isr call (~50 Hz).
 
 loc_17824:                              ; CODE XREF: event_cond_23_add_score+3B↓j
-                cmp     ax, cs:word_114DF
+                cmp     ax, cs:timer_ticks ; Incremented by every timer_isr call (~50 Hz).
                 jz      short loc_17824
 
 loc_1782B:                              ; CODE XREF: event_cond_23_add_score+2D↑j
@@ -18309,7 +18411,7 @@ acl_op_03_resume_anim endp
 
 ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
 
-thing_anim_toggle proc near             ; CODE XREF: seg000:31BF↑p
+thing_anim_toggle proc near             ; CODE XREF: verb_operate+17↑p
                                         ; verb_chest_toggle+D1↑p ...
                 mov     anim_object_ptr, di ; ds offset of the object whose animation is being stepped (anim_step_object).
                 xor     ah, ah
@@ -20482,7 +20584,7 @@ acl_op_48_look  endp
 ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
 
 describe_item_text proc near            ; CODE XREF: rucksack_describe_selected+89↑p
-                                        ; seg000:3192↑p ...
+                                        ; verb_look+4F↑p ...
 
 ; FUNCTION CHUNK AT 8590 SIZE 00000115 BYTES
 ; FUNCTION CHUNK AT 86A6 SIZE 0000000D BYTES
@@ -22170,7 +22272,7 @@ sprite_blit     proc near               ; CODE XREF: panel_draw_verb_icon+30↑p
                 push    es
                 push    ds
                 push    ax
-                mov     word ptr ss:byte_6C3A0+3B22h, 0
+                mov     word ptr ss:vram_row_offsets+3B22h, 0 ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     di, dx
                 shl     di, 1
                 mov     di, ss:[di+0]
@@ -22197,26 +22299,16 @@ sprite_blit     endp
 
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                setalc
-                mov     ss, bp
-                assume ss:nothing
-                nop
-                push    sp
-                xchg    ax, bx
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
-                push    di
-                xchg    ax, si
+sprite_blit_mode_table dw offset sprite_blit_mode1 ; Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
+                dw offset sprite_blit_mode2 ; Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
+                dw offset sprite_blit_mode3 ; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
+                dw offset sprite_blit_wide ; Sprites 4 or more words wide.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -22234,7 +22326,12 @@ sprite_blit_dispatch proc near          ; CODE XREF: object_redraw_composed+BD�
                 jmp     ax
 sprite_blit_dispatch endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Sprites 1 word wide.
+
+sprite_blit_mode1 proc near             ; DATA XREF: seg000:sprite_blit_mode_table↑o
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -22243,13 +22340,13 @@ sprite_blit_dispatch endp
                 jz      short loc_18EE5
                 inc     di
 
-loc_18EE5:                              ; CODE XREF: seg000:8EE2↑j
+loc_18EE5:                              ; CODE XREF: sprite_blit_mode1+C↑j
                 and     cl, 7
                 jnz     short loc_18EED
                 jmp     loc_1900A
 ; ---------------------------------------------------------------------------
 
-loc_18EED:                              ; CODE XREF: seg000:8EE8↑j
+loc_18EED:                              ; CODE XREF: sprite_blit_mode1+12↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22270,7 +22367,7 @@ loc_18EED:                              ; CODE XREF: seg000:8EE8↑j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F0C:                              ; CODE XREF: seg000:8F27↓j
+loc_18F0C:                              ; CODE XREF: sprite_blit_mode1+51↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22285,7 +22382,7 @@ loc_18F0C:                              ; CODE XREF: seg000:8F27↓j
                 dec     dh
                 jnz     short loc_18F0C
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22314,7 +22411,7 @@ loc_18F0C:                              ; CODE XREF: seg000:8F27↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F4F:                              ; CODE XREF: seg000:8F63↓j
+loc_18F4F:                              ; CODE XREF: sprite_blit_mode1+8D↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22326,7 +22423,7 @@ loc_18F4F:                              ; CODE XREF: seg000:8F63↓j
                 dec     dh
                 jnz     short loc_18F4F
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22340,7 +22437,7 @@ loc_18F4F:                              ; CODE XREF: seg000:8F63↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18F83:                              ; CODE XREF: seg000:8F97↓j
+loc_18F83:                              ; CODE XREF: sprite_blit_mode1+C1↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22352,7 +22449,7 @@ loc_18F83:                              ; CODE XREF: seg000:8F97↓j
                 dec     dh
                 jnz     short loc_18F83
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22366,7 +22463,7 @@ loc_18F83:                              ; CODE XREF: seg000:8F97↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18FB7:                              ; CODE XREF: seg000:8FCB↓j
+loc_18FB7:                              ; CODE XREF: sprite_blit_mode1+F5↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22378,7 +22475,7 @@ loc_18FB7:                              ; CODE XREF: seg000:8FCB↓j
                 dec     dh
                 jnz     short loc_18FB7
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22392,7 +22489,7 @@ loc_18FB7:                              ; CODE XREF: seg000:8FCB↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_18FEB:                              ; CODE XREF: seg000:8FFF↓j
+loc_18FEB:                              ; CODE XREF: sprite_blit_mode1+129↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22404,14 +22501,14 @@ loc_18FEB:                              ; CODE XREF: seg000:8FFF↓j
                 dec     dh
                 jnz     short loc_18FEB
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1900A:                              ; CODE XREF: seg000:8EEA↑j
+loc_1900A:                              ; CODE XREF: sprite_blit_mode1+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22430,7 +22527,7 @@ loc_1900A:                              ; CODE XREF: seg000:8EEA↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19024:                              ; CODE XREF: seg000:9032↓j
+loc_19024:                              ; CODE XREF: sprite_blit_mode1+15C↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -22439,7 +22536,7 @@ loc_19024:                              ; CODE XREF: seg000:9032↓j
                 dec     cl
                 jnz     short loc_19024
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22466,14 +22563,14 @@ loc_19024:                              ; CODE XREF: seg000:9032↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19055:                              ; CODE XREF: seg000:905E↓j
+loc_19055:                              ; CODE XREF: sprite_blit_mode1+188↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
                 dec     cl
                 jnz     short loc_19055
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22485,14 +22582,14 @@ loc_19055:                              ; CODE XREF: seg000:905E↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19079:                              ; CODE XREF: seg000:9082↓j
+loc_19079:                              ; CODE XREF: sprite_blit_mode1+1AC↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
                 dec     cl
                 jnz     short loc_19079
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22504,14 +22601,14 @@ loc_19079:                              ; CODE XREF: seg000:9082↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1909D:                              ; CODE XREF: seg000:90A6↓j
+loc_1909D:                              ; CODE XREF: sprite_blit_mode1+1D0↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
                 dec     cl
                 jnz     short loc_1909D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22523,17 +22620,19 @@ loc_1909D:                              ; CODE XREF: seg000:90A6↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_190C1:                              ; CODE XREF: seg000:90CA↓j
+loc_190C1:                              ; CODE XREF: sprite_blit_mode1+1F4↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 28h ; '('
                 dec     cl
                 jnz     short loc_190C1
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+sprite_blit_mode1 endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -22541,6 +22640,7 @@ loc_190C1:                              ; CODE XREF: seg000:90CA↓j
 
 sprite_blit_mode2 proc near             ; CODE XREF: object_list_draw+40↓p
                                         ; room_draw_floor+9C↓p
+                                        ; DATA XREF: ...
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -22602,7 +22702,7 @@ loc_1910A:                              ; CODE XREF: sprite_blit_mode2+66↓j
                 jnz     short loc_1910A
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22652,7 +22752,7 @@ loc_19163:                              ; CODE XREF: sprite_blit_mode2+B3↓j
                 jnz     short loc_19163
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22687,7 +22787,7 @@ loc_191A8:                              ; CODE XREF: sprite_blit_mode2+F8↓j
                 jnz     short loc_191A8
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22722,7 +22822,7 @@ loc_191ED:                              ; CODE XREF: sprite_blit_mode2+13D↓j
                 jnz     short loc_191ED
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22757,7 +22857,7 @@ loc_19232:                              ; CODE XREF: sprite_blit_mode2+182↓j
                 jnz     short loc_19232
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
@@ -22796,7 +22896,7 @@ loc_1927D:                              ; CODE XREF: sprite_blit_mode2+1C0↓j
                 dec     dl
                 jnz     short loc_1927D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22833,7 +22933,7 @@ loc_192B8:                              ; CODE XREF: sprite_blit_mode2+1F3↓j
                 dec     bl
                 jnz     short loc_192B8
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22855,7 +22955,7 @@ loc_192E3:                              ; CODE XREF: sprite_blit_mode2+21E↓j
                 dec     bl
                 jnz     short loc_192E3
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22877,7 +22977,7 @@ loc_1930E:                              ; CODE XREF: sprite_blit_mode2+249↓j
                 dec     bl
                 jnz     short loc_1930E
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -22899,7 +22999,7 @@ loc_19339:                              ; CODE XREF: sprite_blit_mode2+274↓j
                 dec     bl
                 jnz     short loc_19339
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
@@ -22911,6 +23011,7 @@ sprite_blit_mode2 endp
 ; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
 
 sprite_blit_mode3 proc near             ; CODE XREF: object_list_draw+33↓p
+                                        ; DATA XREF: seg000:8EB6↑o
                 push    ds
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
@@ -22982,7 +23083,7 @@ loc_19389:                              ; CODE XREF: sprite_blit_mode3+7C↓j
                 jnz     short loc_19389
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23040,7 +23141,7 @@ loc_193F8:                              ; CODE XREF: sprite_blit_mode3+DA↓j
                 jnz     short loc_193F8
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23083,7 +23184,7 @@ loc_1944E:                              ; CODE XREF: sprite_blit_mode3+130↓j
                 jnz     short loc_1944E
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23126,7 +23227,7 @@ loc_194A4:                              ; CODE XREF: sprite_blit_mode3+186↓j
                 jnz     short loc_194A4
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23169,7 +23270,7 @@ loc_194FA:                              ; CODE XREF: sprite_blit_mode3+1DC↓j
                 jnz     short loc_194FA
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
@@ -23214,7 +23315,7 @@ loc_19556:                              ; CODE XREF: sprite_blit_mode3+228↓j
                 dec     cl
                 jnz     short loc_19556
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23254,7 +23355,7 @@ loc_1959F:                              ; CODE XREF: sprite_blit_mode3+262↓j
                 dec     cl
                 jnz     short loc_1959F
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23279,7 +23380,7 @@ loc_195D1:                              ; CODE XREF: sprite_blit_mode3+294↓j
                 dec     cl
                 jnz     short loc_195D1
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23304,7 +23405,7 @@ loc_19603:                              ; CODE XREF: sprite_blit_mode3+2C6↓j
                 dec     cl
                 jnz     short loc_19603
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23329,20 +23430,26 @@ loc_19635:                              ; CODE XREF: sprite_blit_mode3+2F8↓j
                 dec     cl
                 jnz     short loc_19635
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 sprite_blit_mode3 endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Sprites 4 or more words wide.
+
+sprite_blit_wide proc near              ; DATA XREF: seg000:8EB8↑o
+                                        ; seg000:8EBA↑o ...
                 push    ds
-                mov     ss:3B1Eh, dl
+                mov     ss:vram_row_offsets+3B1Eh, dl
                 xor     dh, dh
                 shl     dx, 1
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 mov     es, blit_source_segment
                 mov     ds, vram_page_1 ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
                 assume ds:nothing
@@ -23350,13 +23457,13 @@ sprite_blit_mode3 endp
                 jz      short loc_19678
                 inc     di
 
-loc_19678:                              ; CODE XREF: seg000:9675↑j
+loc_19678:                              ; CODE XREF: sprite_blit_wide+1E↑j
                 and     cl, 7
                 jnz     short loc_19680
                 jmp     loc_198D6
 ; ---------------------------------------------------------------------------
 
-loc_19680:                              ; CODE XREF: seg000:967B↑j
+loc_19680:                              ; CODE XREF: sprite_blit_wide+24↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23375,18 +23482,18 @@ loc_19680:                              ; CODE XREF: seg000:967B↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1969A:                              ; CODE XREF: seg000:96FB↓j
+loc_1969A:                              ; CODE XREF: sprite_blit_wide+A4↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_196A4:                              ; CODE XREF: seg000:96EE↓j
+loc_196A4:                              ; CODE XREF: sprite_blit_wide+97↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_196AC:                              ; CODE XREF: seg000:96B2↓j
+loc_196AC:                              ; CODE XREF: sprite_blit_wide+5B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23396,20 +23503,20 @@ loc_196AC:                              ; CODE XREF: seg000:96B2↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_196CD
                 not     dl
                 and     [di], dl
                 jmp     short loc_196F4
 ; ---------------------------------------------------------------------------
 
-loc_196CD:                              ; CODE XREF: seg000:96C5↑j
+loc_196CD:                              ; CODE XREF: sprite_blit_wide+6E↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_196D5:                              ; CODE XREF: seg000:96DB↓j
+loc_196D5:                              ; CODE XREF: sprite_blit_wide+84↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23419,17 +23526,17 @@ loc_196D5:                              ; CODE XREF: seg000:96DB↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_196A4
                 not     bh
                 and     [di], bh
 
-loc_196F4:                              ; CODE XREF: seg000:96CB↑j
-                add     di, ss:3B20h
+loc_196F4:                              ; CODE XREF: sprite_blit_wide+74↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1969A
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23456,18 +23563,18 @@ loc_196F4:                              ; CODE XREF: seg000:96CB↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1971E:                              ; CODE XREF: seg000:9775↓j
+loc_1971E:                              ; CODE XREF: sprite_blit_wide+11E↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_19728:                              ; CODE XREF: seg000:976A↓j
+loc_19728:                              ; CODE XREF: sprite_blit_wide+113↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_19730:                              ; CODE XREF: seg000:9736↓j
+loc_19730:                              ; CODE XREF: sprite_blit_wide+DF↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23476,19 +23583,19 @@ loc_19730:                              ; CODE XREF: seg000:9736↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1974C
                 or      [di], dl
                 jmp     short loc_1976E
 ; ---------------------------------------------------------------------------
 
-loc_1974C:                              ; CODE XREF: seg000:9746↑j
+loc_1974C:                              ; CODE XREF: sprite_blit_wide+EF↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_19754:                              ; CODE XREF: seg000:975A↓j
+loc_19754:                              ; CODE XREF: sprite_blit_wide+103↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23497,16 +23604,16 @@ loc_19754:                              ; CODE XREF: seg000:975A↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_19728
                 or      [di], bh
 
-loc_1976E:                              ; CODE XREF: seg000:974A↑j
-                add     di, ss:3B20h
+loc_1976E:                              ; CODE XREF: sprite_blit_wide+F3↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1971E
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23518,18 +23625,18 @@ loc_1976E:                              ; CODE XREF: seg000:974A↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19790:                              ; CODE XREF: seg000:97E7↓j
+loc_19790:                              ; CODE XREF: sprite_blit_wide+190↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1979A:                              ; CODE XREF: seg000:97DC↓j
+loc_1979A:                              ; CODE XREF: sprite_blit_wide+185↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_197A2:                              ; CODE XREF: seg000:97A8↓j
+loc_197A2:                              ; CODE XREF: sprite_blit_wide+151↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23538,19 +23645,19 @@ loc_197A2:                              ; CODE XREF: seg000:97A8↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_197BE
                 or      [di], dl
                 jmp     short loc_197E0
 ; ---------------------------------------------------------------------------
 
-loc_197BE:                              ; CODE XREF: seg000:97B8↑j
+loc_197BE:                              ; CODE XREF: sprite_blit_wide+161↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_197C6:                              ; CODE XREF: seg000:97CC↓j
+loc_197C6:                              ; CODE XREF: sprite_blit_wide+175↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23559,16 +23666,16 @@ loc_197C6:                              ; CODE XREF: seg000:97CC↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1979A
                 or      [di], bh
 
-loc_197E0:                              ; CODE XREF: seg000:97BC↑j
-                add     di, ss:3B20h
+loc_197E0:                              ; CODE XREF: sprite_blit_wide+165↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_19790
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23580,18 +23687,18 @@ loc_197E0:                              ; CODE XREF: seg000:97BC↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19802:                              ; CODE XREF: seg000:9859↓j
+loc_19802:                              ; CODE XREF: sprite_blit_wide+202↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1980C:                              ; CODE XREF: seg000:984E↓j
+loc_1980C:                              ; CODE XREF: sprite_blit_wide+1F7↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_19814:                              ; CODE XREF: seg000:981A↓j
+loc_19814:                              ; CODE XREF: sprite_blit_wide+1C3↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23600,19 +23707,19 @@ loc_19814:                              ; CODE XREF: seg000:981A↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_19830
                 or      [di], dl
                 jmp     short loc_19852
 ; ---------------------------------------------------------------------------
 
-loc_19830:                              ; CODE XREF: seg000:982A↑j
+loc_19830:                              ; CODE XREF: sprite_blit_wide+1D3↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_19838:                              ; CODE XREF: seg000:983E↓j
+loc_19838:                              ; CODE XREF: sprite_blit_wide+1E7↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23621,16 +23728,16 @@ loc_19838:                              ; CODE XREF: seg000:983E↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1980C
                 or      [di], bh
 
-loc_19852:                              ; CODE XREF: seg000:982E↑j
-                add     di, ss:3B20h
+loc_19852:                              ; CODE XREF: sprite_blit_wide+1D7↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_19802
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23642,18 +23749,18 @@ loc_19852:                              ; CODE XREF: seg000:982E↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19874:                              ; CODE XREF: seg000:98CB↓j
+loc_19874:                              ; CODE XREF: sprite_blit_wide+274↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1987E:                              ; CODE XREF: seg000:98C0↓j
+loc_1987E:                              ; CODE XREF: sprite_blit_wide+269↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_19886:                              ; CODE XREF: seg000:988C↓j
+loc_19886:                              ; CODE XREF: sprite_blit_wide+235↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -23662,19 +23769,19 @@ loc_19886:                              ; CODE XREF: seg000:988C↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_198A2
                 or      [di], dl
                 jmp     short loc_198C4
 ; ---------------------------------------------------------------------------
 
-loc_198A2:                              ; CODE XREF: seg000:989C↑j
+loc_198A2:                              ; CODE XREF: sprite_blit_wide+245↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_198AA:                              ; CODE XREF: seg000:98B0↓j
+loc_198AA:                              ; CODE XREF: sprite_blit_wide+259↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -23683,23 +23790,23 @@ loc_198AA:                              ; CODE XREF: seg000:98B0↓j
                 xchg    al, ah
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1987E
                 or      [di], bh
 
-loc_198C4:                              ; CODE XREF: seg000:98A0↑j
-                add     di, ss:3B20h
+loc_198C4:                              ; CODE XREF: sprite_blit_wide+249↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_19874
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_198D6:                              ; CODE XREF: seg000:967D↑j
+loc_198D6:                              ; CODE XREF: sprite_blit_wide+26↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23718,23 +23825,23 @@ loc_198D6:                              ; CODE XREF: seg000:967D↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_198F0:                              ; CODE XREF: seg000:9912↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_198F0:                              ; CODE XREF: sprite_blit_wide+2BB↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_198F8:                              ; CODE XREF: seg000:9909↓j
+loc_198F8:                              ; CODE XREF: sprite_blit_wide+2B2↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
                 and     [di+1], ah
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_198F8
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_198F0
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -23761,21 +23868,21 @@ loc_198F8:                              ; CODE XREF: seg000:9909↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19935:                              ; CODE XREF: seg000:9952↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_19935:                              ; CODE XREF: sprite_blit_wide+2FB↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1993D:                              ; CODE XREF: seg000:9949↓j
+loc_1993D:                              ; CODE XREF: sprite_blit_wide+2F2↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1993D
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_19935
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23787,21 +23894,21 @@ loc_1993D:                              ; CODE XREF: seg000:9949↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1996D:                              ; CODE XREF: seg000:998A↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1996D:                              ; CODE XREF: sprite_blit_wide+333↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_19975:                              ; CODE XREF: seg000:9981↓j
+loc_19975:                              ; CODE XREF: sprite_blit_wide+32A↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_19975
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1996D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23813,21 +23920,21 @@ loc_19975:                              ; CODE XREF: seg000:9981↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_199A5:                              ; CODE XREF: seg000:99C2↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_199A5:                              ; CODE XREF: sprite_blit_wide+36B↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_199AD:                              ; CODE XREF: seg000:99B9↓j
+loc_199AD:                              ; CODE XREF: sprite_blit_wide+362↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_199AD
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_199A5
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23839,24 +23946,26 @@ loc_199AD:                              ; CODE XREF: seg000:99B9↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_199DD:                              ; CODE XREF: seg000:99FA↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_199DD:                              ; CODE XREF: sprite_blit_wide+3A3↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_199E5:                              ; CODE XREF: seg000:99F1↓j
+loc_199E5:                              ; CODE XREF: sprite_blit_wide+39A↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_199E5
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_199DD
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+sprite_blit_wide endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -24756,9 +24865,18 @@ loc_19E08:                              ; CODE XREF: key_wait_nonzero+E↑j
 key_wait_nonzero endp
 
 ; ---------------------------------------------------------------------------
-                db 5Bh, 9Eh, 85h, 9Eh, 0B4h, 9Eh, 0E8h, 9Eh, 0E8h, 9Eh
-                db 0E8h, 9Eh, 0E8h, 9Eh, 0E8h, 9Eh, 0E8h, 9Eh, 0E8h, 9Eh
-                db 0E8h, 9Eh, 0E8h, 9Eh
+blit_clear_region_table dw offset blit_clear_region_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_clear_region_w2 ; Width 2 words.
+                dw offset blit_clear_region_w3 ; Width 3 words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
+                dw offset blit_clear_region_wide ; Width of 4 or more words.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -24775,7 +24893,7 @@ blit_clear_region proc near             ; CODE XREF: object_redraw+13A↑p
                 mul     dl
                 shl     ax, 1
                 add     si, ax
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 test    cl, 8
                 jz      short loc_19E4D
                 inc     di
@@ -24789,7 +24907,12 @@ loc_19E4D:                              ; CODE XREF: blit_clear_region+19↑j
                 jmp     ax
 blit_clear_region endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_clear_region_w1 proc near          ; DATA XREF: seg000:blit_clear_region_table↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24813,18 +24936,25 @@ blit_clear_region endp
                 mov     cl, ch
                 xor     ax, ax
 
-loc_19E73:                              ; CODE XREF: seg000:9E7A↓j
+loc_19E73:                              ; CODE XREF: blit_clear_region_w1+1F↓j
                 mov     [di], ax
                 add     di, 28h ; '('
                 dec     cl
                 jnz     short loc_19E73
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_clear_region_w2 proc near          ; DATA XREF: seg000:9E1B↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24848,7 +24978,7 @@ loc_19E73:                              ; CODE XREF: seg000:9E7A↓j
                 mov     bl, ch
                 xor     ax, ax
 
-loc_19E9D:                              ; CODE XREF: seg000:9EA9↓j
+loc_19E9D:                              ; CODE XREF: blit_clear_region_w2+24↓j
                 mov     [di], ax
                 add     di, 2
                 mov     [di], ax
@@ -24856,12 +24986,19 @@ loc_19E9D:                              ; CODE XREF: seg000:9EA9↓j
                 dec     bl
                 jnz     short loc_19E9D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_clear_region_w3 proc near          ; DATA XREF: seg000:9E1D↑o
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24885,7 +25022,7 @@ loc_19E9D:                              ; CODE XREF: seg000:9EA9↓j
                 mov     cl, ch
                 xor     ax, ax
 
-loc_19ECC:                              ; CODE XREF: seg000:9EDD↓j
+loc_19ECC:                              ; CODE XREF: blit_clear_region_w3+29↓j
                 mov     [di], ax
                 add     di, 2
                 mov     [di], ax
@@ -24895,18 +25032,26 @@ loc_19ECC:                              ; CODE XREF: seg000:9EDD↓j
                 dec     cl
                 jnz     short loc_19ECC
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_clear_region_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_clear_region_wide proc near        ; DATA XREF: seg000:9E1F↑o
+                                        ; seg000:9E21↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -24929,28 +25074,39 @@ loc_19ECC:                              ; CODE XREF: seg000:9EDD↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19F0F:                              ; CODE XREF: seg000:9F2C↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_19F0F:                              ; CODE XREF: blit_clear_region_wide+44↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_19F17:                              ; CODE XREF: seg000:9F23↓j
+loc_19F17:                              ; CODE XREF: blit_clear_region_wide+3B↓j
                 xor     ax, ax
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_19F17
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_19F0F
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+blit_clear_region_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 79h, 9Fh, 0AFh, 0A0h, 11h, 0A2h, 0C7h, 0A3h, 0C7h, 0A3h
-                db 0C7h, 0A3h, 0C7h, 0A3h, 0C7h, 0A3h, 0C7h, 0A3h, 0C7h
-                db 0A3h, 0C7h, 0A3h, 0C7h, 0A3h
+blit_copy_to_buffer_table dw offset blit_copy_to_buffer_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_copy_to_buffer_w2 ; Width 2 words.
+                dw offset blit_copy_to_buffer_w3 ; Width 3 words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_copy_to_buffer_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -24966,7 +25122,7 @@ blit_copy_to_buffer proc near           ; CODE XREF: object_redraw_composed+10B�
                 mul     dl
                 shl     ax, 1
                 add     si, ax
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 test    cl, 8
                 jz      short loc_19F6B
                 inc     di
@@ -24980,13 +25136,18 @@ loc_19F6B:                              ; CODE XREF: blit_copy_to_buffer+19↑j
                 jmp     ax
 blit_copy_to_buffer endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_copy_to_buffer_w1 proc near        ; DATA XREF: seg000:blit_copy_to_buffer_table↑o
                 and     cl, 7
                 jnz     short loc_19F81
                 jmp     loc_1A03A
 ; ---------------------------------------------------------------------------
 
-loc_19F81:                              ; CODE XREF: seg000:9F7C↑j
+loc_19F81:                              ; CODE XREF: blit_copy_to_buffer_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25011,7 +25172,7 @@ loc_19F81:                              ; CODE XREF: seg000:9F7C↑j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19F9C:                              ; CODE XREF: seg000:9FAE↓j
+loc_19F9C:                              ; CODE XREF: blit_copy_to_buffer_w1+35↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25023,7 +25184,7 @@ loc_19F9C:                              ; CODE XREF: seg000:9FAE↓j
                 dec     dh
                 jnz     short loc_19F9C
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25033,7 +25194,7 @@ loc_19F9C:                              ; CODE XREF: seg000:9FAE↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19FC7:                              ; CODE XREF: seg000:9FD9↓j
+loc_19FC7:                              ; CODE XREF: blit_copy_to_buffer_w1+60↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25045,7 +25206,7 @@ loc_19FC7:                              ; CODE XREF: seg000:9FD9↓j
                 dec     dh
                 jnz     short loc_19FC7
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25055,7 +25216,7 @@ loc_19FC7:                              ; CODE XREF: seg000:9FD9↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_19FF2:                              ; CODE XREF: seg000:A004↓j
+loc_19FF2:                              ; CODE XREF: blit_copy_to_buffer_w1+8B↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25067,7 +25228,7 @@ loc_19FF2:                              ; CODE XREF: seg000:A004↓j
                 dec     dh
                 jnz     short loc_19FF2
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25077,7 +25238,7 @@ loc_19FF2:                              ; CODE XREF: seg000:A004↓j
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1A01D:                              ; CODE XREF: seg000:A02F↓j
+loc_1A01D:                              ; CODE XREF: blit_copy_to_buffer_w1+B6↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25089,14 +25250,14 @@ loc_1A01D:                              ; CODE XREF: seg000:A02F↓j
                 dec     dh
                 jnz     short loc_1A01D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A03A:                              ; CODE XREF: seg000:9F7E↑j
+loc_1A03A:                              ; CODE XREF: blit_copy_to_buffer_w1+5↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25119,13 +25280,13 @@ loc_1A03A:                              ; CODE XREF: seg000:9F7E↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A050:                              ; CODE XREF: seg000:A056↓j
+loc_1A050:                              ; CODE XREF: blit_copy_to_buffer_w1+DD↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
                 jnz     short loc_1A050
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25133,13 +25294,13 @@ loc_1A050:                              ; CODE XREF: seg000:A056↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A06A:                              ; CODE XREF: seg000:A070↓j
+loc_1A06A:                              ; CODE XREF: blit_copy_to_buffer_w1+F7↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
                 jnz     short loc_1A06A
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25147,13 +25308,13 @@ loc_1A06A:                              ; CODE XREF: seg000:A070↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A084:                              ; CODE XREF: seg000:A08A↓j
+loc_1A084:                              ; CODE XREF: blit_copy_to_buffer_w1+111↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
                 jnz     short loc_1A084
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25161,18 +25322,30 @@ loc_1A084:                              ; CODE XREF: seg000:A08A↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A09E:                              ; CODE XREF: seg000:A0A4↓j
+loc_1A09E:                              ; CODE XREF: blit_copy_to_buffer_w1+12B↓j
                 movsw
                 add     di, 26h ; '&'
                 dec     bl
                 jnz     short loc_1A09E
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_copy_to_buffer_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_copy_to_buffer_w2 proc near        ; DATA XREF: seg000:9F39↑o
+
+; FUNCTION CHUNK AT A12A SIZE 00000023 BYTES
+; FUNCTION CHUNK AT A17E SIZE 00000023 BYTES
+; FUNCTION CHUNK AT A1D2 SIZE 00000023 BYTES
+
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25197,13 +25370,13 @@ loc_1A09E:                              ; CODE XREF: seg000:A0A4↓j
                 jmp     loc_1A1D2
 ; ---------------------------------------------------------------------------
 
-loc_1A0C9:                              ; CODE XREF: seg000:A0C4↑j
+loc_1A0C9:                              ; CODE XREF: blit_copy_to_buffer_w2+15↑j
                 cmp     cl, 6
                 jnz     short loc_1A0D1
                 jmp     loc_1A17E
 ; ---------------------------------------------------------------------------
 
-loc_1A0D1:                              ; CODE XREF: seg000:A0CC↑j
+loc_1A0D1:                              ; CODE XREF: blit_copy_to_buffer_w2+1D↑j
                 cmp     cl, 4
                 jz      short loc_1A12A
                 call    blit_copy_w2_plane_shifted ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
@@ -25225,14 +25398,16 @@ loc_1A0D1:                              ; CODE XREF: seg000:A0CC↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_copy_to_buffer_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
 
-blit_copy_w2_plane_shifted proc near    ; CODE XREF: seg000:A0D6↑p
-                                        ; seg000:A0E0↑p ...
+blit_copy_w2_plane_shifted proc near    ; CODE XREF: blit_copy_to_buffer_w2+27↑p
+                                        ; blit_copy_to_buffer_w2+31↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25258,13 +25433,14 @@ loc_1A101:                              ; CODE XREF: blit_copy_w2_plane_shifted+
                 jnz     short loc_1A101
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 retn
 blit_copy_w2_plane_shifted endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A12A:                              ; CODE XREF: seg000:A0D4↑j
+loc_1A12A:                              ; CODE XREF: blit_copy_to_buffer_w2+25↑j
                 call    blit_copy_w2_plane_shift4 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25284,14 +25460,15 @@ loc_1A12A:                              ; CODE XREF: seg000:A0D4↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
 
-blit_copy_w2_plane_shift4 proc near     ; CODE XREF: seg000:loc_1A12A↑p
-                                        ; seg000:A134↑p ...
+blit_copy_w2_plane_shift4 proc near     ; CODE XREF: blit_copy_to_buffer_w2:loc_1A12A↑p
+                                        ; blit_copy_to_buffer_w2+85↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25317,13 +25494,14 @@ loc_1A155:                              ; CODE XREF: blit_copy_w2_plane_shift4+2
                 jnz     short loc_1A155
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 retn
 blit_copy_w2_plane_shift4 endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A17E:                              ; CODE XREF: seg000:A0CE↑j
+loc_1A17E:                              ; CODE XREF: blit_copy_to_buffer_w2+1F↑j
                 call    blit_copy_w2_plane_shift6 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25343,14 +25521,15 @@ loc_1A17E:                              ; CODE XREF: seg000:A0CE↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
 
-blit_copy_w2_plane_shift6 proc near     ; CODE XREF: seg000:loc_1A17E↑p
-                                        ; seg000:A188↑p ...
+blit_copy_w2_plane_shift6 proc near     ; CODE XREF: blit_copy_to_buffer_w2:loc_1A17E↑p
+                                        ; blit_copy_to_buffer_w2+D9↑p ...
                 push    cx
                 mov     bp, di
                 mov     bx, 0FF00h
@@ -25376,13 +25555,14 @@ loc_1A1A9:                              ; CODE XREF: blit_copy_w2_plane_shift6+2
                 jnz     short loc_1A1A9
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 retn
 blit_copy_w2_plane_shift6 endp
 
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
 
-loc_1A1D2:                              ; CODE XREF: seg000:A0C6↑j
+loc_1A1D2:                              ; CODE XREF: blit_copy_to_buffer_w2+17↑j
                 call    blit_copy_w2_plane_unshifted ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25402,14 +25582,15 @@ loc_1A1D2:                              ; CODE XREF: seg000:A0C6↑j
                 pop     ds
                 assume ds:seg002
                 retn
+; END OF FUNCTION CHUNK FOR blit_copy_to_buffer_w2
                 assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
 ; blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
 
-blit_copy_w2_plane_unshifted proc near  ; CODE XREF: seg000:loc_1A1D2↑p
-                                        ; seg000:A1DC↑p ...
+blit_copy_w2_plane_unshifted proc near  ; CODE XREF: blit_copy_to_buffer_w2:loc_1A1D2↑p
+                                        ; blit_copy_to_buffer_w2+12D↑p ...
                 mov     dx, cx
                 mov     bp, di
                 mov     bl, ch
@@ -25421,18 +25602,23 @@ loc_1A1FB:                              ; CODE XREF: blit_copy_w2_plane_unshifte
                 dec     bl
                 jnz     short loc_1A1FB
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     cx, dx
                 retn
 blit_copy_w2_plane_unshifted endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_copy_to_buffer_w3 proc near        ; DATA XREF: seg000:9F3B↑o
                 and     cl, 7
                 jnz     short loc_1A219
                 jmp     loc_1A332
 ; ---------------------------------------------------------------------------
 
-loc_1A219:                              ; CODE XREF: seg000:A214↑j
+loc_1A219:                              ; CODE XREF: blit_copy_to_buffer_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25457,7 +25643,7 @@ loc_1A219:                              ; CODE XREF: seg000:A214↑j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A233:                              ; CODE XREF: seg000:A25D↓j
+loc_1A233:                              ; CODE XREF: blit_copy_to_buffer_w3+4C↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25484,7 +25670,7 @@ loc_1A233:                              ; CODE XREF: seg000:A25D↓j
                 jnz     short loc_1A233
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25494,7 +25680,7 @@ loc_1A233:                              ; CODE XREF: seg000:A25D↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A276:                              ; CODE XREF: seg000:A2A0↓j
+loc_1A276:                              ; CODE XREF: blit_copy_to_buffer_w3+8F↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25521,7 +25707,7 @@ loc_1A276:                              ; CODE XREF: seg000:A2A0↓j
                 jnz     short loc_1A276
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25531,7 +25717,7 @@ loc_1A276:                              ; CODE XREF: seg000:A2A0↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A2B9:                              ; CODE XREF: seg000:A2E3↓j
+loc_1A2B9:                              ; CODE XREF: blit_copy_to_buffer_w3+D2↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25558,7 +25744,7 @@ loc_1A2B9:                              ; CODE XREF: seg000:A2E3↓j
                 jnz     short loc_1A2B9
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25568,7 +25754,7 @@ loc_1A2B9:                              ; CODE XREF: seg000:A2E3↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A2FC:                              ; CODE XREF: seg000:A326↓j
+loc_1A2FC:                              ; CODE XREF: blit_copy_to_buffer_w3+115↓j
                 lodsw
                 ror     ax, cl
                 mov     dl, al
@@ -25595,14 +25781,14 @@ loc_1A2FC:                              ; CODE XREF: seg000:A326↓j
                 jnz     short loc_1A2FC
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A332:                              ; CODE XREF: seg000:A216↑j
+loc_1A332:                              ; CODE XREF: blit_copy_to_buffer_w3+5↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25626,14 +25812,14 @@ loc_1A332:                              ; CODE XREF: seg000:A216↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A34A:                              ; CODE XREF: seg000:A354↓j
+loc_1A34A:                              ; CODE XREF: blit_copy_to_buffer_w3+143↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
                 dec     bl
                 jnz     short loc_1A34A
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     cx, dx
                 mov     dx, 3C4h
                 mov     ax, 202h
@@ -25643,14 +25829,14 @@ loc_1A34A:                              ; CODE XREF: seg000:A354↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A36C:                              ; CODE XREF: seg000:A376↓j
+loc_1A36C:                              ; CODE XREF: blit_copy_to_buffer_w3+165↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
                 dec     bl
                 jnz     short loc_1A36C
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     cx, dx
                 mov     dx, 3C4h
                 mov     ax, 402h
@@ -25660,14 +25846,14 @@ loc_1A36C:                              ; CODE XREF: seg000:A376↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A38E:                              ; CODE XREF: seg000:A398↓j
+loc_1A38E:                              ; CODE XREF: blit_copy_to_buffer_w3+187↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
                 dec     bl
                 jnz     short loc_1A38E
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     cx, dx
                 mov     dx, 3C4h
                 mov     ax, 802h
@@ -25677,26 +25863,34 @@ loc_1A38E:                              ; CODE XREF: seg000:A398↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A3B0:                              ; CODE XREF: seg000:A3BA↓j
+loc_1A3B0:                              ; CODE XREF: blit_copy_to_buffer_w3+1A9↓j
                 mov     cx, 3
                 rep movsw
                 add     di, 22h ; '"'
                 dec     bl
                 jnz     short loc_1A3B0
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     cx, dx
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_copy_to_buffer_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_copy_to_buffer_wide proc near      ; DATA XREF: seg000:9F3D↑o
+                                        ; seg000:9F3F↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 mov     ax, es
                 mov     dx, ds
                 mov     es, dx
@@ -25725,22 +25919,22 @@ loc_1A3B0:                              ; CODE XREF: seg000:A3BA↓j
                 jmp     loc_1A5A1
 ; ---------------------------------------------------------------------------
 
-loc_1A3FA:                              ; CODE XREF: seg000:A3F5↑j
+loc_1A3FA:                              ; CODE XREF: blit_copy_to_buffer_wide+2E↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A3FE:                              ; CODE XREF: seg000:A455↓j
+loc_1A3FE:                              ; CODE XREF: blit_copy_to_buffer_wide+8E↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A408:                              ; CODE XREF: seg000:A44A↓j
+loc_1A408:                              ; CODE XREF: blit_copy_to_buffer_wide+83↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A410:                              ; CODE XREF: seg000:A416↓j
+loc_1A410:                              ; CODE XREF: blit_copy_to_buffer_wide+4F↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25749,19 +25943,19 @@ loc_1A410:                              ; CODE XREF: seg000:A416↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A42C
                 mov     [di], dl
                 jmp     short loc_1A44E
 ; ---------------------------------------------------------------------------
 
-loc_1A42C:                              ; CODE XREF: seg000:A426↑j
+loc_1A42C:                              ; CODE XREF: blit_copy_to_buffer_wide+5F↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A434:                              ; CODE XREF: seg000:A43A↓j
+loc_1A434:                              ; CODE XREF: blit_copy_to_buffer_wide+73↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25770,16 +25964,16 @@ loc_1A434:                              ; CODE XREF: seg000:A43A↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A408
                 mov     [di], bh
 
-loc_1A44E:                              ; CODE XREF: seg000:A42A↑j
-                add     di, ss:3B20h
+loc_1A44E:                              ; CODE XREF: blit_copy_to_buffer_wide+63↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A3FE
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25787,18 +25981,18 @@ loc_1A44E:                              ; CODE XREF: seg000:A42A↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A469:                              ; CODE XREF: seg000:A4C0↓j
+loc_1A469:                              ; CODE XREF: blit_copy_to_buffer_wide+F9↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A473:                              ; CODE XREF: seg000:A4B5↓j
+loc_1A473:                              ; CODE XREF: blit_copy_to_buffer_wide+EE↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A47B:                              ; CODE XREF: seg000:A481↓j
+loc_1A47B:                              ; CODE XREF: blit_copy_to_buffer_wide+BA↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25807,19 +26001,19 @@ loc_1A47B:                              ; CODE XREF: seg000:A481↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A497
                 mov     [di], dl
                 jmp     short loc_1A4B9
 ; ---------------------------------------------------------------------------
 
-loc_1A497:                              ; CODE XREF: seg000:A491↑j
+loc_1A497:                              ; CODE XREF: blit_copy_to_buffer_wide+CA↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A49F:                              ; CODE XREF: seg000:A4A5↓j
+loc_1A49F:                              ; CODE XREF: blit_copy_to_buffer_wide+DE↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25828,16 +26022,16 @@ loc_1A49F:                              ; CODE XREF: seg000:A4A5↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A473
                 mov     [di], bh
 
-loc_1A4B9:                              ; CODE XREF: seg000:A495↑j
-                add     di, ss:3B20h
+loc_1A4B9:                              ; CODE XREF: blit_copy_to_buffer_wide+CE↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A469
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25845,18 +26039,18 @@ loc_1A4B9:                              ; CODE XREF: seg000:A495↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A4D4:                              ; CODE XREF: seg000:A52B↓j
+loc_1A4D4:                              ; CODE XREF: blit_copy_to_buffer_wide+164↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A4DE:                              ; CODE XREF: seg000:A520↓j
+loc_1A4DE:                              ; CODE XREF: blit_copy_to_buffer_wide+159↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A4E6:                              ; CODE XREF: seg000:A4EC↓j
+loc_1A4E6:                              ; CODE XREF: blit_copy_to_buffer_wide+125↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25865,19 +26059,19 @@ loc_1A4E6:                              ; CODE XREF: seg000:A4EC↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A502
                 mov     [di], dl
                 jmp     short loc_1A524
 ; ---------------------------------------------------------------------------
 
-loc_1A502:                              ; CODE XREF: seg000:A4FC↑j
+loc_1A502:                              ; CODE XREF: blit_copy_to_buffer_wide+135↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A50A:                              ; CODE XREF: seg000:A510↓j
+loc_1A50A:                              ; CODE XREF: blit_copy_to_buffer_wide+149↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25886,16 +26080,16 @@ loc_1A50A:                              ; CODE XREF: seg000:A510↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A4DE
                 mov     [di], bh
 
-loc_1A524:                              ; CODE XREF: seg000:A500↑j
-                add     di, ss:3B20h
+loc_1A524:                              ; CODE XREF: blit_copy_to_buffer_wide+139↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A4D4
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25903,18 +26097,18 @@ loc_1A524:                              ; CODE XREF: seg000:A500↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A53F:                              ; CODE XREF: seg000:A596↓j
+loc_1A53F:                              ; CODE XREF: blit_copy_to_buffer_wide+1CF↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A549:                              ; CODE XREF: seg000:A58B↓j
+loc_1A549:                              ; CODE XREF: blit_copy_to_buffer_wide+1C4↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A551:                              ; CODE XREF: seg000:A557↓j
+loc_1A551:                              ; CODE XREF: blit_copy_to_buffer_wide+190↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -25923,19 +26117,19 @@ loc_1A551:                              ; CODE XREF: seg000:A557↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A56D
                 mov     [di], dl
                 jmp     short loc_1A58F
 ; ---------------------------------------------------------------------------
 
-loc_1A56D:                              ; CODE XREF: seg000:A567↑j
+loc_1A56D:                              ; CODE XREF: blit_copy_to_buffer_wide+1A0↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A575:                              ; CODE XREF: seg000:A57B↓j
+loc_1A575:                              ; CODE XREF: blit_copy_to_buffer_wide+1B4↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -25944,41 +26138,41 @@ loc_1A575:                              ; CODE XREF: seg000:A57B↓j
                 xchg    al, ah
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A549
                 mov     [di], bh
 
-loc_1A58F:                              ; CODE XREF: seg000:A56B↑j
-                add     di, ss:3B20h
+loc_1A58F:                              ; CODE XREF: blit_copy_to_buffer_wide+1A4↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A53F
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A5A1:                              ; CODE XREF: seg000:A3F7↑j
+loc_1A5A1:                              ; CODE XREF: blit_copy_to_buffer_wide+30↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A5A5:                              ; CODE XREF: seg000:A5C2↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1A5A5:                              ; CODE XREF: blit_copy_to_buffer_wide+1FB↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A5AD:                              ; CODE XREF: seg000:A5B9↓j
+loc_1A5AD:                              ; CODE XREF: blit_copy_to_buffer_wide+1F2↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A5AD
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A5A5
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -25986,21 +26180,21 @@ loc_1A5AD:                              ; CODE XREF: seg000:A5B9↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A5D6:                              ; CODE XREF: seg000:A5F3↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1A5D6:                              ; CODE XREF: blit_copy_to_buffer_wide+22C↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A5DE:                              ; CODE XREF: seg000:A5EA↓j
+loc_1A5DE:                              ; CODE XREF: blit_copy_to_buffer_wide+223↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A5DE
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A5D6
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26008,21 +26202,21 @@ loc_1A5DE:                              ; CODE XREF: seg000:A5EA↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A607:                              ; CODE XREF: seg000:A624↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1A607:                              ; CODE XREF: blit_copy_to_buffer_wide+25D↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A60F:                              ; CODE XREF: seg000:A61B↓j
+loc_1A60F:                              ; CODE XREF: blit_copy_to_buffer_wide+254↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A60F
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A607
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 mov     dx, 3C4h
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26030,28 +26224,38 @@ loc_1A60F:                              ; CODE XREF: seg000:A61B↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A638:                              ; CODE XREF: seg000:A655↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1A638:                              ; CODE XREF: blit_copy_to_buffer_wide+28E↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A640:                              ; CODE XREF: seg000:A64C↓j
+loc_1A640:                              ; CODE XREF: blit_copy_to_buffer_wide+285↓j
                 lods    word ptr es:[si]
                 mov     [di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A640
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A638
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+blit_copy_to_buffer_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 98h, 0A6h, 15h, 0A7h, 0B2h, 0A7h, 73h, 0A8h, 73h, 0A8h
-                db 73h, 0A8h, 73h, 0A8h, 73h, 0A8h, 73h, 0A8h, 73h, 0A8h
-                db 73h, 0A8h
+blit_masked_to_buffer_table dw offset blit_masked_to_buffer_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_masked_to_buffer_w2 ; Width 2 words.
+                dw offset blit_masked_to_buffer_w3 ; Width 3 words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
+                dw offset blit_masked_to_buffer_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -26090,7 +26294,12 @@ loc_1A68A:                              ; CODE XREF: blit_masked_to_buffer+F↑j
                 jmp     ax
 blit_masked_to_buffer endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_masked_to_buffer_w1 proc near      ; DATA XREF: seg000:blit_masked_to_buffer_table↑o
                 and     cl, 7
                 jz      short loc_1A6E2
                 mov     dx, 3C4h
@@ -26113,7 +26322,7 @@ blit_masked_to_buffer endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1A6BC:                              ; CODE XREF: seg000:A6D7↓j
+loc_1A6BC:                              ; CODE XREF: blit_masked_to_buffer_w1+3F↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26128,14 +26337,14 @@ loc_1A6BC:                              ; CODE XREF: seg000:A6D7↓j
                 dec     dh
                 jnz     short loc_1A6BC
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A6E2:                              ; CODE XREF: seg000:A69B↑j
+loc_1A6E2:                              ; CODE XREF: blit_masked_to_buffer_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26154,7 +26363,7 @@ loc_1A6E2:                              ; CODE XREF: seg000:A69B↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A6FC:                              ; CODE XREF: seg000:A70A↓j
+loc_1A6FC:                              ; CODE XREF: blit_masked_to_buffer_w1+72↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26163,12 +26372,19 @@ loc_1A6FC:                              ; CODE XREF: seg000:A70A↓j
                 dec     cl
                 jnz     short loc_1A6FC
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_masked_to_buffer_w2 proc near      ; DATA XREF: seg000:A662↑o
                 and     cl, 7
                 jz      short loc_1A775
                 mov     dx, 3C4h
@@ -26191,7 +26407,7 @@ loc_1A6FC:                              ; CODE XREF: seg000:A70A↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A738:                              ; CODE XREF: seg000:A769↓j
+loc_1A738:                              ; CODE XREF: blit_masked_to_buffer_w2+54↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26217,14 +26433,14 @@ loc_1A738:                              ; CODE XREF: seg000:A769↓j
                 jnz     short loc_1A738
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A775:                              ; CODE XREF: seg000:A718↑j
+loc_1A775:                              ; CODE XREF: blit_masked_to_buffer_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26243,7 +26459,7 @@ loc_1A775:                              ; CODE XREF: seg000:A718↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1A78F:                              ; CODE XREF: seg000:A7A7↓j
+loc_1A78F:                              ; CODE XREF: blit_masked_to_buffer_w2+92↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26256,12 +26472,19 @@ loc_1A78F:                              ; CODE XREF: seg000:A7A7↓j
                 dec     dl
                 jnz     short loc_1A78F
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_masked_to_buffer_w3 proc near      ; DATA XREF: seg000:A664↑o
                 and     cl, 7
                 jz      short loc_1A828
                 mov     dx, 3C4h
@@ -26284,7 +26507,7 @@ loc_1A78F:                              ; CODE XREF: seg000:A7A7↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1A7D5:                              ; CODE XREF: seg000:A81C↓j
+loc_1A7D5:                              ; CODE XREF: blit_masked_to_buffer_w3+6A↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26320,14 +26543,14 @@ loc_1A7D5:                              ; CODE XREF: seg000:A81C↓j
                 jnz     short loc_1A7D5
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A828:                              ; CODE XREF: seg000:A7B5↑j
+loc_1A828:                              ; CODE XREF: blit_masked_to_buffer_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26346,7 +26569,7 @@ loc_1A828:                              ; CODE XREF: seg000:A7B5↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A842:                              ; CODE XREF: seg000:A868↓j
+loc_1A842:                              ; CODE XREF: blit_masked_to_buffer_w3+B6↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26365,24 +26588,32 @@ loc_1A842:                              ; CODE XREF: seg000:A868↓j
                 dec     cl
                 jnz     short loc_1A842
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_to_buffer_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_masked_to_buffer_wide proc near    ; DATA XREF: seg000:A666↑o
+                                        ; seg000:A668↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 and     cl, 7
                 jnz     short loc_1A88C
                 jmp     loc_1A912
 ; ---------------------------------------------------------------------------
 
-loc_1A88C:                              ; CODE XREF: seg000:A887↑j
+loc_1A88C:                              ; CODE XREF: blit_masked_to_buffer_wide+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26401,18 +26632,18 @@ loc_1A88C:                              ; CODE XREF: seg000:A887↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1A8A6:                              ; CODE XREF: seg000:A907↓j
+loc_1A8A6:                              ; CODE XREF: blit_masked_to_buffer_wide+94↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A8B0:                              ; CODE XREF: seg000:A8FA↓j
+loc_1A8B0:                              ; CODE XREF: blit_masked_to_buffer_wide+87↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1A8B8:                              ; CODE XREF: seg000:A8BE↓j
+loc_1A8B8:                              ; CODE XREF: blit_masked_to_buffer_wide+4B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -26422,20 +26653,20 @@ loc_1A8B8:                              ; CODE XREF: seg000:A8BE↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A8D9
                 not     dl
                 and     [di], dl
                 jmp     short loc_1A900
 ; ---------------------------------------------------------------------------
 
-loc_1A8D9:                              ; CODE XREF: seg000:A8D1↑j
+loc_1A8D9:                              ; CODE XREF: blit_masked_to_buffer_wide+5E↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1A8E1:                              ; CODE XREF: seg000:A8E7↓j
+loc_1A8E1:                              ; CODE XREF: blit_masked_to_buffer_wide+74↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -26445,24 +26676,24 @@ loc_1A8E1:                              ; CODE XREF: seg000:A8E7↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A8B0
                 not     bh
                 and     [di], bh
 
-loc_1A900:                              ; CODE XREF: seg000:A8D7↑j
-                add     di, ss:3B20h
+loc_1A900:                              ; CODE XREF: blit_masked_to_buffer_wide+64↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1A8A6
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1A912:                              ; CODE XREF: seg000:A889↑j
+loc_1A912:                              ; CODE XREF: blit_masked_to_buffer_wide+16↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26481,40 +26712,42 @@ loc_1A912:                              ; CODE XREF: seg000:A889↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1A92C:                              ; CODE XREF: seg000:A94E↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1A92C:                              ; CODE XREF: blit_masked_to_buffer_wide+DB↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1A934:                              ; CODE XREF: seg000:A945↓j
+loc_1A934:                              ; CODE XREF: blit_masked_to_buffer_wide+D2↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
                 and     [di+1], ah
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1A934
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1A92C
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+blit_masked_to_buffer_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                push    68ABh
-                stosw
-                push    68ABh
-                stosw
-                push    68ABh
-                stosw
-                push    68ABh
-                stosw
-                push    68ABh
-                stosw
-                push    68ABh
-                stosw
+blit_masked_buffer_to_screen_table dw offset blit_masked_buffer_to_screen_wide ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_masked_buffer_to_screen_wide ; Used for every width.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -26540,7 +26773,12 @@ loc_1A97F:                              ; CODE XREF: blit_masked_buffer_to_scree
                 jmp     ax
 blit_masked_buffer_to_screen endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w1 proc near
                 and     cl, 7
                 jz      short loc_1A9D7
                 mov     dx, 3C4h
@@ -26563,7 +26801,7 @@ blit_masked_buffer_to_screen endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1A9B1:                              ; CODE XREF: seg000:A9CC↓j
+loc_1A9B1:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+3F↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26578,12 +26816,12 @@ loc_1A9B1:                              ; CODE XREF: seg000:A9CC↓j
                 dec     dh
                 jnz     short loc_1A9B1
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1A9D7:                              ; CODE XREF: seg000:A990↑j
+loc_1A9D7:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26602,7 +26840,7 @@ loc_1A9D7:                              ; CODE XREF: seg000:A990↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1A9F1:                              ; CODE XREF: seg000:A9FF↓j
+loc_1A9F1:                              ; CODE XREF: blit_masked_buffer_to_screen_w1+72↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26611,10 +26849,17 @@ loc_1A9F1:                              ; CODE XREF: seg000:A9FF↓j
                 dec     cl
                 jnz     short loc_1A9F1
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w1 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w2 proc near
                 and     cl, 7
                 jz      short loc_1AA6A
                 mov     dx, 3C4h
@@ -26637,7 +26882,7 @@ loc_1A9F1:                              ; CODE XREF: seg000:A9FF↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1AA2D:                              ; CODE XREF: seg000:AA5E↓j
+loc_1AA2D:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+54↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26663,12 +26908,12 @@ loc_1AA2D:                              ; CODE XREF: seg000:AA5E↓j
                 jnz     short loc_1AA2D
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1AA6A:                              ; CODE XREF: seg000:AA0D↑j
+loc_1AA6A:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26687,7 +26932,7 @@ loc_1AA6A:                              ; CODE XREF: seg000:AA0D↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1AA84:                              ; CODE XREF: seg000:AA9C↓j
+loc_1AA84:                              ; CODE XREF: blit_masked_buffer_to_screen_w2+92↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26700,10 +26945,17 @@ loc_1AA84:                              ; CODE XREF: seg000:AA9C↓j
                 dec     dl
                 jnz     short loc_1AA84
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w2 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Unused: the table sends every width to the general form.
+
+blit_masked_buffer_to_screen_w3 proc near
                 and     cl, 7
                 jz      short loc_1AB1D
                 mov     dx, 3C4h
@@ -26726,7 +26978,7 @@ loc_1AA84:                              ; CODE XREF: seg000:AA9C↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1AACA:                              ; CODE XREF: seg000:AB11↓j
+loc_1AACA:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+6A↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -26762,12 +27014,12 @@ loc_1AACA:                              ; CODE XREF: seg000:AB11↓j
                 jnz     short loc_1AACA
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1AB1D:                              ; CODE XREF: seg000:AAAA↑j
+loc_1AB1D:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -26786,7 +27038,7 @@ loc_1AB1D:                              ; CODE XREF: seg000:AAAA↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1AB37:                              ; CODE XREF: seg000:AB5D↓j
+loc_1AB37:                              ; CODE XREF: blit_masked_buffer_to_screen_w3+B6↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -26805,16 +27057,25 @@ loc_1AB37:                              ; CODE XREF: seg000:AB5D↓j
                 dec     cl
                 jnz     short loc_1AB37
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 retn
-; ---------------------------------------------------------------------------
+blit_masked_buffer_to_screen_w3 endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Used for every width.
+
+blit_masked_buffer_to_screen_wide proc near
+                                        ; DATA XREF: seg000:blit_masked_buffer_to_screen_table↑o
+                                        ; seg000:A95B↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 mov     dx, ds
                 mov     ax, es
                 mov     ds, ax
@@ -26842,27 +27103,27 @@ loc_1AB37:                              ; CODE XREF: seg000:AB5D↓j
                 jmp     loc_1ACD7
 ; ---------------------------------------------------------------------------
 
-loc_1ABA3:                              ; CODE XREF: seg000:AB9E↑j
+loc_1ABA3:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+36↑j
                 push    di
                 push    si
                 mov     bl, ch
 
-loc_1ABA7:                              ; CODE XREF: seg000:ABD0↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1ABA7:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+68↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1ABAF:                              ; CODE XREF: seg000:ABBD↓j
+loc_1ABAF:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+55↓j
                 lodsw
                 or      es:[di], al
                 inc     di
                 or      es:[di], ah
                 inc     di
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1ABAF
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1ABA7
                 pop     si
@@ -26898,20 +27159,20 @@ loc_1ABAF:                              ; CODE XREF: seg000:ABBD↓j
                 push    si
                 mov     dl, ch
 
-loc_1ABF2:                              ; CODE XREF: seg000:AC19↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1ABF2:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+B1↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1ABFA:                              ; CODE XREF: seg000:AC06↓j
+loc_1ABFA:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+9E↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1ABFA
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1ABF2
                 pop     si
@@ -26928,20 +27189,20 @@ loc_1ABFA:                              ; CODE XREF: seg000:AC06↓j
                 push    si
                 mov     dl, ch
 
-loc_1AC2F:                              ; CODE XREF: seg000:AC56↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AC2F:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+EE↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AC37:                              ; CODE XREF: seg000:AC43↓j
+loc_1AC37:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+DB↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AC37
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AC2F
                 pop     si
@@ -26958,20 +27219,20 @@ loc_1AC37:                              ; CODE XREF: seg000:AC43↓j
                 push    si
                 mov     dl, ch
 
-loc_1AC6C:                              ; CODE XREF: seg000:AC93↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AC6C:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+12B↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AC74:                              ; CODE XREF: seg000:AC80↓j
+loc_1AC74:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+118↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AC74
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AC6C
                 pop     si
@@ -26988,20 +27249,20 @@ loc_1AC74:                              ; CODE XREF: seg000:AC80↓j
                 push    si
                 mov     dl, ch
 
-loc_1ACA9:                              ; CODE XREF: seg000:ACD0↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1ACA9:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+168↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1ACB1:                              ; CODE XREF: seg000:ACBD↓j
+loc_1ACB1:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+155↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1ACB1
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1ACA9
                 pop     si
@@ -27009,25 +27270,25 @@ loc_1ACB1:                              ; CODE XREF: seg000:ACBD↓j
                 jmp     loc_1ADEF
 ; ---------------------------------------------------------------------------
 
-loc_1ACD7:                              ; CODE XREF: seg000:ABA0↑j
+loc_1ACD7:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+38↑j
                 push    di
                 push    si
                 mov     cl, ch
 
-loc_1ACDB:                              ; CODE XREF: seg000:ACFF↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1ACDB:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+197↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1ACE3:                              ; CODE XREF: seg000:ACF1↓j
+loc_1ACE3:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+189↓j
                 lodsw
                 or      es:[di], al
                 inc     di
                 or      es:[di], ah
                 inc     di
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1ACE3
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1ACDB
                 pop     si
@@ -27063,18 +27324,18 @@ loc_1ACE3:                              ; CODE XREF: seg000:ACF1↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD21:                              ; CODE XREF: seg000:AD43↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AD21:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+1DB↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AD29:                              ; CODE XREF: seg000:AD35↓j
+loc_1AD29:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+1CD↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AD29
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AD21
                 pop     si
@@ -27091,18 +27352,18 @@ loc_1AD29:                              ; CODE XREF: seg000:AD35↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD59:                              ; CODE XREF: seg000:AD7B↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AD59:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+213↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AD61:                              ; CODE XREF: seg000:AD6D↓j
+loc_1AD61:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+205↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AD61
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AD59
                 pop     si
@@ -27119,18 +27380,18 @@ loc_1AD61:                              ; CODE XREF: seg000:AD6D↓j
                 push    si
                 mov     cl, ch
 
-loc_1AD91:                              ; CODE XREF: seg000:ADB3↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AD91:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+24B↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AD99:                              ; CODE XREF: seg000:ADA5↓j
+loc_1AD99:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+23D↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AD99
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AD91
                 pop     si
@@ -27147,41 +27408,43 @@ loc_1AD99:                              ; CODE XREF: seg000:ADA5↓j
                 push    si
                 mov     cl, ch
 
-loc_1ADC9:                              ; CODE XREF: seg000:ADEB↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1ADC9:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+283↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1ADD1:                              ; CODE XREF: seg000:ADDD↓j
+loc_1ADD1:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+275↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1ADD1
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1ADC9
                 pop     si
                 pop     di
 
-loc_1ADEF:                              ; CODE XREF: seg000:ACD4↑j
+loc_1ADEF:                              ; CODE XREF: blit_masked_buffer_to_screen_wide+16C↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_masked_buffer_to_screen_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                and     ax, 25AEh
-                scasb
-                and     ax, 25AEh
-                scasb
-                and     ax, 25AEh
-                scasb
-                and     ax, 25AEh
-                scasb
-                and     ax, 25AEh
-                scasb
-                and     ax, 25AEh
-                scasb
+blit_buffer_to_screen_table dw offset blit_buffer_to_screen_wide ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
+                dw offset blit_buffer_to_screen_wide ; Used for every width.
                 assume ds:seg002
 
 ; =============== S U B R O U T I N E =======================================
@@ -27207,13 +27470,19 @@ loc_1AE17:                              ; CODE XREF: blit_buffer_to_screen+A↑j
                 jmp     ax
 blit_buffer_to_screen endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Used for every width.
+
+blit_buffer_to_screen_wide proc near    ; DATA XREF: seg000:blit_buffer_to_screen_table↑o
+                                        ; seg000:ADF3↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 mov     dx, ds
                 mov     ax, es
                 mov     ds, ax
@@ -27241,7 +27510,7 @@ blit_buffer_to_screen endp
                 jmp     loc_1AF63
 ; ---------------------------------------------------------------------------
 
-loc_1AE60:                              ; CODE XREF: seg000:AE5B↑j
+loc_1AE60:                              ; CODE XREF: blit_buffer_to_screen_wide+36↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27273,20 +27542,20 @@ loc_1AE60:                              ; CODE XREF: seg000:AE5B↑j
                 push    si
                 mov     dl, ch
 
-loc_1AE7E:                              ; CODE XREF: seg000:AEA5↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AE7E:                              ; CODE XREF: blit_buffer_to_screen_wide+80↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AE86:                              ; CODE XREF: seg000:AE92↓j
+loc_1AE86:                              ; CODE XREF: blit_buffer_to_screen_wide+6D↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AE86
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AE7E
                 pop     si
@@ -27303,20 +27572,20 @@ loc_1AE86:                              ; CODE XREF: seg000:AE92↓j
                 push    si
                 mov     dl, ch
 
-loc_1AEBB:                              ; CODE XREF: seg000:AEE2↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AEBB:                              ; CODE XREF: blit_buffer_to_screen_wide+BD↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AEC3:                              ; CODE XREF: seg000:AECF↓j
+loc_1AEC3:                              ; CODE XREF: blit_buffer_to_screen_wide+AA↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AEC3
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AEBB
                 pop     si
@@ -27333,20 +27602,20 @@ loc_1AEC3:                              ; CODE XREF: seg000:AECF↓j
                 push    si
                 mov     dl, ch
 
-loc_1AEF8:                              ; CODE XREF: seg000:AF1F↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AEF8:                              ; CODE XREF: blit_buffer_to_screen_wide+FA↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AF00:                              ; CODE XREF: seg000:AF0C↓j
+loc_1AF00:                              ; CODE XREF: blit_buffer_to_screen_wide+E7↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AF00
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AEF8
                 pop     si
@@ -27363,20 +27632,20 @@ loc_1AF00:                              ; CODE XREF: seg000:AF0C↓j
                 push    si
                 mov     dl, ch
 
-loc_1AF35:                              ; CODE XREF: seg000:AF5C↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AF35:                              ; CODE XREF: blit_buffer_to_screen_wide+137↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AF3D:                              ; CODE XREF: seg000:AF49↓j
+loc_1AF3D:                              ; CODE XREF: blit_buffer_to_screen_wide+124↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AF3D
                 mov     al, [si]
                 or      es:[di], al
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1AF35
                 pop     si
@@ -27384,7 +27653,7 @@ loc_1AF3D:                              ; CODE XREF: seg000:AF49↓j
                 jmp     loc_1B04F
 ; ---------------------------------------------------------------------------
 
-loc_1AF63:                              ; CODE XREF: seg000:AE5D↑j
+loc_1AF63:                              ; CODE XREF: blit_buffer_to_screen_wide+38↑j
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27416,18 +27685,18 @@ loc_1AF63:                              ; CODE XREF: seg000:AE5D↑j
                 push    si
                 mov     cl, ch
 
-loc_1AF81:                              ; CODE XREF: seg000:AFA3↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AF81:                              ; CODE XREF: blit_buffer_to_screen_wide+17E↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AF89:                              ; CODE XREF: seg000:AF95↓j
+loc_1AF89:                              ; CODE XREF: blit_buffer_to_screen_wide+170↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AF89
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AF81
                 pop     si
@@ -27444,18 +27713,18 @@ loc_1AF89:                              ; CODE XREF: seg000:AF95↓j
                 push    si
                 mov     cl, ch
 
-loc_1AFB9:                              ; CODE XREF: seg000:AFDB↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AFB9:                              ; CODE XREF: blit_buffer_to_screen_wide+1B6↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AFC1:                              ; CODE XREF: seg000:AFCD↓j
+loc_1AFC1:                              ; CODE XREF: blit_buffer_to_screen_wide+1A8↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AFC1
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AFB9
                 pop     si
@@ -27472,18 +27741,18 @@ loc_1AFC1:                              ; CODE XREF: seg000:AFCD↓j
                 push    si
                 mov     cl, ch
 
-loc_1AFF1:                              ; CODE XREF: seg000:B013↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1AFF1:                              ; CODE XREF: blit_buffer_to_screen_wide+1EE↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1AFF9:                              ; CODE XREF: seg000:B005↓j
+loc_1AFF9:                              ; CODE XREF: blit_buffer_to_screen_wide+1E0↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1AFF9
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1AFF1
                 pop     si
@@ -27500,31 +27769,41 @@ loc_1AFF9:                              ; CODE XREF: seg000:B005↓j
                 push    si
                 mov     cl, ch
 
-loc_1B029:                              ; CODE XREF: seg000:B04B↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1B029:                              ; CODE XREF: blit_buffer_to_screen_wide+226↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1B031:                              ; CODE XREF: seg000:B03D↓j
+loc_1B031:                              ; CODE XREF: blit_buffer_to_screen_wide+218↓j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1B031
-                add     si, ss:3B20h
-                add     di, ss:3B20h
+                add     si, word ptr ss:vram_row_offsets+3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     cl
                 jnz     short loc_1B029
                 pop     si
                 pop     di
 
-loc_1B04F:                              ; CODE XREF: seg000:AF60↑j
+loc_1B04F:                              ; CODE XREF: blit_buffer_to_screen_wide+13B↑j
                 pop     ds
                 assume ds:seg002
                 retn
+blit_buffer_to_screen_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
-                db 82h, 0B0h, 0F9h, 0B0h, 8Ch, 0B1h, 3Fh, 0B2h, 3Fh, 0B2h
-                db 3Fh, 0B2h, 3Fh, 0B2h, 3Fh, 0B2h, 3Fh, 0B2h, 3Fh, 0B2h
-                db 3Fh, 0B2h
+blit_mask_out_table dw offset blit_mask_out_w1 ; Near pointers to the kernels, indexed by the width in words (from 1).
+                dw offset blit_mask_out_w2 ; Width 2 words.
+                dw offset blit_mask_out_w3 ; Width 3 words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
+                dw offset blit_mask_out_wide ; Width of 4 or more words.
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -27548,7 +27827,12 @@ loc_1B074:                              ; CODE XREF: blit_mask_out+A↑j
                 jmp     ax
 blit_mask_out   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 1 word.
+
+blit_mask_out_w1 proc near              ; DATA XREF: seg000:blit_mask_out_table↑o
                 and     cl, 7
                 jz      short loc_1B0C8
                 mov     dx, 3C4h
@@ -27571,7 +27855,7 @@ blit_mask_out   endp
                 shr     bx, cl
                 mov     dh, ch
 
-loc_1B0A6:                              ; CODE XREF: seg000:B0BD↓j
+loc_1B0A6:                              ; CODE XREF: blit_mask_out_w1+3B↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27584,14 +27868,14 @@ loc_1B0A6:                              ; CODE XREF: seg000:B0BD↓j
                 dec     dh
                 jnz     short loc_1B0A6
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B0C8:                              ; CODE XREF: seg000:B085↑j
+loc_1B0C8:                              ; CODE XREF: blit_mask_out_w1+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27610,7 +27894,7 @@ loc_1B0C8:                              ; CODE XREF: seg000:B085↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1B0E2:                              ; CODE XREF: seg000:B0EE↓j
+loc_1B0E2:                              ; CODE XREF: blit_mask_out_w1+6C↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27618,12 +27902,19 @@ loc_1B0E2:                              ; CODE XREF: seg000:B0EE↓j
                 dec     cl
                 jnz     short loc_1B0E2
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w1 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 2 words.
+
+blit_mask_out_w2 proc near              ; DATA XREF: seg000:B053↑o
                 and     cl, 7
                 jz      short loc_1B153
                 mov     dx, 3C4h
@@ -27646,7 +27937,7 @@ loc_1B0E2:                              ; CODE XREF: seg000:B0EE↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1B11C:                              ; CODE XREF: seg000:B147↓j
+loc_1B11C:                              ; CODE XREF: blit_mask_out_w2+4E↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27669,14 +27960,14 @@ loc_1B11C:                              ; CODE XREF: seg000:B147↓j
                 jnz     short loc_1B11C
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B153:                              ; CODE XREF: seg000:B0FC↑j
+loc_1B153:                              ; CODE XREF: blit_mask_out_w2+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27695,7 +27986,7 @@ loc_1B153:                              ; CODE XREF: seg000:B0FC↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1B16D:                              ; CODE XREF: seg000:B181↓j
+loc_1B16D:                              ; CODE XREF: blit_mask_out_w2+88↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27706,12 +27997,19 @@ loc_1B16D:                              ; CODE XREF: seg000:B181↓j
                 dec     dl
                 jnz     short loc_1B16D
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w2 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width 3 words.
+
+blit_mask_out_w3 proc near              ; DATA XREF: seg000:B055↑o
                 and     cl, 7
                 jz      short loc_1B1FA
                 mov     dx, 3C4h
@@ -27734,7 +28032,7 @@ loc_1B16D:                              ; CODE XREF: seg000:B181↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1B1AF:                              ; CODE XREF: seg000:B1EE↓j
+loc_1B1AF:                              ; CODE XREF: blit_mask_out_w3+62↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -27766,14 +28064,14 @@ loc_1B1AF:                              ; CODE XREF: seg000:B1EE↓j
                 jnz     short loc_1B1AF
                 pop     cx
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B1FA:                              ; CODE XREF: seg000:B18F↑j
+loc_1B1FA:                              ; CODE XREF: blit_mask_out_w3+3↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27792,7 +28090,7 @@ loc_1B1FA:                              ; CODE XREF: seg000:B18F↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1B214:                              ; CODE XREF: seg000:B234↓j
+loc_1B214:                              ; CODE XREF: blit_mask_out_w3+A8↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
@@ -27808,24 +28106,32 @@ loc_1B214:                              ; CODE XREF: seg000:B234↓j
                 dec     cl
                 jnz     short loc_1B214
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
-; ---------------------------------------------------------------------------
+blit_mask_out_w3 endp ; sp-analysis failed
+
                 assume ds:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Width of 4 or more words.
+
+blit_mask_out_wide proc near            ; DATA XREF: seg000:B057↑o
+                                        ; seg000:B059↑o ...
                 mov     al, dl
                 shr     al, 1
-                mov     ss:3B1Eh, al
+                mov     ss:vram_row_offsets+3B1Eh, al
                 mov     ax, 28h ; '('
                 sub     ax, dx
-                mov     ss:3B20h, ax
+                mov     word ptr ss:vram_row_offsets+3B20h, ax
                 and     cl, 7
                 jnz     short loc_1B258
                 jmp     loc_1B2D6
 ; ---------------------------------------------------------------------------
 
-loc_1B258:                              ; CODE XREF: seg000:B253↑j
+loc_1B258:                              ; CODE XREF: blit_mask_out_wide+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27844,18 +28150,18 @@ loc_1B258:                              ; CODE XREF: seg000:B253↑j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1B272:                              ; CODE XREF: seg000:B2CB↓j
+loc_1B272:                              ; CODE XREF: blit_mask_out_wide+8C↓j
                 xor     bh, bh
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1B27C:                              ; CODE XREF: seg000:B2C0↓j
+loc_1B27C:                              ; CODE XREF: blit_mask_out_wide+81↓j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     dl, dl
                 mov     dh, cl
 
-loc_1B284:                              ; CODE XREF: seg000:B28A↓j
+loc_1B284:                              ; CODE XREF: blit_mask_out_wide+4B↓j
                 shr     ax, 1
                 rcr     dl, 1
                 dec     dh
@@ -27864,19 +28170,19 @@ loc_1B284:                              ; CODE XREF: seg000:B28A↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1B2A1
                 and     [di], dl
                 jmp     short loc_1B2C4
 ; ---------------------------------------------------------------------------
 
-loc_1B2A1:                              ; CODE XREF: seg000:B29B↑j
+loc_1B2A1:                              ; CODE XREF: blit_mask_out_wide+5C↑j
                 lods    word ptr es:[si]
                 xchg    al, ah
                 xor     bh, bh
                 mov     dh, cl
 
-loc_1B2A9:                              ; CODE XREF: seg000:B2AF↓j
+loc_1B2A9:                              ; CODE XREF: blit_mask_out_wide+70↓j
                 shr     ax, 1
                 rcr     bh, 1
                 dec     dh
@@ -27885,23 +28191,23 @@ loc_1B2A9:                              ; CODE XREF: seg000:B2AF↓j
                 and     [di], ah
                 and     [di+1], al
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1B27C
                 and     [di], bh
 
-loc_1B2C4:                              ; CODE XREF: seg000:B29F↑j
-                add     di, ss:3B20h
+loc_1B2C4:                              ; CODE XREF: blit_mask_out_wide+60↑j
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     bl
                 jnz     short loc_1B272
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
 
-loc_1B2D6:                              ; CODE XREF: seg000:B255↑j
+loc_1B2D6:                              ; CODE XREF: blit_mask_out_wide+16↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -27920,25 +28226,27 @@ loc_1B2D6:                              ; CODE XREF: seg000:B255↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_1B2F0:                              ; CODE XREF: seg000:B310↓j
-                mov     al, ss:3B1Eh
-                mov     ss:3B1Fh, al
+loc_1B2F0:                              ; CODE XREF: blit_mask_out_wide+D1↓j
+                mov     al, ss:vram_row_offsets+3B1Eh
+                mov     ss:vram_row_offsets+3B1Fh, al
 
-loc_1B2F8:                              ; CODE XREF: seg000:B307↓j
+loc_1B2F8:                              ; CODE XREF: blit_mask_out_wide+C8↓j
                 lods    word ptr es:[si]
                 and     [di], al
                 and     [di+1], ah
                 add     di, 2
-                dec     byte ptr ss:3B1Fh
+                dec     ss:vram_row_offsets+3B1Fh
                 jnz     short loc_1B2F8
-                add     di, ss:3B20h
+                add     di, word ptr ss:vram_row_offsets+3B20h
                 dec     dl
                 jnz     short loc_1B2F0
                 mov     di, bp
-                add     si, ss:3B22h
+                add     si, word ptr ss:vram_row_offsets+3B22h
                 pop     ds
                 assume ds:seg002
                 retn
+blit_mask_out_wide endp ; sp-analysis failed
+
 ; ---------------------------------------------------------------------------
                 align 2
 rnc_unpacked_crc dw 0                   ; DATA XREF: rnc_unpack+54↓w
@@ -28609,7 +28917,7 @@ loc_1B908:                              ; CODE XREF: load_cadaver_ini+27↑j
                 mov     si, 7B0h
                 mov     word ptr [bx+si], 0
                 mov     al, [si]
-                mov     ss:4B70h, al
+                mov     ss:sound_card_letter, al
                 call    ini_skip_line   ; load_cadaver_ini: advances si past the next line feed (stops at the terminating zero).
                 mov     al, [si]
                 mov     video_mode_letter, al
@@ -28680,7 +28988,7 @@ loc_1B959:                              ; CODE XREF: load_cadaver_ini+DC↓j
                 mov     cs:[di+100h], al
                 dec     cl
                 jnz     short loc_1B959
-                mov     al, ss:4B70h
+                mov     al, ss:sound_card_letter
                 cmp     al, 41h ; 'A'
                 mov     dx, 4B72h
                 jz      short loc_1B9E4
@@ -28720,7 +29028,7 @@ loc_1B9E4:                              ; CODE XREF: load_cadaver_ini+E7↑j
                 mov     bx, ax
                 mov     ax, seg seg003
                 mov     word ptr cs:sound_driver_init_ptr+2, ax
-                mov     word ptr cs:dword_114D5+2, ax
+                mov     word ptr cs:timer_callback+2, ax ; Optional far pointer called from the timer ISR; segment 0 = none.
                 mov     ds, ax
                 assume ds:seg003
                 mov     dx, 0
@@ -30015,7 +30323,7 @@ level_read_things proc near             ; CODE XREF: level_read_thing_section+8C
                 xor     dx, dx
 
 loc_1C272:                              ; CODE XREF: level_read_things+98↓j
-                mov     word ptr ss:3B1Ch, 0
+                mov     word ptr ss:vram_row_offsets+3B1Ch, 0
                 mov     ax, [si]
                 shr     ax, 1
                 push    ax
@@ -30061,7 +30369,7 @@ loc_1C2C2:                              ; CODE XREF: level_read_things+4B↑j
 loc_1C2CE:                              ; CODE XREF: level_read_things+25↑j
                                         ; level_read_things+43↑j ...
                 pop     cx
-                mov     ax, ss:3B1Ch
+                mov     ax, word ptr ss:vram_row_offsets+3B1Ch
                 sub     cx, ax
                 jz      short loc_1C2F5
                 push    ax
@@ -30758,7 +31066,7 @@ loc_1C6C1:                              ; CODE XREF: savegame_write_file+137↓j
 ; ---------------------------------------------------------------------------
 
 loc_1C6CF:                              ; CODE XREF: savegame_write_file+15↑j
-                mov     ss:4C52h, bl
+                mov     byte ptr ss:path_savegame_prefix+9, bl ; ""
                 push    ax
                 push    bx
                 push    cx
@@ -30810,12 +31118,12 @@ loc_1C70D:                              ; CODE XREF: savegame_write_file+53↑j
                 mov     dx, si
                 mov     al, level_index ; Current level index (0-based); the next level number is operand + 2.
                 mov     [si+7], al
-                mov     al, ss:4BCFh
+                mov     al, byte ptr ss:path_lev_mp1 ; "data\\?\\lev?.mp1"
                 mov     [si+4], al
                 mov     cx, 8
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -30856,7 +31164,7 @@ loc_1C75C:                              ; CODE XREF: savegame_write_file+A2↑j
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -30991,13 +31299,13 @@ loc_1C85B:                              ; CODE XREF: savegame_slot_prompt+41↑j
                 mov     al, 44h ; 'D'
 
 loc_1C868:                              ; CODE XREF: savegame_slot_prompt+7C↓j
-                mov     ss:4BCFh, al
-                mov     ss:4BDFh, al
-                mov     ss:4BEFh, al
-                mov     ss:4BFFh, al
-                mov     ss:4C19h, al
-                mov     ss:4C29h, al
-                mov     ss:4C39h, al
+                mov     byte ptr ss:path_lev_mp1, al ; "data\\?\\lev?.mp1"
+                mov     byte ptr ss:path_lev_mp2, al ; "data\\?\\lev?.mp2"
+                mov     byte ptr ss:path_lev_mp3, al ; "data\\?\\lev?.mp3"
+                mov     byte ptr ss:path_routine_pak, al ; "data\\?\\routine?.pak"
+                mov     byte ptr ss:path_lng_eng, al ; "data\\?\\eng?.lng"
+                mov     byte ptr ss:path_lng_fre, al ; "data\\?\\fre?.lng"
+                mov     byte ptr ss:path_lng_ger, al ; "data\\?\\ger?.lng"
                 jmp     short loc_1C899
 ; ---------------------------------------------------------------------------
 
@@ -31090,10 +31398,10 @@ loc_1C8F5:                              ; CODE XREF: savegame_read_file+1D↑j
                 mov     savegame_file_handle, 0FFFFh
 
 loc_1C902:                              ; CODE XREF: savegame_read_file+27↑j
-                mov     ss:4C52h, bl
+                mov     byte ptr ss:path_savegame_prefix+9, bl ; ""
                 cmp     input_stream_mode, 0 ; Key stream mode: 0 = replay from the file, FFh = off.
                 jnz     short loc_1C914
-                add     byte ptr ss:4C52h, 11h
+                add     byte ptr ss:path_savegame_prefix+9, 11h ; ""
 
 loc_1C914:                              ; CODE XREF: savegame_read_file+39↑j
                 push    ax
@@ -31168,18 +31476,18 @@ loc_1C964:                              ; CODE XREF: savegame_read_file+8C↑j
                 cmp     al, level_index ; Current level index (0-based); the next level number is operand + 2.
                 jnz     short loc_1C981
                 mov     ah, scratch_byte_1
-                cmp     ah, ss:4BCFh
+                cmp     ah, byte ptr ss:path_lev_mp1 ; "data\\?\\lev?.mp1"
                 jz      short loc_1C9CE
 
 loc_1C981:                              ; CODE XREF: savegame_read_file+A1↑j
                 mov     ah, scratch_byte_1
-                mov     ss:4BCFh, ah
-                mov     ss:4BDFh, ah
-                mov     ss:4BEFh, ah
-                mov     ss:4BFFh, ah
-                mov     ss:4C19h, ah
-                mov     ss:4C29h, ah
-                mov     ss:4C39h, ah
+                mov     byte ptr ss:path_lev_mp1, ah ; "data\\?\\lev?.mp1"
+                mov     byte ptr ss:path_lev_mp2, ah ; "data\\?\\lev?.mp2"
+                mov     byte ptr ss:path_lev_mp3, ah ; "data\\?\\lev?.mp3"
+                mov     byte ptr ss:path_routine_pak, ah ; "data\\?\\routine?.pak"
+                mov     byte ptr ss:path_lng_eng, ah ; "data\\?\\eng?.lng"
+                mov     byte ptr ss:path_lng_fre, ah ; "data\\?\\fre?.lng"
+                mov     byte ptr ss:path_lng_ger, ah ; "data\\?\\ger?.lng"
                 call    nullsub_1
                 xor     bh, bh
                 mov     savegame_file_handle, bx
@@ -31443,7 +31751,7 @@ loc_1CB29:                              ; CODE XREF: open_data_file↑j
                 push    ds
                 mov     al, es:708h
                 mov     bp, 190h
-                mov     ah, ss:4BCFh
+                mov     ah, byte ptr ss:path_lev_mp1 ; "data\\?\\lev?.mp1"
                 cmp     ah, 54h ; 'T'
                 jnz     short loc_1CB45
                 add     al, 5
@@ -31466,7 +31774,7 @@ loc_1CB45:                              ; CODE XREF: open_data_file+1D↑j
 
 loc_1CB65:                              ; CODE XREF: open_data_file+37↑j
                 mov     al, es:708h
-                mov     ah, ss:4BCFh
+                mov     ah, byte ptr ss:path_lev_mp1 ; "data\\?\\lev?.mp1"
                 cmp     ah, 54h ; 'T'
                 jnz     short loc_1CB75
                 add     al, 5
@@ -31651,7 +31959,7 @@ input_key_ready proc near               ; CODE XREF: game_step+10A↑p
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 1
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -31747,7 +32055,7 @@ loc_1CCEA:                              ; CODE XREF: input_key_read+13↑j
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 1
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -31823,7 +32131,7 @@ input_joystick_stream proc near         ; CODE XREF: joystick_poll+64↑p
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 2
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -31919,7 +32227,7 @@ input_joystick_stream endp ; sp-analysis failed
                 assume ds:seg009
                 mov     cx, 4
                 mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
-                add     ss:3B1Ch, cx
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
@@ -32076,14 +32384,14 @@ input_key_read_raw endp
 
 mjm_read        proc far                ; CODE XREF: picture_load_aa00+26↑p
                                         ; andata_load+27↑p ...
-                add     ss:3B1Ch, cx
-                cmp     cs:word_1D03A, 326Dh
+                add     word ptr ss:vram_row_offsets+3B1Ch, cx
+                cmp     word ptr cs:mjm_header+2, 326Dh ; The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.
                 jnz     short loc_1CED7
                 jmp     loc_1CF65
 ; ---------------------------------------------------------------------------
 
 loc_1CED7:                              ; CODE XREF: mjm_read+C↑j
-                cmp     cs:word_1D03A, 316Dh
+                cmp     word ptr cs:mjm_header+2, 316Dh ; The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.
                 jnz     short loc_1CF55
                 push    ds
                 mov     ax, ds
@@ -32256,9 +32564,9 @@ mjm_dest_offset dw 0                    ; DATA XREF: mjm_read+26↑w
                                         ; mjm_read+106↑r ...
 mjm_bytes_done  dw 0                    ; DATA XREF: mjm_read+2B↑w
                                         ; mjm_read+7C↑r ...
-                db 2 dup(0)
-word_1D03A      dw 0                    ; DATA XREF: mjm_read+5↑r
+mjm_header      dd 0                    ; DATA XREF: mjm_read+5↑r
                                         ; mjm_read:loc_1CED7↑r
+                                        ; The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.
 mjm_chunk_offset dw 0                   ; DATA XREF: mjm_read+110↑r
                                         ; mjm_read+11C↑w ...
 mjm_chunk_segment dw 0                  ; DATA XREF: mjm_read+10B↑r
@@ -32522,7 +32830,7 @@ loc_1D1F2:                              ; CODE XREF: object_list_draw+47↓j
                 cmp     si, 0FFFFh
                 jz      short locret_1D237
                 mov     ax, [bp+0Eh]
-                mov     ss:3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax
                 mov     ch, [bp+3]
                 mov     di, [bp+8]
                 or      di, di
@@ -32624,7 +32932,7 @@ loc_1D292:                              ; CODE XREF: room_draw_floor+53↑j
                 push    es
                 push    ds
                 mov     ax, [bp+0Eh]
-                mov     ss:3B22h, ax
+                mov     word ptr ss:vram_row_offsets+3B22h, ax
                 mov     ch, [bp+3]
                 mov     di, [bp+8]
                 or      di, di
@@ -33182,9 +33490,9 @@ screen_draw_frame proc near             ; CODE XREF: screen_draw_frame_variant_1
                 mov     ds, ax
                 assume ds:seg004
                 mov     di, 11F8h
-                mov     byte ptr ss:4024h, 73h ; 's'
+                mov     ss:vram_row_offsets+4024h, 73h ; 's'
                 mov     cl, 0FFh
-                mov     word ptr ss:402Ah, 24h ; '$'
+                mov     word ptr ss:vram_row_offsets+402Ah, 24h ; '$'
                 xor     bp, bp
 
 loc_1D599:                              ; CODE XREF: screen_draw_frame+299↓j
@@ -33199,7 +33507,7 @@ loc_1D59C:                              ; CODE XREF: screen_draw_frame+28E↓j
 ; ---------------------------------------------------------------------------
 
 loc_1D5A5:                              ; CODE XREF: screen_draw_frame+2C↑j
-                add     si, ss:4026h
+                add     si, word ptr ss:vram_row_offsets+4026h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -33291,7 +33599,7 @@ loc_1D61F:                              ; CODE XREF: screen_draw_frame+B1↓j
                 dec     al
                 jns     short loc_1D61F
                 sub     si, 6
-                sub     si, ss:4026h
+                sub     si, word ptr ss:vram_row_offsets+4026h
 
 loc_1D62F:                              ; CODE XREF: screen_draw_frame+2E↑j
                 mov     dx, 3C4h
@@ -33334,7 +33642,7 @@ loc_1D62F:                              ; CODE XREF: screen_draw_frame+2E↑j
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; read map select.
                                         ; Data bits 0-2 select map # for read mode 00.
-                add     si, ss:4026h
+                add     si, word ptr ss:vram_row_offsets+4026h
                 lodsw
                 or      es:[di], ax
                 mov     dx, 3CEh
@@ -33368,9 +33676,9 @@ loc_1D62F:                              ; CODE XREF: screen_draw_frame+2E↑j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                add     di, ss:402Ah
-                sub     si, ss:4026h
-                cmp     byte ptr ss:4025h, 0
+                add     di, word ptr ss:vram_row_offsets+402Ah
+                sub     si, word ptr ss:vram_row_offsets+4026h
+                cmp     ss:vram_row_offsets+4025h, 0
                 jz      short loc_1D6BB
                 add     di, 2
                 jmp     short loc_1D739
@@ -33418,7 +33726,7 @@ loc_1D6BB:                              ; CODE XREF: screen_draw_frame+140↑j
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; read map select.
                                         ; Data bits 0-2 select map # for read mode 00.
-                add     si, ss:4028h
+                add     si, word ptr ss:vram_row_offsets+4028h
                 lodsw
                 or      es:[di], ax
                 mov     dx, 3CEh
@@ -33452,7 +33760,7 @@ loc_1D6BB:                              ; CODE XREF: screen_draw_frame+140↑j
                 lodsw
                 or      es:[di], ax
                 add     di, 2
-                sub     si, ss:4028h
+                sub     si, word ptr ss:vram_row_offsets+4028h
                 jmp     short loc_1D73C
 ; ---------------------------------------------------------------------------
 
@@ -33467,7 +33775,7 @@ loc_1D73C:                              ; CODE XREF: screen_draw_frame+1C3↑j
 ; ---------------------------------------------------------------------------
 
 loc_1D745:                              ; CODE XREF: screen_draw_frame+1CC↑j
-                cmp     byte ptr ss:4025h, 0
+                cmp     ss:vram_row_offsets+4025h, 0
                 jz      short loc_1D760
                 mov     al, ch
                 inc     al
@@ -33481,7 +33789,7 @@ loc_1D745:                              ; CODE XREF: screen_draw_frame+1CC↑j
 ; ---------------------------------------------------------------------------
 
 loc_1D760:                              ; CODE XREF: screen_draw_frame+1D7↑j
-                add     si, ss:4028h
+                add     si, word ptr ss:vram_row_offsets+4028h
                 mov     dx, 3C4h
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -33573,13 +33881,13 @@ loc_1D7DA:                              ; CODE XREF: screen_draw_frame+26C↓j
                 dec     al
                 jns     short loc_1D7DA
                 sub     si, 6
-                sub     si, ss:4028h
+                sub     si, word ptr ss:vram_row_offsets+4028h
 
 loc_1D7EA:                              ; CODE XREF: screen_draw_frame+1CE↑j
                                         ; screen_draw_frame+1E9↑j
-                mov     al, ss:4024h
+                mov     al, ss:vram_row_offsets+4024h
                 inc     al
-                mov     ss:4024h, al
+                mov     ss:vram_row_offsets+4024h, al
                 cmp     al, 0C8h
                 jz      short loc_1D810
                 shl     bp, 1
@@ -33591,7 +33899,7 @@ loc_1D7EA:                              ; CODE XREF: screen_draw_frame+1CE↑j
 ; ---------------------------------------------------------------------------
 
 loc_1D805:                              ; CODE XREF: screen_draw_frame+28C↑j
-                sub     word ptr ss:402Ah, 4
+                sub     word ptr ss:vram_row_offsets+402Ah, 4
                 inc     cl
                 jmp     loc_1D599
 ; ---------------------------------------------------------------------------
@@ -33599,7 +33907,7 @@ loc_1D805:                              ; CODE XREF: screen_draw_frame+28C↑j
 loc_1D810:                              ; CODE XREF: screen_draw_frame+282↑j
                 pop     ds
                 assume ds:seg002
-                cmp     byte ptr ss:4025h, 0
+                cmp     ss:vram_row_offsets+4025h, 0
                 jnz     short locret_1D81C
                 call    energy_bar_fill ; Fills 22*ds:23A/ds:700 pixels of the bar with colour 4. [ported from cadaver1/cad 0x1d8de by sig16 match]
 
@@ -33950,10 +34258,10 @@ screen_draw_frame_variant_1 proc near   ; CODE XREF: rucksack_screen_reset↑p
                 push    di
                 push    es
                 push    ds
-                mov     word ptr ss:4026h, 0
-                mov     word ptr ss:4028h, 1EF0h
+                mov     word ptr ss:vram_row_offsets+4026h, 0
+                mov     word ptr ss:vram_row_offsets+4028h, 1EF0h
                 mov     ax, 0
-                mov     byte ptr ss:4025h, 0
+                mov     ss:vram_row_offsets+4025h, 0
                 call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
@@ -33982,10 +34290,10 @@ screen_draw_frame_variant_2 proc near   ; CODE XREF: room_enter+2A4↓p
                 push    di
                 push    es
                 push    ds
-                mov     word ptr ss:4026h, 0
-                mov     word ptr ss:4028h, 0
+                mov     word ptr ss:vram_row_offsets+4026h, 0
+                mov     word ptr ss:vram_row_offsets+4028h, 0
                 mov     ax, 0
-                mov     byte ptr ss:4025h, 0
+                mov     ss:vram_row_offsets+4025h, 0
                 call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
@@ -34015,10 +34323,10 @@ screen_draw_frame_variant_3 proc near   ; CODE XREF: game_step+1D1↑p
                 push    di
                 push    es
                 push    ds
-                mov     word ptr ss:4026h, 0
-                mov     word ptr ss:4028h, 0
+                mov     word ptr ss:vram_row_offsets+4026h, 0
+                mov     word ptr ss:vram_row_offsets+4028h, 0
                 mov     ax, 0
-                mov     byte ptr ss:4025h, 1
+                mov     ss:vram_row_offsets+4025h, 1
                 call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
@@ -34047,10 +34355,10 @@ screen_draw_frame_variant_4 proc near   ; CODE XREF: panel_draw_held_thing↑p
                 push    di
                 push    es
                 push    ds
-                mov     word ptr ss:4026h, 1EF0h
-                mov     word ptr ss:4028h, 0
+                mov     word ptr ss:vram_row_offsets+4026h, 1EF0h
+                mov     word ptr ss:vram_row_offsets+4028h, 0
                 mov     ax, 1
-                mov     byte ptr ss:4025h, 1
+                mov     ss:vram_row_offsets+4025h, 1
                 call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
@@ -34789,14 +35097,14 @@ kbd_flush       proc near               ; CODE XREF: game_step+5↑p
                 assume ds:seg009
 
 loc_1DF20:                              ; CODE XREF: kbd_flush+17↓j
-                mov     ah, byte_6BB70
+                mov     ah, kbd_fn_base ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 inc     ah
                 int     16h             ; KEYBOARD - CHECK BUFFER, DO NOT CLEAR
                                         ; Return: ZF clear if character in buffer
                                         ; AH = scan code, AL = character
                                         ; ZF set if no character in buffer
                 jz      short loc_1DF32
-                mov     ah, byte_6BB70
+                mov     ah, kbd_fn_base ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
                 jmp     short loc_1DF20
@@ -34823,7 +35131,7 @@ kbd_wait_key    proc near               ; CODE XREF: manual_code_check:loc_1D13C
                 xchg    ax, bx
 
 loc_1DF3D:                              ; CODE XREF: kbd_wait_key+14↓j
-                mov     ah, byte_6BB70
+                mov     ah, kbd_fn_base ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 inc     ah
                 int     16h             ; KEYBOARD - CHECK BUFFER, DO NOT CLEAR
                                         ; Return: ZF clear if character in buffer
@@ -34835,7 +35143,7 @@ loc_1DF3D:                              ; CODE XREF: kbd_wait_key+14↓j
 ; ---------------------------------------------------------------------------
 
 loc_1DF4B:                              ; CODE XREF: kbd_wait_key+10↑j
-                mov     ah, byte_6BB70
+                mov     ah, kbd_fn_base ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
                 test    ax, ax
@@ -35296,7 +35604,7 @@ loc_1E559:                              ; CODE XREF: seg001:0564↓j
                 mov     ax, 40h ; '@'
                 call    far_memcpy      ; Far memory copy (cdecl, retn 8): source and destination far pointers on the stack, count in cx (word moves when the destination is even).
                 lea     ax, [si+0Eh]
-                push    word ptr dword_6BB7C+2
+                push    word ptr dcl_work_ptr+2
                 push    ax
                 mov     ax, 8Ah
                 push    cs
@@ -35335,11 +35643,11 @@ var_2           = word ptr -2
                 sub     sp, 0Eh
                 push    di
                 push    si
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 add     bx, es:[bx+0Ch]
                 lea     ax, [bx+25B0h]
                 mov     [bp+var_6], ax
-                mov     bx, word ptr dword_6BB7C
+                mov     bx, word ptr dcl_work_ptr
                 mov     al, es:[bx+0Ah]
                 mov     es:[bx+1BAAh], al
                 mov     al, es:[bx+6]
@@ -35353,7 +35661,7 @@ var_2           = word ptr -2
                 mov     [bp+var_C], ax
                 mov     dx, 800h
                 call    far_memset      ; Far memory fill (retn 4): fills cx bytes at the far pointer on the stack with al.
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 mov     word ptr es:[bx+4], 0
 
 loc_1E613:                              ; CODE XREF: dcl_implode_main+2B7↓j
@@ -35361,7 +35669,7 @@ loc_1E613:                              ; CODE XREF: dcl_implode_main+2B7↓j
                 sub     si, si
 
 loc_1E61A:                              ; CODE XREF: dcl_implode_main+87↓j
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 add     bx, es:[bx+0Ch]
                 lea     di, [bp+var_A]
                 push    [bp+var_A]
@@ -35371,7 +35679,7 @@ loc_1E61A:                              ; CODE XREF: dcl_implode_main+87↓j
                 push    bx
                 push    ss
                 push    di
-                mov     bx, word ptr dword_6BB7C
+                mov     bx, word ptr dcl_work_ptr
                 call    dword ptr es:[bx+9A0h]
                 pop     si
                 pop     [bp+var_A]
@@ -35404,7 +35712,7 @@ loc_1E660:                              ; CODE XREF: dcl_implode_main+99↑j
 
 loc_1E669:                              ; CODE XREF: dcl_implode_main+A2↑j
                                         ; dcl_implode_main:loc_1E87C↓j
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 push    es
                 push    bx
                 mov     al, es:[bx+393h]
@@ -35441,7 +35749,7 @@ loc_1E6A4:                              ; CODE XREF: dcl_implode_main+20D↓j
                 mov     di, ax
 
 loc_1E6AB:                              ; CODE XREF: dcl_implode_main+187↓j
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 or      di, di
                 jz      short loc_1E6E1
                 cmp     di, 2
@@ -35598,7 +35906,7 @@ loc_1E7D3:                              ; CODE XREF: dcl_implode_main+9B↑j
 
 loc_1E7D8:                              ; CODE XREF: dcl_implode_main+8E↑j
                 mov     di, cx
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 add     di, es:[bx+0Ch]
                 lea     di, [bx+di+23ACh]
                 cmp     [bp+var_C], 0
@@ -35613,7 +35921,7 @@ loc_1E7F0:                              ; CODE XREF: dcl_implode_main+228↑j
                 jz      short loc_1E82B
                 mov     si, [bp+var_6]
                 lea     ax, [di+1]
-                mov     bx, word ptr dword_6BB7C
+                mov     bx, word ptr dcl_work_ptr
                 mov     cx, es:[bx+0Ch]
                 mov     bx, si
                 sub     bx, cx
@@ -35622,7 +35930,7 @@ loc_1E7F0:                              ; CODE XREF: dcl_implode_main+228↑j
 ; ---------------------------------------------------------------------------
 
 loc_1E811:                              ; CODE XREF: dcl_implode_main+233↑j
-                mov     bx, word ptr dword_6BB7C
+                mov     bx, word ptr dcl_work_ptr
                 cmp     word ptr es:[bx+0Ch], 1000h
                 jz      short loc_1E820
                 inc     [bp+var_E]
@@ -35639,7 +35947,7 @@ loc_1E820:                              ; CODE XREF: dcl_implode_main+259↑j
 loc_1E82B:                              ; CODE XREF: dcl_implode_main+236↑j
                 mov     si, [bp+var_6]
                 lea     ax, [di+1]
-                mov     bx, word ptr dword_6BB7C
+                mov     bx, word ptr dcl_work_ptr
                 mov     cx, es:[bx+0Ch]
                 lea     bx, [si+204h]
                 sub     bx, cx
@@ -35658,7 +35966,7 @@ loc_1E84C:                              ; CODE XREF: dcl_implode_main+20B↑j
                                         ; dcl_implode_main+285↑j
                 cmp     [bp+var_C], 0
                 jnz     short loc_1E870
-                les     bx, dword_6BB7C
+                les     bx, dcl_work_ptr
                 lea     ax, [bx+23ACh]
                 push    es
                 push    ax
@@ -35690,10 +35998,10 @@ dcl_implode_main endp
 
 dcl_find_repetition proc near           ; CODE XREF: dcl_implode_main+E4↑p
                                         ; dcl_implode_main+155↑p
-                mov     word_6C38E, ss
-                mov     word_6C390, sp
+                mov     dcl_saved_ss, ss
+                mov     dcl_saved_sp, sp
                 mov     ax, ds
-                cmp     word_6BB7A, 0
+                cmp     dcl_use_own_stack, 0
                 jz      short loc_1E89B
                 cli
                 mov     ss, ax
@@ -35718,7 +36026,7 @@ loc_1E8A0:                              ; CODE XREF: dcl_find_repetition+18↑j
                 push    si
                 mov     word ptr [bp-6], 1
                 push    ds
-                mov     ds, word ptr dword_6BB7C+2
+                mov     ds, word ptr dcl_work_ptr+2
                 assume ds:nothing
                 cld
                 mov     di, bx
@@ -35829,7 +36137,7 @@ loc_1E953:                              ; CODE XREF: dcl_find_repetition+D0↑j
                 ja      short loc_1E926
                 lea     ax, [si-1]
                 sub     ax, di
-                mov     bx, word ptr ss:dword_6BB7C
+                mov     bx, word ptr ss:dcl_work_ptr
                 mov     [bx], ax
                 mov     [bp-6], cx
                 cmp     cx, 0Eh
@@ -35987,7 +36295,7 @@ loc_1EA6D:                              ; CODE XREF: dcl_find_repetition+1EA↑j
 loc_1EA76:                              ; CODE XREF: dcl_find_repetition+1F0↑j
                 lea     ax, [si-1]
                 sub     ax, di
-                mov     bx, word ptr ss:dword_6BB7C
+                mov     bx, word ptr ss:dcl_work_ptr
                 mov     [bx], ax
                 cmp     [bp-6], cx
                 jb      short loc_1EA8A
@@ -350769,8 +351077,9 @@ seg008          ends
 seg009          segment byte public 'UNK' use16
                 assume cs:seg009
                 assume es:nothing, ss:nothing, ds:nothing, fs:nothing, gs:nothing
-byte_6BB70      db 0                    ; DATA XREF: kbd_flush:loc_1DF20↑r
+kbd_fn_base     db 0                    ; DATA XREF: kbd_flush:loc_1DF20↑r
                                         ; kbd_flush+11↑r ...
+                                        ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 align 2
 rand_state_lo   dw 7Bh                  ; DATA XREF: map_show+B↑r
                                         ; map_show+73↑w ...
@@ -350778,8 +351087,8 @@ rand_state_hi   dw 2Dh                  ; DATA XREF: map_show+12↑r
                                         ; map_show+6C↑w ...
 rand_multiplier_lo dw 0DE6Dh            ; DATA XREF: rand_next+9↑r
 rand_multiplier_hi dw 278Dh             ; DATA XREF: rand_next+F↑r
-word_6BB7A      dw 0                    ; DATA XREF: dcl_find_repetition+A↑r
-dword_6BB7C     dd 0                    ; DATA XREF: dcl_implode_main+8↑r
+dcl_use_own_stack dw 0                  ; DATA XREF: dcl_find_repetition+A↑r
+dcl_work_ptr    dd 0                    ; DATA XREF: dcl_implode_main+8↑r
                                         ; dcl_implode_main+17↑r ...
                 db    0
                 db    0
@@ -352841,8 +353150,8 @@ word_6BB86      dw 0                    ; DATA XREF: dcl_find_repetition+113↑w
                 db    0
                 db    0
                 db    0
-word_6C38E      dw 0                    ; DATA XREF: dcl_find_repetition↑w
-word_6C390      dw 0                    ; DATA XREF: dcl_find_repetition+4↑w
+dcl_saved_ss    dw 0                    ; DATA XREF: dcl_find_repetition↑w
+dcl_saved_sp    dw 0                    ; DATA XREF: dcl_find_repetition+4↑w
                 align 10h
 seg009          ends
 
@@ -352852,7 +353161,7 @@ seg009          ends
 seg010          segment byte stack 'STACK' use16
                 assume cs:seg010
                 assume es:nothing, ss:nothing, ds:nothing, fs:nothing, gs:nothing
-byte_6C3A0      db 2 dup(0), 28h, 0, 50h, 0, 78h, 0, 0A0h, 0, 0C8h, 0
+vram_row_offsets db 2 dup(0), 28h, 0, 50h, 0, 78h, 0, 0A0h, 0, 0C8h, 0 ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 db 0F0h, 0, 18h, 1, 40h, 1, 68h, 1, 90h, 1, 0B8h, 1, 0E0h
                 db 1, 8, 2, 30h, 2, 58h, 2, 80h, 2, 0A8h, 2, 0D0h, 2, 0F8h
                 db 2, 20h, 3, 48h, 3, 70h, 3, 98h, 3, 0C0h, 3, 0E8h, 3

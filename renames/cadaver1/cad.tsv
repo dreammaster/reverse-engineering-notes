@@ -14,6 +14,7 @@
 0x110E3	1000:10E3	func	sub_110E3	table_overflow_check	likely		50 53 51 52 55 56 57 06 1E B8 09 00 50 3C 02 74	Each game step: compares the used size [+2] of the level tables 0..9 (except 2) with the limits at ss:4020 and prints a message with the table number and the excess for one that is over.
 0x11136	1000:1136	func	sub_11136	interrupts_install	likely		E8 ?? ?? 83 3E ?? ?? 00 75 ?? 1E B8 ?? ?? CD 21	Start-up: timer_install, then (once) saves and replaces INT 09 (keyboard_isr, 1000:11E9) and INT 24h (critical error handler, 1000:117D).
 0x1117B	1000:117B	data	word_1117B	critical_error_flag	likely	2		Cleared before a DOS call and tested after it.
+0x1117D	1000:117D	func		critical_error_isr	likely		2E C7 06 ?? ?? ?? ?? B0 00 CF E8 ?? ?? B4 4C B0	INT 24h: marks critical_error_flag and ignores the error.
 0x111B8	1000:11B8	func	sub_111B8	interrupts_restore	likely		E8 ?? ?? 8B 16 ?? ?? 23 D2 74 ?? 1E 8E 1E ?? ??	Undoes interrupts_install on exit: timer_restore, the saved INT 09 and INT 24h vectors, and the video mode saved in ds:771.
 0x111E9	1000:11E9	func		keyboard_isr	verified		FA 50 53 51 1E 52 B8 17 ?? 8E D8 E4 60 3C 1D 75	INT 9 handler (IVT[9] = 1000:11E9 in the running game). Reads port 60h, tracks Ctrl (1Dh/9Dh), records Ctrl+C (2Eh) / Ctrl+Q (10h) in abort_scancode, stores the last make code in last_scancode, looks the scancode up in key_bit_table to set/clear bits in input_held_bits/input_pressed_bits, then chains to old_int9_vector.
 0x1126D	1000:126D	func	sub_1126D	keyboard_state_latch	likely		A1 ?? ?? 0B 06 ?? ?? C7 06 ?? ?? 00 00 8B D8 81	Latches the key state bits collected by the keyboard interrupt (ds:7A4 / 7A6) into ds:773 / 774, dropping opposite directions that are both set.
@@ -39,15 +40,33 @@
 0x11A49	1000:1A49	func	sub_11A49	collision_cache_clear	likely		06 50 57 56 8C D8 8E C0 B8 ?? ?? A3 ?? ?? 8B 3E	Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
 0x11A6F	1000:1A6F	func	sub_11A6F	collision_test_cached	likely		50 53 52 51 55 06 56 8B 5C 08 32 E4 8A 47 14 D1	collision_test with a cache of the hit lists: the list for a sprite is stored through the pointer table ds:EE (indexed by byte +14h of its sprite header); an entry of FFFFh means blocked, nonzero = a cached list at ds:5C2, zero = not computed yet (the list is built from ds:4Eh with the same boundary, door rectangle and object tests as collision_test). Called only by push_group_collect_rec.
 0x11C76	1000:1C76	func	sub_11C76	collision_cache_invalidate	likely		50 57 8B 7C 08 32 E4 8A 45 14 D1 E0 8B 3E ?? ??	Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
+0x11C8F	1000:1C8F	data		arrival_step_table	likely	50		Pairs of direction mask and step routine, ended by FFFFh. Mask bits: 1 -y, 2 +y, 4 -x, 8 +x, 10h +z, 20h -z.
 0x11CC1	1000:1CC1	func	sub_11CC1	arrival_free_spot	verified		89 36 C6 05 8A CA 26 8B 45 10 2A C8 FE C1 8A DE	Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door).
+0x11D61	1000:1D61	label		arrival_step_fail	likely			
+0x11D67	1000:1D67	label		arrival_step_xp_yp	likely			
+0x11D6F	1000:1D6F	label		arrival_step_yp	likely			
+0x11D79	1000:1D79	label		arrival_step_xp	likely			
+0x11D83	1000:1D83	label		arrival_step_xp_yn	likely			
+0x11D8B	1000:1D8B	label		arrival_step_yn	likely			
+0x11D93	1000:1D93	label		arrival_step_here	likely			
+0x11D95	1000:1D95	label		arrival_step_xn_yp	likely			
+0x11D9D	1000:1D9D	label		arrival_step_xn	likely			
+0x11DA7	1000:1DA7	label		arrival_step_xn_yn	likely			
+0x11DB9	1000:1DB9	label		arrival_step_zp	likely			
+0x11DC4	1000:1DC4	label		arrival_step_zn	likely			
 0x11E67	1000:1E67	func	sub_11E67	bounds_hit_y_min	likely		80 26 ?? ?? FE EB ??	Box test of a moving object: called when the box lies below the y minimum ds:5D1; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11E6E	1000:1E6E	func	sub_11E6E	bounds_hit_y_max	likely		80 26 ?? ?? FD EB ??	Box test of a moving object: called when the box passes the y maximum ds:5F5; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11E75	1000:1E75	func	sub_11E75	bounds_hit_x_max	likely		80 26 ?? ?? F7 EB ??	Box test of a moving object: called when the box passes the x maximum ds:5F4; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11E7C	1000:1E7C	func	sub_11E7C	bounds_hit_x_min	likely		80 26 ?? ?? FB EB ??	Box test of a moving object: called when the box lies below the x minimum ds:5D2; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11E83	1000:1E83	func	sub_11E83	bounds_hit_floor	likely		80 26 ?? ?? 7F 74 ?? FE C5 FE C7 80 26 ?? ?? DF	Box test of a moving object: called when z goes negative; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11E95	1000:1E95	func	sub_11E95	bounds_hit_ceiling	likely		80 26 ?? ?? 7F 74 ?? FE CD FE CF 80 26 ?? ?? EF	Box test of a moving object: called when the top of the box reaches F0h; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
+0x11EAB	1000:1EAB	data		room_zone_test_table	likely	10		Near pointers, by zone number; 0 is unused.
 0x11EB5	1000:1EB5	func		room_timer_step	verified		FE 0E C3 06 74 03 E9 EA 00 80 3E B6 05 00 74 10	Called once per game step: counts ds:6C3 down from 17; every 17 steps decrements the room timer ds:6C2 (reload ds:6C1 = room record byte 2) and queues room event 14 (0x400E) at 0; also the one-shot timer ds:6C4/6C5 -> event 20 (0x4014).
 0x11EF8	1000:1EF8	func		timer_expired_call_tad	likely		56 57 50 51 06 8B 1E 1A 07 8E 06 1C 07 26 8B 5F	Part of room_timer_step: an activated countdown reached 0 -> far-calls the level TAD timer routine (table at TAD+0xC3F, index = countdown number) and reloads or retires the countdown.
+0x12022	1000:2022	label		room_zone_test_4	likely			
+0x1205B	1000:205B	label		room_zone_test_3	likely			
+0x12094	1000:2094	label		room_zone_test_2	likely			
+0x120CD	1000:20CD	label		room_zone_test_1	likely			
 0x12108	1000:2108	func	sub_12108	room_zone_events	likely		53 8B 1E ?? ?? 56 8B 36 ?? ?? C7 04 0A 00 83 C6	Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 0x12188	1000:2188	func	sub_12188	wall_sprite_select	likely		50 52 57 06 A3 ?? ?? 8B D0 B8 02 00 E8 ?? ?? 8C	Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
 0x121AA	1000:21AA	func	sub_121AA	always_nonzero	likely		BB ?? ?? 0B DB C3	Returns bx = FFFFh with ZF clear.
@@ -73,13 +92,18 @@
 0x12C72	1000:2C72	func	sub_12C72	rucksack_verb_list	likely		E8 ?? ?? E8 ?? ?? 8B 16 ?? ?? B8 06 00 E8 ?? ??	Builds the verb list for the carried thing (16 cast on touched, 12 put into container, 15 give, class verb, look 11, hold 13, drop 1, 14, leave 6).
 0x12D81	1000:2D81	func	sub_12D81	rucksack_draw_item_label	likely		8B 07 8B 57 02 83 C3 04 53 B9 20 00 B6 20 B7 0E	Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.
 0x12DE2	1000:2DE2	func	sub_12DE2	throw_or_drop_held	likely		8B 16 7A 02 0B D2 74 1E 50 B8 0E 00 E8 7B E7 58	Fire with a held class 0 thing: sound 0Eh and the drop routine 12F1C (event 15h, place_in_front, flight tables FBA5 / FBDE).
+0x12E0B	1000:2E0B	data		verb_handler_table	likely	34		Near pointers to the verb handlers, by verb number.
 0x12E2D	1000:2E2D	func		verb_menu	likely		8B DE 32 E4 8A 44 0C 03 D8 BD 0B 2E E8 13 6E E8	Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb.
 0x12E40	1000:2E40	func		verb_cast_on	likely		56 57 06 8B 16 ?? ?? B8 06 00 E8 ?? ?? 89 3E ??	Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
+0x12EA8	1000:2EA8	label		verb_none	likely			
 0x12EA9	1000:2EA9	func		verb_take	likely		8B 54 04 32 E4 A0 ?? ?? 3B 06 ?? ?? 74 ?? E8 ??	Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
 0x12EF2	1000:2EF2	func		verb_put_into	likely		50 B8 0E 00 E8 ?? ?? 58 B1 E2 8E 06 ?? ?? 8B 3E	Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
 0x12F0E	1000:2F0E	func		verb_drop	likely		32 C9 8E 06 ?? ?? 8B 3E ?? ?? 8B 36 ?? ?? 56 56	Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
 0x12FD4	1000:2FD4	func		verb_read	likely		26 80 7D 16 07 74 ?? E9 ?? ?? B8 44 00 B2 0A 50	Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
 0x130E9	1000:30E9	func	sub_130E9	draw_next_number_line	likely		E8 ?? ?? A1 ?? ?? 8A 36 ?? ?? 80 C6 06 88 36 ??	Formats a number (ulong_to_ascii_dec_thunk) and draws it with text_draw 6 rows below the last line (ds:6EE).
+0x130FE	1000:30FE	func		verb_look	likely		F6 44 03 20 75 ?? 26 8A 45 16 3C 02 74 ?? 3C 01	Verb 11.
+0x13159	1000:3159	func		verb_operate_4	likely		50 B8 30 00 E8 ?? ?? 58 EB ?? 50 B8 3D 00 E8 ??	Verb 4: sound 30h, then on as verb_operate.
+0x13163	1000:3163	func		verb_operate	likely		50 B8 3D 00 E8 ?? ?? 58 26 F6 45 0C 04 74 ?? 56	Verb 7: sound 3Dh, animates the thing and queues event 5.
 0x131A3	1000:31A3	func		verb_chest_toggle	likely		26 80 7D 16 08 74 ?? E9 ?? ?? F6 47 04 01 74 ??	Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
 0x132B5	1000:32B5	func		verb_drink	likely		56 8B 36 ?? ?? C7 04 05 00 83 C6 02 8F 04 FF 34	Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
 0x1336A	1000:336A	func		verb_grab	likely		89 36 ?? ?? 56 53 BE ?? ?? 26 8A 5D 1D 32 FF 8A	Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
@@ -371,10 +395,12 @@
 0x18D08	1000:8D08	func	sub_18D08	glyph_blit_planes	likely		88 0E ?? ?? 50 53 51 52 55 56 57 06 1E 8B FA D1	Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.
 0x18D86	1000:8D86	func	sub_18D86	sprite_load_from_vram	verified		50 53 51 52 55 56 57 06 1E 52 BA C4 03 B8 02 04	dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py.
 0x18E26	1000:8E26	func	sub_18E26	sprite_blit	likely		50 53 51 52 55 56 57 06 1E 50 36 C7 06 16 3B 00	Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table.
-0x18E5D	1000:8E5D	data		sprite_blit_mode_table	likely	16	81 8E 80 90 FF 92 02 96 02 96 02 96 02 96 02 96	Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
+0x18E5D	1000:8E5D	data		sprite_blit_mode_table	likely	20	81 8E 80 90 FF 92 02 96 02 96 02 96 02 96 02 96	Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
 0x18E71	1000:8E71	func	sub_18E71	sprite_blit_dispatch	likely		8A C2 32 E4 D1 E0 BB 5B 8E 03 D8 2E 8B 07 FF E0	Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl).
+0x18E81	1000:8E81	func		sprite_blit_mode1	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Sprites 1 word wide.
 0x19080	1000:9080	func	sub_19080	sprite_blit_mode2	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
 0x192FF	1000:92FF	func	sub_192FF	sprite_blit_mode3	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
+0x19602	1000:9602	func		sprite_blit_wide	likely		1E 36 88 16 ?? ?? 32 F6 D1 E2 B8 28 00 2B C2 36	Sprites 4 or more words wide.
 0x199B0	1000:99B0	func	sub_199B0	line_draw	likely		BA ?? ?? B8 05 00 EF 55 8B EC 83 EC 06 57 56 1E	Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 0x19BA0	1000:9BA0	func	sub_19BA0	decimal_string_end	likely		50 52 51 53 55 57 B5 02 EB ??	Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
 0x19BB7	1000:9BB7	func	sub_19BB7	decimal_string	likely		50 53 51 52 55 56 57 06 1E 32 ED 8B FE 8E 06 ??	Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
@@ -392,17 +418,44 @@
 0x19D33	1000:9D33	func	sub_19D33	key_poll_wait	likely		50 53 51 52 55 56 57 06 1E E8 ?? ?? 1F 07 5F 5E	Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
 0x19D8E	1000:9D8E	func	sub_19D8E	kbd_wait_release	likely		50 E8 ?? ?? A0 ?? ?? 0A C0 24 8F 75 ?? 58 C3	TAD service 2Eh: waits for the key release (flushes the keyboard).
 0x19D9D	1000:9D9D	func	sub_19D9D	key_wait_nonzero	likely		33 C0 50 53 51 52 55 56 57 06 1E E8 ?? ?? 75 ??	Loops until input_key_ready reports a key and the key byte read into ds:716 is not zero; returns it in al.
+0x19DC4	1000:9DC4	data		blit_clear_region_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x19DDC	1000:9DDC	func	sub_19DDC	blit_clear_region	likely		1E 8E 06 ?? ?? 8E DD 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.
+0x19E06	1000:9E06	func		blit_clear_region_w1	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 1 word.
+0x19E30	1000:9E30	func		blit_clear_region_w2	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 2 words.
+0x19E5F	1000:9E5F	func		blit_clear_region_w3	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 3 words.
+0x19E93	1000:9E93	func		blit_clear_region_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x19EE2	1000:9EE2	data		blit_copy_to_buffer_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x19EFA	1000:9EFA	func	sub_19EFA	blit_copy_to_buffer	likely		1E 8E 1E ?? ?? 8E C5 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.
+0x19F24	1000:9F24	func		blit_copy_to_buffer_w1	likely		80 E1 07 75 ?? E9 ?? ?? BA ?? ?? B8 ?? ?? EF BA	Width 1 word.
+0x1A05A	1000:A05A	func		blit_copy_to_buffer_w2	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 2 words.
 0x1A0A4	1000:A0A4	func	sub_1A0A4	blit_copy_w2_plane_shifted	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
 0x1A0F8	1000:A0F8	func	sub_1A0F8	blit_copy_w2_plane_shift4	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
 0x1A14C	1000:A14C	func	sub_1A14C	blit_copy_w2_plane_shift6	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
 0x1A1A0	1000:A1A0	func	sub_1A1A0	blit_copy_w2_plane_unshifted	likely		8B D1 8B EF 8A DD B9 02 00 F3 A5 83 C7 24 FE CB	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
+0x1A1BC	1000:A1BC	func		blit_copy_to_buffer_w3	likely		80 E1 07 75 ?? E9 ?? ?? BA ?? ?? B8 ?? ?? EF BA	Width 3 words.
+0x1A372	1000:A372	func		blit_copy_to_buffer_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x1A60B	1000:A60B	data		blit_masked_to_buffer_table	likely	22		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1A621	1000:A621	func	sub_1A621	blit_masked_to_buffer_entry	likely		EB ??	A jump to the next instruction: falls into the code of blit_masked_to_buffer.
 0x1A623	1000:A623	func	sub_1A623	blit_masked_to_buffer	likely		0A D2 75 ?? 90 1E 8E 06 ?? ?? 8E DD F6 C1 08 74	Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
+0x1A643	1000:A643	func		blit_masked_to_buffer_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 1 word.
+0x1A6C0	1000:A6C0	func		blit_masked_to_buffer_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 2 words.
+0x1A75D	1000:A75D	func		blit_masked_to_buffer_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 3 words.
+0x1A81E	1000:A81E	func		blit_masked_to_buffer_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x1A904	1000:A904	data		blit_masked_buffer_to_screen_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1A91C	1000:A91C	func	sub_1A91C	blit_masked_buffer_to_screen	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 46 32 F6	Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.
+0x1A938	1000:A938	func		blit_masked_buffer_to_screen_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1A9B5	1000:A9B5	func		blit_masked_buffer_to_screen_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1AA52	1000:AA52	func		blit_masked_buffer_to_screen_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1AB13	1000:AB13	func		blit_masked_buffer_to_screen_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Used for every width.
+0x1AD9C	1000:AD9C	data		blit_buffer_to_screen_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1ADB4	1000:ADB4	func	sub_1ADB4	blit_buffer_to_screen	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 46 32 F6	Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.
+0x1ADD0	1000:ADD0	func		blit_buffer_to_screen_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Used for every width.
+0x1AFFC	1000:AFFC	data		blit_mask_out_table	likely	22		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1B012	1000:B012	func	sub_1B012	blit_mask_out	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 32 F6 D1	Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.
+0x1B02D	1000:B02D	func		blit_mask_out_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 1 word.
+0x1B0A4	1000:B0A4	func		blit_mask_out_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 2 words.
+0x1B137	1000:B137	func		blit_mask_out_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 3 words.
+0x1B1EA	1000:B1EA	func		blit_mask_out_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
 0x1B2C6	1000:B2C6	func	sub_1B2C6	load_cadaver_ini	verified		06 1E 8C D8 8E C0 8C D0 8E D8 BA 73 4C B8 00 3D	Opens the config file named at ss:4C73 (cadaver.ini) and reads 200 bytes to ds:07B0; parses sound/video/input choices. Traced in tools/dosemu: READ CADAVER.INI 1f17:07b0 200.
 0x1B416	1000:B416	func	sub_1B416	ini_skip_line	likely		AC 3C 00 75 ?? 4E C3 3C 0A 75 ?? C3	load_cadaver_ini: advances si past the next line feed (stops at the terminating zero).
 0x1B422	1000:B422	func	sub_1B422	picture_load_aa00	likely		06 06 1E 8C D8 8E C0 8C D0 8E D8 BA ?? ?? F8 E8	Loads PCMAN.DAT (path_pcman_dat, 0FA00h bytes: a 320 x 200, 4 plane picture) and writes it plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.
@@ -907,6 +960,10 @@
 0x6B854	6B85:0004	data	word_6B854	rand_state_hi	likely	2		
 0x6B856	6B85:0006	data	word_6B856	rand_multiplier_lo	likely	2		
 0x6B858	6B85:0008	data	word_6B858	rand_multiplier_hi	likely	2		
+0x6B85A	6B85:000A	data	word_6B85A	dcl_use_own_stack	likely	2		
+0x6B85C	6B85:000C	data	dword_6B85C	dcl_work_ptr	likely	4		
+0x6C06E	6B85:081E	data	word_6C06E	dcl_saved_ss	likely	2		
+0x6C070	6B85:0820	data	word_6C070	dcl_saved_sp	likely	2		
 0x6C080	6C08:0000	data		vram_row_offsets	verified	400		200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 0x700E4	6C08:4064	data		sound_effect_table	verified	140		ds:4064: sound id -> driver effect number (bit 7 = looping effect). Identical in Cadaver 1 and 2 (there at ds:406E).
 0x70170	6C08:40F0	data		sound_flags	verified	128		ds:40F0: one byte per effect number, non-zero = looping sound is on (set by sound_play, cleared by sound_stop, replayed by sound_restart_looping).

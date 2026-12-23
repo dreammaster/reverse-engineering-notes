@@ -158,6 +158,9 @@ def widen_data_items(rows):
             continue
         if any(r.ea < x.ea < r.ea + size for x in rows):        # another row starts inside it
             continue
+        if size > 4 and all(ida_bytes.is_word(ida_bytes.get_flags(a)) and ida_bytes.get_item_size(a) == 2
+                            for a in range(r.ea, r.ea + size, 2)):
+            continue                                            # already a table of words (fix_tables.py)
         ida_bytes.del_items(r.ea, ida_bytes.DELIT_SIMPLE, size)
         _make_data(r, ida_bytes.get_bytes(r.ea, size) or b"")
         print("widened %#x %s to %d bytes" % (r.ea, r.new, size))

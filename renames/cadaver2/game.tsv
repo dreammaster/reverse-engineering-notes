@@ -22,11 +22,16 @@
 0x11128	1000:1128	func	sub_11128	table_overflow_check	likely		50 53 51 52 55 56 57 06 1E B8 09 00 50 3C 02 74	Each game step: compares the used size [+2] of the level tables 0..9 (except 2) with the limits at ss:4020 and prints a message with the table number and the excess for one that is over.
 0x1117B	1000:117B	func	sub_1117B	interrupts_install	likely		E8 ?? ?? 83 3E ?? ?? 00 75 ?? 1E B8 ?? ?? CD 21	Start-up: timer_install, then (once) saves and replaces INT 09 (keyboard_isr, 1000:11E9) and INT 24h (critical error handler, 1000:117D).
 0x111C0	1000:11C0	data	word_111C0	critical_error_flag	likely	2		Cleared before a DOS call and tested after it.
+0x111C2	1000:11C2	func		critical_error_isr	likely		2E C7 06 ?? ?? ?? ?? B0 00 CF E8 ?? ?? B4 4C B0	INT 24h: marks critical_error_flag and ignores the error.
 0x111FD	1000:11FD	func	sub_111FD	interrupts_restore	likely		E8 ?? ?? 8B 16 ?? ?? 23 D2 74 ?? 1E 8E 1E ?? ??	Undoes interrupts_install on exit: timer_restore, the saved INT 09 and INT 24h vectors, and the video mode saved in ds:771.
 0x1122E	1000:122E	func		keyboard_isr	verified		FA 50 53 51 1E 52 B8 1C ?? 8E D8 E4 60 3C 1D 75	INT 9 handler (IVT[9] = 1000:11E9 in the running game). Reads port 60h, tracks Ctrl (1Dh/9Dh), records Ctrl+C (2Eh) / Ctrl+Q (10h) in abort_scancode, stores the last make code in last_scancode, looks the scancode up in key_bit_table to set/clear bits in input_held_bits/input_pressed_bits, then chains to old_int9_vector. [ported from cadaver1/cad 0x111e9 by sig16 match]
 0x112B2	1000:12B2	func	sub_112B2	keyboard_state_latch	likely		A1 ?? ?? 0B 06 ?? ?? C7 06 ?? ?? 00 00 8B D8 81	Latches the key state bits collected by the keyboard interrupt (ds:7A4 / 7A6) into ds:773 / 774, dropping opposite directions that are both set.
+0x112D3	1000:12D3	data		key_bit_table	likely	512		256 words indexed by scancode (make code = bits to set; break code = AND mask of the cleared bits). Filled from cadaver.ini at start-up (zeros in the EXE). With the default INI: Up 01, Down 02, Left 04, Right 08, PgUp 09, PgDn 0A, Ins 05, Del 06 (diagonals = OR of two directions), End 80.
+0x114D1	1000:14D1	data	dword_114D1	old_int8_vector	likely	4		Original INT 8 vector saved by timer_install.
+0x114D5	1000:14D5	data	dword_114D5	timer_callback	likely	4		Optional far pointer called from the timer ISR; segment 0 = none.
 0x114D9	1000:14D9	data	dword_114D9	sound_driver_init_ptr	likely	4		
 0x114DD	1000:14DD	data	word_114DD	timer_chain_accum	likely	2		
+0x114DF	1000:14DF	data	word_114DF	timer_ticks	likely	2		Incremented by every timer_isr call (~50 Hz).
 0x114E1	1000:14E1	func	sub_114E1	timer_install	verified		FA 06 B8 08 35 CD 21 BF D1 14 2E 89 1D 2E 8C 45	Saves the INT 8 vector to cs:148C, programs PIT channel 0 with divisor 5CECh (~50.2 Hz) and hooks INT 8 with timer_isr (1000:14E5). [ported from cadaver1/cad 0x1149c by sig16 match]
 0x1150D	1000:150D	func	sub_1150D	timer_restore	verified		FA 1E 2E C5 16 D1 14 0B D2 74 0F B8 08 25 CD 21	Restores the saved INT 8 vector and resets PIT channel 0 to divisor 0 (18.2 Hz). [ported from cadaver1/cad 0x114c8 by sig16 match]
 0x1152A	1000:152A	func		timer_isr	verified		50 1E 53 51 52 57 56 06 1E 2E 83 3E D7 14 00 74	INT 8 handler: calls the optional far callback timer_callback (music tick), bumps timer_ticks and the game clock bytes at 1F722..1F728. [ported from cadaver1/cad 0x114e5 by sig16 match]
@@ -43,15 +48,33 @@
 0x11A8E	1000:1A8E	func	sub_11A8E	collision_cache_clear	likely		06 50 57 56 8C D8 8E C0 B8 ?? ?? A3 ?? ?? 8B 3E	Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
 0x11AB4	1000:1AB4	func	sub_11AB4	collision_test_cached	likely		50 53 52 51 55 06 56 8B 5C 08 32 E4 8A 47 14 D1	collision_test with a cache of the hit lists: the list for a sprite is stored through the pointer table ds:EE (indexed by byte +14h of its sprite header); an entry of FFFFh means blocked, nonzero = a cached list at ds:5C2, zero = not computed yet (the list is built from ds:4Eh with the same boundary, door rectangle and object tests as collision_test). Called only by push_group_collect_rec.
 0x11CBB	1000:1CBB	func	sub_11CBB	collision_cache_invalidate	likely		50 57 8B 7C 08 32 E4 8A 45 14 D1 E0 8B 3E ?? ??	Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
+0x11CD4	1000:1CD4	data		arrival_step_table	likely	50		Pairs of direction mask and step routine, ended by FFFFh. Mask bits: 1 -y, 2 +y, 4 -x, 8 +x, 10h +z, 20h -z.
 0x11D06	1000:1D06	func	sub_11D06	arrival_free_spot	verified		89 36 C6 05 8A CA 26 8B 45 10 2A C8 FE C1 8A DE	Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
+0x11DA6	1000:1DA6	label		arrival_step_fail	likely			
+0x11DAC	1000:1DAC	label		arrival_step_xp_yp	likely			
+0x11DB4	1000:1DB4	label		arrival_step_yp	likely			
+0x11DBE	1000:1DBE	label		arrival_step_xp	likely			
+0x11DC8	1000:1DC8	label		arrival_step_xp_yn	likely			
+0x11DD0	1000:1DD0	label		arrival_step_yn	likely			
+0x11DD8	1000:1DD8	label		arrival_step_here	likely			
+0x11DDA	1000:1DDA	label		arrival_step_xn_yp	likely			
+0x11DE2	1000:1DE2	label		arrival_step_xn	likely			
+0x11DEC	1000:1DEC	label		arrival_step_xn_yn	likely			
+0x11DFE	1000:1DFE	label		arrival_step_zp	likely			
+0x11E09	1000:1E09	label		arrival_step_zn	likely			
 0x11EAC	1000:1EAC	func	sub_11EAC	bounds_hit_y_min	likely		80 26 ?? ?? FE EB ??	Box test of a moving object: called when the box lies below the y minimum ds:5D1; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11EB3	1000:1EB3	func	sub_11EB3	bounds_hit_y_max	likely		80 26 ?? ?? FD EB ??	Box test of a moving object: called when the box passes the y maximum ds:5F5; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11EBA	1000:1EBA	func	sub_11EBA	bounds_hit_x_max	likely		80 26 ?? ?? F7 EB ??	Box test of a moving object: called when the box passes the x maximum ds:5F4; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11EC1	1000:1EC1	func	sub_11EC1	bounds_hit_x_min	likely		80 26 ?? ?? FB EB ??	Box test of a moving object: called when the box lies below the x minimum ds:5D2; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11EC8	1000:1EC8	func	sub_11EC8	bounds_hit_floor	likely		80 26 ?? ?? 7F 74 ?? FE C5 FE C7 80 26 ?? ?? DF	Box test of a moving object: called when z goes negative; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
 0x11EDA	1000:1EDA	func	sub_11EDA	bounds_hit_ceiling	likely		80 26 ?? ?? 7F 74 ?? FE CD FE CF 80 26 ?? ?? EF	Box test of a moving object: called when the top of the box reaches F0h; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.
+0x11EF0	1000:1EF0	data		room_zone_test_table	likely	10		Near pointers, by zone number; 0 is unused.
 0x11EFA	1000:1EFA	func		room_timer_step	verified		FE 0E C3 06 74 03 E9 EA 00 80 3E B6 05 00 74 10	Called once per game step: counts ds:6C3 down from 17; every 17 steps decrements the room timer ds:6C2 (reload ds:6C1 = room record byte 2) and queues room event 14 (0x400E) at 0; also the one-shot timer ds:6C4/6C5 -> event 20 (0x4014). [ported from cadaver1/cad 0x11eb5 by sig16 match]
 0x11F3D	1000:1F3D	func		timer_expired_call_tad	likely		56 57 50 51 06 8B 1E 1A 07 8E 06 1C 07 26 8B 5F	Part of room_timer_step: an activated countdown reached 0 -> far-calls the level TAD timer routine (table at TAD+0xC3F, index = countdown number) and reloads or retires the countdown. [ported from cadaver1/cad 0x11ef8 by sig16 match]
+0x12067	1000:2067	label		room_zone_test_4	likely			
+0x120A0	1000:20A0	label		room_zone_test_3	likely			
+0x120D9	1000:20D9	label		room_zone_test_2	likely			
+0x12112	1000:2112	label		room_zone_test_1	likely			
 0x1214D	1000:214D	func	sub_1214D	room_zone_events	likely		53 8B 1E ?? ?? 56 8B 36 ?? ?? C7 04 0A 00 83 C6	Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 0x121CD	1000:21CD	func	sub_121CD	wall_sprite_select	likely		50 52 57 06 A3 ?? ?? 8B D0 B8 02 00 E8 ?? ?? 8C	Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
 0x121EF	1000:21EF	func	sub_121EF	always_nonzero	likely		BB ?? ?? 0B DB C3	Returns bx = FFFFh with ZF clear.
@@ -77,13 +100,18 @@
 0x12CB7	1000:2CB7	func	sub_12CB7	rucksack_verb_list	likely		E8 ?? ?? E8 ?? ?? 8B 16 ?? ?? B8 06 00 E8 ?? ??	Builds the verb list for the carried thing (16 cast on touched, 12 put into container, 15 give, class verb, look 11, hold 13, drop 1, 14, leave 6).
 0x12DC6	1000:2DC6	func	sub_12DC6	rucksack_draw_item_label	likely		8B 07 8B 57 02 83 C3 04 53 B9 20 00 B6 20 B7 0E	Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.
 0x12E27	1000:2E27	func	sub_12E27	throw_or_drop_held	likely		8B 16 7A 02 0B D2 74 1E 50 B8 0E 00 E8 7B E7 58	Fire with a held class 0 thing: sound 0Eh and the drop routine 12F1C (event 15h, place_in_front, flight tables FBA5 / FBDE). [ported from cadaver1/cad 0x12de2 by sig16 match]
+0x12E50	1000:2E50	data		verb_handler_table	likely	34		Near pointers to the verb handlers, by verb number.
 0x12E72	1000:2E72	func		verb_menu	likely		8B DE 32 E4 8A 44 0C 03 D8 BD 50 2E E8 23 6E E8	Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb. [ported from cadaver1/cad 0x12e2d by sig16 match]
 0x12E85	1000:2E85	func		verb_cast_on	likely		56 57 06 8B 16 ?? ?? B8 06 00 E8 ?? ?? 89 3E ??	Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
+0x12EED	1000:2EED	label		verb_none	likely			
 0x12EEE	1000:2EEE	func		verb_take	likely		8B 54 04 32 E4 A0 ?? ?? 3B 06 ?? ?? 74 ?? E8 ??	Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
 0x12F37	1000:2F37	func		verb_put_into	likely		50 B8 0E 00 E8 ?? ?? 58 B1 E2 8E 06 ?? ?? 8B 3E	Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
 0x12F53	1000:2F53	func		verb_drop	likely		32 C9 8E 06 ?? ?? 8B 3E ?? ?? 8B 36 ?? ?? 56 56	Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
 0x13019	1000:3019	func		verb_read	likely		26 80 7D 16 07 74 ?? E9 ?? ?? B8 44 00 B2 0A 50	Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
 0x1312E	1000:312E	func	sub_1312E	draw_next_number_line	likely		E8 ?? ?? A1 ?? ?? 8A 36 ?? ?? 80 C6 06 88 36 ??	Formats a number (ulong_to_ascii_dec_thunk) and draws it with text_draw 6 rows below the last line (ds:6EE).
+0x13143	1000:3143	func		verb_look	likely		F6 44 03 20 75 ?? 26 8A 45 16 3C 02 74 ?? 3C 01	Verb 11.
+0x1319E	1000:319E	func		verb_operate_4	likely		50 B8 30 00 E8 ?? ?? 58 EB ?? 50 B8 3D 00 E8 ??	Verb 4: sound 30h, then on as verb_operate.
+0x131A8	1000:31A8	func		verb_operate	likely		50 B8 3D 00 E8 ?? ?? 58 26 F6 45 0C 04 74 ?? 56	Verb 7: sound 3Dh, animates the thing and queues event 5.
 0x131E8	1000:31E8	func		verb_chest_toggle	likely		26 80 7D 16 08 74 ?? E9 ?? ?? F6 47 04 01 74 ??	Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
 0x132FA	1000:32FA	func		verb_drink	likely		56 8B 36 ?? ?? C7 04 05 00 83 C6 02 8F 04 FF 34	Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
 0x133AF	1000:33AF	func		verb_grab	likely		89 36 ?? ?? 56 53 BE ?? ?? 26 8A 5D 1D 32 FF 8A	Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
@@ -375,9 +403,12 @@
 0x18D5D	1000:8D5D	func	sub_18D5D	glyph_blit_planes	likely		88 0E ?? ?? 50 53 51 52 55 56 57 06 1E 8B FA D1	Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.
 0x18DDB	1000:8DDB	func	sub_18DDB	sprite_load_from_vram	verified		50 53 51 52 55 56 57 06 1E 52 BA C4 03 B8 02 04	dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py. [ported from cadaver1/cad 0x18d86 by sig16 match]
 0x18E7B	1000:8E7B	func	sub_18E7B	sprite_blit	likely		50 53 51 52 55 56 57 06 1E 50 36 C7 06 22 3B 00	Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
+0x18EB2	1000:8EB2	data		sprite_blit_mode_table	likely	20		Near pointers to the blit variants (mode 1 = 8E81, 2 = 9080, 3 = 92FF, 4.. = 9602). The variants AND the screen with the inverted mask plane and OR in each colour plane (shifted by x&7): seen at 1000:9198..9273.
 0x18EC6	1000:8EC6	func	sub_18EC6	sprite_blit_dispatch	likely		8A C2 32 E4 D1 E0 BB B0 8E 03 D8 2E 8B 07 FF E0	Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
+0x18ED6	1000:8ED6	func		sprite_blit_mode1	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Sprites 1 word wide.
 0x190D5	1000:90D5	func	sub_190D5	sprite_blit_mode2	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
 0x19354	1000:9354	func	sub_19354	sprite_blit_mode3	likely		1E 8E 06 ?? ?? 8E 1E ?? ?? F6 C1 08 74 ?? 47 80	Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
+0x19657	1000:9657	func		sprite_blit_wide	likely		1E 36 88 16 ?? ?? 32 F6 D1 E2 B8 28 00 2B C2 36	Sprites 4 or more words wide.
 0x19A05	1000:9A05	func	sub_19A05	line_draw	likely		BA ?? ?? B8 05 00 EF 55 8B EC 83 EC 06 57 56 1E	Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 0x19BF5	1000:9BF5	func	sub_19BF5	decimal_string_end	likely		50 52 51 53 55 57 B5 02 EB ??	Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
 0x19C0C	1000:9C0C	func	sub_19C0C	decimal_string	likely		50 53 51 52 55 56 57 06 1E 32 ED 8B FE 8E 06 ??	Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
@@ -395,17 +426,44 @@
 0x19D88	1000:9D88	func	sub_19D88	key_poll_wait	likely		50 53 51 52 55 56 57 06 1E E8 ?? ?? 1F 07 5F 5E	Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
 0x19DE3	1000:9DE3	func	sub_19DE3	kbd_wait_release	likely		50 E8 ?? ?? A0 ?? ?? 0A C0 24 8F 75 ?? 58 C3	TAD service 2Eh: waits for the key release (flushes the keyboard).
 0x19DF2	1000:9DF2	func	sub_19DF2	key_wait_nonzero	likely		33 C0 50 53 51 52 55 56 57 06 1E E8 ?? ?? 75 ??	Loops until input_key_ready reports a key and the key byte read into ds:716 is not zero; returns it in al.
+0x19E19	1000:9E19	data		blit_clear_region_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x19E31	1000:9E31	func	sub_19E31	blit_clear_region	likely		1E 8E 06 ?? ?? 8E DD 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.
+0x19E5B	1000:9E5B	func		blit_clear_region_w1	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 1 word.
+0x19E85	1000:9E85	func		blit_clear_region_w2	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 2 words.
+0x19EB4	1000:9EB4	func		blit_clear_region_w3	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 3 words.
+0x19EE8	1000:9EE8	func		blit_clear_region_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x19F37	1000:9F37	data		blit_copy_to_buffer_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x19F4F	1000:9F4F	func	sub_19F4F	blit_copy_to_buffer	likely		1E 8E 1E ?? ?? 8E C5 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.
+0x19F79	1000:9F79	func		blit_copy_to_buffer_w1	likely		80 E1 07 75 ?? E9 ?? ?? BA ?? ?? B8 ?? ?? EF BA	Width 1 word.
+0x1A0AF	1000:A0AF	func		blit_copy_to_buffer_w2	likely		BA ?? ?? B8 ?? ?? EF BA ?? ?? B8 05 00 EF B8 03	Width 2 words.
 0x1A0F9	1000:A0F9	func	sub_1A0F9	blit_copy_w2_plane_shifted	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
 0x1A14D	1000:A14D	func	sub_1A14D	blit_copy_w2_plane_shift4	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
 0x1A1A1	1000:A1A1	func	sub_1A1A1	blit_copy_w2_plane_shift6	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
 0x1A1F5	1000:A1F5	func	sub_1A1F5	blit_copy_w2_plane_unshifted	likely		8B D1 8B EF 8A DD B9 02 00 F3 A5 83 C7 24 FE CB	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
+0x1A211	1000:A211	func		blit_copy_to_buffer_w3	likely		80 E1 07 75 ?? E9 ?? ?? BA ?? ?? B8 ?? ?? EF BA	Width 3 words.
+0x1A3C7	1000:A3C7	func		blit_copy_to_buffer_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x1A660	1000:A660	data		blit_masked_to_buffer_table	likely	22		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1A676	1000:A676	func	sub_1A676	blit_masked_to_buffer_entry	likely		EB ??	A jump to the next instruction: falls into the code of blit_masked_to_buffer.
 0x1A678	1000:A678	func	sub_1A678	blit_masked_to_buffer	likely		0A D2 75 ?? 90 1E 8E 06 ?? ?? 8E DD F6 C1 08 74	Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
+0x1A698	1000:A698	func		blit_masked_to_buffer_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 1 word.
+0x1A715	1000:A715	func		blit_masked_to_buffer_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 2 words.
+0x1A7B2	1000:A7B2	func		blit_masked_to_buffer_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 3 words.
+0x1A873	1000:A873	func		blit_masked_to_buffer_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
+0x1A959	1000:A959	data		blit_masked_buffer_to_screen_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1A971	1000:A971	func	sub_1A971	blit_masked_buffer_to_screen	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 46 32 F6	Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.
+0x1A98D	1000:A98D	func		blit_masked_buffer_to_screen_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1AA0A	1000:AA0A	func		blit_masked_buffer_to_screen_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1AAA7	1000:AAA7	func		blit_masked_buffer_to_screen_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Unused: the table sends every width to the general form.
+0x1AB68	1000:AB68	func		blit_masked_buffer_to_screen_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Used for every width.
+0x1ADF1	1000:ADF1	data		blit_buffer_to_screen_table	likely	24		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1AE09	1000:AE09	func	sub_1AE09	blit_buffer_to_screen	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 46 32 F6	Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.
+0x1AE25	1000:AE25	func		blit_buffer_to_screen_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Used for every width.
+0x1B051	1000:B051	data		blit_mask_out_table	likely	22		Near pointers to the kernels, indexed by the width in words (from 1).
 0x1B067	1000:B067	func	sub_1B067	blit_mask_out	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 32 F6 D1	Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.
+0x1B082	1000:B082	func		blit_mask_out_w1	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 1 word.
+0x1B0F9	1000:B0F9	func		blit_mask_out_w2	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 2 words.
+0x1B18C	1000:B18C	func		blit_mask_out_w3	likely		80 E1 07 74 ?? BA ?? ?? B8 ?? ?? EF BA ?? ?? B8	Width 3 words.
+0x1B23F	1000:B23F	func		blit_mask_out_wide	likely		8A C2 D0 E8 36 A2 ?? ?? B8 28 00 2B C2 36 A3 ??	Width of 4 or more words.
 0x1B31C	1000:B31C	data	word_1B31C	rnc_unpacked_crc	likely	2		
 0x1B31E	1000:B31E	data	word_1B31E	rnc_packed_crc	likely	2		
 0x1B524	1000:B524	data	word_1B524	rnc_unpacked_size	likely	2		
@@ -470,6 +528,7 @@
 0x1D032	1000:D032	data	word_1D032	mjm_dest_segment	likely	2		
 0x1D034	1000:D034	data	word_1D034	mjm_dest_offset	likely	2		
 0x1D036	1000:D036	data	word_1D036	mjm_bytes_done	likely	2		
+0x1D038	1000:D038	data	dword_1D038	mjm_header	likely	4		The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.
 0x1D03C	1000:D03C	data	word_1D03C	mjm_chunk_offset	likely	2		
 0x1D03E	1000:D03E	data	word_1D03E	mjm_chunk_segment	likely	2		
 0x1D040	1000:D040	data	word_1D040	mjm_decoder_sp	likely	2		
@@ -927,10 +986,16 @@
 0x2F1AA	2F1A:000A	data	byte_2F1AA	sound_cmd_effect	likely	1		
 0x2F1AB	2F1A:000B	data	byte_2F1AB	sound_cmd_effect_2	likely	1		
 0x2F1AC	2F1A:000C	data	byte_2F1AC	sound_cmd_stop_effect	likely	1		
+0x6BB70	6BB7:0000	data	byte_6BB70	kbd_fn_base	likely	1		INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
 0x6BB72	6BB7:0002	data	word_6BB72	rand_state_lo	likely	2		
 0x6BB74	6BB7:0004	data	word_6BB74	rand_state_hi	likely	2		
 0x6BB76	6BB7:0006	data	word_6BB76	rand_multiplier_lo	likely	2		
 0x6BB78	6BB7:0008	data	word_6BB78	rand_multiplier_hi	likely	2		
+0x6BB7A	6BB7:000A	data	word_6BB7A	dcl_use_own_stack	likely	2		
+0x6BB7C	6BB7:000C	data	dword_6BB7C	dcl_work_ptr	likely	4		
+0x6C38E	6C32:006E	data	word_6C38E	dcl_saved_ss	likely	2		
+0x6C390	6C32:0070	data	word_6C390	dcl_saved_sp	likely	2		
+0x6C3A0	6C3A:0000	data		vram_row_offsets	likely	400		200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 0x7040E	6C3A:406E	data		sound_effect_table	verified	140		ds:406E: sound id -> driver effect number (bit 7 = looping effect); same table as Cadaver 1's ds:4064.
 0x7049A	6C3A:40FA	data		sound_flags	verified	128		ds:40FA: looping-sound flags, one byte per effect number (Cadaver 1: ds:40F0).
 0x70F10	6C3A:4B70	data		sound_card_letter	likely	1	00	First letter of the CADAVER.INI sound line ('B' Beeper ...); Cadaver 1: ds:4C30.

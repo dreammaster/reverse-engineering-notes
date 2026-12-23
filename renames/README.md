@@ -48,6 +48,21 @@ Tab separated; `#` lines are comments.
 .\ida_scripts\run_ida_script.ps1 -Idb cadaver2\intro -ScriptName apply_renames.py
 ```
 
+For the two main programs, then finish the jump tables (one `offset <routine>`
+per word, and the one routine IDA takes into its neighbour):
+
+```powershell
+.\ida_scripts\run_ida_script.ps1 -Idb cadaver1\cad -ScriptName fix_tables.py
+.\ida_scripts\run_ida_script.ps1 -Idb cadaver2\game -ScriptName fix_tables.py
+```
+
+Last, set DS (again after any run that creates functions):
+
+```powershell
+.\ida_scripts\run_ida_script.ps1 -Idb cadaver1\cad -ScriptName set_ds.py
+.\ida_scripts\run_ida_script.ps1 -Idb cadaver2\game -ScriptName set_ds.py
+```
+
 Dry run first if you have renamed things yourself (note `-NoExport`, and the
 environment variable must be set in the same PowerShell session):
 
