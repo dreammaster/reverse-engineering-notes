@@ -49,6 +49,15 @@ public:
 
 	/** Handles one key; false when the game should end. */
 	bool handleKey(int key);
+	/** The "more" pause of the originals' text windows (TextWindow::setPaging): off unless the program asks for it. */
+	void setPaging(bool on) {
+		scroll.setPaging(on);
+		_convWin.setPaging(on);
+	}
+	/** A window of text waits for a key (Space, Enter, Escape or a button) before it goes on. */
+	bool textWaiting() const {
+		return scroll.paused() || _convWin.paused();
+	}
 	/** A click at (x, y) of the 320 x 200 screen as the key it stands for (0: none); see the definition. */
 	int mouseKey(int x, int y, bool right);
 	/** Is `key`, just given by mouseKey, a step of walking towards the click? (the original goes on walking while the button is held) */
@@ -101,6 +110,8 @@ public:
 	void continueFrom(const TextWindow &window, const std::vector<std::string> &lines);
 
 	void message(const std::string &text);
+	int moreGlyph();
+	unsigned _moreTick = 0;
 	/** Prints the command prompt: the name of the party member in control, a colon, and '>'. */
 	void prompt();
 
@@ -621,7 +632,7 @@ private:
 	int _formation[16] = {};
 	bool _confirmSave = false;
 	bool _promptLast = false;                    // the last thing printed is the spin-offs' prompt
-	std::vector<std::string> _beforePrompt;      // the lines of the message window before it
+	TextWindow _beforePrompt{0, 0, 1, 1};        // the message window before it
 	int _confirmOther = 0; // 1: "Exit to DOS?" is asked, 2: "Restore game?"
 	bool _restore = false; // "Restore game? Y": takeRestore
 	bool _firstPrompt = true;

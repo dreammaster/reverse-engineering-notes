@@ -483,7 +483,7 @@ void Game::prompt() {
 		return;
 	}
 	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
-		_beforePrompt = scroll.lines();
+		_beforePrompt = scroll;
 		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ">");
 		_promptLast = true; // (the turns of the actors that follow the command print before it: handleKey takes it back and prints it again)
 		_firstPrompt = false;
@@ -638,6 +638,11 @@ bool Game::step(int dir) {
 	if (_world.game == GameId::SavageEmpire)
 		seStepOn();
 	return true;
+}
+
+// the "more" mark is the glyphs 1 to 4 of the font in turn (word_3DD24 = 1 in read_command_key)
+int Game::moreGlyph() {
+	return 1 + (++_moreTick / 3 & 3);
 }
 
 void Game::message(const std::string &text) {
@@ -821,7 +826,10 @@ void Game::drawConversationSE(Framebuffer &screen) {
 	_convWin.draw(screen, _world.font);
 	if (++_cursorTick % 6 == 0)
 		_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
-	_convWin.drawCursor(screen, _world.font, md ? 0 : _convLeaving ? 1 : _cursorGlyph, 0);
+	if (_convWin.wantsMore())
+		_convWin.drawCursor(screen, _world.font, moreGlyph(), 0);
+	else
+		_convWin.drawCursor(screen, _world.font, md ? 0 : _convLeaving ? 1 : _cursorGlyph, 0);
 }
 
 // Savage Empire's Talk (sub_14FF5 case 133, sub_1F870, sub_21998): what the cursor chose (target_at_square) must be a person, else "nothing!"; his name and a line end are printed (the name of a
@@ -1753,6 +1761,15 @@ bool Game::handleKey(int key) {
 		bool &flag;
 		~ClearMouse() { flag = false; }
 	} clearMouse{_mouseMove};
+	if (textWaiting()) { // read_command_key in scroll_put_char: nothing but Space, Enter, Escape and the buttons goes on
+		if (key == ' ' || key == KEY_ENTER || key == KEY_ESC || key >= KEY_PANEL) {
+			scroll.resume();
+			_convWin.resume();
+		}
+		return true;
+	}
+	scroll.inputTaken();
+	_convWin.inputTaken();
 	if (key == KEY_NONE && _pending) // a click on nothing leaves a command waiting
 		return true;
 	if (_iconClick) { // the command of an icon clicked
@@ -1981,7 +1998,7 @@ bool Game::handleKey(int key) {
 		// the spin-offs' command_loop runs the turns and prints the prompt after them ("Begin combat!", the blank line, what the actors say, the blank line, "Tesla>")
 		const bool unprompt = _promptLast && _world.game != GameId::Ultima6 && !log.empty();
 		if (unprompt) {
-			scroll.setLines(_beforePrompt);
+			scroll = _beforePrompt;
 			log.pop_back();
 			_promptLast = false;
 		}
@@ -2737,7 +2754,9 @@ void Game::render(Framebuffer &screen) {
 			screen.blit(21 + 18 * n, 169, _world.mdLever[0].data(), 12, 24, 12, -1);
 	}
 	scroll.draw(screen, _world.font);
-	if (_world.game == GameId::Ultima6 && !_talk && !_dead) {
+	if (scroll.wantsMore()) // the mark of a page break, in place of the cursor
+		scroll.drawCursor(screen, _world.font, moreGlyph(), 0);
+	if (_world.game == GameId::Ultima6 && !_talk && !_dead && !scroll.wantsMore()) {
 		// Ultima VI's text cursor is an ankh that flickers between the glyphs 6 (most of the time), 7 (a bar) and 5 (seen in the frames of the running original every tenth of a second; the order here is pseudo-random, APPROX 123)
 		static const int GLYPH[7] = {6, 6, 7, 6, 5, 7, 6};
 		if (++_cursorTick % 3 == 0)
@@ -2747,7 +2766,7 @@ void Game::render(Framebuffer &screen) {
 		else
 			scroll.drawCursor(screen, _world.font, GLYPH[_cursorGlyph % 7], 0);
 	}
-	if (_world.game != GameId::Ultima6 && !_talk && !_dead) {
+	if (_world.game != GameId::Ultima6 && !_talk && !_dead && !scroll.wantsMore()) {
 		// the text cursor of the originals (glyph 5 or 8 of the font, a skull, at random every tenth of a second: the glyphs 1, 7 and others show now and then); here a pseudo-random choice of 5 and 8 (APPROX 123)
 		if (++_cursorTick % 6 == 0)
 			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;

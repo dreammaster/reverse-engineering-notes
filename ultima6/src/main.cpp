@@ -504,6 +504,7 @@ int main(int argc, char **argv) {
 			backend->playSound(Ultima6::Sfx::render(effect, param, sfxRandom));
 	};
 	std::unique_ptr<Ultima6::Ultima6::Game> session(new Ultima6::Ultima6::Game(world));
+	session->setPaging(true);
 	session->saveDir = saveDir;
 	session->sound = sound;
 	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
@@ -540,6 +541,7 @@ int main(int argc, char **argv) {
 			session.reset(new Ultima6::Ultima6::Game(world));
 			session->saveDir = saveDir;
 			session->sound = sound;
+			session->setPaging(true);
 			if (idleAnimation)
 				session->animationFrame = flightFrame;
 			if (id == Ultima6::GameId::MartianDreams && saved)
@@ -559,7 +561,7 @@ int main(int argc, char **argv) {
 				unsigned now = backend->ticks();
 				if (walking && !backend->leftHeld())
 					walking = false;
-				if (walking && now - lastStep >= walkMs && backend->mouseX >= 8 && backend->mouseX <= 167 && backend->mouseY >= 8 && backend->mouseY <= 167) {
+				if (walking && !game.textWaiting() && now - lastStep >= walkMs && backend->mouseX >= 8 && backend->mouseX <= 167 && backend->mouseY >= 8 && backend->mouseY <= 167) {
 					const int step = game.mouseKey(backend->mouseX, backend->mouseY, false);
 					if (game.mouseWalk(step)) {
 						key = step;
@@ -584,7 +586,10 @@ int main(int argc, char **argv) {
 		} else {
 			key = backend->waitKey();
 		}
-		if (key == Ultima6::KEY_MOUSE_LEFT || key == Ultima6::KEY_MOUSE_RIGHT) {
+		if (game.textWaiting() && (key == Ultima6::KEY_MOUSE_LEFT || key == Ultima6::KEY_MOUSE_RIGHT)) {
+			key = ' '; // a button goes on past the "more" mark
+			walking = false;
+		} else if (key == Ultima6::KEY_MOUSE_LEFT || key == Ultima6::KEY_MOUSE_RIGHT) {
 			const bool left = key == Ultima6::KEY_MOUSE_LEFT;
 			key = game.mouseKey(backend->mouseX, backend->mouseY, !left);
 			walking = left && game.mouseWalk(key);

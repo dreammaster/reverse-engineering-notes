@@ -115,6 +115,7 @@ private:
 
 	World &_world;
 	TextWindow &_scroll;
+	void printPage(const std::string &text);
 	BorlandRandom &_rng;
 	const GameClock &_clock;
 	int _actor;

@@ -38,6 +38,32 @@ public:
 	}
 	/** The conversation window of Savage Empire prints its prompt and what is typed in blue: MARK_ALT switches to the second colour, MARK_NORMAL back (they take no room). */
 	enum { MARK_ALT = 1, MARK_NORMAL = 2 };
+	/** MARK_PAGE (printed): the '*' of scroll_print_wrapped, which waits for a key; MARK_MORE (kept on the line): the "more" mark is shown after it (a conversation's page break). */
+	enum { MARK_PAGE = 3, MARK_MORE = 4 };
+	static bool isMark(char c) {
+		return c == MARK_ALT || c == MARK_NORMAL || c == MARK_MORE;
+	}
+	/**
+	 * Paging (scroll_put_char with flag 0x10): a window that has completed as many lines as it has rows since the last input holds the rest of what is printed and waits (paused())
+	 * until resume(). The originals go on waiting for Space, Enter, Escape or a button.
+	 */
+	void setPaging(bool on) {
+		_paging = on;
+		reset();
+	}
+	bool paused() const {
+		return _paused;
+	}
+	void resume();
+	/** The game has taken an input (poll_key, read_text_line): the count of lines starts again. */
+	void inputTaken() {
+		if (!_paused)
+			_left = maxLines();
+	}
+	/** Whether the "more" mark is to be drawn after the last character. */
+	bool wantsMore() const {
+		return _paused || (!_lines.empty() && !_lines.back().empty() && _lines.back().back() == MARK_MORE);
+	}
 	void setAltColour(int c) {
 		_alt = c;
 	}
@@ -67,11 +93,18 @@ public:
 	}
 	void setLines(const std::vector<std::string> &lines) {
 		_lines = lines;
+		reset();
 	}
 
 private:
 	void putChar(char c);
 	void newLine();
+	bool endLine(const std::string &rest); // the line is complete: false when it and `rest` have to wait for a key
+	void reset() {
+		_paused = false;
+		_held.clear();
+		_left = maxLines();
+	}
 
 	int maxLines() const {
 		return _font && _font->wou ? std::max(1, _rows * 8 / _font->wouHeight) : _rows;
@@ -83,6 +116,9 @@ private:
 	bool _bottom = false;
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	std::vector<std::string> _lines; // at most _rows
+	bool _paging = false, _paused = false;
+	int _left = 1 << 20;  // lines that may still be completed before a key is wanted (word_48F79)
+	std::string _held;   // what has been printed while waiting
 };
 
 } // namespace Ultima6

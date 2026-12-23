@@ -1124,7 +1124,7 @@ void Game::readBook(int idx) {
 		} else if (c == '>') {
 			runic = false;
 		} else if (c == '*') {
-			out += "\n";
+			out += (char)TextWindow::MARK_PAGE;
 		} else if (c == '%' || c == '^' || c == '\\' || c == '@') {
 			continue;
 		} else {

@@ -59,6 +59,7 @@ Compared later by walking the party (control-S before the first key, then the sa
 | Martian Dreams, Savage Empire: shots, thrown and dropped things, blasts, the cannon, rays, jets and the boomerang are seen flying | **fixed** (each game's own routine checked against the port on the interpreter; not watched in the running originals) |
 | Martian Dreams, Savage Empire: each weapon's shot has its own sound | **fixed** (the tables of `fire_missile`) |
 | All three: a shot is stopped by the far half of a double-sized thing, and by a thing next to the shooter whatever its tile's bit 8 (only terrain is passed there) | **fixed** (read from `fly_missile`'s stop test and `next_thing_on_square`) |
+| All three: a text longer than the message window waits with the "more" mark instead of scrolling away; a book's `*` waits too; a conversation's page break shows the mark, not a star | **fixed** (read from `scroll_put_char`, checked in `tests/test_text_paging.cpp`) |
 | Martian Dreams: the ray guns spray twelve strands and hit everything they cross, not one line to the target | **fixed** (read from `ray_gun_fire` and `sub_1F1A3`) |
 | Martian Dreams: the creatures of the class flag 0x800 explode as they die, hurting what is about them | **fixed** (read from `actor_dies` and `sub_1DC3B`) |
 | Ultima VI: a bow or thrown weapon aimed at an empty square shoots all the same: the arrow is used up, a thrown thing lands there, whoever stops it can be struck | **fixed** (checked against GAME.EXE's `perform_attack` on the interpreter) |

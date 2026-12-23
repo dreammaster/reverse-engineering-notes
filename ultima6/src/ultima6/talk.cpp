@@ -136,10 +136,19 @@ bool Talk::key(int k) {
 void Talk::print(const std::string &text) {
 	if (_coloured && _scroll.lines().size() == 1 && _scroll.lines()[0].empty()) { // the conversation window of Savage Empire starts at its first row ("You see ..." is printed without a line end before it)
 		size_t from = text.find_first_not_of('\n');
-		_scroll.print(from == std::string::npos ? "" : text.substr(from));
+		if (from != std::string::npos)
+			printPage(text.substr(from));
 		return;
 	}
-	_scroll.print(text);
+	printPage(text);
+}
+
+// a page break of the script ('*', the last character of what the interpreter hands over): the originals show their "more" mark there, not a star
+void Talk::printPage(const std::string &text) {
+	if (!text.empty() && text.back() == '*')
+		_scroll.print(text.substr(0, text.size() - 1) + (char)TextWindow::MARK_MORE);
+	else
+		_scroll.print(text);
 }
 
 // the prompt of Savage Empire (sub_21998 F7: "\nYou say:" in colour byte_41F50, blue); the other games' is the interpreter's own

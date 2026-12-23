@@ -11,16 +11,52 @@ void TextWindow::newLine() {
 		_lines.erase(_lines.begin());
 }
 
+bool TextWindow::endLine(const std::string &rest) {
+	if (_paging && _left <= 1) { // the line is not drawn until a key has been pressed: the bottom row is left empty for the mark
+		_held = _lines.back() + "\n" + rest;
+		_lines.back().clear();
+		_left = maxLines();
+		_paused = true;
+		return false;
+	}
+	if (_paging)
+		--_left;
+	newLine();
+	return true;
+}
+
+void TextWindow::resume() {
+	if (!_paused)
+		return;
+	_paused = false;
+	std::string held;
+	held.swap(_held);
+	_fresh = _lines.back().size();
+	for (char c : held)
+		putChar(c);
+}
+
 int TextWindow::lineWidth(const std::string &line) const {
 	int w = 0;
 	for (char c : line)
-		if (c != MARK_ALT && c != MARK_NORMAL)
+		if (!isMark(c))
 			w += _font->wouWidth[(uint8_t)c];
 	return w;
 }
 
 // APPROX(42): not the original's exact behaviour, see docs/approximations.md
 void TextWindow::putChar(char c) {
+	if (_paused) {
+		_held += c;
+		return;
+	}
+	if (c == MARK_PAGE) {
+		if (_paging)
+			_paused = true;
+		else
+			putChar('\n');
+		return;
+	}
 	if (c == '\b') {
 		if (!_lines.back().empty())
 			_lines.back().erase(_lines.back().size() - 1);
@@ -28,15 +64,15 @@ void TextWindow::putChar(char c) {
 	}
 	if (c == '\n') {
 		_fresh = 0;
-		newLine();
+		endLine("");
 		return;
 	}
-	if (c == MARK_ALT || c == MARK_NORMAL) { // a change of colour takes no room
+	if (isMark(c)) { // a change of colour and the mark take no room
 		_lines.back() += c;
 		return;
 	}
 	std::string &line = _lines.back();
-	bool full = _font && _font->wou ? lineWidth(line) + _font->wouWidth[(uint8_t)c] > _cols * 8 : (int)(line.size() - std::count(line.begin(), line.end(), (char)MARK_ALT) - std::count(line.begin(), line.end(), (char)MARK_NORMAL)) >= _cols;
+	bool full = _font && _font->wou ? lineWidth(line) + _font->wouWidth[(uint8_t)c] > _cols * 8 : (int)(line.size() - std::count_if(line.begin(), line.end(), isMark)) >= _cols;
 	if (full) {
 		// wrap at the last space of the full line, as the game's word wrapping does
 		size_t space = line.rfind(' ');
@@ -58,9 +94,10 @@ void TextWindow::putChar(char c) {
 			carry = line.substr(_fresh);
 			line.erase(_fresh);
 		}
-		newLine();
-		_lines.back() = carry;
 		_fresh = 0;
+		if (!endLine(c == ' ' ? carry : carry + c))
+			return;
+		_lines.back() = carry;
 		if (c == ' ')
 			return; // the space that caused the wrap is dropped
 	}
@@ -75,6 +112,7 @@ void TextWindow::print(const std::string &text) {
 
 void TextWindow::clear() {
 	_lines.assign(1, "");
+	reset();
 }
 
 void TextWindow::draw(Framebuffer &screen, const Font &font) const {
@@ -86,8 +124,9 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 			int x = x0, y = y0 + shift + (int)i * font.wouHeight;
 			int colour = _fg;
 			for (char ch : _lines[i]) {
-				if (ch == MARK_ALT || ch == MARK_NORMAL) {
-					colour = ch == MARK_ALT ? _alt : _fg;
+				if (isMark(ch)) {
+					if (ch != MARK_MORE)
+						colour = ch == MARK_ALT ? _alt : _fg;
 					continue;
 				}
 				uint8_t c = (uint8_t)ch;
@@ -108,8 +147,9 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 		const std::string &line = _lines[i];
 		int colour = _fg, column = 0;
 		for (size_t k = 0; k < line.size(); ++k) {
-			if (line[k] == MARK_ALT || line[k] == MARK_NORMAL) {
-				colour = line[k] == MARK_ALT ? _alt : _fg;
+			if (isMark(line[k])) {
+				if (line[k] != MARK_MORE)
+					colour = line[k] == MARK_ALT ? _alt : _fg;
 				continue;
 			}
 			const uint8_t *g = font.glyph[(uint8_t)line[k]];
@@ -131,7 +171,7 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 		for (char ch : last) {
 			if (ch == MARK_ALT || ch == MARK_NORMAL)
 				colour = ch == MARK_ALT ? _alt : _fg;
-			else
+			else if (!isMark(ch))
 				++visible;
 		}
 		int cx = _col * 8 + visible * 8, cy = _row * 8 + ((int)_lines.size() - 1) * 8;
