@@ -498,71 +498,188 @@
 0x1F0F7	1DFD:1127	func	sub_1F0F7	dcl_build_ascii_tables	likely		55 57 56 1E C5 36 ?? ?? BA FF 00 8B DA D1 E3 2E	DCL decompressor (GenAscTabs): builds the lookup tables for the coded (ASCII mode) literals from their code lengths.
 0x1F170	1F17:0000	data	word_1F170	vram_page_0	likely	2		Video page segment; pages_swap exchanges it with vram_page_1. rect_list_restore and vram_restore_region_a800 copy from it.
 0x1F172	1F17:0002	data	word_1F172	vram_page_1	likely	2		Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
+0x1F176	1F17:0006	data	word_1F176	wall_tile_data_segment	likely	2		
+0x1F178	1F17:0008	data	word_1F178	wall_tile_data_offset	likely	2		
+0x1F17A	1F17:000A	data	word_1F17A	tile_area_segment	likely	2		
+0x1F17C	1F17:000C	data	word_1F17C	tile_area_offset	likely	2		
+0x1F17E	1F17:000E	data	word_1F17E	floor_tile_segment	likely	2		
 0x1F180	1F17:0010	data	word_1F180	tile_table_offset	verified	2	00 00	Offset of the 360-byte floor tiles in the segment at ds:[0E]; tile id n is at +360*n. Filled by the level loader from LEVn.MP3.
+0x1F182	1F17:0012	data	word_1F182	wall_tile_segment	likely	2		
+0x1F184	1F17:0014	data	word_1F184	wall_tile_offset	likely	2		
+0x1F186	1F17:0016	data	word_1F186	floor_tile_data_size	likely	2		
+0x1F188	1F17:0018	data	word_1F188	wall_tile_data_size	likely	2		
 0x1F18A	1F17:001A	data	word_1F18A	screen_page_a	likely	2		Video segment of the first screen page (video_init: A000h).
 0x1F18C	1F17:001C	data		screen_page_b	likely	2		Video segment of the second screen page (video_init: A200h).
+0x1F18E	1F17:001E	data	byte_1F18E	menu_saved_sp	likely	2		
+0x1F190	1F17:0020	data	word_1F190	screen_backup_offset	likely	2		
 0x1F194	1F17:0024	data		table_record_data_ptr	likely	2		ds offset of the data of the record last stored by table_record_store.
 0x1F196	1F17:0026	data		wall_record_segment	likely	2		Segment of the table 2 record of the current wall block (wall_sprite_select).
 0x1F198	1F17:0028	data		wall_record_offset	likely	2		Offset of the table 2 record of the current wall block.
 0x1F19A	1F17:002A	data		object_array_ptr	verified	2	00 00	ds:002A - offset of the array of 50-byte object entries of the current room (1E40h in level 1); ds:0224 = number of entries (19 in level 1 room 0).
+0x1F19C	1F17:002C	data	word_1F19C	room_entry_snapshot_ptr	likely	2		
+0x1F19E	1F17:002E	data	word_1F19E	object_draw_list_ptr	likely	2		
+0x1F1A0	1F17:0030	data	word_1F1A0	overlap_matrix_ptr	likely	2		
+0x1F1A2	1F17:0032	data	word_1F1A2	wall_draw_list_ptr	likely	2		
+0x1F1A4	1F17:0034	data	word_1F1A4	floor_draw_list_ptr	likely	2		
 0x1F1A8	1F17:0038	data	word_1F1A8	floor_map_ptr	verified	2	00 00	ds offset of the current room's floor map (w+1 by h+1 tile id bytes; the loader inserts an empty column and row).
+0x1F1AA	1F17:003A	data	word_1F1AA	exit_list_ptr	likely	2		
 0x1F1AC	1F17:003C	data	word_1F1AC	collision_hits	likely	2		Hit list of collision_test: count byte, then the position record pointers (first+1 = FDh solid / boundary, FFh door rectangle).
 0x1F1AE	1F17:003E	data	word_1F1AE	table_descriptors_ptr	likely	2		ds offset of the level table descriptors, 16 bytes per table.
+0x1F1B0	1F17:0040	data	word_1F1B0	table_data_base_ptr	likely	2		
+0x1F1B2	1F17:0042	data	word_1F1B2	table_data_end_ptr	likely	2		
 0x1F1B4	1F17:0044	data	word_1F1B4	spell_table_ptr	likely	2		Pointer to the spell name table (100 entries of 8 bytes, LEVn.MP1).
 0x1F1B6	1F17:0046	data	word_1F1B6	potion_table_ptr	likely	2		Pointer to the potion name table (100 entries of 8 bytes).
+0x1F1B8	1F17:0048	data	word_1F1B8	room_name_table_ptr	likely	2		
+0x1F1BC	1F17:004C	data	word_1F1BC	frame_gfx_offset	likely	2		
+0x1F1BE	1F17:004E	data	word_1F1BE	collision_cache_free_ptr	likely	2		
+0x1F1C2	1F17:0052	data	word_1F1C2	player_object_entry_ptr	likely	2		
+0x1F1C8	1F17:0058	data	word_1F1C8	floor_origin_offset	likely	2		
+0x1F1CA	1F17:005A	data	word_1F1CA	event_queue_base_ptr	likely	2		
 0x1F1CC	1F17:005C	data		player_record_ptr	likely	2		ds offset of the player's position record.
 0x1F1CE	1F17:005E	data		room_record_ptr	likely	2	00 00	ds:005E - pointer to the current room's record (MP2 section 0 record: +4 width, +5 height).
 0x1F1D0	1F17:0060	data	word_1F1D0	text_offsets_ptr	verified	2	00 00	ss offset of the little-endian string offset table (9738h in level 1).
 0x1F1D2	1F17:0062	data	word_1F1D2	text_strings_ptr	verified	2	00 00	ss offset of the string data = .LNG string area + 2 (9B20h in level 1).
+0x1F1D4	1F17:0064	data	word_1F1D4	rank_table_ptr	likely	2		
+0x1F1D6	1F17:0066	data	word_1F1D6	rucksack_layout_ptr	likely	2		
+0x1F1DE	1F17:006E	data	word_1F1DE	compose_pending	likely	2		
+0x1F1E0	1F17:0070	data	word_1F1E0	compose_pending_screen_offset	likely	2		
+0x1F1E2	1F17:0072	data	word_1F1E2	compose_pending_object_ptr	likely	2		
 0x1F1E4	1F17:0074	data	word_1F1E4	grabbed_object	likely	2		Engine entry of the grabbed thing (verb_grab), 0 = none.
+0x1F1EE	1F17:007E	data	word_1F1EE	current_font_ptr	likely	2		
 0x1F1F0	1F17:0080	data	word_1F1F0	push_group_list_ptr	likely	2		ds offset of the list of objects moved together by a push.
 0x1F1F2	1F17:0082	data		push_group_next_ptr	likely	2		Write pointer into the push group list.
 0x1F1F4	1F17:0084	data	word_1F1F4	event_queue_ptr	likely	2		Write pointer of the event queue (6 byte entries: type, object or argument, argument).
+0x1F1F6	1F17:0086	data	word_1F1F6	action_queue_ptr	likely	2		
+0x1F1FA	1F17:008A	data	word_1F1FA	jump_profile_table_ptr	likely	2		
+0x1F1FC	1F17:008C	data	word_1F1FC	held_record_ptr	likely	2		
 0x1F1FE	1F17:008E	data		held_header_segment	likely	2		Segment of the table 2 record (header) of the held thing.
 0x1F200	1F17:0090	data		held_header_offset	likely	2		Offset of the table 2 record (header) of the held thing.
+0x1F204	1F17:0094	data	word_1F204	verb_icons_offset	likely	2		
 0x1F206	1F17:0096	data		event_queue_ptr_mark	likely	2		event_queue_ptr saved before a move is tried.
+0x1F208	1F17:0098	data	word_1F208	composed_list_ptr	likely	2		
+0x1F20A	1F17:009A	data	word_1F20A	redraw_list_ptr	likely	2		
 0x1F20C	1F17:009C	data		current_object	likely	2		Thing record the current script or event works on.
+0x1F20E	1F17:009E	data	byte_1F20E	event_read_ptr	likely	2		
 0x1F210	1F17:00A0	data	word_1F210	compose_buffer_segment	likely	2		Segment of the off screen buffer in which overlapping objects are composed.
+0x1F214	1F17:00A4	data	word_1F214	box_font_offset	likely	2		
+0x1F216	1F17:00A6	data	word_1F216	font_5_row_offset	likely	2		
+0x1F218	1F17:00A8	data	word_1F218	font_6_row_offset	likely	2		
+0x1F21E	1F17:00AE	data	word_1F21E	walk_anim_script_ptr	likely	2		
 0x1F220	1F17:00B0	data		anim_object_ptr	likely	2		ds offset of the object whose animation is being stepped (anim_step_object).
+0x1F222	1F17:00B2	data	word_1F222	event_extra_arg	likely	2		
+0x1F224	1F17:00B4	data	word_1F224	target_room_record_ptr	likely	2		
+0x1F226	1F17:00B6	data	word_1F226	tad_service_table_ptr	likely	2		
 0x1F228	1F17:00B8	data		active_list	likely	14		Active creature list: count word + 6 thing ids.
+0x1F244	1F17:00D4	data	word_1F244	anim_object_entry_ptr	likely	2		
+0x1F246	1F17:00D6	data	word_1F246	verb_list_ptr	likely	2		
+0x1F248	1F17:00D8	data	word_1F248	jump_profile_default_ptr	likely	2		
+0x1F24A	1F17:00DA	data	word_1F24A	cast_target_record_offset	likely	2		
+0x1F24C	1F17:00DC	data	word_1F24C	cast_target_header_segment	likely	2		
+0x1F24E	1F17:00DE	data	word_1F24E	cast_target_header_offset	likely	2		
+0x1F250	1F17:00E0	data	word_1F250	cast_target_a_ptr	likely	2		
+0x1F25E	1F17:00EE	data	word_1F25E	collision_cache_table_ptr	likely	2		
+0x1F262	1F17:00F2	data	word_1F262	touched_header_segment	likely	2		
+0x1F264	1F17:00F4	data	word_1F264	touched_header_offset	likely	2		
+0x1F368	1F17:01F8	data	word_1F368	removal_effect_header_segment	likely	2		
+0x1F36A	1F17:01FA	data	word_1F36A	removal_effect_header_offset	likely	2		
+0x1F36C	1F17:01FC	data	word_1F36C	removal_effect_record_offset	likely	2		
+0x1F372	1F17:0202	data	word_1F372	carry_over_list_ptr	likely	2		
+0x1F378	1F17:0208	data	word_1F378	message_line_buffer_ptr	likely	2		
+0x1F37A	1F17:020A	data	word_1F37A	push_saved_sp	likely	2		
+0x1F37C	1F17:020C	data	word_1F37C	map_origin_x	likely	2		
+0x1F37E	1F17:020E	data	word_1F37E	map_origin_y	likely	2		
 0x1F380	1F17:0210	data	word_1F380	map_zoom	likely	2		Zoom factor of the map screen (initially 2).
+0x1F386	1F17:0216	data	word_1F386	wall_block_id	likely	2		
+0x1F388	1F17:0218	data	word_1F388	store_record_id	likely	2		
+0x1F390	1F17:0220	data	word_1F390	movable_object_count	likely	2		
+0x1F392	1F17:0222	data	word_1F392	fixed_object_count	likely	2		
 0x1F394	1F17:0224	data		object_count	likely	2		Number of object entries in the slot table at ds:2A (50 bytes each).
 0x1F396	1F17:0226	data	word_1F396	event_queue_count	likely	2		Count of queued events (3-word entries, queue pointer ds:5A).
 0x1F398	1F17:0228	data		event_arg	likely	2		Argument word of the event being dispatched.
+0x1F39E	1F17:022E	data	word_1F39E	exit_count	likely	2		
 0x1F3A2	1F17:0232	data		current_room	likely	2		Current room number (set by the change-room code, ACL pseudo address 048E).
+0x1F3A4	1F17:0234	data	byte_1F3A4	acl_handlers_left	likely	1		
 0x1F3AA	1F17:023A	data	word_1F3AA	energy	likely	2		Player energy (maximum in energy_max).
+0x1F3AC	1F17:023C	data	word_1F3AC	message_string_id	likely	2		
+0x1F3B4	1F17:0244	data	word_1F3B4	exit_hit_door	likely	2		
 0x1F3B6	1F17:0246	data	word_1F3B6	save_price	likely	2		Price of the next saved position.
 0x1F3B8	1F17:0248	data		money	likely	4		Money counter, 32 bit (GOLD in the status dialog; ACL op 06 adds to it).
+0x1F3BA	1F17:024A	data	word_1F3BA	money_hi	likely	2		
 0x1F3BC	1F17:024C	data		score	likely	2		Score (XP in the status dialog).
 0x1F3BE	1F17:024E	data		score_hi	likely	2		High word of score.
+0x1F3C2	1F17:0252	data	word_1F3C2	panel_label_string_id	likely	2		
+0x1F3C4	1F17:0254	data	word_1F3C4	text_glyph_height	likely	2		
+0x1F3C6	1F17:0256	data	word_1F3C6	text_char_advance	likely	2		
+0x1F3C8	1F17:0258	data	word_1F3C8	text_line_gap	likely	2		
+0x1F3CE	1F17:025E	data	word_1F3CE	push_budget	likely	2		
+0x1F3D0	1F17:0260	data	word_1F3D0	rucksack_selected_thing	likely	2		
+0x1F3D2	1F17:0262	data	word_1F3D2	rucksack_selected_index	likely	2		
+0x1F3D6	1F17:0266	data	word_1F3D6	sprite_visible_width	likely	2		
+0x1F3DE	1F17:026E	data	word_1F3DE	box_cursor_x	likely	2		
+0x1F3E0	1F17:0270	data	word_1F3E0	box_cursor_y	likely	2		
+0x1F3E2	1F17:0272	data	word_1F3E2	box_left_x	likely	2		
+0x1F3E4	1F17:0274	data	word_1F3E4	message_box_x	likely	2		
+0x1F3E6	1F17:0276	data	byte_1F3E6	message_box_y	likely	1		
+0x1F3E8	1F17:0278	data	word_1F3E8	target_room	likely	2		
 0x1F3EA	1F17:027A	data		held_thing	likely	2		The held thing (id) or 0; set by verb_hold.
 0x1F3EC	1F17:027C	data		action_queue_count	likely	2		Count of queued TAD action routines (4-byte entries at ds:27E).
 0x1F3EE	1F17:027E	data		action_queue	likely	4		TAD action queue: 4-byte entries (type, index, word) filled by animation command F7.
 0x1F466	1F17:02F6	data	word_1F466	delete_queue	likely	2		List of thing ids queued for deletion (thing_queue_delete).
+0x1F4B6	1F17:0346	data	word_1F4B6	spawn_requests	likely	2		
+0x1F6E6	1F17:0576	data	word_1F6E6	message_count	likely	2		
+0x1F6EA	1F17:057A	data	word_1F6EA	message_box_columns	likely	2		
+0x1F6EC	1F17:057C	data	word_1F6EC	message_box_lines	likely	2		
+0x1F6EE	1F17:057E	data	word_1F6EE	shot_thing	likely	2		
+0x1F6F0	1F17:0580	data	word_1F6F0	used_thing	likely	2		
 0x1F6F2	1F17:0582	data		rooms_visited	likely	2		Number of visited rooms (ROOMS ENTERED n, COMPLETE percentage).
+0x1F6F4	1F17:0584	data	word_1F6F4	temp_thing_record_id	likely	2		
+0x1F6F6	1F17:0586	data	word_1F6F6	rucksack_last_index	likely	2		
+0x1F6FA	1F17:058A	data	word_1F6FA	put_away_thing	likely	2		
 0x1F6FC	1F17:058C	data		touched_thing	likely	2		The thing touched ahead of the player (0 = none).
+0x1F700	1F17:0590	data	word_1F700	message_last_string_id	likely	2		
 0x1F702	1F17:0592	data		arrival_x	likely	2		Position in the new room on a room change: x (FFFFh / FFFEh: special values set by game_step).
 0x1F704	1F17:0594	data		arrival_y	likely	2		Position in the new room on a room change: y.
 0x1F706	1F17:0596	data		arrival_z	likely	2		Position in the new room on a room change: z.
 0x1F708	1F17:0598	data		event_queue_count_mark	likely	2		event_queue_count saved before a move is tried.
 0x1F70A	1F17:059A	data		message_number	likely	2		Message string to show (set by the verbs and the game step).
 0x1F70C	1F17:059C	data	word_1F70C	push_strength	likely	2		Pushing strength (0x32 at start, 0xC7 under the STRENGTH potion).
+0x1F70E	1F17:059E	data	word_1F70E	event_pair_count	likely	2		
 0x1F710	1F17:05A0	data	word_1F710	carry_capacity	likely	2		Carry capacity (0x20 at start); compared with carried_count by verb_take.
-0x1F722	1F17:05B2	data	byte_1F722	clock_period_lo	guess	1	00	Incremented by timer_isr when clock_blocks wraps at 30 (together with 1F723 and flag 1F726); possibly the in-game DAY counter - unverified.
-0x1F723	1F17:05B3	data	byte_1F723	clock_period_hi	guess	1	00	Incremented together with clock_period_lo.
-0x1F724	1F17:05B4	data	byte_1F724	clock_blocks	guess	1	00	Counts 0..29 in timer_isr, advanced every time clock_units wraps at 60.
-0x1F725	1F17:05B5	data	byte_1F725	clock_units	guess	1	00	Counts 0..59 in timer_isr, advanced every clock_div_reload ticks.
-0x1F726	1F17:05B6	data	byte_1F726	clock_period_flag	guess	1	00	Set to 1 each time clock_blocks wraps.
-0x1F727	1F17:05B7	data	byte_1F727	clock_div_count	guess	1	00	Down-counter in timer_isr, reloaded from clock_div_reload.
-0x1F728	1F17:05B8	data	byte_1F728	clock_div_reload	guess	1	00	Reload value for clock_div_count.
+0x1F71A	1F17:05AA	data	word_1F71A	removal_effect_record_length	likely	2		
+0x1F722	1F17:05B2	data	byte_1F722	day_count	likely	1	00	Days passed; shown as "DAY n+1". timer_isr adds one every 30 minutes.
+0x1F723	1F17:05B3	data	byte_1F723	day_count_2	likely	1	00	Second day counter, incremented with day_count.
+0x1F724	1F17:05B4	data	byte_1F724	clock_minutes	likely	1	00	0..29; 30 minutes make a game day.
+0x1F725	1F17:05B5	data	byte_1F725	clock_seconds	likely	1	00	0..59.
+0x1F726	1F17:05B6	data	byte_1F726	day_passed_flag	likely	1	00	Set when a day passes; cleared once "A DAY PASSES" is queued.
+0x1F727	1F17:05B7	data	byte_1F727	clock_tick_countdown	likely	1	00	Timer ticks left in the current second.
+0x1F728	1F17:05B8	data	byte_1F728	clock_ticks_per_second	likely	1	00	Reload value for clock_tick_countdown (50).
+0x1F72A	1F17:05BA	data	word_1F72A	scratch_word_0	likely	2		Work word reused by unrelated routines.
+0x1F72C	1F17:05BC	data	word_1F72C	scratch_word_1	likely	2		
+0x1F72E	1F17:05BE	data	word_1F72E	scratch_word_2	likely	2		
+0x1F730	1F17:05C0	data	word_1F730	scratch_word_3	likely	2		
+0x1F732	1F17:05C2	data	word_1F732	scratch_word_4	likely	2		
+0x1F734	1F17:05C4	data	word_1F734	scratch_word_5	likely	2		
+0x1F736	1F17:05C6	data	word_1F736	scratch_word_6	likely	2		
+0x1F738	1F17:05C8	data	word_1F738	scratch_word_7	likely	2		
 0x1F73F	1F17:05CF	data		panel_redraw_pending	likely	1		Non zero: the side panel has to be redrawn (cleared by panel_redraw).
+0x1F740	1F17:05D0	data	byte_1F740	redraw_flags	likely	1		
 0x1F741	1F17:05D1	data		room_min_y	likely	1		Lower y limit of the current room.
 0x1F742	1F17:05D2	data		room_min_x	likely	1		Lower x limit of the current room.
+0x1F745	1F17:05D5	data	byte_1F745	rucksack_highlight_frame	likely	1		
+0x1F746	1F17:05D6	data	byte_1F746	rucksack_highlight_timer	likely	1		
+0x1F747	1F17:05D7	data	byte_1F747	wall_block_attr	likely	1		
+0x1F74E	1F17:05DE	data	byte_1F74E	anim_freeze_arg	likely	1		
+0x1F74F	1F17:05DF	data	byte_1F74F	wall_corner_x	likely	1		
+0x1F750	1F17:05E0	data	byte_1F750	wall_corner_y	likely	1		
 0x1F754	1F17:05E4	data		door_zone_rects	likely	16		Four door rectangles of 4 bytes (x1, y1, x0, y0).
 0x1F764	1F17:05F4	data		room_limit_x	likely	1		Room width * 8: first x1 outside the floor (set by room_set_bounds).
 0x1F765	1F17:05F5	data		room_limit_y	likely	1		Room height * 8: first y1 outside the floor.
 0x1F768	1F17:05F8	data		append_string_index	likely	1		String number that append_next_string appends next.
 0x1F769	1F17:05F9	data	byte_1F769	player_input_bits	likely	1		Input bits of the player: 80h fire, the low bits direction.
+0x1F76B	1F17:05FB	data	byte_1F76B	panel_frame_slots	likely	1		
+0x1F76D	1F17:05FD	data	byte_1F76D	energy_bar_hidden	likely	1		
+0x1F76E	1F17:05FE	data	byte_1F76E	panel_force_redraw	likely	1		
+0x1F76F	1F17:05FF	data	byte_1F76F	energy_bar_dirty	likely	1		
 0x1F772	1F17:0602	data		push_group_count	likely	1		Number of objects in the push group list.
 0x1F773	1F17:0603	data	byte_1F773	player_facing_bits	likely	1		Direction bits of the player's last move; indexes the frame table at ds:FAC6 and gives the throw direction.
 0x1F775	1F17:0605	data		acl_condition_count	likely	1		Condition counter of the script interpreter: cleared by each test opcode, checked by IF.
@@ -593,28 +710,88 @@
 0x1F83F	1F17:06CF	data		rucksack_small_selected	likely	1		Selected slot of the small rucksack view.
 0x1F843	1F17:06D3	data		touched_class	likely	1		Class (sprite header byte 16h) of the touched thing.
 0x1F852	1F17:06E2	data	byte_1F852	grab_sound	likely	1		Looping sound of the grabbed object.
+0x1F856	1F17:06E6	data	byte_1F856	push_sound	likely	1		
+0x1F857	1F17:06E7	data	byte_1F857	one_shot_sound_flags	likely	1		
+0x1F85B	1F17:06EB	data	byte_1F85B	collision_z_trim	likely	1		
+0x1F85C	1F17:06EC	data	byte_1F85C	push_depth	likely	1		
+0x1F85E	1F17:06EE	data	byte_1F85E	scratch_byte_0	likely	1		Work byte reused by unrelated routines.
+0x1F85F	1F17:06EF	data	byte_1F85F	scratch_byte_1	likely	1		
+0x1F860	1F17:06F0	data	byte_1F860	scratch_byte_2	likely	1		Work byte; in the bounds tests, one bit per bound hit.
+0x1F861	1F17:06F1	data	byte_1F861	scratch_byte_3	likely	1		
+0x1F862	1F17:06F2	data	byte_1F862	scratch_byte_4	likely	1		
+0x1F863	1F17:06F3	data	byte_1F863	scratch_byte_5	likely	1		
+0x1F864	1F17:06F4	data	byte_1F864	scratch_byte_6	likely	1		
+0x1F865	1F17:06F5	data	byte_1F865	scratch_byte_7	likely	1		
+0x1F866	1F17:06F6	data	byte_1F866	scratch_byte_8	likely	1		
+0x1F867	1F17:06F7	data	byte_1F867	scratch_byte_9	likely	1		
+0x1F868	1F17:06F8	data	word_1F868	removal_effect_thing	likely	2		
+0x1F86A	1F17:06FA	data	word_1F86A	level_room_count	likely	2		
 0x1F870	1F17:0700	data	word_1F870	energy_max	likely	2		Maximum energy (big-endian word at offset 60 of LEVn.MP1; also the start value).
+0x1F872	1F17:0702	data	byte_1F872	level_data_loaded	likely	1		
 0x1F873	1F17:0703	data	byte_1F873	game_flags	likely	1		Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
+0x1F874	1F17:0704	data	byte_1F874	acl_register	likely	1		
 0x1F878	1F17:0708	data	byte_1F878	level_index	likely	1		Current level index (0-based); the next level number is operand + 2.
+0x1F879	1F17:0709	data	byte_1F879	level_advance_pending	likely	1		
+0x1F87A	1F17:070A	data	byte_1F87A	savegame_load_pending	likely	1		
 0x1F87B	1F17:070B	data		language_index	likely	1		0 = English; changes word order in item descriptions.
+0x1F87C	1F17:070C	data	byte_1F87C	redraw_after_marker	likely	1		
+0x1F87D	1F17:070D	data	byte_1F87D	redraw_object_top	likely	1		
+0x1F87E	1F17:070E	data	byte_1F87E	redraw_piece_offset	likely	1		
+0x1F87F	1F17:070F	data	byte_1F87F	redraw_piece_bottom	likely	1		
+0x1F880	1F17:0710	data	byte_1F880	redraw_buffer_height	likely	1		
+0x1F882	1F17:0712	data	word_1F882	game_step_count	likely	1		
+0x1F884	1F17:0714	data	byte_1F884	input_bits_2	likely	1		
 0x1F885	1F17:0715	data	byte_1F885	input_bits	likely	1		Input bits read by the menus, the rucksack views and the map.
 0x1F886	1F17:0716	data	byte_1F886	key_scancode	likely	1		Last key read from INT 16h (scancode), used by game_step.
 0x1F887	1F17:0717	data	byte_1F887	last_scancode	likely	1	00	Make scancode of the last key pressed that is not in key_bit_table (0 after a break code).
 0x1F88A	1F17:071A	data		tad_data_table_offset	likely	2		Offset of the data table returned by the TAD init stub.
 0x1F88C	1F17:071C	data		tad_data_table_segment	likely	2		Segment of the data table returned by the TAD init stub.
+0x1F88E	1F17:071E	data	word_1F88E	andata_offsets	likely	20		
+0x1F8A2	1F17:0732	data	word_1F8A2	andata_segments	likely	20		
+0x1F8B6	1F17:0746	data	word_1F8B6	andata_segment	likely	2		
+0x1F8B8	1F17:0748	data	byte_1F8B8	string_segment	likely	2		
+0x1F8BC	1F17:074C	data		redraw_composed_self	likely	2		
+0x1F8BE	1F17:074E	data		redraw_composed_list	likely	2		
+0x1F8C0	1F17:0750	data		redraw_composed_ptr	likely	2		
+0x1F8C2	1F17:0752	data		redraw_composed_delta	likely	2		
+0x1F8C5	1F17:0755	data		glyph_shift	likely	1		
+0x1F8C6	1F17:0756	data		push_delta_z	likely	1		
+0x1F8C7	1F17:0757	data		push_group_failed	likely	1		
+0x1F8C8	1F17:0758	data		push_delta_x	likely	1		
+0x1F8C9	1F17:0759	data		push_delta_y	likely	1		
+0x1F8CA	1F17:075A	data		blit_source_segment	likely	2		
 0x1F8CC	1F17:075C	data		jump_profile_ptr	likely	2		Position in the z step profile of the jump or fall being processed (jump_fall_step).
+0x1F8D0	1F17:0760	data	word_1F8D0	scratch_word_8	likely	2		
+0x1F8D8	1F17:0768	data	word_1F8D8	delete_byte_count	likely	2		
+0x1F8DC	1F17:076C	data	word_1F8DC	new_record_size	likely	2		
 0x1F8DE	1F17:076E	data	byte_1F8DE	step_up_height	likely	1		Height added to the player's z when stepping up.
 0x1F8DF	1F17:076F	data	byte_1F8DF	player_step_x	likely	1		x step of the player's current move.
 0x1F8E0	1F17:0770	data	byte_1F8E0	player_step_y	likely	1		y step of the player's current move.
+0x1F8E1	1F17:0771	data	byte_1F8E1	saved_video_mode	likely	1		
+0x1F8E2	1F17:0772	data	byte_1F8E2	rand_seeded	likely	1		
+0x1F8E3	1F17:0773	data	byte_1F8E3	key_direction_bits	likely	1		
+0x1F8E4	1F17:0774	data	byte_1F8E4	key_direction_bits_2	likely	1		
+0x1F8E5	1F17:0775	data	byte_1F8E5	joystick_select	likely	1		
+0x1F8E6	1F17:0776	data	word_1F8E6	joy1_x_limits	likely	2		
+0x1F8E8	1F17:0778	data	word_1F8E8	joy1_y_limits	likely	2		
+0x1F8EA	1F17:077A	data	word_1F8EA	joy2_x_limits	likely	2		
+0x1F8EC	1F17:077C	data	word_1F8EC	joy2_y_limits	likely	2		
 0x1F8EE	1F17:077E	data	word_1F8EE	data_file_handle	likely	2		DOS handle of the open data or savegame file.
+0x1F8F0	1F17:0780	data	word_1F8F0	savegame_file_handle	likely	2		
 0x1F8F4	1F17:0784	data	word_1F8F4	text_buffer_segment	likely	2	00 00	Segment of the output buffer text6_decode writes to (offset 0A62h); equals DS (1F17) in level 1.
 0x1F8F8	1F17:0788	data		tad_thunk_ptr	likely	4		Far pointer to the call thunk of the loaded TAD code.
 0x1F8FC	1F17:078C	data		tad_routine_address	likely	2		Address of the TAD routine that tad_thunk_ptr calls.
+0x1F8FE	1F17:078E	data	word_1F8FE	tad_hook_ptr	likely	4		
+0x1F902	1F17:0792	data	word_1F902	tad_service_handler	likely	2		
 0x1F90C	1F17:079C	data	dword_1F90C	old_int9_vector	likely	4	00 00 00 00	Original INT 9 vector, chained to by keyboard_isr.
+0x1F910	1F17:07A0	data	word_1F910	old_int24_segment	likely	2		
+0x1F912	1F17:07A2	data	word_1F912	old_int24_offset	likely	2		
 0x1F914	1F17:07A4	data	word_1F914	input_held_bits	likely	2	00 00	Currently held direction/action bits (see key_bit_table).
 0x1F916	1F17:07A6	data	word_1F916	input_pressed_bits	likely	2	00 00	Bits ORed in on every key press (sticky; presumably cleared by the consumer).
 0x1F919	1F17:07A9	data	byte_1F919	abort_scancode	likely	1	00	Set to 2Eh (C) or 10h (Q) when pressed with Ctrl.
 0x1F91A	1F17:07AA	data	byte_1F91A	ctrl_down	likely	1	00	Non-zero while Ctrl is held.
+0x1F91B	1F17:07AB	data	byte_1F91B	video_mode_letter	likely	1		
+0x1F91E	1F17:07AE	data	word_1F91E	screen_page_c	likely	2		
 0x2E956	1F17:F7E6	data		msg_press_key_language	verified	33	20 50 52 45 53 53 20 4B 45 59 20 31 20 45 4E 47 4C 49 53 48 20 20 32 20	 PRESS KEY / 1 ENGLISH / 2 FRANCAIS / 3 DEUTSCH prompt text.
 0x2E9C3	1F17:F853	data		text6_alphabet	verified	63	41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F 50 51 52 53 54 55 56 57 58	Code->char table for text6_decode, 1-based (the byte before it, 0, is the terminator): A-Z, space . , 0-9, CR CR - ? " < = > (< = > are the German O/A/U umlaut glyphs), then 16 x FFh for codes 48..63.
 0x2EA02	1F17:F892	data		msg_heap_too_big	likely	35	6D 6A 6D 30 44 41 43 20 31 20 48 45 41 50 20 54 4F 20 42 49 47 20 42 59	'DAC 1 HEAP TO BIG BY 0000 BYTES' error text (preceded by the 4 bytes 'mjm0'); the digits are patched in at run time.
@@ -626,6 +803,7 @@
 0x2EA3E	1F17:F8CE	data		subcell_screen_table	verified	256	00 00 00 00 28 00 02 00 50 00 04 00 78 00 06 00	ds:F8CE (initialised data in CAD.EXE, file offset 0x1EAEE): 64 entries (word video offset, word pixel shift) indexed (y&7)*8+(x&7) = screen displacement of an object sub-cell (1/8 cell units) from its cell origin. Irregular, not a formula (e.g. (7,1)=9 rows, (6,3)=11 rows); used by object_project. As pixels (offset*8+shift) the table is in tools/objplace.py SUB.
 0x2EF32	1F17:FDC2	data		panel_slot_cache	likely	9		9 bytes: what each side panel slot currently shows (FFh = nothing).
 0x2F049	1F17:FED9	data		class_loop_sound	likely	1		Looping sound id per animation class (header byte 1Dh).
+0x2F05C	1F17:FEEC	data	word_2F05C	restart_sp	likely	2		
 0x6B850	6B85:0000	data	byte_6B850	kbd_fn_base	likely	1	00	INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
 0x6C080	6C08:0000	data		vram_row_offsets	verified	400		200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 0x700E4	6C08:4064	data		sound_effect_table	verified	140		ds:4064: sound id -> driver effect number (bit 7 = looping effect). Identical in Cadaver 1 and 2 (there at ds:406E).

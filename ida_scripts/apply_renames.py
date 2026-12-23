@@ -146,6 +146,23 @@ def split_data_items(rows):
         print("split data item %#x..%#x around %d named range(s)" % (head, end, len(rs)))
 
 
+def widen_data_items(rows):
+    """Give a `data` row its whole size, so that the bytes inside an array show as name+N."""
+    if DRY or getattr(ida_bytes, "is_tail", None) is None:
+        return
+    for r in rows:
+        size = r.size or 0
+        if r.kind != "data" or size <= 1 or ida_bytes.get_item_head(r.ea) != r.ea:
+            continue
+        if ida_bytes.is_code(ida_bytes.get_flags(r.ea)) or ida_bytes.get_item_size(r.ea) >= size:
+            continue
+        if any(r.ea < x.ea < r.ea + size for x in rows):        # another row starts inside it
+            continue
+        ida_bytes.del_items(r.ea, ida_bytes.DELIT_SIMPLE, size)
+        _make_data(r, ida_bytes.get_bytes(r.ea, size) or b"")
+        print("widened %#x %s to %d bytes" % (r.ea, r.new, size))
+
+
 def apply_row(r, stats):
     ea = r.ea
     tag = "%#x %s" % (ea, r.new)
@@ -229,6 +246,7 @@ def main():
           R.sig_matches(ida_bytes.get_bytes(r.ea, len(R.sig_bytes(r.sig))) or b"", r.sig)]
     make_code_rows(ok)
     split_data_items(ok)
+    widen_data_items(ok)
     for r in todo:
         apply_row(r, stats)
     print("%s: %d rows; %s%s" % (key, len(rows), ", ".join("%s=%d" % kv for kv in stats.items()),
