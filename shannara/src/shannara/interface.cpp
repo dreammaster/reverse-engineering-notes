@@ -85,6 +85,19 @@ Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
 	return r;
 }
 
+// The panel's members (sub_10DAC): the table at 0xADB84 of portrait picture and object, those who are in the party, in its order.
+std::vector<Interface::PartyMember> Interface::party() {
+	std::vector<PartyMember> out;
+	for (int i = 0; i < 24; i++) {
+		PartyMember m;
+		m.picture = (int)_game.rd32(0xADB84 + 8 * i);
+		m.object = (int)_game.rd32(0xADB88 + 8 * i);
+		if (m.object > 0 && _game.partyHasMember(m.object))
+			out.push_back(m);
+	}
+	return out;
+}
+
 Interface::ClickResult Interface::click(int x, int y) {
 	ClickResult r;
 	int dir = compassDirection(x, y);
@@ -129,11 +142,15 @@ Interface::ClickResult Interface::click(int x, int y) {
 		return r;
 	}
 	int obj = _game.picRegions().clickTarget(x, y);
-	if (x >= 18 && x < 66 && y >= 368 && y < 416)
-		obj = 3;                // the first party member's portrait (the original's region of type 100 names object 3): its verb menu opens; the message window's lower rows are plain
-	if (obj == 3 && x >= 18 && x < 66 && y >= 368) {
-		_tail = 0;
-		_fullRow = false;
+	// a party member's portrait (the original's regions of type 100 name the object): its verb menu opens; the message window's lower rows are plain
+	const std::vector<PartyMember> members = party();
+	for (size_t i = 0; i < members.size(); i++) {
+		const Common::Rect r = Screen::portraitSlot((int)i);
+		if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) {
+			obj = members[i].object;
+			_tail = 0;
+			_fullRow = false;
+		}
 	}
 	if (x >= 190 && x < 190 + 63 * 5 && y >= 370 && y < 370 + 104) {
 		// an inventory icon: the object goes in the hand and its verb menu opens
@@ -268,7 +285,8 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 					line.portrait = _game.rd16(0xC2876u + k * 0x4E + 2);
 					break;
 				}
-			lines.push_back(line);
+			if (!line.text.empty())                 // (a line with no words is passed over, as in the original)
+				lines.push_back(line);
 			uint32_t next = _game.rd16(rec + 4);
 			if (next >= 0x8000)
 				break;
@@ -676,7 +694,11 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
 	screen.drawMainFrame(_art.backdrop);
-	screen.drawInterface(_art, exits());
+	std::vector<int> others;
+	const std::vector<PartyMember> members = party();
+	for (size_t i = 1; i < members.size(); i++)
+		others.push_back(members[i].picture);
+	screen.drawInterface(_art, exits(), others);
 	if (const Legend::PicImage *slot = _pics.get(0x0100)) {
 		std::vector<uint32_t> ids = inventory(3);
 		std::vector<const Legend::PicImage *> icons;

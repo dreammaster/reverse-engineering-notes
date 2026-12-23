@@ -60,9 +60,12 @@ bool InterfaceArt::load(const Common::Bytes &data) {
 		return false;
 	struct Slot { size_t entry; Legend::PicImage *image; } slots[] = {
 		{kBackdrop, &backdrop}, {kCompass, &compass}, {kUndoButton, &undoButton}, {kUndoIcon, &undoIcon}, {kUndoLabel, &undoLabel}, {kInventoryPanel, &inventory},
-		{kSidePanel, &side}, {kPortraitFirst, &portrait}, {kBag, &bag}};
+		{kSidePanel, &side}, {kBagIdle, &bagIdle}, {kBag, &bag}};
 	for (size_t i = 0; i < sizeof(slots) / sizeof(slots[0]); i++)
 		if (!pf.decode(slots[i].entry, *slots[i].image))
+			return false;
+	for (int i = 0; i < kPortraits; i++)
+		if (!pf.decode(kPortraitFirst + i, portraits[i]))
 			return false;
 	for (int a = 0; a < 8; a++)
 		if (!pf.decode(kCompassArrows + a, arrows[a]))
@@ -70,7 +73,7 @@ bool InterfaceArt::load(const Common::Bytes &data) {
 	return true;
 }
 
-void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
+void Screen::drawInterface(const InterfaceArt &art, unsigned exits, const std::vector<int> &party) {
 	// positions found in the original's build of the screen (popup_window_event?, sub_10D4C, sub_10DAC): each picture's own frame offset is its place inside its panel
 	drawPicture(art.inventory, 10, 366);
 	drawPicture(art.side, 540, 366);
@@ -78,7 +81,7 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
 	drawPicture(art.undoButton, 550, 8);
 	drawPicture(art.undoIcon, 555, 13);
 	drawPicture(art.undoLabel, 588, 8);
-	drawPicture(art.portrait, 18, 368);
+	drawPicture(art.portraits[0], 18, 368);
 	// the message window's tail: its black reaches over the top rows of the inventory panel at the left (the portrait's first row is hidden by it)
 	if (_fullRow)
 		_s.fillRect(Common::Rect(10, 366, 539, 367), 0);
@@ -89,7 +92,15 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
 	for (int a = 0; a < 8; a++)
 		if (exits & (1u << a))
 			drawPicture(art.arrows[a], 539 + art.arrows[a].x, 250 + art.arrows[a].y);
-	drawPicture(art.bag, 52, 403);
+	drawPicture(art.bag, 52, 403);              // (the lit bag: the member who acts, the first one here)
+	for (size_t i = 0; i < party.size() && i + 1 < (size_t)InterfaceArt::kPortraits; i++) {
+		const int n = party[i] - InterfaceArt::kPortraitFirst;
+		if (n < 0 || n >= InterfaceArt::kPortraits)
+			continue;
+		const Common::Rect r = portraitSlot((int)i + 1);
+		drawPicture(art.portraits[n], r.left, r.top);
+		drawPicture(art.bagIdle, r.left + 34, r.top + 35);
+	}
 }
 
 void Screen::showMessage(const Legend::Font &font, const std::string &text) {

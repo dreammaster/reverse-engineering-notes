@@ -328,10 +328,13 @@ int main(int argc, char **argv) {
 		} else if (op == "redraw") {      // the redraw that follows a command
 			ui.refreshRoom();
 		} else if (op == "do") {          // do VERB DOBJ [IOBJ]: a command as a click would run it (with what follows it)
-			Shannara::Interface::ClickResult c;
-			c.kind = Shannara::Interface::ClickResult::kCommand;
-			is >> c.verb >> c.dobj >> c.iobj;
-			printf("did: %s\n", ui.run(c).c_str());
+			int verb = 0, dobj = 0, iobj = 0;      // (VERB is a row of the object's menu)
+			is >> verb >> dobj >> iobj;
+			const Shannara::Interface::ClickResult c = ui.buildCommand(verb, dobj, iobj);
+			if (c.kind == Shannara::Interface::ClickResult::kCommand)
+				printf("did: %s\n", ui.run(c).c_str());
+			else
+				printf("not a whole command: %s\n", ui.commandText(dobj, iobj, verb).c_str());
 		} else if (op == "tick") {        // one turn passes (advance_time? alone)
 			ui.runRoutine([&ui]() { Shannara::advance_time_(ui.game(), 0, 1, 0, 1, 0); });
 			printf("tick: %s\n", ui.message().c_str());
@@ -492,6 +495,26 @@ int main(int argc, char **argv) {
 				}
 			}
 			printf("walked to %d %d, onMap %d, room %d\n", (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD0290), (int)g.onMap(), ui.room());
+		} else if (op == "go") {           // go N|NE|E|SE|S|SW|W|NW: clicks that point of the compass, then lists what is here
+			static const char *const names[8] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+			std::string d;
+			is >> d;
+			for (int k = 0; k < 40 && ui.dialogActive(); ++k)
+				ui.pointerClicked(300, 200);
+			for (int i = 0; i < 8; ++i) {
+				if (d != names[i])
+					continue;
+				bool done = false;
+				for (int y = 250; y < 366 && !done; y += 2)
+					for (int x = 540; x < 636 && !done; x += 2)
+						if (Shannara::Interface::compassDirection(x, y) == i) {
+							ui.pointerClicked(x + 2, y + 2);
+							done = true;
+						}
+			}
+			for (int t = 0; t < 1000; t += 100)
+				ui.advance(100);
+			printf("go %s: room %d exits %X: %s\n", d.c_str(), ui.room(), ui.exits(), ui.message().c_str());
 		} else if (op == "mapinfo") {      // mapinfo: the overland map's state and picture
 			Shannara::Game &g = ui.game();
 			const unsigned map = g.rd16(0xD0296);

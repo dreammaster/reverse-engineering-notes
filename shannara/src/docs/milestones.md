@@ -190,4 +190,4 @@ small module (rectangles/polygons from the .RGN files, hit test, enable/disable)
 record is a menu of topics, whose choice calls a function of the game and names what comes next; from 0xC000 on a function decides what comes next. The front ends supply the
 `converse` hook (lines one at a time, then the topics). With them the story runs from the start through Shella's rescue, the locket and the walk over the map into Leah city.
 Map positions: word 0xD0292 is x, 0xD0290 is y. Speech on the map stops the walk (otherwise a blocked step repeats its warning before anything can be clicked). The arrow and
-keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinfo` for the map. Missing: the portraits of the other party members in the inventory panel.
+keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinfo` for the map. The panel shows the party's portraits (sub_10DAC: table at 0xADB84, three a row) and a click opens the member's menu; another member's belongings can not be listed yet.

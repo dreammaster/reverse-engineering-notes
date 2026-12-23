@@ -24,8 +24,8 @@ struct BevelStyle {
 
 /** The pictures of SHAN000.PIC the main screen is built from. */
 struct InterfaceArt {
-	enum { kBackdrop = 36, kCompass = 0, kCompassArrows = 1 /* 1..8 */, kUndoIcon = 21, kUndoLabel = 22, kUndoButton = 24, kInventoryPanel = 45, kSidePanel = 49, kPortraitFirst = 52, kBag = 62 };
-	Legend::PicImage backdrop, compass, arrows[8], undoButton, undoIcon, undoLabel, inventory, side, portrait, bag;
+	enum { kBackdrop = 36, kCompass = 0, kCompassArrows = 1 /* 1..8 */, kUndoIcon = 21, kUndoLabel = 22, kUndoButton = 24, kInventoryPanel = 45, kSidePanel = 49, kPortraitFirst = 52, kPortraits = 6, kBagIdle = 61, kBag = 62 };
+	Legend::PicImage backdrop, compass, arrows[8], undoButton, undoIcon, undoLabel, inventory, side, portraits[kPortraits], bagIdle, bag;
 	/** Loads them from the (unpacked) picture file; false if one is missing. */
 	bool load(const Common::Bytes &shan000Pic);
 };
@@ -58,7 +58,10 @@ public:
 	void bevel(int x1, int y1, int x2, int y2, int flags);
 	/** The panels around the picture: undo button, compass (arrows 0..7 = N, NE, E, SE, S, SW, W, NW lit when set in `exits`), the inventory panel with the first party member's portrait and the
 	 *  bag, and the panel at the bottom right. Draws over the text window's lower edge like the original. */
-	void drawInterface(const InterfaceArt &art, unsigned exits);
+	/** `party`: the other members' portraits (SHAN000.PIC entries), three a row after the first one. */
+	void drawInterface(const InterfaceArt &art, unsigned exits, const std::vector<int> &party = std::vector<int>());
+	/** The place of the portrait of the member in panel slot `i` (0 = the first). */
+	static Common::Rect portraitSlot(int i) { int x = 18 + 55 * (i % 3), y = 368 + 52 * (i / 3); return Common::Rect(x, y, x + 48, y + 48); }
 	/** The message window: clears it and prints the text in white (colour 13) with the given font (SHAN110.FNT in the game's own setup; text lines are 20 pixels apart there).
 	 *  The window's pen starts 2 pixels in and 3 down; it is three lines high. */
 	void showMessage(const Legend::Font &font, const std::string &text);

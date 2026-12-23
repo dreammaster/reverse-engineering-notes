@@ -80,6 +80,11 @@ public:
 	void perform(const ClickResult &r);
 	/** The command made of a verb (0: the game chooses) and one or two objects; kNone while it still lacks a part. menuVerbs() are the rows of the last verbMenu(). */
 	ClickResult buildCommand(int verb, int dobj, int iobj);
+	struct PartyMember {
+		int picture, object;
+	};
+	/** The members shown in the inventory panel, the first one first. */
+	std::vector<PartyMember> party();
 	const std::vector<int> &menuVerbs() const { return _menuVerbs; }
 	/** A routine of the original outside a command (a menu): its text becomes the message, its conversations and cutscene start. */
 	void runRoutine(const std::function<void()> &routine);
