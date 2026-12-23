@@ -2904,6 +2904,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X142CA);
 	op_hex		(x,	1);
 	create_insn	(0X142E8);
+	set_name	(0X142E8,	"redraw_view_dissolve");
 	create_insn	(x=0X142F3);
 	op_stkvar	(x,	0);
 	create_insn	(0X14306);
@@ -5235,6 +5236,7 @@ static Bytes_0(void) {
 	create_insn	(0X191EA);
 	set_name	(0X191EA,	"refresh_party_view");
 	create_insn	(0X19214);
+	set_name	(0X19214,	"party_leave");
 	create_insn	(x=0X19217);
 	op_hex		(x,	1);
 	create_insn	(0X19220);
@@ -5303,6 +5305,7 @@ static Bytes_0(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X19487);
 	create_insn	(0X194AE);
+	set_name	(0X194AE,	"travel_to_place");
 	create_insn	(x=0X194B1);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X194B8);
@@ -5457,6 +5460,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X197E8);
 	op_hex		(x,	1);
 	create_insn	(0X1983B);
+	set_name	(0X1983B,	"teleport_pad");
 	create_insn	(x=0X19842);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X19845);
@@ -6199,6 +6203,15 @@ static Bytes_0(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X1A4EC);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X1A4EF);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X1A4F7);
@@ -6213,15 +6226,6 @@ static Bytes_0(void) {
 	create_insn	(x=0X1A514);
 	op_stkvar	(x,	0);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X1A519);
 	op_stkvar	(x,	0);
 	op_hex		(x,	1);
@@ -12739,6 +12743,15 @@ static Bytes_1(void) {
 	create_insn	(0X22EBD);
 	create_byte	(0X22ED3);
 	make_array	(0X22ED3,	0X24);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_2(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X22EF7);
 	create_insn	(x=0X22EFA);
 	op_hex		(x,	1);
@@ -12753,15 +12766,6 @@ static Bytes_1(void) {
 	create_insn	(x=0X22F1C);
 	op_stkvar	(x,	1);
 	create_insn	(0X22F30);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_2(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X22F3C);
 	op_stkvar	(x,	0);
 	create_insn	(0X22F42);
@@ -19264,6 +19268,15 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X2AE3D);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_3(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X2AE54);
 	op_hex		(x,	1);
 	create_insn	(0X2AE61);
@@ -19278,15 +19291,6 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X2AEAA);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_3(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X2AEC4);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X2AED1);
@@ -25801,6 +25805,15 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3480F);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X34815);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3482A);
@@ -25815,15 +25828,6 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X34849);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X34859);
 	op_hex		(x,	1);
 	create_insn	(x=0X3485B);
@@ -32027,6 +32031,15 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3DD4A);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X3DD52);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3DD55);
@@ -32041,15 +32054,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3DD85);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X3DD88);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3DD8F);
