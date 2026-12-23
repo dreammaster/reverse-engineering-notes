@@ -46,9 +46,10 @@ as probably right until confirmed.
 - [ ] Animated welcome portrait in the party creator.
 - [ ] CGA, Tandy and EGA video modes (CGA exists only in `FOD.EXE`; see
       [engine-status.md](engine-status.md)).
-- [ ] Conversation screen layout (name under the portrait, party status window).
+- [x] Conversation screen layout (name under the portrait, party status window).
+- [ ] Shop and service screen layout (not yet compared).
 - [ ] Screen-by-screen comparison with the original using `fodemu`: started;
-      the VGA start screen and first steps match.
+      the VGA start screen, first steps and first conversation match.
 
 ## 3. Wasteland 1 analysis
 

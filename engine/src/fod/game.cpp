@@ -56,7 +56,10 @@ Game::Game(const GameData &data, const Assets &assets, Platform &platform, Disk1
 
 // ---------------------------------------------------------------- drawing
 void Game::redraw() {
-	if (_rosterActive) drawRoster(_screen, _assets, _w);
+	// a conversation has a screen of its own, with the party's status below the portrait and the text
+	const bool talking = _npcMode && !_combatView && _portraits.size() == 1 && !_rosterActive && !_sheetActive;
+	if (talking) renderEncounterScreen(_screen, _assets, _w);
+	else if (_rosterActive) drawRoster(_screen, _assets, _w);
 	else if (_sheetActive && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
 	else if (_welcome) renderMainScreen(_screen, _assets, _w, {"Welcome to the beautiful island", "of Florida!"});
 	else renderMainScreen(_screen, _assets, _w, {});
@@ -74,16 +77,17 @@ void Game::redraw() {
 			}
 	};
 	for (const Portrait &p : _portraits) {
-		drawFrame(p.ox / 8 - 1, 0, p.ox / 8 + 11, 13);
+		if (!talking) drawFrame(p.ox / 8 - 1, 0, p.ox / 8 + 11, 13);
 		for (int y = 0; y < 96; ++y)
 			for (int x = 0; x < 96; ++x) _screen.put(p.ox + x, p.oy + y, _portraitCanvas.get(p.ox + x, p.oy + y));
 	}
+	if (talking) drawPortraitName(_screen, _assets, _npcName);
 	if (_dialogOpen) {
 		const bool side = _portraits.size() == 1 && !_combatView;
 		const bool low = _combatView;
 		const int fx0 = side ? 13 : low ? 0 : 7, fy0 = side ? 0 : low ? 14 : 5, fx1 = side ? 39 : low ? 39 : 32, fy1 = side ? 13 : low ? 24 : 18;
 		const int tx = side ? 14 : low ? 1 : 8, ty = side ? 1 : low ? 15 : 6, tw = side ? 25 : low ? 38 : 24, th = side ? 12 : low ? 9 : 12;
-		drawFrame(fx0, fy0, fx1, fy1);
+		if (!talking) drawFrame(fx0, fy0, fx1, fy1);
 		int row = 0, col = 0;
 		std::string word;
 		auto flushWord = [&]() {
@@ -174,8 +178,11 @@ void Game::passTime() {
 void Game::beginEncounter(int monsterIndex) {
 	_npcMode = true;
 	openDialog();
-	if (size_t(monsterIndex) < _w.map->monsters().size()) showPortrait(_w.map->monsters()[size_t(monsterIndex)].raw[0x63]);
-	if (size_t(monsterIndex) < _w.map->monsters().size()) _dialog += _w.map->monsters()[size_t(monsterIndex)].name() + "\r";
+	_npcName.clear();
+	if (size_t(monsterIndex) >= _w.map->monsters().size()) return;
+	const Monster &m = _w.map->monsters()[size_t(monsterIndex)];
+	_npcName = m.name();
+	showPortrait(m.raw[0x63]);
 }
 
 int Game::pickFromList(const std::string &title, const std::vector<std::string> &items) {
@@ -286,7 +293,13 @@ void Game::useUpAmmoFor(int slot, int itemSlot) {
 		if (m.itemId(i) == readiedItem) { m.readied() = uint8_t(i); break; }
 }
 
-void Game::endOfTurn() {
+// KEH endOfTurn: time always passes; monsters then move and may attack unless the caller says otherwise.
+void Game::endOfTurn(bool skipMonsters) {
+	passTime();
+	if (!skipMonsters) moveMonstersAndCheckEncounter();
+}
+
+void Game::moveMonstersAndCheckEncounter() {
 	Combat cb(_w, *this);
 	_w.moveMapEntities();
 	_w.placeEntitiesOnMap();
@@ -673,7 +686,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 		openDialog();
 		_dialog += kOffMap[std::min<int>(w.map->offMapMsg(), 3)];
 		redraw();
-		if (!forced) endOfTurn();
+		endOfTurn();
 		return !_quit;
 	}
 	const int px = w.disk.mapX, py = w.disk.mapY;
@@ -681,7 +694,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 	runScriptChain(w.map->cell(px, py).script, 1);        // event 1: leaving the cell
 	if (_quit) return false;
 	if (w.mapNo != curMap || w.disk.mapX != px || w.disk.mapY != py) {   // a script moved us
-		if (!forced) endOfTurn();
+		endOfTurn(forced);
 		lootCell(w.disk.mapX, w.disk.mapY);
 		redraw();
 		return !_quit;
@@ -693,7 +706,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 		if (m.x() == nx && m.y() == ny) {
 			m.raw[0x50] &= 0x7F;
 			runScriptChain(m.script(), kEvMonster, int(i));
-			if (!forced) endOfTurn();
+			endOfTurn(forced);
 			redraw();
 			return !_quit;
 		}
@@ -702,7 +715,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 	if (passable) w.setPartyPosition(nx, ny);
 	passTime();
 	runScriptChain(w.map->cell(nx, ny).script, kEvEnter);      // event 0: stepping onto / bumping into the cell
-	if (!_quit && !forced) endOfTurn();
+	if (!_quit && !forced) moveMonstersAndCheckEncounter();   // time has already passed, before the script
 	lootCell(w.disk.mapX, w.disk.mapY);
 	redraw();
 	return !_quit;
@@ -723,7 +736,7 @@ void Game::run() {
 		case 0xFC: movePartyStep(2); break;
 		case 0xFA: movePartyStep(3); break;
 		case 0xFB: movePartyStep(4); break;
-		case 0xFF: passTime(); endOfTurn(); redraw(); break;   // ESC / idle: let time pass
+		case 0xFF: endOfTurn(); redraw(); break;       // ESC / idle: let time pass
 		case 'E': {   // engage nearby enemies
 			Combat cb(_w, *this);
 			if (cb.buildCombatants(true) > 0) {

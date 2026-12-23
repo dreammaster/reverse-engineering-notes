@@ -153,6 +153,52 @@ void drawClock(Screen &s, const Assets &a, const World &w) {
 	drawText(s, a, 1, 23, buf);
 }
 
+void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight) {
+	static const char *kState[6] = {"OK ", "UNC", "SER", "CRT", "COM", "DED"};
+	for (int i = 0; i < w.partyCount() && i < 5; ++i) {
+		const Member &m = w.party(i);
+		const int row = 19 + i, slot = m.u8(0x4A);
+		const bool bare = slot == 0xFF, afflicted = m.u8(0x58) != 0;
+		char buf[40];
+		// the status window's text sits 4 pixels below the character grid
+		auto text = [&](int col, const std::string &t, bool inverse = false) {
+			for (size_t k = 0; k < t.size(); ++k) drawGlyph(s, a, (col + int(k)) * 8, row * 8 + 4, uint8_t(t[k]), inverse);
+		};
+		std::snprintf(buf, sizeof buf, "F%d>", i + 1);
+		text(1, buf, i == highlight);
+		std::snprintf(buf, sizeof buf, "%-12.12s %2d %3d", m.name().c_str(), w.armorClass(m), bare ? 0 : m.u8(0x64 + 6 * size_t(slot)));
+		text(4, buf);
+		std::snprintf(buf, sizeof buf, "%3d", m.hpMax());
+		text(24, buf, afflicted);
+		const int cond = World::conState(m);
+		if (cond > 0) text(28, kState[cond], true);
+		else {
+			std::snprintf(buf, sizeof buf, "%3d", m.hp());
+			text(28, buf);
+		}
+		const std::string weapon = bare ? "Hands" : w.item(m.u8(0x62 + 6 * size_t(slot))).name;
+		std::snprintf(buf, sizeof buf, "%-7.7s", weapon.c_str());
+		text(32, buf, !bare && (m.u8(0x65 + 6 * size_t(slot)) & 1));
+	}
+}
+
+void renderEncounterScreen(Screen &s, const Assets &a, const World &w) {
+	s.clear();
+	drawBorders(s, a, 3);
+	// the headings sit on the top edge of the status window, with border showing between them (KEH writeStringRow)
+	static const struct { int col; const char *text; } kHeadings[5] = {{17, "AC"}, {20, "AMM"}, {24, "MAX"}, {28, "CON"}, {32, "WEAPON"}};
+	for (const auto &h : kHeadings)
+		for (int k = 0; h.text[k]; ++k) drawGlyph(s, a, (h.col + k) * 8, 18 * 8 + 2, uint8_t(h.text[k]));
+	int first = 0;
+	while (first + 1 < w.partyCount() && World::conState(w.party(first)) >= 1) ++first;
+	drawPartyStatus(s, a, w, first);
+}
+
+void drawPortraitName(Screen &s, const Assets &a, const std::string &name) {
+	const std::string shown = name.substr(0, 12);
+	drawText(s, a, 1 + (12 - int(shown.size())) / 2, 12, shown);
+}
+
 void renderMainScreen(Screen &s, const Assets &a, const World &w, const std::vector<std::string> &messages) {
 	s.clear();
 	drawBorders(s, a, 0);

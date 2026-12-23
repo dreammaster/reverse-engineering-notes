@@ -64,7 +64,8 @@ private:
 	int rosterScreen();                               // KEH rosterScreen: returns the member with a queued command or -1
 	void reorderRoster();
 	void banishMember();
-	void endOfTurn();
+	void endOfTurn(bool skipMonsters = false);
+	void moveMonstersAndCheckEncounter();
 	std::function<Combat::GroupAction(Combat &, int, Combatant &)> defaultCombatCommands();
 	void useUpAmmoFor(int slot, int itemSlot);
 	void lootCell(int x, int y);                // KEH lootCell: pick up the items lying on a cell
@@ -107,6 +108,7 @@ private:
 	bool _combatView = false;           // portraits drawn over the map area, messages in the lower half
 	Screen _portraitCanvas;
 	bool loadPortrait(int pictureId, int ox, int oy);
+	std::string _npcName;          // shown under the portrait during a conversation
 	bool _npcMode = false;         // a monster conversation is open (KEH npcDialogMode)
 };
 

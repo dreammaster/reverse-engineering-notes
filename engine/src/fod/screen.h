@@ -51,6 +51,15 @@ void drawMapView(Screen &s, const Assets &a, const World &w);       // 19x9 tile
 void drawPartyNames(Screen &s, const Assets &a, const World &w);
 void drawClock(Screen &s, const Assets &a, const World &w);
 
+// The party status rows under a conversation (KEH drawPartyStatus); `highlight` is the row whose F-key is inverted.
+void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight);
+
+// The conversation screen without its portrait and text (KEH showEncounterPortrait): border set 3, the column headings
+// and the party status.
+void renderEncounterScreen(Screen &s, const Assets &a, const World &w);
+// The name over the bottom of the portrait window; drawn after the picture.
+void drawPortraitName(Screen &s, const Assets &a, const std::string &name);
+
 // Full main screen, with the message window showing `messages` (last lines).
 void renderMainScreen(Screen &s, const Assets &a, const World &w, const std::vector<std::string> &messages);
 
