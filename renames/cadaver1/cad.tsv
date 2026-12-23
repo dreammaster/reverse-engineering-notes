@@ -26,6 +26,7 @@
 0x115EB	1000:15EB	func	sub_115EB	sound_reset_wait	likely		2E 83 3E 92 14 00 74 1F 06 1E 50 B8 16 ?? 8E C0	Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started.
 0x11613	1000:1613	func	sub_11613	sound_stop	verified		2E 83 3E 92 14 00 74 32 53 06 1E 50 B8 16 ?? 8E	Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping.
 0x1164E	1000:164E	func	sub_1164E	sound_play_saveregs	verified		50 53 51 52 55 56 57 06 1E E8 12 FF 1F 07 5F 5E	sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code).
+0x11664	1000:1664	func	sub_11664	sound_flags_clear	likely		50 53 51 52 55 56 57 06 1E 8C D0 8E C0 33 C0 BF	room_enter: zeroes the 80h bytes of sound_flags (ds:40F0), so no sound is restarted.
 0x11685	1000:1685	func	sub_11685	sound_restart_looping	verified		51 56 50 B9 80 00 BE F0 40 36 8A 04 46 0A C0 74	Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F).
 0x116D3	1000:16D3	func	sub_116D3	collision_test_al0	likely		50 53 51 52 55 56 57 06 1E B0 00 EB ??	Entry of the collision test at 1000:16D3..: the same code with al = 0 in ds:6EB (the value subtracted from the top of the box).
 0x116E0	1000:16E0	func	sub_116E0	collision_test	likely		50 53 51 52 55 56 57 06 1E B0 01 A2 EB 06 8A CA	Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things).
@@ -129,6 +130,7 @@
 0x13F35	1000:3F35	func	sub_13F35	carried_add	likely		50 53 51 52 55 56 57 06 1E C7 06 BE 05 00 00 89	Inserts thing dx into the carried list (section 8), sorted by class, storing the thing id and the word [record+6] (sprite id).
 0x14060	1000:4060	func	sub_14060	table_descriptor_get	likely		50 98 D1 E0 D1 E0 D1 E0 D1 E0 8B 3E ?? ?? 03 F8	Loads the 16 byte descriptor of table al from the descriptor array at ds:3E: si = data offset ([+2]), bx = [+6], and for al == 2 es := the segment [+4]; di = the descriptor. Called 16 times.
 0x1407F	1000:407F	func	sub_1407F	thing_record	verified		98 0B D2 79 1D 83 FA FF 75 07 8B 3E 9C 00 0B D2	dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch].
+0x140A4	1000:40A4	func	sub_140A4	table_record_by_id_generic	likely		50 52 56 EB ??	Entry of table_record_by_id that skips the table 2 special case (table_entry_data_locate).
 0x140A9	1000:40A9	func	sub_140A9	table_entry_data_locate	likely		50 52 53 51 56 B8 02 00 D1 E0 D1 E0 D1 E0 D1 E0	Locates the data of record dx of table 2: es:si-style pointer from the 4 byte index entry (bit 0 selects the byte or paragraph addressing), di = base offset + low nibble; ax = flag word >> 1, or FFFFh when dx is out of range. TAD service 0Dh.
 0x1410E	1000:410E	func	sub_1410E	table_record_by_id	likely		3D 02 00 74 ?? 50 52 56 D1 E0 D1 E0 D1 E0 D1 E0	TAD service 00: ax = table, dx = id -> di = record.
 0x1413D	1000:413D	func	sub_1413D	table_record_length	likely		52 57 98 D1 E0 D1 E0 D1 E0 D1 E0 8B 3E ?? ?? 03	Returns in ax the length word of record dx of table al (0 = free entry).
@@ -181,6 +183,7 @@
 0x15CDC	1000:5CDC	func	sub_15CDC	money_pay_confirm	likely		50 53 51 52 55 56 57 06 1E 3B 06 ?? ?? 7E ?? 83	Asks the player to pay the price in ax: ax = FFFFh when the money (ds:248 / 24A) is not enough; otherwise prints "<string ax> ... <string 3Eh>" with message_layout_draw, asks prompt_yes_no, and on yes subtracts the price from the money and returns 0. Used by op 3C (acl_op_3C_test_5cdc) and game_save.
 0x15D40	1000:5D40	func	sub_15D40	prompt_yes_no	likely		50 56 53 32 FF 8A 1E ?? ?? E8 ?? ?? E8 ?? ?? B4	Waits for a key with key_poll_wait / kbd_flush and compares the scancode with the yes key of the language in ds:70B (15h Y, 18h O, 24h J) or the no key (31h N); returns ZF set for yes, al = 1 for no.
 0x15D80	1000:5D80	func	sub_15D80	rect_fill_draw	likely		50 52 53 51 55 8A DF 52 53 32 F6 52 03 C8 51 52	Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
+0x15DC1	1000:5DC1	func	sub_15DC1	message_layout_draw_scroll	likely		A1 ?? ?? A3 ?? ?? 8A C1 EB ??	message_scroll_show: entry of message_layout_draw with ds:590 := ds:23C and al := cl that leaves ds:627 as the caller set it.
 0x15DCB	1000:5DCB	func		message_layout_draw	verified		C6 06 27 06 00 50 53 51 52 55 56 57 06 1E 32 E4	Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small.
 0x15EE3	1000:5EE3	func	sub_15EE3	text_next_word	likely		56 8B 36 ?? ?? 80 3C 00 74 ?? 80 3C 20 74 ?? 46	Advances the text pointer ds:5BE to the next space (or the end of the string: ds:6F4 := 1), counting the characters in bx.
 0x15F08	1000:5F08	func	sub_15F08	active_list_clear	likely		8E 06 ?? ?? BF B8 00 33 C0 AB B9 06 00 F3 AB C3	Clears the active list buffer (count word and six ids at ds:784:00B8).
@@ -358,6 +361,8 @@
 0x18A4A	1000:8A4A	func		panel_draw_verb_icon	verified		50 53 51 52 55 56 57 06 1E 32 E4 32 FF D1 E3 D1	al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A.
 0x18A87	1000:8A87	func		box_draw_tiles	verified		50 53 51 52 55 56 57 06 1E 8B 1E 46 07 89 1E 5A	Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4).
 0x18B47	1000:8B47	func	sub_18B47	box_row_draw	likely		A0 ?? ?? A2 ?? ?? AC E8 ?? ?? AC E8 ?? ?? FE 0E	box_draw_tiles: draws one row of a text box from tile ids at ds:si: the left edge, ds:6BA middle tiles and the right edge, then moves down 8 rows.
+0x18B6B	1000:8B6B	func	sub_18B6B	box_glyph_draw_entry	likely		32 D2 EB ??	A second entry into box_glyph_draw with the same effect.
+0x18B6F	1000:8B6F	func	sub_18B6F	box_glyph_draw	likely		32 D2 56 50 98 B1 08 8B 36 ?? ?? B3 20 F6 E3 03	box_draw_tiles: draws tile al of the box font (ds:0A4, 20h bytes each) at ds:26E / 270 with glyph_blit_planes and moves 8 pixels right.
 0x18B9B	1000:8B9B	func		text_blit_glyph	verified		50 53 51 52 55 56 57 06 1E 88 0E 55 07 8A C8 80	Blits one 8x6 4-plane glyph (4 bytes per row) to EGA memory at pixel (ax,dx) with the pixels whose planes are all zero left transparent.
 0x18D08	1000:8D08	func	sub_18D08	glyph_blit_planes	likely		88 0E ?? ?? 50 53 51 52 55 56 57 06 1E 8B FA D1	Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.
 0x18D86	1000:8D86	func	sub_18D86	sprite_load_from_vram	verified		50 53 51 52 55 56 57 06 1E 52 BA C4 03 B8 02 04	dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py.
@@ -385,6 +390,10 @@
 0x19D9D	1000:9D9D	func	sub_19D9D	key_wait_nonzero	likely		33 C0 50 53 51 52 55 56 57 06 1E E8 ?? ?? 75 ??	Loops until input_key_ready reports a key and the key byte read into ds:716 is not zero; returns it in al.
 0x19DDC	1000:9DDC	func	sub_19DDC	blit_clear_region	likely		1E 8E 06 ?? ?? 8E DD 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.
 0x19EFA	1000:9EFA	func	sub_19EFA	blit_copy_to_buffer	likely		1E 8E 1E ?? ?? 8E C5 8A C5 32 E4 F6 E2 D1 E0 03	Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.
+0x1A0A4	1000:A0A4	func	sub_1A0A4	blit_copy_w2_plane_shifted	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows shifted right by cl bits into the buffer at es:di (40 byte rows).
+0x1A0F8	1000:A0F8	func	sub_1A0F8	blit_copy_w2_plane_shift4	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 4.
+0x1A14C	1000:A14C	func	sub_1A14C	blit_copy_w2_plane_shift6	likely		51 8B EF BB ?? ?? D3 EB AD D3 C8 8A D0 22 C7 22	A copy of blit_copy_w2_plane_shifted used when the shift cl is 6.
+0x1A1A0	1000:A1A0	func	sub_1A1A0	blit_copy_w2_plane_unshifted	likely		8B D1 8B EF 8A DD B9 02 00 F3 A5 83 C7 24 FE CB	blit_copy_to_buffer, 2 word width: copies one bit plane of the rows without a shift into the buffer at es:di (40 byte rows).
 0x1A621	1000:A621	func	sub_1A621	blit_masked_to_buffer_entry	likely		EB ??	A jump to the next instruction: falls into the code of blit_masked_to_buffer.
 0x1A623	1000:A623	func	sub_1A623	blit_masked_to_buffer	likely		0A D2 75 ?? 90 1E 8E 06 ?? ?? 8E DD F6 C1 08 74	Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
 0x1A91C	1000:A91C	func	sub_1A91C	blit_masked_buffer_to_screen	likely		1E 8E 06 ?? ?? 8E DD F6 C1 08 74 ?? 47 46 32 F6	Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.
@@ -431,6 +440,7 @@
 0x1D1B0	1000:D1B0	func	sub_1D1B0	object_list_draw	likely		8B 2E ?? ?? 8B 76 0C 83 FE ?? 74 ?? 8B 46 0E 36	Draws every record of the 16 byte list at ds:32 (terminated by FFFFh) with sub_192FF or, for a kind of 2, with sub_19080.
 0x1D1FA	1000:D1FA	func	sub_1D1FA	room_draw_floor	verified		8B 36 5E 00 8B 2E 34 00 C7 46 0A FF FF 8B 3E 58	Draws the isometric floor of the current room: ds:[5E] = room record (+4 width, +5 height in cells), ds:[38] = floor map (tile id bytes, 0 = no tile, one padding column/row), tile bitmap = ds:[10] + id*168h (360 bytes: mask + 4 colour planes of 32x18, segment ds:[0E]). Cell (col,row) goes to di + col*142h + row*13Eh (+16 px/+8 lines per column, -16 px/+8 lines per row). Each tile is queued as a 16-byte draw entry (ds:[34]) and drawn with the OR blit sub_19080. Output matches the running game (tools/roomview.py).
 0x1D2C5	1000:D2C5	func	sub_1D2C5	room_setup_floor_origin	verified		8B 36 5E 00 8A 5C 04 8A 7C 05 32 E4 32 F6 8A C3	Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game.
+0x1D335	1000:D335	func	sub_1D335	st_colour_to_ega	likely		B3 00 AD 03 C0 86 C4 A8 04 74 ?? 80 CB 04 A8 02	palette_set_from_st: reads one ST palette word at ds:si (lodsw) and returns the EGA palette register value in bl.
 0x1D36B	1000:D36B	func	sub_1D36B	video_setup_variant_45h	likely		B8 10 00 CD 10 BA ?? ?? EC A8 08 75 ?? EC A8 08	Video mode setup used when ds:7AB == 45h: BIOS mode 10h, then reprograms the miscellaneous output, sequencer and CRTC registers from the table at ds:FF46..FF5F.
 0x1D3B3	1000:D3B3	func	sub_1D3B3	video_setup_variant_69h	likely		B8 10 00 CD 10 BA ?? ?? EC A8 08 75 ?? EC A8 08	Video mode setup used when ds:7AB == 69h (see video_init and video_setup_variant_45h).
 0x1D3FB	1000:D3FB	func	sub_1D3FB	video_init	likely		8C D8 8E C0 B4 0F CD 10 A2 ?? ?? 80 3E ?? ?? 45	Saves the current BIOS video mode (INT 10h AH=0Fh) in ds:771, sets the mode for the video type in ds:7AB (45h: video_setup_variant_45h, 69h: video_setup_variant_69h, else mode 0Dh), sets up the page segments (A000 / A200 / A400) and the display start address.
@@ -470,6 +480,7 @@
 0x1DF7C	1000:DF7C	func	sub_1DF7C	rand_seed_from_ticks	likely		50 52 1E 2E 8E 1E ?? ?? E8 ?? ?? 0C 01 A3 ?? ??	Seeds the random generator (word_6B852 / 6B854) from the BIOS tick counter; the low bit is forced to 1.
 0x1DF94	1000:DF94	func	sub_1DF94	rand_mod	likely		52 E8 ?? ?? 85 DB 74 ?? 33 D2 F7 F3 92 5A C3	rand_next, then the 32 bit value mod bx (the random number 0..bx-1 is returned in ax).
 0x1DFA3	1000:DFA3	func	sub_1DFA3	rand_next	likely		53 51 52 1E 2E 8E 1E ?? ?? 8B 1E ?? ?? 8B CB A1	One step of the linear congruential generator on the 32 bit seed (word_6B852 / 6B854, multiplier word_6B856 / 6B858).
+0x1E052	1DFD:0082	func	sub_1E052	dcl_detect_push_sp	likely		54 58 2B C4 A3 ?? ?? C3	PKWARE library: ds:0A := the value push sp stores minus sp (-2 on an 8086 / 8088, 0 on a 286 or later); used to correct stack addresses.
 0x1E572	1DFD:05A2	func	sub_1E572	dcl_implode_main	likely		55 8B EC 83 EC 0E 57 56 C4 1E ?? ?? 26 03 5F 0C	DCL compressor main routine: works through dcl_put_bits, far_memcpy and far_memset on the compressor state; no callers (reached through a far call).
 0x1E830	1DFD:0860	func	sub_1E830	dcl_find_repetition	likely		8C 16 ?? ?? 89 26 ?? ?? 8C D8 83 3E ?? ?? 00 74	DCL compressor (FindRep): searches the dictionary for the longest earlier occurrence of the bytes at the current position.
 0x1EA9E	1DFD:0ACE	func	sub_1EA9E	dcl_put_bits	likely		55 8B EC 83 EC 02 50 57 56 8B FA 3D 08 00 76 ??	Output side of the DCL compressor: writes a bit group into the output buffer and flushes it with dcl_flush_out when it is full (800h bytes).
@@ -485,28 +496,56 @@
 0x1F03E	1DFD:106E	func	sub_1F03E	dcl_get_bits	likely		91 C4 1E ?? ?? 26 8A 6F 0C 3A E9 72 ?? 26 D3 6F	Input side of the DCL decompressor: returns cl bits from the bit buffer in ax, refilling it through the read callback (800h byte buffer); returns 1 in ax when the input ends.
 0x1F0C1	1DFD:10F1	func	sub_1F0C1	dcl_build_decode_table	likely		55 57 56 8E 06 ?? ?? 8B F1 8B FA 8B D3 8B D8 4B	Fills a 256 entry lookup table of the DCL decompressor from the code length table (cs table): one entry for every code, stepping in powers of two.
 0x1F0F7	1DFD:1127	func	sub_1F0F7	dcl_build_ascii_tables	likely		55 57 56 1E C5 36 ?? ?? BA FF 00 8B DA D1 E3 2E	DCL decompressor (GenAscTabs): builds the lookup tables for the coded (ASCII mode) literals from their code lengths.
+0x1F170	1F17:0000	data	word_1F170	vram_page_0	likely	2		Video page segment; pages_swap exchanges it with vram_page_1. rect_list_restore and vram_restore_region_a800 copy from it.
+0x1F172	1F17:0002	data	word_1F172	vram_page_1	likely	2		Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
 0x1F180	1F17:0010	data	word_1F180	tile_table_offset	verified	2	00 00	Offset of the 360-byte floor tiles in the segment at ds:[0E]; tile id n is at +360*n. Filled by the level loader from LEVn.MP3.
+0x1F18A	1F17:001A	data	word_1F18A	screen_page_a	likely	2		Video segment of the first screen page (video_init: A000h).
+0x1F18C	1F17:001C	data		screen_page_b	likely	2		Video segment of the second screen page (video_init: A200h).
+0x1F194	1F17:0024	data		table_record_data_ptr	likely	2		ds offset of the data of the record last stored by table_record_store.
+0x1F196	1F17:0026	data		wall_record_segment	likely	2		Segment of the table 2 record of the current wall block (wall_sprite_select).
+0x1F198	1F17:0028	data		wall_record_offset	likely	2		Offset of the table 2 record of the current wall block.
 0x1F19A	1F17:002A	data		object_array_ptr	verified	2	00 00	ds:002A - offset of the array of 50-byte object entries of the current room (1E40h in level 1); ds:0224 = number of entries (19 in level 1 room 0).
 0x1F1A8	1F17:0038	data	word_1F1A8	floor_map_ptr	verified	2	00 00	ds offset of the current room's floor map (w+1 by h+1 tile id bytes; the loader inserts an empty column and row).
 0x1F1AC	1F17:003C	data	word_1F1AC	collision_hits	likely	2		Hit list of collision_test: count byte, then the position record pointers (first+1 = FDh solid / boundary, FFh door rectangle).
+0x1F1AE	1F17:003E	data	word_1F1AE	table_descriptors_ptr	likely	2		ds offset of the level table descriptors, 16 bytes per table.
 0x1F1B4	1F17:0044	data	word_1F1B4	spell_table_ptr	likely	2		Pointer to the spell name table (100 entries of 8 bytes, LEVn.MP1).
 0x1F1B6	1F17:0046	data	word_1F1B6	potion_table_ptr	likely	2		Pointer to the potion name table (100 entries of 8 bytes).
+0x1F1CC	1F17:005C	data		player_record_ptr	likely	2		ds offset of the player's position record.
 0x1F1CE	1F17:005E	data		room_record_ptr	likely	2	00 00	ds:005E - pointer to the current room's record (MP2 section 0 record: +4 width, +5 height).
 0x1F1D0	1F17:0060	data	word_1F1D0	text_offsets_ptr	verified	2	00 00	ss offset of the little-endian string offset table (9738h in level 1).
 0x1F1D2	1F17:0062	data	word_1F1D2	text_strings_ptr	verified	2	00 00	ss offset of the string data = .LNG string area + 2 (9B20h in level 1).
+0x1F1E4	1F17:0074	data	word_1F1E4	grabbed_object	likely	2		Engine entry of the grabbed thing (verb_grab), 0 = none.
+0x1F1F0	1F17:0080	data	word_1F1F0	push_group_list_ptr	likely	2		ds offset of the list of objects moved together by a push.
+0x1F1F2	1F17:0082	data		push_group_next_ptr	likely	2		Write pointer into the push group list.
+0x1F1F4	1F17:0084	data	word_1F1F4	event_queue_ptr	likely	2		Write pointer of the event queue (6 byte entries: type, object or argument, argument).
+0x1F1FE	1F17:008E	data		held_header_segment	likely	2		Segment of the table 2 record (header) of the held thing.
+0x1F200	1F17:0090	data		held_header_offset	likely	2		Offset of the table 2 record (header) of the held thing.
+0x1F206	1F17:0096	data		event_queue_ptr_mark	likely	2		event_queue_ptr saved before a move is tried.
+0x1F20C	1F17:009C	data		current_object	likely	2		Thing record the current script or event works on.
+0x1F210	1F17:00A0	data	word_1F210	compose_buffer_segment	likely	2		Segment of the off screen buffer in which overlapping objects are composed.
+0x1F220	1F17:00B0	data		anim_object_ptr	likely	2		ds offset of the object whose animation is being stepped (anim_step_object).
 0x1F228	1F17:00B8	data		active_list	likely	14		Active creature list: count word + 6 thing ids.
+0x1F380	1F17:0210	data	word_1F380	map_zoom	likely	2		Zoom factor of the map screen (initially 2).
 0x1F394	1F17:0224	data		object_count	likely	2		Number of object entries in the slot table at ds:2A (50 bytes each).
 0x1F396	1F17:0226	data	word_1F396	event_queue_count	likely	2		Count of queued events (3-word entries, queue pointer ds:5A).
+0x1F398	1F17:0228	data		event_arg	likely	2		Argument word of the event being dispatched.
 0x1F3A2	1F17:0232	data		current_room	likely	2		Current room number (set by the change-room code, ACL pseudo address 048E).
 0x1F3AA	1F17:023A	data	word_1F3AA	energy	likely	2		Player energy (maximum in energy_max).
+0x1F3B6	1F17:0246	data	word_1F3B6	save_price	likely	2		Price of the next saved position.
 0x1F3B8	1F17:0248	data		money	likely	4		Money counter, 32 bit (GOLD in the status dialog; ACL op 06 adds to it).
 0x1F3BC	1F17:024C	data		score	likely	2		Score (XP in the status dialog).
+0x1F3BE	1F17:024E	data		score_hi	likely	2		High word of score.
 0x1F3EA	1F17:027A	data		held_thing	likely	2		The held thing (id) or 0; set by verb_hold.
 0x1F3EC	1F17:027C	data		action_queue_count	likely	2		Count of queued TAD action routines (4-byte entries at ds:27E).
 0x1F3EE	1F17:027E	data		action_queue	likely	4		TAD action queue: 4-byte entries (type, index, word) filled by animation command F7.
 0x1F466	1F17:02F6	data	word_1F466	delete_queue	likely	2		List of thing ids queued for deletion (thing_queue_delete).
 0x1F6F2	1F17:0582	data		rooms_visited	likely	2		Number of visited rooms (ROOMS ENTERED n, COMPLETE percentage).
 0x1F6FC	1F17:058C	data		touched_thing	likely	2		The thing touched ahead of the player (0 = none).
+0x1F702	1F17:0592	data		arrival_x	likely	2		Position in the new room on a room change: x (FFFFh / FFFEh: special values set by game_step).
+0x1F704	1F17:0594	data		arrival_y	likely	2		Position in the new room on a room change: y.
+0x1F706	1F17:0596	data		arrival_z	likely	2		Position in the new room on a room change: z.
+0x1F708	1F17:0598	data		event_queue_count_mark	likely	2		event_queue_count saved before a move is tried.
+0x1F70A	1F17:059A	data		message_number	likely	2		Message string to show (set by the verbs and the game step).
 0x1F70C	1F17:059C	data	word_1F70C	push_strength	likely	2		Pushing strength (0x32 at start, 0xC7 under the STRENGTH potion).
 0x1F710	1F17:05A0	data	word_1F710	carry_capacity	likely	2		Carry capacity (0x20 at start); compared with carried_count by verb_take.
 0x1F722	1F17:05B2	data	byte_1F722	clock_period_lo	guess	1	00	Incremented by timer_isr when clock_blocks wraps at 30 (together with 1F723 and flag 1F726); possibly the in-game DAY counter - unverified.
@@ -516,9 +555,20 @@
 0x1F726	1F17:05B6	data	byte_1F726	clock_period_flag	guess	1	00	Set to 1 each time clock_blocks wraps.
 0x1F727	1F17:05B7	data	byte_1F727	clock_div_count	guess	1	00	Down-counter in timer_isr, reloaded from clock_div_reload.
 0x1F728	1F17:05B8	data	byte_1F728	clock_div_reload	guess	1	00	Reload value for clock_div_count.
+0x1F73F	1F17:05CF	data		panel_redraw_pending	likely	1		Non zero: the side panel has to be redrawn (cleared by panel_redraw).
+0x1F741	1F17:05D1	data		room_min_y	likely	1		Lower y limit of the current room.
+0x1F742	1F17:05D2	data		room_min_x	likely	1		Lower x limit of the current room.
+0x1F754	1F17:05E4	data		door_zone_rects	likely	16		Four door rectangles of 4 bytes (x1, y1, x0, y0).
 0x1F764	1F17:05F4	data		room_limit_x	likely	1		Room width * 8: first x1 outside the floor (set by room_set_bounds).
 0x1F765	1F17:05F5	data		room_limit_y	likely	1		Room height * 8: first y1 outside the floor.
+0x1F768	1F17:05F8	data		append_string_index	likely	1		String number that append_next_string appends next.
+0x1F769	1F17:05F9	data	byte_1F769	player_input_bits	likely	1		Input bits of the player: 80h fire, the low bits direction.
+0x1F772	1F17:0602	data		push_group_count	likely	1		Number of objects in the push group list.
+0x1F773	1F17:0603	data	byte_1F773	player_facing_bits	likely	1		Direction bits of the player's last move; indexes the frame table at ds:FAC6 and gives the throw direction.
+0x1F775	1F17:0605	data		acl_condition_count	likely	1		Condition counter of the script interpreter: cleared by each test opcode, checked by IF.
+0x1F776	1F17:0606	data		room_enter_mode	likely	2		room_enter: FFh tests the position without showing the room; 1 after it has run.
 0x1F778	1F17:0608	data		last_move_keys	likely	1		Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.
+0x1F796	1F17:0626	data		panel_slot_count	likely	1		Number of filled side panel slots.
 0x1F799	1F17:0629	data	byte_1F799	fire_cooldown	likely	1		Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].
 0x1F79A	1F17:062A	data		effect_timer_count	likely	1		Number of active effect timers (the active ones are listed at ds:692).
 0x1F79B	1F17:062B	data		effect_timers	likely	52		Effect timer table: delay in units of 17 steps per effect number; a copy of the re-arm values sits at +34h.
@@ -540,12 +590,26 @@
 0x1F836	1F17:06C6	data		held_class	likely	1		Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.
 0x1F839	1F17:06C9	data	byte_1F839	map_mode	likely	1		0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
 0x1F83A	1F17:06CA	data		creature_slow	likely	1		1 = slow creature (creatures_step skips every second step); timer 24h clears it.
+0x1F83F	1F17:06CF	data		rucksack_small_selected	likely	1		Selected slot of the small rucksack view.
 0x1F843	1F17:06D3	data		touched_class	likely	1		Class (sprite header byte 16h) of the touched thing.
+0x1F852	1F17:06E2	data	byte_1F852	grab_sound	likely	1		Looping sound of the grabbed object.
 0x1F870	1F17:0700	data	word_1F870	energy_max	likely	2		Maximum energy (big-endian word at offset 60 of LEVn.MP1; also the start value).
+0x1F873	1F17:0703	data	byte_1F873	game_flags	likely	1		Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
 0x1F878	1F17:0708	data	byte_1F878	level_index	likely	1		Current level index (0-based); the next level number is operand + 2.
+0x1F87B	1F17:070B	data		language_index	likely	1		0 = English; changes word order in item descriptions.
+0x1F885	1F17:0715	data	byte_1F885	input_bits	likely	1		Input bits read by the menus, the rucksack views and the map.
 0x1F886	1F17:0716	data	byte_1F886	key_scancode	likely	1		Last key read from INT 16h (scancode), used by game_step.
 0x1F887	1F17:0717	data	byte_1F887	last_scancode	likely	1	00	Make scancode of the last key pressed that is not in key_bit_table (0 after a break code).
+0x1F88A	1F17:071A	data		tad_data_table_offset	likely	2		Offset of the data table returned by the TAD init stub.
+0x1F88C	1F17:071C	data		tad_data_table_segment	likely	2		Segment of the data table returned by the TAD init stub.
+0x1F8CC	1F17:075C	data		jump_profile_ptr	likely	2		Position in the z step profile of the jump or fall being processed (jump_fall_step).
+0x1F8DE	1F17:076E	data	byte_1F8DE	step_up_height	likely	1		Height added to the player's z when stepping up.
+0x1F8DF	1F17:076F	data	byte_1F8DF	player_step_x	likely	1		x step of the player's current move.
+0x1F8E0	1F17:0770	data	byte_1F8E0	player_step_y	likely	1		y step of the player's current move.
+0x1F8EE	1F17:077E	data	word_1F8EE	data_file_handle	likely	2		DOS handle of the open data or savegame file.
 0x1F8F4	1F17:0784	data	word_1F8F4	text_buffer_segment	likely	2	00 00	Segment of the output buffer text6_decode writes to (offset 0A62h); equals DS (1F17) in level 1.
+0x1F8F8	1F17:0788	data		tad_thunk_ptr	likely	4		Far pointer to the call thunk of the loaded TAD code.
+0x1F8FC	1F17:078C	data		tad_routine_address	likely	2		Address of the TAD routine that tad_thunk_ptr calls.
 0x1F90C	1F17:079C	data	dword_1F90C	old_int9_vector	likely	4	00 00 00 00	Original INT 9 vector, chained to by keyboard_isr.
 0x1F914	1F17:07A4	data	word_1F914	input_held_bits	likely	2	00 00	Currently held direction/action bits (see key_bit_table).
 0x1F916	1F17:07A6	data	word_1F916	input_pressed_bits	likely	2	00 00	Bits ORed in on every key press (sticky; presumably cleared by the consumer).
@@ -554,9 +618,14 @@
 0x2E956	1F17:F7E6	data		msg_press_key_language	verified	33	20 50 52 45 53 53 20 4B 45 59 20 31 20 45 4E 47 4C 49 53 48 20 20 32 20	 PRESS KEY / 1 ENGLISH / 2 FRANCAIS / 3 DEUTSCH prompt text.
 0x2E9C3	1F17:F853	data		text6_alphabet	verified	63	41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F 50 51 52 53 54 55 56 57 58	Code->char table for text6_decode, 1-based (the byte before it, 0, is the terminator): A-Z, space . , 0-9, CR CR - ? " < = > (< = > are the German O/A/U umlaut glyphs), then 16 x FFh for codes 48..63.
 0x2EA02	1F17:F892	data		msg_heap_too_big	likely	35	6D 6A 6D 30 44 41 43 20 31 20 48 45 41 50 20 54 4F 20 42 49 47 20 42 59	'DAC 1 HEAP TO BIG BY 0000 BYTES' error text (preceded by the 4 bytes 'mjm0'); the digits are patched in at run time.
+0x2EA25	1F17:F8B5	data		input_stream_mode	likely	1		Key stream mode: 0 = replay from the file, FFh = off.
+0x2EA26	1F17:F8B6	data		input_stream_handle	likely	2		DOS handle of the key stream file.
+0x2EA28	1F17:F8B8	data		input_stream_buffer	likely	2		Buffer for one key stream read or write.
 0x2EA2F	1F17:F8BF	data		path_mike_save	verified	15	64 61 74 61 5C 6D 69 6B 65 5F 73 61 76 65 00	Default saved-game path data\mike_save.
 0x2EA32	1F17:F8C2	data		game_palette_st	verified	32	61 5C 6D 69 6B 65 5F 73 61 76 65 00 00 00 00 00 28 00 02 00 50 00 04 00	The game's 16-colour palette as 16 little-endian Atari-ST words (0RGB, 3 bits per channel); the same 16 words (big endian) sit in every level's LEVn.MP1.
 0x2EA3E	1F17:F8CE	data		subcell_screen_table	verified	256	00 00 00 00 28 00 02 00 50 00 04 00 78 00 06 00	ds:F8CE (initialised data in CAD.EXE, file offset 0x1EAEE): 64 entries (word video offset, word pixel shift) indexed (y&7)*8+(x&7) = screen displacement of an object sub-cell (1/8 cell units) from its cell origin. Irregular, not a formula (e.g. (7,1)=9 rows, (6,3)=11 rows); used by object_project. As pixels (offset*8+shift) the table is in tools/objplace.py SUB.
+0x2EF32	1F17:FDC2	data		panel_slot_cache	likely	9		9 bytes: what each side panel slot currently shows (FFh = nothing).
+0x2F049	1F17:FED9	data		class_loop_sound	likely	1		Looping sound id per animation class (header byte 1Dh).
 0x6B850	6B85:0000	data	byte_6B850	kbd_fn_base	likely	1	00	INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
 0x6C080	6C08:0000	data		vram_row_offsets	verified	400		200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
 0x700E4	6C08:4064	data		sound_effect_table	verified	140		ds:4064: sound id -> driver effect number (bit 7 = looping effect). Identical in Cadaver 1 and 2 (there at ds:406E).

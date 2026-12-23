@@ -121,8 +121,12 @@ def split_data_items(rows):
         return
     groups = {}
     for r in rows:
-        if r.kind == "data" and is_tail(ida_bytes.get_flags(r.ea)):
-            groups.setdefault(ida_bytes.get_item_head(r.ea), []).append(r)
+        if r.kind != "data":
+            continue
+        head = ida_bytes.get_item_head(r.ea)
+        # inside a bigger item, or in bytes IDA took for alignment filler
+        if is_tail(ida_bytes.get_flags(r.ea)) or ida_bytes.is_align(ida_bytes.get_flags(head)):
+            groups.setdefault(head, []).append(r)
     for head, rs in sorted(groups.items()):
         end = head + ida_bytes.get_item_size(head)
         rs = sorted(rs, key=lambda r: r.ea)
