@@ -5,41 +5,83 @@ effort. Keep this current across sessions.
 
 ## Phases
 
-1. **Fountain of Dreams (FoD) analysis** — fully document `FOD.EXE` and
-   `KEH.EXE` via the headless IDA pipeline (names, types, comments,
-   structs), plus the on-disk data formats. See [overview.md](overview.md).
-2. **FoD stand-alone C++ engine** — portable (SDL-or-similar backend behind a
-   thin platform layer so it can later be lifted into ScummVM) that plays the
-   whole game from the original data files.
-3. **Wasteland 1 analysis** — `wasteland1/Wasteland.idb` and
-   `Wasteland Launcher.idb` (no `.asm`/`.idc` exports yet). Reuse FoD names
-   via BinDiff / signature matching where the engine code is shared.
-4. **Wasteland 1 stand-alone C++ engine.**
-5. **Feasibility review of one combined engine** (shared core, per-game data
-   tables/scripts).
-6. *(Paul, separate thread)* convert the engine source to a ScummVM engine.
-   Prior abandoned attempt lives in `scummvm/` — a useful reference for data
-   loaders (`fod/data/*`), image decoder, and view structure.
+| # | Phase | State (2026-12-24) |
+|---|---|---|
+| 1 | Fountain of Dreams (FoD) analysis | Functions named; some data formats open |
+| 2 | FoD stand-alone C++ engine | Covers the main game; a few gaps |
+| 3 | Wasteland 1 analysis | Done as needed for the port; IDB mostly unnamed |
+| 4 | Wasteland 1 stand-alone C++ engine | Playable; 470 of 817 functions hand-ported |
+| 5 | Combined engine feasibility review | Done |
+| 6 | ScummVM engine (*Paul, separate thread*) | No conversion of the new engines in the repo yet |
 
-## Phase 1 status (2026-10-21)
+## 1. Fountain of Dreams analysis
 
-| IDB | Role | Funcs named | Structs |
-|---|---|---|---|
-| `fod/…FOD.idb` (FOD.EXE) | Party creation / main menu | 49 / 130 | 8 |
-| `fod/…KEH.idb` (KEH.EXE) | Main game engine | 355 / 355 (first pass) | 10 |
+`FOD.EXE` (party creation / main menu) and `KEH.EXE` (main game), analysed via
+the headless IDA pipeline. See [overview.md](overview.md),
+[fod-menu.md](fod-menu.md), [keh-engine.md](keh-engine.md) and
+[file-formats.md](file-formats.md).
 
 - [x] Headless pipeline (`ida_scripts/run_ida_script.ps1`,
       `batch_run_and_export.py`), `identify.py`, `rank_unnamed_functions.py`.
-- [ ] FOD.EXE: finish naming the remaining 81 `sub_XXXXX`; document
-      `Disk1`/party-member save layout.
-- [x] KEH.EXE first naming pass (2026-10-21): all 355 functions; see
-      [keh-engine.md](keh-engine.md).
-- [ ] KEH.EXE second pass: define structs and apply to operands; merge
-      `_partN` mis-splits; verify each opcode of the script VM; document the
-      remaining unknown fields (PartyMember +1F..23, Disk1 tail, weapon/item
-      tables); sound script format; animation (`?ANI`) format; tile/picture
-      decoding.
-- [ ] Data formats (`docs/file-formats.md`): DISK1-4 (savegame/state),
-      xMAP, xPICT, xANI, TILES, FONT, BORDERS, ARCHTYPE, GLOBALS, PACKETS,
-      SERVICES, WEAPONS, HDSPCT, xSCR (scripts/text?). Cross-check with the
-      old `scummvm/fod/data/*` loaders and `wasteland1/docs/wasteland_suite`.
+- [x] `FOD.EXE`: all 130 functions named; `Disk1` field names.
+- [x] `KEH.EXE`: all functions named; mis-split functions merged; game structs
+      defined and applied to about 900 operands.
+- [x] Script VM opcodes checked against the disassembly (second pass: stats,
+      compare, IF, skill checks, damage, hazards, monster ops).
+- [ ] `?ANI` map tile animation format is still listed as not decoded in
+      [file-formats.md](file-formats.md).
+
+Most `KEH.EXE` names came from a single read of the disassembly, so treat them
+as probably right until confirmed.
+
+## 2. FoD stand-alone C++ engine
+
+`engine/src/fod`; details in [engine-status.md](engine-status.md).
+
+- [x] Data loaders, save state, world, script VM (76 opcodes), combat, party,
+      shops, party creation, main screens, portraits, endings, sound effects,
+      Win32 front-end and headless test tool.
+- [ ] Dedicated combat screen layout (combat text uses the dialog window).
+- [ ] Blast-weapon party attacks.
+- [ ] Animated welcome portrait in the party creator.
+- [ ] CGA, Tandy and EGA video modes.
+
+## 3. Wasteland 1 analysis
+
+`wasteland1/Wasteland.idb`; findings in [wl-engine.md](wl-engine.md). Analysis
+is driven by the `wlemu` 8086 emulator, used as a reference for the port, rather
+than by naming the whole IDB first: 628 of 817 symbols in
+`ida_scripts/wl_syms.txt` are still `sub_`/`nullsub`, many of which have names
+in the C++ port.
+
+`Wasteland Launcher.idb`: no analysis notes in the repo.
+
+## 4. Wasteland 1 stand-alone C++ engine
+
+`engine/src/wasteland1`. `WL.EXE` is statically recompiled, and the generated
+code is being replaced by hand-written ports, so the original `WL.EXE` is still
+needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
+[wl-remaining.md](wl-remaining.md) (what is still generated).
+
+- [x] Playable front-end (`wlplay`), headless runner and oracle test tools.
+- [x] 470 of 817 functions hand-ported (33,982 of 50,603 code bytes), including
+      the exploration loop, title screen, combat and mouse.
+- [x] Stack resets replaced by `RestartExploration`.
+- [ ] Remaining game logic: HQ level-up (`1B8D4`) and the small helpers listed
+      in [wl-remaining.md](wl-remaining.md).
+- [ ] Platform code (graphics driver, files, picture loading, timers) still
+      generated; to be replaced by the ScummVM backend.
+- [ ] One open `scramblecheck.sh` failure (see [wl-engine.md](wl-engine.md)).
+
+## 5. Combined engine
+
+See [combined-engine.md](combined-engine.md) (October 2026 snapshot).
+Recommendation: one engine module with two game back-ends, sharing only the
+platform/helper layer, not game state or logic.
+
+## 6. ScummVM
+
+ScummVM cannot ship code machine-translated from the original executable, so the
+Wasteland recompiler is a development scaffold: the game logic has to be
+hand-ported first. A prior abandoned attempt lives in `scummvm/`, a useful
+reference for data loaders (`fod/data/*`), image decoder and view structure.
