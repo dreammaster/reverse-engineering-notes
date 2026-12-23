@@ -29205,6 +29205,7 @@ static Bytes_4(void) {
 	create_insn	(x=0X3791F);
 	op_seg		(x,	1);
 	create_insn	(0X37940);
+	set_name	(0X37940,	"flash_thing");
 	create_insn	(x=0X37943);
 	op_hex		(x,	1);
 	create_insn	(x=0X37948);
@@ -30803,8 +30804,6 @@ static Bytes_4(void) {
 	create_insn	(0X3913D);
 	create_insn	(x=0X39142);
 	op_stkvar	(x,	1);
-	create_insn	(0X3914D);
-	set_name	(0X3914D,	"shake_screen");
 }
 
 //------------------------------------------------------------------------
@@ -30814,6 +30813,8 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(0X3914D);
+	set_name	(0X3914D,	"shake_screen");
 	create_insn	(x=0X39150);
 	op_hex		(x,	1);
 	create_insn	(x=0X39155);

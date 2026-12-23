@@ -30558,7 +30558,7 @@ loc_1E889:                              ; CODE XREF: cmd_ready+1D5↑j
                 push    [bp+var_2]
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
 
 loc_1E895:                              ; CODE XREF: cmd_ready+85↑j
                                         ; cmd_ready+B2↑j ...
@@ -30697,7 +30697,7 @@ loc_1E971:                              ; CODE XREF: sub_1E937+2E↑j
                 push    di
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, 3
                 jmp     short loc_1E982
 ; ---------------------------------------------------------------------------
@@ -38404,7 +38404,7 @@ arg_0           = word ptr  6
                 push    si
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 test    byte ptr [si-6055h], 4
                 jz      short loc_222B3
                 and     byte ptr [si-6055h], 0FBh
@@ -38681,7 +38681,7 @@ loc_22477:                              ; CODE XREF: spell_effect_result+9B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_224B2
                 cmp     word_48F01, 0FFFFh
@@ -38825,7 +38825,7 @@ loc_225B1:                              ; CODE XREF: spell_effect_result:loc_225
                 push    word_48F03      ; jumptable 00022535 cases 6,52
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 push    [bp+arg_8]
                 push    cs
                 call    near ptr spell_heal
@@ -39046,7 +39046,7 @@ loc_2275B:                              ; CODE XREF: spell_effect_result+39A↑j
                 push    bx
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 jmp     def_22535       ; jumptable 00022535 default case
 ; ---------------------------------------------------------------------------
 
@@ -39792,7 +39792,7 @@ loc_22D91:                              ; CODE XREF: spell_resurrect+60↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48F03, 0FFFFh
                 jz      short loc_22DFB
                 cmp     byte_3DB8D, 0
@@ -39800,7 +39800,7 @@ loc_22D91:                              ; CODE XREF: spell_resurrect+60↑j
                 push    word_48F03
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     bx, word_48F03
                 shl     bx, 1
                 mov     si, [bx+3548h]
@@ -40034,7 +40034,7 @@ loc_22F7B:                              ; CODE XREF: spell_lock+A7↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48F03, 0FFFFh
                 jnz     short loc_22F9B
                 jmp     loc_23369
@@ -40261,7 +40261,7 @@ loc_23148:                              ; CODE XREF: spell_lock:loc_2307E↑j
                 push    word_48F03      ; jumptable 0002307E case 24
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     di, 62h ; 'b'
                 jz      short loc_23163
                 push    di
@@ -40302,7 +40302,7 @@ loc_2319A:                              ; CODE XREF: spell_lock:loc_2307E↑j
                 push    word_48F03      ; jumptable 0002307E case 22
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     di, 62h ; 'b'
                 jz      short loc_231B5
                 push    di
@@ -40334,7 +40334,7 @@ loc_231DF:                              ; CODE XREF: spell_lock:loc_2307E↑j
                 push    word_48F03      ; jumptable 0002307E case 2
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, 1
                 push    ax
                 mov     ax, 1Eh
@@ -40395,7 +40395,7 @@ loc_2325D:                              ; CODE XREF: spell_lock:loc_2307E↑j
                 push    word_48F03      ; jumptable 0002307E case 1
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 push    word_48F03
                 push    cs
                 call    near ptr tile_is_magical
@@ -40588,7 +40588,7 @@ var_2           = word ptr -2
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     di, player_x
                 add     di, 0FFFBh
                 jmp     loc_2348F
@@ -40761,7 +40761,7 @@ loc_23501:                              ; CODE XREF: spell_reappear+42↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_23538
                 cmp     word_48F01, 0FFFFh
@@ -40942,7 +40942,7 @@ loc_2367C:                              ; CODE XREF: spell_mass_kill+45↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_236AC
                 cmp     word_48F01, 0FFFFh
@@ -41128,7 +41128,7 @@ loc_237CA:                              ; CODE XREF: spell_mass_kill:loc_23716�
                 push    word ptr es:[bx]
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
 
 def_23716:                              ; CODE XREF: spell_mass_kill+D5↑j
                                         ; spell_mass_kill+E9↑j ...
@@ -41249,7 +41249,7 @@ loc_238BE:                              ; CODE XREF: spell_energy_field+42↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_238EE
                 cmp     word_48F01, 0FFFFh
@@ -41534,7 +41534,7 @@ arg_0           = word ptr  6
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     al, byte_404A4
                 mov     ah, 0
                 mov     bx, ax
@@ -41751,7 +41751,7 @@ arg_0           = word ptr  6
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, 1
                 push    ax
                 mov     ax, 0Ah
@@ -41847,7 +41847,7 @@ loc_23D08:                              ; CODE XREF: spell_summon_daemon+20↑j
                 push    [bp+arg_0]
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     [bp+arg_2], 31h ; '1'
                 jnz     short loc_23D40
                 push    [bp+var_8]
@@ -42085,7 +42085,7 @@ loc_23EFD:                              ; CODE XREF: spell_telekinesis+76↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_23F3C
                 cmp     word_48F01, 0FFFFh
@@ -42170,7 +42170,7 @@ loc_23FC9:                              ; CODE XREF: spell_telekinesis+149↑j
                 push    word_48F03
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, word_48F03
                 mov     dx, 3
                 mul     dx
@@ -42346,7 +42346,7 @@ var_6           = byte ptr -6
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 lea     ax, [bp+var_6]
                 push    ax
                 xor     ax, ax
@@ -42436,7 +42436,7 @@ arg_0           = word ptr  6
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     word_3DE38, 1
                 call    compute_visibility
                 xor     si, si
@@ -42562,7 +42562,7 @@ loc_242E1:                              ; CODE XREF: cmd_pickpocket+8C↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_2431E
                 cmp     word_48F01, 0FFFFh
@@ -42881,7 +42881,7 @@ arg_0           = word ptr  6
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     [bp+var_6], 0
                 jmp     loc_2467E
 ; ---------------------------------------------------------------------------
@@ -43050,7 +43050,7 @@ loc_246EC:                              ; CODE XREF: spell_web+33↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_2471F
                 cmp     word_48F01, 0FFFFh
@@ -43380,7 +43380,7 @@ loc_2495E:                              ; CODE XREF: spell_enchant+114↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     [bp+var_B], 8Eh
                 jnz     short loc_249B7
                 cmp     word_48F03, 0FFFFh
@@ -43512,7 +43512,7 @@ arg_4           = word ptr  0Ah
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
 
 loc_24A95:                              ; CODE XREF: wizard_eye+14↑j
                 mov     word_3EFFE, 1
@@ -43657,7 +43657,7 @@ var_2           = word ptr -2
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, 14h
                 push    ax
                 mov     ax, 3
@@ -43808,7 +43808,7 @@ loc_24D16:                              ; CODE XREF: spell_seance+19↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     bx, word_48F03
                 shl     bx, 1
                 mov     si, [bx+3548h]
@@ -43922,7 +43922,7 @@ loc_24E09:                              ; CODE XREF: spell_hail_storm+2D↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_24E39
                 cmp     word_48F01, 0FFFFh
@@ -44019,7 +44019,7 @@ loc_24EC7:                              ; CODE XREF: spell_death_wind+42↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 cmp     word_48EFF, 0FFFFh
                 jz      short loc_24F27
                 cmp     word_48F01, 0FFFFh
@@ -44220,7 +44220,7 @@ var_2           = word ptr -2
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 xor     si, si
                 jmp     loc_252F3
 ; ---------------------------------------------------------------------------
@@ -44564,7 +44564,7 @@ sub_25320       proc far                ; CODE XREF: cast_spell_effect+523↓p
                 push    si
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 push    word_3E62C
                 push    ds
                 mov     ax, offset aS_8 ; "\n%s\n"
@@ -44919,7 +44919,7 @@ loc_25619:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45060,7 +45060,7 @@ loc_256DF:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45171,7 +45171,7 @@ loc_2577D:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45199,7 +45199,7 @@ loc_257B1:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45252,7 +45252,7 @@ loc_2580B:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45440,7 +45440,7 @@ loc_25900:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45489,7 +45489,7 @@ loc_2594E:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -45512,7 +45512,7 @@ loc_25979:                              ; CODE XREF: cast_spell_effect+25↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 mov     ax, si
                 mov     bx, 10h
                 cwd
@@ -74252,7 +74252,7 @@ loc_3308C:                              ; CODE XREF: use_potion+1B5↑j
                 push    word_48F03
                 mov     ax, 1
                 push    ax
-                call    sub_37940
+                call    flash_thing
                 jmp     short def_32F79 ; jumptable 00032F79 default case
 ; ---------------------------------------------------------------------------
 
@@ -84400,7 +84400,7 @@ sub_3789A       endp
 
 ; Attributes: bp-based frame
 
-sub_37940       proc far                ; CODE XREF: cmd_ready+1F5↑P
+flash_thing     proc far                ; CODE XREF: cmd_ready+1F5↑P
                                         ; sub_1E937+3F↑P ...
 
 var_4           = word ptr -4
@@ -84419,7 +84419,7 @@ arg_2           = word ptr  8
                 jmp     loc_37A07
 ; ---------------------------------------------------------------------------
 
-loc_37955:                              ; CODE XREF: sub_37940+10↑j
+loc_37955:                              ; CODE XREF: flash_thing+10↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -84462,10 +84462,10 @@ loc_37955:                              ; CODE XREF: sub_37940+10↑j
                 jmp     short loc_379C5
 ; ---------------------------------------------------------------------------
 
-loc_379C2:                              ; CODE XREF: sub_37940+7B↑j
+loc_379C2:                              ; CODE XREF: flash_thing+7B↑j
                 mov     ax, 1000h
 
-loc_379C5:                              ; CODE XREF: sub_37940+80↑j
+loc_379C5:                              ; CODE XREF: flash_thing+80↑j
                 pop     dx
                 add     dx, ax
                 mov     [bp+var_2], dx
@@ -84489,14 +84489,14 @@ loc_379C5:                              ; CODE XREF: sub_37940+80↑j
                 push    ax
                 call    redraw_screen
 
-loc_37A07:                              ; CODE XREF: sub_37940+12↑j
-                                        ; sub_37940+8E↑j ...
+loc_37A07:                              ; CODE XREF: flash_thing+12↑j
+                                        ; flash_thing+8E↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_37940       endp
+flash_thing     endp
 
 
 ; =============== S U B R O U T I N E =======================================

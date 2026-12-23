@@ -500,6 +500,7 @@ DATA = [
     (0x4049F, "game_month", "objlist +0x1BF6: 1-13"),
     (0x404A0, "game_year", "objlist +0x1BF7, word"),
     (0x35AF7, "cmd_use_types", "u16[85] usable object types, sorted (a copy of the table at ds:1C30)"),
+    (0x37940, "flash_thing", "flash_thing(object, affected): the outline of the thing (tile flags 0x1000, colour 0x0C; 0x1800, colour 9) is dissolved onto the view and off again; every spell does it to its caster, some to what they work on"),
     # runtime
     (0x40A7E, "mem_next_free", "far ptr: next free byte of the start-up block"),
     (0x40A82, "mem_bytes_left", "dword"),
