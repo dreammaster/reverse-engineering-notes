@@ -58,6 +58,7 @@ Game::Game(const GameData &data, const Assets &assets, Platform &platform, Disk1
 void Game::redraw() {
 	if (_rosterActive) drawRoster(_screen, _assets, _w);
 	else if (_sheetActive && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
+	else if (_welcome) renderMainScreen(_screen, _assets, _w, {"Welcome to the beautiful island", "of Florida!"});
 	else renderMainScreen(_screen, _assets, _w, {});
 	// dialog frame (KEH _dialogBorder*): corners 84, edges 80/81 (top/bottom), 82/B5 (sides)
 	auto drawFrame = [&](int fx0, int fy0, int fx1, int fy1) {
@@ -664,6 +665,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 	for (int i = 0; i < w.partyCount(); ++i)
 		if (w.party(i).hp() > 0 && w.party(i).b[0x57] != 0) mutagenic = true;
 	if (!forced && mutagenic && w.rng.range(1, 100) <= 10) dir = w.rng.range(1, 4);
+	if (dir >= 1 && dir <= 4) w.partyDir = dir;         // KEH setPartyFacing
 	const int nx = w.disk.mapX + kDx[dir], ny = w.disk.mapY + kDy[dir];
 	if (!w.map->inBounds(nx, ny)) {
 		static const char *kOffMap[4] = {"\rYou see miles of impassable ocean and you decide to turn back.\r", "\rThere are roads around here somewhere!\r",
@@ -707,10 +709,14 @@ bool Game::movePartyStep(int dir, bool forced) {
 }
 
 void Game::run() {
+	// KEH _main: draws the welcome message and stamps the monsters onto the map before the first key.
+	_welcome = true;
+	_w.placeEntitiesOnMap();
 	redraw();
 	while (!_quit) {
 		const int k = nextKey();
 		if (k < 0) break;
+		_welcome = false;
 		_dialogOpen = false;
 		switch (k) {
 		case 0xFD: movePartyStep(1); break;

@@ -54,6 +54,7 @@ public:
 	void runScriptChain(int script, int event, int arg8 = 0);
 
 private:
+	bool _welcome = false;                            // the start-up message is up until the first key
 	void redraw();
 	void passTime();
 	void startPendingFight(int monsterIndex);   // KEH startPendingFight: combat against one scripted monster

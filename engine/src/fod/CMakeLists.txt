@@ -15,3 +15,11 @@ if(WIN32)
     target_link_libraries(fodplay fod winmm)
     target_link_options(fodplay PRIVATE -static -mwindows)
 endif()
+
+# development oracle: runs the original FOD.EXE / KEH.EXE (not part of the engine). Borrows the 8086 interpreter and the
+# EXEPACK loader from the Wasteland library, which is added after this directory.
+add_executable(fodemu tools/fodemu.cpp)
+target_link_libraries(fodemu wl shared)
+if(MINGW)
+    target_link_options(fodemu PRIVATE -static)
+endif()

@@ -44,7 +44,11 @@ as probably right until confirmed.
 - [ ] Dedicated combat screen layout (combat text uses the dialog window).
 - [ ] Blast-weapon party attacks.
 - [ ] Animated welcome portrait in the party creator.
-- [ ] CGA, Tandy and EGA video modes.
+- [ ] CGA, Tandy and EGA video modes (CGA exists only in `FOD.EXE`; see
+      [engine-status.md](engine-status.md)).
+- [ ] Conversation screen layout (name under the portrait, party status window).
+- [ ] Screen-by-screen comparison with the original using `fodemu`: started;
+      the VGA start screen and first steps match.
 
 ## 3. Wasteland 1 analysis
 

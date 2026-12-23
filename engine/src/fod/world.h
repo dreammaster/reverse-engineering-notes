@@ -50,6 +50,7 @@ public:
 	Disk1 disk;
 	Rng rng;
 	int mapNo = 0;                            // current 1-based map number
+	int partyDir = 0;                         // last direction the party turned to (1-4, 0 = not yet); picks its sprite
 	std::unique_ptr<Map> map;
 	std::map<int, Map> mapCache;              // maps visited this session, with their live state (KEH writes them to the save disk)
 	std::unique_ptr<ScriptBank> scripts;

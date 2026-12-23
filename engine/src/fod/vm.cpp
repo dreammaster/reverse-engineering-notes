@@ -581,6 +581,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 		case 62: {  // push party one step in direction p0+1
 			static const int dx[6] = {0, 0, 0, 1, -1, 0}, dy[6] = {0, -1, 1, 0, 0, 0};
 			const int d = std::min(p0 + 1, 5);
+			if (d >= 1 && d <= 4) w.partyDir = d;
 			w.setPartyPosition(disk.mapX + dx[d], disk.mapY + dy[d]);
 			_h.redrawMap();
 			res.changedMap = false;

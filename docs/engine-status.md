@@ -31,7 +31,26 @@ Also done: animated KANI/FANI/DANI portraits (shops, services, NPC talk, combat 
 screens (op 74), the GANI welcome portrait, hourly mutation events, combat-time skill/item use.
 
 Not done yet: a dedicated combat screen layout (party status/name windows as in the original, F-key command entry),
-blast-weapon party attacks, the Tandy/CGA/EGA video modes.
+blast-weapon party attacks, the Tandy/CGA/EGA video modes, the conversation screen layout (the original prints the
+NPC's name under the portrait and shows a party status window below; ours does neither).
+
+## Comparing with the original (`fodemu`)
+
+`fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
+writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,
+Tandy, EGA or VGA.
+
+```
+fodemu fod/game/FOD.EXE fod/game <scratch> gfx 3 run 60 key 4d00 run 15 shot original.png
+fodrun fod/game savesim ours.png R        # our engine from the same save with the same keys
+```
+
+Keys are `scancode<<8 | ascii` in hex for `fodemu` (4800 up, 5000 down, 4b00 left, 4d00 right). In VGA, the start screen
+and one step in each direction from the shipped save match pixel for pixel. Nothing else has been compared yet.
+
+Video modes in this copy of the game: `FOD.EXE` draws in CGA, Tandy, EGA (640x200) and VGA. `KEH.EXE` has drawing
+routines for Tandy, EGA and VGA only; its table gives mode 0 (CGA) the EGA routine, so in the emulator nothing appears
+after the launch. EGA also relies on pattern tables that `FOD.EXE` leaves in video memory.
 
 Note: this machine's antivirus deletes freshly linked dynamically linked test
 executables; the CMake files link statically and use neutral target names.

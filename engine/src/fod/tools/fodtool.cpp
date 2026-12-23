@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
 			Screen scr;
 			for (int i = 0; i < 209; ++i) drawGlyph(scr, assets, (i % 26) * 12, (i / 26) * 12, i);
 			scr.toImage().writePng(argv[3]);
-		} else if (cmd == "sim" && argc >= 5) {   // sim <out.png> <keys>: U D L R = arrows, other chars = key
+		} else if ((cmd == "sim" && argc >= 5) || (cmd == "savesim" && argc >= 4)) {   // savesim: start from the newest save in <gamedir>   // sim <out.png> <keys>: U D L R = arrows, other chars = key
 			GameData gd(dir);
 			Assets assets(dir);
 			struct SimPlatform : Platform {
@@ -111,9 +111,11 @@ int main(int argc, char **argv) {
 				}
 				void present(const Screen &s) override { last = s; }
 			} plat;
-			plat.keys = argv[4];
+			plat.keys = argc >= 5 ? argv[4] : "";
 			Disk1 d = Game::defaultParty(gd);
-			Game game(gd, assets, plat, d);
+			std::vector<std::pair<int, Bytes>> maps;
+			if (cmd == "savesim" && !loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
+			Game game(gd, assets, plat, d, maps);
 			game.run();
 			(plat.snapped ? plat.snap : plat.last).toImage().writePng(argv[3]);
 			std::printf("pos=(%d,%d) map=%d wrote %s\n", game.world().disk.mapX, game.world().disk.mapY, game.world().mapNo, argv[3]);

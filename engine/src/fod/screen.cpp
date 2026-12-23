@@ -85,8 +85,7 @@ static int overlayTile(int id) {
 	return id > 0 && id < 21 ? kPara[id] / 8 : -1;
 }
 
-static void drawOverlay(Screen &s, const Assets &a, int x, int y, int id) {
-	const int tile = overlayTile(id);
+static void drawSprite(Screen &s, const Assets &a, int x, int y, int tile) {
 	if (tile < 0 || size_t(tile + 1) * 128 > a.tiles.size()) return;
 	const uint8_t *t = &a.tiles[size_t(tile) * 128];
 	for (int row = 0; row < 16; ++row)
@@ -95,6 +94,13 @@ static void drawOverlay(Screen &s, const Assets &a, int x, int y, int id) {
 			if (v >> 4) s.put(x + col * 2, y + row, v >> 4);
 			if (v & 15) s.put(x + col * 2 + 1, y + row, v & 15);
 		}
+}
+
+// The party's sprite (overlay 1) depends on the direction it last turned to and on the sprite set of the save
+// (KEH setPartyFacing, table at dseg:1A36).
+static int partyOverlay(const World &w) {
+	static const uint16_t kPara[8] = {0x1E70, 0x1E68, 0x1E78, 0x1E80, 0x1E90, 0x1E88, 0x1E98, 0x1EA0};
+	return w.partyDir ? kPara[(w.disk.facing & 1) * 4 + w.partyDir - 1] / 8 : overlayTile(1);
 }
 
 void drawMapView(Screen &s, const Assets &a, const World &w) {
@@ -109,7 +115,7 @@ void drawMapView(Screen &s, const Assets &a, const World &w) {
 		if (tx >= 0 && tx < 19 && ty >= 0 && ty < 9) overlay[ty][tx] = id;
 	};
 	for (const auto &m : w.map->monsters())
-		if (m.raw[0x5D] > 0x3C && m.x() >= 0) mark(m.x(), m.y(), m.raw[0x65], m.raw[0x5F]);
+		if (m.x() >= 0) mark(m.x(), m.y(), m.raw[0x65], m.raw[0x5F]);
 	for (const auto &g : w.map->groups())
 		if (g.raw[9] & 0xF) mark(g.x(), g.y(), g.raw[0xC], g.raw[5]);
 	for (int ty = 0; ty < 9; ++ty)
@@ -124,9 +130,9 @@ void drawMapView(Screen &s, const Assets &a, const World &w) {
 				else if (c.flags & 0x80) ov = 2;
 			}
 			drawTile(s, a, 8 + tx * 16, 24 + ty * 16, tile);
-			if (ov) drawOverlay(s, a, 8 + tx * 16, 24 + ty * 16, ov);
+			if (tx == 9 && ty == 4) ov = 1;   // the party replaces whatever stands on its cell (KEH buildMapView)
+			if (ov) drawSprite(s, a, 8 + tx * 16, 24 + ty * 16, tx == 9 && ty == 4 ? partyOverlay(w) : overlayTile(ov));
 		}
-	drawOverlay(s, a, 8 + 9 * 16, 24 + 4 * 16, 1);   // the party
 }
 
 void drawPartyNames(Screen &s, const Assets &a, const World &w) {
@@ -141,10 +147,10 @@ void drawPartyNames(Screen &s, const Assets &a, const World &w) {
 
 void drawClock(Screen &s, const Assets &a, const World &w) {
 	static const char *days[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-	drawText(s, a, 1, 22, days[w.disk.weekday % 7]);
+	drawText(s, a, 2, 22, days[w.disk.weekday % 7]);
 	char buf[16];
-	std::snprintf(buf, sizeof buf, "%2d:%02d", w.disk.hours, w.disk.minutes);
-	drawText(s, a, 0, 23, buf);
+	std::snprintf(buf, sizeof buf, "%02d:%02d", w.disk.hours, w.disk.minutes);
+	drawText(s, a, 1, 23, buf);
 }
 
 void renderMainScreen(Screen &s, const Assets &a, const World &w, const std::vector<std::string> &messages) {
