@@ -72,16 +72,17 @@ public:
 	ClickResult click(int x, int y);
 	/** Runs the command a click settled; returns the text it printed (what the message window shows), pieces joined by a space. */
 	std::string run(const ClickResult &r);
+	/** A settled command with everything a click does around it (undo copy, message, the room's redraw, conversations). */
+	void perform(const ClickResult &r);
+	/** The command made of a verb (0: the game chooses) and one or two objects; kNone while it still lacks a part. menuVerbs() are the rows of the last verbMenu(). */
+	ClickResult buildCommand(int verb, int dobj, int iobj);
+	const std::vector<int> &menuVerbs() const { return _menuVerbs; }
 	/** A routine of the original outside a command (a menu): its text becomes the message, its conversations and cutscene start. */
 	void runRoutine(const std::function<void()> &routine);
 	/** The UNDO button: back to the state before the last command. */
 	void undoLast();
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
-	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
-	int heldVerb() const;
-	/** The direct and indirect object of a held object's verb on a target: its own verbs act on the target with it, the generic ones (look, give, show) on it toward the target. */
-	void heldObjects(int verb, int target, int held, int &dobj, int &iobj) const;
 	std::string commandText(int obj, int iobj = 0, int verb = 0);
 	// ---- a playing session: the pointer, the message, the screen ----------------------------------------------------------------------------
 	/** Starts a game session in the current room (loads the fonts, enters the room). */
@@ -131,7 +132,7 @@ public:
 private:
 	Game &_game;
 	int _menuObj;
-	int _selVerb;                           // the verb picked in the menu of an object in the hand (0: the object's own first)
+	int _selVerb;                           // a verb picked from the menu that waits for its second object (0: none)
 	int _heldFromStrip;                     // the object in the hand that was chosen from the inventory strip (it stays in the strip)
 	size_t _stripRow = 0;                  // the first row of the inventory strip shown (the arrows scroll by a row of five; an assumption, no oracle frames)
 	std::vector<uint32_t> _stripObjects;   // the object behind each icon of the inventory strip as last drawn

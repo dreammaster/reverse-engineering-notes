@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <map>
+#include <set>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -300,6 +302,113 @@ int main(int argc, char **argv) {
 		} else if (op == "tick") {        // one turn passes (advance_time? alone)
 			ui.runRoutine([&ui]() { Shannara::advance_time_(ui.game(), 0, 1, 0, 1, 0); });
 			printf("tick: %s\n", ui.message().c_str());
+		} else if (op == "fuzz") {         // fuzz STEPS SEED: random commands and moves as a player could give them; reports what the game needed and lacked
+			int steps = 0;
+			unsigned seed = 1;
+			is >> steps >> seed;
+			const bool trace = getenv("SHANNARA_TRACE_FUZZ") != NULL;
+			uint32_t rnd = seed;
+			auto roll = [&rnd](int n) { rnd = rnd * 1103515245u + 12345u; return n > 0 ? (int)((rnd >> 16) % (uint32_t)n) : 0; };
+			int compass[8][2] = {};
+			for (int y = 250; y < 366; y += 2)
+				for (int x = 540; x < 636; x += 2) {
+					const int d = Shannara::Interface::compassDirection(x, y);
+					if (d >= 0) {
+						compass[d][0] = x;
+						compass[d][1] = y;
+					}
+				}
+			session.game().chooser = [&roll](const std::string &, const std::vector<std::string> &items) -> int { return 1 + roll((int)items.size()); };
+			session.game().autoKey = 'a';
+			session.game().combatHost = NULL;
+			std::set<int> rooms;
+			std::set<std::string> texts;
+			int silent = 0, commands = 0, moves = 0, resets = 0, stuck = 0, lastRoom = 0;
+			const std::string start = "fuzz_start.sav";
+			session.saveGame(start);
+			for (int k = 0; k < steps; k++) {
+				for (int n = 0; n < 200 && (ui.cutsceneActive() || ui.dialogActive() || ui.journalOpen()); n++) {
+					if (ui.journalOpen())
+						ui.closeJournal();
+					else
+						ui.pointerClicked(300, 200);
+				}
+				if (ui.game().hostRequest != Shannara::Game::kNoRequest) {       // game over, quit and the like: back to the start
+					ui.game().hostRequest = Shannara::Game::kNoRequest;
+					session.loadGame(start);
+					resets++;
+				}
+				const int room = ui.room();
+				stuck = room == lastRoom ? stuck + 1 : 0;
+				lastRoom = room;
+				rooms.insert(room);
+				std::vector<int> things, held;
+				for (int o = 1; o <= ui.world().objectCount(); o++) {
+					if (ui.world().isWithin(o, ui.game().leader()))
+						held.push_back(o);
+					if (o != room && ui.world().isWithin(o, room) && !ui.verbMenu(o).empty())
+						things.push_back(o);
+				}
+				std::set<int> seen(things.begin(), things.end());          // and what the picture's regions offer a click (scenery)
+				for (int y = 4; y < 300; y += 9)
+					for (int x = 14; x < 536; x += 9) {
+						const int o = ui.game().picRegions().clickTarget(x, y);
+						if (o > 0 && !seen.count(o) && !ui.verbMenu(o).empty()) {
+							seen.insert(o);
+							things.push_back(o);
+						}
+					}
+				const unsigned exits = ui.exits();
+				if (exits && (things.empty() || roll(100) < (stuck > 25 ? 35 : 20))) {
+					int d = roll(8);
+					while (!(exits & (1u << d)))
+						d = (d + 1) % 8;
+					if (trace)
+						printf("step %d room %d move %d\n", k, room, d);
+					ui.pointerClicked(compass[d][0], compass[d][1]);
+					moves++;
+				} else if (!things.empty()) {
+					const int obj = things[roll((int)things.size())];
+					ui.verbMenu(obj);
+					if (ui.menuVerbs().empty())
+						continue;
+					const int verb = ui.menuVerbs()[roll((int)ui.menuVerbs().size())];
+					Shannara::Interface::ClickResult c = ui.buildCommand(verb, obj, 0);
+					if (!held.empty() && (roll(100) < 25 || c.kind != Shannara::Interface::ClickResult::kCommand)) {       // something carried used on it
+						const int with = held[roll((int)held.size())];
+						c = ui.buildCommand(roll(2) ? 0 : verb, with, obj);
+					}
+					if (c.kind != Shannara::Interface::ClickResult::kCommand)
+						continue;
+					if (trace)
+						printf("step %d room %d do %d %d %d\n", k, room, c.verb, c.dobj, c.iobj);
+					ui.perform(c);
+					commands++;
+					if (ui.message().empty() && !ui.dialogActive() && ui.room() == room)
+						silent++;
+					else
+						texts.insert(ui.message());
+				}
+			}
+			printf("fuzz seed %u: %d commands, %d moves, %d restarts, %d rooms, %d different messages, %d commands without a word; score %u, ended in room %d\n", seed, commands, moves, resets, (int)rooms.size(), (int)texts.size(), silent, (unsigned)ui.game().state().score(), ui.room());
+			printf("rooms:");
+			for (std::set<int>::const_iterator i = rooms.begin(); i != rooms.end(); ++i)
+				printf(" %d", *i);
+			printf("\n");
+			for (std::map<std::string, int>::const_iterator i = ui.game().stubCalls().begin(); i != ui.game().stubCalls().end(); ++i)
+				printf("unwritten %s %d\n", i->first.c_str(), i->second);
+		} else if (op == "things") {       // things: what the picture offers a click, and a point of each
+			std::map<int, std::pair<int, int> > at;
+			for (int y = 4; y < 300; y += 7)
+				for (int x = 14; x < 536; x += 7) {
+					const int o = ui.game().picRegions().clickTarget(x, y);
+					if (o > 0 && !at.count(o))
+						at[o] = std::make_pair(x, y);
+				}
+			for (std::map<int, std::pair<int, int> >::const_iterator i = at.begin(); i != at.end(); ++i) {
+				ui.verbMenu(i->first);
+				printf("thing %d at %d %d: %s\n", i->first, i->second.first, i->second.second, ui.hoverLabel(i->second.first, i->second.second).c_str());
+			}
 		} else if (op == "anim") {        // the picture animations the room asked for
 			printf("sequences %d overlays %d running %d\n", (int)ui.game().sequences().size(), (int)ui.game().overlays().size(), (int)ui.game().animationRunning());
 		} else if (op == "say") {

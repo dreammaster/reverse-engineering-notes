@@ -68,6 +68,23 @@ int Interface::compassDirection(int x, int y) {
 	return -1;
 }
 
+// sub_10770's use of the command builder: verb 0 lets it choose one for the two objects; 0 comes back while the command still lacks a part
+Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
+	uint32_t sp = _game.sp;
+	_game.sp -= 512;
+	_game.wr32(_game.sp + 128, 0x7E300000u);
+	const uint32_t complete = build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)dobj, (uint32_t)iobj, _game.sp + 128);
+	_game.sp = sp;
+	ClickResult r;
+	if (complete) {
+		r.kind = ClickResult::kCommand;
+		r.verb = (int)_game.rd16(0xCD918);
+		r.dobj = (int)_game.rd16(0xCD924);
+		r.iobj = (int)_game.rd16(0xCD926);
+	}
+	return r;
+}
+
 Interface::ClickResult Interface::click(int x, int y) {
 	ClickResult r;
 	int dir = compassDirection(x, y);
@@ -82,22 +99,13 @@ Interface::ClickResult Interface::click(int x, int y) {
 		return r;
 	}
 	if (_menuObj && x >= 545 && x <= 630 && y >= 70 && y < 70 + 22 * (int)_menuVerbs.size()) {
-		int verb = _menuVerbs[(size_t)(y - 70) / 22];
-		if ((int16_t)_game.rd16(0xA7E54) == _menuObj && _menuObj == _heldFromStrip) {
-			_selVerb = verb;                // (a held object's menu only chooses the verb; the click on a target runs it)
-			return r;
-		}
-		// the verb and object as the command line builder settles them (a menu verb 7 "Look" becomes the examine verb 3)
-		uint32_t sp = _game.sp;
-		_game.sp -= 512;
-		const uint32_t buf = 0x7E300000u;
-		_game.wr32(_game.sp + 128, buf);
-		build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)_menuObj, 0, _game.sp + 128);
-		_game.sp = sp;
-		r.kind = ClickResult::kCommand;
-		r.verb = (int)_game.rd16(0xCD918);
-		r.dobj = (int)_game.rd16(0xCD924);
-		_menuObj = 0;
+		const int verb = _menuVerbs[(size_t)(y - 70) / 22];
+		r = buildCommand(verb, _menuObj, 0);
+		if (r.kind == ClickResult::kCommand) {
+			_menuObj = 0;
+			_selVerb = 0;
+		} else
+			_selVerb = verb;                // (the verb waits for the second object)
 		return r;
 	}
 	if (x >= 504 && x < 526 && y >= 371 && y < 466) {
@@ -122,7 +130,8 @@ Interface::ClickResult Interface::click(int x, int y) {
 		obj = 0;
 		if (slot < _stripObjects.size())
 			obj = (int)_stripObjects[slot];
-		if (obj) {
+		// (with another object selected, the click uses that one on this: below)
+		if (obj && !(_menuObj && _menuObj != obj)) {
 			_game.wr16(0xA7E54, (uint32_t)obj);
 			_heldFromStrip = obj;
 			_selVerb = 0;
@@ -133,38 +142,16 @@ Interface::ClickResult Interface::click(int x, int y) {
 			return r;
 		}
 	}
-	const int held = (int16_t)_game.rd16(0xA7E54);
-	if (held && _menuObj == held && obj && obj != held && heldVerb()) {
-		int d, i;
-		heldObjects(heldVerb(), obj, held, d, i);
-		// the object from the inventory used on what was clicked, with its own first verb; it stays in the hand
-		uint32_t sp = _game.sp;
-		_game.sp -= 512;
-		_game.wr32(_game.sp + 128, 0x7E300000u);
-		build_command_line_(_game, 0, (uint32_t)heldVerb(), (uint32_t)d, (uint32_t)i, _game.sp + 128);
-		_game.sp = sp;
-		r.kind = ClickResult::kCommand;
-		r.verb = (int)_game.rd16(0xCD918);
-		r.dobj = (int)_game.rd16(0xCD924);
-		r.iobj = (int)_game.rd16(0xCD926);
-		_menuObj = 0;
-		_selVerb = 0;
-		return r;
-	}
 	if (_menuObj && obj && obj != _menuObj) {
-		// a click on another object while a menu is open: "use" (verb 2) the menu's object on it
-		uint32_t sp = _game.sp;
-		_game.sp -= 512;
-		_game.wr32(_game.sp + 128, 0x7E300000u);
-		build_command_line_(_game, 0, 2, (uint32_t)_menuObj, (uint32_t)obj, _game.sp + 128);
-		_game.sp = sp;
-		r.kind = ClickResult::kCommand;
-		r.verb = (int)_game.rd16(0xCD918);
-		r.dobj = (int)_game.rd16(0xCD924);
-		r.iobj = (int)_game.rd16(0xCD926);
-		_menuObj = 0;
-		return r;
+		// a click on another object while one is selected: it is the second object, with the verb picked from the menu if any
+		r = buildCommand(_selVerb, _menuObj, obj);
+		if (r.kind == ClickResult::kCommand) {
+			_menuObj = 0;
+			_selVerb = 0;
+			return r;
+		}
 	}
+	_selVerb = 0;
 	_menuObj = 0;
 	if (obj) {
 		_menuWords = verbMenu(obj);
@@ -176,23 +163,6 @@ Interface::ClickResult Interface::click(int x, int y) {
 }
 
 /** The verb a held object is used with by default: the object's own first verb (the verbs after the generic ones its menu starts with). */
-void Interface::heldObjects(int verb, int target, int held, int &dobj, int &iobj) const {
-	const bool generic = verb == 7 || verb == 10 || verb == 24 || verb == 1 || verb == 4 || verb == 5 || verb == 6 || verb == 0x36;
-	dobj = generic ? held : target;
-	iobj = generic ? target : held;
-}
-
-int Interface::heldVerb() const {
-	if (_selVerb)
-		return _selVerb;
-	for (size_t k = 0; k < _menuVerbs.size(); k++) {
-		const int v = _menuVerbs[k];
-		if (v != 1 && v != 4 && v != 5 && v != 6 && v != 7 && v != 10 && v != 24 && v != 0x36)
-			return v;
-	}
-	return 0;
-}
-
 std::string Interface::commandText(int obj, int iobj, int verb) {
 	uint32_t sp = _game.sp;
 	_game.sp -= 512;
@@ -373,33 +343,36 @@ void Interface::pointerClicked(int x, int y) {
 			runRoutine([this]() { sub_221C4(_game, 0, 0); });
 		return;
 	}
-	ClickResult r = click(x, y);
-	if (r.kind == ClickResult::kCommand) {
-		if (beforeCommand)
-			beforeCommand();
-		int room = _game.currentRoom();
-		const int heldBefore = (int16_t)_game.rd16(0xA7E54);
-		_message = run(r);
-		if ((int16_t)_game.rd16(0xA7E54) == 48 && heldBefore != 48)
-			_journalPending = true;           // (picking up the journal: its book opens at the next click)
-		Screen scratch;
-		scratch.showMessage(_font110, _message);
-		if (scratch.tail())
-			_tail = scratch.tail();
-		else if (scratch.messageLines() == 2)
-			_tail = 0;                     // (two lines: the strip an earlier full message left is gone)
-		_fullRow = !_message.empty() && scratch.messageLines() < 2;
-		if (r.iobj && (r.iobj == _game.rd16(0xA7E54) || r.dobj == _game.rd16(0xA7E54)) && !scratch.tail() && scratch.messageLines() < 2) {
-			_tail = 0;                     // (an object of the inventory used on something clears the bottom rows altogether)
-			_fullRow = false;
-		}       // (one line: the window's bottom row is black all along)
-		if (_game.currentRoom() != room) {
-			enterRoom();
-			_fullRow = false;
-		} else
-			refreshRoom();
-		collectDialogs();
-	}
+	perform(click(x, y));
+}
+
+void Interface::perform(const ClickResult &r) {
+	if (r.kind != ClickResult::kCommand)
+		return;
+	if (beforeCommand)
+		beforeCommand();
+	int room = _game.currentRoom();
+	const int heldBefore = (int16_t)_game.rd16(0xA7E54);
+	_message = run(r);
+	if ((int16_t)_game.rd16(0xA7E54) == 48 && heldBefore != 48)
+		_journalPending = true;           // (picking up the journal: its book opens at the next click)
+	Screen scratch;
+	scratch.showMessage(_font110, _message);
+	if (scratch.tail())
+		_tail = scratch.tail();
+	else if (scratch.messageLines() == 2)
+		_tail = 0;                     // (two lines: the strip an earlier full message left is gone)
+	_fullRow = !_message.empty() && scratch.messageLines() < 2;
+	if (r.iobj && (r.iobj == _game.rd16(0xA7E54) || r.dobj == _game.rd16(0xA7E54)) && !scratch.tail() && scratch.messageLines() < 2) {
+		_tail = 0;                     // (an object of the inventory used on something clears the bottom rows altogether)
+		_fullRow = false;
+	}       // (one line: the window's bottom row is black all along)
+	if (_game.currentRoom() != room) {
+		enterRoom();
+		_fullRow = false;
+	} else
+		refreshRoom();
+	collectDialogs();
 }
 
 // UNDO. With nothing to go back to, the original's routine says so; after a successful load it jumps back to the main loop, which enters the room
@@ -693,18 +666,11 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	drawRoom(screen);
 	if (_menuObj) {
 		screen.showVerbs(verbFont, _menuWords);
-		const int held = (int16_t)_game.rd16(0xA7E54);
-		if (held && held == _menuObj) {         // the menu of the object in the hand: the line names what the pointer is over, used with it
-			int target = _game.picRegions().clickTarget(_px, _py);
-			const int verb = heldVerb();
-			{
-				int d, i;
-				heldObjects(verb, target, held, d, i);
-				if (getenv("SHANNARA_TRACE_LABEL")) fprintf(stderr, "label v%d d%d i%d [%s]\n", verb, d, i, commandText(d, i, verb).c_str());
-				screen.showCommandLine(verbFont, target ? commandText(d, i, verb) : std::string());
-			}
-		} else
-			screen.showCommandLine(verbFont, commandText(_menuObj));
+		const int target = _game.picRegions().clickTarget(_px, _py);
+		if (target && target != _menuObj && (_selVerb || _menuObj == (int16_t)_game.rd16(0xA7E54)))
+			screen.showCommandLine(verbFont, commandText(_menuObj, target, _selVerb));      // what a click here would do
+		else
+			screen.showCommandLine(verbFont, commandText(_menuObj, 0, _selVerb));
 	}
 	return true;
 }
