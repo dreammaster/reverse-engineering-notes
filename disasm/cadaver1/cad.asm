@@ -93,9 +93,9 @@ loc_1006C:                              ; CODE XREF: level_load+4BB↓j
 loc_10071:                              ; CODE XREF: energy_change+81↓j
                                         ; input_key_ready_raw+1C↓j ...
                 mov     sp, restart_sp
-                test    byte_1F85D, 1
+                test    save_load_disabled, 1 ; Bit 0.
                 pushf
-                and     byte_1F85D, 0FEh
+                and     save_load_disabled, 0FEh ; Bit 0.
                 popf
                 call    display_reset   ; Resets the screen state: messages_clear, the event queue counters, clears both video pages, sets the palette at ds:F812 (palette_set_from_st), the display start address and the key scancode.
                 call    game_init_state ; Start-up initialisation of the game state (e.g. ds:6DC := 8, ds:5A0 := 0x20, ds:59C := 0x32). docs/formats.md.
@@ -111,9 +111,9 @@ loc_1008F:                              ; CODE XREF: start+8A↑j
 loc_10097:                              ; CODE XREF: acl_op_33+20↓j
                                         ; savegame_read_file+BF↓j
                 call    messages_clear  ; F8: clears the message scrolls.
-                test    byte_1F85D, 1
+                test    save_load_disabled, 1 ; Bit 0.
                 pushf
-                and     byte_1F85D, 0FEh
+                and     save_load_disabled, 0FEh ; Bit 0.
                 popf
                 mov     vram_page_1, 0A000h ; Video page segment that drawing and restore copies write to; pages_swap exchanges it with vram_page_0.
                 mov     vram_page_0, 0A200h ; Video page segment; pages_swap exchanges it with vram_page_1. rect_list_restore and vram_restore_region_a800 copy from it.
@@ -144,9 +144,9 @@ loc_100DE:                              ; CODE XREF: start+D9↑j
 ; ---------------------------------------------------------------------------
 
 loc_100EC:                              ; CODE XREF: start+D4↑j
-                test    byte_1F85D, 1
+                test    save_load_disabled, 1 ; Bit 0.
                 pushf
-                and     byte_1F85D, 0FEh
+                and     save_load_disabled, 0FEh ; Bit 0.
                 popf
                 mov     level_data_loaded, 0
                 mov     al, 1
@@ -200,9 +200,9 @@ loc_1011E:                              ; CODE XREF: start+EA↑j
                 cmp     savegame_load_pending, 0
                 jz      short loc_10181
                 mov     savegame_load_pending, 0
-                test    byte_1F84B, 1
+                test    room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 pushf
-                or      byte_1F84B, 1
+                or      room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 popf
                 call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 jmp     short loc_101D2
@@ -250,7 +250,7 @@ loc_101B2:                              ; CODE XREF: start+19F↑j
 
 loc_101D2:                              ; CODE XREF: start+17F↑j
                                         ; start+1BA↑j
-                mov     word_1F1F8, 0
+                mov     jump_profile_step_ptr, 0 ; Next step of the jump or fall being played; 0 = none.
                 test    game_flags, 8   ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 pushf
                 and     game_flags, 0F7h ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
@@ -259,11 +259,11 @@ loc_101D2:                              ; CODE XREF: start+17F↑j
 loc_101E4:                              ; CODE XREF: start+8C↑j
                                         ; start+23E↓j ...
                 call    key_poll_wait   ; Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
-                mov     byte_1F835, 0FFh
+                mov     oneshot_timer_arg, 0FFh ; 0FFh = not running.
                 mov     savegame_load_pending, 0
-                test    byte_1F844, 1
+                test    thrown_flag, 1
                 pushf
-                and     byte_1F844, 0FEh
+                and     thrown_flag, 0FEh
                 popf
                 call    gravity_scan    ; Gravity: finds things that must fall (header byte 0Ch bit 0 set) and starts their fall (thing_fall).
                 mov     room_timer_substep, 11h ; Counts 17 down to 0 (one room timer unit).
@@ -274,14 +274,14 @@ loc_101E4:                              ; CODE XREF: start+8C↑j
                 mov     grabbed_object, 0 ; Engine entry of the grabbed thing (verb_grab), 0 = none.
                 mov     grab_sound, 0   ; Looping sound of the grabbed object.
                 mov     push_sound, 0
-                mov     byte_1F847, 22h ; '"'
+                mov     room_start_countdown, 22h ; '"'
                 mov     game_flags, 0   ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 call    room_events_run ; Tail of a game step: stops the one-shot sounds flagged in ds:6E7 (ds:6E6 / 6E2), sets ds:6E5 := F8h, then room_timer_step, acl_dispatch_events and sub_1608F.
 
 loc_10232:                              ; CODE XREF: start+243↓j
-                cmp     byte_1F780, 0
+                cmp     room_change_pending, 0
                 jz      short loc_10240
-                mov     byte_1F780, 0
+                mov     room_change_pending, 0
                 jmp     short loc_101E4
 ; ---------------------------------------------------------------------------
 
@@ -291,23 +291,24 @@ loc_10240:                              ; CODE XREF: start+237↑j
 start           endp
 
 ; ---------------------------------------------------------------------------
-word_10245      dw 0                    ; DATA XREF: game_step↓w
+game_step_tally_cs dw 0                 ; DATA XREF: game_step↓w
+                                        ; Counted up by game_step; no code here reads it.
 
 ; =============== S U B R O U T I N E =======================================
 
 ; One game step (every 2 timer ticks): input, object animation, player/creature updates, timers, event dispatch, redraw.
 
 game_step       proc near               ; CODE XREF: start:loc_10240↑p
-                inc     cs:word_10245
+                inc     cs:game_step_tally_cs ; Counted up by game_step; no code here reads it.
                 call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty).
                 mov     step_up_height, 0 ; Height added to the player's z when stepping up.
                 mov     player_step_x, 0 ; x step of the player's current move.
                 mov     player_step_y, 0 ; y step of the player's current move.
                 inc     game_step_count
                 call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons.
-                cmp     byte_1F851, 0
+                cmp     jump_lockout, 0 ; Steps after firing during which jump is ignored.
                 jz      short loc_10270
-                dec     byte_1F851
+                dec     jump_lockout    ; Steps after firing during which jump is ignored.
 
 loc_10270:                              ; CODE XREF: game_step+23↑j
                 test    game_flags, 20h ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
@@ -315,18 +316,18 @@ loc_10270:                              ; CODE XREF: game_step+23↑j
                 and     game_flags, 0DFh ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 popf
                 mov     event_pair_count, 0FFFFh
-                mov     byte_1F841, 0
-                cmp     byte_1F847, 0
+                mov     use_key_pressed, 0 ; S key; used while touching things.
+                cmp     room_start_countdown, 0
                 jz      short loc_10292
-                dec     byte_1F847
+                dec     room_start_countdown
 
 loc_10292:                              ; CODE XREF: game_step+45↑j
                 inc     byte_1F83E
                 mov     al, player_input_bits ; Input bits of the player: 80h fire, the low bits direction.
-                mov     byte_1F817, al
+                mov     prev_input_bits, al
                 mov     al, input_bits  ; Input bits read by the menus, the rucksack views and the map.
                 mov     player_input_bits, al ; Input bits of the player: 80h fire, the low bits direction.
-                test    byte_1F85A, 4
+                test    ui_option_flags, 4
                 jz      short loc_102BD
                 mov     al, input_bits  ; Input bits read by the menus, the rucksack views and the map.
                 and     al, 8Fh
@@ -344,14 +345,14 @@ loc_102BD:                              ; CODE XREF: game_step+60↑j
                 dec     fire_cooldown   ; Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].
 
 loc_102C8:                              ; CODE XREF: game_step+7B↑j
-                mov     al, byte_1F830
+                mov     al, walk_phase  ; 0 to 2; the walk script advances on 0.
                 inc     al
                 cmp     al, 3
                 jb      short loc_102D3
                 xor     al, al
 
 loc_102D3:                              ; CODE XREF: game_step+88↑j
-                mov     byte_1F830, al
+                mov     walk_phase, al  ; 0 to 2; the walk script advances on 0.
                 call    creatures_step  ; Once per game step: (1) runs the queued TAD action routines (queue ds:27E, count ds:27C), (2) runs the behaviour routines of the active creatures (list ds:B8). See docs/formats.md (behaviour routines).
                 call    anim_update_all ; For every object entry (50 bytes at ds:2A, count ds:224) whose sprite block header has the 'animated' bit (byte +0Ch & 4) and whose position record is not hidden: calls anim_step_object (sub_13BC5) and stores the new frame pointer ([si+1Eh]) / segment ([si+2Ah]) in the entry. Called once per game-loop step (every 2 timer ticks).
                 call    object_entries_project ; Calls object_project for every live object entry that has no screen position yet (word [si+0Ch] == 0).
@@ -465,7 +466,7 @@ loc_1039D:                              ; CODE XREF: game_step+14E↑j
 ; ---------------------------------------------------------------------------
 
 loc_103AD:                              ; CODE XREF: game_step+158↑j
-                test    byte_1F85A, 1
+                test    ui_option_flags, 1
                 jz      short loc_103BB
                 cmp     al, 43h ; 'C'
                 jnz     short loc_103BB
@@ -505,7 +506,7 @@ loc_103EB:                              ; CODE XREF: game_step+19F↑j
                 push    cx
                 call    vram_restore_a600 ; Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).
                 pop     cx
-                mov     al, byte_1F837
+                mov     al, put_away_class
                 mov     held_class, al  ; Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.
                 mov     held_thing, cx  ; The held thing (id) or 0; set by verb_hold.
                 call    panel_redraw    ; Redraws the side panel: resets the slot cache, clears an old label, then the held thing (panel_draw_held_thing) or the panel slots (panel_slots_update).
@@ -518,7 +519,7 @@ loc_10403:                              ; CODE XREF: game_step+18F↑j
                 mov     ax, held_thing  ; The held thing (id) or 0; set by verb_hold.
                 mov     put_away_thing, ax
                 mov     al, held_class  ; Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.
-                mov     byte_1F837, al
+                mov     put_away_class, al
                 call    panel_refresh_both_pages ; Marks the panel for redraw and draws it (panel_refresh_page), on both video pages when they differ.
                 call    screen_draw_frame_variant_3 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
                 call    panel_redraw    ; Redraws the side panel: resets the slot cache, clears an old label, then the held thing (panel_draw_held_thing) or the panel slots (panel_slots_update).
@@ -528,9 +529,9 @@ loc_10403:                              ; CODE XREF: game_step+18F↑j
 loc_10420:                              ; CODE XREF: game_step+188↑j
                 cmp     al, 1Fh
                 jnz     short loc_10430
-                test    byte_1F841, 1
+                test    use_key_pressed, 1 ; S key; used while touching things.
                 pushf
-                or      byte_1F841, 1
+                or      use_key_pressed, 1 ; S key; used while touching things.
                 popf
 
 loc_10430:                              ; CODE XREF: game_step+1DB↑j
@@ -552,7 +553,7 @@ loc_10450:                              ; CODE XREF: game_step+1F7↑j
                 jz      short loc_10475
                 call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started.
                 call    rucksack_open   ; Space / Return with a non-zero carried count (ds:6AD): opens the rucksack view (its loop is rucksack_small_view / rucksack_grid).
-                cmp     byte_1F770, 0
+                cmp     menu_redraw_needed, 0
                 jz      short loc_1046C
                 call    vram_restore_a600 ; Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).
                 mov     redraw_flags, 0
@@ -583,7 +584,7 @@ loc_1048F:                              ; CODE XREF: game_step+1B9↑j
                 call    creature_move   ; The engine movement routine for a creature / thing (scripted movement mode 0, loc_17149 ...; creature hits via collision_test -> 172EC).
 
 loc_10492:                              ; CODE XREF: game_step+356↓j
-                mov     ax, word_1F1F8
+                mov     ax, jump_profile_step_ptr ; Next step of the jump or fall being played; 0 = none.
                 or      ax, ax
                 jnz     short loc_1049C
                 jmp     loc_10573
@@ -605,7 +606,7 @@ loc_104A7:                              ; CODE XREF: game_step+25B↑j
 
 loc_104B2:                              ; CODE XREF: game_step+266↑j
                 inc     ax
-                mov     word_1F1F8, ax
+                mov     jump_profile_step_ptr, ax ; Next step of the jump or fall being played; 0 = none.
                 mov     al, byte ptr room_enter_mode+1 ; room_enter: FFh tests the position without showing the room; 1 after it has run.
                 push    si
                 call    player_move_compute ; From the direction bits in al (1 left, 2 right, 4 up, 8 down) chooses the walking animation sequence (ds:AE; commands FCh sound, FFh loop) and computes the step ds:76F / 770 (dh / dl); returns al = 1 when the player moves, with the new position in dl, dh, ch.
@@ -613,10 +614,10 @@ loc_104B2:                              ; CODE XREF: game_step+266↑j
                 mov     cl, [si]
                 cmp     cl, 40h ; '@'
                 jnz     short loc_104D1
-                mov     byte_1F827+8, 1
+                mov     walk_anim_skip_frame, 1
                 inc     si
                 mov     cl, [si]
-                inc     word_1F1F8
+                inc     jump_profile_step_ptr ; Next step of the jump or fall being played; 0 = none.
 
 loc_104D1:                              ; CODE XREF: game_step+27C↑j
                 mov     step_up_height, cl ; Height added to the player's z when stepping up.
@@ -686,8 +687,8 @@ loc_10553:                              ; CODE XREF: game_step+2EE↑j
                 mov     al, [si]
                 add     si, ax
                 mov     walk_anim_script_ptr, si
-                mov     byte_1F779, 0
-                mov     word_1F1F8, 0
+                mov     prev_move_keys, 0 ; Bit 7: the last step was blocked.
+                mov     jump_profile_step_ptr, 0 ; Next step of the jump or fall being played; 0 = none.
                 jmp     room_events_run ; Tail of a game step: stops the one-shot sounds flagged in ds:6E7 (ds:6E6 / 6E2), sets ds:6E5 := F8h, then room_timer_step, acl_dispatch_events and sub_1608F.
 ; ---------------------------------------------------------------------------
 
@@ -705,7 +706,7 @@ loc_10573:                              ; CODE XREF: game_step+252↑j
                 jnz     short loc_105A0
                 mov     byte ptr room_enter_mode+1, 0 ; room_enter: FFh tests the position without showing the room; 1 after it has run.
                 mov     ax, 0FB8Eh
-                mov     word_1F1F8, ax
+                mov     jump_profile_step_ptr, ax ; Next step of the jump or fall being played; 0 = none.
                 jmp     loc_10492
 ; ---------------------------------------------------------------------------
 
@@ -714,13 +715,13 @@ loc_105A0:                              ; CODE XREF: game_step+335↑j
                 mov     al, player_input_bits ; Input bits of the player: 80h fire, the low bits direction.
                 call    player_move_compute ; From the direction bits in al (1 left, 2 right, 4 up, 8 down) chooses the walking animation sequence (ds:AE; commands FCh sound, FFh loop) and computes the step ds:76F / 770 (dh / dl); returns al = 1 when the player moves, with the new position in dl, dh, ch.
                 jz      short loc_105B1
-                cmp     byte_1F841, 0
+                cmp     use_key_pressed, 0 ; S key; used while touching things.
                 jz      short loc_105D8
                 jmp     short loc_105CC
 ; ---------------------------------------------------------------------------
 
 loc_105B1:                              ; CODE XREF: game_step+35F↑j
-                cmp     byte_1F841, 0
+                cmp     use_key_pressed, 0 ; S key; used while touching things.
                 jnz     short loc_105CC
                 test    player_input_bits, 80h ; Input bits of the player: 80h fire, the low bits direction.
                 jnz     short loc_105C2
@@ -796,7 +797,7 @@ loc_105F1:                              ; CODE XREF: game_step:loc_105EC↑j
 
 loc_1063B:                              ; CODE XREF: game_step+3B3↑j
                                         ; game_step+3BA↑j ...
-                test    byte_1F77E, 1
+                test    walk_step_x, 1  ; 2 while SUPER FAST.
                 jnz     short loc_10664
                 mov     al, player_step_x ; x step of the player's current move.
                 mov     ah, player_step_y ; y step of the player's current move.
@@ -861,9 +862,9 @@ loc_106A3:                              ; CODE XREF: game_step+452↑j
                 jnz     short loc_106BE
                 call    panel_refresh_both_pages ; Marks the panel for redraw and draws it (panel_refresh_page), on both video pages when they differ.
                 mov     player_input_bits, 0 ; Input bits of the player: 80h fire, the low bits direction.
-                test    byte_1F844, 1
+                test    thrown_flag, 1
                 pushf
-                or      byte_1F844, 1
+                or      thrown_flag, 1
                 popf
                 jmp     short loc_1070B
 ; ---------------------------------------------------------------------------
@@ -879,7 +880,7 @@ loc_106BE:                              ; CODE XREF: game_step+44B↑j
                 pop     cx
                 pop     bx
                 pop     ax
-                cmp     byte_1F851, 0
+                cmp     jump_lockout, 0 ; Steps after firing during which jump is ignored.
                 jz      short loc_106D1
                 jmp     room_events_run ; Tail of a game step: stops the one-shot sounds flagged in ds:6E7 (ds:6E6 / 6E2), sets ds:6E5 := F8h, then room_timer_step, acl_dispatch_events and sub_1608F.
 ; ---------------------------------------------------------------------------
@@ -892,11 +893,11 @@ loc_106D1:                              ; CODE XREF: game_step+485↑j
                 and     byte ptr [si+12h], 0FEh
                 popf
                 pop     si
-                mov     byte_1F771, 5
+                mov     player_action, 5
                 mov     al, player_input_bits ; Input bits of the player: 80h fire, the low bits direction.
                 mov     byte ptr room_enter_mode+1, al ; room_enter: FFh tests the position without showing the room; 1 after it has run.
                 mov     ax, jump_profile_table_ptr
-                mov     word_1F1F8, ax
+                mov     jump_profile_step_ptr, ax ; Next step of the jump or fall being played; 0 = none.
                 jmp     room_events_run ; Tail of a game step: stops the one-shot sounds flagged in ds:6E7 (ds:6E6 / 6E2), sets ds:6E5 := F8h, then room_timer_step, acl_dispatch_events and sub_1608F.
 ; ---------------------------------------------------------------------------
 
@@ -914,7 +915,7 @@ loc_10701:                              ; CODE XREF: game_step+456↑j
 
 loc_1070B:                              ; CODE XREF: game_step+475↑j
                                         ; game_step+4B8↑j ...
-                mov     byte_1F851, 7
+                mov     jump_lockout, 7 ; Steps after firing during which jump is ignored.
                 mov     al, player_input_bits ; Input bits of the player: 80h fire, the low bits direction.
                 and     al, 0Fh
                 jz      short loc_1071A
@@ -936,7 +937,7 @@ loc_1071A:                              ; CODE XREF: game_step+4CE↑j
 
 loc_10726:                              ; CODE XREF: game_step+4B3↑j
                                         ; game_step+4BF↑j
-                test    byte_1F817, 80h
+                test    prev_input_bits, 80h
                 jz      short loc_10730
                 jmp     loc_10854
 ; ---------------------------------------------------------------------------
@@ -1009,7 +1010,7 @@ loc_10762:                              ; CODE XREF: game_step+516↑j
                 jnz     short loc_10840
                 cmp     push_group_count, 0 ; Number of objects in the push group list.
                 jz      short loc_10840
-                mov     word_1F71C, 0
+                mov     mover_thing_id, 0 ; 0 while the player is the one pushing.
                 push    ax
                 push    bx
                 push    cx
@@ -1126,9 +1127,9 @@ loc_1087C:                              ; CODE XREF: game_step+632↑j
 ; ---------------------------------------------------------------------------
 
 loc_1089C:                              ; CODE XREF: game_step+3A2↑j
-                test    byte_1F779, 80h
+                test    prev_move_keys, 80h ; Bit 7: the last step was blocked.
                 pushf
-                or      byte_1F779, 80h
+                or      prev_move_keys, 80h ; Bit 7: the last step was blocked.
                 popf
                 mov     grabbed_object, 0 ; Engine entry of the grabbed thing (verb_grab), 0 = none.
                 mov     grabbed_object, 0 ; Engine entry of the grabbed thing (verb_grab), 0 = none.
@@ -1182,18 +1183,18 @@ loc_108DC:                              ; CODE XREF: game_step+690↑j
                 pop     cx
                 pop     bx
                 pop     ax
-                cmp     byte_1F780, 0
+                cmp     room_change_pending, 0
                 jz      short loc_10903
-                mov     byte_1F780, 0
+                mov     room_change_pending, 0
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
 loc_10903:                              ; CODE XREF: game_step+6B2↑j
                 mov     di, [di+2]
                 mov     al, [di+5]
-                mov     byte_1F77A, al
+                mov     arrival_door_side, al
                 mov     al, [di+5]
-                mov     byte_1F77A, al
+                mov     arrival_door_side, al
                 mov     ax, [di+2]
                 xchg    al, ah
                 or      ax, ax
@@ -1407,7 +1408,7 @@ loc_10A93:                              ; CODE XREF: game_step+6EA↑j
                 pop     di
 
 loc_10A96:                              ; CODE XREF: game_step:loc_10A91↑j
-                add     byte_1F855, 8
+                add     bump_sound_timer, 8
                 jz      short loc_10AA0
                 jmp     loc_10BA6
 ; ---------------------------------------------------------------------------
@@ -1464,8 +1465,8 @@ loc_10AF6:                              ; CODE XREF: game_step:loc_10AD0↑j
                 mov     si, 0FA04h
                 add     si, bx
                 lodsw
-                cmp     byte_1F7BB, 0
-                cmp     byte_1F7BB, 0
+                cmp     controls_reversed, 0 ; Alcohol: movement is negated.
+                cmp     controls_reversed, 0 ; Alcohol: movement is negated.
                 jz      short loc_10B17
                 neg     al
                 neg     ah
@@ -1537,7 +1538,7 @@ loc_10B81:                              ; CODE XREF: room_events_run+C↑j
 
 loc_10BA1:                              ; CODE XREF: room_events_run+2C↑j
                                         ; room_events_run+33↑j
-                mov     byte_1F855, 0F8h
+                mov     bump_sound_timer, 0F8h
 
 loc_10BA6:                              ; CODE XREF: game_step+856↑j
                                         ; game_step+861↑j
@@ -1568,14 +1569,14 @@ player_move_compute proc near           ; CODE XREF: game_step+273↑p
                 pop     si
 
 loc_10BCE:                              ; CODE XREF: player_move_compute+C↑j
-                mov     dl, byte_1F771
+                mov     dl, player_action
                 cmp     dl, 4
                 jz      short loc_10BF9
                 cmp     dl, 5
                 jnz     short loc_10C05
-                mov     byte_1F827+8, 0
-                mov     byte_1F827+8, 0
-                mov     byte_1F771, 2
+                mov     walk_anim_skip_frame, 0
+                mov     walk_anim_skip_frame, 0
+                mov     player_action, 2
                 mov     si, 0FB00h
                 or      al, al
                 jnz     short loc_10BF5
@@ -1587,14 +1588,14 @@ loc_10BF5:                              ; CODE XREF: player_move_compute+40↑j
 ; ---------------------------------------------------------------------------
 
 loc_10BF9:                              ; CODE XREF: player_move_compute+25↑j
-                mov     byte_1F771, 3
+                mov     player_action, 3
                 mov     si, 0FADDh
                 xor     ax, ax
                 jmp     short loc_10C75
 ; ---------------------------------------------------------------------------
 
 loc_10C05:                              ; CODE XREF: player_move_compute+2A↑j
-                mov     dl, byte_1F779
+                mov     dl, prev_move_keys ; Bit 7: the last step was blocked.
                 or      dl, dl
                 jz      short loc_10C2D
                 mov     player_facing_bits, dl ; Direction bits of the player's last move; indexes the frame table at ds:FAC6 and gives the throw direction.
@@ -1609,8 +1610,8 @@ loc_10C05:                              ; CODE XREF: player_move_compute+2A↑j
                 popf
 
 loc_10C2D:                              ; CODE XREF: player_move_compute+5B↑j
-                mov     byte_1F779, al
-                cmp     byte_1F771, 3
+                mov     prev_move_keys, al ; Bit 7: the last step was blocked.
+                cmp     player_action, 3
                 jnz     short loc_10C3A
                 jmp     loc_10CD2
 ; ---------------------------------------------------------------------------
@@ -1620,9 +1621,9 @@ loc_10C3A:                              ; CODE XREF: player_move_compute+85↑j
                 js      short loc_10C5C
                 cmp     dl, al
                 jnz     short loc_10C50
-                test    byte_1F854, 1
+                test    stand_pose_shown, 1
                 pushf
-                and     byte_1F854, 0FEh
+                and     stand_pose_shown, 0FEh
                 popf
                 jz      short loc_10C94
 
@@ -1635,9 +1636,9 @@ loc_10C50:                              ; CODE XREF: player_move_compute+90↑j
 ; ---------------------------------------------------------------------------
 
 loc_10C5C:                              ; CODE XREF: player_move_compute+8C↑j
-                test    byte_1F854, 1
+                test    stand_pose_shown, 1
                 pushf
-                or      byte_1F854, 1
+                or      stand_pose_shown, 1
                 popf
                 test    dl, 80h
                 pushf
@@ -1671,26 +1672,26 @@ loc_10C88:                              ; CODE XREF: player_move_compute+C3↑j
 
 loc_10C94:                              ; CODE XREF: player_move_compute+9E↑j
                 xor     dx, dx
-                mov     byte_1F771, 0
+                mov     player_action, 0
                 test    al, 1
                 jz      short loc_10CAC
-                mov     dl, byte_1F77F
+                mov     dl, walk_step_y ; 2 while SUPER FAST.
                 neg     dl
-                mov     byte_1F771, 1
+                mov     player_action, 1
                 jmp     short loc_10CB9
 ; ---------------------------------------------------------------------------
 
 loc_10CAC:                              ; CODE XREF: player_move_compute+ED↑j
                 test    al, 2
                 jz      short loc_10CB9
-                mov     dl, byte_1F77F
-                mov     byte_1F771, 1
+                mov     dl, walk_step_y ; 2 while SUPER FAST.
+                mov     player_action, 1
 
 loc_10CB9:                              ; CODE XREF: player_move_compute+FA↑j
                                         ; player_move_compute+FE↑j
                 test    al, 4
                 jz      short loc_10CC5
-                mov     dh, byte_1F77E
+                mov     dh, walk_step_x ; 2 while SUPER FAST.
                 neg     dh
                 jmp     short loc_10CCD
 ; ---------------------------------------------------------------------------
@@ -1698,16 +1699,16 @@ loc_10CB9:                              ; CODE XREF: player_move_compute+FA↑j
 loc_10CC5:                              ; CODE XREF: player_move_compute+10B↑j
                 test    al, 8
                 jz      short loc_10CD2
-                mov     dh, byte_1F77E
+                mov     dh, walk_step_x ; 2 while SUPER FAST.
 
 loc_10CCD:                              ; CODE XREF: player_move_compute+113↑j
-                mov     byte_1F771, 1
+                mov     player_action, 1
 
 loc_10CD2:                              ; CODE XREF: player_move_compute+87↑j
                                         ; player_move_compute+117↑j
                 mov     player_step_x, dh ; x step of the player's current move.
                 mov     player_step_y, dl ; y step of the player's current move.
-                cmp     byte_1F830, 0
+                cmp     walk_phase, 0   ; 0 to 2; the walk script advances on 0.
                 jnz     short loc_10D34
                 mov     si, walk_anim_script_ptr
 
@@ -1730,10 +1731,10 @@ loc_10CE5:                              ; CODE XREF: player_move_compute+148↓j
 ; ---------------------------------------------------------------------------
 
 loc_10D01:                              ; CODE XREF: player_move_compute+140↑j
-                cmp     byte_1F827+8, 0
+                cmp     walk_anim_skip_frame, 0
                 jz      short loc_10D14
-                mov     byte_1F827+8, 0
-                mov     byte_1F827+8, 0
+                mov     walk_anim_skip_frame, 0
+                mov     walk_anim_skip_frame, 0
                 jmp     short loc_10CE5
 ; ---------------------------------------------------------------------------
 
@@ -1744,9 +1745,9 @@ loc_10D14:                              ; CODE XREF: player_move_compute+156↑j
 ; ---------------------------------------------------------------------------
 
 loc_10D19:                              ; CODE XREF: player_move_compute+13C↑j
-                test    byte_1F844, 1
+                test    thrown_flag, 1
                 pushf
-                and     byte_1F844, 0FEh
+                and     thrown_flag, 0FEh
                 popf
                 xor     ah, ah
                 mov     al, [si]
@@ -1756,7 +1757,7 @@ loc_10D19:                              ; CODE XREF: player_move_compute+13C↑j
 
 loc_10D2D:                              ; CODE XREF: player_move_compute+138↑j
                                         ; player_move_compute+167↑j
-                mov     byte_1F827+7, al
+                mov     player_anim_frame, al
                 mov     walk_anim_script_ptr, si
 
 loc_10D34:                              ; CODE XREF: player_move_compute+12F↑j
@@ -1764,7 +1765,7 @@ loc_10D34:                              ; CODE XREF: player_move_compute+12F↑j
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
-                cmp     byte_1F7BB, 0
+                cmp     controls_reversed, 0 ; Alcohol: movement is negated.
                 jz      short loc_10D4F
                 neg     player_step_x   ; x step of the player's current move.
                 neg     player_step_y   ; y step of the player's current move.
@@ -1806,7 +1807,7 @@ data_pointers_init proc near            ; CODE XREF: start+2D↑p
                 mov     ds, ax
                 mov     es, ax
                 mov     text_buffer_segment, ax ; Segment of the output buffer text6_decode writes to (offset 0A62h); equals DS (1F17) in level 1.
-                mov     word_1F8F6, ss
+                mov     saved_stack_segment, ss
                 mov     wall_draw_list_ptr, 4DB0h
                 mov     floor_draw_list_ptr, 5740h
                 mov     exit_list_ptr, 5EE0h
@@ -1881,10 +1882,10 @@ game_init_state proc near               ; CODE XREF: start+84↑p
                 rep stosb
                 mov     word_1F714, 0FFFFh
                 mov     ax, 1
-                mov     byte_1F77E, al
-                mov     byte_1F77F, al
+                mov     walk_step_x, al ; 2 while SUPER FAST.
+                mov     walk_step_y, al ; 2 while SUPER FAST.
                 mov     energy_bar_dirty, al
-                mov     byte_1F84C, 8
+                mov     confusion_forced_keys, 8 ; Written only; the forced jump is never wired up.
                 mov     walk_anim_script_ptr, 0FAD1h
                 mov     verb_list_ptr, 0FDC2h
                 mov     jump_profile_default_ptr, 0FB5Dh
@@ -1892,9 +1893,9 @@ game_init_state proc near               ; CODE XREF: start+84↑p
                 mov     map_zoom, 2     ; Zoom factor of the map screen (initially 2).
                 mov     push_strength, 32h ; '2' ; Pushing strength (0x32 at start, 0xC7 under the STRENGTH potion).
                 mov     carry_capacity, 20h ; ' ' ; Carry capacity (0x20 at start); compared with carried_count by verb_take.
-                test    byte_1F84B, 1
+                test    room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 pushf
-                or      byte_1F84B, 1
+                or      room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 popf
                 mov     day_count, 0    ; Days passed; shown as "DAY n+1". timer_isr adds one every 30 minutes.
                 mov     clock_ticks_per_second, 32h ; '2' ; Reload value for clock_tick_countdown (50).
@@ -1951,7 +1952,7 @@ save_load_hotkeys proc near             ; CODE XREF: game_step+DE↑p
                 and     game_flags, 0F7h ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 popf
                 jz      short loc_10FA6
-                test    byte_1F85D, 1
+                test    save_load_disabled, 1 ; Bit 0.
                 jnz     short loc_10FA6
                 call    game_save       ; F5: saving a position (the save prompt, then savegame_write_file).
                 mov     redraw_flags, 0
@@ -1964,7 +1965,7 @@ loc_10FA6:                              ; CODE XREF: save_load_hotkeys+2A↑j
                 and     game_flags, 0EFh ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 popf
                 jz      short locret_10FCB
-                test    byte_1F85D, 1
+                test    save_load_disabled, 1 ; Bit 0.
                 jnz     short locret_10FCB
                 call    game_load       ; F6: loading a position (slot prompt, then savegame_read_file).
                 js      short loc_10FC3
@@ -2306,11 +2307,12 @@ locret_1117A:                           ; CODE XREF: interrupts_install+8↑j
 interrupts_install endp
 
 ; ---------------------------------------------------------------------------
-word_1117B      dw 0                    ; DATA XREF: seg000:117D↓w
+critical_error_flag dw 0                ; DATA XREF: seg000:117D↓w
                                         ; savegame_write_section+2F↓r ...
+                                        ; Cleared before a DOS call and tested after it.
 ; ---------------------------------------------------------------------------
                 assume ds:nothing
-                mov     cs:word_1117B, 0FFFFh
+                mov     cs:critical_error_flag, 0FFFFh ; Cleared before a DOS call and tested after it.
                 mov     al, 0
                 iret
 ; ---------------------------------------------------------------------------
@@ -2514,9 +2516,9 @@ old_int8_vector dd 0                    ; DATA XREF: timer_restore+2↓r
 timer_callback  dd 0                    ; DATA XREF: timer_isr+1C↓r
                                         ; timer_isr+9↓r ...
                                         ; Optional far pointer called from the timer ISR; segment 0 = none.
-dword_11494     dd 4                    ; DATA XREF: load_cadaver_ini+13C↓r
+sound_driver_init_ptr dd 4              ; DATA XREF: load_cadaver_ini+13C↓r
                                         ; load_cadaver_ini+11E↓w
-byte_11498      db 2 dup(0)             ; DATA XREF: timer_isr+6F↓w
+timer_chain_accum db 2 dup(0)           ; DATA XREF: timer_isr+6F↓w
 timer_ticks     dw 0                    ; DATA XREF: game_step:loc_10328↑r
                                         ; game_step+E9↑w ...
                                         ; Incremented by every timer_isr call (~50 Hz).
@@ -2645,7 +2647,7 @@ loc_1154D:                              ; CODE XREF: timer_isr+33↑j
                 pop     dx
                 pop     cx
                 pop     bx
-                add     word ptr cs:byte_11498, 5CECh
+                add     word ptr cs:timer_chain_accum, 5CECh
                 jb      short loc_11564
                 pop     ds
                 mov     al, 20h ; ' '
@@ -2695,10 +2697,10 @@ loc_11585:                              ; CODE XREF: sound_play+13↑j
                 xlat
                 or      al, al
                 js      short loc_115B1
-                mov     bx, es:word_2F16A
-                cmp     byte ptr es:word_2F16A, 0
+                mov     bx, word ptr es:sound_cmd_effect
+                cmp     es:sound_cmd_effect, 0
                 jnz     short loc_115E7
-                cmp     byte ptr es:word_2F16A+1, 0
+                cmp     es:sound_cmd_effect_2, 0
                 jnz     short loc_115E7
                 or      al, al
                 jns     short loc_115BE
@@ -2716,7 +2718,7 @@ loc_115BE:                              ; CODE XREF: sound_play+43↑j
                 nop
 
 loc_115BF:                              ; CODE XREF: sound_play+50↑j
-                mov     byte ptr es:word_2F16A, al
+                mov     es:sound_cmd_effect, al
                 jmp     short loc_115E7
 ; ---------------------------------------------------------------------------
                 assume ds:seg002
@@ -2742,7 +2744,7 @@ loc_115C5:                              ; CODE XREF: sound_play+17↑j
                 mov     [bx], al
 
 loc_115E3:                              ; CODE XREF: sound_play+6A↑j
-                mov     byte ptr es:word_2F16A, al
+                mov     es:sound_cmd_effect, al
 
 loc_115E7:                              ; CODE XREF: sound_play+37↑j
                                         ; sound_play+3F↑j ...
@@ -2771,11 +2773,11 @@ sound_reset_wait proc near              ; CODE XREF: game_step+15A↑p
                 mov     ax, seg seg003
                 mov     es, ax
                 assume es:seg003
-                mov     es:byte_2F168, 0FFh
-                mov     es:byte_2F169, 0
+                mov     es:sound_cmd_reset, 0FFh ; 0FFh asks the driver to reset; it changes the byte when done.
+                mov     es:sound_cmd_tune, 0
 
 loc_11607:                              ; CODE XREF: sound_reset_wait+22↓j
-                cmp     es:byte_2F168, 0FFh
+                cmp     es:sound_cmd_reset, 0FFh ; 0FFh asks the driver to reset; it changes the byte when done.
                 jz      short loc_11607
                 pop     ax
                 pop     ds
@@ -2811,7 +2813,7 @@ sound_stop      proc near               ; CODE XREF: game_step+5C5↑p
                 xor     ah, ah
                 add     bx, ax
                 mov     byte ptr [bx], 0
-                mov     es:byte_2F16C, al
+                mov     es:sound_cmd_stop_effect, al
                 pop     ds
                 assume ds:seg002
                 pop     es
@@ -3038,7 +3040,7 @@ loc_11756:                              ; CODE XREF: collision_test+4B↑j
 ; ---------------------------------------------------------------------------
 
 loc_1176A:                              ; CODE XREF: collision_test+74↑j
-                mov     ax, word_1F1C4
+                mov     ax, collision_door_test_ptr ; 0, or the door-zone routine collision_test jumps to.
                 or      ax, ax
                 jnz     short loc_11774
                 jmp     loc_1183B
@@ -3623,7 +3625,7 @@ loc_11AFE:                              ; CODE XREF: collision_test_cached+69↑
 ; ---------------------------------------------------------------------------
 
 loc_11B08:                              ; CODE XREF: collision_test_cached+8D↑j
-                mov     ax, word_1F1C6
+                mov     ax, collision_cached_door_test_ptr ; The same for collision_test_cached.
                 or      ax, ax
                 jnz     short loc_11B12
                 jmp     loc_11BCD
@@ -4297,12 +4299,12 @@ loc_11F3B:                              ; CODE XREF: room_timer_step+26↑j
 
 loc_11F73:                              ; CODE XREF: room_timer_step+94↑j
                                         ; room_timer_step+9A↑j
-                mov     al, byte_1F835
+                mov     al, oneshot_timer_arg ; 0FFh = not running.
                 or      al, al
                 js      short loc_11FA8
-                dec     byte_1F834
+                dec     oneshot_timer_count
                 jnz     short loc_11FA8
-                mov     byte_1F835, 0FFh
+                mov     oneshot_timer_arg, 0FFh ; 0FFh = not running.
                 xor     ah, ah
                 push    si
                 mov     si, event_queue_ptr ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
@@ -4319,7 +4321,7 @@ loc_11F73:                              ; CODE XREF: room_timer_step+94↑j
 
 loc_11FA8:                              ; CODE XREF: room_timer_step+6↑j
                                         ; room_timer_step+C3↑j ...
-                mov     byte_1F850, 0
+                mov     room_zone_id, 0
                 mov     si, room_record_ptr ; ds:005E - pointer to the current room's record (MP2 section 0 record: +4 width, +5 height).
                 test    byte ptr [si+17h], 2
                 jz      short locret_12021
@@ -4581,7 +4583,7 @@ room_zone_events proc near              ; CODE XREF: seg000:loc_12058↑p
                 inc     event_queue_count ; Count of queued events (3-word entries, queue pointer ds:5A).
                 pop     si
                 pop     bx
-                mov     byte_1F850, al
+                mov     room_zone_id, al
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -4672,7 +4674,7 @@ loc_121CB:                              ; CODE XREF: player_move_apply+111↓j
 
 loc_121DA:                              ; CODE XREF: player_move_apply+20↑j
                 and     one_shot_sound_flags, 0FEh
-                or      byte_1F779, 80h
+                or      prev_move_keys, 80h ; Bit 7: the last step was blocked.
                 mov     bx, [si+2]
                 test    byte ptr [bx+3], 40h
                 jnz     short loc_121F0
@@ -4758,7 +4760,7 @@ loc_12294:                              ; CODE XREF: player_move_apply+D0↑j
                 mov     [bx], di
                 inc     push_group_count ; Number of objects in the push group list.
                 add     push_group_next_ptr, 2 ; Write pointer into the push group list.
-                mov     word_1F71C, 0
+                mov     mover_thing_id, 0 ; 0 while the player is the one pushing.
                 push    si
                 call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E).
                 pop     si
@@ -4902,7 +4904,7 @@ loc_123AF:                              ; CODE XREF: object_touch+DC↑j
                 mov     byte ptr [di], 6
                 inc     ah
                 mov     panel_slot_count, ah ; Number of filled side panel slots.
-                test    byte_1F85A, 1
+                test    ui_option_flags, 1
                 jnz     short loc_123CB
                 test    player_input_bits, 80h ; Input bits of the player: 80h fire, the low bits direction.
                 jz      short loc_123C9
@@ -4944,7 +4946,7 @@ loc_123DF:                              ; CODE XREF: object_touch+113↑j
                 jz      short loc_1244C
 
 loc_123F3:                              ; CODE XREF: object_touch:loc_123C9↑j
-                test    byte_1F85A, 2
+                test    ui_option_flags, 2
                 jnz     short loc_123FD
                 call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0.
 
@@ -4994,7 +4996,7 @@ loc_1244C:                              ; CODE XREF: object_touch+102↑j
                 jz      short locret_12494
                 call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started.
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
-                mov     byte_1F795, 0
+                mov     small_view_is_rucksack, 0
                 test    game_flags, 2   ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
                 pushf
                 and     game_flags, 0FDh ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
@@ -5104,11 +5106,11 @@ loc_1252F:                              ; CODE XREF: rucksack_open+3B↑j
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 call    vram_restore_a600 ; Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).
                 mov     redraw_flags, 0
-                mov     byte_1F770, 0
+                mov     menu_redraw_needed, 0
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
 
 loc_12549:                              ; CODE XREF: rucksack_open+B1↓j
-                mov     byte_1F795, 1
+                mov     small_view_is_rucksack, 1
                 mov     dx, rucksack_last_index
                 mov     al, 8
 
@@ -5147,7 +5149,7 @@ loc_1257C:                              ; CODE XREF: rucksack_open+A3↑j
                 mov     di, held_header_offset ; Offset of the table 2 record (header) of the held thing.
                 call    verb_menu       ; Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb.
                 mov     panel_force_redraw, 2
-                test    byte_1F85A, 2
+                test    ui_option_flags, 2
                 jz      short loc_125BC
                 mov     panel_frame_slots, 1
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
@@ -5392,7 +5394,7 @@ loc_12769:                              ; CODE XREF: rucksack_grid+157↑j
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 call    vram_restore_a600 ; Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).
                 mov     redraw_flags, 0
-                mov     byte_1F770, 0
+                mov     menu_redraw_needed, 0
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 call    rucksack_screen_reset ; Redraws the frame wings (screen_draw_frame_variant_1), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
                 call    messages_clear  ; F8: clears the message scrolls.
@@ -5533,7 +5535,7 @@ loc_1283C:                              ; CODE XREF: rucksack_grid+258↑j
                 mul     ah
                 mov     bl, al
                 add     bl, grid_col    ; Rucksack grid cursor column.
-                mov     byte_1F81E, bl
+                mov     grid_selected_index, bl
                 call    rucksack_describe_selected ; Rucksack grid: builds the description text of the selected cell (ds:6AF / 6B0, four per row): finds the thing with rucksack_nth_thing, adds the extra words of its sprite header, describe_item_text and prints it with message_layout_draw.
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
                 jmp     loc_126F7
@@ -5660,7 +5662,7 @@ loc_1293A:                              ; CODE XREF: rucksack_describe_selected+
 
 loc_1294B:                              ; CODE XREF: rucksack_describe_selected+6C↑j
                                         ; rucksack_describe_selected+8C↑j ...
-                mov     byte_1F827, 1
+                mov     message_box_placement, 1
                 mov     byte ptr [si], 0
                 mov     ax, 7C4h
                 cmp     ax, si
@@ -5668,7 +5670,7 @@ loc_1294B:                              ; CODE XREF: rucksack_describe_selected+
                 mov     di, ax
                 mov     al, 0Eh
                 call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small.
-                mov     byte_1F827, 0
+                mov     message_box_placement, 0
                 retn
 rucksack_describe_selected endp
 
@@ -5737,7 +5739,7 @@ loc_1299D:                              ; CODE XREF: rucksack_describe_selected+
 ; ---------------------------------------------------------------------------
 
 loc_129B2:                              ; CODE XREF: rucksack_describe_selected+EA↑j
-                mov     byte_1F827, 0
+                mov     message_box_placement, 0
                 retn
 ; END OF FUNCTION CHUNK FOR rucksack_describe_selected
 
@@ -5858,9 +5860,9 @@ rucksack_label_clear endp
 
 rucksack_small_view proc near           ; CODE XREF: object_touch+1AE↑p
                                         ; rucksack_open+A0↑p ...
-                mov     byte_1F845, 0
+                mov     rucksack_small_row, 0
                 mov     rucksack_small_selected, 0 ; Selected slot of the small rucksack view.
-                mov     byte_1F840, 0
+                mov     rucksack_prev_selected, 0
                 mov     rucksack_highlight_frame, 0
                 call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 test    game_flags, 2   ; Bit flags of requests and states: 2 and 4 are handled by rucksack_open / push_group_collect, 8 and 10h save and load.
@@ -5870,7 +5872,7 @@ loc_12A51:                              ; CODE XREF: rucksack_small_view+14D↓j
                                         ; rucksack_small_view:loc_12BC8↓j
                 mov     si, 0FE4Eh
                 xor     dh, dh
-                mov     al, byte_1F845
+                mov     al, rucksack_small_row
                 mov     ah, 40h ; '@'
                 mul     ah
                 mov     dl, panel_slot_count ; Number of filled side panel slots.
@@ -5946,7 +5948,7 @@ loc_12AB4:                              ; CODE XREF: rucksack_small_view+79↑j
                 jnz     short loc_12ADE
 
 loc_12AC8:                              ; CODE XREF: rucksack_small_view+1C↑j
-                cmp     byte_1F795, 0
+                cmp     small_view_is_rucksack, 0
                 jz      short loc_12AE2
                 call    rucksack_grid   ; The whole-rucksack grid (4 things per row, 4 rows visible, cursor ds:6AF / 6B0 / 6B1, scroll ds:6B6): Left / Right / Up / Down navigation with the scrolling wrap-around, fire selects (returns 0FFh), Space leaves (6).
                 retn
@@ -5996,7 +5998,7 @@ loc_12B06:                              ; CODE XREF: rucksack_small_view+CA↑j
                 test    al, 8
                 jz      short loc_12B31
                 inc     bl
-                cmp     byte_1F795, 0
+                cmp     small_view_is_rucksack, 0
                 jnz     short loc_12B28
                 cmp     byte ptr [bx+si+1], 0
                 js      short loc_12B2D
@@ -6016,7 +6018,7 @@ loc_12B31:                              ; CODE XREF: rucksack_small_view+E4↑j
                 dec     bl
                 jns     short loc_12B4B
                 mov     bl, [si+7]
-                cmp     byte_1F795, 0
+                cmp     small_view_is_rucksack, 0
                 jnz     short loc_12B4B
                 cmp     byte ptr [bx+si+1], 0
                 jns     short loc_12B4B
@@ -6026,7 +6028,7 @@ loc_12B4B:                              ; CODE XREF: rucksack_small_view+F8↑j
                                         ; rucksack_small_view+FC↑j ...
                 call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     al, rucksack_small_selected ; Selected slot of the small rucksack view.
-                mov     byte_1F840, al
+                mov     rucksack_prev_selected, al
                 cmp     bl, al
                 jz      short loc_12B67
 
@@ -6062,9 +6064,9 @@ loc_12B83:                              ; CODE XREF: rucksack_small_view+100↑j
                 jz      short loc_12BC3
 
 loc_12B8B:                              ; CODE XREF: rucksack_small_view+152↑j
-                test    byte_1F845, 1
+                test    rucksack_small_row, 1
                 pushf
-                xor     byte_1F845, 1
+                xor     rucksack_small_row, 1
                 popf
                 jz      short loc_12BA7
                 cmp     byte ptr [bx+si-40h], 0
@@ -6083,13 +6085,13 @@ loc_12BA7:                              ; CODE XREF: rucksack_small_view+164↑j
 loc_12BB3:                              ; CODE XREF: rucksack_small_view+172↑j
                 call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     al, rucksack_small_selected ; Selected slot of the small rucksack view.
-                mov     byte_1F840, al
+                mov     rucksack_prev_selected, al
                 jmp     short loc_12B58
 ; ---------------------------------------------------------------------------
 
 loc_12BBE:                              ; CODE XREF: rucksack_small_view+16A↑j
                                         ; rucksack_small_view+170↑j ...
-                xor     byte_1F845, 1
+                xor     rucksack_small_row, 1
 
 loc_12BC3:                              ; CODE XREF: rucksack_small_view+BB↑j
                                         ; rucksack_small_view+156↑j
@@ -6666,7 +6668,7 @@ loc_12F4E:                              ; CODE XREF: throw_or_drop_held+167↑j
                 pop     cx
                 or      cl, cl
                 jz      short loc_12FCC
-                mov     byte_1F771, 4
+                mov     player_action, 4
                 xor     ah, ah
                 mov     al, last_move_keys ; Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.
                 mov     di, 0FBDEh
@@ -7447,7 +7449,7 @@ rucksack_remove_selected endp
 messages_clear  proc near               ; CODE XREF: start:loc_10097↑p
                                         ; start+155↑p ...
                 mov     message_count, 0
-                mov     byte_1F798, 0
+                mov     message_slot, 0
                 mov     cx, 4
                 mov     di, 0FDD6h
                 mov     ax, ds
@@ -7528,13 +7530,13 @@ loc_1355E:                              ; CODE XREF: message_show_string_id+E↑
                 push    si
                 mov     di, 0FDCCh
                 mov     bx, di
-                mov     byte_1F798, 0
+                mov     message_slot, 0
                 mov     ch, 3
                 mov     dx, message_string_id
-                mov     byte_1F798, 0FFh
+                mov     message_slot, 0FFh
 
 loc_13574:                              ; CODE XREF: message_scroll_show+35↓j
-                inc     byte_1F798
+                inc     message_slot
                 add     bx, 0Ah
                 cmp     word ptr [bx], 0
                 jz      short loc_13588
@@ -7567,22 +7569,22 @@ loc_135A8:                              ; CODE XREF: message_scroll_show+4B↑j
                 dec     ch
                 jns     short loc_1359B
                 mov     di, bx
-                mov     byte_1F798, dh
+                mov     message_slot, dh
                 jmp     short loc_135CB
 ; ---------------------------------------------------------------------------
 
 loc_135B6:                              ; CODE XREF: message_scroll_show+3D↑j
-                mov     byte_1F798, 0FFh
+                mov     message_slot, 0FFh
 
 loc_135BB:                              ; CODE XREF: message_scroll_show+70↓j
                 add     di, 0Ah
-                inc     byte_1F798
+                inc     message_slot
                 cmp     word ptr [di], 0
                 jnz     short loc_135BB
                 inc     message_count
 
 loc_135CB:                              ; CODE XREF: message_scroll_show+5F↑j
-                mov     byte_1F797, 1
+                mov     message_scroll_layout, 1 ; Set while a scrolling message is laid out, so box_draw_tiles records the box.
                 pop     ax
                 push    di
                 mov     di, ax
@@ -7592,7 +7594,7 @@ loc_135CB:                              ; CODE XREF: message_scroll_show+5F↑j
                 mov     es, ax
                 mov     ax, 4Bh ; 'K'
                 stosw
-                mov     ax, word_1F6E8
+                mov     ax, message_box_vram_offset
                 stosw
                 mov     ax, message_box_columns
                 add     ax, 2
@@ -7741,11 +7743,11 @@ map_show        proc near               ; CODE XREF: game_step+FE↑p
                 mov     ax, seg seg009
                 mov     es, ax
                 assume es:seg009
-                mov     ax, es:word_6B852
-                mov     word_1F3C0, ax
-                mov     ax, es:word_6B854
+                mov     ax, es:rand_state_lo
+                mov     map_saved_rand_state_lo, ax
+                mov     ax, es:rand_state_hi
                 mov     ax, ax
-                mov     word_1F382, ax
+                mov     map_saved_rand_state_hi, ax
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
                 call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1).
 
@@ -7782,10 +7784,10 @@ loc_13700:                              ; CODE XREF: map_show+C4↓j
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 mov     ax, seg seg009
                 mov     es, ax
-                mov     ax, word_1F382
-                mov     es:word_6B854, ax
-                mov     ax, word_1F3C0
-                mov     es:word_6B852, ax
+                mov     ax, map_saved_rand_state_hi
+                mov     es:rand_state_hi, ax
+                mov     ax, map_saved_rand_state_lo
+                mov     es:rand_state_lo, ax
                 call    map_draw_rooms  ; Drawing part of the map; ds:6C9 = 81h (magic map) selects the rooms whose record byte 17h bit 7 is clear.
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
 
@@ -7933,7 +7935,7 @@ map_show        endp
 ; Drawing part of the map; ds:6C9 = 81h (magic map) selects the rooms whose record byte 17h bit 7 is clear.
 
 map_draw_rooms  proc near               ; CODE XREF: map_show+77↑p
-                mov     byte_1F797, 1
+                mov     message_scroll_layout, 1 ; Set while a scrolling message is laid out, so box_draw_tiles records the box.
                 mov     ax, 60h ; '`'
                 mov     dl, 1Eh
                 mov     cx, 0Eh
@@ -8137,7 +8139,7 @@ map_draw_room_outline endp
 
 rucksack_small_view_input proc near     ; CODE XREF: rucksack_small_view+51↑p
                                         ; rucksack_small_view_input+10↓j
-                mov     byte_1F853, 0
+                mov     menu_repeat_delay, 0
 
 loc_13941:                              ; CODE XREF: rucksack_small_view_input+16↓j
                                         ; rucksack_small_view_input+72↓j ...
@@ -8146,9 +8148,9 @@ loc_13941:                              ; CODE XREF: rucksack_small_view_input+1
                 mov     al, input_bits  ; Input bits read by the menus, the rucksack views and the map.
                 or      al, al
                 jz      short rucksack_small_view_input ; Small rucksack view: waits for joystick input, moves through the carried things (up / down), redraws the verb list, and returns when an action direction or fire is pressed.
-                dec     byte_1F853
+                dec     menu_repeat_delay
                 jns     short loc_13941
-                mov     byte_1F853, 0Bh
+                mov     menu_repeat_delay, 0Bh
                 test    al, 1
                 jz      short loc_13974
                 mov     dx, rucksack_selected_index
@@ -8510,7 +8512,7 @@ loc_13B3D:                              ; CODE XREF: anim_update_all:loc_13BC1�
                 cmp     byte ptr es:[di+16h], 6
                 jnz     short loc_13B87
                 xor     dh, dh
-                mov     dl, byte_1F827+7
+                mov     dl, player_anim_frame
                 sub     si, 2
                 call    sprite_load_from_vram ; dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py.
                 mov     di, si
@@ -9084,7 +9086,7 @@ loc_13EB1:                              ; CODE XREF: thing_detach+3F↑j
                 mov     ax, 5
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
-                mov     word_1F3A0, cx
+                mov     detached_thing_id, cx
                 xor     dx, dx
                 xor     bp, bp
 
@@ -10147,7 +10149,7 @@ loc_14449:                              ; CODE XREF: table_record_append+1C↑j
 
 loc_1444F:                              ; CODE XREF: table_record_delete_bytes+23↑j
                 mov     delete_byte_count, ax
-                mov     word_1F8D4, bp
+                mov     delete_byte_offset, bp
                 mov     bp, [si+2]
                 add     bp, bx
                 mov     [si], cx
@@ -10165,8 +10167,8 @@ loc_1444F:                              ; CODE XREF: table_record_delete_bytes+2
                 mov     di, ax
                 sub     ax, bp
                 mov     cx, delete_byte_count
-                sub     cx, word_1F8D4
-                mov     word_1F8D6, cx
+                sub     cx, delete_byte_offset
+                mov     delete_tail_bytes, cx
                 add     ax, cx
                 jz      short loc_1448D
                 call    table_data_shift_up ; Moves ax bytes upward inside the data segment ds:784 (copies from the end with the direction flag set).
@@ -10180,7 +10182,7 @@ loc_1448D:                              ; CODE XREF: table_record_delete_bytes+6
                 pop     si
                 sub     cx, delete_byte_count
                 push    cx
-                sub     bp, word_1F8D6
+                sub     bp, delete_tail_bytes
                 mov     table_record_data_ptr, bp ; ds offset of the data of the record last stored by table_record_store.
                 push    si
                 push    di
@@ -10237,7 +10239,7 @@ loc_144E5:                              ; CODE XREF: table_record_delete_bytes+1
 
 loc_144EB:                              ; CODE XREF: table_record_delete_bytes+BF↑j
                 mov     delete_byte_count, ax
-                mov     word_1F8D4, bp
+                mov     delete_byte_offset, bp
                 mov     bp, [si+2]
                 add     bp, bx
                 mov     [si], cx
@@ -10249,7 +10251,7 @@ loc_144EB:                              ; CODE XREF: table_record_delete_bytes+B
                 add     si, cx
                 mov     [di+0Ah], si
                 add     si, bx
-                add     bp, word_1F8D4
+                add     bp, delete_byte_offset
                 mov     table_record_data_ptr, bp ; ds offset of the data of the record last stored by table_record_store.
                 sub     delete_byte_count, cx
                 push    di
@@ -10381,7 +10383,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A2↓p
                 pop     bx
                 pop     ax
                 jb      short loc_14624
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_14624
                 or      ax, ax
                 jz      short loc_14621
@@ -10413,7 +10415,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A2↓p
                 pop     bx
                 pop     ax
                 jb      short loc_14624
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_14624
                 mov     si, dx
                 mov     cx, [si+0Eh]
@@ -10446,7 +10448,7 @@ savegame_write_section proc near        ; CODE XREF: savegame_write_file+A2↓p
                 pop     bx
                 pop     ax
                 jb      short loc_14624
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_14624
 
 loc_14621:                              ; CODE XREF: savegame_write_section+39↑j
@@ -10500,9 +10502,9 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+C9↓p
                 pop     bx
                 pop     ax
                 jb      short loc_146D4
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_146D4
-                mov     ax, word_1FBD2
+                mov     ax, savegame_read_buffer
                 mov     [di+0Ah], ax
                 or      ax, ax
                 jz      short loc_146D1
@@ -10535,7 +10537,7 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+C9↓p
                 pop     bx
                 pop     ax
                 jb      short loc_146D4
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_146D4
                 mov     di, dx
                 mov     cx, [di+0Eh]
@@ -10568,7 +10570,7 @@ savegame_read_table proc near           ; CODE XREF: savegame_read_file+C9↓p
                 pop     bx
                 pop     ax
                 jb      short loc_146D4
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_146D4
 
 loc_146D1:                              ; CODE XREF: savegame_read_table+40↑j
@@ -10669,8 +10671,8 @@ loc_14720:                              ; CODE XREF: room_setup_walls+7↑j
                 mov     [bx+0Ah], ax
                 mov     [bx+0Ch], ax
                 mov     [bx+0Eh], ax
-                mov     word_1F1C4, 0
-                mov     word_1F1C6, 0
+                mov     collision_door_test_ptr, 0 ; 0, or the door-zone routine collision_test jumps to.
+                mov     collision_cached_door_test_ptr, 0 ; The same for collision_test_cached.
                 mov     si, wall_draw_list_ptr
                 mov     bx, room_record_ptr ; ds:005E - pointer to the current room's record (MP2 section 0 record: +4 width, +5 height).
                 mov     al, [bx+14h]
@@ -10680,8 +10682,8 @@ loc_14720:                              ; CODE XREF: room_setup_walls+7↑j
                 mov     scratch_word_0, 0 ; Work word reused by unrelated routines.
                 mov     scratch_word_1, 0
                 mov     scratch_word_2, 0
-                mov     word_1F38A, 1
-                mov     word_1F38C, 0
+                mov     wall_step_x, 1
+                mov     wall_step_y, 0
                 push    scratch_word_6
 
 loc_14783:                              ; CODE XREF: room_setup_walls+24D↓j
@@ -10711,7 +10713,7 @@ loc_14794:                              ; CODE XREF: room_setup_walls:loc_1478F�
                 mov     bp, scratch_word_1
                 xor     ch, ch
                 mov     cl, [di]
-                cmp     word_1F38A, 0
+                cmp     wall_step_x, 0
                 jnz     short loc_147CA
                 add     dx, cx
                 mov     scratch_word_0, dx ; Work word reused by unrelated routines.
@@ -10768,10 +10770,10 @@ loc_14805:                              ; CODE XREF: room_setup_walls+E8↑j
                 add     si, ax
                 sub     si, 4
                 mov     ax, [si]
-                mov     word_1F1C4, ax
+                mov     collision_door_test_ptr, ax ; 0, or the door-zone routine collision_test jumps to.
                 mov     si, 1A67h
                 mov     ax, [si]
-                mov     word_1F1C6, ax
+                mov     collision_cached_door_test_ptr, ax ; The same for collision_test_cached.
                 pop     ax
                 pop     si
                 mov     dx, scratch_word_0 ; Work word reused by unrelated routines.
@@ -10899,9 +10901,9 @@ loc_14949:                              ; CODE XREF: room_setup_walls+78↑j
 
 loc_14964:                              ; CODE XREF: room_setup_walls+24B↑j
                 mov     scratch_word_2, 0
-                mov     ax, word_1F38A
+                mov     ax, wall_step_x
                 add     scratch_word_0, ax ; Work word reused by unrelated routines.
-                mov     ax, word_1F38C
+                mov     ax, wall_step_y
                 add     scratch_word_1, ax
                 mov     ax, scratch_word_1
                 cmp     al, [bx+5]
@@ -10920,9 +10922,9 @@ loc_1498B:                              ; CODE XREF: room_setup_walls+272↑j
                 add     di, 0A0h
                 mov     scratch_word_6, di
                 mov     ax, scratch_word_0 ; Work word reused by unrelated routines.
-                mov     word_1F38A, ax
+                mov     wall_step_x, ax
                 mov     ax, scratch_word_1
-                mov     word_1F38C, ax
+                mov     wall_step_y, ax
                 jmp     loc_14783
 ; ---------------------------------------------------------------------------
 
@@ -11023,7 +11025,7 @@ object_entries_build proc near          ; CODE XREF: room_build_objects:loc_14A0
                 assume es:seg002
                 mov     cx, 300h
                 xor     ax, ax
-                mov     byte_1F766, al
+                mov     arrival_pending_flag, al
                 rep stosw
                 mov     dx, 10h
                 mov     cx, 60h ; '`'
@@ -11093,7 +11095,7 @@ loc_14AC1:                              ; CODE XREF: object_entries_build+212↓
 loc_14AEB:                              ; CODE XREF: object_entries_build+B8↑j
                 test    al, 8
                 jz      short loc_14AF2
-                mov     byte_1F766, al
+                mov     arrival_pending_flag, al
 
 loc_14AF2:                              ; CODE XREF: object_entries_build+BF↑j
                 mov     dx, [di+6]
@@ -11272,7 +11274,7 @@ loc_14C43:                              ; CODE XREF: object_entries_build+10B↑
                 pop     scratch_word_7
                 or      ax, ax
                 jns     short loc_14CB5
-                cmp     byte_1F766, 0
+                cmp     arrival_pending_flag, 0
                 jz      short locret_14CB8
                 jmp     short loc_14CAF
 ; ---------------------------------------------------------------------------
@@ -11752,7 +11754,7 @@ wall_tile_entry_add proc near           ; CODE XREF: room_setup_walls+161↑p
                 push    es
                 push    ds
                 xor     ah, ah
-                mov     al, byte_1F76A
+                mov     al, room_size_x
                 mul     bp
                 mov     bx, ax
                 mov     ax, scratch_word_2
@@ -12454,7 +12456,7 @@ object_overlap_matrix_update endp
 ; Draws one object entry (di) with its overlapping entries, through the body of object_entries_draw_step; used by object_redraw.
 
 object_draw_one proc near               ; CODE XREF: object_redraw+171↓p
-                mov     byte_1F827+6, 1
+                mov     draw_step_flagged_pass, 1
                 mov     cx, 1
                 mov     ax, [di+16h]
                 mov     bx, overlap_matrix_ptr
@@ -12471,7 +12473,7 @@ object_draw_one endp
 
 object_entries_draw_step_flagged proc near ; CODE XREF: game_step+98↑p
                                         ; screen_redraw_from_backup+12↑p
-                mov     byte_1F827+6, 1
+                mov     draw_step_flagged_pass, 1
                 jmp     short loc_1546A
 object_entries_draw_step_flagged endp
 
@@ -12482,7 +12484,7 @@ object_entries_draw_step_flagged endp
 
 object_entries_draw_step proc near      ; CODE XREF: game_step:loc_10316↑p
                                         ; screen_redraw_from_backup:loc_13692↑p
-                mov     byte_1F827+6, 0
+                mov     draw_step_flagged_pass, 0
 
 loc_1546A:                              ; CODE XREF: object_entries_draw_step_flagged+5↑j
                 mov     di, object_array_ptr ; ds:002A - offset of the array of 50-byte object entries of the current room (1E40h in level 1); ds:0224 = number of entries (19 in level 1 room 0).
@@ -12505,7 +12507,7 @@ loc_15483:                              ; CODE XREF: object_entries_draw_step+19
 ; ---------------------------------------------------------------------------
 
 loc_1548D:                              ; CODE XREF: object_entries_draw_step+23↑j
-                cmp     byte_1F827+6, 0
+                cmp     draw_step_flagged_pass, 0
                 jz      short loc_154B8
                 test    byte ptr [di+27h], 4
                 jz      short loc_154A3
@@ -12636,7 +12638,7 @@ loc_15558:                              ; CODE XREF: object_redraw_composed+3E�
                 cmp     ax, redraw_composed_self
                 jz      short loc_15558
                 mov     di, ax
-                cmp     byte_1F827+6, 0
+                cmp     draw_step_flagged_pass, 0
                 jz      short loc_15575
                 cmp     byte ptr [di+20h], 5
                 jnz     short loc_15558
@@ -13344,7 +13346,7 @@ object_project  proc near               ; CODE XREF: object_moved_update+17↑p
                 mov     cl, 7
                 and     dl, cl
                 and     dh, cl
-                mov     al, byte_1F76A
+                mov     al, room_size_x
                 mul     bh
                 add     al, bl
                 adc     ah, 0
@@ -13887,7 +13889,7 @@ message_layout_draw_scroll endp
 
 message_layout_draw proc near           ; CODE XREF: table_overflow_check+42↑p
                                         ; rucksack_describe_selected+A5↑p ...
-                mov     byte_1F797, 0
+                mov     message_scroll_layout, 0 ; Set while a scrolling message is laid out, so box_draw_tiles records the box.
 
 loc_15DD0:                              ; CODE XREF: message_layout_draw_scroll+8↑j
                 push    ax
@@ -13902,7 +13904,7 @@ loc_15DD0:                              ; CODE XREF: message_layout_draw_scroll+
 
 loc_15DD9:                              ; CODE XREF: seg000:5DBF↑j
                 xor     ah, ah
-                cmp     byte_1F827, 0
+                cmp     message_box_placement, 0
                 jnz     short loc_15DFF
                 push    ax
                 call    str_length      ; dx = strlen(di).
@@ -13976,7 +13978,7 @@ loc_15E45:                              ; CODE XREF: message_layout_draw+77↑j
                 pop     dx
                 mov     ax, 20h ; ' '
                 mov     dl, 14h
-                cmp     byte_1F827, 0
+                cmp     message_box_placement, 0
                 jz      short loc_15E8C
                 js      short loc_15E85
                 mov     ax, 0D0h
@@ -13993,7 +13995,7 @@ loc_15E85:                              ; CODE XREF: message_layout_draw+B1↑j
 loc_15E8C:                              ; CODE XREF: message_layout_draw+AF↑j
                 push    bx
                 xor     bh, bh
-                mov     bl, byte_1F798
+                mov     bl, message_slot
                 shl     bx, 1
                 shl     bx, 1
                 shl     bx, 1
@@ -15299,10 +15301,10 @@ loc_16673:                              ; CODE XREF: push_group_collect_rec+81�
                 pop     cx
                 mov     bp, di
                 mov     bx, [di+8]
-                mov     cl, byte_1F846
+                mov     cl, push_parent_z
                 push    cx
                 mov     al, [bx+4]
-                mov     byte_1F846, al
+                mov     push_parent_z, al
                 mov     cl, [si]
                 dec     cl
                 add     si, 2
@@ -15483,7 +15485,7 @@ loc_167CA:                              ; CODE XREF: push_group_collect_rec+10D�
 
 loc_167CE:                              ; CODE XREF: push_group_collect_rec+1F6↑j
                 pop     bx
-                mov     byte_1F846, bl
+                mov     push_parent_z, bl
                 or      al, al
                 pop     ds
                 pop     es
@@ -15535,7 +15537,7 @@ loc_16805:                              ; CODE XREF: move_object_group+21↑j
                 pushf
                 or      byte ptr [bx+12h], 20h
                 popf
-                cmp     word_1F71C, 0
+                cmp     mover_thing_id, 0 ; 0 while the player is the one pushing.
                 jnz     short loc_1682C
                 test    byte ptr [bx+23h], 1
                 pushf
@@ -15676,7 +15678,7 @@ loc_168F0:                              ; CODE XREF: cast_held_spell+55↑j
                 inc     event_queue_count ; Count of queued events (3-word entries, queue pointer ds:5A).
                 pop     si
                 call    panel_refresh_both_pages ; Marks the panel for redraw and draws it (panel_refresh_page), on both video pages when they differ.
-                mov     byte_1F76C, 1
+                mov     spell_cast_flag, 1
 
 loc_1691B:                              ; CODE XREF: cast_held_spell+12C↓j
                 mov     scratch_word_4, es
@@ -15835,13 +15837,13 @@ launch_projectile proc near             ; CODE XREF: cast_held_spell+107↑p
                 mov     current_object, ax ; Thing record the current script or event works on.
                 mov     cl, player_facing_bits ; Direction bits of the player's last move; indexes the frame table at ds:FAC6 and gives the throw direction.
                 and     cx, 0Fh
-                mov     byte_1F842, cl
+                mov     shot_direction, cl
                 cmp     byte ptr [bx+4], 0
                 jnz     short loc_16A67
                 xor     ah, ah
                 mov     al, [di+0Dh]
                 add     di, ax
-                mov     al, byte_1F842
+                mov     al, shot_direction
                 shl     al, 1
                 mov     si, 0FE1Fh
                 add     si, ax
@@ -15895,7 +15897,7 @@ loc_16A9B:                              ; CODE XREF: launch_projectile+35↑j
                 mov     ax, shot_thing
                 xchg    al, ah
                 stosw
-                mov     al, byte_1F842
+                mov     al, shot_direction
                 mov     [di], al
                 mov     si, 0FE0Eh
                 call    spawn_at_thing_dir ; ACL op 2Ch / TAD service 2: spawns thing A at the place of the current thing, moved by direction index B, in room R.
@@ -16406,7 +16408,7 @@ loc_16DDF:                              ; CODE XREF: jump_fall_step+9B↑j
                 pop     di
                 jnz     short loc_16E46
                 mov     ax, [si+2Eh]
-                mov     word_1F71C, ax
+                mov     mover_thing_id, ax ; 0 while the player is the one pushing.
                 call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E).
                 pop     ds
                 pop     es
@@ -16606,7 +16608,7 @@ creature_move   proc near               ; CODE XREF: game_step:loc_1046C↑p
                 mov     scratch_word_8, ax
 
 loc_16F6D:                              ; CODE XREF: creature_move+649↓j
-                mov     word_1F8D2, bx
+                mov     creature_entry_ptr, bx
                 cmp     word ptr [bx], 0
                 jns     short loc_16F79
                 jmp     loc_1758D
@@ -16662,11 +16664,11 @@ loc_16FBE:                              ; CODE XREF: creature_move+57↑j
                 mov     al, [si+0Dh]
                 add     di, ax
                 mov     al, [di+3]
-                mov     byte_1F83B, al
+                mov     creature_saved_moves_x, al
                 mov     al, [di+4]
-                mov     byte_1F83C, al
+                mov     creature_saved_moves_y, al
                 mov     al, [di+5]
-                mov     byte_1F83D, al
+                mov     creature_saved_moves_z, al
                 mov     al, [di]
                 or      al, al
                 jz      short loc_16FF8
@@ -17310,7 +17312,7 @@ loc_1741E:                              ; CODE XREF: creature_move+2A3↑j
                 push    di
                 push    si
                 mov     ax, [bx+2Eh]
-                mov     word_1F71C, ax
+                mov     mover_thing_id, ax ; 0 while the player is the one pushing.
                 mov     di, bp
                 call    collision_test_al0 ; Entry of the collision test at 1000:16D3..: the same code with al = 0 in ds:6EB (the value subtracted from the top of the box).
                 pop     si
@@ -17406,11 +17408,11 @@ loc_174BF:                              ; CODE XREF: creature_move+547↑j
 
 loc_174CB:                              ; CODE XREF: creature_move+28F↑j
                                         ; creature_move+561↑j
-                mov     al, byte_1F83B
+                mov     al, creature_saved_moves_x
                 mov     [di+3], al
-                mov     al, byte_1F83C
+                mov     al, creature_saved_moves_y
                 mov     [di+4], al
-                mov     al, byte_1F83D
+                mov     al, creature_saved_moves_z
                 mov     [di+5], al
                 jmp     short loc_17547
 ; ---------------------------------------------------------------------------
@@ -17525,7 +17527,7 @@ loc_1757D:                              ; CODE XREF: creature_move+5EA↑j
 
 loc_1758D:                              ; CODE XREF: creature_move+14↑j
                                         ; creature_move+44↑j ...
-                mov     bx, word_1F8D2
+                mov     bx, creature_entry_ptr
                 mov     ax, [bx]
                 cmp     ax, 0FFFEh
                 jz      short locret_175AE
@@ -18948,7 +18950,7 @@ acl_op_21_toggle_current_flag0 endp
 
 acl_op_58       proc near
                 lodsb
-                cmp     al, byte_1F850
+                cmp     al, room_zone_id
                 jnz     short loc_17DB0
                 jmp     short loc_17D94
 ; ---------------------------------------------------------------------------
@@ -19073,11 +19075,11 @@ spawn_at_thing_dir proc near            ; CODE XREF: launch_projectile+80↑p
                 push    bx
                 push    bp
                 xor     cl, cl
-                cmp     byte_1F848, 0
+                cmp     spawn_override_x, 0
                 jz      short loc_17E53
-                mov     dl, byte_1F848
-                mov     dh, byte_1F849
-                mov     ch, byte_1F84A
+                mov     dl, spawn_override_x
+                mov     dh, spawn_override_y
+                mov     ch, spawn_override_z
                 xor     ah, ah
 
 loc_17E53:                              ; CODE XREF: spawn_at_thing_dir+27↑j
@@ -19304,7 +19306,7 @@ loc_17FB0:                              ; CODE XREF: acl_op_25_change_room+5F↑
                 call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1.
 
 loc_17FFC:                              ; CODE XREF: acl_op_25_change_room+43↑j
-                mov     byte_1F780, 1
+                mov     room_change_pending, 1
                 pop     si
                 retn
 acl_op_25_change_room endp
@@ -19350,7 +19352,7 @@ thing_place_into_room proc near         ; CODE XREF: verb_chest_toggle+A9↑p
                 inc     si
 
 loc_18035:                              ; CODE XREF: acl_op_49_move_thing_to_thing+1F↑j
-                mov     word_1F8DA, bp
+                mov     placing_thing_id, bp
                 push    dx
                 push    cx
                 push    ax
@@ -19406,7 +19408,7 @@ loc_1807F:                              ; CODE XREF: thing_place_into_room+3F↑
 loc_1808E:                              ; CODE XREF: thing_place_into_room+59↑j
                                         ; thing_place_into_room+63↑j
                 mov     cl, ah
-                mov     ax, word_1F8DA
+                mov     ax, placing_thing_id
                 call    thing_add_to_room ; Adds the thing to the thing list of room cl: sets its position record, raises the room counters and appends it to table 5; dl = FFh when the room is full.
                 pop     di
                 pop     si
@@ -19664,9 +19666,9 @@ acl_op_09_room_event_19 endp
 
 acl_op_2A_set_oneshot_timer proc near
                 lodsb
-                mov     byte_1F835, al
+                mov     oneshot_timer_arg, al ; 0FFh = not running.
                 lodsb
-                mov     byte_1F834, al
+                mov     oneshot_timer_count, al
                 retn
 acl_op_2A_set_oneshot_timer endp
 
@@ -19688,7 +19690,7 @@ acl_op_2D_change_energy endp
 
 energy_change   proc near               ; CODE XREF: verb_chest_toggle+1E↑p
                                         ; verb_drink+A4↑p ...
-                cmp     byte_1F7C2, 0
+                cmp     immortal_flag, 0 ; Energy does not change.
                 jnz     short locret_18205
                 mov     dx, energy      ; Player energy (maximum in energy_max).
                 push    ax
@@ -20876,7 +20878,7 @@ loc_187D1:                              ; CODE XREF: text_draw+4B↑j
 
 loc_187E1:                              ; CODE XREF: text_draw+47↑j
                                         ; text_draw+5D↑j
-                cmp     byte_1F827+2, 0
+                cmp     text_draw_unused_flag, 0 ; Tested and cleared by text_draw; both branches do the same.
                 jnz     short loc_187EE
                 jmp     short loc_187EE
 ; ---------------------------------------------------------------------------
@@ -20929,7 +20931,7 @@ loc_1882B:                              ; CODE XREF: text_draw+45↑j
 ; ---------------------------------------------------------------------------
 
 loc_18831:                              ; CODE XREF: text_draw+41↑j
-                mov     byte_1F827+2, 0
+                mov     text_draw_unused_flag, 0 ; Tested and cleared by text_draw; both branches do the same.
                 pop     ds
                 pop     es
                 pop     di
@@ -21403,9 +21405,9 @@ box_draw_tiles  proc near               ; CODE XREF: rucksack_grid+83↑p
                 mov     bl, dl
                 mov     box_cursor_y, bx
                 mov     box_left_x, ax
-                mov     byte_1F827+3, cl
-                mov     byte_1F827+4, dh
-                cmp     byte_1F797, 0
+                mov     box_middle_tiles, cl
+                mov     box_rows_left, dh
+                cmp     message_scroll_layout, 0 ; Set while a scrolling message is laid out, so box_draw_tiles records the box.
                 jz      short loc_18ADB
                 mov     message_box_columns, cx
                 mov     bl, dh
@@ -21422,13 +21424,13 @@ box_draw_tiles  proc near               ; CODE XREF: rucksack_grid+83↑p
                 shl     bx, 1
                 shl     bx, 1
                 add     ax, bx
-                mov     word_1F6E8, ax
+                mov     message_box_vram_offset, ax
 
 loc_18ADB:                              ; CODE XREF: box_draw_tiles+2C↑j
                 mov     si, 0FA1Ah
                 call    box_row_draw    ; box_draw_tiles: draws one row of a text box from tile ids at ds:si: the left edge, ds:6BA middle tiles and the right edge, then moves down 8 rows.
                 call    box_row_draw    ; box_draw_tiles: draws one row of a text box from tile ids at ds:si: the left edge, ds:6BA middle tiles and the right edge, then moves down 8 rows.
-                cmp     byte_1F827+4, 0
+                cmp     box_rows_left, 0
                 jz      short loc_18B34
 
 loc_18AEB:                              ; CODE XREF: box_draw_tiles+AB↓j
@@ -21439,13 +21441,13 @@ loc_18AEB:                              ; CODE XREF: box_draw_tiles+AB↓j
                 mov     al, ds:[bp+si]
                 call    box_glyph_draw_entry ; A second entry into box_glyph_draw with the same effect.
                 add     si, 8
-                mov     al, byte_1F827+3
-                mov     byte_1F827+5, al
+                mov     al, box_middle_tiles
+                mov     box_tiles_left, al
 
 loc_18B04:                              ; CODE XREF: box_draw_tiles+87↓j
                 mov     ax, 0Dh
                 call    box_glyph_draw  ; box_draw_tiles: draws tile al of the box font (ds:0A4, 20h bytes each) at ds:26E / 270 with glyph_blit_planes and moves 8 pixels right.
-                dec     byte_1F827+5
+                dec     box_tiles_left
                 jnz     short loc_18B04
                 xor     ax, ax
                 mov     dx, 7
@@ -21457,7 +21459,7 @@ loc_18B04:                              ; CODE XREF: box_draw_tiles+87↓j
                 add     box_cursor_y, 8
                 mov     ax, box_left_x
                 mov     box_cursor_x, ax
-                dec     byte_1F827+4
+                dec     box_rows_left
                 jnz     short loc_18AEB
 
 loc_18B34:                              ; CODE XREF: box_draw_tiles+62↑j
@@ -21483,15 +21485,15 @@ box_draw_tiles  endp
 
 box_row_draw    proc near               ; CODE XREF: box_draw_tiles+57↑p
                                         ; box_draw_tiles+5A↑p ...
-                mov     al, byte_1F827+3
-                mov     byte_1F827+5, al
+                mov     al, box_middle_tiles
+                mov     box_tiles_left, al
                 lodsb
                 call    box_glyph_draw_entry ; A second entry into box_glyph_draw with the same effect.
                 lodsb
 
 loc_18B52:                              ; CODE XREF: box_row_draw+12↓j
                 call    box_glyph_draw  ; box_draw_tiles: draws tile al of the box font (ds:0A4, 20h bytes each) at ds:26E / 270 with glyph_blit_planes and moves 8 pixels right.
-                dec     byte_1F827+5
+                dec     box_tiles_left
                 jnz     short loc_18B52
                 lodsb
                 call    box_glyph_draw_entry ; A second entry into box_glyph_draw with the same effect.
@@ -27923,7 +27925,7 @@ loc_1B3CE:                              ; CODE XREF: load_cadaver_ini+EE↑j
                 push    ds
                 mov     bx, ax
                 mov     ax, seg seg003
-                mov     word ptr cs:dword_11494+2, ax
+                mov     word ptr cs:sound_driver_init_ptr+2, ax
                 mov     word ptr cs:timer_callback+2, ax ; Optional far pointer called from the timer ISR; segment 0 = none.
                 mov     ds, ax
                 assume ds:seg003
@@ -27942,7 +27944,7 @@ loc_1B3CE:                              ; CODE XREF: load_cadaver_ini+EE↑j
                 mov     ah, 3Eh
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
-                call    cs:dword_11494
+                call    cs:sound_driver_init_ptr
                 or      al, al
                 jz      short loc_1B412
                 xor     ax, ax
@@ -29580,12 +29582,12 @@ level_read_bitmap_block proc near       ; CODE XREF: level_read_things+64↑p
                 mov     cx, 4
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
                 call    near ptr mjm_read ; far. Read cx bytes to ds:dx from the open data file. If the header method word cs:C8F3 == 316Dh ('m','1') the data is run through the PKWARE DCL explode coroutine (stack swap), otherwise plain DOS read (int 21h/3Fh).
-                mov     ax, word_20226
+                mov     ax, bitmap_block_width_words
                 xchg    al, ah
-                mov     word_20226, ax
-                mov     bx, word_20228
+                mov     bitmap_block_width_words, ax
+                mov     bx, bitmap_block_height
                 xchg    bl, bh
-                mov     word_20228, bx
+                mov     bitmap_block_height, bx
                 shl     ax, 1
                 shl     ax, 1
                 shl     ax, 1
@@ -29686,11 +29688,11 @@ tad_routines_load proc near             ; CODE XREF: start+D6↑p
                 mov     ax, 6019h
                 mov     word ptr tad_hook_ptr, ax
                 mov     ax, seg seg007
-                mov     word_1FCFE, ax
+                mov     tad_routines_segment, ax
                 mov     word ptr tad_thunk_ptr+2, ax ; Far pointer to the call thunk of the loaded TAD code.
                 mov     tad_data_table_segment, ax ; Segment of the data table returned by the TAD init stub.
                 mov     ax, 0
-                mov     word_1FD00, ax
+                mov     tad_routines_offset, ax
                 mov     ax, ds
                 mov     es, ax
                 assume es:seg002
@@ -29818,9 +29820,9 @@ game_load       proc near               ; CODE XREF: save_load_hotkeys+53↑p
                 mov     savegame_file_handle, 0FFFFh
                 call    savegame_read_file ; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
                 js      short loc_1C00A
-                test    byte_1F84B, 1
+                test    room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 pushf
-                or      byte_1F84B, 1
+                or      room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 popf
                 call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 xor     ax, ax
@@ -29870,9 +29872,9 @@ savegame_load_and_enter proc near       ; CODE XREF: start+87↑p
                 mov     savegame_file_handle, 0FFFEh
                 call    savegame_read_file ; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
                 js      short loc_1C051
-                test    byte_1F84B, 1
+                test    room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 pushf
-                or      byte_1F84B, 1
+                or      room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 popf
                 call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 xor     ax, ax
@@ -29923,7 +29925,7 @@ loc_1C071:                              ; CODE XREF: savegame_write_file+15↑j
                 mov     ds, ax
                 assume ds:seg010
                 mov     cx, 0
-                mov     cs:word_1117B, cx
+                mov     cs:critical_error_flag, cx ; Cleared before a DOS call and tested after it.
                 mov     ax, 3C00h
                 int     21h             ; DOS - 2+ - CREATE A FILE WITH HANDLE (CREAT)
                                         ; CX = attributes for file
@@ -29938,7 +29940,7 @@ loc_1C071:                              ; CODE XREF: savegame_write_file+15↑j
 ; ---------------------------------------------------------------------------
 
 loc_1C0A4:                              ; CODE XREF: savegame_write_file+48↑j
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 jns     short loc_1C0AF
                 jmp     loc_1C178
 ; ---------------------------------------------------------------------------
@@ -29958,7 +29960,7 @@ loc_1C0AF:                              ; CODE XREF: savegame_write_file+53↑j
                 mov     [si+7], al
                 mov     cx, 8
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
@@ -29968,7 +29970,7 @@ loc_1C0AF:                              ; CODE XREF: savegame_write_file+53↑j
 ; ---------------------------------------------------------------------------
 
 loc_1C0EC:                              ; CODE XREF: savegame_write_file+90↑j
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 jns     short loc_1C0F7
                 jmp     loc_1C178
 ; ---------------------------------------------------------------------------
@@ -29999,13 +30001,13 @@ loc_1C0F7:                              ; CODE XREF: savegame_write_file+9B↑j
                 sub     cx, dx
                 mov     cx, cx
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to write, DS:DX -> buffer
                 jb      short loc_1C178
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C178
                 mov     bx, data_file_handle ; DOS handle of the open data or savegame file.
                 mov     ah, 3Eh
@@ -30273,7 +30275,7 @@ loc_1C2C2:                              ; CODE XREF: savegame_read_file+85↑j
                 pop     cx
                 pop     bx
                 pop     ax
-                mov     al, byte_1FBD5
+                mov     al, savegame_header_level
                 cmp     al, level_index ; Current level index (0-based); the next level number is operand + 2.
                 jz      short loc_1C2FA
                 call    nullsub_1
@@ -30540,14 +30542,14 @@ loc_1C44C:                              ; CODE XREF: open_data_file+5A↓j
                 mov     al, [bp+0Ah]
                 push    ax
                 mov     dx, sp
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 mov     ax, 3D00h
                 int     21h             ; DOS - 2+ - OPEN DISK FILE WITH HANDLE
                                         ; DS:DX -> ASCIZ filename
                                         ; AL = access mode
                                         ; 0 - read
                 jb      short loc_1C47C
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 jz      short loc_1C4A6
 
 loc_1C47C:                              ; CODE XREF: open_data_file+28↑j
@@ -30596,7 +30598,7 @@ loc_1C4A6:                              ; CODE XREF: open_data_file+30↑j
 
 loc_1C4B4:                              ; CODE XREF: open_data_file↑j
                 push    si
-                mov     cs:word_1C8E3, 0
+                mov     cs:mjm_decoder_active, 0
                 xor     ah, ah
                 mov     si, dx
 
@@ -30618,14 +30620,14 @@ loc_1C4C0:                              ; CODE XREF: open_data_file+7D↓j
 loc_1C4D7:                              ; CODE XREF: open_data_file+79↑j
                 or      ah, ah
                 jz      short loc_1C52A
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 mov     ax, 3D00h
                 int     21h             ; DOS - 2+ - OPEN DISK FILE WITH HANDLE
                                         ; DS:DX -> ASCIZ filename
                                         ; AL = access mode
                                         ; 0 - read
                 jb      short loc_1C51D
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C51D
                 mov     es:77Eh, ax
                 mov     bx, ax
@@ -30642,7 +30644,7 @@ loc_1C4D7:                              ; CODE XREF: open_data_file+79↑j
                 pop     ds
                 assume ds:nothing
                 jb      short loc_1C51D
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C51D
                 pop     si
                 mov     byte ptr [si-1], 3Fh ; '?'
@@ -30664,14 +30666,14 @@ loc_1C51D:                              ; CODE XREF: open_data_file+9D↑j
 ; ---------------------------------------------------------------------------
 
 loc_1C52A:                              ; CODE XREF: open_data_file+8F↑j
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 mov     ax, 3D00h
                 int     21h             ; DOS - 2+ - OPEN DISK FILE WITH HANDLE
                                         ; DS:DX -> ASCIZ filename
                                         ; AL = access mode
                                         ; 0 - read
                 jb      short loc_1C563
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C563
                 mov     es:77Eh, ax
                 mov     bx, ax
@@ -30688,7 +30690,7 @@ loc_1C52A:                              ; CODE XREF: open_data_file+8F↑j
                 pop     ds
                 assume ds:nothing
                 jb      short loc_1C563
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C563
                 pop     si
                 clc
@@ -30730,7 +30732,7 @@ input_key_ready proc near               ; CODE XREF: game_step+10A↑p
                 mov     dx, 0F8B8h
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 1
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
@@ -30826,7 +30828,7 @@ loc_1C5F5:                              ; CODE XREF: input_key_read+13↑j
                 mov     dx, 0F8B8h
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 1
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
@@ -30902,7 +30904,7 @@ input_joystick_stream proc near         ; CODE XREF: joystick_poll+95↑p
                 mov     dx, 0F8B8h
                 mov     bx, input_stream_handle ; DOS handle of the key stream file.
                 mov     cx, 2
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
@@ -30998,7 +31000,7 @@ input_joystick_stream endp ; sp-analysis failed
                 mov     ds, ax
                 assume ds:seg009
                 mov     cx, 4
-                mov     cs:word_1117B, 0
+                mov     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 add     word ptr ss:vram_row_offsets+3B10h, cx ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 mov     ah, 40h
                 int     21h             ; DOS - 2+ - WRITE TO FILE WITH HANDLE
@@ -31161,16 +31163,16 @@ mjm_read        proc far                ; CODE XREF: picture_load_aa00+26↑p
                 jnz     short loc_1C851
                 push    ds
                 mov     ax, ds
-                mov     cs:word_1C8E9, cx
-                mov     cs:word_1C8EB, ax
-                mov     cs:word_1C8ED, dx
-                mov     cs:word_1C8EF, 0
+                mov     cs:mjm_bytes_wanted, cx
+                mov     cs:mjm_dest_segment, ax
+                mov     cs:mjm_dest_offset, dx
+                mov     cs:mjm_bytes_done, 0
                 cli
-                mov     cs:word_1C8E7, sp
-                cmp     cs:word_1C8E3, 0
+                mov     cs:mjm_caller_sp, sp
+                cmp     cs:mjm_decoder_active, 0
                 jnz     short loc_1C861
-                mov     cs:word_1C8E5, 0
-                mov     cs:word_1C8E3, 1
+                mov     cs:mjm_chunk_left, 0
+                mov     cs:mjm_decoder_active, 1
                 mov     sp, 3B0Eh
                 sti
                 mov     ax, seg seg009
@@ -31190,9 +31192,9 @@ mjm_read        proc far                ; CODE XREF: picture_load_aa00+26↑p
                 or      ax, ax
                 jnz     short loc_1C845
                 cli
-                mov     sp, cs:word_1C8E7
+                mov     sp, cs:mjm_caller_sp
                 sti
-                mov     ax, cs:word_1C8EF
+                mov     ax, cs:mjm_bytes_done
                 pop     ds
                 assume ds:nothing
 
@@ -31204,7 +31206,7 @@ loc_1C843:                              ; CODE XREF: mjm_read+84↓j
 
 loc_1C845:                              ; CODE XREF: mjm_read+64↑j
                 cli
-                mov     sp, cs:word_1C8E7
+                mov     sp, cs:mjm_caller_sp
                 sti
                 xor     ax, ax
                 pop     ds
@@ -31220,77 +31222,77 @@ loc_1C851:                              ; CODE XREF: mjm_read+C↑j
                                         ; BX = file handle, CX = number of bytes to read
                                         ; DS:DX -> buffer
                 jb      short loc_1C843
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C84F
                 jmp     short loc_1C843
 ; ---------------------------------------------------------------------------
 
 loc_1C861:                              ; CODE XREF: mjm_read+32↑j
                                         ; mjm_read+D4↓j ...
-                mov     cx, cs:word_1C8E9
-                mov     ax, cs:word_1C8E5
+                mov     cx, cs:mjm_bytes_wanted
+                mov     ax, cs:mjm_chunk_left
                 or      ax, ax
                 jz      short loc_1C8A7
                 cmp     cx, ax
                 jbe     short loc_1C8B5
                 mov     cx, ax
-                sub     cs:word_1C8E9, ax
-                mov     cs:word_1C8E5, 0
-                mov     es, cs:word_1C8EB
-                mov     di, cs:word_1C8ED
-                mov     ds, cs:word_1C8F7
-                mov     si, cs:word_1C8F5
-                add     cs:word_1C8EF, cx
+                sub     cs:mjm_bytes_wanted, ax
+                mov     cs:mjm_chunk_left, 0
+                mov     es, cs:mjm_dest_segment
+                mov     di, cs:mjm_dest_offset
+                mov     ds, cs:mjm_chunk_segment
+                mov     si, cs:mjm_chunk_offset
+                add     cs:mjm_bytes_done, cx
                 rep movsb
-                mov     cs:word_1C8F5, si
-                mov     cs:word_1C8ED, di
+                mov     cs:mjm_chunk_offset, si
+                mov     cs:mjm_dest_offset, di
                 jmp     short loc_1C861
 ; ---------------------------------------------------------------------------
 
 loc_1C8A7:                              ; CODE XREF: mjm_read+9B↑j
                 cli
-                mov     cs:word_1C8E7, sp
-                mov     sp, cs:word_1C8F9
+                mov     cs:mjm_caller_sp, sp
+                mov     sp, cs:mjm_decoder_sp
                 sti
                 jmp     short loc_1C92D
 ; ---------------------------------------------------------------------------
 
 loc_1C8B5:                              ; CODE XREF: mjm_read+9F↑j
                 mov     ax, cx
-                sub     cs:word_1C8E5, ax
-                mov     es, cs:word_1C8EB
-                mov     di, cs:word_1C8ED
-                mov     ds, cs:word_1C8F7
-                mov     si, cs:word_1C8F5
-                add     cs:word_1C8EF, cx
+                sub     cs:mjm_chunk_left, ax
+                mov     es, cs:mjm_dest_segment
+                mov     di, cs:mjm_dest_offset
+                mov     ds, cs:mjm_chunk_segment
+                mov     si, cs:mjm_chunk_offset
+                add     cs:mjm_bytes_done, cx
                 rep movsb
-                mov     cs:word_1C8F5, si
-                mov     ax, cs:word_1C8EF
+                mov     cs:mjm_chunk_offset, si
+                mov     ax, cs:mjm_bytes_done
                 pop     ds
                 clc
                 retn
 ; ---------------------------------------------------------------------------
-word_1C8E3      dw 0                    ; DATA XREF: open_data_file+6B↑w
+mjm_decoder_active dw 0                 ; DATA XREF: open_data_file+6B↑w
                                         ; mjm_read+2C↑r ...
-word_1C8E5      dw 0                    ; DATA XREF: mjm_read+34↑w
+mjm_chunk_left  dw 0                    ; DATA XREF: mjm_read+34↑w
                                         ; mjm_read+95↑r ...
-word_1C8E7      dw 0                    ; DATA XREF: mjm_read+27↑w
+mjm_caller_sp   dw 0                    ; DATA XREF: mjm_read+27↑w
                                         ; mjm_read+67↑r ...
-word_1C8E9      dw 0                    ; DATA XREF: mjm_read+11↑w
+mjm_bytes_wanted dw 0                   ; DATA XREF: mjm_read+11↑w
                                         ; mjm_read:loc_1C861↑r ...
-word_1C8EB      dw 0                    ; DATA XREF: mjm_read+16↑w
+mjm_dest_segment dw 0                   ; DATA XREF: mjm_read+16↑w
                                         ; mjm_read+AF↑r ...
-word_1C8ED      dw 0                    ; DATA XREF: mjm_read+1A↑w
+mjm_dest_offset dw 0                    ; DATA XREF: mjm_read+1A↑w
                                         ; mjm_read+B4↑r ...
-word_1C8EF      dw 0                    ; DATA XREF: mjm_read+1F↑w
+mjm_bytes_done  dw 0                    ; DATA XREF: mjm_read+1F↑w
                                         ; mjm_read+6D↑r ...
 mjm_header      dd 0                    ; DATA XREF: mjm_read+5↑r
                                         ; The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.
-word_1C8F5      dw 0                    ; DATA XREF: mjm_read+BE↑r
+mjm_chunk_offset dw 0                   ; DATA XREF: mjm_read+BE↑r
                                         ; mjm_read+CA↑w ...
-word_1C8F7      dw 0                    ; DATA XREF: mjm_read+B9↑r
+mjm_chunk_segment dw 0                  ; DATA XREF: mjm_read+B9↑r
                                         ; mjm_read+F5↑r ...
-word_1C8F9      dw 0                    ; DATA XREF: mjm_read+DC↑r
+mjm_decoder_sp  dw 0                    ; DATA XREF: mjm_read+DC↑r
                                         ; mjm_read+14E↓w
 ; ---------------------------------------------------------------------------
 
@@ -31301,15 +31303,15 @@ dcl_write_cb:                           ; explode output callback (second argume
                 les     bx, [bp+6]
                 mov     cx, es:[bx]
                 lds     dx, [bp+0Ah]
-                mov     es, cs:word_1C8EB
+                mov     es, cs:mjm_dest_segment
                 push    si
                 push    di
                 cli
-                mov     cs:word_1C8F5, dx
-                mov     cs:word_1C8F7, ds
-                mov     cs:word_1C8E5, cx
-                mov     cs:word_1C8F9, sp
-                mov     sp, cs:word_1C8E7
+                mov     cs:mjm_chunk_offset, dx
+                mov     cs:mjm_chunk_segment, ds
+                mov     cs:mjm_chunk_left, cx
+                mov     cs:mjm_decoder_sp, sp
+                mov     sp, cs:mjm_caller_sp
                 sti
                 jmp     loc_1C861
 ; ---------------------------------------------------------------------------
@@ -31349,7 +31351,7 @@ arg_4           = dword ptr  0Ah
                                         ; BX = file handle, CX = number of bytes to read
                                         ; DS:DX -> buffer
                 jb      short loc_1C95D
-                cmp     cs:word_1117B, 0
+                cmp     cs:critical_error_flag, 0 ; Cleared before a DOS call and tested after it.
                 js      short loc_1C95D
                 pop     ds
                 pop     bp
@@ -31915,7 +31917,7 @@ loc_1D378:                              ; CODE XREF: video_setup_variant_45h+10�
                 jz      short loc_1D378
                 cli
                 mov     dx, 3C2h
-                mov     al, byte_2F0D0
+                mov     al, video_45h_misc_output
                 out     dx, al          ; EGA : misc cntl
                                         ; 0: 1=select 3BxH
                                         ; 1: 1=enable RAM
@@ -31928,7 +31930,7 @@ loc_1D378:                              ; CODE XREF: video_setup_variant_45h+10�
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 mov     al, 1
-                mov     ah, byte_2F0CF
+                mov     ah, video_45h_seq_clocking
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; sequencer reset.
                                         ; Bits of data 0-1 indicate asynchronous/synchronous reset.
@@ -31985,7 +31987,7 @@ loc_1D3C0:                              ; CODE XREF: video_setup_variant_69h+10�
                 jz      short loc_1D3C0
                 cli
                 mov     dx, 3C2h
-                mov     al, byte_2F0EB
+                mov     al, video_69h_misc_output
                 out     dx, al          ; EGA : misc cntl
                                         ; 0: 1=select 3BxH
                                         ; 1: 1=enable RAM
@@ -31998,7 +32000,7 @@ loc_1D3C0:                              ; CODE XREF: video_setup_variant_69h+10�
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 mov     al, 1
-                mov     ah, byte_2F0EA
+                mov     ah, video_69h_seq_clocking
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; sequencer reset.
                                         ; Bits of data 0-1 indicate asynchronous/synchronous reset.
@@ -33228,7 +33230,7 @@ loc_1DA8A:                              ; CODE XREF: room_enter+21↑j
                 mov     al, [di+2]
                 mov     room_timer, al  ; Room timer, counted down every 17 steps by room_timer_step; queues room event 14 at 0.
                 mov     al, [di+4]
-                mov     byte_1F76A, al
+                mov     room_size_x, al
                 test    byte ptr [di+17h], 40h
                 pushf
                 or      byte ptr [di+17h], 40h
@@ -33380,7 +33382,7 @@ loc_1DBBF:                              ; CODE XREF: room_enter+15A↑j
                 add     bx, 2
                 mov     si, player_object_entry_ptr
                 mov     bp, 0Fh
-                cmp     byte_1F77A, 0
+                cmp     arrival_door_side, 0
                 jz      short loc_1DBE4
                 test    last_move_keys, 1 ; Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.
                 jz      short loc_1DBDF
@@ -33407,9 +33409,9 @@ loc_1DBF0:                              ; CODE XREF: room_enter+189↑j
 
 loc_1DBF6:                              ; CODE XREF: room_enter+17D↑j
                                         ; room_enter+182↑j ...
-                mov     byte_1F77B, dl
-                mov     byte_1F77C, dh
-                mov     byte_1F77D, ch
+                mov     arrival_start_x, dl
+                mov     arrival_start_y, dh
+                mov     arrival_start_z, ch
 
 loc_1DC02:                              ; CODE XREF: room_enter+250↓j
                 mov     si, [bx]
@@ -33422,9 +33424,9 @@ loc_1DC02:                              ; CODE XREF: room_enter+250↓j
                 push    si
                 push    bp
                 mov     di, [di+8]
-                mov     dl, byte_1F77B
-                mov     dh, byte_1F77C
-                mov     ch, byte_1F77D
+                mov     dl, arrival_start_x
+                mov     dh, arrival_start_y
+                mov     ch, arrival_start_z
                 call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door).
                 jz      short loc_1DC46
                 pop     bp
@@ -33458,9 +33460,9 @@ loc_1DC46:                              ; CODE XREF: room_enter+1C4↑j
                 push    si
                 push    bp
                 mov     di, [di+8]
-                mov     dl, byte_1F77B
-                mov     dh, byte_1F77C
-                mov     ch, byte_1F77D
+                mov     dl, arrival_start_x
+                mov     dh, arrival_start_y
+                mov     ch, arrival_start_z
                 mov     bp, 3Fh ; '?'
                 call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door).
                 jz      short loc_1DC8D
@@ -33812,9 +33814,9 @@ room_entries_snapshot endp
 ; Unless ds:6DB bit 0 is set: walks the list of room_entries_snapshot and detaches (thing_detach, table_record_remove) the things whose flag byte has 40h or 80h.
 
 room_entries_discard_flagged proc near  ; CODE XREF: room_enter+6↑p
-                test    byte_1F84B, 1
+                test    room_entries_keep_flags, 1 ; Bit 0: room_entries_discard_flagged does nothing.
                 pushf
-                and     byte_1F84B, 0FEh
+                and     room_entries_keep_flags, 0FEh ; Bit 0: room_entries_discard_flagged does nothing.
                 popf
                 jnz     short locret_1DEC7
                 push    ax
@@ -34073,8 +34075,8 @@ rand_seed_from_ticks proc near          ; CODE XREF: random_range+E↑p
                 assume ds:seg009
                 call    bios_ticks_read ; Reads the BIOS tick counter (0040:006C, dx:ax) with interrupts off.
                 or      al, 1
-                mov     word_6B852, ax
-                mov     word_6B854, dx
+                mov     rand_state_lo, ax
+                mov     rand_state_hi, dx
                 pop     ds
                 assume ds:seg002
                 pop     dx
@@ -34114,18 +34116,18 @@ rand_next       proc near               ; CODE XREF: rand_next_seeded:loc_18877�
                 push    ds
                 mov     ds, cs:seg_1DFD3
                 assume ds:seg009
-                mov     bx, word_6B856
+                mov     bx, rand_multiplier_lo
                 mov     cx, bx
-                mov     ax, word_6B858
-                mul     word_6B852
+                mov     ax, rand_multiplier_hi
+                mul     rand_state_lo
                 xchg    ax, bx
-                mul     word_6B852
+                mul     rand_state_lo
                 add     bx, dx
                 xchg    ax, cx
-                mul     word_6B854
+                mul     rand_state_hi
                 add     ax, bx
-                mov     word_6B852, cx
-                mov     word_6B854, ax
+                mov     rand_state_lo, cx
+                mov     rand_state_hi, ax
                 pop     ds
                 assume ds:seg002
                 pop     dx
@@ -36303,10 +36305,12 @@ collision_cache_free_ptr dw 0           ; DATA XREF: collision_cache_clear+B↑w
                 db    0
 player_object_entry_ptr dw 0            ; DATA XREF: game_step+2F0↑r
                                         ; game_step+48B↑r ...
-word_1F1C4      dw 0                    ; DATA XREF: collision_test:loc_1176A↑r
+collision_door_test_ptr dw 0            ; DATA XREF: collision_test:loc_1176A↑r
                                         ; room_setup_walls+2D↑w ...
-word_1F1C6      dw 0                    ; DATA XREF: collision_test_cached:loc_11B08↑r
+                                        ; 0, or the door-zone routine collision_test jumps to.
+collision_cached_door_test_ptr dw 0     ; DATA XREF: collision_test_cached:loc_11B08↑r
                                         ; room_setup_walls+33↑w ...
+                                        ; The same for collision_test_cached.
 floor_origin_offset dw 0                ; DATA XREF: room_draw_floor+D↑r
                                         ; room_setup_floor_origin+2C↑w
 event_queue_base_ptr dw 0               ; DATA XREF: start+158↑r
@@ -36363,8 +36367,9 @@ event_queue_ptr dw 0                    ; DATA XREF: start+15B↑w
                                         ; Write pointer of the event queue (6 byte entries: type, object or argument, argument).
 action_queue_ptr dw 0                   ; DATA XREF: start+161↑w
                                         ; display_reset+12↑w ...
-word_1F1F8      dw 0                    ; DATA XREF: start:loc_101D2↑w
+jump_profile_step_ptr dw 0              ; DATA XREF: start:loc_101D2↑w
                                         ; game_step:loc_10492↑r ...
+                                        ; Next step of the jump or fall being played; 0 = none.
 jump_profile_table_ptr dw 0             ; DATA XREF: game_step+4A5↑r
                                         ; game_init_state+49↑w
 held_record_ptr dw 0                    ; DATA XREF: rucksack_open+CA↑r
@@ -36739,7 +36744,7 @@ map_origin_y    dw 0                    ; DATA XREF: map_show+5E↑w
 map_zoom        dw 0                    ; DATA XREF: game_init_state+4F↑w
                                         ; map_show+2E↑r ...
                                         ; Zoom factor of the map screen (initially 2).
-word_1F382      dw 0                    ; DATA XREF: map_show+18↑w
+map_saved_rand_state_hi dw 0            ; DATA XREF: map_show+18↑w
                                         ; map_show+69↑r
                 db    0
                 db    0
@@ -36747,9 +36752,9 @@ wall_block_id   dw 0                    ; DATA XREF: wall_sprite_select+4↑w
                                         ; room_setup_walls:loc_1489A↑r ...
 store_record_id dw 0                    ; DATA XREF: table_record_store+9↑w
                                         ; table_record_store:loc_142D8↑w ...
-word_1F38A      dw 0                    ; DATA XREF: room_setup_walls+5F↑w
+wall_step_x     dw 0                    ; DATA XREF: room_setup_walls+5F↑w
                                         ; room_setup_walls+A7↑r ...
-word_1F38C      dw 0                    ; DATA XREF: room_setup_walls+65↑w
+wall_step_y     dw 0                    ; DATA XREF: room_setup_walls+65↑w
                                         ; room_setup_walls+25D↑r ...
                 db    0
                 db    0
@@ -36772,7 +36777,7 @@ event_arg       dw 0                    ; DATA XREF: acl_dispatch_events+15↑w
                 db    0
 exit_count      dw 0                    ; DATA XREF: collision_test_objects+24↑r
                                         ; room_build_exits↑w ...
-word_1F3A0      dw 0                    ; DATA XREF: thing_detach+4E↑w
+detached_thing_id dw 0                  ; DATA XREF: thing_detach+4E↑w
 current_room    dw 0                    ; DATA XREF: game_step+7B2↑r
                                         ; game_step+7BB↑w ...
                                         ; Current room number (set by the change-room code, ACL pseudo address 048E).
@@ -36810,7 +36815,7 @@ score           dw 0                    ; DATA XREF: verb_read+77↑r
 score_hi        dw 0                    ; DATA XREF: verb_read+7A↑r
                                         ; verb_read+D8↑r ...
                                         ; High word of score.
-word_1F3C0      dw 0                    ; DATA XREF: map_show+F↑w
+map_saved_rand_state_lo dw 0            ; DATA XREF: map_show+F↑w
                                         ; map_show+70↑r
 panel_label_string_id dw 0              ; DATA XREF: object_touch+38↑r
                                         ; object_touch+43↑w ...
@@ -37617,7 +37622,7 @@ spawn_requests  dw 0                    ; DATA XREF: save_load_hotkeys+7↑r
                 db    0
 message_count   dw 0                    ; DATA XREF: messages_clear↑w
                                         ; message_scroll_show+37↑r ...
-word_1F6E8      dw 0                    ; DATA XREF: message_scroll_show+8B↑r
+message_box_vram_offset dw 0            ; DATA XREF: message_scroll_show+8B↑r
                                         ; box_draw_tiles+51↑w
 message_box_columns dw 0                ; DATA XREF: message_scroll_show+8F↑r
                                         ; box_draw_tiles+2E↑w
@@ -37677,8 +37682,9 @@ word_1F714      dw 0                    ; DATA XREF: game_init_state+20↑w
                 db    0
 removal_effect_record_length dw 0       ; DATA XREF: start+127↑w
                                         ; thing_queues_process+6D↑r
-word_1F71C      dw 0                    ; DATA XREF: game_step+585↑w
+mover_thing_id  dw 0                    ; DATA XREF: game_step+585↑w
                                         ; player_move_apply+F3↑w ...
+                                        ; 0 while the player is the one pushing.
                 db    0
                 db    0
                 db    0
@@ -37768,7 +37774,7 @@ room_limit_x    db 0                    ; DATA XREF: collision_test+52↑r
 room_limit_y    db 0                    ; DATA XREF: collision_test+58↑r
                                         ; room_set_bounds+19↑w ...
                                         ; Room height * 8: first y1 outside the floor.
-byte_1F766      db 0                    ; DATA XREF: object_entries_build+F↑w
+arrival_pending_flag db 0               ; DATA XREF: object_entries_build+F↑w
                                         ; object_entries_build+C1↑w ...
                 db    0
 append_string_index db 0                ; DATA XREF: describe_item_text+11↑w
@@ -37777,19 +37783,19 @@ append_string_index db 0                ; DATA XREF: describe_item_text+11↑w
 player_input_bits db 0                  ; DATA XREF: game_step+4F↑r
                                         ; game_step+58↑w ...
                                         ; Input bits of the player: 80h fire, the low bits direction.
-byte_1F76A      db 0                    ; DATA XREF: wall_tile_entry_add+B↑r
+room_size_x     db 0                    ; DATA XREF: wall_tile_entry_add+B↑r
                                         ; object_project+21↑r ...
 panel_frame_slots db 0                  ; DATA XREF: object_touch+1BB↑w
                                         ; rucksack_open+E5↑w ...
-byte_1F76C      db 0                    ; DATA XREF: cast_held_spell+80↑w
+spell_cast_flag db 0                    ; DATA XREF: cast_held_spell+80↑w
 energy_bar_hidden db 0                  ; DATA XREF: energy_change+4F↑r
 panel_force_redraw db 0                 ; DATA XREF: object_touch+1B6↑w
                                         ; rucksack_open+D9↑w ...
 energy_bar_dirty db 0                   ; DATA XREF: game_step+9B↑r
                                         ; game_step+C7↑w ...
-byte_1F770      db 0                    ; DATA XREF: game_step+216↑r
+menu_redraw_needed db 0                 ; DATA XREF: game_step+216↑r
                                         ; rucksack_open+78↑w ...
-byte_1F771      db 0                    ; DATA XREF: game_step+49A↑w
+player_action   db 0                    ; DATA XREF: game_step+49A↑w
                                         ; player_move_compute:loc_10BCE↑r ...
 push_group_count db 0                   ; DATA XREF: game_step+53F↑w
                                         ; game_step+57E↑r ...
@@ -37807,21 +37813,24 @@ room_enter_mode dw 0                    ; DATA XREF: room_thing_lists_reserve↑
 last_move_keys  db 0                    ; DATA XREF: game_step+8B1↑r
                                         ; player_move_compute+61↑w ...
                                         ; Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.
-byte_1F779      db 0                    ; DATA XREF: game_step+31E↑w
+prev_move_keys  db 0                    ; DATA XREF: game_step+31E↑w
                                         ; game_step:loc_1089C↑r ...
-byte_1F77A      db 0                    ; DATA XREF: game_step+6C2↑w
+                                        ; Bit 7: the last step was blocked.
+arrival_door_side db 0                  ; DATA XREF: game_step+6C2↑w
                                         ; game_step+6C8↑w ...
-byte_1F77B      db 0                    ; DATA XREF: room_enter:loc_1DBF6↑w
+arrival_start_x db 0                    ; DATA XREF: room_enter:loc_1DBF6↑w
                                         ; room_enter+1B5↑r ...
-byte_1F77C      db 0                    ; DATA XREF: room_enter+19A↑w
+arrival_start_y db 0                    ; DATA XREF: room_enter+19A↑w
                                         ; room_enter+1B9↑r ...
-byte_1F77D      db 0                    ; DATA XREF: room_enter+19E↑w
+arrival_start_z db 0                    ; DATA XREF: room_enter+19E↑w
                                         ; room_enter+1BD↑r ...
-byte_1F77E      db 0                    ; DATA XREF: game_step:loc_1063B↑r
+walk_step_x     db 0                    ; DATA XREF: game_step:loc_1063B↑r
                                         ; player_move_compute+10D↑r ...
-byte_1F77F      db 0                    ; DATA XREF: player_move_compute+EF↑r
+                                        ; 2 while SUPER FAST.
+walk_step_y     db 0                    ; DATA XREF: player_move_compute+EF↑r
                                         ; player_move_compute+100↑r ...
-byte_1F780      db 0                    ; DATA XREF: start:loc_10232↑r
+                                        ; 2 while SUPER FAST.
+room_change_pending db 0                ; DATA XREF: start:loc_10232↑r
                                         ; start+239↑w ...
                 db    0
                 db    0
@@ -37843,14 +37852,15 @@ byte_1F780      db 0                    ; DATA XREF: start:loc_10232↑r
                 db    0
                 db    0
                 db    0
-byte_1F795      db 0                    ; DATA XREF: object_touch+19B↑w
+small_view_is_rucksack db 0             ; DATA XREF: object_touch+19B↑w
                                         ; rucksack_open:loc_12549↑w ...
 panel_slot_count db 0                   ; DATA XREF: object_touch+F0↑w
                                         ; panel_redraw+5↑w ...
                                         ; Number of filled side panel slots.
-byte_1F797      db 0                    ; DATA XREF: message_scroll_show:loc_135CB↑w
+message_scroll_layout db 0              ; DATA XREF: message_scroll_show:loc_135CB↑w
                                         ; map_draw_rooms↑w ...
-byte_1F798      db 0                    ; DATA XREF: messages_clear+6↑w
+                                        ; Set while a scrolling message is laid out, so box_draw_tiles records the box.
+message_slot    db 0                    ; DATA XREF: messages_clear+6↑w
                                         ; message_scroll_show+F↑w ...
 fire_cooldown   db 0                    ; DATA XREF: game_step:loc_102BD↑r
                                         ; game_step+7D↑w ...
@@ -37890,8 +37900,9 @@ effect_timers   db    0                 ; Effect timer table: delay in units of 
                 db    0
                 db    0
                 db    0
-byte_1F7BB      db 0                    ; DATA XREF: game_step+8C0↑r
+controls_reversed db 0                  ; DATA XREF: game_step+8C0↑r
                                         ; game_step+8C5↑r ...
+                                        ; Alcohol: movement is negated.
                 db    0
 creature_freeze db 0                    ; DATA XREF: anim_update_all+59↑r
                                         ; creatures_step↑r ...
@@ -37900,7 +37911,8 @@ creature_freeze db 0                    ; DATA XREF: anim_update_all+59↑r
                 db    0
                 db    0
                 db    0
-byte_1F7C2      db 0                    ; DATA XREF: energy_change↑r
+immortal_flag   db 0                    ; DATA XREF: energy_change↑r
+                                        ; Energy does not change.
                 db    0
                 db    0
                 db    0
@@ -37985,7 +37997,7 @@ byte_1F7C2      db 0                    ; DATA XREF: energy_change↑r
                 db    0
                 db    0
                 db    0
-byte_1F817      db 0                    ; DATA XREF: game_step+52↑w
+prev_input_bits db 0                    ; DATA XREF: game_step+52↑w
                                         ; game_step:loc_10726↑r
 cast_on_target  db 0                    ; DATA XREF: verb_cast_on+58↑w
                                         ; verb_cast_on+63↑w ...
@@ -38001,7 +38013,7 @@ shield_power    db 0                    ; DATA XREF: creature_move+3B6↑r
 carried_count   db 0                    ; DATA XREF: game_step:loc_10450↑r
                                         ; rucksack_open↑r ...
                                         ; Number of carried things (0 at start).
-byte_1F81E      db 0                    ; DATA XREF: rucksack_grid+2AE↑w
+grid_selected_index db 0                ; DATA XREF: rucksack_grid+2AE↑w
 grid_col        db 0                    ; DATA XREF: rucksack_grid+6↑w
                                         ; rucksack_grid+117↑r ...
                                         ; Rucksack grid cursor column.
@@ -38021,10 +38033,26 @@ grid_last_col   db 0                    ; DATA XREF: rucksack_grid+2A↑w
 grid_first_row  db 0                    ; DATA XREF: rucksack_grid+1A↑w
                                         ; rucksack_grid:loc_12660↑r ...
                                         ; Rucksack grid first visible row.
-byte_1F827      db 9 dup(0)             ; DATA XREF: rucksack_describe_selected:loc_1294B↑w
+message_box_placement db 2 dup(0)       ; DATA XREF: rucksack_describe_selected:loc_1294B↑w
                                         ; rucksack_describe_selected+A8↑w ...
-byte_1F830      db 0                    ; DATA XREF: game_step:loc_102C8↑r
+text_draw_unused_flag db 0              ; DATA XREF: text_draw:loc_187E1↑r
+                                        ; text_draw:loc_18831↑w
+                                        ; Tested and cleared by text_draw; both branches do the same.
+box_middle_tiles db 0                   ; DATA XREF: box_draw_tiles+1F↑w
+                                        ; box_draw_tiles+77↑r ...
+box_rows_left   db 0                    ; DATA XREF: box_draw_tiles+23↑w
+                                        ; box_draw_tiles+5D↑r ...
+box_tiles_left  db 0                    ; DATA XREF: box_draw_tiles+7A↑w
+                                        ; box_draw_tiles+83↑w ...
+draw_step_flagged_pass db 0             ; DATA XREF: object_draw_one↑w
+                                        ; object_entries_draw_step_flagged↑w ...
+player_anim_frame db 0                  ; DATA XREF: player_move_compute:loc_10D2D↑w
+                                        ; anim_update_all+43↑r
+walk_anim_skip_frame db 0               ; DATA XREF: game_step+27E↑w
+                                        ; player_move_compute+2C↑w ...
+walk_phase      db 0                    ; DATA XREF: game_step:loc_102C8↑r
                                         ; game_step:loc_102D3↑w ...
+                                        ; 0 to 2; the walk script advances on 0.
 room_timer_reload db 0                  ; DATA XREF: room_timer_step+8F↑r
                                         ; room_enter+33↑w
                                         ; Reload value of the room timer (room record byte 2).
@@ -38034,14 +38062,15 @@ room_timer      db 0                    ; DATA XREF: room_timer_step+96↑w
 room_timer_substep db 0                 ; DATA XREF: start+200↑w
                                         ; room_timer_step↑w ...
                                         ; Counts 17 down to 0 (one room timer unit).
-byte_1F834      db 0                    ; DATA XREF: room_timer_step+C5↑w
+oneshot_timer_count db 0                ; DATA XREF: room_timer_step+C5↑w
                                         ; acl_op_2A_set_oneshot_timer+5↑w
-byte_1F835      db 0                    ; DATA XREF: start+1E7↑w
+oneshot_timer_arg db 0                  ; DATA XREF: start+1E7↑w
                                         ; room_timer_step:loc_11F73↑r ...
+                                        ; 0FFh = not running.
 held_class      db 0                    ; DATA XREF: game_step+1AF↑w
                                         ; game_step+1C8↑r ...
                                         ; Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.
-byte_1F837      db 0                    ; DATA XREF: game_step+1AC↑r
+put_away_class  db 0                    ; DATA XREF: game_step+1AC↑r
                                         ; game_step+1CB↑w
                 db    0
 map_mode        db 0                    ; DATA XREF: game_step+F0↑r
@@ -38050,55 +38079,59 @@ map_mode        db 0                    ; DATA XREF: game_step+F0↑r
 creature_slow   db 0                    ; DATA XREF: creatures_step:loc_15F56↑r
                                         ; creatures_step+11↑r ...
                                         ; 1 = slow creature (creatures_step skips every second step); timer 24h clears it.
-byte_1F83B      db 0                    ; DATA XREF: creature_move+68↑w
+creature_saved_moves_x db 0             ; DATA XREF: creature_move+68↑w
                                         ; creature_move:loc_174CB↑r
-byte_1F83C      db 0                    ; DATA XREF: creature_move+6E↑w
+creature_saved_moves_y db 0             ; DATA XREF: creature_move+6E↑w
                                         ; creature_move+56F↑r
-byte_1F83D      db 0                    ; DATA XREF: creature_move+74↑w
+creature_saved_moves_z db 0             ; DATA XREF: creature_move+74↑w
                                         ; creature_move+575↑r
 byte_1F83E      db 0                    ; DATA XREF: game_step:loc_10292↑w
 rucksack_small_selected db 0            ; DATA XREF: rucksack_small_view+5↑w
                                         ; rucksack_small_view+3E↑r ...
                                         ; Selected slot of the small rucksack view.
-byte_1F840      db 0                    ; DATA XREF: rucksack_small_view+A↑w
+rucksack_prev_selected db 0             ; DATA XREF: rucksack_small_view+A↑w
                                         ; rucksack_small_view+11E↑w ...
-byte_1F841      db 0                    ; DATA XREF: game_step+3B↑w
+use_key_pressed db 0                    ; DATA XREF: game_step+3B↑w
                                         ; game_step+1DD↑r ...
-byte_1F842      db 0                    ; DATA XREF: launch_projectile+D↑w
+                                        ; S key; used while touching things.
+shot_direction  db 0                    ; DATA XREF: launch_projectile+D↑w
                                         ; launch_projectile+1E↑r ...
 touched_class   db 0                    ; DATA XREF: rucksack_open+5B↑w
                                         ; rucksack_verb_list+67↑r ...
                                         ; Class (sprite header byte 16h) of the touched thing.
-byte_1F844      db 0                    ; DATA XREF: start+1F1↑r
+thrown_flag     db 0                    ; DATA XREF: start+1F1↑r
                                         ; start+1F7↑w ...
-byte_1F845      db 0                    ; DATA XREF: rucksack_small_view↑w
+rucksack_small_row db 0                 ; DATA XREF: rucksack_small_view↑w
                                         ; rucksack_small_view+23↑r ...
-byte_1F846      db 0                    ; DATA XREF: push_group_collect_rec+BC↑r
+push_parent_z   db 0                    ; DATA XREF: push_group_collect_rec+BC↑r
                                         ; push_group_collect_rec+C4↑w ...
-byte_1F847      db 0                    ; DATA XREF: start+225↑w
+room_start_countdown db 0               ; DATA XREF: start+225↑w
                                         ; game_step+40↑r ...
-byte_1F848      db 0                    ; DATA XREF: spawn_at_thing_dir+22↑r
+spawn_override_x db 0                   ; DATA XREF: spawn_at_thing_dir+22↑r
                                         ; spawn_at_thing_dir+29↑r
-byte_1F849      db 0                    ; DATA XREF: spawn_at_thing_dir+2D↑r
-byte_1F84A      db 0                    ; DATA XREF: spawn_at_thing_dir+31↑r
-byte_1F84B      db 0                    ; DATA XREF: start+170↑r
+spawn_override_y db 0                   ; DATA XREF: spawn_at_thing_dir+2D↑r
+spawn_override_z db 0                   ; DATA XREF: spawn_at_thing_dir+31↑r
+room_entries_keep_flags db 0            ; DATA XREF: start+170↑r
                                         ; start+176↑w ...
-byte_1F84C      db 0                    ; DATA XREF: game_init_state+32↑w
+                                        ; Bit 0: room_entries_discard_flagged does nothing.
+confusion_forced_keys db 0              ; DATA XREF: game_init_state+32↑w
+                                        ; Written only; the forced jump is never wired up.
                 db    0
                 db    0
                 db    0
-byte_1F850      db 0                    ; DATA XREF: room_timer_step:loc_11FA8↑w
+room_zone_id    db 0                    ; DATA XREF: room_timer_step:loc_11FA8↑w
                                         ; room_zone_events+56↑w ...
-byte_1F851      db 0                    ; DATA XREF: game_step+1E↑r
+jump_lockout    db 0                    ; DATA XREF: game_step+1E↑r
                                         ; game_step+25↑w ...
+                                        ; Steps after firing during which jump is ignored.
 grab_sound      db 0                    ; DATA XREF: start+21B↑w
                                         ; game_step+5B0↑r ...
                                         ; Looping sound of the grabbed object.
-byte_1F853      db 0                    ; DATA XREF: rucksack_small_view_input↑w
+menu_repeat_delay db 0                  ; DATA XREF: rucksack_small_view_input↑w
                                         ; rucksack_small_view_input+12↑w ...
-byte_1F854      db 0                    ; DATA XREF: player_move_compute+92↑r
+stand_pose_shown db 0                   ; DATA XREF: player_move_compute+92↑r
                                         ; player_move_compute+98↑w ...
-byte_1F855      db 0                    ; DATA XREF: game_step:loc_10A96↑w
+bump_sound_timer db 0                   ; DATA XREF: game_step:loc_10A96↑w
                                         ; room_events_run:loc_10BA1↑w
 push_sound      db 0                    ; DATA XREF: start+220↑w
                                         ; room_events_run+E↑r ...
@@ -38106,14 +38139,15 @@ one_shot_sound_flags db 0               ; DATA XREF: start+210↑w
                                         ; game_step+5EB↑r ...
                 db    0
                 db    0
-byte_1F85A      db 0                    ; DATA XREF: game_step+5B↑r
+ui_option_flags db 0                    ; DATA XREF: game_step+5B↑r
                                         ; game_step:loc_103AD↑r ...
 collision_z_trim db 0                   ; DATA XREF: collision_test:loc_116EB↑w
                                         ; collision_test+2A↑r ...
 push_depth      db 0                    ; DATA XREF: push_group_collect+D↑w
                                         ; push_group_by_delta+D↑w ...
-byte_1F85D      db 0                    ; DATA XREF: start+75↑r
+save_load_disabled db 0                 ; DATA XREF: start+75↑r
                                         ; start+7B↑w ...
+                                        ; Bit 0.
 scratch_byte_0  db 0                    ; DATA XREF: arrival_free_spot+24↑w
                                         ; arrival_free_spot:loc_11D41↑w ...
                                         ; Work byte reused by unrelated routines.
@@ -38233,15 +38267,15 @@ byte_1F8CE      db 2 dup(0)             ; DATA XREF: jump_fall_step+28↑w
                                         ; jump_fall_step+95↑w
 scratch_word_8  dw 0                    ; DATA XREF: creature_move+8↑w
                                         ; creature_move+643↑w ...
-word_1F8D2      dw 0                    ; DATA XREF: creature_move:loc_16F6D↑w
+creature_entry_ptr dw 0                 ; DATA XREF: creature_move:loc_16F6D↑w
                                         ; creature_move:loc_1758D↑r
-word_1F8D4      dw 0                    ; DATA XREF: table_record_delete_bytes+2A↑w
+delete_byte_offset dw 0                 ; DATA XREF: table_record_delete_bytes+2A↑w
                                         ; table_record_delete_bytes+56↑r ...
-word_1F8D6      dw 0                    ; DATA XREF: table_record_delete_bytes+5A↑w
+delete_tail_bytes dw 0                  ; DATA XREF: table_record_delete_bytes+5A↑w
                                         ; table_record_delete_bytes+71↑r
 delete_byte_count dw 0                  ; DATA XREF: table_record_delete_bytes:loc_1444F↑w
                                         ; table_record_delete_bytes+3B↑r ...
-word_1F8DA      dw 0                    ; DATA XREF: thing_place_into_room:loc_18035↑w
+placing_thing_id dw 0                   ; DATA XREF: thing_place_into_room:loc_18035↑w
                                         ; thing_place_into_room+6C↑r
 new_record_size dw 0                    ; DATA XREF: spawn_at_thing_dir+AB↑r
                                         ; thing_copy_to_new_record+18↑w
@@ -38281,7 +38315,7 @@ word_1F8F2      dw 0                    ; DATA XREF: level_load+49E↑w
 text_buffer_segment dw 0                ; DATA XREF: data_pointers_init+1A↑w
                                         ; game_init_state+E↑r ...
                                         ; Segment of the output buffer text6_decode writes to (offset 0A62h); equals DS (1F17) in level 1.
-word_1F8F6      dw 0                    ; DATA XREF: data_pointers_init+1D↑w
+saved_stack_segment dw 0                ; DATA XREF: data_pointers_init+1D↑w
 tad_thunk_ptr   dd 0                    ; DATA XREF: room_timer_step+5F↑r
                                         ; verb_drink+98↑r ...
                                         ; Far pointer to the call thunk of the loaded TAD code.
@@ -39015,9 +39049,9 @@ screen_page_c   dw 0                    ; DATA XREF: vram_clear_all_pages+16↑r
                 db    0
                 db    0
                 db    0
-word_1FBD2      dw 0                    ; DATA XREF: savegame_read_table+38↑r
+savegame_read_buffer dw 0               ; DATA XREF: savegame_read_table+38↑r
                 db    0
-byte_1FBD5      db 0                    ; DATA XREF: savegame_read_file+93↑r
+savegame_header_level db 0              ; DATA XREF: savegame_read_file+93↑r
                 db    0
                 db    0
                 db    0
@@ -39314,8 +39348,8 @@ byte_1FBD5      db 0                    ; DATA XREF: savegame_read_file+93↑r
                 db    0
                 db    0
                 db    0
-word_1FCFE      dw 0                    ; DATA XREF: tad_routines_load+15↑w
-word_1FD00      dw 0                    ; DATA XREF: tad_routines_load+21↑w
+tad_routines_segment dw 0               ; DATA XREF: tad_routines_load+15↑w
+tad_routines_offset dw 0                ; DATA XREF: tad_routines_load+21↑w
                 db    0
                 db    0
                 db    0
@@ -40632,9 +40666,9 @@ word_1FD00      dw 0                    ; DATA XREF: tad_routines_load+21↑w
                 db    0
                 db    0
                 db    0
-word_20226      dw 0                    ; DATA XREF: level_read_bitmap_block+16↑r
+bitmap_block_width_words dw 0           ; DATA XREF: level_read_bitmap_block+16↑r
                                         ; level_read_bitmap_block+1B↑w
-word_20228      dw 0                    ; DATA XREF: level_read_bitmap_block+1E↑r
+bitmap_block_height dw 0                ; DATA XREF: level_read_bitmap_block+1E↑r
                                         ; level_read_bitmap_block+24↑w
                 db    0
                 db    0
@@ -101366,8 +101400,8 @@ restart_sp      dw 0                    ; DATA XREF: start+68↑w
                 db 0F0h
                 db 0E3h
                 db 0FFh
-byte_2F0CF      db 0Bh                  ; DATA XREF: video_setup_variant_45h+23↑r
-byte_2F0D0      db 23h                  ; DATA XREF: video_setup_variant_45h+16↑r
+video_45h_seq_clocking db 0Bh           ; DATA XREF: video_setup_variant_45h+23↑r
+video_45h_misc_output db 23h            ; DATA XREF: video_setup_variant_45h+16↑r
                 db  2Dh ; -
                 db  27h ; '
                 db  28h ; (
@@ -101393,8 +101427,8 @@ byte_2F0D0      db 23h                  ; DATA XREF: video_setup_variant_45h+16�
                 db 0B9h
                 db 0E3h
                 db 0FFh
-byte_2F0EA      db 9                    ; DATA XREF: video_setup_variant_69h+23↑r
-byte_2F0EB      db 63h                  ; DATA XREF: video_setup_variant_69h+16↑r
+video_69h_seq_clocking db 9             ; DATA XREF: video_setup_variant_69h+23↑r
+video_69h_misc_output db 63h            ; DATA XREF: video_setup_variant_69h+16↑r
                 db  49h ; I
                 db  4Eh ; N
                 db  43h ; C
@@ -101527,12 +101561,14 @@ seg003          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-byte_2F168      db 0                    ; DATA XREF: sound_reset_wait+10↑w
+sound_cmd_reset db 0                    ; DATA XREF: sound_reset_wait+10↑w
                                         ; sound_reset_wait:loc_11607↑r
-byte_2F169      db 0                    ; DATA XREF: sound_reset_wait+16↑w
-word_2F16A      dw 0                    ; DATA XREF: sound_play+2C↑r
+                                        ; 0FFh asks the driver to reset; it changes the byte when done.
+sound_cmd_tune  db 0                    ; DATA XREF: sound_reset_wait+16↑w
+sound_cmd_effect db 0                   ; DATA XREF: sound_play+2C↑r
                                         ; sound_play+31↑r ...
-byte_2F16C      db 0                    ; DATA XREF: sound_stop+22↑w
+sound_cmd_effect_2 db 0                 ; DATA XREF: sound_play+39↑r
+sound_cmd_stop_effect db 0              ; DATA XREF: sound_stop+22↑w
                 db    0
                 db    0
                 db    0
@@ -349108,12 +349144,12 @@ kbd_fn_base     db 0                    ; DATA XREF: kbd_flush:loc_1DECF↑r
                                         ; kbd_flush+11↑r ...
                                         ; INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).
                 align 2
-word_6B852      dw 7Bh                  ; DATA XREF: map_show+B↑r
+rand_state_lo   dw 7Bh                  ; DATA XREF: map_show+B↑r
                                         ; map_show+73↑w ...
-word_6B854      dw 2Dh                  ; DATA XREF: map_show+12↑r
+rand_state_hi   dw 2Dh                  ; DATA XREF: map_show+12↑r
                                         ; map_show+6C↑w ...
-word_6B856      dw 0DE6Dh               ; DATA XREF: rand_next+9↑r
-word_6B858      dw 278Dh                ; DATA XREF: rand_next+F↑r
+rand_multiplier_lo dw 0DE6Dh            ; DATA XREF: rand_next+9↑r
+rand_multiplier_hi dw 278Dh             ; DATA XREF: rand_next+F↑r
 word_6B85A      dw 0                    ; DATA XREF: dcl_find_repetition+A↑r
 dword_6B85C     dd 0                    ; DATA XREF: dcl_implode_main+8↑r
                                         ; dcl_implode_main+17↑r ...

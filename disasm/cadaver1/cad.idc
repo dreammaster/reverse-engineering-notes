@@ -181,7 +181,9 @@ static Bytes_0(void) {
 	create_insn	(x=0X101F7);
 	op_hex		(x,	1);
 	create_insn	(0X10240);
+	set_cmt	(0X10245,	"Counted up by game_step; no code here reads it.",	1);
 	create_word	(0X10245);
+	set_name	(0X10245,	"game_step_tally_cs");
 	create_insn	(0X10247);
 	set_name	(0X10247,	"game_step");
 	create_insn	(x=0X10270);
@@ -542,7 +544,9 @@ static Bytes_0(void) {
 	set_cmt	(0X11177,	"DOS - SET INTERRUPT VECTOR\nAL = interrupt number\nDS:DX = new vector to be used for specified interrupt",	0);
 	create_insn	(x=0X11177);
 	op_hex		(x,	0);
+	set_cmt	(0X1117B,	"Cleared before a DOS call and tested after it.",	1);
 	create_word	(0X1117B);
+	set_name	(0X1117B,	"critical_error_flag");
 	create_insn	(0X1117D);
 	create_insn	(0X11187);
 	set_cmt	(0X1118E,	"DOS - 2+ - QUIT WITH EXIT CODE (EXIT)\nAL = exit code",	0);
@@ -612,8 +616,10 @@ static Bytes_0(void) {
 	create_dword	(0X11490);
 	set_name	(0X11490,	"timer_callback");
 	create_dword	(0X11494);
+	set_name	(0X11494,	"sound_driver_init_ptr");
 	create_byte	(0X11498);
 	make_array	(0X11498,	0X2);
+	set_name	(0X11498,	"timer_chain_accum");
 	set_cmt	(0X1149A,	"Incremented by every timer_isr call (~50 Hz).",	1);
 	create_word	(0X1149A);
 	set_name	(0X1149A,	"timer_ticks");
@@ -3594,6 +3600,15 @@ static Bytes_0(void) {
 	create_insn	(0X19D9D);
 	set_name	(0X19D9D,	"key_wait_nonzero");
 	create_insn	(0X19DC4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X19DDC);
 	set_name	(0X19DDC,	"blit_clear_region");
 	create_insn	(x=0X19DE9);
@@ -3605,15 +3620,6 @@ static Bytes_0(void) {
 	create_insn	(0X19E06);
 	set_cmt	(0X19E0C,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X19E13,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X19E17,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	create_insn	(0X19E30);
 	set_cmt	(0X19E36,	"EGA: sequencer address reg\nunknown register",	0);
@@ -4506,18 +4512,28 @@ static Bytes_1(void) {
 	create_insn	(0X1C8A7);
 	create_insn	(0X1C8B5);
 	create_word	(0X1C8E3);
+	set_name	(0X1C8E3,	"mjm_decoder_active");
 	create_word	(0X1C8E5);
+	set_name	(0X1C8E5,	"mjm_chunk_left");
 	create_word	(0X1C8E7);
+	set_name	(0X1C8E7,	"mjm_caller_sp");
 	create_word	(0X1C8E9);
+	set_name	(0X1C8E9,	"mjm_bytes_wanted");
 	create_word	(0X1C8EB);
+	set_name	(0X1C8EB,	"mjm_dest_segment");
 	create_word	(0X1C8ED);
+	set_name	(0X1C8ED,	"mjm_dest_offset");
 	create_word	(0X1C8EF);
+	set_name	(0X1C8EF,	"mjm_bytes_done");
 	set_cmt	(0X1C8F1,	"The 4 header bytes ('mjm' + method) of the data file just opened by open_data_file; method word is at cs:C8F3.",	1);
 	create_dword	(0X1C8F1);
 	set_name	(0X1C8F1,	"mjm_header");
 	create_word	(0X1C8F5);
+	set_name	(0X1C8F5,	"mjm_chunk_offset");
 	create_word	(0X1C8F7);
+	set_name	(0X1C8F7,	"mjm_chunk_segment");
 	create_word	(0X1C8F9);
+	set_name	(0X1C8F9,	"mjm_decoder_sp");
 	set_cmt	(0X1C8FB,	"explode output callback (second argument pushed by mjm_read): copies decompressed bytes to the caller's buffer and resumes the caller.",	1);
 	create_insn	(0X1C8FB);
 	set_name	(0X1C8FB,	"dcl_write_cb");
@@ -5424,8 +5440,12 @@ static Bytes_1(void) {
 	set_name	(0X1F1BE,	"collision_cache_free_ptr");
 	create_word	(0X1F1C2);
 	set_name	(0X1F1C2,	"player_object_entry_ptr");
+	set_cmt	(0X1F1C4,	"0, or the door-zone routine collision_test jumps to.",	1);
 	create_word	(0X1F1C4);
+	set_name	(0X1F1C4,	"collision_door_test_ptr");
+	set_cmt	(0X1F1C6,	"The same for collision_test_cached.",	1);
 	create_word	(0X1F1C6);
+	set_name	(0X1F1C6,	"collision_cached_door_test_ptr");
 	create_word	(0X1F1C8);
 	set_name	(0X1F1C8,	"floor_origin_offset");
 	create_word	(0X1F1CA);
@@ -5469,7 +5489,9 @@ static Bytes_1(void) {
 	set_name	(0X1F1F4,	"event_queue_ptr");
 	create_word	(0X1F1F6);
 	set_name	(0X1F1F6,	"action_queue_ptr");
+	set_cmt	(0X1F1F8,	"Next step of the jump or fall being played; 0 = none.",	1);
 	create_word	(0X1F1F8);
+	set_name	(0X1F1F8,	"jump_profile_step_ptr");
 	create_word	(0X1F1FA);
 	set_name	(0X1F1FA,	"jump_profile_table_ptr");
 	create_word	(0X1F1FC);
@@ -5561,12 +5583,15 @@ static Bytes_1(void) {
 	create_word	(0X1F380);
 	set_name	(0X1F380,	"map_zoom");
 	create_word	(0X1F382);
+	set_name	(0X1F382,	"map_saved_rand_state_hi");
 	create_word	(0X1F386);
 	set_name	(0X1F386,	"wall_block_id");
 	create_word	(0X1F388);
 	set_name	(0X1F388,	"store_record_id");
 	create_word	(0X1F38A);
+	set_name	(0X1F38A,	"wall_step_x");
 	create_word	(0X1F38C);
+	set_name	(0X1F38C,	"wall_step_y");
 	create_word	(0X1F390);
 	set_name	(0X1F390,	"movable_object_count");
 	create_word	(0X1F392);
@@ -5583,6 +5608,7 @@ static Bytes_1(void) {
 	create_word	(0X1F39E);
 	set_name	(0X1F39E,	"exit_count");
 	create_word	(0X1F3A0);
+	set_name	(0X1F3A0,	"detached_thing_id");
 	set_cmt	(0X1F3A2,	"Current room number (set by the change-room code, ACL pseudo address 048E).",	1);
 	create_word	(0X1F3A2);
 	set_name	(0X1F3A2,	"current_room");
@@ -5610,6 +5636,7 @@ static Bytes_1(void) {
 	create_word	(0X1F3BE);
 	set_name	(0X1F3BE,	"score_hi");
 	create_word	(0X1F3C0);
+	set_name	(0X1F3C0,	"map_saved_rand_state_lo");
 	create_word	(0X1F3C2);
 	set_name	(0X1F3C2,	"panel_label_string_id");
 	create_word	(0X1F3C4);
@@ -5655,6 +5682,7 @@ static Bytes_1(void) {
 	create_word	(0X1F6E6);
 	set_name	(0X1F6E6,	"message_count");
 	create_word	(0X1F6E8);
+	set_name	(0X1F6E8,	"message_box_vram_offset");
 	create_word	(0X1F6EA);
 	set_name	(0X1F6EA,	"message_box_columns");
 	create_word	(0X1F6EC);
@@ -5704,7 +5732,9 @@ static Bytes_1(void) {
 	create_word	(0X1F714);
 	create_word	(0X1F71A);
 	set_name	(0X1F71A,	"removal_effect_record_length");
+	set_cmt	(0X1F71C,	"0 while the player is the one pushing.",	1);
 	create_word	(0X1F71C);
+	set_name	(0X1F71C,	"mover_thing_id");
 	set_cmt	(0X1F722,	"Days passed; shown as \"DAY n+1\". timer_isr adds one every 30 minutes.",	1);
 	create_byte	(0X1F722);
 	set_name	(0X1F722,	"day_count");
@@ -5778,6 +5808,7 @@ static Bytes_1(void) {
 	create_byte	(0X1F765);
 	set_name	(0X1F765,	"room_limit_y");
 	create_byte	(0X1F766);
+	set_name	(0X1F766,	"arrival_pending_flag");
 	set_cmt	(0X1F768,	"String number that append_next_string appends next.",	1);
 	create_byte	(0X1F768);
 	set_name	(0X1F768,	"append_string_index");
@@ -5785,9 +5816,11 @@ static Bytes_1(void) {
 	create_byte	(0X1F769);
 	set_name	(0X1F769,	"player_input_bits");
 	create_byte	(0X1F76A);
+	set_name	(0X1F76A,	"room_size_x");
 	create_byte	(0X1F76B);
 	set_name	(0X1F76B,	"panel_frame_slots");
 	create_byte	(0X1F76C);
+	set_name	(0X1F76C,	"spell_cast_flag");
 	create_byte	(0X1F76D);
 	set_name	(0X1F76D,	"energy_bar_hidden");
 	create_byte	(0X1F76E);
@@ -5795,7 +5828,9 @@ static Bytes_1(void) {
 	create_byte	(0X1F76F);
 	set_name	(0X1F76F,	"energy_bar_dirty");
 	create_byte	(0X1F770);
+	set_name	(0X1F770,	"menu_redraw_needed");
 	create_byte	(0X1F771);
+	set_name	(0X1F771,	"player_action");
 	set_cmt	(0X1F772,	"Number of objects in the push group list.",	1);
 	create_byte	(0X1F772);
 	set_name	(0X1F772,	"push_group_count");
@@ -5812,20 +5847,35 @@ static Bytes_1(void) {
 	set_cmt	(0X1F778,	"Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.",	1);
 	create_byte	(0X1F778);
 	set_name	(0X1F778,	"last_move_keys");
+	set_cmt	(0X1F779,	"Bit 7: the last step was blocked.",	1);
 	create_byte	(0X1F779);
+	set_name	(0X1F779,	"prev_move_keys");
 	create_byte	(0X1F77A);
+	set_name	(0X1F77A,	"arrival_door_side");
 	create_byte	(0X1F77B);
+	set_name	(0X1F77B,	"arrival_start_x");
 	create_byte	(0X1F77C);
+	set_name	(0X1F77C,	"arrival_start_y");
 	create_byte	(0X1F77D);
+	set_name	(0X1F77D,	"arrival_start_z");
+	set_cmt	(0X1F77E,	"2 while SUPER FAST.",	1);
 	create_byte	(0X1F77E);
+	set_name	(0X1F77E,	"walk_step_x");
+	set_cmt	(0X1F77F,	"2 while SUPER FAST.",	1);
 	create_byte	(0X1F77F);
+	set_name	(0X1F77F,	"walk_step_y");
 	create_byte	(0X1F780);
+	set_name	(0X1F780,	"room_change_pending");
 	create_byte	(0X1F795);
+	set_name	(0X1F795,	"small_view_is_rucksack");
 	set_cmt	(0X1F796,	"Number of filled side panel slots.",	1);
 	create_byte	(0X1F796);
 	set_name	(0X1F796,	"panel_slot_count");
+	set_cmt	(0X1F797,	"Set while a scrolling message is laid out, so box_draw_tiles records the box.",	1);
 	create_byte	(0X1F797);
+	set_name	(0X1F797,	"message_scroll_layout");
 	create_byte	(0X1F798);
+	set_name	(0X1F798,	"message_slot");
 	set_cmt	(0X1F799,	"Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].",	1);
 	create_byte	(0X1F799);
 	set_name	(0X1F799,	"fire_cooldown");
@@ -5834,12 +5884,26 @@ static Bytes_1(void) {
 	set_name	(0X1F79A,	"effect_timer_count");
 	set_cmt	(0X1F79B,	"Effect timer table: delay in units of 17 steps per effect number; a copy of the re-arm values sits at +34h.",	1);
 	set_name	(0X1F79B,	"effect_timers");
+	set_cmt	(0X1F7BB,	"Alcohol: movement is negated.",	1);
 	create_byte	(0X1F7BB);
+	set_name	(0X1F7BB,	"controls_reversed");
 	set_cmt	(0X1F7BD,	"Non-zero = freeze spell active: creatures (class 3) do not move.",	1);
 	create_byte	(0X1F7BD);
 	set_name	(0X1F7BD,	"creature_freeze");
+	set_cmt	(0X1F7C2,	"Energy does not change.",	1);
 	create_byte	(0X1F7C2);
+	set_name	(0X1F7C2,	"immortal_flag");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_2(void) {
+        auto x;
+#define id x
+
 	create_byte	(0X1F817);
+	set_name	(0X1F817,	"prev_input_bits");
 	set_cmt	(0X1F818,	"1 while a spell is cast on the touched thing (verb_cast_on), 0 for a spell fired with the fire key.",	1);
 	create_byte	(0X1F818);
 	set_name	(0X1F818,	"cast_on_target");
@@ -5857,6 +5921,7 @@ static Bytes_1(void) {
 	create_byte	(0X1F81D);
 	set_name	(0X1F81D,	"carried_count");
 	create_byte	(0X1F81E);
+	set_name	(0X1F81E,	"grid_selected_index");
 	set_cmt	(0X1F81F,	"Rucksack grid cursor column.",	1);
 	create_byte	(0X1F81F);
 	set_name	(0X1F81F,	"grid_col");
@@ -5878,8 +5943,26 @@ static Bytes_1(void) {
 	create_byte	(0X1F826);
 	set_name	(0X1F826,	"grid_first_row");
 	create_byte	(0X1F827);
-	make_array	(0X1F827,	0X9);
+	make_array	(0X1F827,	0X2);
+	set_name	(0X1F827,	"message_box_placement");
+	set_cmt	(0X1F829,	"Tested and cleared by text_draw; both branches do the same.",	1);
+	create_byte	(0X1F829);
+	set_name	(0X1F829,	"text_draw_unused_flag");
+	create_byte	(0X1F82A);
+	set_name	(0X1F82A,	"box_middle_tiles");
+	create_byte	(0X1F82B);
+	set_name	(0X1F82B,	"box_rows_left");
+	create_byte	(0X1F82C);
+	set_name	(0X1F82C,	"box_tiles_left");
+	create_byte	(0X1F82D);
+	set_name	(0X1F82D,	"draw_step_flagged_pass");
+	create_byte	(0X1F82E);
+	set_name	(0X1F82E,	"player_anim_frame");
+	create_byte	(0X1F82F);
+	set_name	(0X1F82F,	"walk_anim_skip_frame");
+	set_cmt	(0X1F830,	"0 to 2; the walk script advances on 0.",	1);
 	create_byte	(0X1F830);
+	set_name	(0X1F830,	"walk_phase");
 	set_cmt	(0X1F831,	"Reload value of the room timer (room record byte 2).",	1);
 	create_byte	(0X1F831);
 	set_name	(0X1F831,	"room_timer_reload");
@@ -5890,11 +5973,15 @@ static Bytes_1(void) {
 	create_byte	(0X1F833);
 	set_name	(0X1F833,	"room_timer_substep");
 	create_byte	(0X1F834);
+	set_name	(0X1F834,	"oneshot_timer_count");
+	set_cmt	(0X1F835,	"0FFh = not running.",	1);
 	create_byte	(0X1F835);
+	set_name	(0X1F835,	"oneshot_timer_arg");
 	set_cmt	(0X1F836,	"Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.",	1);
 	create_byte	(0X1F836);
 	set_name	(0X1F836,	"held_class");
 	create_byte	(0X1F837);
+	set_name	(0X1F837,	"put_away_class");
 	set_cmt	(0X1F839,	"0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).",	1);
 	create_byte	(0X1F839);
 	set_name	(0X1F839,	"map_mode");
@@ -5902,54 +5989,72 @@ static Bytes_1(void) {
 	create_byte	(0X1F83A);
 	set_name	(0X1F83A,	"creature_slow");
 	create_byte	(0X1F83B);
+	set_name	(0X1F83B,	"creature_saved_moves_x");
 	create_byte	(0X1F83C);
+	set_name	(0X1F83C,	"creature_saved_moves_y");
 	create_byte	(0X1F83D);
+	set_name	(0X1F83D,	"creature_saved_moves_z");
 	create_byte	(0X1F83E);
 	set_cmt	(0X1F83F,	"Selected slot of the small rucksack view.",	1);
 	create_byte	(0X1F83F);
 	set_name	(0X1F83F,	"rucksack_small_selected");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_2(void) {
-        auto x;
-#define id x
-
 	create_byte	(0X1F840);
+	set_name	(0X1F840,	"rucksack_prev_selected");
+	set_cmt	(0X1F841,	"S key; used while touching things.",	1);
 	create_byte	(0X1F841);
+	set_name	(0X1F841,	"use_key_pressed");
 	create_byte	(0X1F842);
+	set_name	(0X1F842,	"shot_direction");
 	set_cmt	(0X1F843,	"Class (sprite header byte 16h) of the touched thing.",	1);
 	create_byte	(0X1F843);
 	set_name	(0X1F843,	"touched_class");
 	create_byte	(0X1F844);
+	set_name	(0X1F844,	"thrown_flag");
 	create_byte	(0X1F845);
+	set_name	(0X1F845,	"rucksack_small_row");
 	create_byte	(0X1F846);
+	set_name	(0X1F846,	"push_parent_z");
 	create_byte	(0X1F847);
+	set_name	(0X1F847,	"room_start_countdown");
 	create_byte	(0X1F848);
+	set_name	(0X1F848,	"spawn_override_x");
 	create_byte	(0X1F849);
+	set_name	(0X1F849,	"spawn_override_y");
 	create_byte	(0X1F84A);
+	set_name	(0X1F84A,	"spawn_override_z");
+	set_cmt	(0X1F84B,	"Bit 0: room_entries_discard_flagged does nothing.",	1);
 	create_byte	(0X1F84B);
+	set_name	(0X1F84B,	"room_entries_keep_flags");
+	set_cmt	(0X1F84C,	"Written only; the forced jump is never wired up.",	1);
 	create_byte	(0X1F84C);
+	set_name	(0X1F84C,	"confusion_forced_keys");
 	create_byte	(0X1F850);
+	set_name	(0X1F850,	"room_zone_id");
+	set_cmt	(0X1F851,	"Steps after firing during which jump is ignored.",	1);
 	create_byte	(0X1F851);
+	set_name	(0X1F851,	"jump_lockout");
 	set_cmt	(0X1F852,	"Looping sound of the grabbed object.",	1);
 	create_byte	(0X1F852);
 	set_name	(0X1F852,	"grab_sound");
 	create_byte	(0X1F853);
+	set_name	(0X1F853,	"menu_repeat_delay");
 	create_byte	(0X1F854);
+	set_name	(0X1F854,	"stand_pose_shown");
 	create_byte	(0X1F855);
+	set_name	(0X1F855,	"bump_sound_timer");
 	create_byte	(0X1F856);
 	set_name	(0X1F856,	"push_sound");
 	create_byte	(0X1F857);
 	set_name	(0X1F857,	"one_shot_sound_flags");
 	create_byte	(0X1F85A);
+	set_name	(0X1F85A,	"ui_option_flags");
 	create_byte	(0X1F85B);
 	set_name	(0X1F85B,	"collision_z_trim");
 	create_byte	(0X1F85C);
 	set_name	(0X1F85C,	"push_depth");
+	set_cmt	(0X1F85D,	"Bit 0.",	1);
 	create_byte	(0X1F85D);
+	set_name	(0X1F85D,	"save_load_disabled");
 	set_cmt	(0X1F85E,	"Work byte reused by unrelated routines.",	1);
 	create_byte	(0X1F85E);
 	set_name	(0X1F85E,	"scratch_byte_0");
@@ -6065,11 +6170,15 @@ static Bytes_2(void) {
 	create_word	(0X1F8D0);
 	set_name	(0X1F8D0,	"scratch_word_8");
 	create_word	(0X1F8D2);
+	set_name	(0X1F8D2,	"creature_entry_ptr");
 	create_word	(0X1F8D4);
+	set_name	(0X1F8D4,	"delete_byte_offset");
 	create_word	(0X1F8D6);
+	set_name	(0X1F8D6,	"delete_tail_bytes");
 	create_word	(0X1F8D8);
 	set_name	(0X1F8D8,	"delete_byte_count");
 	create_word	(0X1F8DA);
+	set_name	(0X1F8DA,	"placing_thing_id");
 	create_word	(0X1F8DC);
 	set_name	(0X1F8DC,	"new_record_size");
 	set_cmt	(0X1F8DE,	"Height added to the player's z when stepping up.",	1);
@@ -6109,6 +6218,7 @@ static Bytes_2(void) {
 	create_word	(0X1F8F4);
 	set_name	(0X1F8F4,	"text_buffer_segment");
 	create_word	(0X1F8F6);
+	set_name	(0X1F8F6,	"saved_stack_segment");
 	set_cmt	(0X1F8F8,	"Far pointer to the call thunk of the loaded TAD code.",	1);
 	create_dword	(0X1F8F8);
 	set_name	(0X1F8F8,	"tad_thunk_ptr");
@@ -6143,11 +6253,17 @@ static Bytes_2(void) {
 	create_word	(0X1F91E);
 	set_name	(0X1F91E,	"screen_page_c");
 	create_word	(0X1FBD2);
+	set_name	(0X1FBD2,	"savegame_read_buffer");
 	create_byte	(0X1FBD5);
+	set_name	(0X1FBD5,	"savegame_header_level");
 	create_word	(0X1FCFE);
+	set_name	(0X1FCFE,	"tad_routines_segment");
 	create_word	(0X1FD00);
+	set_name	(0X1FD00,	"tad_routines_offset");
 	create_word	(0X20226);
+	set_name	(0X20226,	"bitmap_block_width_words");
 	create_word	(0X20228);
+	set_name	(0X20228,	"bitmap_block_height");
 	set_cmt	(0X2E956,	" PRESS KEY / 1 ENGLISH / 2 FRANCAIS / 3 DEUTSCH prompt text.",	1);
 	create_byte	(0X2E956);
 	make_array	(0X2E956,	0X21);
@@ -6185,20 +6301,35 @@ static Bytes_2(void) {
 	create_word	(0X2F05C);
 	set_name	(0X2F05C,	"restart_sp");
 	create_byte	(0X2F0CF);
+	set_name	(0X2F0CF,	"video_45h_seq_clocking");
 	create_byte	(0X2F0D0);
+	set_name	(0X2F0D0,	"video_45h_misc_output");
 	create_byte	(0X2F0EA);
+	set_name	(0X2F0EA,	"video_69h_seq_clocking");
 	create_byte	(0X2F0EB);
+	set_name	(0X2F0EB,	"video_69h_misc_output");
+	set_cmt	(0X2F168,	"0FFh asks the driver to reset; it changes the byte when done.",	1);
 	create_byte	(0X2F168);
+	set_name	(0X2F168,	"sound_cmd_reset");
 	create_byte	(0X2F169);
-	create_word	(0X2F16A);
+	set_name	(0X2F169,	"sound_cmd_tune");
+	create_byte	(0X2F16A);
+	set_name	(0X2F16A,	"sound_cmd_effect");
+	create_byte	(0X2F16B);
+	set_name	(0X2F16B,	"sound_cmd_effect_2");
 	create_byte	(0X2F16C);
+	set_name	(0X2F16C,	"sound_cmd_stop_effect");
 	set_cmt	(0X6B850,	"INT 16h function base: 0 for classic, 10h for enhanced keyboard services (kbd_* add 0/1 to it).",	1);
 	create_byte	(0X6B850);
 	set_name	(0X6B850,	"kbd_fn_base");
 	create_word	(0X6B852);
+	set_name	(0X6B852,	"rand_state_lo");
 	create_word	(0X6B854);
+	set_name	(0X6B854,	"rand_state_hi");
 	create_word	(0X6B856);
+	set_name	(0X6B856,	"rand_multiplier_lo");
 	create_word	(0X6B858);
+	set_name	(0X6B858,	"rand_multiplier_hi");
 	create_word	(0X6B85A);
 	create_dword	(0X6B85C);
 	create_word	(0X6B864);
