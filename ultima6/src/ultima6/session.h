@@ -124,6 +124,10 @@ public:
 	/** fly_missile: see Combat::onFly. */
 	/** sub_37940: a thing on the view flashes in outline, the one who casts in colour 0x0C, what is worked on in 9. */
 	void sparkle(int object, bool affected);
+	/** The map's next picture comes in pixel by pixel (word_40298 before redraw_screen): call it when the world has been changed. */
+	void dissolve();
+	/** teleport_party with its last argument set (the moongates): the party dissolves away, and in again where it comes out. */
+	void gateTravel(int nx, int ny, int nz);
 	void flyMissiles(int tile, int flags, int z, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach);
 	/**
 	 * Martian Dreams' music for the place and time (GAME.EXE sub_2FD00): level 2 or 3 song 3, any other level above the surface 2, combat 8, otherwise the day (hours 6 to 17) song 0 and the

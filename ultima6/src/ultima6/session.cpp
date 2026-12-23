@@ -58,6 +58,10 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	_combat.onDying = [this](int actor) { mdDying(actor); };
 	_combat.onDeath = [this](int actor) { mdKilled(actor); };
 	_combat.onBurst = [this](int bx, int by) { mdBurst(bx, by); };
+	_combat.onVanish = [this](int vx, int vy) {
+		if (std::abs(vx - x) <= 5 && std::abs(vy - y) <= 5)
+			dissolve();
+	};
 	if (_world.game == GameId::SavageEmpire) {
 		_creatures.ownTurn = [this](int actor) { return seWorktype(actor); };
 		_combat.onExplode = [this](int ex, int ey, bool device) { seExplode(ex, ey, device); };
@@ -906,6 +910,7 @@ void Game::startTalk(int actor) {
 				restHeal(i, false);
 		while (gameClock.hour != 5)
 			advanceTime(60);
+		dissolve(); // (207E0: the night is over)
 	};
 	if (_world.game == GameId::MartianDreams) { // the script command 0xD1 (sub_3F869)
 		_mdExit = -1;
@@ -2585,6 +2590,33 @@ void Game::sparkle(int object, bool affected) {
 		_renderer.sparkle.shown = k <= 8 ? k : 16 - k;
 		animationFrame();
 	}
+}
+
+void Game::dissolve() {
+	if (!animationFrame)
+		return;
+	_renderer.beginDissolve();
+	for (int k = 1; k < MapRenderer::DISSOLVE_STEPS; ++k) {
+		_renderer.dissolved = k;
+		animationFrame();
+	}
+	_renderer.dissolved = 0;
+	animationFrame();
+}
+
+void Game::gateTravel(int nx, int ny, int nz) {
+	if (!animationFrame) {
+		changeLevel(nx, ny, nz);
+		return;
+	}
+	const ObjList &a = _world.actors;
+	for (int i = 0; i < a.partySize; ++i)
+		_renderer.hidden.push_back(_world.actorObject(a.partyRoster[i]));
+	dissolve();
+	changeLevel(nx, ny, nz);
+	animationFrame(); // (refresh_map_view: the far side without them)
+	_renderer.hidden.clear();
+	dissolve();
 }
 
 void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {

@@ -40,6 +40,7 @@ void Game::helpParty() {
 	changeLevel(0x133, 0x160, 0);
 	while (!((gameClock.hour >= 8 && gameClock.hour <= 11) || (gameClock.hour >= 14 && gameClock.hour <= 17)))
 		advanceTime(15);
+	dissolve(); // (help_spell, and the Avatar's death that uses it)
 }
 
 // The spells that act on objects, on a square or on many people at once (cast_spell_effect, 25495..; its first-level jump table at 254BA sends each spell index to a
@@ -344,6 +345,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		_vanished = _world.objects[object];
 		_haveVanished = true;
 		_world.deleteObject(object);
+		dissolve();
 		return true;
 	case 19: { // Reappear (sub_234B2): a bolt flies to the square (else "Blocked"), what vanished last (word_404BC: type and frame) is made there and stays if it may stand there ("Success"), else "No effect"
 		_spellQuiet = true;
@@ -362,6 +364,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			return true;
 		}
 		_haveVanished = false;
+		dissolve();
 		message("\nSuccess\n");
 		return true;
 	}
@@ -401,7 +404,10 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			return true;
 		}
 		int type = index == 51 ? 0x13D : index == 55 ? 0x13E : index == 56 ? 0x140 : 0x13F;
-		message(placeOn(type, tx, ty) ? "\nSuccess\n" : "\nNot possible\n");
+		const bool made = placeOn(type, tx, ty);
+		if (made)
+			dissolve();
+		message(made ? "\nSuccess\n" : "\nNot possible\n");
 		return true;
 	}
 	case 89: { // Web (sub_246AC, sub_38BAE): nine bolts fly to the target square and the eight around it (all must arrive, else "Blocked"); a web (0x35) is made on each square that may take it
@@ -853,6 +859,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			hostile = _combat.adjustedIntelligence(made) / 2 + 15 - _combat.adjustedIntelligence(caster) > 1 + (int)(_rng.next() % 30);
 		a.worktype[made] = 8;
 		a.status[made] = (uint8_t)((a.status[made] & 0x9F) | (hostile ? 0x60 : (a.status[caster] & 0x60)));
+		dissolve();
 		message(hostile ? "\nHostile daemon summoned.\n" : "\nSuccess\n");
 		return true;
 	}
@@ -966,6 +973,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			}
 		}
 		_spellQuiet = true;
+		dissolve();
 		return true;
 	}
 	case 73: // X-ray (spell_xray): the map shows through the walls for 100 redraws (word_3DE38), then "Done"

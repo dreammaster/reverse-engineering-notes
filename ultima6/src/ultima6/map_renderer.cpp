@@ -204,6 +204,8 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 		for (int tx = 0; tx <= CELLS; ++tx) {
 			_world.objectsAt((left + tx) & mask, (top + ty) & mask, z, here);
 			for (size_t k = here.size(); k-- > 0;) { // the chain's first is the top of the square: the last of objectsAt
+				if (!hidden.empty() && std::find(hidden.begin(), hidden.end(), here[k]) != hidden.end())
+					continue;
 				const World::Obj &o = _world.objects[here[k]];
 				const bool person = o.actor >= 0 && o.actor < 0x100;
 				if (o.invisible() && !(person && (_world.actors.status[o.actor] & 0x80)))
@@ -421,6 +423,10 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 			drawTile(0x1B7, far, n * CELL_SIZE);
 		}
 	}
+	if (dissolved > 0 && _old.size() == _buffer.size())
+		for (int p = 0; p < BUFFER_SIZE * BUFFER_SIZE; ++p)
+			if ((int)(((uint32_t)p * 2654435761u) >> 27) >= dissolved) // (the pixels in a scattered order: 32 lots of them)
+				_buffer[p] = _old[p];
 	if (_world.game == GameId::Ultima6) {
 		screen.blit(SCREEN_X, SCREEN_Y, &_buffer[SCREEN_Y * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE, BUFFER_SIZE);
 	} else {

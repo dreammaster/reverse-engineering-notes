@@ -104,7 +104,7 @@ void Game::gateTo(int n) {
 		gz = g[o + 4] | (g[o + 5] << 8);
 	}
 	if (gx || gy || gz)
-		changeLevel(gx, gy, gz);
+		gateTravel(gx, gy, gz);
 }
 
 // sub_275BD, the part for the objects the party steps on: a blue moon gate (type 0x55) takes the party to the gate of one of the moons, a red one (0x54) to the
@@ -118,7 +118,7 @@ bool Game::enterMoongate(int px, int py) {
 		const World::Obj &o = _world.objects[idx];
 		if (o.type == 0x55) {
 			if (gameClock.hour == 0 && gameClock.minute < 10) {
-				changeLevel(0x18, 0x1D, 1);
+				gateTravel(0x18, 0x1D, 1);
 				advanceTime(10);
 			} else {
 				int d = std::abs(7 - (int)_phaseA) - std::abs(7 - (int)_phaseB);
@@ -133,7 +133,7 @@ bool Game::enterMoongate(int px, int py) {
 			static const uint8_t Z[24] = {0, 0, 0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0, 0, 0, 1, 5, 5, 0, 0, 0, 0, 0, 0};
 			int q = o.quality;
 			if (q >= 1 && q <= 24)
-				changeLevel(X[q - 1], Y[q - 1], Z[q - 1]);
+				gateTravel(X[q - 1], Y[q - 1], Z[q - 1]);
 			return true;
 		}
 	}
@@ -191,6 +191,7 @@ void Game::orbAt(int tx, int ty) {
 	gate.parent = -1;
 	_world.objects.push_back(gate);
 	_world.addToMap((int)_world.objects.size() - 1);
+	dissolve();
 }
 
 } // namespace Ultima6

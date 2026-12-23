@@ -46,6 +46,7 @@ public:
 	std::function<void(int)> onSwing;
 	/** Ultima VI: missiles of shape `tile` fly on level z from (x, y) towards the squares given, as far as `reach` lets each (fly_missile); `flags` are FLIGHT_*. */
 	std::function<void(int x, int y)> onBurst; // Martian Dreams: what explodes as it dies, at its square
+	std::function<void(int x, int y)> onVanish; // a creature of the class flag 0x1000 that has died and is gone, at its square
 	std::function<void(int tile, int flags, int z, int x, int y, const std::vector<std::pair<int, int>> &goals, int reach)> onFly;
 	/** Savage Empire: a lit grenade or device goes off at (x, y) (explode_grenade, explode_device; the flag says device). */
 	std::function<void(int, int, bool)> onExplode;

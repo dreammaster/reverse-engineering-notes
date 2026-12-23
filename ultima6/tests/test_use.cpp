@@ -323,7 +323,7 @@ int main() {
 		CHECK(text.find("Make a wish?") != std::string::npos && text.find("No effect") != std::string::npos);
 	}
 
-	// a telescope shows a far view until a key is pressed
+	// a telescope flies the view out and back again without waiting for a key
 	{
 		World w8;
 		w8.load("u6/game");

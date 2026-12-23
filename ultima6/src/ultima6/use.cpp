@@ -2022,16 +2022,27 @@ void Game::telescopeAt(int key) {
 	message(std::string(NAMES[dir]) + ".\n");
 	int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
 	int vx = _world.objects[item].x, vy = _world.objects[item].y;
+	_world.spendMoves(actingActor(), 5);
+	// the raw view dissolves in at the telescope, goes out square by square, and dissolves back to the party (no key is waited for)
+	_peek = true;
+	_peekX = vx;
+	_peekY = vy;
+	dissolve();
 	for (int steps = 0x28; steps >= 0; --steps) {
 		vx = (vx + DX[dir]) & mask;
 		vy = (vy + DY[dir]) & mask;
+		_peekX = vx;
+		_peekY = vy;
+		if (animationFrame)
+			for (int hold = 0; hold < 4; ++hold) // (a redraw of the original for each square)
+				animationFrame();
 		if ((_world.map.tile(z, vx, vy) & 0xFF) >= 0xFC)
 			break;
 	}
-	_peekX = vx;
-	_peekY = vy;
-	_peek = true;
-	_world.spendMoves(actingActor(), 5);
+	_peek = false;
+	dissolve();
+	message("\nDone\n");
+	prompt();
 }
 
 // use_shovel (34656): "Direction:", then the square next to the user is dug at. On the surface at 707,835 a hole (type 0x134, quality 0x13) appears if there is none yet;

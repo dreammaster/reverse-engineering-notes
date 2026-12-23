@@ -321,9 +321,22 @@ void Combat::die(int actor) {
 			by = _world.objects[k].y;
 		}
 	}
+	// body_for_dead (2B6F1): what is of the class flag 0x1000 leaves nothing, and the view dissolves to the square without it
+	bool vanishes = false;
+	if (_world.game == GameId::Ultima6) {
+		const int k = _world.actorObject(actor);
+		if (k >= 0) {
+			const CreatureStats *cs = stats(_world.objects[k].type);
+			vanishes = cs && (cs->flags & 0x1000);
+			bx = _world.objects[k].x;
+			by = _world.objects[k].y;
+		}
+	}
 	if (onDying)
 		onDying(actor);
 	dieInner(actor);
+	if (vanishes && onVanish)
+		onVanish(bx, by);
 	if (onDeath)
 		onDeath(actor);
 	if (bursts && onBurst)
