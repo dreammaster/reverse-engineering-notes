@@ -36,12 +36,17 @@ NICE = [
 API = {"po", "print", "msg", "exe", "subject", "dobj", "iobj", "verb", "currentRoom", "world", "command", "callObjectHandler", "flag", "setFlag", "moveObject", "carrier",
        "partyHasMember", "rd8", "rd16", "rd32", "wr8", "wr16", "wr32", "addScore"}
 used = set()
-bodies = []
+bodies, lost = [], []
+# handler_diff finds these two different (objh_403 reuses a register that is also a call argument): left to the mechanical translation
+SKIP = {"objh_065", "objh_403"}
 for k, v in d.items():
-    if not pat.match(k):
+    if not pat.match(k) or k in SKIP:
         continue
     try:
-        c = vg.to_cpp(k, vg.gen(k, v, {}))
+        c = vg.to_cpp(k, vg.gen(k, v, {}, strict=True))
+    except vg.LostRegister:
+        lost.append(k)
+        c = None
     except Exception:
         c = None
     if not c:
@@ -290,4 +295,5 @@ for _ in range(6):
     bodies = [b for b in bodies if re.match(r"int (objh_\d+)\(", b).group(1) not in bad]
     print("dropped", len(bad), "left", len(bodies))
 open(out_path, "w", newline="\n").write(assemble(bodies))
+print(len(lost), "left to the mechanical translation for a register that depends on the path:", " ".join(lost))
 print(len(bodies), "handlers,", len(wrappers), "wrappers")

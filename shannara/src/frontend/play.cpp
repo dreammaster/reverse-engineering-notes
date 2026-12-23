@@ -1,5 +1,6 @@
 // A scripted player of the readable engine: shannara_play GAMEDIR PICDIR SCRIPT
 // script lines: move X Y | click X Y | shot FILE.ppm | say (prints the message) | quit
+#include <algorithm>
 #include <iomanip>
 #include <cstdio>
 #include <cstdlib>
@@ -12,6 +13,8 @@
 
 #include "shannara/combatview.h"
 #include "frontend/session.h"
+
+namespace Shannara { uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t argp); }
 
 GameSession *GameSession::_self = NULL;
 
@@ -121,6 +124,36 @@ int main(int argc, char **argv) {
 		const int k = answered < answers.size() ? answers[answered++] : (int)items.size();
 		printf(" -> %d\n", k);
 		return k;
+	};
+	session.game().converse = [&answers, &answered, &shots, &session](const std::vector<Shannara::Game::Dialog> &queued, const std::vector<Shannara::Game::Topic> &topics) -> int {
+		const std::vector<Shannara::Interface::DialogLine> lines = session.ui().linesFor(queued);
+		for (size_t i = 0; i < lines.size(); i++)
+			printf("says: %s\n", lines[i].text.c_str());
+		std::vector<std::string> items;
+		std::vector<bool> said;
+		printf("topics:");
+		for (size_t i = 0; i < topics.size(); i++) {
+			items.push_back(topics[i].text);
+			said.push_back(topics[i].said);
+			printf(" [%s%s]", topics[i].said ? "*" : "", topics[i].text.c_str());
+		}
+		if (const char *prefix = getenv("SHANNARA_CHOICE_SHOT")) {
+			Shannara::Screen s;
+			if (session.ui().render(s)) {
+				Shannara::CombatView view(s, session.pictures(), false);
+				view.drawTopics(items, said);
+				std::vector<unsigned char> rgb(640 * 480 * 3);
+				s.surface().toRgb(&rgb[0]);
+				if (FILE *f = fopen((std::string(prefix) + std::to_string(shots++) + ".ppm").c_str(), "wb")) {
+					fprintf(f, "P6\n640 480\n255\n");
+					fwrite(&rgb[0], 1, rgb.size(), f);
+					fclose(f);
+				}
+			}
+		}
+		const int k = answered < answers.size() ? answers[answered++] : (int)items.size();
+		printf(" -> %d\n", k);
+		return k - 1;
 	};
 	while (std::getline(sf, line)) {
 		if (session.game().hostRequest != Shannara::Game::kNoRequest) {
@@ -319,6 +352,7 @@ int main(int argc, char **argv) {
 					}
 				}
 			session.game().chooser = [&roll](const std::string &, const std::vector<std::string> &items) -> int { return 1 + roll((int)items.size()); };
+			session.game().converse = [&roll](const std::vector<Shannara::Game::Dialog> &, const std::vector<Shannara::Game::Topic> &topics) -> int { return roll((int)topics.size()); };
 			session.game().autoKey = 'a';
 			session.game().combatHost = NULL;
 			std::set<int> rooms;
@@ -418,12 +452,50 @@ int main(int argc, char **argv) {
 				}
 			for (std::map<int, std::pair<int, int> >::const_iterator i = at.begin(); i != at.end(); ++i) {
 				ui.verbMenu(i->first);
-				printf("thing %d at %d %d: %s\n", i->first, i->second.first, i->second.second, ui.hoverLabel(i->second.first, i->second.second).c_str());
+				printf("thing %d at %d %d: %s; verbs", i->first, i->second.first, i->second.second, ui.hoverLabel(i->second.first, i->second.second).c_str());
+				for (size_t k = 0; k < ui.menuVerbs().size(); ++k)
+					printf(" %d", ui.menuVerbs()[k]);
+				printf("\n");
 			}
+		} else if (op == "places") {       // places: the regions of the overland map, in map coordinates
+			Shannara::Game &g = ui.game();
+			const int ox = (int16_t)g.rd16(0xC46F4), oy = (int16_t)g.rd16(0xC46F6);
+			const int sx = (int16_t)g.rd16(0xD029C), sy = (int16_t)g.rd16(0xD029E);
+			const std::vector<Shannara::Region> &list = g.picRegions().regions();
+			for (size_t i = 0; i < list.size(); ++i) {
+				const Shannara::Region &r = list[i];
+				printf("region %d %s id %d type %d flags %X at %d %d size %d %d\n", (int)i, ui.game().str(Shannara::object_get_display_name_(ui.game(), (uint32_t)r.id, 0)).c_str(), r.id, r.type, r.flags, (r.x1 + r.x2) / 2 - ox + sx, (r.y1 + r.y2) / 2 - oy + sy, r.x2 - r.x1, r.y2 - r.y1);
+			}
+		} else if (op == "walk") {         // walk X Y: clicks on the overland map (map coordinates) until the party stands there or something happens
+			Shannara::Game &g = ui.game();
+			int tx = 0, ty = 0;
+			is >> tx >> ty;
+			std::string last = ui.message();
+			int still = 0, px = -1, py = -1;
+			for (int n = 0; n < 400 && g.onMap() && still < 30; ++n) {
+				const int ox = (int16_t)g.rd16(0xC46F4), oy = (int16_t)g.rd16(0xC46F6);
+				const int x = (int16_t)g.rd16(0xD0292), y = (int16_t)g.rd16(0xD0290);
+				if (abs(x - tx) < 9 && abs(y - ty) < 9)
+					break;
+				for (int k = 0; k < 40 && ui.dialogActive(); ++k)      // whatever is being said first
+					ui.pointerClicked(300, 200);
+				still = x == px && y == py ? still + 1 : 0;
+				px = x;
+				py = y;
+				const int sx = ox + tx - (int16_t)g.rd16(0xD029C), sy = oy + ty - (int16_t)g.rd16(0xD029E);
+				ui.pointerClicked(std::max(ox + 4, std::min(ox + 520, sx)), std::max(oy + 4, std::min(oy + 286, sy)));
+				for (int t = 0; t < 2000; t += 100)
+					ui.advance(100);
+				if (ui.message() != last) {
+					last = ui.message();
+					printf("walk at %d %d: %s\n", (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD0290), last.c_str());
+				}
+			}
+			printf("walked to %d %d, onMap %d, room %d\n", (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD0290), (int)g.onMap(), ui.room());
 		} else if (op == "mapinfo") {      // mapinfo: the overland map's state and picture
 			Shannara::Game &g = ui.game();
 			const unsigned map = g.rd16(0xD0296);
-			printf("map %X at %d %d, window %d %d\n", map, (int16_t)g.rd16(0xD0290), (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD026C), (int16_t)g.rd16(0xD0270));
+			printf("map %X at %d %d, window %d %d\n", map, (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD0290), (int16_t)g.rd16(0xD026C), (int16_t)g.rd16(0xD0270));
 			printf("scroll %d %d, onMap %d, %d sprites, C65F8 %d, D0260 %X\n", (int16_t)g.rd16(0xD029C), (int16_t)g.rd16(0xD029E), (int)g.onMap(), (int)g.mapSprites.size(), g.rd16(0xC65F8), g.rd32(0xD0260));
 			if (const Legend::PicImage *p = session.pictures().get(map))
 				printf("picture %dx%d at %d %d\n", p->width, p->height, p->x, p->y);

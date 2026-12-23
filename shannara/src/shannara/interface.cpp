@@ -254,7 +254,7 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 	std::vector<DialogLine> lines;
 	for (size_t i = 0; i < d.size(); i++) {
 		uint32_t id = d[i].id;
-		for (int guard = 0; id < 3403 && guard < 64; guard++) {         // the chain of descriptors: layout/speaker, text, next
+		for (int guard = 0; id < 3403 && guard < (d[i].single ? 1 : 64); guard++) {         // the chain of descriptors: layout/speaker, text, next
 			uint32_t rec = 0xBBA0Eu + id * 6;
 			DialogLine line;
 			line.speaker = _game.rd16(rec);
@@ -432,6 +432,10 @@ void Interface::runRoutine(const std::function<void()> &routine) {
 bool Interface::keyPressed(int key) {
 	if (_cutActive || dialogActive() || journalOpen())
 		return false;
+	if (key >= 0x147 && key <= 0x151 && _game.onMap()) {        // the arrows and the keypad walk the party
+		mapStep([this, key]() { _game.mapKey(key); });
+		return true;
+	}
 	if (key >= 'a' && key <= 'z')
 		key -= 'a' - 'A';
 	if (key == 'H' || key == '?' || key == '/' || key == 0x13B)
@@ -578,6 +582,7 @@ void Interface::stateReplaced() {
 	_dialog.clear();
 	_dialogPos = 0;
 	_dialogWait = false;
+	_game.clearDialogs();
 	_journalPage = 0;
 	_journalPending = false;
 	_heldFromStrip = 0;
@@ -779,6 +784,8 @@ void Interface::syncAnimations() {
 void Interface::mapStep(const std::function<void()> &step) {
 	runRoutine(step);
 	_menuWords.clear();
+	if (dialogActive())                  // someone speaks: the walk stops (a blocked step would otherwise repeat its warning before anything could be clicked)
+		_game.wr16(0xC6044, 0);
 }
 
 void Interface::advance(uint32_t ms) {

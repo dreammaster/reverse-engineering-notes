@@ -14,15 +14,11 @@ static uint32_t call_delay_(Game &g, uint32_t eax) { return g.delay_(eax, 0); }
 
 static uint32_t call_delay_animate_(Game &g, uint32_t eax) { return g.delay_animate_(eax, 0); }
 
-static uint32_t call_disable_pic_regions_(Game &g, uint32_t eax, uint32_t edx) { return g.disable_pic_regions_(eax, edx, 0); }
-
-static uint32_t call_display_pic(Game &g, uint32_t eax) { return g.display_pic(eax, 0); }
+uint32_t disable_pic_regions_(Game &g, uint32_t eax, uint32_t edx, uint32_t);
+static uint32_t call_disable_pic_regions_(Game &g, uint32_t eax, uint32_t edx) { return disable_pic_regions_(g, eax, edx, 0); }
 
 uint32_t flagbyte_ptr_(Game &g, uint32_t eax, uint32_t edx, uint32_t);
 static uint32_t call_flagbyte_ptr_(Game &g, uint32_t eax, uint32_t edx) { return flagbyte_ptr_(g, eax, edx, 0); }
-
-uint32_t flagbyte_set0_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t);
-static uint32_t call_flagbyte_set0_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return flagbyte_set0_(g, eax, edx, ebx, 0); }
 
 uint32_t flagbyte_test1_(Game &g, uint32_t eax, uint32_t edx, uint32_t);
 static uint32_t call_flagbyte_test1_(Game &g, uint32_t eax, uint32_t edx) { return flagbyte_test1_(g, eax, edx, 0); }
@@ -33,11 +29,6 @@ static uint32_t call_flush_events_(Game &g) { return flush_events_(g, 0); }
 uint32_t game_over_screen_(Game &g, uint32_t);
 static uint32_t call_game_over_screen_(Game &g) { return game_over_screen_(g, 0); }
 
-static uint32_t call_get_clock(Game &g, uint32_t ebx) { return g.get_clock(ebx, 0); }
-
-uint32_t get_room_pic_id(Game &g, uint32_t eax, uint32_t);
-static uint32_t call_get_room_pic_id(Game &g, uint32_t eax) { return get_room_pic_id(g, eax, 0); }
-
 uint32_t go_to_room_(Game &g, uint32_t eax, uint32_t);
 static uint32_t call_go_to_room_(Game &g, uint32_t eax) { return go_to_room_(g, eax, 0); }
 
@@ -46,8 +37,6 @@ static uint32_t call_init_palette(Game &g) { return g.init_palette(0); }
 template <class... A> static uint32_t call_journal_add_entries_(Game &g, A...) { return g.stub("journal_add_entries_"); }
 
 static uint32_t call_journal_add_entry_(Game &g, uint32_t eax, uint32_t ecx) { return g.journal_add_entry_(eax, ecx, 0); }
-
-static uint32_t call_load_music(Game &g, uint32_t eax, uint32_t edx) { return g.load_music(eax, edx, 0); }
 
 static uint32_t call_load_pic_sequence_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return g.load_pic_sequence_(eax, edx, ebx, ecx, 0); }
 
@@ -70,9 +59,6 @@ static uint32_t call_object_get_location_(Game &g, uint32_t eax) { return g.obje
 
 uint32_t object_get_prop_a_(Game &g, uint32_t eax, uint32_t);
 static uint32_t call_object_get_prop_a_(Game &g, uint32_t eax) { return object_get_prop_a_(g, eax, 0); }
-
-uint32_t object_get_prop_dword_(Game &g, uint32_t eax, uint32_t);
-static uint32_t call_object_get_prop_dword_(Game &g, uint32_t eax) { return object_get_prop_dword_(g, eax, 0); }
 
 static uint32_t call_object_is_within(Game &g, uint32_t eax, uint32_t edx) { return g.object_is_within(eax, edx, 0); }
 
@@ -112,9 +98,8 @@ static uint32_t call_play_music_entry_(Game &g, uint32_t eax, uint32_t edx) { re
 uint32_t play_video_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t);
 static uint32_t call_play_video_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return play_video_(g, eax, edx, ebx, 0); }
 
-static uint32_t call_refresh_room_(Game &g, uint32_t ecx) { return g.refresh_room_(ecx, 0); }
-
-static uint32_t call_reset_color_cycle(Game &g) { return g.reset_color_cycle(0); }
+uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t);
+static uint32_t call_refresh_room_(Game &g, uint32_t ecx) { return refresh_room_(g, ecx, 0); }
 
 uint32_t schedule_event_(Game &g, uint32_t eax, uint32_t edx, uint32_t);
 static uint32_t call_schedule_event_(Game &g, uint32_t eax, uint32_t edx) { return schedule_event_(g, eax, edx, 0); }
@@ -123,11 +108,10 @@ static uint32_t call_select_pic_window(Game &g, uint32_t eax) { return g.select_
 
 static uint32_t call_send_event_code_(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx) { return g.send_event_code_(eax, ebx, ecx, 0); }
 
-static uint32_t call_set_color_cycle(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return g.set_color_cycle(eax, edx, ebx, ecx, 0); }
-
 static uint32_t call_set_sound_callback(Game &g, uint32_t eax) { return g.set_sound_callback(eax, 0); }
 
-static uint32_t call_setup_pic_regions_(Game &g, uint32_t eax, uint32_t edx) { return g.setup_pic_regions_(eax, edx, 0); }
+uint32_t setup_pic_regions_(Game &g, uint32_t eax, uint32_t edx, uint32_t);
+static uint32_t call_setup_pic_regions_(Game &g, uint32_t eax, uint32_t edx) { return setup_pic_regions_(g, eax, edx, 0); }
 
 static uint32_t call_show_dialog_(Game &g, uint32_t eax, uint32_t edx) { return g.show_dialog_(eax, edx, 0); }
 
@@ -137,8 +121,6 @@ static uint32_t call_speak_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) {
 static uint32_t call_start_encounter_(Game &g, uint32_t eax) { return g.start_encounter_(eax, 0); }
 
 static uint32_t call_stop_animation(Game &g) { return g.stop_animation(0); }
-
-static uint32_t call_stop_music(Game &g, uint32_t eax) { return g.stop_music(eax, 0); }
 
 static uint32_t call_stop_sound(Game &g, uint32_t eax) { return g.stop_sound(eax, 0); }
 
@@ -160,15 +142,6 @@ static uint32_t call_sub_1F3C0(Game &g, uint32_t eax) { return sub_1F3C0(g, eax,
 uint32_t sub_23334(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
 static uint32_t call_sub_23334(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return sub_23334(g, eax, edx, ebx, ecx, 0); }
 
-uint32_t sub_24658(Game &g, uint32_t);
-static uint32_t call_sub_24658(Game &g) { return sub_24658(g, 0); }
-
-uint32_t sub_246D0(Game &g, uint32_t);
-static uint32_t call_sub_246D0(Game &g) { return sub_246D0(g, 0); }
-
-uint32_t sub_2474C(Game &g, uint32_t);
-static uint32_t call_sub_2474C(Game &g) { return sub_2474C(g, 0); }
-
 uint32_t sub_25560(Game &g, uint32_t eax, uint32_t edx, uint32_t);
 static uint32_t call_sub_25560(Game &g, uint32_t eax, uint32_t edx) { return sub_25560(g, eax, edx, 0); }
 
@@ -187,23 +160,11 @@ static uint32_t call_sub_32DC4(Game &g) { return sub_32DC4(g, 0); }
 uint32_t sub_3537C(Game &g, uint32_t);
 static uint32_t call_sub_3537C(Game &g) { return sub_3537C(g, 0); }
 
-uint32_t sub_353BC(Game &g, uint32_t);
-static uint32_t call_sub_353BC(Game &g) { return sub_353BC(g, 0); }
-
 uint32_t sub_353D0(Game &g, uint32_t eax, uint32_t);
 static uint32_t call_sub_353D0(Game &g, uint32_t eax) { return sub_353D0(g, eax, 0); }
 
 uint32_t sub_36CB0(Game &g, uint32_t eax, uint32_t ecx, uint32_t);
 static uint32_t call_sub_36CB0(Game &g, uint32_t eax, uint32_t ecx) { return sub_36CB0(g, eax, ecx, 0); }
-
-uint32_t sub_3F02C(Game &g, uint32_t);
-static uint32_t call_sub_3F02C(Game &g) { return sub_3F02C(g, 0); }
-
-uint32_t sub_3F080(Game &g, uint32_t ecx, uint32_t);
-static uint32_t call_sub_3F080(Game &g, uint32_t ecx) { return sub_3F080(g, ecx, 0); }
-
-uint32_t sub_3F114(Game &g, uint32_t ecx, uint32_t);
-static uint32_t call_sub_3F114(Game &g, uint32_t ecx) { return sub_3F114(g, ecx, 0); }
 
 uint32_t sub_412D0(Game &g, uint32_t);
 static uint32_t call_sub_412D0(Game &g) { return sub_412D0(g, 0); }
@@ -217,9 +178,6 @@ static uint32_t call_sub_54684(Game &g, uint32_t ecx) { return sub_54684(g, ecx,
 uint32_t sub_5B874(Game &g, uint32_t ecx, uint32_t);
 static uint32_t call_sub_5B874(Game &g, uint32_t ecx) { return sub_5B874(g, ecx, 0); }
 
-uint32_t sub_5CA74(Game &g, uint32_t edx, uint32_t);
-static uint32_t call_sub_5CA74(Game &g, uint32_t edx) { return sub_5CA74(g, edx, 0); }
-
 uint32_t sub_630D0(Game &g, uint32_t eax, uint32_t);
 static uint32_t call_sub_630D0(Game &g, uint32_t eax) { return sub_630D0(g, eax, 0); }
 
@@ -229,17 +187,11 @@ static uint32_t call_sub_6410C(Game &g, uint32_t ecx) { return sub_6410C(g, ecx,
 uint32_t sub_669C4(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
 static uint32_t call_sub_669C4(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return sub_669C4(g, eax, edx, ebx, ecx, 0); }
 
-uint32_t sub_68D58(Game &g, uint32_t eax, uint32_t edx, uint32_t);
-static uint32_t call_sub_68D58(Game &g, uint32_t eax, uint32_t edx) { return sub_68D58(g, eax, edx, 0); }
-
 uint32_t sub_693B0(Game &g, uint32_t eax, uint32_t edx, uint32_t ecx, uint32_t);
 static uint32_t call_sub_693B0(Game &g, uint32_t eax, uint32_t edx, uint32_t ecx) { return sub_693B0(g, eax, edx, ecx, 0); }
 
 uint32_t sub_69F8C(Game &g, uint32_t eax, uint32_t);
 static uint32_t call_sub_69F8C(Game &g, uint32_t eax) { return sub_69F8C(g, eax, 0); }
-
-uint32_t sub_6A800(Game &g, uint32_t);
-static uint32_t call_sub_6A800(Game &g) { return sub_6A800(g, 0); }
 
 uint32_t sub_6ACD8(Game &g, uint32_t);
 static uint32_t call_sub_6ACD8(Game &g) { return sub_6ACD8(g, 0); }
@@ -250,13 +202,7 @@ static uint32_t call_sub_750A8(Game &g, uint32_t eax) { return g.sub_750A8(eax, 
 
 static uint32_t call_sub_77AE4(Game &g, uint32_t eax) { return g.sub_77AE4(eax, 0); }
 
-static uint32_t call_sub_786F4(Game &g, uint32_t eax, uint32_t edx) { return g.sub_786F4(eax, edx, 0); }
-
-static uint32_t call_sub_790F4(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return g.sub_790F4(eax, edx, ebx, 0); }
-
 static uint32_t call_sub_791F4(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return g.sub_791F4(eax, edx, ebx, ecx, 0); }
-
-static uint32_t call_sub_82400(Game &g) { return g.sub_82400(0); }
 
 static uint32_t call_unload_pics(Game &g) { return g.unload_pics(0); }
 
@@ -273,15 +219,6 @@ template <class... A> static uint32_t call_value_in_list_(Game &g, A... a) {
     g.wr32(base + 4 * (uint32_t)i, v[i]);
   return value_in_list_(g, base) & 0xFF;   // returns its answer in al
 }
-
-uint32_t video_close_(Game &g, uint32_t eax, uint32_t);
-static uint32_t call_video_close_(Game &g, uint32_t eax) { return video_close_(g, eax, 0); }
-
-uint32_t video_open_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
-static uint32_t call_video_open_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return video_open_(g, eax, edx, ebx, ecx, 0); }
-
-uint32_t video_play_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
-static uint32_t call_video_play_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return video_play_(g, eax, edx, ebx, ecx, 0); }
 
 static uint32_t call_voice_on(Game &g) { return g.voice_on(0); }
 
@@ -1034,188 +971,6 @@ L_2EA9E:
   g.print(g.msg(1, 0x4A));
 L_2EAB7:
   return 1;
-}
-
-int objh_091(Game &g, int mode) {
-  int esi = 0, edx = 0;
-  std::string r29, r35;
-  int v1, v2, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v23, v24, v25, v26, v27, v28, v30, v31, v32, v33, v34, v36;
-  switch (mode) {
-  case 0x1: goto L_2ED20;
-  case 0x8: goto L_2ED0C;
-  case 0xD: goto L_2EBB4;
-  case 0xE: goto L_2EBF4;
-  case 0xF: goto L_2ECC9;
-  case 0x16: goto L_2EBA0;
-  case 0x17: goto L_2EB8A;
-  default: return 0;
-  }
-L_2EB8A:
-  edx = 0xB;
-  v1 = call_disable_pic_regions_(g, 0xC4830, 0xB);
-  return 0;
-L_2EBA0:
-  edx = 3;
-  v2 = call_setup_pic_regions_(g, 0xC480C, 3);
-  return v2;
-L_2EBB4:
-  edx = 3;
-  g.world().setDefaultVerb(0xE, 3);
-  edx = 3;
-  g.world().setDefaultVerb(0xF, 3);
-  edx = 3;
-  g.world().setDefaultVerb(0x14, 3);
-  g.wr32(0xC4756, 5);
-  return 0;
-L_2EBF4:
-  edx = 0x2C;
-  v6 = call_object_list_append_(g, 4, 0x2C);
-  edx = 1;
-  v7 = call_make_sound(g, 0xE2E, 1, 0);
-  edx = 0x32;
-  v8 = call_update_music_volume(g, 0xE2E, 0x32);
-  g.print(g.msg(1, 0x4B));
-  v9 = call_delay_animate_(g, 0x3E8);
-  v10 = call__hide_mouse(g);
-  edx = 4;
-  v11 = call_sub_23334(g, 0x143E, 4, 0, 0xCC6F4);
-  edx = 0x17;
-  v12 = call_stop_sound(g, 0xE2E);
-  v13 = g.setFlag(0x17, true);
-  g.wr32(0xC4756, 6);
-  v14 = call_refresh_room_(g, 0xCC6F4);
-  edx = 0xB;
-  v15 = call_disable_pic_regions_(g, 0xC4830, 0xB);
-  edx = 1;
-  v16 = call_play_music_entry_(g, 0xF, 1);
-  g.print(g.msg(1, 0x4C), 0);
-  edx = 0x400;
-  v17 = call_delay_animate_(g, 0);
-  v18 = call_show_dialog_(g, 0x18, 0x400);
-  return 1;
-L_2ECC9:
-  edx = 0x2C;
-  v19 = call_sub_25560(g, 4, 0x2C);
-  edx = 0x16;
-  g.world().setDefaultVerb(0xE, 0x16);
-  edx = 0x16;
-  g.world().setDefaultVerb(0xF, 0x16);
-  edx = 0x16;
-  g.world().setDefaultVerb(0x14, 0x16);
-  return 0;
-L_2ED0C:
-  g.print(g.msg(1, 0x4D));
-  return 0;
-L_2ED20:
-  switch (g.dobj()) {
-  case 0x4: break;
-  default: goto L_2EE1D;
-  }
-  switch (g.verb()) {
-  case 0x3: goto L_2EDF2;
-  case 0x6: goto L_2ED59;
-  case 0x2C: goto L_2ED8B;
-  default: return 0;
-  }
-L_2ED59:
-  if (g.rd16(0xC4756) >= 8) goto L_2ED72;
-  edx = 0x400;
-  goto L_2ED7C;
-L_2ED72:
-  edx = 0x400;
-L_2ED7C:
-  v23 = call_show_dialog_(g, mode, 0x400);
-  return 1;
-L_2ED8B:
-  if (g.rd16(0xC4756) >= 8) goto L_2EDCA;
-  g.wr8(0xC2870, 0);
-  edx = 0x400;
-  v24 = call_show_dialog_(g, 0x3B, 0x400);
-  edx = 0x400;
-  v25 = call_delay_(g, 0x1F4);
-  v26 = call_show_dialog_(g, 0x1E, 0x400);
-  goto L_2EDE8;
-L_2EDCA:
-  edx = 0x400;
-  v27 = call_show_dialog_(g, 0x3A, 0x400);
-  edx = 0x2C;
-  v28 = call_sub_25560(g, 4, 0x2C);
-L_2EDE8:
-  return 1;
-L_2EDF2:
-  if (g.rd16(0xC4756) >= 8) goto L_2EE06;
-  g.print(g.msg(1, 0x4E));
-  goto L_2EE13;
-L_2EE06:
-  g.print(g.msg(1, 0x4F));
-L_2EE13:
-  return 1;
-L_2EE1D:
-  edx = g.verb();
-  if (edx == 0x18) goto L_2EE31;
-  if (edx != 0xA) goto L_2EEE9;
-L_2EE31:
-  switch (g.iobj()) {
-  case 0x4: break;
-  default: goto L_2EEE9;
-  }
-  if (g.rd16(0xC4756) >= 8) goto L_2EE7A;
-  r29 = g.po(2, g.dobj());
-  g.print(g.msg(1, 0x50), r29);
-  return 1;
-L_2EE7A:
-  switch (g.dobj()) {
-  case 0x36: break;
-  default: return 0;
-  }
-  edx = 4;
-  g.wr32(0xC4756, 9);
-  v30 = g.moveObject(g.dobj(), 4, 1);
-  edx = 0x400;
-  g.wr8(0xC2870, 0);
-  v31 = call_show_dialog_(g, 0x35, 0x400);
-  v32 = call_party_add_member_(g, 4);
-  v33 = call_journal_add_entries_(g, 9, 0x13, 0x14, 0);
-  v34 = call_go_to_room_(g, 0x283);
-  return 1;
-L_2EEE9:
-  switch (g.verb()) {
-  case 0x19: break;
-  default: goto L_2EF49;
-  }
-  if (g.rd16(0xC4756) >= 8) goto L_2EF49;
-  switch (g.iobj()) {
-  case 0x23: goto L_2EF49;
-  default: break;
-  }
-  switch (g.dobj()) {
-  case 0x4: break;
-  case 0x65: goto L_2EF1E;
-  default: goto L_2EF49;
-  }
-L_2EF1E:
-  r35 = g.po(2, g.iobj());
-  g.print(g.msg(1, 0x51), r35);
-  return 1;
-L_2EF49:
-  esi = g.verb();
-  if (esi != 0x36) goto L_2EF84;
-  if (g.rd16(0xC4756) >= 7) goto L_2EF68;
-  g.print(g.msg(1, 0x52));
-  goto L_2EF7A;
-L_2EF68:
-  if (g.rd16(0xC4756) >= 8) goto L_2EFBD;
-  g.print(g.msg(1, 0x53));
-L_2EF7A:
-  return 1;
-L_2EF84:
-  if (esi != 3) goto L_2EFBD;
-  v36 = call_value_in_list_(g, g.dobj(), 0xE, 0xF, 0x14, 0xFFFFFF9C);
-  if (v36 == 0) goto L_2EFBD;
-  g.print(g.msg(1, 0x54));
-  return 1;
-L_2EFBD:
-  return 0;
 }
 
 int objh_093(Game &g, int mode) {
@@ -3317,100 +3072,6 @@ L_3378F:
   return 1;
 }
 
-int objh_112(Game &g, int mode) {
-  int ecx = 0;
-  std::string r1, r2, r3, r5, r6, r10, r11, r12, r13, r26, r27;
-  int v4, v7, v8, v9, v14, v15, v16, v17, v18, v21, v22, v25, v28, v29, v30, v31, v32, v33;
-  switch (mode) {
-  case 0x6: break;
-  default: goto L_33A94;
-  }
-  switch (g.verb()) {
-  case 0x1: goto L_33A4D;
-  case 0x3: break;
-  default: return 0;
-  }
-  g.print(g.msg(6, 0xBC));
-  return 1;
-L_33A4D:
-  r1 = g.po(0x40, g.subject(), g.exe(Str::aExamine).c_str());
-  r2 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
-  g.print(g.msg(6, 0xBD), r2, r1);
-  return 1;
-L_33A94:
-  switch (mode) {
-  case 0x4: break;
-  default: return 0;
-  }
-  switch (g.verb()) {
-  case 0x2F: break;
-  default: return 0;
-  }
-  if (g.rd16(0xC4756) >= 0xE) goto L_33ADD;
-  r3 = g.po(0x11, g.subject());
-  g.print(g.msg(6, 0xBE), r3);
-  goto L_33D4E;
-L_33ADD:
-  v4 = g.flag(0x1A);
-  if (v4 != 0) goto L_33AFF;
-  goto L_33D49;
-L_33AFF:
-  switch (g.dobj()) {
-  case 0xD: case 0x12: case 0x15: case 0x41: goto L_33B55;
-  default: break;
-  }
-  r5 = g.po(2, g.dobj());
-  r6 = g.po(0x51, g.subject(), g.exe(Str::aDo_1).c_str());
-  g.print(g.msg(6, 0xBF), r6, r5);
-  return 1;
-L_33B55:
-  v7 = g.carrier(0x15);
-  if (v7 == 0) goto L_33CAF;
-  v8 = g.carrier(0x12);
-  if (v8 == 0) goto L_33CAF;
-  v9 = g.carrier(0x41);
-  if (v9 == 0) goto L_33CAF;
-  r10 = g.po(0x40, g.subject(), g.exe(Str::aFind_0).c_str());
-  r11 = g.po(4, g.subject());
-  r12 = g.po(0x44, g.subject(), g.exe(Str::aRummage).c_str());
-  r13 = g.po(0x51, g.subject(), g.exe(Str::aMix_1).c_str());
-  g.print(g.msg(6, 0xC0), r13, r12, r11, r10);
-  v14 = call_journal_add_entry_(g, 0x1F, ecx);
-  v15 = call_delay_animate_(g, 0);
-  v16 = g.moveObject(0x15, 0, 0);
-  v17 = g.moveObject(0x12, 0, 0);
-  v18 = g.setFlag(0x1E, true);
-  g.world().clearAttr(0x6E, 0xC);
-  g.world().setAttr(0x6E, 0xE);
-  g.wr8(0xADE24, 1);
-  v21 = call_show_dialog_(g, 0xB6, 0x400);
-  v22 = g.setFlag(0x1D, true);
-  g.world().clearAttr(0xAE, 0x18);
-  g.world().setDefaultVerb(0xAE, 6);
-  g.wr8(0xADE24, 0);
-  v25 = call_go_to_room_(g, 0xAD);
-  return 1;
-L_33CAF:
-  r26 = g.po(0x44, g.subject(), g.exe(Str::aSeem).c_str());
-  r27 = g.po(0x51, g.subject(), g.exe(Str::aStart_2).c_str());
-  g.print(g.msg(6, 0xC1), r27, r26);
-  v28 = call_delay_animate_(g, 0);
-  v29 = g.carrier(0x15);
-  if (v29 != 0) goto L_33D1A;
-  v30 = call_show_dialog_(g, 0xB3, 0x400);
-  return 1;
-L_33D1A:
-  v31 = g.carrier(0x41);
-  if (v31 != 0) goto L_33D3F;
-  v32 = call_show_dialog_(g, 0xB4, 0x400);
-  return 1;
-L_33D3F:
-L_33D49:
-  v33 = call_show_dialog_(g, mode, 0x400);
-L_33D4E:
-  return 1;
-}
-
 int objh_132(Game &g, int mode) {
   int ecx = 0, edx = 0;
   std::string r35;
@@ -4170,183 +3831,6 @@ L_35374:
   return 0;
 }
 
-int objh_166(Game &g, int mode) {
-  int ecx = 0, edx = 0;
-  std::string r29, r33, r34, r35, r36;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v30, v31, v32;
-  switch (mode) {
-  case 0x1: goto L_356E1;
-  case 0x8: goto L_3568E;
-  case 0x9: goto L_3567B;
-  case 0xD: goto L_35477;
-  case 0xE: goto L_3557C;
-  case 0xF: goto L_3563F;
-  case 0x16: goto L_35464;
-  case 0x17: goto L_3544F;
-  case 0x19: goto L_3555D;
-  default: return 0;
-  }
-L_3544F:
-  edx = 9;
-  v1 = call_disable_pic_regions_(g, 0xC4ADC, 9);
-  return 0;
-L_35464:
-  edx = 7;
-  v2 = call_setup_pic_regions_(g, 0xC4A88, 7);
-  return v2;
-L_35477:
-  v3 = call_sub_353BC(g);
-  if (v3 == 0) goto L_354D3;
-  edx = 0;
-  g.wr32(0xC4756, 0x26);
-  v4 = g.moveObject(0x40, 0, 0);
-  edx = 0xAD;
-  v5 = call_party_add_member_slot_(g, 4, 0xAD);
-  edx = 0xAD;
-  v6 = g.moveObject(0xB, 0xAD, 0);
-  edx = 0x21;
-  v7 = g.setFlag(0x21, false);
-  goto L_3555D;
-L_354D3:
-  edx = 0x18;
-  v8 = g.flag(0x18);
-  if (v8 == 0) goto L_354F1;
-  g.wr32(0xC4756, 0x25);
-  goto L_3555D;
-L_354F1:
-  edx = 0x23;
-  v9 = g.flag(0x23);
-  if (v9 == 0) goto L_3550F;
-  g.wr32(0xC4756, 0x24);
-  goto L_3555D;
-L_3550F:
-  edx = 5;
-  v10 = g.world().hasAttr(g.currentRoom(), 5);
-  if (v10 == 0) goto L_35542;
-  edx = 0x23;
-  g.wr32(0xC4756, 0x23);
-  v11 = g.setFlag(0x23, true);
-  goto L_3555D;
-L_35542:
-  edx = 0x22;
-  g.wr32(0xC4756, 0x22);
-  edx = 0xAD;
-  v12 = call_party_add_member_slot_(g, 4, 0xAD);
-L_3555D:
-  if (g.rd16(0xC4756) != 0x26) goto L_35877;
-  g.wr8(0xC494A, 0);
-  return 0;
-L_3557C:
-  if ((unsigned)(g.rd16(0xC4756)) < (unsigned)(0x23)) goto L_35596;
-  if ((unsigned)(g.rd16(0xC4756)) <= (unsigned)(0x23)) goto L_355C6;
-  if (g.rd16(0xC4756) == 0x26) goto L_355DB;
-  return 0;
-L_35596:
-  if (g.rd16(0xC4756) != 0x22) goto L_35877;
-  v13 = call_journal_add_entry_(g, 0x25, ecx);
-  edx = 0x400;
-  v14 = call_delay_(g, 0);
-  v15 = call_show_dialog_(g, 0x130, 0x400);
-  return 0;
-L_355C6:
-  edx = 0x400;
-  v16 = call_show_dialog_(g, 0x13D, 0x400);
-  return 0;
-L_355DB:
-  edx = 1;
-  v17 = call_play_music_entry_(g, 0xD, 1);
-  edx = 0;
-  v18 = call_play_music_entry_(g, 0x11, 0);
-  g.print(g.msg(6, 0xF1));
-  edx = 0;
-  v19 = call_delay_(g, 0);
-  v20 = g.moveObject(4, 0, 0);
-  edx = 0x1000;
-  v21 = call_show_dialog_(g, 0x14C, 0x1000);
-  v22 = call_refresh_room_(g, ecx);
-  g.print(g.msg(6, 0xF2));
-  return 0;
-L_3563F:
-  if (g.rd16(0xC4756) != 0x22) goto L_3565C;
-  v23 = call_party_add_member_(g, 4);
-  return 0;
-L_3565C:
-  if (g.rd16(0xC4756) != 0x26) goto L_35877;
-  v24 = call_journal_add_entries_(g, ecx, 0x28, 0x29, 0x2A, 0);
-  return 0;
-L_3567B:
-  g.print(g.msg(6, 0xF3));
-  return 0;
-L_3568E:
-  if (g.rd16(0xC4756) != 0x22) goto L_356AE;
-  g.print(g.msg(6, 0xF4));
-  return 0;
-L_356AE:
-  if (g.rd16(0xC4756) != 0x26) goto L_356CE;
-  g.print(g.msg(6, 0xF5));
-  return 0;
-L_356CE:
-  g.print(g.msg(6, 0xF6));
-  return 0;
-L_356E1:
-  edx = g.verb();
-  if (edx != 6) goto L_3577C;
-  switch (g.dobj()) {
-  case 0xB: break;
-  default: goto L_35709;
-  }
-  edx = 0xC00;
-  goto L_3576E;
-L_35709:
-  switch (g.dobj()) {
-  case 0x4: break;
-  default: return 0;
-  }
-  if (g.rd16(0xC4756) != 0x22) goto L_3573F;
-  edx = 0x400;
-  v25 = call_show_dialog_(g, 0x8029, 0x400);
-  return 1;
-L_3573F:
-  if (g.rd16(0xC4756) != 0x25) goto L_35764;
-  edx = 0x400;
-  v26 = call_show_dialog_(g, 0x147, 0x400);
-  return 1;
-L_35764:
-  edx = 0x400;
-L_3576E:
-  v27 = call_show_dialog_(g, mode, edx);
-  return 1;
-L_3577C:
-  if (edx != 0x36) goto L_35877;
-  edx = g.rd32(0xADE94);
-  v28 = call_object_parent_is(g, 0x18, (edx >> 0x10));
-  if (v28 == 0) goto L_357C8;
-  r29 = g.po(0x51, g.subject(), g.exe(Str::aAre_1).c_str());
-  g.print(g.msg(6, 0xF7), r29);
-  goto L_3586E;
-L_357C8:
-  edx = 0x1D;
-  v30 = g.flag(0x1D);
-  if (v30 != 0) goto L_35877;
-  edx = 0x18;
-  v31 = g.flag(0x18);
-  if (v31 == 0) goto L_3582F;
-  v32 = g.carrier(0x15);
-  if (v32 != 0) goto L_3582F;
-  r33 = g.po(5, g.subject());
-  r34 = g.po(0x11, g.subject());
-  g.print(g.msg(6, 0xF8), r34, r33);
-  goto L_3586E;
-L_3582F:
-  r35 = g.po(0x44, g.subject(), g.exe(Str::aNeed).c_str());
-  r36 = g.po(0x51, g.subject(), g.exe(Str::aAre_1).c_str());
-  g.print(g.msg(6, 0xF9), r36, r35);
-L_3586E:
-  return 1;
-L_35877:
-  return 0;
-}
-
 int objh_167(Game &g, int mode) {
   std::string r1, r2, r4;
   int v3;
@@ -4835,97 +4319,6 @@ L_3719E:
 L_371A5:
   r35 = g.po(4, g.subject());
   g.print(g.msg(7, 0x29), r35);
-  return 1;
-}
-
-int objh_205(Game &g, int mode) {
-  int edx = 0;
-  std::string r2, r3, r4, r5, r6, r15;
-  int v1, v7, v8, v9, v10, v11, v12, v13, v14, v16, v17, v18, v19, v20;
-  switch (mode) {
-  case 0x4: goto L_3775D;
-  case 0x6: goto L_3781D;
-  default: return 0;
-  }
-L_3775D:
-  switch (g.verb()) {
-  case 0x15: goto L_37796;
-  case 0x16: break;
-  default: return 0;
-  }
-  edx = 0;
-  v1 = call_make_voice_(g, 0xDDC, 0);
-  g.print(g.msg(7, 0x2B));
-  return 1;
-L_37796:
-  r2 = g.po(0x26, g.dobj());
-  r3 = g.po(0x44, g.subject(), g.exe(Str::aRetrieve_0).c_str());
-  r4 = g.po(0x40, g.subject(), g.exe(Str::aPull_1).c_str());
-  r5 = g.po(2, g.dobj());
-  r6 = g.po(0x51, g.subject(), g.exe(0xA4764).c_str());
-  g.print(g.msg(7, 0x2C), r6, r5, r4, r3, r2);
-  return 1;
-L_3781D:
-  switch (g.verb()) {
-  case 0x1: case 0x20: case 0x22: case 0x25: goto L_378A3;
-  case 0x3: goto L_3786B;
-  case 0x8: goto L_379C8;
-  case 0x3A: goto L_379B4;
-  default: return 0;
-  }
-L_3786B:
-  g.print(g.msg(7, 0x2D));
-  edx = g.rd32(0xADE94);
-  v7 = call_object_parent_is(g, 0x34, (edx >> 0x10));
-  if (v7 != 0) goto L_3789C;
-  g.print(g.msg(7, 0x2E));
-L_3789C:
-  return 1;
-L_378A3:
-  edx = 0x2A;
-  v8 = g.flag(0x2A);
-  if (v8 == 0) goto L_378C8;
-  g.print(g.msg(7, 0x2F));
-  goto L_379AD;
-L_378C8:
-  edx = 0x29;
-  v9 = g.flag(0x29);
-  if (v9 == 0) goto L_37932;
-  edx = 0x2A;
-  v10 = g.setFlag(0x2A, true);
-  edx = 0x3C;
-  v11 = g.flag(0x3C);
-  if (v11 == 0) goto L_37909;
-  edx = 0x400;
-  goto L_37913;
-L_37909:
-  edx = 0x300;
-L_37913:
-  v12 = call_show_dialog_(g, mode, edx);
-  edx = g.rd32(0xCD92A);
-  v13 = call_move_to_current_room_as_(g, 0x33, (edx >> 0x10));
-  return 1;
-L_37932:
-  edx = 0x29;
-  v14 = g.setFlag(0x29, true);
-  r15 = g.po(0x51, g.subject(), g.exe(Str::aBreak_1).c_str());
-  g.print(g.msg(7, 0x30), r15);
-  edx = g.rd32(0xCD92A);
-  v16 = call_move_to_current_room_as_(g, 0x34, (edx >> 0x10));
-  edx = 0x2E;
-  v17 = g.flag(0x2E);
-  if (v17 == 0) goto L_379AD;
-  v18 = call_wputchar(g, 0xB);
-  edx = 0x400;
-  v19 = call_delay_animate_(g, 0);
-  v20 = call_show_dialog_(g, 0x21D, 0x400);
-L_379AD:
-  return 1;
-L_379B4:
-  g.print(g.msg(7, 0x31));
-  return 1;
-L_379C8:
-  g.print(g.msg(7, 0x32));
   return 1;
 }
 
@@ -8041,297 +7434,6 @@ L_3F023:
   return ecx;
 }
 
-int objh_256(Game &g, int mode) {
-  int ebx = 0, ecx = 0, edi = 0, edx = 0;
-  std::string r31;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v25, v27, v28, v29, v30, v32, v33, v34, v35, v36, v37, v38, v39, v40, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v55, v57;
-  switch (mode) {
-  case 0x1: goto L_3F499;
-  case 0x7: goto L_3F700;
-  case 0x8: goto L_3F485;
-  case 0xD: goto L_3F25A;
-  case 0xE: goto L_3F2F6;
-  case 0xF: goto L_3F385;
-  case 0x16: goto L_3F204;
-  case 0x17: goto L_3F1D7;
-  case 0x18: goto L_3F44E;
-  case 0x19: goto L_3F2BB;
-  default: goto L_3F81D;
-  }
-L_3F1D7:
-  edx = 0x43;
-  v1 = g.flag(0x43);
-  if (v1 == 0) goto L_3F81D;
-  edx = 3;
-  v2 = call_disable_pic_regions_(g, 0xC4D8C, 3);
-  return 0;
-L_3F204:
-  edx = 7;
-  v3 = g.flag(7);
-  if (v3 != 0) goto L_3F246;
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F246;
-  edx = 0xA;
-  ecx = 0;
-  ebx = 0;
-  v4 = call_load_pic_sequence_(g, 0x1F71, 0xA, 0, 0);
-  edx = 7;
-  v5 = g.setFlag(7, true);
-L_3F246:
-  edx = 4;
-  v6 = call_setup_pic_regions_(g, 0xC4D5C, 4);
-  return v6;
-L_3F25A:
-  v7 = g.carrier(0x2D);
-  if (v7 == 0) goto L_3F294;
-  v8 = g.carrier(0x42);
-  if (v8 != 0) goto L_3F289;
-  edx = 0x3B;
-  v9 = g.flag(0x3B);
-  if (v9 == 0) goto L_3F294;
-L_3F289:
-  g.wr32(0xC4756, 0x1E);
-  goto L_3F2BB;
-L_3F294:
-  edx = 0x43;
-  v10 = g.flag(0x43);
-  if (v10 == 0) goto L_3F2B2;
-  g.wr32(0xC4756, 0x1D);
-  goto L_3F2BB;
-L_3F2B2:
-  g.wr32(0xC4756, 0x1A);
-L_3F2BB:
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F81D;
-  v11 = call_sub_77AE4(g, 0xD80);
-  if (v11 != 0) goto L_3F81D;
-  edx = 0x64;
-  ebx = 0;
-  v12 = call_make_sound(g, 0xD80, 0x64, 0);
-  return 0;
-L_3F2F6:
-  if (g.rd16(0xC4756) != 0x1A) goto L_3F81D;
-  v13 = call_delay_(g, 0x5DC);
-  v14 = call_update_room_light_(g, 0);
-  if (v14 == 0) goto L_3F358;
-  edx = 0x41;
-  v15 = g.flag(0x41);
-  if (v15 != 0) goto L_3F81D;
-  edx = 0x41;
-  v16 = g.setFlag(0x41, true);
-  edx = 0x400;
-  v17 = call_show_dialog_(g, 0x3BC, 0x400);
-  return 0;
-L_3F358:
-  edx = 5;
-  v18 = g.world().hasAttr(0x10C, 5);
-  if (v18 != 0) goto L_3F81D;
-  edx = 0x404;
-  v19 = call_show_dialog_(g, 0x3BA, 0x404);
-  return 0;
-L_3F385:
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F3A9;
-  g.print(g.msg(8, 0x54));
-  return 1;
-L_3F3A9:
-  if (g.rd16(0xC4756) != 0x1D) goto L_3F401;
-  v20 = g.carrier(0x2D);
-  if (v20 == 0) goto L_3F3DD;
-  v21 = g.carrier(0x42);
-  if (v21 != 0) goto L_3F3E4;
-  edx = 0x3B;
-  v22 = g.flag(0x3B);
-  if (v22 != 0) goto L_3F3E4;
-L_3F3DD:
-  goto L_3F3E6;
-L_3F3E4:
-L_3F3E6:
-  switch (mode) {
-  case 0x0: goto L_3F401;
-  default: break;
-  }
-  g.print(g.msg(8, 0x55));
-  return 1;
-L_3F401:
-  edx = 9;
-  v23 = g.world().hasAttr(0x3C, 9);
-  if (v23 == 0) goto L_3F44E;
-  g.print(g.msg(8, 0x56));
-  edx = 9;
-  g.world().clearAttr(0x3C, 9);
-  edx = 0x105;
-  v25 = call_object_set_prop_a_(g, 0x3C, 0x105);
-  edx = 0x2D;
-  g.world().setDefaultVerb(0x3C, 0x2D);
-L_3F44E:
-  edx = 7;
-  v27 = g.flag(7);
-  if (v27 == 0) goto L_3F81D;
-  edx = 7;
-  v28 = g.setFlag(7, false);
-  v29 = call_stop_animation(g);
-  v30 = call_unload_pics(g);
-  return 0;
-L_3F485:
-  g.print(g.msg(8, 0x57));
-  return 0;
-L_3F499:
-  switch (g.verb()) {
-  case 0x6: break;
-  default: goto L_3F5D6;
-  }
-  switch (g.dobj()) {
-  case 0x5: break;
-  default: goto L_3F4C2;
-  }
-  edx = 0x500;
-  goto L_3F5C7;
-L_3F4C2:
-  switch (g.dobj()) {
-  case 0x10E: break;
-  default: goto L_3F516;
-  }
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F504;
-  r31 = g.po(1, g.subject());
-  g.print(g.msg(8, 0x58), r31);
-  goto L_3F5CC;
-L_3F504:
-  g.print(g.msg(8, 0x59));
-  goto L_3F5CC;
-L_3F516:
-  switch (g.dobj()) {
-  case 0x4: break;
-  default: goto L_3F81D;
-  }
-  if (g.rd16(0xC4756) != 0x1A) goto L_3F571;
-  v32 = call_update_room_light_(g, 0);
-  if (v32 == 0) goto L_3F558;
-  edx = 0x404;
-  v33 = call_show_dialog_(g, 0x8075, 0x404);
-  return 1;
-L_3F558:
-  edx = 5;
-  v34 = call_show_dialog_(g, 0x3BB, 5);
-  return 1;
-L_3F571:
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F597;
-  edx = 0x400;
-  v35 = call_show_dialog_(g, 0x8076, 0x400);
-  return 1;
-L_3F597:
-  if (g.rd16(0xC4756) != 0x1D) goto L_3F5BD;
-  edx = 0x400;
-  v36 = call_show_dialog_(g, 0x8077, 0x400);
-  return 1;
-L_3F5BD:
-  edx = 0x400;
-L_3F5C7:
-  v37 = call_show_dialog_(g, mode, edx);
-L_3F5CC:
-  return 1;
-L_3F5D6:
-  v38 = call_update_room_light_(g, 0);
-  if (v38 != 0) goto L_3F619;
-  ebx = g.verb();
-  if (ebx == 0x2D) goto L_3F619;
-  if (ebx == 0x1B) goto L_3F619;
-  if (ebx == 3) goto L_3F5FB;
-  if (ebx != 7) goto L_3F602;
-L_3F5FB:
-  g.print(g.msg(8, 0x5A));
-  goto L_3F60F;
-L_3F602:
-  g.print(g.msg(8, 0x5B));
-L_3F60F:
-  return 1;
-L_3F619:
-  if (g.rd16(0xC4756) != 0x1C) goto L_3F664;
-  switch (g.verb()) {
-  case 0x7: goto L_3F664;
-  default: break;
-  }
-  switch (g.dobj()) {
-  case 0x10E: goto L_3F664;
-  default: break;
-  }
-  switch (g.iobj()) {
-  case 0x10E: goto L_3F664;
-  default: break;
-  }
-  g.print(g.msg(8, 0x5C));
-  return 1;
-L_3F664:
-  edi = g.verb();
-  if (edi != 0x36) goto L_3F6D1;
-  edx = 0x113;
-  v39 = (g.world().location(0x42) == (0x113));
-  if (v39 == 0) goto L_3F81F;
-  edx = 0xC;
-  v40 = g.world().hasAttr(0x112, 0xC);
-  if (v40 == 0) goto L_3F6A8;
-  g.print(g.msg(8, 0x5D));
-  goto L_3F6C7;
-L_3F6A8:
-  edx = 0xD;
-  g.print(g.msg(8, 0x5E));
-  g.world().setAttr(g.dobj(), 0xD);
-L_3F6C7:
-  return 1;
-L_3F6D1:
-  if (edi != 0xD) goto L_3F81D;
-  v42 = call_update_room_light_(g, 0);
-  if (v42 != 0) goto L_3F81D;
-  g.print(g.msg(8, 0x5F));
-  return 1;
-L_3F700:
-  edx = 0x4C;
-  v43 = g.flag(0x4C);
-  if (v43 == 0) goto L_3F7AD;
-  edx = 0x43;
-  v44 = g.flag(0x43);
-  if (v44 != 0) goto L_3F7AD;
-  v45 = call_get_clock(g, ebx);
-  edx = g.rd32(0xCFC48);
-  if (v45 < (edx + 0x1388)) goto L_3F81D;
-  edx = 0x4E;
-  v46 = g.flag(0x4E);
-  if (v46 == 0) goto L_3F769;
-  v47 = call_sub_3F02C(g);
-  return 1;
-L_3F769:
-  edx = 0x4D;
-  v48 = g.flag(0x4D);
-  if (v48 == 0) goto L_3F788;
-  v49 = call_sub_3F080(g, ecx);
-  edx = 0x4E;
-  goto L_3F792;
-L_3F788:
-  v50 = call_sub_3F114(g, ecx);
-  edx = 0x4D;
-L_3F792:
-  v51 = g.setFlag(edx, true);
-  v52 = call_get_clock(g, ebx);
-  g.wr32(0xCFC48, v52);
-  return 0;
-L_3F7AD:
-  edx = 9;
-  v53 = g.world().hasAttr(0x3C, 9);
-  if (v53 == 0) goto L_3F81D;
-  if (g.rd16(0xC4756) < 0x1D) goto L_3F80E;
-  g.print(g.msg(8, 0x60));
-  edx = 9;
-  g.world().clearAttr(0x3C, 9);
-  edx = 0x105;
-  v55 = call_object_set_prop_a_(g, 0x3C, 0x105);
-  edx = 0x2D;
-  g.world().setDefaultVerb(0x3C, 0x2D);
-  return 0;
-L_3F80E:
-  if (g.rd16(0xC4756) != 0x1A) goto L_3F81D;
-  v57 = call_journal_add_entry_(g, 0x48, ecx);
-L_3F81D:
-L_3F81F:
-  return 0;
-}
-
 int objh_262(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r10, r11;
   int v7, v12, v13, v15, v16;
@@ -8429,144 +7531,6 @@ L_405D3:
   g.print(g.msg(8, 0x82));
 L_405E0:
   return 1;
-}
-
-int objh_264(Game &g, int mode) {
-  int ebx = 0, ecx = 0, edx = 0;
-  std::string r23, r24, r26;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v9, v14, v15, v16, v17, v18, v19, v20, v21, v22, v25, v27;
-  switch (mode) {
-  case 0x1: goto L_408AB;
-  case 0x7: goto L_40999;
-  case 0x8: goto L_40898;
-  case 0xD: goto L_406FB;
-  case 0xE: goto L_40828;
-  case 0xF: case 0x18: goto L_4088D;
-  case 0x16: goto L_406D2;
-  case 0x17: goto L_406BD;
-  default: return 0;
-  }
-L_406BD:
-  edx = 5;
-  v1 = call_disable_pic_regions_(g, 0xC4DC8, 5);
-  return 0;
-L_406D2:
-  ebx = 0x64;
-  edx = 0xFD;
-  ecx = 0;
-  v2 = call_set_color_cycle(g, 0xFA, 0xFD, 0x64, 0);
-  edx = 2;
-  v3 = call_setup_pic_regions_(g, 0xC4DB0, 2);
-  return v3;
-L_406FB:
-  edx = 0x3C;
-  v4 = g.flag(0x3C);
-  if (v4 == 0) goto L_4071D;
-  g.wr32(0xC4756, 0x25);
-  return 0;
-L_4071D:
-  edx = 0x3B;
-  v5 = g.flag(0x3B);
-  if (v5 == 0) goto L_4073F;
-  g.wr32(0xC4756, 0x24);
-  return 0;
-L_4073F:
-  edx = 0x3A;
-  v6 = g.flag(0x3A);
-  if (v6 != 0) goto L_409B9;
-  edx = 0x38;
-  v7 = g.flag(0x38);
-  if (v7 == 0) goto L_40778;
-  g.wr32(0xC4756, 0x22);
-  return 0;
-L_40778:
-  edx = 0x37;
-  v8 = g.flag(0x37);
-  if (v8 == 0) goto L_407F4;
-  ecx = 0x21;
-  edx = 0x38;
-  g.wr32(0xC4756, 0x21);
-  v9 = g.setFlag(0x38, true);
-  edx = 0xC;
-  g.world().setAttr(0x11C, 0xC);
-  edx = 0xE;
-  g.world().clearAttr(0x11C, 0xE);
-  edx = 0xC;
-  g.world().setAttr(0x11D, 0xC);
-  edx = 0xE;
-  g.world().clearAttr(0x11D, 0xE);
-  edx = 0;
-  v14 = call_make_voice_(g, 0xDA9, 0);
-  return 0;
-L_407F4:
-  edx = 5;
-  v15 = g.world().hasAttr(g.currentRoom(), 5);
-  if (v15 == 0) goto L_40819;
-  g.wr32(0xC4756, 0x20);
-  return 0;
-L_40819:
-  g.wr32(0xC4756, 0x1F);
-  return 0;
-L_40828:
-  if (g.rd16(0xC4756) != 0x1F) goto L_4084A;
-  edx = 0x400;
-  v16 = call_show_dialog_(g, 0x3E8, 0x400);
-  return 0;
-L_4084A:
-  if (g.rd16(0xC4756) != 0x21) goto L_409C2;
-  edx = 0;
-  g.wr8(0xC2870, 0);
-  v17 = call_show_dialog_(g, 0x3F3, 0);
-  edx = 0;
-  v18 = call_make_voice_(g, 0xE17, 0);
-  v19 = call_send_event_code_(g, 0x10, ebx, ecx);
-  v20 = call_journal_add_entry_(g, 0x52, ecx);
-  return 0;
-L_4088D:
-  v21 = call_reset_color_cycle(g);
-  return 0;
-L_40898:
-  g.print(g.msg(8, 0x83));
-  return 0;
-L_408AB:
-  edx = g.verb();
-  if (edx != 6) goto L_408F7;
-  switch (g.dobj()) {
-  case 0x5: break;
-  default: goto L_408CF;
-  }
-  edx = 0x500;
-  goto L_408E9;
-L_408CF:
-  edx = 0x400;
-L_408E9:
-  v22 = call_show_dialog_(g, mode, edx);
-  return 1;
-L_408F7:
-  if (edx != 0x36) goto L_4097E;
-  r23 = g.po(0x40, g.subject(), g.exe(Str::aNotice_0).c_str());
-  r24 = g.po(0x51, g.subject(), g.exe(Str::aLook_4).c_str());
-  g.print(g.msg(8, 0x84), r24, r23);
-  edx = 0x11C;
-  v25 = (g.world().location(0x4C) == (0x11C));
-  if (v25 == 0) goto L_40975;
-  r26 = g.po(0x15, g.subject());
-  g.print(g.msg(8, 0x85), r26);
-L_40975:
-  return 1;
-L_4097E:
-  if (edx != 0x16) goto L_409C2;
-  g.print(g.msg(8, 0x86));
-  return 1;
-L_40999:
-  if (g.rd16(0xC4756) >= 0x23) goto L_409C2;
-  edx = 0x3A;
-  v27 = g.flag(0x3A);
-  if (v27 == 0) goto L_409C2;
-L_409B9:
-  g.wr32(0xC4756, 0x23);
-L_409C2:
-  return 0;
 }
 
 int objh_272(Game &g, int mode) {
@@ -8740,143 +7704,6 @@ L_40E55:
   return 0;
 }
 
-int objh_276(Game &g, int mode) {
-  int ebx = 0, ecx = 0, edx = 0;
-  std::string r28;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27;
-  switch (mode) {
-  case 0x1: goto L_410E5;
-  case 0x8: goto L_410D2;
-  case 0xD: goto L_41002;
-  case 0xE: goto L_41058;
-  case 0xF: case 0x18: goto L_41092;
-  case 0x16: goto L_40F74;
-  case 0x17: goto L_40F4A;
-  default: return 0;
-  }
-L_40F4A:
-  v1 = call_get_room_pic_id(g, 0x139);
-  if (v1 != 0x1F97) goto L_41220;
-  edx = 4;
-  v2 = call_disable_pic_regions_(g, 0xC4E34, 4);
-  return 0;
-L_40F74:
-  edx = 7;
-  v3 = g.flag(7);
-  if (v3 != 0) goto L_40FEF;
-  edx = 0x45;
-  v4 = g.flag(0x45);
-  if (v4 != 0) goto L_40FEF;
-  edx = 7;
-  v5 = g.setFlag(7, true);
-  ecx = 0;
-  ebx = 0;
-  edx = 0xA;
-  v6 = call_select_pic_window(g, 1);
-  v7 = call_load_pic_sequence_(g, 0x1F9C, 0xA, 0, 0);
-  if (g.rd8(0xC252D) != 0) goto L_40FEF;
-  edx = 0x2710;
-  ebx = 0;
-  v8 = call_make_sound(g, 0xDA3, 0x2710, 0);
-  edx = 0x32;
-  v9 = call_update_music_volume(g, 0xDA3, 0x32);
-L_40FEF:
-  edx = 3;
-  v10 = call_setup_pic_regions_(g, 0xC4E10, 3);
-  return v10;
-L_41002:
-  edx = 0x3F;
-  v11 = g.flag(0x3F);
-  if (v11 == 0) goto L_41024;
-  g.wr32(0xC4756, 0x28);
-  return 0;
-L_41024:
-  edx = 5;
-  v12 = g.world().hasAttr(g.currentRoom(), 5);
-  if (v12 == 0) goto L_41049;
-  g.wr32(0xC4756, 0x27);
-  return 0;
-L_41049:
-  g.wr32(0xC4756, 0x26);
-  return 0;
-L_41058:
-  if (g.rd16(0xC4756) != 0x26) goto L_41220;
-  edx = 0x400;
-  v13 = call_delay_animate_(g, 0x5DC);
-  v14 = call_show_dialog_(g, 0x401, 0x400);
-  v15 = call_journal_add_entry_(g, 0x55, ecx);
-  return 0;
-L_41092:
-  edx = 7;
-  v16 = g.flag(7);
-  if (v16 == 0) goto L_41220;
-  edx = 7;
-  v17 = g.setFlag(7, false);
-  v18 = call_stop_animation(g);
-  v19 = call_unload_pics(g);
-  v20 = call_stop_sound(g, 0xDA3);
-  return 0;
-L_410D2:
-  g.print(g.msg(8, 0x9A));
-  return 0;
-L_410E5:
-  edx = g.verb();
-  if (edx != 6) goto L_411DD;
-  switch (g.dobj()) {
-  case 0x5: break;
-  default: goto L_4112C;
-  }
-  if (g.rd16(0xC4756) >= 0x28) goto L_4111D;
-  edx = 0x500;
-  goto L_411CF;
-L_4111D:
-  edx = 0x500;
-  goto L_411CF;
-L_4112C:
-  if (g.rd16(0xC4756) != 0x26) goto L_411A0;
-  edx = 0x32;
-  v21 = g.flag(0x32);
-  if (v21 == 0) goto L_41166;
-  ebx = 1;
-  edx = 1;
-  v22 = call_flagbyte_set0_(g, 0x807E, 1, 1);
-  ebx = 0;
-  goto L_41181;
-L_41166:
-  edx = 1;
-  ebx = 0;
-  v23 = call_flagbyte_set0_(g, 0x807E, 1, 0);
-  ebx = 1;
-L_41181:
-  edx = 0;
-  v24 = call_flagbyte_set0_(g, 0x807E, 0, ebx);
-  edx = 0x400;
-  v25 = call_show_dialog_(g, 0x807E, 0x400);
-  return 1;
-L_411A0:
-  if (g.rd16(0xC4756) != 0x27) goto L_411C5;
-  edx = 0x400;
-  v26 = call_show_dialog_(g, 0x807F, 0x400);
-  return 1;
-L_411C5:
-  edx = 0x400;
-L_411CF:
-  v27 = call_show_dialog_(g, mode, edx);
-  return 1;
-L_411DD:
-  if (edx != 0x36) goto L_41220;
-  if (g.subject() != 3) goto L_411FE;
-  g.print(g.msg(8, 0x9B));
-  goto L_41217;
-L_411FE:
-  r28 = g.po(0x11, g.subject());
-  g.print(g.msg(8, 0x9C), r28);
-L_41217:
-  return 1;
-L_41220:
-  return 0;
-}
-
 int objh_283(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r28, r29, r37;
@@ -8992,139 +7819,6 @@ L_416C5:
   r37 = g.po(0x51, g.subject(), g.exe(Str::aSpray).c_str());
   g.print(g.msg(8, 0xA7), r37);
 L_416F7:
-  return 1;
-}
-
-int objh_285(Game &g, int mode) {
-  int ebx = 0, edx = 0;
-  std::string r6, r8, r10, r11, r12, r13;
-  int v1, v2, v3, v4, v5, v7, v9;
-  switch (mode) {
-  case 0x4: goto L_41F3F;
-  case 0x6: goto L_42239;
-  default: return 0;
-  }
-L_41F3F:
-  switch (g.verb()) {
-  case 0x2: goto L_421FC;
-  case 0xA: case 0x18: goto L_41F95;
-  case 0x15: case 0x31: goto L_421CE;
-  case 0x16: case 0x1E: goto L_421B3;
-  default: return 0;
-  }
-L_41F95:
-  switch (g.dobj()) {
-  case 0x19: goto L_4219E;
-  case 0x1D: goto L_420E9;
-  case 0x20: goto L_42175;
-  case 0x26: case 0x53: goto L_4212A;
-  case 0x29: goto L_42089;
-  case 0x43: goto L_42027;
-  case 0x47: goto L_42160;
-  case 0x4A: goto L_420C0;
-  case 0x55: goto L_42115;
-  default: return 0;
-  }
-L_42027:
-  if (g.rd16(0xC4756) >= 2) goto L_42040;
-  edx = 0x1D00;
-  goto L_4207C;
-L_42040:
-  edx = 0x5F;
-  v1 = g.flag(0x5F);
-  if (v1 != 0) goto L_42072;
-  edx = 8;
-  ebx = 0;
-  g.wr32(0xC4756, 8);
-  edx = 0x142;
-  v2 = g.command(6, 0x142, 0);
-  goto L_42081;
-L_42072:
-  edx = 0x1D00;
-L_4207C:
-  v3 = call_show_dialog_(g, mode, 0x1D00);
-L_42081:
-  return 1;
-L_42089:
-  ebx = 7;
-  edx = 0x142;
-  g.wr32(0xC4756, 7);
-  ebx = 1;
-  v4 = g.moveObject(0x29, 0x142, 1);
-  edx = 0x1D00;
-  v5 = call_show_dialog_(g, 0x468, 0x1D00);
-  return 1;
-L_420C0:
-  r6 = g.po(1, g.subject());
-  g.print(g.msg(9, 0x9), r6);
-  return 1;
-L_420E9:
-  switch (g.verb()) {
-  case 0x18: break;
-  default: goto L_420FE;
-  }
-  edx = 0x1D00;
-  goto L_42108;
-L_420FE:
-  edx = 0x400;
-L_42108:
-  v7 = call_show_dialog_(g, mode, edx);
-  return 1;
-L_42115:
-  g.print(g.msg(9, 0xA));
-  return 1;
-L_4212A:
-  g.print(g.msg(9, 0xB));
-  switch (g.dobj()) {
-  case 0x26: break;
-  default: goto L_4214B;
-  }
-  g.print(g.exe(Str::aHungry).c_str());
-  goto L_42158;
-L_4214B:
-  g.print(g.exe(Str::aThirsty).c_str());
-L_42158:
-  return 1;
-L_42160:
-  g.print(g.msg(9, 0xC));
-  return 1;
-L_42175:
-  r8 = g.po(1, g.subject());
-  g.print(g.msg(9, 0xD), r8);
-  return 1;
-L_4219E:
-  g.print(g.msg(9, 0xE));
-  return 1;
-L_421B3:
-  edx = 4;
-  ebx = g.rd32(0xCD92C);
-  v9 = g.command(0x1F, 4, (ebx >> 0x10));
-  return v9;
-L_421CE:
-  r10 = g.po(0x41, g.subject(), g.exe(0xA4A64).c_str());
-  g.print(g.msg(9, 0xF), r10);
-  return 1;
-L_421FC:
-  r11 = g.po(0x22, g.dobj());
-  r12 = g.po(1, g.subject());
-  g.print(g.msg(9, 0x10), r12, r11);
-  return 1;
-L_42239:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4224F;
-  case 0x1F: case 0x25: goto L_4227D;
-  default: return 0;
-  }
-L_4224F:
-  switch (g.verb()) {
-  case 0x3: break;
-  default: return 0;
-  }
-  r13 = g.po(1, g.subject());
-  g.print(g.msg(9, 0x11), r13);
-  return 1;
-L_4227D:
-  g.print(g.msg(9, 0x12));
   return 1;
 }
 
@@ -9819,150 +8513,6 @@ L_44AB6:
 L_44ACA:
   g.print(g.msg(9, 0x6B));
   return 1;
-}
-
-int objh_303(Game &g, int mode) {
-  std::string r2, r3, r4, r5, r6, r7, r9, r10, r11, r12, r13, r14, r16, r17, r26, r27;
-  int v1, v8, v15, v18, v19, v20, v21, v23, v24, v25;
-  switch (mode) {
-  case 0x0: case 0x1: case 0x2: case 0x3: goto L_44F3D;
-  case 0x4: goto L_44AFD;
-  case 0x6: goto L_44D47;
-  default: return 0;
-  }
-L_44AFD:
-  switch (g.verb()) {
-  case 0x0: case 0x1: goto L_44F3D;
-  case 0x2: goto L_44B1A;
-  case 0x31: goto L_44C22;
-  default: return 0;
-  }
-L_44B1A:
-  switch (g.dobj()) {
-  case 0x155: case 0x156: goto L_44F3D;
-  default: break;
-  }
-  v1 = g.world().hasAttr(0x154, 9);
-  if (v1 == 0) goto L_44B98;
-  switch (g.dobj()) {
-  case 0x53: break;
-  default: goto L_44B72;
-  }
-  g.print(g.msg(9, 0x6C));
-  goto L_44C1B;
-L_44B72:
-  r2 = g.po(2, g.dobj());
-  g.print(g.msg(9, 0x6D), r2);
-  goto L_44C1B;
-L_44B98:
-  r3 = g.po(6, g.dobj());
-  r4 = g.po(0x44, g.subject(), g.exe(Str::aTake_5).c_str());
-  r5 = g.po(0x54, g.dobj(), g.exe(0xA4B6C).c_str());
-  r6 = g.po(2, g.dobj());
-  r7 = g.po(0x51, g.subject(), g.exe(Str::aPlace_0).c_str());
-  g.print(g.msg(9, 0x6E), r7, r6, r5, r4, r3);
-L_44C1B:
-  return 1;
-L_44C22:
-  v8 = g.world().hasAttr(0x154, 9);
-  if (v8 == 0) goto L_44CAD;
-  switch (g.dobj()) {
-  case 0x3B: goto L_44C7F;
-  case 0x53: break;
-  default: goto L_44F3D;
-  }
-  r9 = g.po(0x51, g.subject(), g.exe(Str::aSquirt_1).c_str());
-  g.print(g.msg(9, 0x6F), r9);
-  return 1;
-L_44C7F:
-  r10 = g.po(0x51, g.subject(), g.exe(Str::aSquirt_1).c_str());
-  g.print(g.msg(9, 0x70), r10);
-  return 1;
-L_44CAD:
-  switch (g.dobj()) {
-  case 0x3B: goto L_44D0B;
-  case 0x53: break;
-  default: goto L_44F3D;
-  }
-  r11 = g.po(6, g.subject());
-  r12 = g.po(0x51, g.subject(), g.exe(Str::aSprinkle).c_str());
-  g.print(g.msg(9, 0x71), r12, r11);
-  return 1;
-L_44D0B:
-  r13 = g.po(4, g.subject());
-  r14 = g.po(1, g.subject());
-  g.print(g.msg(9, 0x72), r14, r13);
-  return 1;
-L_44D47:
-  switch (g.verb()) {
-  case 0x1: goto L_44EC6;
-  case 0x3: goto L_44DA0;
-  case 0x1B: case 0x21: case 0x2D: goto L_44DCE;
-  case 0x1F: goto L_44F15;
-  case 0x25: goto L_44F29;
-  case 0x26: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: goto L_44F3D;
-  case 0x33: goto L_44E98;
-  default: return 0;
-  }
-L_44DA0:
-  v15 = g.world().hasAttr(0x154, 9);
-  if (v15 == 0) goto L_44DBA;
-  g.print(g.msg(9, 0x73));
-  goto L_44DC7;
-L_44DBA:
-  g.print(g.msg(9, 0x74));
-L_44DC7:
-  return 1;
-L_44DCE:
-  switch (g.iobj()) {
-  case 0x0: case 0x20: goto L_44E17;
-  default: break;
-  }
-  r16 = g.po(2, g.iobj());
-  r17 = g.po(0x11, g.subject());
-  g.print(g.msg(9, 0x75), r17, r16);
-  goto L_44E91;
-L_44E17:
-  v18 = (g.world().location(0x16E) == (0x16A));
-  if (v18 == 0) goto L_44E4F;
-  v19 = call_show_dialog_(g, 0x55D, 0x600);
-  v20 = g.setFlag(0x67, true);
-  return 1;
-L_44E4F:
-  v21 = g.world().hasAttr(0x154, 9);
-  if (v21 == 0) goto L_44E76;
-  g.print(g.msg(9, 0x76));
-  return 1;
-L_44E76:
-  g.world().setAttr(0x154, 9);
-  v23 = call_show_dialog_(g, 0x55E, 0);
-L_44E91:
-  return 1;
-L_44E98:
-  v24 = g.world().hasAttr(0x154, 9);
-  if (v24 == 0) goto L_44EB2;
-  g.print(g.msg(9, 0x77));
-  goto L_44EBF;
-L_44EB2:
-  g.print(g.msg(9, 0x78));
-L_44EBF:
-  return 1;
-L_44EC6:
-  v25 = g.world().hasAttr(0x154, 9);
-  if (v25 == 0) goto L_44F3F;
-  r26 = g.po(5, g.subject());
-  r27 = g.po(0x14, g.subject());
-  g.print(g.msg(9, 0x79), r27, r26);
-  return 1;
-L_44F15:
-  g.print(g.msg(9, 0x7A));
-  return 1;
-L_44F29:
-  g.print(g.msg(9, 0x7B));
-  return 1;
-L_44F3D:
-L_44F3F:
-  return 0;
 }
 
 int objh_304(Game &g, int mode) {
@@ -13301,118 +11851,6 @@ L_4D161:
   r10 = g.po(0x51, g.subject(), g.exe(Str::aTake_6).c_str());
   g.print(g.msg(10, 0x1B), r10, r9);
   return 1;
-}
-
-int objh_347(Game &g, int mode) {
-  int ecx = 0, edx = 0;
-  std::string r5, r6, r7;
-  int v1, v2, v3, v4, v8, v9;
-  switch (mode) {
-  case 0x4: goto L_4D7FD;
-  case 0x6: goto L_4D9E4;
-  default: return 0;
-  }
-L_4D7FD:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4D825;
-  case 0x15: goto L_4D94E;
-  case 0x18: goto L_4D82E;
-  case 0x31: goto L_4D994;
-  default: return 0;
-  }
-L_4D825:
-  switch (g.verb()) {
-  case 0xA: break;
-  default: return 0;
-  }
-L_4D82E:
-  switch (g.dobj()) {
-  case 0x19: case 0x2F: case 0x47: goto L_4D8EA;
-  case 0x26: goto L_4D8FE;
-  case 0x44: goto L_4D87A;
-  default: goto L_4D912;
-  }
-L_4D87A:
-  if (g.currentRoom() != 0x180) goto L_4D896;
-  if (g.rd16(0xC4756) < 5) goto L_4D8A5;
-L_4D896:
-  g.print(g.msg(10, 0x31));
-  goto L_4D8E3;
-L_4D8A5:
-  edx = 5;
-  g.wr32(0xC4756, 5);
-  v1 = call_sub_19CB4(g, 3);
-  edx = 0x6E;
-  v2 = g.setFlag(0x6E, true);
-  edx = 0x1600;
-  v3 = call_show_dialog_(g, 0x63B, 0x1600);
-  v4 = call_journal_add_entry_(g, 0x8D, ecx);
-L_4D8E3:
-  return 1;
-L_4D8EA:
-  g.print(g.msg(10, 0x32));
-  return 1;
-L_4D8FE:
-  g.print(g.msg(10, 0x33));
-  return 1;
-L_4D912:
-  r5 = g.po(0x26, g.dobj());
-  r6 = g.po(2, g.dobj());
-  g.print(g.msg(10, 0x34), r6, r5);
-  return 1;
-L_4D94E:
-  if (g.currentRoom() != 0x180) goto L_4D980;
-  r7 = g.po(2, g.dobj());
-  g.print(g.msg(10, 0x35), r7);
-  goto L_4D98D;
-L_4D980:
-  g.print(g.msg(10, 0x36));
-L_4D98D:
-  return 1;
-L_4D994:
-  switch (g.dobj()) {
-  case 0x3B: goto L_4D9D0;
-  case 0x53: break;
-  default: return 0;
-  }
-  edx = 0;
-  v8 = call_make_voice_(g, 0xDCF, 0);
-  g.print(g.msg(10, 0x37));
-  return 1;
-L_4D9D0:
-  g.print(g.msg(10, 0x38));
-  return 1;
-L_4D9E4:
-  switch (g.verb()) {
-  case 0x3: goto L_4DA57;
-  case 0x6: goto L_4DA15;
-  case 0x1F: case 0x25: goto L_4DA8E;
-  default: return 0;
-  }
-L_4DA15:
-  if (g.currentRoom() != 0x180) goto L_4DAA2;
-  if (g.rd16(0xC4756) > 4) goto L_4DA41;
-  edx = 0x1601;
-  goto L_4DA4B;
-L_4DA41:
-  edx = 0x1600;
-L_4DA4B:
-  v9 = call_show_dialog_(g, mode, edx);
-  return 1;
-L_4DA57:
-  if (g.currentRoom() != 0x180) goto L_4DA7A;
-  if (g.rd16(0xC4756) >= 5) goto L_4DA7A;
-  g.print(g.msg(10, 0x39));
-  goto L_4DA87;
-L_4DA7A:
-  g.print(g.msg(10, 0x3A));
-L_4DA87:
-  return 1;
-L_4DA8E:
-  g.print(g.msg(10, 0x3B));
-  return 1;
-L_4DAA2:
-  return 0;
 }
 
 int objh_361(Game &g, int mode) {
@@ -18254,620 +16692,6 @@ L_5CA6C:
   return 0;
 }
 
-int objh_489(Game &g, int mode) {
-  int ebx = 0, ecx = 0, esi = 0, edi = 0, ebp = 0, edx = 0;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v16, v17, v18, v19, v20, v21, v23, v24, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, v40, v41, v42, v43, v44, v45, v46, v47, v48, v49, v50, v51, v52, v53, v54, v55, v56, v57, v58, v59, v60, v61, v62, v63, v64, v65, v66, v67, v68, v69, v70, v71, v72;
-  switch (mode) {
-  case 0x1: goto L_5CF29;
-  case 0x4: goto L_5CEA2;
-  case 0x6: goto L_5CEDE;
-  case 0x8: goto L_5CE8C;
-  case 0xD: goto L_5CCDC;
-  case 0xE: goto L_5CD33;
-  case 0xF: goto L_5CDDD;
-  case 0x16: goto L_5CC8F;
-  case 0x17: goto L_5CC77;
-  case 0x18: goto L_5CE5A;
-  default: return 0;
-  }
-L_5CC77:
-  edx = 0xE;
-  v1 = call_disable_pic_regions_(g, 0xC5A08, 0xE);
-  return 0;
-L_5CC8F:
-  if (g.rd8(0xC252D) != 0) goto L_5CCC6;
-  v2 = call_sub_77AE4(g, 0xDB5);
-  if (v2 != 0) goto L_5CCC6;
-  edx = 0x3E8;
-  ebx = 0;
-  v3 = call_make_sound(g, 0xDB5, 0x3E8, 0);
-  edx = 0x14;
-  v4 = call_update_music_volume(g, 0xDB5, 0x14);
-L_5CCC6:
-  edx = 0xC;
-  v5 = call_setup_pic_regions_(g, 0xC5978, 0xC);
-  return v5;
-L_5CCDC:
-  if (g.rd32(0xC5664) != 0x4D) goto L_5D873;
-  if (g.rd32(0xC5660) >= 0x41) goto L_5D873;
-  edx = 1;
-  ebx = 0;
-  v6 = call_make_sound(g, 0xE3E, 1, 0);
-  edx = 0x32;
-  v7 = call_update_music_volume(g, 0xE3E, 0x32);
-  v8 = call_delay_(g, 0x7D0);
-  v9 = call_stop_sound(g, 0xE3E);
-  return 0;
-L_5CD33:
-  ecx = g.rd32(0xC5660);
-  if (ecx != 0) goto L_5CD7E;
-  edx = 0x47;
-  g.wr32(0xC5660, 0x3D);
-  g.wr32(0xC5664, 0x47);
-  v10 = call_journal_add_entry_(g, 0xD6, ecx);
-  g.print(g.msg(13, 0x20));
-  v11 = call_delay_animate_(g, 0);
-  v12 = call_sub_246D0(g);
-  return 0;
-L_5CD7E:
-  if (g.rd32(0xC5664) != 0x4D) goto L_5D873;
-  if (ecx >= 0x41) goto L_5D873;
-  ebp = 0x41;
-  edx = 0xA00;
-  g.wr32(0xC5660, 0x41);
-  v13 = call_show_dialog_(g, 0x981, 0xA00);
-  edx = 8;
-  v14 = call_journal_add_entry_(g, 0xD7, ecx);
-  g.world().clearAttr(0x216, 8);
-  g.print(g.msg(13, 0x21));
-  return 0;
-L_5CDDD:
-  edx = g.rd32(0xC5664);
-  if (edx < 0x48) goto L_5CE1E;
-  if (edx >= 0x4C) goto L_5CE1E;
-  if (edx == 0x48) goto L_5CDF7;
-  if (edx != 0x4A) goto L_5CDFE;
-L_5CDF7:
-  g.print(g.msg(13, 0x22));
-  goto L_5CE15;
-L_5CDFE:
-  if (edx == 0x49) goto L_5CE08;
-  if (edx != 0x4B) goto L_5CE50;
-L_5CE08:
-  g.print(g.msg(13, 0x23));
-L_5CE15:
-  v16 = call_delay_(g, 0);
-  goto L_5CE50;
-L_5CE1E:
-  if (g.rd32(0xC5664) != 0x4C) goto L_5CE33;
-  g.wr32(0xC5664, 0x4D);
-  goto L_5CE5A;
-L_5CE33:
-  if (g.rd32(0xC5660) != 0x41) goto L_5CE5A;
-  g.print(g.msg(13, 0x24));
-  v17 = call_delay_(g, 0);
-L_5CE50:
-  v18 = call_sub_2474C(g);
-  v19 = call_game_over_screen_(g);
-L_5CE5A:
-  if (g.rd8(0xC252D) != 0) goto L_5D873;
-  v20 = call_sub_77AE4(g, 0xDB5);
-  if (v20 == 0) goto L_5D873;
-  v21 = call_stop_sound(g, 0xDB5);
-  return 0;
-L_5CE8C:
-  g.print(g.msg(13, 0x25));
-  return 0;
-L_5CEA2:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5CEBC;
-  case 0x15: case 0x31: goto L_5CEC5;
-  default: return 0;
-  }
-L_5CEBC:
-  switch (g.verb()) {
-  case 0x2: break;
-  default: return 0;
-  }
-L_5CEC5:
-  g.print(g.msg(13, 0x26));
-  return 1;
-L_5CEDE:
-  switch (g.verb()) {
-  case 0x1F: goto L_5CF10;
-  case 0x25: break;
-  default: return 0;
-  }
-  g.print(g.msg(13, 0x27));
-  return 1;
-L_5CF10:
-  g.print(g.msg(13, 0x28));
-  return 1;
-L_5CF29:
-  esi = g.rd32(0xC5660);
-  if (esi != 0x3D) goto L_5D200;
-  switch (g.dobj()) {
-  case 0x216: goto L_5CF56;
-  default: break;
-  }
-  switch (g.iobj()) {
-  case 0x216: break;
-  default: goto L_5CF84;
-  }
-L_5CF56:
-  switch (g.verb()) {
-  case 0x3: goto L_5CF84;
-  default: break;
-  }
-  esi = 0x3E;
-  edi = 0x4A;
-  edx = 0x18;
-  g.wr32(0xC5660, 0x3E);
-  g.wr32(0xC5664, 0x4A);
-  g.world().clearAttr(0x216, 0x18);
-L_5CF84:
-  ebp = g.verb();
-  if (ebp == 0x15) goto L_5CF98;
-  if (ebp != 0x4F) goto L_5D008;
-L_5CF98:
-  switch (g.dobj()) {
-  case 0x11: break;
-  default: goto L_5CFB4;
-  }
-  switch (g.iobj()) {
-  case 0x216: goto L_5CFD0;
-  default: break;
-  }
-L_5CFB4:
-  switch (g.iobj()) {
-  case 0x11: break;
-  default: goto L_5D008;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D008;
-  }
-L_5CFD0:
-  ebx = 1;
-  edx = 0x216;
-  ebp = 0x49;
-  v23 = g.moveObject(0x11, 0x216, 1);
-  g.wr32(0xC5664, 0x49);
-  g.print(g.msg(13, 0x29));
-  return 1;
-L_5D008:
-  edx = g.verb();
-  if (edx != 1) goto L_5D051;
-  switch (g.dobj()) {
-  case 0x4F: break;
-  default: goto L_5D051;
-  }
-  v24 = call_move_to_current_room_(g, g.dobj());
-  esi = 0x3E;
-  edi = 0x48;
-  g.wr32(0xC5660, 0x3E);
-  g.wr32(0xC5664, 0x48);
-  g.print(g.msg(13, 0x2A));
-  return edx;
-L_5D051:
-  switch (g.verb()) {
-  case 0x6: break;
-  default: goto L_5D082;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D082;
-  }
-  g.print(g.msg(13, 0x2B));
-  return 1;
-L_5D082:
-  switch (g.verb()) {
-  case 0x15: break;
-  default: goto L_5D105;
-  }
-  switch (g.dobj()) {
-  case 0x28: break;
-  default: goto L_5D0AB;
-  }
-  switch (g.iobj()) {
-  case 0x216: goto L_5D0C7;
-  default: break;
-  }
-L_5D0AB:
-  switch (g.iobj()) {
-  case 0x28: break;
-  default: goto L_5D105;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D105;
-  }
-L_5D0C7:
-  ebx = 0x3D;
-  ecx = 0x47;
-  edx = 0x18;
-  g.print(g.msg(13, 0x2C));
-  g.wr32(0xC5660, 0x3D);
-  g.wr32(0xC5664, 0x47);
-  g.world().setAttr(0x216, 0x18);
-  return 1;
-L_5D105:
-  esi = g.verb();
-  if (esi == 0x1F) goto L_5D115;
-  if (esi != 0x25) goto L_5D161;
-L_5D115:
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D161;
-  }
-  edx = 0x47;
-  g.print(g.msg(13, 0x2D));
-  g.wr32(0xC5664, 0x47);
-  edx = 0x18;
-  g.wr32(0xC5660, 0x3D);
-  g.world().setAttr(0x216, 0x18);
-  return 1;
-L_5D161:
-  ebp = g.verb();
-  if (ebp == 0xA) goto L_5D171;
-  if (ebp != 0x18) goto L_5D1BE;
-L_5D171:
-  switch (g.iobj()) {
-  case 0x216: break;
-  default: goto L_5D1BE;
-  }
-  edi = 0x3D;
-  ebp = 0x47;
-  edx = 0x18;
-  g.print(g.msg(13, 0x2E));
-  g.wr32(0xC5660, 0x3D);
-  g.wr32(0xC5664, 0x47);
-  g.world().setAttr(0x216, 0x18);
-  return 1;
-L_5D1BE:
-  edx = g.verb();
-  if (edx == 0x2A) goto L_5D1D2;
-  if (edx != 2) goto L_5D873;
-L_5D1D2:
-  ecx = 0x3D;
-  esi = 0x47;
-  edx = 0x18;
-  g.wr32(0xC5660, 0x3D);
-  g.wr32(0xC5664, 0x47);
-  g.world().setAttr(0x216, 0x18);
-  return 0;
-L_5D200:
-  if (esi != 0x3E) goto L_5D489;
-  ebp = 0x3F;
-  edx = 0;
-  g.wr32(0xC5660, 0x3F);
-  v29 = call_schedule_event_(g, 4, 0);
-  switch (g.verb()) {
-  case 0x15: goto L_5D233;
-  case 0x4F: break;
-  default: goto L_5D2E8;
-  }
-L_5D233:
-  switch (g.dobj()) {
-  case 0x11: break;
-  default: goto L_5D24F;
-  }
-  switch (g.iobj()) {
-  case 0x216: goto L_5D273;
-  default: break;
-  }
-L_5D24F:
-  switch (g.iobj()) {
-  case 0x11: break;
-  default: goto L_5D2E8;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D2E8;
-  }
-L_5D273:
-  if (g.rd32(0xC5664) != 0x49) goto L_5D295;
-  g.print(g.msg(13, 0x2F));
-  return 1;
-L_5D295:
-  ebx = 1;
-  edx = 0x216;
-  v30 = g.moveObject(0x11, 0x216, 1);
-  ebp = g.rd32(0xC5664);
-  if (ebp != 0x4A) goto L_5D2C0;
-  g.wr32(0xC5664, 0x49);
-  goto L_5D2CF;
-L_5D2C0:
-  if (ebp != 0x48) goto L_5D2CF;
-  g.wr32(0xC5664, 0x4B);
-L_5D2CF:
-  g.print(g.msg(13, 0x30));
-  return 1;
-L_5D2E8:
-  ebx = g.verb();
-  if (ebx != 1) goto L_5D36C;
-  switch (g.dobj()) {
-  case 0x4F: break;
-  default: goto L_5D36C;
-  }
-  if (g.rd32(0xC5664) != 0x48) goto L_5D323;
-  g.print(g.msg(13, 0x31));
-  return ebx;
-L_5D323:
-  v31 = call_move_to_current_room_(g, 0x4F);
-  edx = g.rd32(0xC5664);
-  if (edx != 0x4A) goto L_5D344;
-  g.wr32(0xC5664, 0x48);
-  goto L_5D353;
-L_5D344:
-  if (edx != 0x49) goto L_5D353;
-  g.wr32(0xC5664, 0x4B);
-L_5D353:
-  g.print(g.msg(13, 0x32));
-  return 1;
-L_5D36C:
-  switch (g.verb()) {
-  case 0x6: break;
-  default: goto L_5D395;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D395;
-  }
-  v32 = call_sub_5CA74(g, 0);
-  return 1;
-L_5D395:
-  switch (g.verb()) {
-  case 0x15: break;
-  default: goto L_5D424;
-  }
-  switch (g.dobj()) {
-  case 0x28: break;
-  default: goto L_5D3BE;
-  }
-  switch (g.iobj()) {
-  case 0x216: goto L_5D3DA;
-  default: break;
-  }
-L_5D3BE:
-  switch (g.iobj()) {
-  case 0x28: break;
-  default: goto L_5D424;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D424;
-  }
-L_5D3DA:
-  g.print(g.msg(13, 0x33));
-  edx = 0x216;
-  v33 = (g.world().location(0x11) == (0x216));
-  if (v33 != 0) goto L_5D401;
-  g.print(g.msg(13, 0x34));
-  goto L_5D40E;
-L_5D401:
-  g.print(g.msg(13, 0x35));
-L_5D40E:
-  edx = 0;
-  v34 = call_make_voice_(g, 0xE3B, 0);
-  v35 = call_sub_2474C(g);
-  v36 = call_game_over_screen_(g);
-L_5D424:
-  edi = g.verb();
-  if (edi == 0x1F) goto L_5D438;
-  if (edi != 0x25) goto L_5D873;
-L_5D438:
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: return 0;
-  }
-  g.print(g.msg(13, 0x36));
-  edx = 0x216;
-  v37 = (g.world().location(0x11) == (0x216));
-  if (v37 != 0) goto L_5D472;
-  g.print(g.msg(13, 0x37));
-  goto L_5D47F;
-L_5D472:
-  g.print(g.msg(13, 0x38));
-L_5D47F:
-  goto L_5D862;
-L_5D489:
-  if (esi != 0x3F) goto L_5D6ED;
-  ecx = g.rd32(0xC5664);
-  if (ecx >= 0x4B) goto L_5D5CE;
-  if (ecx != 0x4A) goto L_5D507;
-  edx = 1;
-  v38 = call_sub_786F4(g, 0x1937, 1);
-  edx = 0x20F;
-  v39 = (g.world().location(0x10) == (0x20F));
-  if (v39 != 0) goto L_5D4D7;
-  edx = 1;
-  v40 = call_sub_786F4(g, 0x1933, 1);
-L_5D4D7:
-  v41 = call_sub_82400(g);
-  ebx = 0x10;
-  edx = 0x193D;
-  v42 = call_sub_790F4(g, 0xFFFFFFFF, 0x193D, 0x10);
-  v43 = call_display_pic(g, 0xCC6FC);
-  g.print(g.msg(13, 0x39));
-L_5D507:
-  if (g.rd32(0xC5664) != 0x49) goto L_5D59B;
-  edx = 1;
-  v44 = call_sub_786F4(g, 0x1937, 1);
-  edx = 0x20F;
-  v45 = (g.world().location(0x10) == (0x20F));
-  if (v45 != 0) goto L_5D545;
-  edx = 1;
-  v46 = call_sub_786F4(g, 0x1933, 1);
-L_5D545:
-  if (g.rd8(0xC252D) != 0) goto L_5D55F;
-  edx = 1;
-  ebx = 0;
-  v47 = call_make_sound(g, 0xE27, 1, 0);
-L_5D55F:
-  v48 = call_sub_82400(g);
-  ebx = 0x10;
-  edx = 0x194D;
-  v49 = call_sub_790F4(g, 0xFFFFFFFF, 0x194D, 0x10);
-  v50 = call_display_pic(g, 0xCC6FC);
-  g.print(g.msg(13, 0x3A));
-  edx = 0;
-  v51 = call_make_voice_(g, 0xE3E, 0);
-L_5D59B:
-  if (g.rd32(0xC5664) != 0x48) goto L_5D5BD;
-  g.print(g.msg(13, 0x3B));
-  edx = 0;
-  v52 = call_make_voice_(g, 0xDB5, 0);
-L_5D5BD:
-  v53 = call_delay_(g, 0);
-  v54 = call_sub_2474C(g);
-  v55 = call_game_over_screen_(g);
-L_5D5CE:
-  switch (g.verb()) {
-  case 0x6: break;
-  default: goto L_5D5F7;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D5F7;
-  }
-  v56 = call_sub_5CA74(g, edx);
-  return 1;
-L_5D5F7:
-  switch (g.verb()) {
-  case 0x15: break;
-  default: goto L_5D6AD;
-  }
-  switch (g.dobj()) {
-  case 0x28: break;
-  default: goto L_5D620;
-  }
-  switch (g.iobj()) {
-  case 0x216: goto L_5D640;
-  default: break;
-  }
-L_5D620:
-  switch (g.iobj()) {
-  case 0x28: break;
-  default: goto L_5D6AD;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: goto L_5D6AD;
-  }
-L_5D640:
-  ebx = 1;
-  edx = 0x216;
-  esi = 0x40;
-  edi = 0x4C;
-  v57 = g.moveObject(0x28, 0x216, 1);
-  g.wr32(0xC5660, 0x40);
-  g.wr32(0xC5664, 0x4C);
-  if (g.rd8(0xC252D) != 0) goto L_5D685;
-  edx = 1;
-  ebx = 0;
-  v58 = call_make_sound(g, 0xD98, 1, 0);
-L_5D685:
-  g.print(g.msg(13, 0x3C));
-  v59 = call_move_to_current_room_(g, 0x32);
-  v60 = call_sub_24658(g);
-  return 1;
-L_5D6AD:
-  ebx = g.verb();
-  if (ebx == 0x1F) goto L_5D6C1;
-  if (ebx != 0x25) goto L_5D873;
-L_5D6C1:
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: return 0;
-  }
-  g.print(g.msg(13, 0x3D));
-  return 1;
-L_5D6ED:
-  if (esi != 0x40) goto L_5D730;
-  switch (g.verb()) {
-  case 0x6: break;
-  default: return 0;
-  }
-  switch (g.dobj()) {
-  case 0x216: break;
-  default: return 0;
-  }
-  if (g.rd32(0xC5664) == 0x4D) goto L_5D873;
-  v61 = call_sub_5CA74(g, edx);
-  return 1;
-L_5D730:
-  if (esi < 0x41) goto L_5D873;
-  ebx = g.verb();
-  if (ebx == 0x1F) goto L_5D749;
-  if (ebx != 0x25) goto L_5D77C;
-L_5D749:
-  switch (g.dobj()) {
-  case 0x9: goto L_5D763;
-  default: break;
-  }
-  switch (g.iobj()) {
-  case 0x9: break;
-  default: goto L_5D77C;
-  }
-L_5D763:
-  g.print(g.msg(13, 0x3E));
-  return 1;
-L_5D77C:
-  switch (g.verb()) {
-  case 0x6: break;
-  default: goto L_5D81D;
-  }
-  switch (g.dobj()) {
-  case 0x9: break;
-  default: goto L_5D81D;
-  }
-  if (g.rd32(0xC5660) != 0x42) goto L_5D7B4;
-  edx = 0xA00;
-  v62 = call_show_dialog_(g, 0x99A, 0xA00);
-  goto L_5D811;
-L_5D7B4:
-  edx = 0xA00;
-  v63 = call_show_dialog_(g, 0x80EC, 0xA00);
-  edx = 1;
-  v64 = call_flagbyte_test1_(g, 0x80EF, 1);
-  if (v64 != 0) goto L_5D7E9;
-  edx = 2;
-  v65 = call_flagbyte_test1_(g, 0x80EF, 2);
-  if (v65 == 0) goto L_5D811;
-L_5D7E9:
-  g.wr32(0xC5660, 0x42);
-  v66 = call_journal_add_entries_(g, ecx, 0xD8, 0xD9, 0);
-  v67 = call_party_add_member_(g, 9);
-L_5D811:
-  return 1;
-L_5D81D:
-  switch (g.verb()) {
-  case 0xA: break;
-  default: return 0;
-  }
-  switch (g.dobj()) {
-  case 0x4F: break;
-  default: return 0;
-  }
-  switch (g.iobj()) {
-  case 0x9: break;
-  default: return 0;
-  }
-  edx = g.iobj();
-  ebx = 0;
-  v68 = g.moveObject(0x4F, g.iobj(), 0);
-  edx = 0xA00;
-  v69 = call_show_dialog_(g, 0x998, 0xA00);
-L_5D862:
-  edx = 0;
-  v70 = call_make_voice_(g, mode, 0);
-  v71 = call_sub_2474C(g);
-  v72 = call_game_over_screen_(g);
-L_5D873:
-  return 0;
-}
-
 int objh_453(Game &g, int mode) {
   std::string r1, r3;
   int v2;
@@ -20935,45 +18759,6 @@ L_63DF2:
   return ecx;
 }
 
-int objh_572(Game &g, int mode) {
-  int edx = 0;
-  std::string r2, r3;
-  int v1, v4, v5, v6, v7, v8;
-  switch (mode) {
-  case 0x6: break;
-  default: return 0;
-  }
-  edx = g.verb();
-  if (edx != 3) goto L_6449D;
-  edx = 0x8F;
-  v1 = g.setFlag(0x8F, false);
-  r2 = g.po(6, g.subject());
-  r3 = g.po(0x51, g.subject(), g.exe(Str::aLook_7).c_str());
-  g.print(g.msg(14, 0x46), r3, r2);
-  return 1;
-L_6449D:
-  if (edx != 8) goto L_6451D;
-  edx = 0x8E;
-  v4 = g.setFlag(0x8E, false);
-  edx = 0x8F;
-  v5 = g.setFlag(0x8F, false);
-  if (g.rd16(0xC4756) != 0x12) goto L_644D8;
-  goto L_644F7;
-L_644D8:
-  edx = 0x93;
-  v6 = g.flag(0x93);
-  if (v6 == 0) goto L_644F2;
-  goto L_644F7;
-L_644F2:
-L_644F7:
-  edx = 0;
-  v7 = call_sub_23334(g, mode, 0, 2, 0xCC6F4);
-  v8 = call_party_add_member_(g, 5);
-  return 1;
-L_6451D:
-  return 0;
-}
-
 int objh_573(Game &g, int mode) {
   int ecx = 0, edx = 0;
   std::string r3;
@@ -22637,26 +20422,6 @@ L_68A39:
   return 0;
 }
 
-int objh_626(Game &g, int mode) {
-  int v1, v2, v3, v4, v5;
-  if (g.rd16(0xD0296) != 0x802) goto L_68ADE;
-  v1 = call_flagbyte_test1_(g, 0xB74, 0);
-  if (v1 != 0) goto L_68ADE;
-  v2 = call_speak_(g, 0xB74, 0x400, 0);
-L_68ADE:
-  if (g.rd16(0xD0296) != 0x803) goto L_68B28;
-  v3 = call_object_get_prop_dword_(g, 0x2D1);
-  if (v3 == 0) goto L_68B28;
-  v4 = call_flagbyte_test1_(g, 0xB86, 0);
-  if (v4 != 0) goto L_68B17;
-  goto L_68B21;
-L_68B17:
-L_68B21:
-  v5 = call_speak_(g, mode, 0x400, 0);
-L_68B28:
-  return 0;
-}
-
 int objh_627(Game &g, int mode) {
   int v1, v2;
   if (g.rd16(0xD0296) != 0x802) goto L_68B62;
@@ -23402,132 +21167,6 @@ int objh_024(Game &g, int mode) {
   return 1;
 }
 
-int objh_025(Game &g, int mode) {
-  int ebx = 0, edx = 0;
-  std::string r2, r3, r4, r5, r6, r7, r9, r10, r11;
-  int v1, v8, v12, v13, v14, v15, v16, v17, v18;
-  switch (mode) {
-  case 0x4: goto L_6CB23;
-  case 0x6: goto L_6CC56;
-  default: return 0;
-  }
-L_6CB23:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6CB4A;
-  case 0x15: goto L_6CC41;
-  case 0x16: goto L_6CC26;
-  case 0x31: goto L_6CBFD;
-  default: return 0;
-  }
-L_6CB4A:
-  switch (g.verb()) {
-  case 0x2: break;
-  default: return 0;
-  }
-  edx = 0x179;
-  v1 = (g.world().location(0x1D) == (0x179));
-  if (v1 == 0) goto L_6CBA2;
-  r2 = g.po(0x41, g.subject(), g.exe(Str::aDo_6).c_str());
-  r3 = g.po(2, g.dobj());
-  g.print(g.msg(16, 0x60), r3, r2);
-  goto L_6CBF5;
-L_6CBA2:
-  r4 = g.po(5, g.subject());
-  r5 = g.po(0x40, g.subject(), g.exe(Str::aChange_2).c_str());
-  r6 = g.po(0x51, g.subject(), g.exe(Str::aConsider_1).c_str());
-  g.print(g.msg(16, 0x61), r6, r5, r4);
-L_6CBF5:
-  return 1;
-L_6CBFD:
-  r7 = g.po(1, g.dobj());
-  g.print(g.msg(16, 0x62), r7);
-  return 1;
-L_6CC26:
-  edx = 0x1D;
-  ebx = g.rd32(0xCD92C);
-  v8 = g.command(0x1F, 0x1D, (ebx >> 0x10));
-  return v8;
-L_6CC41:
-  g.print(g.msg(16, 0x63));
-  return 1;
-L_6CC56:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_6CC7B;
-  case 0xA: goto L_6CD45;
-  case 0x1F: goto L_6CCD5;
-  case 0x25: goto L_6CCEA;
-  default: return 0;
-  }
-L_6CC7B:
-  switch (g.verb()) {
-  case 0x1: goto L_6CD56;
-  case 0x3: break;
-  default: return 0;
-  }
-  if (g.subject() != 3) goto L_6CCAF;
-  g.print(g.msg(16, 0x64));
-  goto L_6CCCD;
-L_6CCAF:
-  r9 = g.po(0x51, g.subject(), g.exe(Str::aLook_8).c_str());
-  g.print(g.msg(16, 0x65), r9);
-L_6CCCD:
-  return 1;
-L_6CCD5:
-  g.print(g.msg(16, 0x66));
-  return 1;
-L_6CCEA:
-  if (g.subject() != 3) goto L_6CD06;
-  g.print(g.msg(16, 0x67));
-  goto L_6CD3D;
-L_6CD06:
-  r10 = g.po(0x44, g.subject(), g.exe(0xA5644).c_str());
-  r11 = g.po(0x51, g.subject(), g.exe(Str::aTell).c_str());
-  g.print(g.msg(16, 0x68), r11, r10);
-L_6CD3D:
-  return 1;
-L_6CD45:
-  switch (g.iobj()) {
-  case 0x3: break;
-  default: return 0;
-  }
-L_6CD56:
-  edx = 7;
-  v12 = call_object_is_within(g, g.dobj(), 7);
-  if (v12 == 0) goto L_6CD7E;
-  g.print(g.msg(16, 0x69));
-  goto L_6CE2E;
-L_6CD7E:
-  edx = 4;
-  v13 = call_object_is_within(g, g.dobj(), 4);
-  if (v13 == 0) goto L_6CDAB;
-  edx = 0x400;
-  v14 = call_show_dialog_(g, 0x5CF, 0x400);
-  return 1;
-L_6CDAB:
-  if (g.subject() == 4) goto L_6CDBD;
-  if (g.subject() != 5) goto L_6CE17;
-L_6CDBD:
-  if (g.subject() != 5) goto L_6CDD6;
-  edx = 0x500;
-  goto L_6CDE0;
-L_6CDD6:
-  edx = 0x400;
-L_6CDE0:
-  v15 = call_show_dialog_(g, mode, edx);
-  edx = 1;
-  g.print(g.msg(16, 0x6A));
-  ebx = 0;
-  v16 = call_add_score_(g, 0, 1, 0);
-  edx = 4;
-  v17 = call_move_to_current_room_as_(g, 0x1D, 4);
-  return 1;
-L_6CE17:
-  g.print(g.msg(16, 0x6B));
-  v18 = call_move_to_current_room_(g, 0x1D);
-L_6CE2E:
-  return 1;
-}
-
 int objh_027(Game &g, int mode) {
   int edx = 0;
   std::string r1, r3, r5, r6, r8, r9, r10;
@@ -24253,214 +21892,6 @@ L_6E719:
   return ebx;
 }
 
-int objh_041(Game &g, int mode) {
-  int ebx = 0, ecx = 0, edx = 0;
-  std::string r3, r4, r5, r11, r12, r13, r14, r15, r16, r22, r30, r31, r34, r35, r44, r54;
-  int v1, v2, v6, v7, v8, v9, v10, v17, v19, v20, v21, v23, v24, v25, v26, v27, v28, v32, v33, v36, v37, v39, v40, v41, v42, v43, v45, v46, v47, v49, v51, v52, v53;
-  switch (mode) {
-  case 0x4: goto L_6E73B;
-  case 0x6: goto L_6E942;
-  default: return 0;
-  }
-L_6E73B:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6E759;
-  case 0x15: goto L_6E81A;
-  case 0x31: goto L_6E8DE;
-  default: return 0;
-  }
-L_6E759:
-  switch (g.verb()) {
-  case 0x2: break;
-  default: return 0;
-  }
-  switch (g.dobj()) {
-  case 0x3B: case 0x53: goto L_6E797;
-  case 0x43: goto L_6E780;
-  default: goto L_6E7B6;
-  }
-L_6E780:
-  ebx = 0x2E;
-  edx = 0x43;
-  v1 = g.command(0x15, 0x43, 0x2E);
-  return v1;
-L_6E797:
-  ebx = g.rd32(0xCD924);
-  edx = g.rd32(0xCD92C);
-  v2 = g.command(0x31, (edx >> 0x10), (ebx >> 0x10));
-  return v2;
-L_6E7B6:
-  if (g.currentRoom() != 0x180) goto L_6ECE8;
-  r3 = g.po(1, g.subject());
-  r4 = g.po(2, g.iobj());
-  r5 = g.po(2, g.dobj());
-  g.print(g.msg(16, 0xC9), r5, r4, r3);
-  return 1;
-L_6E81A:
-  switch (g.dobj()) {
-  case 0x43: break;
-  default: return 0;
-  }
-  if (g.currentRoom() != 0x180) goto L_6ECE8;
-  edx = 0x6E;
-  v6 = g.flag(0x6E);
-  if (v6 == 0) goto L_6E887;
-  edx = g.rd32(0xADE94);
-  ebx = 0;
-  v7 = g.moveObject(0x43, (edx >> 0x10), 0);
-  edx = 0;
-  v8 = call_show_dialog_(g, 0x655, 0);
-  v9 = call_delay_(g, 0x3E8);
-  v10 = call_go_to_room_(g, 0x17B);
-  goto L_6E8D6;
-L_6E887:
-  r11 = g.po(2, g.dobj());
-  r12 = g.po(5, g.subject());
-  r13 = g.po(0x51, g.subject(), g.exe(Str::aDo_6).c_str());
-  g.print(g.msg(16, 0xCA), r13, r12, r11);
-L_6E8D6:
-  return 1;
-L_6E8DE:
-  if (g.currentRoom() != 0x180) goto L_6ECE8;
-  r14 = g.po(2, g.iobj());
-  r15 = g.po(2, g.iobj());
-  r16 = g.po(1, g.dobj());
-  g.print(g.msg(16, 0xCB), r16, r15, r14);
-  return 1;
-L_6E942:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: goto L_6E979;
-  case 0x19: goto L_6EC08;
-  case 0x1F: case 0x25: goto L_6EACF;
-  case 0x32: goto L_6EBD3;
-  default: return 0;
-  }
-L_6E979:
-  switch (g.verb()) {
-  case 0x1: goto L_6EB0C;
-  case 0x3: break;
-  default: return 0;
-  }
-  if (g.currentRoom() != 0x180) goto L_6EA06;
-  edx = 6;
-  v17 = g.world().hasAttr(g.dobj(), 6);
-  if (v17 != 0) goto L_6EA06;
-  edx = 6;
-  ebx = 1;
-  g.world().setAttr(g.dobj(), 6);
-  edx = 2;
-  v19 = call_flagbyte_set0_(g, 0x80A9, 2, 1);
-  edx = 3;
-  ebx = 0;
-  v20 = call_flagbyte_set0_(g, 0x80A9, 3, 0);
-  g.print(g.msg(16, 0xCC));
-  v21 = call_journal_add_entry_(g, 0x8E, ecx);
-  goto L_6EA54;
-L_6EA06:
-  if (g.subject() != 3) goto L_6EA22;
-  g.print(g.msg(16, 0xCD));
-  goto L_6EA54;
-L_6EA22:
-  if (g.subject() != 8) goto L_6EA36;
-  g.print(g.msg(16, 0xCE));
-  goto L_6EA54;
-L_6EA36:
-  r22 = g.po(0x51, g.subject(), g.exe(Str::aLook_8).c_str());
-  g.print(g.msg(16, 0xCF), r22);
-L_6EA54:
-  edx = 0x6E;
-  v23 = g.flag(0x6E);
-  if (v23 == 0) goto L_6EAB8;
-  edx = 0x6F;
-  v24 = g.flag(0x6F);
-  if (v24 != 0) goto L_6EAB8;
-  if (g.currentRoom() != 0x180) goto L_6EAB8;
-  edx = 0x6F;
-  v25 = g.setFlag(0x6F, true);
-  v26 = call_wputchar(g, 0xB);
-  edx = 0x1600;
-  v27 = call_delay_(g, 0);
-  v28 = call_show_dialog_(g, 0x644, 0x1600);
-L_6EAB8:
-  edx = 6;
-  g.world().setAttr(0x2E, 6);
-  return 1;
-L_6EACF:
-  r30 = g.po(1, g.subject());
-  r31 = g.po(0x12, g.dobj());
-  g.print(g.msg(16, 0xD0), r31, r30);
-  return 1;
-L_6EB0C:
-  edx = 0x6E;
-  v32 = g.flag(0x6E);
-  if (v32 == 0) goto L_6EB46;
-  edx = 0;
-  v33 = call_make_voice_(g, 0xDCA, 0);
-  r34 = g.po(0x12, g.dobj());
-  g.print(g.msg(16, 0xD1), r34);
-  goto L_6EB67;
-L_6EB46:
-  r35 = g.po(2, g.dobj());
-  g.print(g.msg(16, 0xD2), r35);
-L_6EB67:
-  edx = 0x6E;
-  v36 = g.flag(0x6E);
-  if (v36 == 0) goto L_6EBCB;
-  edx = 0x6F;
-  v37 = g.flag(0x6F);
-  if (v37 != 0) goto L_6EBCB;
-  edx = 6;
-  g.world().setAttr(0x2E, 6);
-  edx = 0x6F;
-  v39 = g.setFlag(0x6F, true);
-  v40 = call_wputchar(g, 0xB);
-  edx = 0x1600;
-  v41 = call_delay_(g, 0);
-  v42 = call_show_dialog_(g, 0x644, 0x1600);
-L_6EBCB:
-  return 1;
-L_6EBD3:
-  edx = 0;
-  v43 = call_make_voice_(g, 0xDCA, 0);
-  r44 = g.po(2, g.dobj());
-  g.print(g.msg(16, 0xD3), r44);
-  return 1;
-L_6EC08:
-  if (g.currentRoom() != 0x180) goto L_6ECE8;
-  edx = 0x6E;
-  v45 = g.flag(0x6E);
-  if (v45 == 0) goto L_6ECBF;
-  edx = 6;
-  g.wr8(0xC2870, 0);
-  v46 = g.world().hasAttr(0x2E, 6);
-  if (v46 == 0) goto L_6EC54;
-  goto L_6EC59;
-L_6EC54:
-L_6EC59:
-  edx = 0;
-  v47 = call_show_dialog_(g, mode, 0);
-  edx = 9;
-  g.world().clearAttr(0x3C, 9);
-  edx = 0x105;
-  v49 = call_object_set_prop_a_(g, 0x3C, 0x105);
-  edx = 0x2D;
-  ebx = 0;
-  g.world().setDefaultVerb(0x3C, 0x2D);
-  edx = 1;
-  v51 = call_make_sound(g, 0xE2D, 1, 0);
-  g.wr8(0xC2870, 0);
-  edx = 0;
-  v52 = call_show_dialog_(g, 0x652, 0);
-  v53 = call_game_over_screen_(g);
-  return 1;
-L_6ECBF:
-  r54 = g.po(2, g.dobj());
-  g.print(g.msg(16, 0xD2), r54);
-  return 1;
-L_6ECE8:
-  return 0;
-}
-
 int objh_042(Game &g, int mode) {
   switch (mode) {
   case 0x6: break;
@@ -24691,98 +22122,6 @@ L_6F381:
   return 0;
 }
 
-int objh_049(Game &g, int mode) {
-  int ecx = 0, edx = 0;
-  std::string r9, r12, r13, r14, r15, r16;
-  int v1, v2, v3, v4, v5, v6, v7, v8, v10, v11, v17, v18, v19, v20;
-  switch (mode) {
-  case 0x6: break;
-  default: return 0;
-  }
-  switch (g.verb()) {
-  case 0x1: goto L_6F3DB;
-  case 0x3: break;
-  default: return 0;
-  }
-  edx = 0xEE;
-  v1 = (g.world().location(0x37) == (0xEE));
-  if (v1 == 0) goto L_6F3C6;
-  g.print(g.msg(16, 0xEF));
-  goto L_6F3D3;
-L_6F3C6:
-  g.print(g.msg(16, 0xF0));
-L_6F3D3:
-  return 1;
-L_6F3DB:
-  edx = 0x31;
-  v2 = g.flag(0x31);
-  if (v2 != 0) goto L_6F3FD;
-  edx = 0x1300;
-  goto L_6F5E8;
-L_6F3FD:
-  edx = 5;
-  v3 = (g.world().location(0x37) == (5));
-  if (v3 == 0) goto L_6F422;
-  g.print(g.msg(16, 0xF1));
-  goto L_6F5ED;
-L_6F422:
-  edx = 0x101;
-  v4 = (g.world().location(0x37) == (0x101));
-  if (v4 == 0) goto L_6F4FB;
-  edx = 0x3C;
-  v5 = g.flag(0x3C);
-  if (v5 != 0) goto L_6F461;
-  g.print(g.msg(16, 0xF2));
-  return 1;
-L_6F461:
-  if (g.subject() != 5) goto L_6F4C4;
-  g.print(g.msg(16, 0xF3));
-  edx = g.rd32(0xADE94);
-  v6 = call_object_parent_is(g, 0x102, (edx >> 0x10));
-  if (v6 == 0) goto L_6F4A1;
-  g.print(g.msg(16, 0xF4));
-  goto L_6F4AB;
-L_6F4A1:
-  v7 = call_wputchar(g, 0x2E);
-L_6F4AB:
-  edx = 5;
-  v8 = g.moveObject(0x37, 5, 0);
-  return 1;
-L_6F4C4:
-  r9 = g.po(0x51, g.subject(), g.exe(Str::aBend_1).c_str());
-  edx = 5;
-  g.print(g.msg(16, 0xF5), r9);
-  v10 = g.moveObject(0x37, 5, 0);
-  return 1;
-L_6F4FB:
-  edx = 0xEE;
-  v11 = (g.world().location(0x37) == (0xEE));
-  if (v11 != 0) goto L_6F555;
-  r12 = g.po(0x44, g.subject(), g.exe(0xA55D0).c_str());
-  r13 = g.po(0x51, g.subject(), g.exe(Str::aPick_6).c_str());
-  g.print(g.msg(16, 0xF6), r13, r12);
-  return 1;
-L_6F555:
-  if (g.subject() != 5) goto L_6F571;
-  g.print(g.msg(16, 0xF7));
-  goto L_6F5C1;
-L_6F571:
-  r14 = g.po(0x40, g.subject(), g.exe(Str::aPresent).c_str());
-  r15 = g.po(0x40, g.subject(), g.exe(0xA578C).c_str());
-  r16 = g.po(0x51, g.subject(), g.exe(Str::aWork_2).c_str());
-  g.print(g.msg(16, 0xF8), r16, r15, r14);
-L_6F5C1:
-  edx = 5;
-  v17 = g.moveObject(0x37, 5, 0);
-  v18 = call_refresh_room_(g, ecx);
-  edx = 0x1300;
-  v19 = call_delay_(g, 0);
-L_6F5E8:
-  v20 = call_show_dialog_(g, mode, 0x1300);
-L_6F5ED:
-  return 1;
-}
-
 int objh_050(Game &g, int mode) {
   int edx = 0;
   std::string r3, r5, r6, r7, r8;
@@ -24856,174 +22195,6 @@ int objh_051(Game &g, int mode) {
   }
   g.print(g.msg(16, 0xFE));
   return 1;
-}
-
-int objh_052(Game &g, int mode) {
-  int edx = 0;
-  std::string r6, r7, r8, r9, r10, r15, r16, r19, r28, r30, r31, r32;
-  int v1, v2, v3, v4, v5, v11, v12, v13, v14, v17, v18, v20, v21, v22, v23, v24, v25, v27, v29;
-  edx = 0x2B;
-  v1 = g.setFlag(0x2B, true);
-  switch (mode) {
-  case 0x4: goto L_6F7F8;
-  case 0x6: goto L_6F95A;
-  default: return 0;
-  }
-L_6F7F8:
-  switch (g.dobj()) {
-  case 0x23: break;
-  default: goto L_6F82F;
-  }
-  v2 = g.carrier(0x3A);
-  if (v2 == 0) goto L_6F81A;
-  g.print(g.msg(16, 0xFF));
-  goto L_6F827;
-L_6F81A:
-  g.print(g.msg(16, 0x100));
-L_6F827:
-  return 1;
-L_6F82F:
-  switch (g.dobj()) {
-  case 0xF: break;
-  case 0x14: goto L_6F849;
-  default: goto L_6F873;
-  }
-L_6F849:
-  v3 = g.carrier(0x3A);
-  if (v3 == 0) goto L_6F85E;
-  g.print(g.msg(16, 0x101));
-  goto L_6F86B;
-L_6F85E:
-  g.print(g.msg(16, 0x102));
-L_6F86B:
-  return 1;
-L_6F873:
-  switch (g.dobj()) {
-  case 0x2F: break;
-  default: goto L_6F8AA;
-  }
-  v4 = g.carrier(0x3A);
-  if (v4 == 0) goto L_6F895;
-  g.print(g.msg(16, 0x103));
-  goto L_6F8A2;
-L_6F895:
-  g.print(g.msg(16, 0x104));
-L_6F8A2:
-  return 1;
-L_6F8AA:
-  switch (g.verb()) {
-  case 0x15: break;
-  default: return 0;
-  }
-  v5 = g.carrier(0x3A);
-  if (v5 != 0) goto L_6F8E9;
-  r6 = g.po(0x11, g.subject());
-  g.print(g.msg(16, 0x105), r6);
-  goto L_6F952;
-L_6F8E9:
-  r7 = g.po(6, g.dobj());
-  r8 = g.po(0x44, g.subject(), g.exe(Str::aUntie_2).c_str());
-  r9 = g.po(2, g.dobj());
-  r10 = g.po(0x51, g.subject(), g.exe(0xA57A0).c_str());
-  g.print(g.msg(16, 0x106), r10, r9, r8, r7);
-L_6F952:
-  return 1;
-L_6F95A:
-  switch (g.verb()) {
-  case 0x1: goto L_6FA5B;
-  case 0x3: goto L_6F9B4;
-  case 0x13: goto L_6FBAF;
-  case 0x1F: case 0x25: goto L_6FBC4;
-  case 0x38: goto L_6FB68;
-  case 0x39: goto L_6FA02;
-  default: return 0;
-  }
-L_6F9B4:
-  v11 = g.carrier(0x3A);
-  if (v11 == 0) goto L_6F9D1;
-  g.print(g.msg(16, 0x107));
-  goto L_6F9FA;
-L_6F9D1:
-  v12 = g.partyHasMember(5);
-  if (v12 == 0) goto L_6F9EB;
-  edx = 0x500;
-  goto L_6F9F5;
-L_6F9EB:
-  edx = 0x300;
-L_6F9F5:
-  v13 = call_show_dialog_(g, mode, edx);
-L_6F9FA:
-  return 1;
-L_6FA02:
-  v14 = g.carrier(0x3A);
-  if (v14 == 0) goto L_6FC3C;
-  r15 = g.po(0x44, g.subject(), g.exe(0xA56A8).c_str());
-  r16 = g.po(0x51, g.subject(), g.exe(0xA57AC).c_str());
-  g.print(g.msg(16, 0x108), r16, r15);
-  return 1;
-L_6FA5B:
-  edx = mode;
-  v17 = g.flag(mode);
-  if (v17 == 0) goto L_6FA7D;
-  g.print(g.msg(16, 0x109));
-  goto L_6FB60;
-L_6FA7D:
-  edx = g.rd32(0xADE94);
-  v18 = call_object_parent_is(g, 0x3A, (edx >> 0x10));
-  if (v18 != 0) goto L_6FAC3;
-  r19 = g.po(0x41, g.subject(), g.exe(Str::aHave_11).c_str());
-  g.print(g.msg(16, 0x10A), r19);
-  return 1;
-L_6FAC3:
-  if (g.subject() != 3) goto L_6FAE7;
-  edx = 0x400;
-  v20 = call_show_dialog_(g, 0x24E, 0x400);
-  return 1;
-L_6FAE7:
-  if (g.subject() != 5) goto L_6FB03;
-  edx = 0x500;
-  v21 = call_show_dialog_(g, 0x252, 0x500);
-  return 1;
-L_6FB03:
-  edx = 0x400;
-  v22 = call_show_dialog_(g, 0x254, 0x400);
-  edx = 0x400;
-  v23 = call_delay_animate_(g, 0x3E8);
-  v24 = call_show_dialog_(g, 0x257, 0x400);
-  edx = 0x2C;
-  v25 = call_object_list_append_(g, 4, 0x2C);
-  edx = 0x2C;
-  g.world().setDefaultVerb(4, 0x2C);
-  g.print(g.msg(16, 0x10B));
-  v27 = call_move_to_current_room_(g, 0x3A);
-L_6FB60:
-  return 1;
-L_6FB68:
-  if (g.currentRoom() != 0xDA) goto L_6FB9A;
-  r28 = g.po(1, g.subject());
-  g.print(g.msg(16, 0x10C), r28);
-  goto L_6FBA7;
-L_6FB9A:
-  g.print(g.msg(16, 0x10D));
-L_6FBA7:
-  return 1;
-L_6FBAF:
-  g.print(g.msg(16, 0x10E));
-  return 1;
-L_6FBC4:
-  v29 = g.carrier(0x3A);
-  if (v29 != 0) goto L_6FC0E;
-  r30 = g.po(4, g.subject());
-  r31 = g.po(0x51, g.subject(), g.exe(Str::aLash_0).c_str());
-  g.print(g.msg(16, 0x10F), r31, r30);
-  goto L_6FC34;
-L_6FC0E:
-  r32 = g.po(0x41, g.subject(), g.exe(Str::aDo_6).c_str());
-  g.print(g.msg(16, 0x110), r32);
-L_6FC34:
-  return 1;
-L_6FC3C:
-  return 0;
 }
 
 int objh_053(Game &g, int mode) {
@@ -25875,129 +23046,6 @@ int objh_034(Game &g, int mode) {
   default: return 0;
   }
   g.print(g.msg(16, 0x182));
-  return 1;
-}
-
-int objh_065(Game &g, int mode) {
-  std::string r6;
-  int v1, v2, v3, v4, v5;
-  switch (mode) {
-  case 0x6: break;
-  default: return 0;
-  }
-  switch (g.verb()) {
-  case 0x2: goto L_71B00;
-  case 0x3: goto L_71A3F;
-  case 0x28: goto L_71AC4;
-  case 0x3F: goto L_71A89;
-  default: return 0;
-  }
-L_71A3F:
-  v1 = call_object_get_prop_a_(g, 0x47);
-  if ((unsigned)(v1) < (unsigned)(0x10B)) goto L_71B14;
-  if ((unsigned)(v1) <= (unsigned)(0x10B)) goto L_71A75;
-  if (v1 != 0x137) goto L_71B14;
-  g.print(g.msg(16, 0x183));
-  return 1;
-L_71A75:
-  g.print(g.msg(16, 0x184));
-  return 1;
-L_71A89:
-  g.wr8(0xADE24, 1);
-  v2 = call_stop_music(g, 0xFFFFFFFE);
-  v3 = call_stop_sound(g, 0xFFFFFFFE);
-  v4 = call_show_dialog_(g, 0xAA8, 0);
-  g.wr8(0xADE24, 0);
-  v5 = call_game_over_screen_(g);
-  return 1;
-L_71AC4:
-  if (g.subject() != 3) goto L_71AE0;
-  g.print(g.msg(16, 0x185));
-  goto L_71AF9;
-L_71AE0:
-  r6 = g.po(0x11, g.subject());
-  g.print(g.msg(16, 0x186), r6);
-L_71AF9:
-  return 1;
-L_71B00:
-  g.print(g.msg(16, 0x187));
-  return 1;
-L_71B14:
-  return 0;
-}
-
-int objh_066(Game &g, int mode) {
-  int edx = 0;
-  std::string r2, r3, r6, r10;
-  int v1, v4, v5, v7, v8, v9;
-  switch (mode) {
-  case 0x4: goto L_71B33;
-  case 0x6: goto L_71BFB;
-  default: return 0;
-  }
-L_71B33:
-  switch (g.verb()) {
-  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_71B49;
-  case 0x15: goto L_71BA9;
-  case 0x31: goto L_71B52;
-  default: return 0;
-  }
-L_71B49:
-  switch (g.verb()) {
-  case 0x2: break;
-  default: return 0;
-  }
-L_71B52:
-  v1 = g.carrier(0x48);
-  if (v1 != 0) goto L_71B7B;
-  r2 = g.po(1, g.subject());
-  g.print(g.msg(16, 0x188), r2);
-  goto L_71BA1;
-L_71B7B:
-  r3 = g.po(0x51, g.subject(), g.exe(Str::aDo_6).c_str());
-  g.print(g.msg(16, 0x189), r3);
-L_71BA1:
-  return 1;
-L_71BA9:
-  v4 = g.carrier(0x48);
-  if (v4 != 0) goto L_71BD2;
-  edx = g.rd32(0xCD92C);
-  v5 = g.command(0x15, (edx >> 0x10), 0x18A);
-  return v5;
-L_71BD2:
-  r6 = g.po(1, g.subject());
-  g.print(g.msg(16, 0x18A), r6);
-  return 1;
-L_71BFB:
-  switch (g.verb()) {
-  case 0x1: goto L_71C3B;
-  case 0x3: goto L_71C26;
-  case 0x1F: case 0x25: goto L_71C71;
-  default: return 0;
-  }
-L_71C26:
-  g.print(g.msg(16, 0x18B));
-  return 1;
-L_71C3B:
-  edx = 0x71;
-  v7 = g.flag(0x71);
-  if (v7 == 0) goto L_71C5A;
-  edx = 0x1700;
-  goto L_71C64;
-L_71C5A:
-  edx = 0x1700;
-L_71C64:
-  v8 = call_show_dialog_(g, mode, 0x1700);
-  return 1;
-L_71C71:
-  v9 = g.carrier(0x48);
-  if (v9 != 0) goto L_71C8E;
-  g.print(g.msg(16, 0x18C));
-  goto L_71CB4;
-L_71C8E:
-  r10 = g.po(0x51, g.subject(), g.exe(Str::aDo_6).c_str());
-  g.print(g.msg(16, 0x189), r10);
-L_71CB4:
   return 1;
 }
 
@@ -27114,7 +24162,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(87, objh_087);
   g.setObjectHandler(82, objh_082);
   g.setObjectHandler(86, objh_086);
-  g.setObjectHandler(91, objh_091);
   g.setObjectHandler(93, objh_093);
   g.setObjectHandler(98, objh_098);
   g.setObjectHandler(177, objh_177);
@@ -27183,7 +24230,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(101, objh_101);
   g.setObjectHandler(103, objh_103);
   g.setObjectHandler(111, objh_111);
-  g.setObjectHandler(112, objh_112);
   g.setObjectHandler(132, objh_132);
   g.setObjectHandler(133, objh_133);
   g.setObjectHandler(135, objh_135);
@@ -27191,13 +24237,11 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(157, objh_157);
   g.setObjectHandler(155, objh_155);
   g.setObjectHandler(159, objh_159);
-  g.setObjectHandler(166, objh_166);
   g.setObjectHandler(167, objh_167);
   g.setObjectHandler(173, objh_173);
   g.setObjectHandler(193, objh_193);
   g.setObjectHandler(194, objh_194);
   g.setObjectHandler(192, objh_192);
-  g.setObjectHandler(205, objh_205);
   g.setObjectHandler(209, objh_209);
   g.setObjectHandler(191, objh_191);
   g.setObjectHandler(195, objh_195);
@@ -27269,20 +24313,15 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(243, objh_243);
   g.setObjectHandler(244, objh_244);
   g.setObjectHandler(247, objh_247);
-  g.setObjectHandler(256, objh_256);
   g.setObjectHandler(262, objh_262);
-  g.setObjectHandler(264, objh_264);
   g.setObjectHandler(272, objh_272);
   g.setObjectHandler(274, objh_274);
-  g.setObjectHandler(276, objh_276);
   g.setObjectHandler(283, objh_283);
-  g.setObjectHandler(285, objh_285);
   g.setObjectHandler(288, objh_288);
   g.setObjectHandler(289, objh_289);
   g.setObjectHandler(299, objh_299);
   g.setObjectHandler(300, objh_300);
   g.setObjectHandler(302, objh_302);
-  g.setObjectHandler(303, objh_303);
   g.setObjectHandler(304, objh_304);
   g.setObjectHandler(305, objh_305);
   g.setObjectHandler(321, objh_321);
@@ -27327,7 +24366,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(340, objh_340);
   g.setObjectHandler(342, objh_342);
   g.setObjectHandler(343, objh_343);
-  g.setObjectHandler(347, objh_347);
   g.setObjectHandler(361, objh_361);
   g.setObjectHandler(393, objh_393);
   g.setObjectHandler(363, objh_363);
@@ -27406,7 +24444,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(461, objh_461);
   g.setObjectHandler(467, objh_467);
   g.setObjectHandler(478, objh_478);
-  g.setObjectHandler(489, objh_489);
   g.setObjectHandler(453, objh_453);
   g.setObjectHandler(454, objh_454);
   g.setObjectHandler(455, objh_455);
@@ -27454,7 +24491,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(524, objh_524);
   g.setObjectHandler(526, objh_526);
   g.setObjectHandler(533, objh_533);
-  g.setObjectHandler(572, objh_572);
   g.setObjectHandler(573, objh_573);
   g.setObjectHandler(583, objh_583);
   g.setObjectHandler(584, objh_584);
@@ -27551,7 +24587,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(615, objh_615);
   g.setObjectHandler(616, objh_616);
   g.setObjectHandler(622, objh_622);
-  g.setObjectHandler(626, objh_626);
   g.setObjectHandler(627, objh_627);
   g.setObjectHandler(11, objh_011);
   g.setObjectHandler(12, objh_012);
@@ -27565,7 +24600,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(22, objh_022);
   g.setObjectHandler(23, objh_023);
   g.setObjectHandler(24, objh_024);
-  g.setObjectHandler(25, objh_025);
   g.setObjectHandler(27, objh_027);
   g.setObjectHandler(28, objh_028);
   g.setObjectHandler(29, objh_029);
@@ -27579,17 +24613,14 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(38, objh_038);
   g.setObjectHandler(39, objh_039);
   g.setObjectHandler(40, objh_040);
-  g.setObjectHandler(41, objh_041);
   g.setObjectHandler(42, objh_042);
   g.setObjectHandler(44, objh_044);
   g.setObjectHandler(45, objh_045);
   g.setObjectHandler(46, objh_046);
   g.setObjectHandler(47, objh_047);
   g.setObjectHandler(48, objh_048);
-  g.setObjectHandler(49, objh_049);
   g.setObjectHandler(50, objh_050);
   g.setObjectHandler(51, objh_051);
-  g.setObjectHandler(52, objh_052);
   g.setObjectHandler(53, objh_053);
   g.setObjectHandler(54, objh_054);
   g.setObjectHandler(56, objh_056);
@@ -27600,8 +24631,6 @@ void registerReadableHandlers(Game &g) {
   g.setObjectHandler(63, objh_063);
   g.setObjectHandler(64, objh_064);
   g.setObjectHandler(34, objh_034);
-  g.setObjectHandler(65, objh_065);
-  g.setObjectHandler(66, objh_066);
   g.setObjectHandler(67, objh_067);
   g.setObjectHandler(68, objh_068);
   g.setObjectHandler(69, objh_069);

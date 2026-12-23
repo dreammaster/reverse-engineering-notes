@@ -143,10 +143,101 @@ uint32_t Game::show_dialog_(uint32_t eax, uint32_t edx, uint32_t) {
 		combatHost->say(std::vector<Dialog>(1, d));
 		return 0;
 	}
+	if (converse) {
+		runConversation(d.id, d.flags);
+		return 0;
+	}
 	_dialogs.push_back(d);
 	if (getenv("SHANNARA_TRACE_DIALOG"))
 		fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
 	return 0;
+}
+
+#ifdef SHANNARA_GEN_HANDLERS
+uint32_t dispatch_by_address(Game &g, uint32_t addr, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
+#endif
+
+// A conversation (show_dialog?, sub_26414). An id below 0x8000 is a line (the record at 0xBBA0E: speaker, text, what comes next), spoken only while bit 0 of
+// its flag byte (0xBACC2) is set; bit 1 marks what has been said. From 0x8000 on it is a menu of topics (0xC1FA8: count, first entry, what to call with the
+// choice); an entry (0xC0DE0) is a text and what comes next, its flags are at 0xC09D2. The conversation ends at 0xFFFF.
+void Game::runConversation(uint32_t id, uint32_t speaker) {
+	std::vector<Dialog> lines;                     // spoken since the last menu
+	for (int guard = 0; guard < 200 && id != 0xFFFF; guard++) {
+		if (id < 0x8000) {
+			if (id >= rd16(0xC09D0))
+				break;
+			if (rd8(0xBACC2 + id) & 1) {
+				wr8(0xBACC2 + id, rd8(0xBACC2 + id) | 2);
+				Dialog d;
+				d.id = id;
+				d.flags = speaker;
+				d.single = true;
+				lines.push_back(d);
+				_dialogs.push_back(d);
+				if (getenv("SHANNARA_TRACE_DIALOG"))
+					fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
+			}
+			id = nextDialog(rd16(0xBBA0E + 6 * id + 4));
+			continue;
+		}
+		const uint32_t menu = id - 0x8000;
+		if (menu >= rd16(0xC252A))
+			break;
+		const uint32_t rec = 0xC1FA8 + 5 * menu;
+		const uint32_t count = rd8(rec), first = rd16(rec + 1), call = rd16(rec + 3);
+		std::vector<Topic> topics;
+		std::vector<uint32_t> entries;
+		for (uint32_t i = 0; i < count; i++) {
+			const uint8_t flags = rd8(0xC09D2 + first + i);
+			if (!(flags & 1))
+				continue;
+			const uint32_t entry = 0xC0DE0 + 4 * (first + i);
+			Topic t;
+			t.text = str(rd32(0xB66F0 + 4 * (uint32_t)rd16(entry)));
+			t.said = (flags & 2) != 0;
+			topics.push_back(t);
+			entries.push_back(i);
+		}
+		if (topics.empty())
+			break;
+		int k = converse(lines, topics);
+		for (size_t i = 0; i < lines.size() && !_dialogs.empty(); i++)
+			_dialogs.pop_back();                       // (the front end has shown them)
+		lines.clear();
+		if (k < 0 || k >= (int)topics.size())
+			k = (int)topics.size() - 1;
+		const uint32_t i = entries[(size_t)k];
+		wr8(0xC09D2 + first + i, rd8(0xC09D2 + first + i) | 2);
+#ifdef SHANNARA_GEN_HANDLERS
+		if (call) {
+			const uint32_t save = sp;
+			sp -= 512;
+			dispatch_by_address(*this, rd32(0xC1E14 + 4 * call), id, i, 0, 0, sp + 256);
+			sp = save;
+		}
+#else
+		(void)call;
+#endif
+		id = nextDialog(rd16(0xC0DE0 + 4 * (first + i) + 2));
+	}
+}
+
+// sub_25C6C: what comes next; from 0xC000 on a function of the game decides.
+uint32_t Game::nextDialog(uint32_t next) {
+	if (next < 0xC000)
+		return next;
+	uint32_t r = 0xFFFF;
+#ifdef SHANNARA_GEN_HANDLERS
+	if (next < 0xC000u + rd16(0xBACC0)) {
+		const uint32_t save = sp;
+		sp -= 512;
+		r = dispatch_by_address(*this, rd32(0x8AC5C + 4 * next), next, 0, 0, 0, sp + 256) & 0xFFFF;
+		sp = save;
+	}
+#endif
+	if (r >= rd16(0xC09D0) && (r < 0x8000 || r >= 0x8000u + rd16(0xC252A)))
+		r = 0xFFFF;
+	return r;
 }
 
 std::string Game::str(uint32_t v) {

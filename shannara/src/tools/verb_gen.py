@@ -66,7 +66,11 @@ def emit_print(out, sargs, regs):
     out.append("  print(%s);" % ", ".join([f0] + sargs[1:]))
 
 
-def gen(name, v, retn):
+class LostRegister(Exception):
+    """a register is read whose value differs between the paths that meet before it: the symbolic translation cannot express that"""
+
+
+def gen(name, v, retn, strict=False):
     ins = v["insns"]
     targets = set()
     for r in ins:
@@ -100,6 +104,20 @@ def gen(name, v, retn):
     regs, stack, cmp_ = {}, [], None
     incoming = {}
     incoming_stack = {}
+    lost, incoming_lost = set(), {}
+
+    def read(rg):
+        if strict and rg in lost and rg not in regs:
+            raise LostRegister("%s: %s at 0x%X" % (name, rg, r["ea"]))
+        return regs.get(rg, rg)
+
+    def differing(a, b):            # registers whose value depends on the path taken (constants written to a variable of their own stay right)
+        d_ = set()
+        for k_ in set(a) | set(b):
+            if a.get(k_) != b.get(k_) and k_ in REG:
+                if k_ == "eax" or not all(x is None or re.match(r"(0x[0-9A-F]+|\d+)$", x) or x == k_ for x in (a.get(k_), b.get(k_))):
+                    d_.add(k_)
+        return d_
     terminal = False
     nres = 0
     pending_call = None
@@ -126,7 +144,9 @@ def gen(name, v, retn):
             cur = None if terminal else dict(regs)
             if cur is None:
                 regs = dict(inc) if inc else {}
+                lost = set(incoming_lost.get(r["ea"], ()))
             elif inc is not None:
+                lost = lost | incoming_lost.get(r["ea"], set()) | differing(cur, inc)
                 regs = {k_: v_ for k_, v_ in cur.items() if inc.get(k_) == v_}
             else:
                 regs = {}
@@ -144,7 +164,9 @@ def gen(name, v, retn):
                 snap = dict(regs)
                 if stack:
                     incoming_stack[t_] = list(stack)
+                incoming_lost[t_] = incoming_lost.get(t_, set()) | lost
                 if t_ in incoming:
+                    incoming_lost[t_] |= differing(incoming[t_], snap)
                     incoming[t_] = {k_: v_ for k_, v_ in incoming[t_].items() if snap.get(k_) == v_}
                 else:
                     incoming[t_] = snap
@@ -165,7 +187,9 @@ def gen(name, v, retn):
                 if ops[i]["dt"] == 2 and a in WORDS and False:
                     return WORDS[a]
                 return "%s(0x%X)" % ({0: "byte", 1: "word", 2: "dword"}[ops[i]["dt"]], a)
-            return regs.get(o, regs.get(FULL.get(o, o), o) if o in FULL else o)
+            if o in regs:
+                return regs[o]
+            return read(FULL[o]) if o in FULL else read(o) if o in REG else o
         if mn == "mov" and ops[0]["t"] == 1:
             e = val(1)
             regs[ot[0]] = e
@@ -186,7 +210,7 @@ def gen(name, v, retn):
             if ot[0] in FULL:
                 regs[FULL[ot[0]]] = regs[ot[0]]
         elif mn == "sar" or mn == "shr":
-            cur = regs.get(ot[0], ot[0])
+            cur = read(ot[0])
             m = re.match(r"dword\(0x([0-9A-F]+)\)$", cur)
             if m and ops[1]["val"] == 16:
                 a = int(m.group(1), 16) + 2
@@ -231,7 +255,7 @@ def gen(name, v, retn):
                 regs["eax"] = "ret_wprintf"
             else:
                 if tgt in PARAMS:
-                    regargs = [(rg, regs.get(rg, rg)) for rg in PARAMS[tgt]]
+                    regargs = [(rg, read(rg)) for rg in PARAMS[tgt]]
                     ra = ", ".join(x[1] for x in regargs)
                 else:
                     ra = ", ".join("%s=%s" % x for x in regargs[:3] if x[1] != x[0])
@@ -265,7 +289,7 @@ def gen(name, v, retn):
             else:
                 out.append("  goto L_%X;" % ops[0]["addr"])
         elif mn == "retn":
-            out.append("  return %s;" % regs.get("eax", "eax"))
+            out.append("  return %s;" % read("eax"))
         elif mn in ("inc", "dec"):
             if ops[0]["t"] == 1 and regs.get(ot[0], ot[0]) != ot[0]:
                 out.append("  %s = %s;" % (ot[0], regs[ot[0]]))
@@ -273,7 +297,7 @@ def gen(name, v, retn):
             if ops[0]["t"] == 1:
                 regs[ot[0]] = ot[0]
         elif mn in ("add", "sub", "and", "or"):
-            regs[ot[0]] = "(%s %s %s)" % (regs.get(ot[0], ot[0]), {"add": "+", "sub": "-", "and": "&", "or": "|"}[mn], val(1)) if ops[0]["t"] == 1 else None
+            regs[ot[0]] = "(%s %s %s)" % (read(ot[0]), {"add": "+", "sub": "-", "and": "&", "or": "|"}[mn], val(1)) if ops[0]["t"] == 1 else None
             if ops[0]["t"] != 1:
                 out.append("  %s %s= %s;" % (ot[0], {"add": "+", "sub": "-", "and": "&", "or": "|"}[mn], val(1)))
             cmp_ = None

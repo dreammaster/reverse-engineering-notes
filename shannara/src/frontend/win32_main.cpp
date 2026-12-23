@@ -142,6 +142,42 @@ static int chooseOverScreen(HWND hwnd, const std::string &title, const std::vect
 	return k;
 }
 
+// A conversation: the lines said so far one at a time (a click or a key goes on), then the topics to pick from.
+static int converseOnWindow(HWND hwnd, const std::vector<Shannara::Game::Dialog> &queued, const std::vector<Shannara::Game::Topic> &topics) {
+	const std::vector<Shannara::Interface::DialogLine> lines = g_session.ui().linesFor(queued);
+	for (size_t i = 0; i < lines.size(); i++) {
+		Shannara::Screen s;
+		if (!g_session.ui().renderDialogLine(s, lines[i]))
+			continue;
+		if (g_session.game().sound)
+			g_session.game().sound->playVoice((int)lines[i].voice);
+		show(hwnd, s);
+		UpdateWindow(hwnd);
+		modal([](const MSG &) { return 1; });
+		if (g_session.game().sound)
+			g_session.game().sound->stopSound(-2);
+	}
+	std::vector<std::string> items;
+	std::vector<bool> said;
+	for (size_t i = 0; i < topics.size(); i++) {
+		items.push_back(topics[i].text);
+		said.push_back(topics[i].said);
+	}
+	Shannara::Screen s;
+	if (!g_session.ui().render(s))
+		return (int)topics.size() - 1;
+	Shannara::CombatView view(s, g_session.pictures(), false);
+	view.drawTopics(items, said);
+	show(hwnd, s);
+	UpdateWindow(hwnd);
+	const int answer = modal([&view, &items](const MSG &m) -> int {
+		if (m.message == WM_LBUTTONDOWN)
+			return view.choiceAt(LOWORD(m.lParam), HIWORD(m.lParam));
+		return m.wParam == VK_ESCAPE ? (int)items.size() : 0;
+	});
+	return answer - 1;
+}
+
 // A fight runs inside the click that starts it: its waits and key reads come here, which shows the screen and lets the window's messages through.
 class WinFight : public Shannara::Game::CombatHost {
 public:
@@ -235,6 +271,12 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		redraw(hwnd);
 		return 0;
 	case WM_KEYDOWN:
+		if (wp >= VK_PRIOR && wp <= VK_DOWN) {                 // Page Up/Down, End, Home and the arrows, with the original's key codes
+			static const int code[8] = {0x149, 0x151, 0x14F, 0x147, 0x14B, 0x148, 0x14D, 0x150};
+			if (g_session.ui().keyPressed(code[wp - VK_PRIOR]))
+				serve(hwnd);
+			return 0;
+		}
 		if (wp == VK_F1 || wp == VK_F5 || wp == VK_F6) {      // help, quick save, quick load (the original's keys)
 			g_session.ui().keyPressed(wp == VK_F1 ? 0x13B : wp == VK_F5 ? 0x13F : 0x140);
 			serve(hwnd);
@@ -302,6 +344,9 @@ int main(int argc, char **argv) {
 	g_fight.hwnd = hwnd;
 	g_session.game().combatHost = &g_fight;
 	g_session.game().chooser = [hwnd](const std::string &title, const std::vector<std::string> &items) { return chooseOverScreen(hwnd, title, items); };
+	g_session.game().converse = [hwnd](const std::vector<Shannara::Game::Dialog> &lines, const std::vector<Shannara::Game::Topic> &topics) {
+		return converseOnWindow(hwnd, lines, topics);
+	};
 	redraw(hwnd);
 	if (const char *f = getenv("SHANNARA_FIGHT"))          // try a fight at once
 		g_session.game().start_encounter_((uint32_t)atoi(f), 0);

@@ -158,6 +158,26 @@ void CombatView::drawChoices(const std::string &title, const std::vector<std::st
 	}
 }
 
+// (show_dialog?: a bevelled box at the left of the picture, white for what is new, colour 7 for what has been said)
+void CombatView::drawTopics(const std::vector<std::string> &topics, const std::vector<bool> &said) {
+	_choices.clear();
+	if (!_haveFont)
+		return;
+	const int line = _font.lineHeight() + 2;
+	int width = 100;
+	for (size_t i = 0; i < topics.size(); i++)
+		width = std::max(width, _font.textWidth(topics[i]) + 16);
+	width = std::min(width, Screen::kWidth - 24);
+	const int height = (int)topics.size() * line + 8, left = 10, top = std::max(8, 156 - height / 2);
+	rect(left, top, left + width, top + height, _screen.style.min + 2, true);
+	_screen.bevel(left, top, left + width, top + height, Screen::kBevelRaised);
+	for (size_t i = 0; i < topics.size(); i++) {
+		const int y = top + 4 + (int)i * line;
+		_font.drawText(_screen.surface(), left + 8, y, topics[i], said[i] ? 7 : 255);
+		_choices.push_back(Common::Rect(left + 2, y, left + width - 2, y + line));
+	}
+}
+
 int CombatView::choiceAt(int x, int y) const {
 	for (size_t i = 0; i < _choices.size(); i++)
 		if (x >= _choices[i].left && x < _choices[i].right && y >= _choices[i].top && y < _choices[i].bottom)

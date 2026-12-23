@@ -199,7 +199,8 @@ public:
 	void mapEvent(uint32_t type, uint32_t key);           // an event for the map's handler
 	void mapWalk(int dx, int dy);                         // one step (the compass)
 	void mapTick();                                       // time passes: a walk goes on
-	void mapClick(int x, int y);                          // a click on the map: walk that way
+	void mapClick(int x, int y);
+	void mapKey(int code);                  // an arrow or keypad key (0x147..0x151) on the map                          // a click on the map: walk that way
 	void mapReload();
 	void countPicRegions();
 	std::function<bool(uint32_t id, int &w, int &h)> pictureSize;      // of a picture, for the map's edges
@@ -341,6 +342,7 @@ public:
 	// The combat screen: the translated code's drawing calls (tools/gen_combat.py renames them to these); a host draws them
 	struct Dialog {
 		uint32_t id, flags;
+		bool single = false;          // the chain of lines after it has been walked already
 	};
 	struct CombatHost {
 		virtual ~CombatHost() {}
@@ -394,6 +396,16 @@ public:
 	std::string _curVideo;
 	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
 	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
+	void runConversation(uint32_t id, uint32_t speaker);
+	uint32_t nextDialog(uint32_t next);
+	/** A line of a conversation's topic menu: what can be said, and whether it has been said before. */
+	struct Topic {
+		std::string text;
+		bool said;
+	};
+	/** Conversations as the original runs them: the front end shows the lines so far (one at a time), then the topics, and answers with the chosen one's index. With
+	 *  no hook (the tests) show_dialog_ only queues the line it was called with. */
+	std::function<int(const std::vector<Dialog> &lines, const std::vector<Topic> &topics)> converse;
 	const std::vector<Dialog> &dialogs() const { return _dialogs; }
 	void clearDialogs() { _dialogs.clear(); }
 	/** The OBJECT.DAT pool (what load_object_dat? loads at 0xCD9D0): the translated name routines read it. */

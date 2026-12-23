@@ -53,6 +53,11 @@ void Game::mapWalk(int dx, int dy) {
 #endif
 }
 
+void Game::mapKey(int code) {
+	_clockMs += 200;
+	mapEvent(1, (uint32_t)code);
+}
+
 void Game::mapTick() {
 	_clockMs += 200;
 	mapEvent(0, 0);
