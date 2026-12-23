@@ -77,7 +77,10 @@ struct ShotView : public Shannara::CombatView {
 };
 }
 
+namespace Shannara { uint32_t advance_time_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp); }
+
 int main(int argc, char **argv) {
+	setvbuf(stdout, NULL, _IONBF, 0);      // (a script that is stopped keeps what it printed)
 	if (argc < 4) {
 		printf("usage: shannara_play GAMEDIR PICDIR SCRIPT\n");
 		return 2;
@@ -119,7 +122,7 @@ int main(int argc, char **argv) {
 	};
 	while (std::getline(sf, line)) {
 		if (session.game().hostRequest != Shannara::Game::kNoRequest) {
-			static const char *names[] = {"", "save", "restore", "restart", "quit"};
+			static const char *names[] = {"", "save", "restore", "restart", "quit", "undo"};
 			printf("request: %s\n", names[session.game().hostRequest]);
 			if (!session.serveRequest("play.sav"))
 				break;
@@ -289,6 +292,14 @@ int main(int argc, char **argv) {
 			ui.game().wr16((uint32_t)strtoul(a.c_str(), NULL, 0), (uint32_t)strtoul(v.c_str(), NULL, 0));
 		} else if (op == "redraw") {      // the redraw that follows a command
 			ui.refreshRoom();
+		} else if (op == "do") {          // do VERB DOBJ [IOBJ]: a command as a click would run it (with what follows it)
+			Shannara::Interface::ClickResult c;
+			c.kind = Shannara::Interface::ClickResult::kCommand;
+			is >> c.verb >> c.dobj >> c.iobj;
+			printf("did: %s\n", ui.run(c).c_str());
+		} else if (op == "tick") {        // one turn passes (advance_time? alone)
+			ui.runRoutine([&ui]() { Shannara::advance_time_(ui.game(), 0, 1, 0, 1, 0); });
+			printf("tick: %s\n", ui.message().c_str());
 		} else if (op == "anim") {        // the picture animations the room asked for
 			printf("sequences %d overlays %d running %d\n", (int)ui.game().sequences().size(), (int)ui.game().overlays().size(), (int)ui.game().animationRunning());
 		} else if (op == "say") {

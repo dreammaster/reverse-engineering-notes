@@ -97,6 +97,8 @@ public:
 			loadGame(savePath);
 		else if (r == Shannara::Game::kRestart && _state.load(_start))
 			_ui->stateReplaced();
+		else if (r == Shannara::Game::kUndo)
+			_ui->undoLast();
 		return r != Shannara::Game::kQuit;
 	}
 	Shannara::Music &music() { return _music; }

@@ -29,7 +29,7 @@ HAND_ONLY = set("""load_game? save_game? serialize_state? save_io_block? start_e
 make_sound refresh_room? send_event? send_event_code? dispatch_event? play_music_entry? set_room_music? journal_render_page? setup_pic_regions? disable_pic_regions? load_pic_sequence?
 play_cutscene? video_open? video_play? video_close? sub_73D1C sub_101A0 sub_22D50 sub_10FA0 wprintf wputchar sprintf_ print_obj bitset_test bitset_set bitset_clear object_has_attr object_set_attr object_clear_attr
 object_parent_is object_is_within object_move? run_command? call_object_handler? object_carrier? party_has_member? add_score? object_get_location? object_get_default_verb?
-object_set_default_verb? object_get_points? object_set_points? object_get_list_head? object_get_next_sibling?""".split())
+sub_254F4 object_set_default_verb? object_get_points? object_set_points? object_get_list_head? object_get_next_sibling?""".split())
 GAME_LIMIT = 0x75000     # the game layer ends here, the engine / C library start
 
 
@@ -64,6 +64,9 @@ def reg_name(op):
         r = r - 16 if r >= 16 else r
         return R32[r & 3], (r >> 2) & 1       # register, high byte?
     return R32[r & 7], 0
+
+
+_ALL = None    # every instruction by address (for the shared endings)
 
 
 class Func:
@@ -189,6 +192,29 @@ class Func:
         return {"eq": "%s == 0" % R, "ne": "%s != 0" % R, "b": "false", "ae": "true", "be": "%s == 0" % R, "a": "%s != 0" % R, "s": "(%s)(%s) < 0" % (S, a), "ns": "(%s)(%s) >= 0" % (S, a),
                 "l": "(%s)(%s) < 0" % (S, a), "ge": "(%s)(%s) >= 0" % (S, a), "le": "(%s)(%s) <= 0" % (S, a), "g": "(%s)(%s) > 0" % (S, a)}[c]
 
+    # ------------------------------------------------------------- shared endings
+    def with_shared_endings(self):
+        """the function's instructions, plus the `pop ... retn` runs of a neighbour that it jumps into (the compiler shares them)"""
+        global _ALL
+        ins = list(self.v["insns"])
+        if _ALL is None:
+            _ALL = {i["ea"]: i for v in self.funcs.values() for i in v["insns"]}
+        have = {r["ea"] for r in ins}
+        for r in list(ins):
+            if not (r["mn"] in JCC or r["mn"] == "jmp") or not r["ops"] or r["ops"][0]["t"] != 7:
+                continue
+            ea, run = r["ops"][0]["addr"], []
+            while ea not in have and ea in _ALL and len(run) < 8:
+                i = _ALL[ea]
+                run.append(i)
+                if i["mn"] == "retn" or i["mn"] not in ("pop",):
+                    break
+                ea += i["size"]
+            if run and run[-1]["mn"] == "retn":
+                ins += run
+                have.update(i["ea"] for i in run)
+        return ins
+
     # ------------------------------------------------------------- calls
     def call(self, r):
         ops = r["ops"]
@@ -242,14 +268,17 @@ class Func:
 
     def _run(self, funcs_gen):
         self.funcs_gen = funcs_gen
-        ins = self.v["insns"]
+        ins = self.with_shared_endings()
+        eas = {r["ea"] for r in ins}
         targets = set()
         for r in ins:
             if r["mn"] in JCC or r["mn"] == "jmp":
                 if r["ops"] and r["ops"][0]["t"] == 7:
-                    targets.add(r["ops"][0]["addr"])
+                    tgt = r["ops"][0]["addr"]
+                    if r["mn"] == "jmp" and tgt not in eas and tgt in self.byea:
+                        continue        # a tail jump into another function: a call and return
+                    targets.add(tgt)
                 targets.update(r.get("jt", []))
-        eas = {r["ea"] for r in ins}
         if any(t not in eas for t in targets):
             raise Unsupported("jump to code outside the function")
         self.flow = {}          # target -> flag states (after materialising) that arrive by a jump
@@ -592,6 +621,9 @@ def main():
     # the choice boxes and help pages are the front end's to show (Game::choose, Game::showHelp)
     whole = re.sub(r"eax = choice_dialog_\(g, eax, edx, ecx, \(sp - \d+\)\);", "eax = g.choose(eax, edx);", whole)
     whole = re.sub(r"eax = show_help_page_\(g, eax, ecx, \(sp - \d+\)\);", "eax = g.showHelp(eax);", whole)
+    # the game over screen's choices leave through longjmp or the program's end in the original: the front end carries them out (Game::gameOver)
+    whole = re.sub(r"eax = game_over_screen_\(g, \(sp - \d+\)\);", "eax = g.gameOver(eax);", whole)
+    whole = re.sub(r"eax = sub_412D0\(g, \(sp - \d+\)\);", "// sub_412D0 fades the screen to black, waiting on the clock: the front end fades", whole)
     open(sys.argv[3], "w", newline="\n").write(whole)
     print("%d generated, %d rejected" % (len(out), len(bad)))
     import collections

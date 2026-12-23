@@ -15,6 +15,7 @@ uint32_t sub_221C4(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t sub_2544C(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t sub_2A1F0(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t help_menu_(Game &g, uint32_t argp);
+uint32_t advance_time_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
 
 std::vector<std::string> Interface::verbMenu(int obj) {
 	std::vector<std::string> names;
@@ -565,10 +566,16 @@ std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
 	_game.clearOutput();
+	_game.wr8(0xADDE9, 0);       // (a command that takes no time sets it)
 	_game.command(r.verb, r.dobj, r.iobj);
-	// what follows every command in the original (sub_1B9C8): the turn message of the object at 0xADEB0 and of the room (advance_time? is not written)
+	// what follows every command in the original (sub_1B9C8): the turn message of the object at 0xADEB0 and of the room, then the turns pass
+	// (advance_time?: the queued events count down and fire; 0xADEA8 turns, 1 unless the command said otherwise)
 	_game.callObjectHandler(_game.rd16(0xADEB0), 7);
 	_game.callObjectHandler(_game.currentRoom(), 7);
+	advance_time_(_game, 0, _game.rd32(0xADEA8), 0, 1, 0);
+	_game.wr32(0xADEA8, 1);
+	_game.wr32(0xADE9C, _game.rd32(0xADE9C) + 1);
+	_game.wr8(0xADDE9, 0);
 	std::string text;
 	for (size_t i = 0; i < _game.output().size(); i++)
 		text += _game.output()[i];

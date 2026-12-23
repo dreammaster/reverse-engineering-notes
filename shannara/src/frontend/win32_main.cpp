@@ -153,8 +153,6 @@ public:
 		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return chooseOn(hwnd, *_screen, *_view, title, items); };
 	}
 	void end() override {
-		if (g_session.game().restoreWanted)                 // "Restore": the quick save (F5)
-			PostMessage(hwnd, WM_KEYDOWN, VK_F9, 0);
 		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return chooseOverScreen(hwnd, title, items); };
 		_view.reset();
 		_screen.reset();

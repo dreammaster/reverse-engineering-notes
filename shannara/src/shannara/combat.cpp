@@ -14,6 +14,7 @@ uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t sub_13AC4(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t argp);
 uint32_t combat_help_menu_(Game &g, uint32_t argp);
 uint32_t help_menu_(Game &g, uint32_t argp);
+uint32_t sub_1F554(Game &g, uint32_t ecx, uint32_t argp);
 #endif
 
 uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
@@ -197,6 +198,20 @@ uint32_t Game::save_game_(uint32_t, uint32_t, uint32_t) {
 uint32_t Game::sub_254F4(uint32_t) {
 	hostRequest = kQuit;
 	return 0;
+}
+
+uint32_t Game::gameOver(uint32_t eax) {
+#ifdef SHANNARA_GEN_COMBAT
+	static const HostRequest what[4] = {kRestart, kRestore, kUndo, kQuit};
+	if (hostRequest != kNoRequest)        // (the fight's own question already settled it: the original never gets here then)
+		return eax;
+	const uint32_t save = sp;
+	const uint32_t k = Shannara::sub_1F554(*this, 0, 0);       // its question
+	sp = save;
+	if (k >= 1 && k <= 4)
+		hostRequest = what[k - 1];
+#endif
+	return eax;
 }
 
 uint32_t Game::showHelp(uint32_t id) {

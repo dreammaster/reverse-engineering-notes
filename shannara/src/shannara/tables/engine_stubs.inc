@@ -110,6 +110,9 @@ uint32_t fp_tell(uint32_t s) { (void)s; return stub("fp_tell"); }
 #ifndef HAVE_freemem_block
 uint32_t freemem_block(uint32_t s) { (void)s; return stub("freemem_block"); }
 #endif
+#ifndef HAVE_gameOver
+uint32_t gameOver(uint32_t s) { (void)s; return stub("gameOver"); }
+#endif
 #ifndef HAVE_get_clock
 uint32_t get_clock(uint32_t ebx, uint32_t s) { (void)ebx; (void)s; return stub("get_clock"); }
 #endif
@@ -506,23 +509,11 @@ uint32_t sub_10FA0(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (void)ec
 #ifndef HAVE_sub_13A50
 uint32_t sub_13A50(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_13A50"); }
 #endif
-#ifndef HAVE_sub_15790
-uint32_t sub_15790(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("sub_15790"); }
-#endif
 #ifndef HAVE_sub_15C24
 uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_15C24"); }
 #endif
 #ifndef HAVE_sub_254F4
 uint32_t sub_254F4(uint32_t s) { (void)s; return stub("sub_254F4"); }
-#endif
-#ifndef HAVE_sub_3F114
-uint32_t sub_3F114(uint32_t ecx, uint32_t s) { (void)ecx; (void)s; return stub("sub_3F114"); }
-#endif
-#ifndef HAVE_sub_5B874
-uint32_t sub_5B874(uint32_t ecx, uint32_t s) { (void)ecx; (void)s; return stub("sub_5B874"); }
-#endif
-#ifndef HAVE_sub_691CC
-uint32_t sub_691CC(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("sub_691CC"); }
 #endif
 #ifndef HAVE_sub_73D1C
 uint32_t sub_73D1C(uint32_t ebx, uint32_t ecx, uint32_t s) { (void)ebx; (void)ecx; (void)s; return stub("sub_73D1C"); }

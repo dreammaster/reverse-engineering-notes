@@ -128,8 +128,6 @@ public:
 	/** [delay?] A pause of the animation timing; the text-only logic ignores it. */
 	void delay(int a, int b, int c) { (void)a; (void)b; (void)c; }
 	/** [sub_1E110] The checks every verb makes before the objects' own handlers (you must hold what you use ...); registered with setCommonCheck. */
-	/** [advance_time?] */
-	void advanceTime(int amount, int unit) { (void)amount; (void)unit; }
 	/** party_has_member?: Jak always, else the object is in the party table (24 entries of 8 bytes from 0xADB84, member in the dword at +4) and inside the party (object 2). */
 	int partyHasMember(int obj);
 	/** object_move?(obj, parent, slot) */
@@ -349,12 +347,13 @@ public:
 	uint32_t fightsStarted = 0, lastFight = 0;         // for tools
 	bool restoreWanted = false;                          // the player chose to restore after a lost fight: the front end loads
 	// What the menus asked of the front end (it takes and clears it); saving and restoring are the front end's.
-	enum HostRequest { kNoRequest, kSave, kRestore, kRestart, kQuit };
+	enum HostRequest { kNoRequest, kSave, kRestore, kRestart, kQuit, kUndo };
 	HostRequest hostRequest = kNoRequest;
 	std::function<bool()> undoLoad;                     // puts back the state from before the last command (false: there is none)
 	uint32_t load_game_(uint32_t eax, uint32_t);        // load_game?(1 new game, 2 restore, 3 undo)
 	uint32_t save_game_(uint32_t eax, uint32_t ecx, uint32_t);
 	uint32_t sub_254F4(uint32_t);                       // quit
+	uint32_t gameOver(uint32_t eax);                    // game_over_screen?: new game, restore, undo or quit
 	uint32_t choose(uint32_t title, uint32_t list);     // choice_dialog?(title, a list of string pointers ended by an empty one)
 	uint32_t showHelp(uint32_t id);                     // show_help_page?(string id): the page's text in a box
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
@@ -399,6 +398,7 @@ public:
 #define HAVE_load_game_
 #define HAVE_save_game_
 #define HAVE_sub_254F4
+#define HAVE_gameOver
 #define HAVE_sub_8447C
 #define HAVE_sub_84688
 #define HAVE_sub_84590
