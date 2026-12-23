@@ -1005,15 +1005,19 @@ void Game::mdExitCode(int code) {
 void Game::mdDreamGo(int frame, int qual, int qty) {
 	if (frame == 1)
 		mdSfx(0x33);
-	if (_mdDreaming) {
-		if (_leaderObject >= 0) {
+	auto move = [this, qual, qty]() {
+		if (!_mdDreaming) {
+			changeLevel(qual, qty, z);
+		} else if (_leaderObject >= 0) {
 			_world.moveObject(_leaderObject, qual, qty, z);
 			x = qual;
 			y = qty;
 		}
-	} else {
-		changeLevel(qual, qty, z);
-	}
+	};
+	if (frame != 0) // (sub_258D9 / sub_25B56: the frame is their argument, 1 out and in, 2 out only)
+		vanishAndAppear(move, frame == 1);
+	else
+		move();
 }
 
 // sub_50218(object): the dreamer stepped on a square with a 0x1CD that has flags
@@ -1587,8 +1591,10 @@ void Game::mdTeleport(int pad) {
 				_world.objects[i].frame = 3;
 		}
 	}
-	changeLevel(dx, dy, dz);
-	_leaderObject = _world.actorObject(1);
+	vanishAndAppear([this, dx, dy, dz]() {
+		changeLevel(dx, dy, dz);
+		_leaderObject = _world.actorObject(1);
+	}, type != 0xC5); // (from the alien device the party walks out: no dissolve in)
 }
 
 } // namespace Ultima6

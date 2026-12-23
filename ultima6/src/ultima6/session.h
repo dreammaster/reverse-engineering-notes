@@ -135,6 +135,8 @@ public:
 	void dissolve();
 	/** teleport_party with its last argument set (the moongates): the party dissolves away, and in again where it comes out. */
 	void gateTravel(int nx, int ny, int nz);
+	/** The party dissolves away, `move` is done, and if `appear` it dissolves in again where it now stands. */
+	void vanishAndAppear(const std::function<void()> &move, bool appear);
 	void flyMissiles(int tile, int flags, int z, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach);
 	/**
 	 * Martian Dreams' music for the place and time (GAME.EXE sub_2FD00): level 2 or 3 song 3, any other level above the surface 2, combat 8, otherwise the day (hours 6 to 17) song 0 and the
@@ -735,6 +737,7 @@ private:
 	int sePickUp(int idx, int actor);                                          // sub_1C4AB: a thing with what it holds goes into a pack (its new index)
 	void seStepOn();                                                            // sub_254F4: the ladders and stairs of Savage Empire
 	void seClimb(int idx);                                                      // sub_19505 for ropes and holes
+	void sePad(int pad);                                                        // sub_1983B: the teleporting pads
 	bool seBurns(int type) const;                                               // sub_2E7A2
 	void seFire();                                                              // sub_3215F
 	int sePackItem(int actor, int type) const;                                  // sub_1ADDA

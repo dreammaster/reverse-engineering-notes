@@ -2525,6 +2525,29 @@ void Game::seHazardsOf(int actor) {
 namespace Ultima6 {
 namespace Ultima6 {
 
+// sub_1983B: the teleporting pad (0x44). Below the surface it takes the party to the other pad of its quality on the level; on the surface the quality indexes the table of places at ds:5C0
+void Game::sePad(int pad) {
+	static const uint16_t PLACES[15][2] = {{412, 291}, {206, 619}, {369, 604}, {689, 775}, {619, 602}, {103, 615}, {534, 286}, {376, 173},
+										   {182, 456}, {184, 457}, {186, 457}, {187, 455}, {182, 454}, {187, 453}, {183, 452}};
+	const World::Obj o = _world.objects[pad];
+	int nx = x, ny = y;
+	if (z != 0) {
+		for (size_t j = 0; j < _world.objects.size(); ++j) {
+			const World::Obj &c = _world.objects[j];
+			if ((int)j != pad && !c.deleted && c.onMap() && c.z == z && c.type == 0x44 && c.quality == o.quality) {
+				nx = c.x;
+				ny = c.y;
+				break;
+			}
+		}
+	} else if (o.quality < 15) {
+		nx = PLACES[o.quality][0];
+		ny = PLACES[o.quality][1];
+	}
+	gateTravel(nx, ny, z);
+	advanceTime(0);
+}
+
 // sub_254F4 (the party has stepped on a square) and sub_19505 for the ladders: a thing of type 0xA3 (the way down into the caves, level 0 to 2), 0xE3 (the way up, level 2 to 0), 0x103 (to 0xC0, 0x1CC
 // of the surface) or 0xA0 (to 0x9D, 0x89 of level 3) on the square takes the party to the place its quality names (the tables of ds:038C and ds:03DC, indexed by the quality, which is 101-120; the
 // stored base is 400 bytes before the first entry) when the party is together ("You must be in party mode to enter." when somebody walks alone). The 0x103, once actor 1's flag 4 is set (the
@@ -2538,10 +2561,14 @@ void Game::seStepOn() {
 	_world.objectsAt(x, y, z, here);
 	for (int i : here) {
 		const World::Obj o = _world.objects[i];
-		if (o.deleted || i == _leaderObject || (o.type != 0xA3 && o.type != 0xE3 && o.type != 0x103 && o.type != 0xA0))
+		if (o.deleted || i == _leaderObject || (o.type != 0xA3 && o.type != 0xE3 && o.type != 0x103 && o.type != 0xA0 && o.type != 0x44))
 			continue;
 		if (_solo >= 0) {
 			message("You must be in party mode to enter.\n");
+			return;
+		}
+		if (o.type == 0x44) {
+			sePad(i);
 			return;
 		}
 		int nx, ny, nz;

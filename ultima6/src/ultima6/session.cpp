@@ -2607,18 +2607,25 @@ void Game::dissolve() {
 }
 
 void Game::gateTravel(int nx, int ny, int nz) {
+	vanishAndAppear([this, nx, ny, nz]() { changeLevel(nx, ny, nz); }, true);
+}
+
+void Game::vanishAndAppear(const std::function<void()> &move, bool appear) {
 	if (!animationFrame) {
-		changeLevel(nx, ny, nz);
+		move();
 		return;
 	}
 	const ObjList &a = _world.actors;
 	for (int i = 0; i < a.partySize; ++i)
 		_renderer.hidden.push_back(_world.actorObject(a.partyRoster[i]));
+	_renderer.hidden.push_back(_leaderObject);
 	dissolve();
-	changeLevel(nx, ny, nz);
-	animationFrame(); // (refresh_map_view: the far side without them)
+	move();
+	if (appear)
+		animationFrame(); // (refresh_map_view: the far side without them)
 	_renderer.hidden.clear();
-	dissolve();
+	if (appear)
+		dissolve();
 }
 
 void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {
