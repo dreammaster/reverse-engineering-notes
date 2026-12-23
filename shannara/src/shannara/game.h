@@ -191,13 +191,39 @@ public:
 	uint32_t delay_(uint32_t eax, uint32_t s) { (void)s; if (cutRecording) cutAdd(CutEvent::Delay, "", (int)eax, 0); return 0; }
 	// the picture regions (window 1 of the original's region library)
 	uint32_t init_pic_regions_(uint32_t eax, uint32_t ) { return eax; }
-	uint32_t remove_pic_regions_(uint32_t ) { _picRegions.reset(); return 0; }
+	// the overland map (map.cpp)
+	struct MapSprite { uint32_t id; int x, y; };
+	std::vector<MapSprite> mapSprites;                    // what the map draws over its picture, in order
+	uint32_t _spriteFile = 0;
+	bool onMap();
+	void mapEvent(uint32_t type, uint32_t key);           // an event for the map's handler
+	void mapWalk(int dx, int dy);                         // one step (the compass)
+	void mapTick();                                       // time passes: a walk goes on
+	void mapClick(int x, int y);                          // a click on the map: walk that way
+	void mapReload();
+	void countPicRegions();
+	std::function<bool(uint32_t id, int &w, int &h)> pictureSize;      // of a picture, for the map's edges
+	uint32_t send_event_code_(uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t get_region_xy_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t move_region_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t get_region_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t sub_7D7D4(uint32_t edx, uint32_t s);
+	uint32_t get_window_xy(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s);
+	uint32_t sub_79E98(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s);
+	uint32_t load_palette(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t sub_786E8(uint32_t eax, uint32_t s);
+	uint32_t sub_786F4(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t gxVirtualDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t freemem_block(uint32_t) { return 0x1000000; }            // (the map sizes its buffer by the free memory)
+	uint32_t sub_68EAC(uint32_t, uint32_t, uint32_t) { return 0; }    // (streams the part of the map in view into the original's buffer)
+	uint32_t remove_pic_regions_(uint32_t ) { _picRegions.reset(); countPicRegions(); return 0; }
 	uint32_t sub_7D8A4(uint32_t eax, uint32_t ecx, uint32_t ) {      // load the regions of picture eax (file number << 8 | scene)
 		(void)ecx;
 		if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "load regions of picture %X\n", eax);
 		const Legend::RgnFile *f = rgnProvider ? rgnProvider((int)(eax >> 8)) : nullptr;
 		if (f && (eax & 0xFF) < f->size())
 			_picRegions.load(f->scene(eax & 0xFF));
+		countPicRegions();
 		return eax;
 	}
 	uint32_t enable_pic_object_(uint32_t eax, uint32_t ) { _picRegions.enableObject((int16_t)eax); return 0; }
@@ -436,6 +462,19 @@ public:
 #define HAVE_unload_pics
 #define HAVE_remove_pic_regions_
 #define HAVE_sub_7D8A4
+#define HAVE_send_event_code_
+#define HAVE_get_region_xy_
+#define HAVE_move_region_
+#define HAVE_get_region_
+#define HAVE_sub_7D7D4
+#define HAVE_get_window_xy
+#define HAVE_sub_79E98
+#define HAVE_load_palette
+#define HAVE_sub_786E8
+#define HAVE_sub_786F4
+#define HAVE_gxVirtualDisplay
+#define HAVE_sub_68EAC
+#define HAVE_freemem_block
 #define HAVE_enable_pic_object_
 #define HAVE_disable_pic_object_
 #define HAVE_enable_pic_region_

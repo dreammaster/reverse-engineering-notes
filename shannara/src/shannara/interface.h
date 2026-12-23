@@ -37,7 +37,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _selVerb(0), _heldFromStrip(0), _fontsLoaded(false), _px(0), _py(0), _journalPage(0), _journalPending(false), _journalArtLoaded(false), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _selVerb(0), _heldFromStrip(0), _fontsLoaded(false), _px(0), _py(0), _journalPage(0), _journalPending(false), _journalArtLoaded(false), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) { provideSizes(); }
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -46,6 +46,10 @@ public:
 	void enterRoom();
 	/** The redraw after a command that stayed in the room. */
 	void refreshRoom();
+	void drawMap(Screen &screen);
+	void mapStep(const std::function<void()> &step);
+	uint32_t _mapTime = 0;
+	void provideSizes();
 	/** After the game state was replaced (a restored savegame): forgets the screen's own state and enters the room again. */
 	void stateReplaced();
 	/** Puts the party in another room (a debugging / test aid) and enters it. */

@@ -306,6 +306,33 @@ void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	}
 }
 
+void Screen::showMapPart(const Legend::PicImage &map, int sx, int sy) {
+	if (map.hasPalette) {
+		_s.setPalette(map.palette);
+		keepInterfaceColors(_s.palette);
+	}
+	const Common::Rect p = pictureWindow();
+	for (int y = p.top; y < p.bottom; y++)
+		for (int x = p.left; x < p.right; x++) {
+			const int mx = x - p.left + sx, my = y - p.top + sy;
+			if (mx >= 0 && my >= 0 && mx < map.width && my < map.height)
+				_s.put(x, y, map.pixels[(size_t)my * map.width + mx]);
+		}
+}
+
+void Screen::drawSprite(const Legend::PicImage &pic, int x, int y, const Common::Rect &clip) {
+	if (pic.pixels.empty())
+		return;
+	const int clear = (pic.flags & 0x20) ? 254 : -1;
+	for (int row = 0; row < pic.height; row++)
+		for (int col = 0; col < pic.width; col++) {
+			const int px = x + col, py = y + row;
+			const byte c = pic.pixels[(size_t)row * pic.width + col];
+			if (c != clear && px >= clip.left && px < clip.right && py >= clip.top && py < clip.bottom)
+				_s.put(px, py, c);
+		}
+}
+
 void Screen::showRoomPicture(const Legend::PicImage &room) {
 	if (room.hasPalette) {
 		_s.setPalette(room.palette);

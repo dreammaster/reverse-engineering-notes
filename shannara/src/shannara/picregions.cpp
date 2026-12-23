@@ -65,6 +65,21 @@ void PictureRegions::setRegion(int index, bool off) {
 	r.flags = off ? (r.flags | 0x80) : (r.flags & 0x7F);
 }
 
+void PictureRegions::moveRegion(int index, int x, int y) {
+	if (index < 0 || index >= (int)_regions.size())
+		return;
+	Region &r = _regions[(size_t)index];
+	const int dx = x - r.x1, dy = y - r.y1;
+	r.x1 += dx;
+	r.x2 += dx;
+	r.y1 += dy;
+	r.y2 += dy;
+	for (size_t i = 0; i < r.poly.size(); i++) {
+		r.poly[i].x += dx;
+		r.poly[i].y += dy;
+	}
+}
+
 int PictureRegions::objectAt(int x, int y) const {
 	// handle_move_event?: the last region under the pointer wins; the window's own region (0) names no object unless a command is being built
 	int found = 0;

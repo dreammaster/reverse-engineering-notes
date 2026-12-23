@@ -88,6 +88,18 @@ Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
 Interface::ClickResult Interface::click(int x, int y) {
 	ClickResult r;
 	int dir = compassDirection(x, y);
+	if (_game.onMap()) {
+		const Common::Rect pw = Screen::pictureWindow();
+		if (dir >= 0) {
+			static const int kStep[8][2] = {{0, -8}, {8, -8}, {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, -8}};
+			mapStep([this, dir]() { _game.mapWalk(kStep[dir][0], kStep[dir][1]); });
+			return r;
+		}
+		if (x >= pw.left && x < pw.right && y >= pw.top && y < pw.bottom) {
+			mapStep([this, x, y]() { _game.mapClick(x, y); });
+			return r;
+		}
+	}
 	if (dir >= 0) {
 		_menuObj = 0;
 		if (exits() & (1u << dir)) {
@@ -574,6 +586,7 @@ void Interface::stateReplaced() {
 	_cutActive = false;
 	_game.clear_pic(0xCC6FC, 0);      // (the original's restart: the room picture and what lies on it are loaded again)
 	enterRoom();
+	_game.mapReload();
 }
 
 // The screen's redraw after a command (events 0x20 and 0x40): refresh_room? keeps the picture it has, but the room's handler lays or takes away
@@ -640,6 +653,17 @@ std::vector<uint32_t> Interface::inventory(int member) {
 	return icons;
 }
 
+void Interface::provideSizes() {
+	_game.pictureSize = [this](uint32_t id, int &w, int &h) {
+		const Legend::PicImage *p = _pics.get(id);
+		if (!p)
+			return false;
+		w = p->width;
+		h = p->height;
+		return true;
+	};
+}
+
 bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	screen.setTail(_tail);
 	screen.setFullRow(_fullRow);
@@ -663,7 +687,10 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 		if (const Legend::PicImage *icon = _pics.get(object_get_prop_a_(_game, (uint32_t)held, 0)))
 			screen.drawHeldItem(*icon);
 	}
-	drawRoom(screen);
+	if (_game.onMap())
+		drawMap(screen);
+	else
+		drawRoom(screen);
 	if (_menuObj) {
 		screen.showVerbs(verbFont, _menuWords);
 		const int target = _game.picRegions().clickTarget(_px, _py);
@@ -673,6 +700,17 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 			screen.showCommandLine(verbFont, commandText(_menuObj, 0, _selVerb));
 	}
 	return true;
+}
+
+void Interface::drawMap(Screen &screen) {
+	const Common::Rect pw = Screen::pictureWindow();
+	const Legend::PicImage *map = _pics.get(_game.rd16(0xD0296));
+	if (!map)
+		return;
+	screen.showMapPart(*map, (int16_t)_game.rd16(0xD029C), (int16_t)_game.rd16(0xD029E));
+	for (size_t i = 0; i < _game.mapSprites.size(); i++)
+		if (const Legend::PicImage *p = _pics.get(_game.mapSprites[i].id))
+			screen.drawSprite(*p, _game.mapSprites[i].x, _game.mapSprites[i].y, pw);
 }
 
 void Interface::drawRoom(Screen &screen) {
@@ -737,7 +775,17 @@ void Interface::syncAnimations() {
 	}
 }
 
+// a step of the map (the original's main loop sends it events all the time): its texts, conversations and a change of room
+void Interface::mapStep(const std::function<void()> &step) {
+	runRoutine(step);
+	_menuWords.clear();
+}
+
 void Interface::advance(uint32_t ms) {
+	if (_game.onMap() && !_cutActive && !dialogActive() && !journalOpen()) {
+		for (_mapTime += ms; _mapTime >= 100; _mapTime -= 100)
+			mapStep([this]() { _game.mapTick(); });
+	}
 	startCutscene();
 	if (_cutActive && !dialogActive())
 		cutTick(ms);

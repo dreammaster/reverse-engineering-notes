@@ -53,6 +53,7 @@ add_library(shannara_engine STATIC
 	shannara/music.cpp
 	shannara/cutscene.cpp
 	shannara/combat.cpp
+	shannara/map.cpp
 	shannara/combatview.cpp
 	legend/messages.cpp
 )

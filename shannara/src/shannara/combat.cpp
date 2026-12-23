@@ -82,11 +82,13 @@ uint32_t Game::get_clock(uint32_t, uint32_t) {
 }
 
 // get_event(mask, record): the keys the front end queued for the fight, then nothing
-uint32_t Game::get_event(uint32_t, uint32_t edx, uint32_t) {
+uint32_t Game::get_event(uint32_t eax, uint32_t edx, uint32_t) {
+	if (onMap() && eax == 8)
+		return 1;         // (the map's loops wait for the mouse button to be let go; 8 is that event's mask)
 	_eventCalls++;
 	if (combatHost)
 		combatHost->pump(0);
-	uint32_t k = autoKey;
+	uint32_t k = eax == 7 ? 0 : autoKey;       // (7: flush_events?, which reads until nothing is left)
 	if (!combatKeys.empty()) {
 		k = combatKeys.front();
 		combatKeys.erase(combatKeys.begin());
@@ -263,7 +265,9 @@ uint32_t Game::gxDirtyDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t
 uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t) {
 #ifdef SHANNARA_GEN_COMBAT
 	uint32_t save = sp;
-	if (eax == 0x1000) {
+	if (onMap() && eax != 0x1000)
+		mapEvent(eax, 0);
+	else if (eax == 0x1000) {
 		if (inFight)
 			Shannara::combat_help_menu_(*this, 0);
 		else

@@ -106,6 +106,10 @@ public:
 	void showDialogLine(const InterfaceArt &art, const Legend::PicImage &portrait, const Legend::Font &font, const std::string &text);
 	/** The room's picture in the picture window; its palette becomes the screen's. */
 	void showRoomPicture(const Legend::PicImage &room);
+	/** The part of the overland map's picture from (sx, sy) that fills the picture window; its palette becomes the screen's. */
+	void showMapPart(const Legend::PicImage &map, int sx, int sy);
+	/** A picture cut off at a window's edges. */
+	void drawSprite(const Legend::PicImage &pic, int x, int y, const Common::Rect &clip);
 
 private:
 	void bevelPass(int x1, int y1, int x2, int y2, int flags);

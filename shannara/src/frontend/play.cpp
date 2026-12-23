@@ -358,6 +358,17 @@ int main(int argc, char **argv) {
 							things.push_back(o);
 						}
 					}
+				if (ui.game().onMap()) {          // the overland map: walk, or click somewhere and let the walk happen
+					if (roll(3)) {
+						const int d = roll(8);
+						ui.pointerClicked(compass[d][0], compass[d][1]);
+					} else
+						ui.pointerClicked(14 + roll(520), 14 + roll(280));
+					for (int t = 0; t < 20; t++)
+						ui.advance(100);
+					moves++;
+					continue;
+				}
 				const unsigned exits = ui.exits();
 				if (exits && (things.empty() || roll(100) < (stuck > 25 ? 35 : 20))) {
 					int d = roll(8);
@@ -409,8 +420,20 @@ int main(int argc, char **argv) {
 				ui.verbMenu(i->first);
 				printf("thing %d at %d %d: %s\n", i->first, i->second.first, i->second.second, ui.hoverLabel(i->second.first, i->second.second).c_str());
 			}
+		} else if (op == "mapinfo") {      // mapinfo: the overland map's state and picture
+			Shannara::Game &g = ui.game();
+			const unsigned map = g.rd16(0xD0296);
+			printf("map %X at %d %d, window %d %d\n", map, (int16_t)g.rd16(0xD0290), (int16_t)g.rd16(0xD0292), (int16_t)g.rd16(0xD026C), (int16_t)g.rd16(0xD0270));
+			printf("scroll %d %d, onMap %d, %d sprites, C65F8 %d, D0260 %X\n", (int16_t)g.rd16(0xD029C), (int16_t)g.rd16(0xD029E), (int)g.onMap(), (int)g.mapSprites.size(), g.rd16(0xC65F8), g.rd32(0xD0260));
+			if (const Legend::PicImage *p = session.pictures().get(map))
+				printf("picture %dx%d at %d %d\n", p->width, p->height, p->x, p->y);
 		} else if (op == "anim") {        // the picture animations the room asked for
 			printf("sequences %d overlays %d running %d\n", (int)ui.game().sequences().size(), (int)ui.game().overlays().size(), (int)ui.game().animationRunning());
+		} else if (op == "wait") {        // wait MS: time passes (animations, a walk over the map)
+			int ms = 0;
+			is >> ms;
+			for (int t = 0; t < ms; t += 100)
+				ui.advance(100);
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

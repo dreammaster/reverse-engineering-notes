@@ -22,6 +22,8 @@ public:
 	void disableRegion(int index) { setRegion(index, true); }
 	void enableRegion(int index) { setRegion(index, false); }
 	const std::vector<Region> &regions() const { return _regions; }
+	/** move_region_: the region's top left corner goes to (x, y). */
+	void moveRegion(int index, int x, int y);
 	/** The object under (x, y) (the last enabled region containing it wins), or 0. */
 	int objectAt(int x, int y) const;
 	/** What a click names: the object under the pointer, else the picture window's own object (the room: "Look at the fishing spot"). */

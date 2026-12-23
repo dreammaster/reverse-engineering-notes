@@ -515,6 +515,9 @@ uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)ed
 #ifndef HAVE_sub_254F4
 uint32_t sub_254F4(uint32_t s) { (void)s; return stub("sub_254F4"); }
 #endif
+#ifndef HAVE_sub_68EAC
+uint32_t sub_68EAC(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_68EAC"); }
+#endif
 #ifndef HAVE_sub_73D1C
 uint32_t sub_73D1C(uint32_t ebx, uint32_t ecx, uint32_t s) { (void)ebx; (void)ecx; (void)s; return stub("sub_73D1C"); }
 #endif
