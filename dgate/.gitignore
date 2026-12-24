@@ -1,0 +1,5 @@
+game/
+game_out*
+*.LE
+/*.asm
+reversing/backups/

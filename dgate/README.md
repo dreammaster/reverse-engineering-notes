@@ -1,0 +1,73 @@
+# Death Gate (Legend Entertainment, 1994) - reverse engineering
+
+Goal: understand the game well enough to re-implement it (ScummVM style), as done for Companions of Xanth and in progress for Shannara.
+Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`game/DGATEVGA`) follows later.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `Dgate.idb`, `DgateVGA.idb` | IDA 8.3 databases (32-bit, use `idat.exe`) of the 1.2.0 executables; git-ignored, rebuilt as below |
+| `Dgate.LE`, `DgateVGA.LE` | the input files of the databases, cut out of the game's EXE; git-ignored |
+| `Dgate.asm`, `DgateVGA.asm` | full text listings; git-ignored |
+| `reversing/scripts/` | tooling, each file documents its use |
+| `reversing/analysis/names_*.tsv` | function names carried over with BinDiff, with similarity and source address |
+| `game/` | contents of the CD; git-ignored |
+
+## The executables
+
+`DGATE.EXE` is a 32-bit Watcom C program with DOS/4GW bound in front of it, like Shannara. There are no RTLink overlays, so nothing needs
+flattening: `extract_le.py` cuts out the MZ stub + LE image at file offset 0x344A4 and IDA's own loader does the rest.
+Code is object 1 at 0x10000, data and stack object 2 at 0x80000.
+
+Both version folders have the same three builds. The databases are of `DGATE.EXE`; the others are not analysed.
+
+| File | Version string |
+|---|---|
+| `DGATE.EXE` | 1.2.0 02-14-1995 |
+| `DGATE11.EXE` | 1.1.0 10-24-1994 |
+| `DGATE10.EXE` | 1.0.0 10-23-1994 |
+
+## SVGA and VGA versions
+
+`DGATE` is the Super VGA version: it requires VESA mode 101h (640x480x256) and says so in an error message the VGA executable doesn't have.
+Room pictures are 528x293, against 264x122 in `DGATEVGA`: scaled by 640x480 : 320x200.
+
+- **Identical files**: `DGATESTR.DAT` (text), `OBJECT.DAT`, all `.RGN`, music, sound drivers, help, the fonts both have, and the pictures 020-028, 060-064,
+  066, 067 and 069.
+- **Different**: the other `.PIC` files. The `.Q` videos are numbered 100+ in the SVGA version and 000+ in the VGA one. The SVGA version has four additional fonts
+  (100, 101, 110, 113). `.FLI` files and the 409 MB voice file `DGATE001.VOC` exist only in the `DGATE` folder.
+- **Code**: BinDiff pairs 2,450 functions, 2,392 of them identical. About 35 differ noticeably, nearly all in graphics (0x60000-0x68000 and
+  0x71000), timer and layout code. The region files are the same although the resolution isn't, so the VGA build presumably scales coordinates.
+
+So the second version should indeed be a matter of a graphics layer and layout tables, not of game logic.
+
+## Rebuilding the databases
+
+From `dgate/` in Git Bash, IDA closed (well under a minute each):
+
+```
+bash reversing/scripts/create_idb.sh game/DGATE/DGATE.EXE Dgate
+bash reversing/scripts/create_idb.sh game/DGATEVGA/DGATE.EXE DgateVGA
+bash reversing/scripts/apply_to_idb.sh Dgate.idb reversing/scripts/apply_names.py --export Dgate.asm
+bash reversing/scripts/apply_to_idb.sh DgateVGA.idb reversing/scripts/apply_names.py --export DgateVGA.asm
+```
+
+The name tables were made with `bindiff.sh` and `make_bindiff_names.py`: Shannara -> Dgate -> DgateVGA. A trailing `?` marks a name that is
+likely but not confirmed by reading the code. `survey_code.py` lists suspicious spots in a database.
+
+`init_idb.py` repairs what IDA gets wrong here:
+
+- Numbers taken for addresses. The image is linked at 0x10000, so constants (0x10101, the VGA window 0xA0000) look like addresses, and one had
+  split a function near `main_`. Every real pointer in an LE has a fixup, so IDA's guessing is switched off.
+- Computed calls followed to bogus targets, past the end of a table or through a biased index (`call [table - 0x8000*4 + eax*4]`).
+- Shared function tails. Watcom merges identical function endings; IDA gave them to only one of the functions and cut off the one running into it.
+- Functions reachable only through pointers, and linked but unused library code.
+
+## State
+
+2,469 functions in `Dgate.idb`, all code belongs to a function; about 640 are named, mostly engine and library code. The game layer is unnamed.
+Global variables have no names yet.
+
+First landmarks: `main_` 0x1013B, a 57-entry handler table at 0x85280 (called at 0x1B127), and a table of 49 functions at 0x8C16C that is
+indexed by `id - 0x8000` (called at 0x22285).
