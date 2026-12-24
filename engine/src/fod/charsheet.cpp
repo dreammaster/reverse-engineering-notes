@@ -1,4 +1,5 @@
 #include "fod/charsheet.h"
+#include "fod/screen.h"
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
@@ -50,7 +51,7 @@ static void drawListPage(Screen &s, const Assets &a, const Win &win, const std::
 		drawGlyph(s, a, win.x0 * 8, win.y0 * 8, marker);
 	}
 	winWrite(s, a, win, 2, 0, title, highlightTitle);
-	for (int i = 0; i < shown; ++i) winWrite(s, a, win, 0, i + 1, row(i + 1, offset + i));
+	for (int i = 0; i < shown; ++i) winWrite(s, a, win, 0, i + 2, row(i + 1, offset + i));
 }
 
 void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, const SheetState &st) {
@@ -87,7 +88,7 @@ void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, 
 		winWrite(s, a, kStats, 0, 4, fmt("  AC: %3u", w.armorClass(m)));
 		const std::string weap = m.b[0x4A] == 0xFF ? "Hands" : w.item(m.b[0x62 + 6 * m.b[0x4A]]).name;
 		winWrite(s, a, kStats, 0, 5, "Weap: " + weap.substr(0, 17));
-		winWrite(s, a, kStats, 6, 7, "Attributes");
+		drawTextAt(s, a, (kStats.x0 + 6) * 8, (kStats.y0 + 7) * 8 + 4, "Attributes");   // half a line low, as KEH has it
 		static const struct { int x, y; const char *label; } kAttr[7] = {{1, 9, "ST:"}, {17, 9, "IQ:"}, {1, 10, "DX:"}, {9, 10, "WP:"},
 		                                                              {17, 10, "AP:"}, {1, 11, "CH:"}, {17, 11, "LK:"}};
 		for (int i = 0; i < 7; ++i) winWrite(s, a, kStats, kAttr[i].x, kAttr[i].y, fmt("%3s%2u", kAttr[i].label, m.attr(i)));
@@ -95,7 +96,7 @@ void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, 
 
 	// ---- inventory ----
 	int shown = 0;
-	drawListPage(s, a, kInventory, "Inventory Items", st.page == 0, m.b[0x52], st.invOffset,
+	drawListPage(s, a, kInventory, "Inventory Items", false, m.b[0x52], st.invOffset,
 	             [&](int n, int idx) {
 		             bool equipped = m.b[0x4A] == idx;
 		             for (int k = 0; k < 3; ++k) equipped |= m.b[0x4B + k] == idx;
@@ -105,15 +106,15 @@ void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, 
 	for (int i = 0; i < shown; ++i) {
 		const int idx = st.invOffset + i;
 		if (m.b[0x65 + 6 * size_t(idx)] & 1)
-			winWrite(s, a, kInventory, 3, i + 1, w.item(m.b[0x62 + 6 * size_t(idx)]).name, true);
+			winWrite(s, a, kInventory, 3, i + 2, w.item(m.b[0x62 + 6 * size_t(idx)]).name, true);
 	}
 
 	// ---- skills ----
 	const auto active = learnedSkills(w, m, false), passive = learnedSkills(w, m, true);
 	drawListPage(s, a, kActive, "Active", st.page == 1, int(active.size()), st.activeOffset,
-	             [&](int n, int idx) { const int k = active[size_t(idx)]; return fmt("%1d> %3d ", n, m.b[0x24 + size_t(k)]) + w.skillName(k); }, shown);
+	             [&](int n, int idx) { const int k = active[size_t(idx)]; return fmt("%1d>%2d ", n, m.b[0x24 + size_t(k)]) + w.skillName(k); }, shown);
 	drawListPage(s, a, kPassive, "Passive", st.page == 2, int(passive.size()), st.passiveOffset,
-	             [&](int n, int idx) { const int k = passive[size_t(idx)]; return fmt("%1d> %3d ", n, m.b[0x34 + size_t(k)]) + w.skillName(16 + k); }, shown);
+	             [&](int n, int idx) { const int k = passive[size_t(idx)]; return fmt("%1d>%2d ", n, m.b[0x34 + size_t(k)]) + w.skillName(16 + k); }, shown);
 }
 
 void drawRoster(Screen &s, const Assets &a, const World &w) {

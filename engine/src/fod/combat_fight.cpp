@@ -364,10 +364,10 @@ void Combat::awardExperience() {
 		const int32_t xp = int32_t(xpAccum[i]);
 		if (m.hp() <= -60 || xp == 0) continue;
 		if (xp > 0) {
-			_h.print(m.name() + " gains " + std::to_string(xp) + " experience points.\r\r");
+			_h.message(m.name() + " gains " + std::to_string(xp) + " experience points.\r\r");
 			m.setU32(0x5A, m.exp() + uint32_t(xp));
 		} else {
-			_h.print(m.name() + " loses " + std::to_string(-xp) + " experience points for killing innocent bystanders.\r\r");
+			_h.message(m.name() + " loses " + std::to_string(-xp) + " experience points for killing innocent bystanders.\r\r");
 			m.setU32(0x5E, m.expNext() + uint32_t(-xp));
 		}
 	}
@@ -382,17 +382,32 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 		// command phase: enemy entries are already in list; append one per party member
 		GroupAction ga = GroupAction::None;
 		std::vector<Combatant> party;
-		for (int slot = 0; slot < _w.partyCount(); ++slot) {
-			Member &m = _w.party(slot);
-			Combatant rec;
-			rec.type = 0; rec.index = uint8_t(slot); rec.command = 0x0E;
-			rec.speed = uint8_t(m.attr(2) * 2);
-			if (_w.isActive(m)) {
-				if (commands) ga = commands(*this, slot, rec);
-				else autoCommand(slot, rec);
+		if (roundBegins) roundBegins();
+		for (;;) {
+			party.clear();
+			ga = GroupAction::None;
+			std::vector<int> asked;   // members who gave a command, for going back
+			for (int slot = 0; slot < _w.partyCount();) {
+				Member &m = _w.party(slot);
+				Combatant rec;
+				rec.type = 0; rec.index = uint8_t(slot); rec.command = 0x0E;
+				rec.speed = uint8_t(m.attr(2) * 2);
+				const bool active = _w.isActive(m);
+				if (active) {
+					if (commands) ga = commands(*this, slot, rec);
+					else autoCommand(slot, rec);
+				}
+				if (ga == GroupAction::Back) {
+					ga = GroupAction::None;
+					if (!asked.empty()) { slot = asked.back(); asked.pop_back(); party.resize(size_t(slot)); }
+					continue;
+				}
+				if (ga != GroupAction::None) break;
+				if (active) asked.push_back(slot);
+				party.push_back(rec);
+				++slot;
 			}
-			if (ga != GroupAction::None) break;
-			party.push_back(rec);
+			if (!confirm || confirm()) break;
 		}
 		if (ga != GroupAction::None) {
 			party.clear();
@@ -419,6 +434,7 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 		if (n == 0) break;
 	}
 	awardExperience();
+	if (fightOver) fightOver();
 	checkLevelUps(_w, _h);
 	for (EnemyGroup &g : _w.map->groups()) g.raw[9] &= 0x0F;
 	for (Monster &m : _w.map->monsters()) {   // KEH tickMonsterStates

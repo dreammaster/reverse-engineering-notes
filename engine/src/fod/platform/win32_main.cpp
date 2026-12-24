@@ -44,6 +44,19 @@ public:
 		}
 	}
 
+	bool delay(int ms) override {
+		const ULONGLONG end = GetTickCount64() + ULONGLONG(ms);
+		MSG msg;
+		while (GetTickCount64() < end) {
+			while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+				if (msg.message == WM_QUIT) { PostQuitMessage(int(msg.wParam)); return false; }
+				TranslateMessage(&msg);
+				DispatchMessageW(&msg);
+			}
+			Sleep(5);
+		}
+		return true;
+	}
 	int waitKeyTimeout(int ms) override {
 		const DWORD end = GetTickCount() + DWORD(ms);
 		for (;;) {

@@ -41,7 +41,7 @@ as probably right until confirmed.
 - [x] Data loaders, save state, world, script VM (76 opcodes), combat, party,
       shops, party creation, main screens, portraits, endings, sound effects,
       Win32 front-end and headless test tool.
-- [ ] Dedicated combat screen layout (combat text uses the dialog window).
+- [x] Combat screen and command menu (checked against KEH; see [engine-status.md](engine-status.md) for what was not).
 - [ ] Blast-weapon party attacks.
 - [ ] Animated welcome portrait in the party creator.
 - [ ] CGA, Tandy and EGA video modes (CGA exists only in `FOD.EXE`; see
@@ -49,7 +49,7 @@ as probably right until confirmed.
 - [x] Conversation screen layout (name under the portrait, party status window).
 - [x] Shop and service screens (checked against KEH; long lists, F-key switching and long messages unchecked).
 - [ ] Screen-by-screen comparison with the original using `fodemu`: started;
-      the VGA start screen, first steps, first conversation and shops match.
+      the VGA start screen, first steps, first conversation, shops, combat menus and character sheet match.
 
 ## 3. Wasteland 1 analysis
 

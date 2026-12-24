@@ -157,7 +157,7 @@ void drawTextAt(Screen &s, const Assets &a, int x, int y, const std::string &tex
 	for (size_t k = 0; k < text.size(); ++k) drawGlyph(s, a, x + int(k) * 8, y, uint8_t(text[k]), inverse);
 }
 
-void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight) {
+void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight, const std::string *commands) {
 	static const char *kState[6] = {"OK ", "UNC", "SER", "CRT", "COM", "DED"};
 	for (int i = 0; i < w.partyCount() && i < 5; ++i) {
 		const Member &m = w.party(i);
@@ -170,6 +170,10 @@ void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight) 
 		};
 		std::snprintf(buf, sizeof buf, "F%d>", i + 1);
 		text(1, buf, i == highlight);
+		if (commands && !commands[i].empty()) {
+			text(4, commands[i].substr(0, 35));
+			continue;
+		}
 		std::snprintf(buf, sizeof buf, "%-12.12s %2d %3d", m.name().c_str(), w.armorClass(m), bare ? 0 : m.u8(0x64 + 6 * size_t(slot)));
 		text(4, buf);
 		std::snprintf(buf, sizeof buf, "%3d", m.hpMax());
@@ -186,14 +190,14 @@ void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight) 
 	}
 }
 
-void renderEncounterScreen(Screen &s, const Assets &a, const World &w, int highlight) {
+void renderEncounterScreen(Screen &s, const Assets &a, const World &w, int highlight, int borders, const std::string *commands) {
 	s.clear();
-	drawBorders(s, a, 3);
+	drawBorders(s, a, borders);
 	// the headings sit on the top edge of the status window, with border showing between them (KEH writeStringRow)
 	static const struct { int col; const char *text; } kHeadings[5] = {{17, "AC"}, {20, "AMM"}, {24, "MAX"}, {28, "CON"}, {32, "WEAPON"}};
 	for (const auto &h : kHeadings)
 		for (int k = 0; h.text[k]; ++k) drawGlyph(s, a, (h.col + k) * 8, 18 * 8 + 2, uint8_t(h.text[k]));
-	drawPartyStatus(s, a, w, highlight);
+	drawPartyStatus(s, a, w, highlight, commands);
 }
 
 void drawPortraitName(Screen &s, const Assets &a, const std::string &name) {

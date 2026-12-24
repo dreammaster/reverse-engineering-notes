@@ -52,11 +52,12 @@ void drawPartyNames(Screen &s, const Assets &a, const World &w);
 void drawClock(Screen &s, const Assets &a, const World &w);
 
 // The party status rows under a conversation (KEH drawPartyStatus); `highlight` is the row whose F-key is inverted.
-void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight);
+void drawPartyStatus(Screen &s, const Assets &a, const World &w, int highlight, const std::string *commands = nullptr);
 
 // The conversation screen without its portrait and text (KEH showEncounterPortrait): border set 3, the column headings
 // and the party status.
-void renderEncounterScreen(Screen &s, const Assets &a, const World &w, int highlight);
+void renderEncounterScreen(Screen &s, const Assets &a, const World &w, int highlight, int borders = 3,
+                           const std::string *commands = nullptr);
 // Text at a pixel position (the bottom windows are not on the character grid).
 void drawTextAt(Screen &s, const Assets &a, int x, int y, const std::string &text, bool inverse = false);
 // The name over the bottom of the portrait window; drawn after the picture.

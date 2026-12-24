@@ -59,6 +59,7 @@ void Game::redraw() {
 	// a conversation has a screen of its own, with the party's status below the portrait and the text
 	const bool talking = _npcMode && !_combatView && _portraits.size() == 1 && !_rosterActive && !_sheetActive;
 	if (_shop.open) { drawShop(); _platform.present(_screen); return; }
+	if (combatScreen() && !_whichWay) { drawCombat(); _platform.present(_screen); return; }
 	if (talking) {
 		int first = 0;
 		while (first + 1 < _w.partyCount() && World::conState(_w.party(first)) >= 1) ++first;
@@ -81,7 +82,16 @@ void Game::redraw() {
 				else for (int py = 0; py < 8; ++py) for (int px = 0; px < 8; ++px) _screen.put(x * 8 + px, y * 8 + py, 0);
 			}
 	};
+	// the pictures stay loaded while a full screen or the map takes their place
+	const bool pictures = !_sheetActive && !_rosterActive && !_whichWay;
+	if (_whichWay) {   // KEH drawWhichWayPrompt, in the window beside the clock
+		drawText(_screen, _assets, 8, 23, "Which way?");
+		drawText(_screen, _assets, 23, 22, "^");
+		drawText(_screen, _assets, 19, 23, "< space >");
+		drawText(_screen, _assets, 23, 24, "v");
+	}
 	for (const Portrait &p : _portraits) {
+		if (!pictures) break;
 		if (!talking) drawFrame(p.ox / 8 - 1, 0, p.ox / 8 + 11, 13);
 		for (int y = 0; y < 96; ++y)
 			for (int x = 0; x < 96; ++x) _screen.put(p.ox + x, p.oy + y, _portraitCanvas.get(p.ox + x, p.oy + y));
@@ -118,13 +128,14 @@ void Game::openDialog() { if (!_dialogOpen) { _dialogOpen = true; _dialog.clear(
 void Game::sound(int n) { _platform.playPcm(renderSoundEffect(n), 22050); }
 
 void Game::print(const std::string &text) {
+	if (combatScreen()) { logPrint(text); return; }
 	openDialog();
 	_dialog += text;
 }
 
 void Game::message(const std::string &text) {
-	openDialog();
-	_dialog += text;
+	if (combatScreen()) logPrint(text);
+	else { openDialog(); _dialog += text; }
 	redraw();
 	for (;;) {
 		const int k = nextKey();
@@ -143,8 +154,8 @@ int Game::readKey() {
 }
 
 bool Game::yesNo(const std::string &prompt) {
-	openDialog();
-	_dialog += prompt + "\r\rY)es  N)o";
+	if (combatScreen()) logPrint(prompt + "\rY)es  N)o");
+	else { openDialog(); _dialog += prompt + "\r\rY)es  N)o"; }
 	redraw();
 	for (;;) {
 		const int k = nextKey();
@@ -335,7 +346,6 @@ void Game::startPendingFight(int monsterIndex) {
 	cb.list.push_back(c);
 	const unsigned speedAttr = (_data.hdspct.at(0x3E8) | (_data.hdspct.at(0x3E9) << 8)) & 7;
 	cb.maxSpeed = mo.raw[0x18 + speedAttr];
-	cb.commands = defaultCombatCommands();
 	const Combat::Outcome o = runFight(cb, false);
 	if (o.wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
 	redraw();
@@ -366,22 +376,6 @@ void Game::runScriptChain(int script, int event, int arg8) {
 	}
 	_npcMode = false;
 	hidePortrait();
-}
-
-std::function<Combat::GroupAction(Combat &, int, Combatant &)> Game::defaultCombatCommands() {
-	return [this](Combat &c, int slot, Combatant &rec) {
-		print("\r" + _w.party(slot).name() + ", choose: A)ttack E)vade R)un\r");
-		const int k = readKey();
-		if (k == 'E') { rec.command = 1; rec.speed = uint8_t(rec.speed * 2); return Combat::GroupAction::None; }
-		if (k == 'R') {
-			print("G)et closer  F)lee\r");
-			const int k2 = readKey();
-			if (k2 == 'G') return Combat::GroupAction::GetCloser;
-			if (k2 == 'F') return Combat::GroupAction::Flee;
-		}
-		c.autoCommand(slot, rec);
-		return Combat::GroupAction::None;
-	};
 }
 
 // KEH useUpAmmo (0x11A55): fire one round / spend a one-shot item, re-readying a second copy if there is one.
@@ -416,7 +410,6 @@ void Game::moveMonstersAndCheckEncounter() {
 		n = cb.buildCombatants(false);
 	}
 	if (n <= 0) return;
-	cb.commands = defaultCombatCommands();
 	const Combat::Outcome o = runFight(cb, false);
 	if (o.wiped) {
 		print("\rYour party has been defeated.\r");
@@ -425,7 +418,9 @@ void Game::moveMonstersAndCheckEncounter() {
 }
 
 bool Game::askDirection(int &dx, int &dy) {
-	print("\rWhich way?\r");
+	_dialogOpen = false;
+	_whichWay = true;
+	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	for (;;) {
 		const int k = readKey();
 		if (k == 0xFF) return false;
@@ -440,7 +435,9 @@ bool Game::askDirection(int &dx, int &dy) {
 }
 
 bool Game::pickMapCell(int &x, int &y) {
-	print("\rWhich way?\r");
+	_dialogOpen = false;
+	_whichWay = true;
+	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	int cx = _w.disk.mapX, cy = _w.disk.mapY;
 	_w.map->cell(cx, cy).flags |= 0x40;
 	bool ok = false;
@@ -847,8 +844,7 @@ void Game::run() {
 		case 'E': {   // engage nearby enemies
 			Combat cb(_w, *this);
 			if (cb.buildCombatants(true) > 0) {
-				cb.commands = defaultCombatCommands();
-				if (runFight(cb, true).wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
+					if (runFight(cb, true).wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
 			}
 			redraw();
 			break;
@@ -866,6 +862,27 @@ void Game::run() {
 } // namespace fod
 
 namespace fod {
+
+void Game::hidePortrait() {
+	_portraits.clear();
+	_combatView = false;
+}
+
+void Game::stepPortrait() {
+	for (Portrait &p : _portraits) {
+		const Bytes &d = p.set->data();
+		if (p.pos >= d.size()) continue;
+		if (d[p.pos] == 0xFF) p.pos = p.set->scriptStart();
+		const size_t n = d[p.pos];
+		for (size_t i = 0; i < n && p.pos + 1 + i < d.size(); ++i) p.set->blit(_portraitCanvas, d[p.pos + 1 + i], p.ox, p.oy);
+		p.pos += n + 1;
+	}
+}
+
+void Game::fightNearby() {
+	Combat cb(_w, *this);
+	if (cb.buildCombatants(false) > 0) runFight(cb, false);
+}
 
 void Game::useCommandInCombat(int slot) {
 	_targetX[slot] = _w.disk.mapX; _targetY[slot] = _w.disk.mapY;
@@ -936,48 +953,8 @@ void Game::showPortrait(int pictureId) {
 	if (loadPortrait(pictureId, 8, 8)) stepPortrait();
 }
 
-// Combat: one to three distinct enemy pictures. KEH window order for the count: 1 -> middle, 2 -> left+right, 3 -> middle, left, right.
-void Game::showCombatPortraits(const std::vector<int> &ids) {
-	hidePortrait();
-	_portraitCanvas.clear();
-	static const int xs[3] = {112, 8, 216};
-	const int n = int(std::min<size_t>(ids.size(), 3));
-	for (int i = 0; i < n; ++i) loadPortrait(ids[size_t(i)], xs[n == 2 ? i + 1 : i], 8);
-	_combatView = !_portraits.empty();
-	stepPortrait();
-}
-
-void Game::hidePortrait() {
-	_portraits.clear();
-	_combatView = false;
-}
-
-void Game::stepPortrait() {
-	for (Portrait &p : _portraits) {
-		const Bytes &d = p.set->data();
-		if (p.pos >= d.size()) continue;
-		if (d[p.pos] == 0xFF) p.pos = p.set->scriptStart();
-		const size_t n = d[p.pos];
-		for (size_t i = 0; i < n && p.pos + 1 + i < d.size(); ++i) p.set->blit(_portraitCanvas, d[p.pos + 1 + i], p.ox, p.oy);
-		p.pos += n + 1;
-	}
-}
-
 } // namespace fod
 
 namespace fod {
-
-Combat::Outcome Game::runFight(Combat &cb, bool useMaxRange) {
-	std::vector<int> ids;
-	for (const Combatant &c : cb.list) {
-		const int id = c.type == 0 ? -1 : c.b11;   // KEH addCombatant picture argument
-		if (id >= 0 && std::find(ids.begin(), ids.end(), id) == ids.end()) ids.push_back(id);
-	}
-	if (!cb.commands) cb.commands = defaultCombatCommands();
-	showCombatPortraits(ids);
-	const Combat::Outcome o = cb.run(useMaxRange);
-	hidePortrait();
-	return o;
-}
 
 } // namespace fod

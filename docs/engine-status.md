@@ -8,7 +8,7 @@ Directory `engine/` (CMake, C++20, no external dependencies; Windows front-end u
 | Save state (`Disk1`, party `Member`), save/load files | `state`, `savegame` | done (`DISK<n>` as the original; `MAPS<n>` is our container for changed maps) |
 | World (stats, items, map load + live map cache, persistent map changes, RNG, time/upkeep, encounters, monster movement, loot) | `world` | done; RNG is a port of KEH `rngByte` |
 | Script VM (`doScript`, 76 opcodes) | `vm` | all opcodes implemented; second pass verified against the disassembly for stats/compare/IF/skill checks/damage/hazards/monster ops |
-| Combat (`runCombat`, rollAttack/resolveAttack, enemy AI, flee/stun/shriek/reload/unjam/doctor/trade, XP, level-ups) | `combat`, `combat_fight`, `progress` | ported; combat text goes through the dialog window (no dedicated combat screen yet) |
+| Combat (`runCombat`, rollAttack/resolveAttack, enemy AI, flee/stun/shriek/reload/unjam/doctor/trade, XP, level-ups) | `combat`, `combat_fight`, `progress` | ported, with KEH's combat screen and command menu (`combat_ui`) |
 | Party handling (item menu, ingest, trade, ammo, unjam, doctor) | `party` | ported |
 | Shops and paid services | `shop` | ported |
 | Screens: main map view, dialog window, character sheet (3 pages), roster (reorder/banish) | `screen`, `charsheet`, `game` | done |
@@ -30,10 +30,21 @@ Test commands (`fodrun <gamedir> ...`): `maps`, `render`, `script`, `run`, `scre
 Also done: animated KANI/FANI/DANI portraits (shops, services, NPC talk, combat with up to three enemies), ending
 screens (op 74), the GANI welcome portrait, hourly mutation events, combat-time skill/item use.
 
-Not done yet: a dedicated combat screen layout (party status/name windows as in the original, F-key command entry),
-blast-weapon party attacks, the Tandy/CGA/EGA video modes.
+Not done yet: blast-weapon party attacks, the Tandy/CGA/EGA video modes.
 
 ## Comparing with the original (`fodemu`)
+
+Combat: the command menu, both Run choices, the flee direction prompt, the target list, confirming and redoing
+commands, the weapon list, equipping, reloading, "not reloadable" and the character sheet (all three pages) match, apart
+from the timing of the picture animations (every picture window matches some frame of the original). To compare a fight,
+`fodrun <gamedir> fightsim <png> <keys> <dump>` takes the enemies from a `fodemu` memory dump made at the command menu,
+since the two programs roll different encounters (`^X` in the keys types the letter X). In the clown and viper fights
+used, an encounter starts after waiting (ESC) on maps 16 and 1.
+
+Combat not compared: the firing-mode and ammunition menus, unjamming, the range / empty / no-ammunition notices, stun,
+heal and other skill commands, the wording of the round messages (the rolls differ), experience and level-up lines,
+parties of more than one (ESC back to the previous member), and two kinds of enemy at once. The message scroll speed is
+an estimate (250 ms a line).
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
 writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,

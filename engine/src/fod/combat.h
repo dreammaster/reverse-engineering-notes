@@ -44,9 +44,12 @@ public:
 	bool checkWeaponMalfunction(int slot);
 
 	// -- whole fight (KEH runCombat, see combat_fight.cpp) --
-	enum class GroupAction { None, GetCloser, Flee };
+	enum class GroupAction { None, GetCloser, Flee, Back };   // Back: choose the previous member again
 	// Fills the command of one active party member; may return a whole-party action instead.
 	std::function<GroupAction(Combat &, int slot, Combatant &rec)> commands;
+	std::function<bool()> confirm;          // "Use these commands?"; false chooses them all again
+	std::function<void()> roundBegins;      // the command phase of a round is about to start
+	std::function<void()> fightOver;        // the last round has been played, before level-ups
 	struct Outcome { bool fled = false, wiped = false; };
 	Outcome run(bool useMaxRange);              // list must already hold the enemies (buildCombatants)
 	void autoCommand(int slot, Combatant &rec); // default policy: shoot the first living enemy

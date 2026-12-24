@@ -16,6 +16,8 @@ public:
 	virtual int waitKey() = 0;                      // KEH key codes (see vm.h); returns -1 when the window closes
 	virtual int waitKeyTimeout(int /*ms*/) { return waitKey(); }   // -2 when the time ran out with no key
 	virtual void present(const Screen &s) = 0;
+	// Lets time pass while messages scroll; false when the window closes. Headless front-ends return at once.
+	virtual bool delay(int /*ms*/) { return true; }
 	virtual void playPcm(const std::vector<int16_t> & /*samples*/, int /*rate*/) {}   // fire-and-forget sound effect
 };
 
@@ -27,6 +29,7 @@ public:
 	void run();
 
 	World &world() { return _w; }
+	void fightNearby();   // test entry: fight whatever stands around the party, as after "Uh oh!"
 
 	// Host interface
 	void print(const std::string &text) override;
@@ -46,8 +49,7 @@ public:
 	int shopMenu(const std::string &cash, int member) override;
 	int shopPick(const std::string &cash, int member, const ShopList &list, int &top) override;
 	void shopMessage(const std::string &text, int member) override;
-	Combat::Outcome runFight(Combat &cb, bool useMaxRange);   // portraits up while Combat::run plays
-	void showCombatPortraits(const std::vector<int> &pictureIds);
+	Combat::Outcome runFight(Combat &cb, bool useMaxRange);   // the combat screen is up while Combat::run plays
 	void sound(int n) override;
 	void beginEncounter(int monsterIndex) override;
 	void useCommandInCombat(int slot) override;
@@ -71,7 +73,36 @@ private:
 	void banishMember();
 	void endOfTurn(bool skipMonsters = false);
 	void moveMonstersAndCheckEncounter();
-	std::function<Combat::GroupAction(Combat &, int, Combatant &)> defaultCombatCommands();
+	// ---- the combat screen (combat_ui.cpp)
+	struct CombatText { int col, row; std::string text; };   // placed text in the lower window
+	struct CombatView {
+		std::string names[3];
+		std::vector<int> pictures;               // what the three portrait windows hold
+		std::string rows[5];                     // a member's chosen command, shown instead of the statistics
+		int highlight = -1;
+		std::vector<CombatText> prompt;          // a menu; the scrolling messages show when it is empty
+		char log[4][40];
+		int col = 0, row = 3;
+		bool newLine = false;                    // a line break not yet carried out
+		const ShopList *list = nullptr;          // a list over the portraits
+		int top = 0;
+	};
+	CombatView _cv;
+	std::function<Combat::GroupAction(Combat &, int, Combatant &)> combatCommands();
+	void combatPortraits(const Combat &cb);
+	void drawCombat();
+	bool combatScreen() const { return _combatView && !_sheetActive && !_rosterActive; }
+	void clearCombatLog();
+	void logPrint(const std::string &text);
+	void combatPrompt(std::vector<CombatText> lines);
+	void combatNotice(const std::string &text);                  // one line, then any key
+	int combatList(const std::string &title, const std::vector<std::string> &rows);   // -1 when left with ESC
+	int combatTarget(Combat &cb, int slot, int range);           // index in cb.list, or -1
+	bool combatAttack(Combat &cb, int slot, Combatant &rec);
+	bool combatLoad(int slot, Combatant &rec);
+	bool combatWeapon(int slot, Combatant &rec);
+	bool combatUse(Combat &cb, int slot, Combatant &rec);
+	std::string commandRow(const Combat &cb, int slot, const Combatant &rec) const;
 	void useUpAmmoFor(int slot, int itemSlot);
 	void lootCell(int x, int y);                // KEH lootCell: pick up the items lying on a cell
 	bool chooseCommandTarget(int slot);         // KEH chooseCommandTargetCell
@@ -97,6 +128,7 @@ private:
 	int _targetX[5] = {}, _targetY[5] = {};   // per-member command target cell
 	bool _rosterActive = false;
 	bool _sheetActive = false;
+	bool _whichWay = false;       // asking for a direction on the map screen
 	SheetState _sheet;
 	int _sheetMember = 0;
 	std::string _saveDir;

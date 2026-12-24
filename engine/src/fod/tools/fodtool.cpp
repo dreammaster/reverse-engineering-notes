@@ -99,7 +99,8 @@ int main(int argc, char **argv) {
 			Screen scr;
 			for (int i = 0; i < 209; ++i) drawGlyph(scr, assets, (i % 26) * 12, (i / 26) * 12, i);
 			scr.toImage().writePng(argv[3]);
-		} else if ((cmd == "sim" && argc >= 5) || (cmd == "savesim" && argc >= 4)) {   // savesim: start from the newest save in <gamedir>   // sim <out.png> <keys>: U D L R = arrows, other chars = key
+		} else if ((cmd == "sim" && argc >= 5) || (cmd == "savesim" && argc >= 4) || (cmd == "fightsim" && argc >= 6)) {
+			// fightsim <out.png> <keys> <dump>: savesim, then fight the enemies found in a fodemu memory dump of the original   // savesim: start from the newest save in <gamedir>   // sim <out.png> <keys>: U D L R = arrows, other chars = key
 			GameData gd(dir);
 			Assets assets(dir);
 			struct SimPlatform : Platform {
@@ -107,6 +108,7 @@ int main(int argc, char **argv) {
 				int waitKey() override {
 					if (pos >= keys.size()) { if (!snapped) { snap = last; snapped = true; } return -1; }
 					const char c = keys[pos++];
+					if (c == '^' && pos < keys.size()) return keys[pos++];   // ^X: the letter itself
 					switch (c) { case 'U': return 0xFD; case 'D': return 0xFC; case 'L': return 0xFB; case 'R': return 0xFA; case '_': return 0xFE; case '!': return 0xFF; case 'a': case 'b': case 'c': case 'd': case 'e': return 0x3B + (c - 'a'); default: return c; }
 				}
 				void present(const Screen &s) override { last = s; }
@@ -114,9 +116,21 @@ int main(int argc, char **argv) {
 			plat.keys = argc >= 5 ? argv[4] : "";
 			Disk1 d = Game::defaultParty(gd);
 			std::vector<std::pair<int, Bytes>> maps;
-			if (cmd == "savesim" && !loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
+			if (cmd != "sim" && !loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
 			Game game(gd, assets, plat, d, maps);
-			game.run();
+			if (cmd == "fightsim") {
+				const Bytes mem = readFile(argv[5]);
+				auto farPtr = [&](size_t at) {   // IDA linear addresses are the emulator's
+					return size_t(mem.at(at) | (mem.at(at + 1) << 8)) + 16 * size_t(mem.at(at + 2) | (mem.at(at + 3) << 8));
+				};
+				auto &groups = game.world().map->groups();
+				for (size_t i = 0; i < groups.size(); ++i)
+					for (size_t k = 0; k < groups[i].raw.size(); ++k) groups[i].raw[k] = mem.at(farPtr(0x2E41E) + i * 0x66 + k);
+				auto &monsters = game.world().map->monsters();
+				for (size_t i = 0; i < monsters.size(); ++i)
+					for (size_t k = 0; k < monsters[i].raw.size(); ++k) monsters[i].raw[k] = mem.at(farPtr(0x2E446) + i * 0x68 + k);
+				game.fightNearby();
+			} else game.run();
 			(plat.snapped ? plat.snap : plat.last).toImage().writePng(argv[3]);
 			std::printf("pos=(%d,%d) map=%d wrote %s\n", game.world().disk.mapX, game.world().disk.mapY, game.world().mapNo, argv[3]);
 		} else if (cmd == "duel" && argc >= 5) {   // duel <mapNo> <groupIdx> [rounds]: party member 0 attacks a group slot
@@ -250,6 +264,7 @@ int main(int argc, char **argv) {
 				int waitKey() override {
 					if (pos >= keys.size()) { if (!snapped) { snap = last; snapped = true; } return -1; }
 					const char c = keys[pos++];
+					if (c == '^' && pos < keys.size()) return keys[pos++];   // ^X: the letter itself
 					switch (c) { case 'U': return 0xFD; case 'D': return 0xFC; case 'L': return 0xFB; case 'R': return 0xFA; case '_': return 0xFE; case '!': return 0xFF; case '<': return 8;
 					             case 'a': case 'b': case 'c': return 0x3B + (c - 'a'); default: return c; }
 				}
