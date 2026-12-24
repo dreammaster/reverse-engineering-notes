@@ -571,6 +571,13 @@ struct Viewer {
 		return w;
 	}
 
+	/// Turn to a graphic of the room: where `x` columns into the panorama's graphics lies.
+	void faceGraphic(const GraFrame &f) {
+		const PanoCamera cam = assets->camera(heading, kWidth, kHeight);
+		heading = cam.columnAzimuth(assets->pano.firstColumn + panoPatchColumn(assets->pano, f.x, f.w) + f.w / 2.0);
+		turn(0);
+	}
+
 	void faceTrigger(size_t i) {
 		const std::vector<double> &p = assets->rgd.triggers[i].poly;
 		double centre[3] = {0, 0, 0};
@@ -924,7 +931,7 @@ struct Viewer {
 			const RoomPerson &r = engine->people()[i];
 			const GameActor &a = game->actors()[r.actor - 1];
 			Person p;
-			if (!a.present || !game->actorPlace(r.actor, p.pos, &p.yaw))
+			if (r.hidden || !a.present || !game->actorPlace(r.actor, p.pos, &p.yaw))
 				continue;
 			p.index = i;
 			p.objId = (uint32_t)r.model;
@@ -973,6 +980,17 @@ struct Viewer {
 	std::vector<std::pair<const GraImage *, uint32_t> > shownGraphics() {
 		std::vector<std::pair<const GraImage *, uint32_t> > list;
 		const uint32_t id = panos[index], first = id / 10 * 1000 + 100 * (id % 10);
+		if (!onMap && engine->inRoom() && (uint32_t)engine->room() == id / 10) {
+			const std::vector<RoomEngine::ShownPicture> pictures = engine->shownPictures(id % 10);
+			for (size_t i = 0; i < pictures.size(); i++) {
+				const GraImage *gra = graphic(pictures[i].graphic);
+				if (!gra)
+					continue;
+				const uint32_t n = (uint32_t)gra->frames[0].subs.size();
+				const uint32_t sub = pictures[i].sub < 0 ? n - 1 : std::min((uint32_t)pictures[i].sub, n - 1);
+				list.push_back(std::make_pair(gra, sub));
+			}
+		}
 		for (size_t i = 0; !onMap && i < game->graphics().size(); i++) {
 			const GameGraphic &g = game->graphics()[i];
 			if (!g.id || !g.attached || !g.shown || (g.id >= first && g.id < first + patches.size()))
@@ -983,7 +1001,14 @@ struct Viewer {
 			if (!gra)
 				continue;
 			const uint32_t n = (uint32_t)gra->frames[0].subs.size(), delay = gra->frames[0].delay ? gra->frames[0].delay : 100;
-			list.push_back(std::make_pair(gra, g.animate ? (game->now() - g.startMs) / delay % n : std::min(g.sub, n - 1)));
+			uint32_t sub = std::min(g.sub, n - 1);
+			if (g.animate) {
+				const uint32_t step = (game->now() - g.startMs) / delay;
+				sub = g.once ? std::min(step, n - 1) : step % n;
+				if (g.reverse)
+					sub = n - 1 - sub;
+			}
+			list.push_back(std::make_pair(gra, sub));
 		}
 		return list;
 	}
@@ -1663,6 +1688,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			}
 		} else if (!strcmp(word, "face") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && x >= 0 && (size_t)x < v.assets->rgd.triggers.size()) {
 			v.faceTrigger(x);
+		} else if (!strcmp(word, "picture") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
+			const GraImage *gra = v.graphic((uint32_t)x);
+			if (gra)
+				v.faceGraphic(gra->frames[0]);
+			printf("picture %d: %s\n", x, gra ? "faced" : "no such graphic");
 		} else if (!strcmp(word, "take") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
 			const bool went = v.take(x);
 			printf("take %d: %s %u\n", x, went ? "now in view" : "stayed in view", v.panos[v.index]);

@@ -3,6 +3,7 @@
 #ifndef QFG5_TOOLS_SPKTREES_H
 #define QFG5_TOOLS_SPKTREES_H
 
+#include "../gfx.h"
 #include "../qgm.h"
 #include "../roomengine.h"
 #include "../spk.h"
@@ -24,6 +25,19 @@ public:
 		return output;
 	}
 	Mixer *output;        ///< where the sounds go, NULL for nowhere
+
+	bool graphicInfo(uint32_t id, int *subs, int *delayMs) override {
+		const SpkEntry *e = spkFindId(_cdn, 2, id);
+		uint8_t *data = e ? spkRead(_cdn, e) : NULL;
+		GraImage g;
+		const bool ok = data && graDecode(data, e->size, g, true) && !g.frames.empty() && !g.frames[0].subs.empty();
+		if (ok) {
+			*subs = (int)g.frames[0].subs.size();
+			*delayMs = g.frames[0].delay ? (int)g.frames[0].delay : 100;
+		}
+		free(data);
+		return ok;
+	}
 
 	const QgmTree *tree(int number) override {
 		std::map<int, std::unique_ptr<QgmTree> >::iterator it = _cache.find(number);

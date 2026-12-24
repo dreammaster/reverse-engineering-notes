@@ -34,6 +34,8 @@ public:
 	/* QGInventory slot +0x10 AddItem(id, count, 0): adds (or, with a negative count, removes) items; a stack that drops to 0 is deleted,
 	   counts are capped at 0xFFFF. Returns the stack, or null. */
 	ItemStack *add(int id, int count);
+	/* The same for the other owners (kind 1 and up): the stock the world is built with, apart from what the hero carries. */
+	ItemStack *add(int id, int count, int kind);
 	/* Slot +0x18 FindItem(id, kind). */
 	ItemStack *find(int id, int kind = 0);
 	int count(int id);
@@ -49,12 +51,20 @@ public:
 	   then the savings, then the rest of the purse. */
 	bool payTrade(int total);
 	static const ItemInfo *info(int id);
+	/// What the hero carries.
 	const std::vector<ItemStack> &items() const {
 		return _items;
 	}
+	/// What the other owners hold.
+	const std::vector<ItemStack> &stock() const {
+		return _stock;
+	}
+	void setStock(const std::vector<ItemStack> &stock) {
+		_stock = stock;
+	}
 
 private:
-	std::vector<ItemStack> _items;
+	std::vector<ItemStack> _items, _stock;
 };
 
 #endif

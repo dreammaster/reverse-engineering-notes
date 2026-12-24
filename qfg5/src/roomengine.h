@@ -40,6 +40,10 @@ public:
 	virtual Mixer *mixer() {
 		return 0;
 	}
+	/// The number of sub-frames of an animated graphic (CDN.SPK, type 2) and the time each is shown; false if there is none.
+	virtual bool graphicInfo(uint32_t id, int *subs, int *delayMs) {
+		return false;
+	}
 };
 
 struct RoomPerson {
@@ -51,6 +55,7 @@ struct RoomPerson {
 	uint32_t callback;     ///< gets clicks first, 0 none
 	int tree, noun;        ///< its lines (SetMessageTree), tree 0 none
 	std::string name;      ///< what the room calls it, empty if nothing
+	bool hidden;           ///< its model is out of the scene
 };
 
 /// A character that is a monster.
@@ -230,6 +235,13 @@ public:
 		return _film;
 	}
 	void filmEnded();
+	/// A picture of the world as it is drawn over a view: the graphic and its sub-frame, -1 the last one.
+	struct ShownPicture {
+		uint32_t graphic;
+		int sub;
+	};
+	/// The pictures (doors, shutters and the like) standing in one view of the room.
+	std::vector<ShownPicture> shownPictures(int view) const;
 	/// Has a room asked for the game to be saved since the last call?
 	bool takeAutosave() {
 		const bool asked = _autosave;
@@ -307,6 +319,22 @@ private:
 	std::vector<uint32_t> _objects;          ///< engine allocations of this room
 	std::map<uint32_t, uint32_t> _unknownObjects;   ///< stand-ins for ids nothing here was made with
 	std::map<uint32_t, uint32_t> _pictures;         ///< stand-ins for what WorldLookup finds
+	/// A picture on its way from one frame to another.
+	struct PictureMove {
+		int id, from, to;
+		uint32_t startMs, stepMs;
+		uint32_t script, atom;      ///< the script step waiting for it, 0 none
+	};
+	/// A script step waiting for another script to end.
+	struct ScriptWaiter {
+		uint32_t sub, script, atom;
+	};
+	std::vector<ScriptWaiter> _scriptWaiters;
+	std::map<int, int> _pictureFrames;               ///< by id, where the frame is not the world's first
+	std::vector<PictureMove> _pictureMoves;
+	bool movePicture(uint32_t object, int frame, uint32_t sound, int soundDelayMs, uint32_t script, uint32_t atom);
+	void updatePictures();
+	void addWorldStock();
 	std::vector<RoomPerson> _people;
 	std::map<uint32_t, int> _trees;          ///< tree object to number
 	std::map<int, uint32_t> _treeObjects;

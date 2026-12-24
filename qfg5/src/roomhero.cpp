@@ -202,6 +202,7 @@ void RoomEngine::heroTick() {
 /* What a new hero carries (sub_4305C0): money, and arms by class. */
 void RoomEngine::giveStartingKit() {
 	_inventory = Inventory();
+	addWorldStock();
 	_inventory.add(Inventory::kDrachmas, 200);
 	std::vector<std::pair<int, int> > kit;
 	if (_heroClass & Hero::kMage)

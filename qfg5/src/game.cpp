@@ -451,6 +451,15 @@ void Game::viewAddGraphic(int h) {
 		_graphics[h - 1].attached = true;
 }
 
+void Game::graphicPlay(int h, bool reverse) {
+	if (h < 1 || h > (int)_graphics.size() || !_graphics[h - 1].id)
+		return;
+	GameGraphic &g = _graphics[h - 1];
+	g.attached = g.shown = g.once = g.animate = true;
+	g.reverse = reverse;
+	g.startMs = _clock;
+}
+
 void Game::graphicDraw(int h, bool on) {
 	if (h < 1 || h > (int)_graphics.size() || !_graphics[h - 1].id)
 		return;

@@ -1,0 +1,15 @@
+# The world a new game builds and its pictures (docs/world.md, src/roompictures.cpp).   addr	name	decl	comment   ((?) = best guess)
+4D8830	QGWorldMgr_BuildWorld	-	the new game's world: every picture, character, plain object and owner's stock (tools/worlddata.py records it)
+4D7B70	QGWorldMgr_ctor	-	0x23B next id, then 0x85 lists of 12 bytes, one per room number of the table at 0x510C00
+4D7BF0	QGWorldMgr_Add	-	Add(room, object, flags): into the current scene if the room is current, else onto the room's list
+4D82B0	QGWorldMgr_Find	-	Find(room or -1, id): the object with that id (+0x14), NULL if none
+4D7F80	QGWorldMgr_NewCharacter	-	(room, a, b, name, tree, flags): a QGCharacter, named and added
+4D8040	QGWorldMgr_NewActor	-	(room, a, b, tree, c, flags): the object of sub_474620, added (?)
+4D7AA0	QGWorldValue_ctor	-	(id, value): a world object that is only a number (+0x1C)
+4D6B20	QG2DObject_ctorFull	-	(id, graphic, views mask, frame, heading): a picture of a room, graphic room*1000 + view*100 + graphic
+4D6CF0	QG2DObject_PlayTo	-	slot +0x38 (frame, sound, delay): posts command 1
+4D6CC0	QG2DObject_SetFrame	-	slot +0x3C (frame): posts command 0
+4D6E20	QG2DObject_ExecuteCommand	-	command 0: frame +0x50; command 1: the same and a sound, played after a delay
+4D6EE0	QG2DObject_Load	-	loads one QGGraphic for each view of the mask
+4D7090	QG2DObject_Show	-	puts the current view's graphic on its sub-frame; frame 0x7FFF hides it, -1 is the last
+4D7170	QG2DObject_Update	-	plays the graphic toward the target frame: flags 0x21 forward, 0x28 backward

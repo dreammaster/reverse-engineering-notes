@@ -10676,7 +10676,7 @@ loc_408251:                             ; CODE XREF: sub_408200+3C↑j
                 mov     ecx, g_worldMgr
                 push    0               ; int
                 push    0               ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     dword_5633CC, eax
                 mov     eax, [eax+1Ch]
                 mov     dword_563394, eax
@@ -46596,7 +46596,7 @@ loc_41EF0F:                             ; CODE XREF: QGApp_Run+34B↑j
 ;   try {
                 mov     byte ptr [ebp+var_4], 11h
                 jz      short loc_41EF38
-                call    sub_4D7B70
+                call    QGWorldMgr_ctor
                 jmp     short loc_41EF3A
 ; ---------------------------------------------------------------------------
 
@@ -58271,7 +58271,7 @@ loc_425EC0:                             ; CODE XREF: sub_425D40+37↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     [esi+52Ch], eax
 
 loc_425EE9:                             ; CODE XREF: sub_425D40+18A↑j
@@ -58284,7 +58284,7 @@ loc_425EE9:                             ; CODE XREF: sub_425D40+18A↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     [esi+4A4h], eax
 
 loc_425F12:                             ; CODE XREF: sub_425D40+1B3↑j
@@ -75333,7 +75333,7 @@ loc_431167:                             ; CODE XREF: QGApp_GiveStartingKit+AE5�
                 test    esi, esi
                 jnz     short loc_4311D3
                 mov     ecx, g_worldMgr
-                call    sub_4D8830
+                call    QGWorldMgr_BuildWorld
                 mov     ecx, g_talkMgr
                 push    esi
                 call    QGApp_EnterStartRoom
@@ -75351,7 +75351,7 @@ loc_4311D3:                             ; CODE XREF: QGApp_GiveStartingKit+BE7�
                 cmp     esi, 1
                 jnz     short loc_43120F
                 mov     ecx, g_worldMgr
-                call    sub_4D8830
+                call    QGWorldMgr_BuildWorld
                 push    80h
                 push    offset g_heap_QGPage
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -140063,7 +140063,7 @@ loc_45A408:                             ; CODE XREF: QGClick_Deliver+A09↑j
                 mov     ecx, [edx+8]
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 test    eax, eax
                 jz      loc_45A919
                 mov     esi, [eax+1Ch]
@@ -140184,7 +140184,7 @@ loc_45A57F:                             ; CODE XREF: QGClick_Deliver+BFB↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    edi             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 xor     ebx, ebx
                 cmp     eax, ebx
                 jz      loc_45A919
@@ -180826,7 +180826,7 @@ loc_474618:                             ; CODE XREF: .text:0047460D↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_474620      proc near               ; CODE XREF: sub_4D8040+43↓p
+sub_474620      proc near               ; CODE XREF: QGWorldMgr_NewActor+43↓p
                                         ; sub_4D80E0+43↓p
 
 arg_0           = dword ptr  4
@@ -191046,7 +191046,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [ecx+7Ch]
                 push    edx             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 retn    4
 ; ---------------------------------------------------------------------------
 
@@ -191056,7 +191056,7 @@ loc_47B141:                             ; CODE XREF: QGGame_FindObject+B↑j
                 xor     eax, eax
                 push    edx             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 retn    4
 QGGame_FindObject endp
 
@@ -191077,7 +191077,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [ecx+7Ch]
                 push    eax             ; int
                 push    edx             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 retn    8
 QGGame_WorldLookup endp
 
@@ -194677,7 +194677,7 @@ loc_47D08E:                             ; CODE XREF: QGGame_NewCharacterD8+2A↑
                 mov     ecx, g_worldMgr
                 push    esi             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 test    eax, eax
                 jz      short loc_47D0C3
                 mov     ecx, [esp+18h+arg_10]
@@ -234100,7 +234100,7 @@ loc_4950DE:                             ; CODE XREF: QGNet_HandleMessage+361↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    edx             ; pExceptionObject
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
 
 loc_495100:                             ; CODE XREF: QGNet_HandleMessage+456↑j
                 mov     eax, [esi+40h]
@@ -234150,7 +234150,7 @@ loc_495155:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 movsx   eax, word ptr [esi+4]
                 push    edx             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 test    eax, eax
                 jnz     short loc_4951AD
                 movsx   ecx, word ptr [esi+0Ah]
@@ -234202,7 +234202,7 @@ loc_4951F3:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     edi, eax
                 test    edi, edi
                 mov     [esp+348h+var_338], edi
@@ -234369,7 +234369,7 @@ loc_49538F:                             ; CODE XREF: QGNet_HandleMessage+5D8↑j
                 mov     ecx, g_worldMgr
                 push    edx             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     esi, eax
                 test    esi, esi
                 jz      short loc_4954E4
@@ -234495,7 +234495,7 @@ loc_49556B:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 test    eax, eax
                 jz      short loc_4955B7
                 add     eax, 10h
@@ -234585,7 +234585,7 @@ loc_49566B:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 test    eax, eax
                 jnz     loc_495FAC
                 movsx   edx, word ptr [ebp+1Ch]
@@ -234602,7 +234602,7 @@ loc_49566B:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 test    eax, eax
                 jz      short loc_4956C6
                 add     eax, 10h
@@ -234708,7 +234708,7 @@ loc_495779:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+348h+var_330], eax
@@ -234868,7 +234868,7 @@ loc_49595A:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 mov     ecx, g_worldMgr
                 push    edx             ; int
                 push    eax             ; pExceptionObject
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+348h+var_334], eax
@@ -235020,7 +235020,7 @@ loc_495B18:                             ; CODE XREF: QGNet_HandleMessage+E73↑j
                 movsx   ecx, word ptr [edi+4]
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
 
 loc_495B29:                             ; CODE XREF: QGNet_HandleMessage+E82↑j
                                         ; QGNet_HandleMessage+E86↑j
@@ -235075,7 +235075,7 @@ loc_495B89:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     esi, eax
                 test    esi, esi
                 jz      loc_495FAC
@@ -235100,7 +235100,7 @@ loc_495B89:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 xor     ecx, ecx
                 xor     edx, edx
                 mov     cx, [edi+18h]
@@ -235131,7 +235131,7 @@ loc_495C4D:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     edi, eax
                 test    edi, edi
                 jz      loc_495FAC
@@ -235243,7 +235243,7 @@ loc_495DAD:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 movsx   eax, word ptr [edi+1Eh]
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     esi, eax
                 test    esi, esi
                 jz      loc_495FAC
@@ -235285,7 +235285,7 @@ loc_495E42:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    eax             ; int
                 movsx   eax, word ptr [edi+1Eh]
                 push    eax             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     esi, eax
                 xor     ebx, ebx
                 cmp     esi, ebx
@@ -235340,7 +235340,7 @@ loc_495F14:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    edx             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 jmp     short loc_495FAC
 ; ---------------------------------------------------------------------------
 
@@ -235372,7 +235372,7 @@ loc_495F49:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    edx             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 cmp     eax, ebp
                 jz      short def_494D0F ; jumptable 00494D0F default case
                 mov     [esi+60h], eax
@@ -319482,7 +319482,7 @@ loc_4CB66C:                             ; CODE XREF: sub_4CB4F0+3B↑j
                 mov     ecx, g_worldMgr
                 mov     edi, [edx+8]
                 push    edi             ; pExceptionObject
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 mov     esi, [esi+408h]
                 cmp     esi, 0FFFFFFFFh
                 jz      short loc_4CB6B7
@@ -334541,7 +334541,7 @@ loc_4D4B29:                             ; CODE XREF: sub_4D4AE0+23↑j
                 push    eax             ; int
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
-                call    sub_4D82B0
+                call    QGWorldMgr_Find
                 movsx   ecx, word ptr [edi+0Ch]
                 mov     ebx, eax
                 movsx   eax, word ptr [esi]
@@ -338356,7 +338356,7 @@ sub_4D6950      endp
 ; (?) common world-object base used by kinds 3 and 5
 
 QGWorldObject_baseB proc near           ; CODE XREF: QG2DObject_ctor+24↓p
-                                        ; sub_4D6B20+25↓p ...
+                                        ; QG2DObject_ctorFull+25↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -338446,7 +338446,7 @@ sub_4D69C0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D6A20      proc near               ; CODE XREF: sub_4D6EE0+25↓p
+sub_4D6A20      proc near               ; CODE XREF: QG2DObject_Load+25↓p
                                         ; sub_4D7500+24↓p ...
                 mov     dword ptr [ecx+18h], 1
                 retn    8
@@ -338474,7 +338474,7 @@ sub_4D6A30      endp
 
 ; bool __thiscall std::codecvt_base::do_always_noconv(std::codecvt_base *__hidden this)
 ?do_always_noconv@codecvt_base@std@@MBE_NXZ proc near
-                                        ; CODE XREF: sub_4D7170+1C↓p
+                                        ; CODE XREF: QG2DObject_Update+1C↓p
                                         ; sub_4D7630+5↓p
                                         ; DATA XREF: ...
                 mov     al, 1
@@ -338566,9 +338566,10 @@ loc_4D6B0F:                             ; CODE XREF: .text:004D6AFD↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (id, graphic, views mask, frame, heading): a picture of a room, graphic room*1000 + view*100 + graphic
 
-sub_4D6B20      proc near               ; CODE XREF: sub_4D8830+55A↓p
-                                        ; sub_4D8830+5AA↓p ...
+QG2DObject_ctorFull proc near           ; CODE XREF: QGWorldMgr_BuildWorld+55A↓p
+                                        ; QGWorldMgr_BuildWorld+5AA↓p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -338624,12 +338625,12 @@ arg_10          = dword ptr  14h
                 jmp     short loc_4D6BB6
 ; ---------------------------------------------------------------------------
 
-loc_4D6BA8:                             ; CODE XREF: sub_4D6B20+7B↑j
+loc_4D6BA8:                             ; CODE XREF: QG2DObject_ctorFull+7B↑j
                 fild    [esp+18h+arg_10]
                 mov     dword ptr [esi+34h], 4197D784h
                 fstp    qword ptr [esi+38h]
 
-loc_4D6BB6:                             ; CODE XREF: sub_4D6B20+86↑j
+loc_4D6BB6:                             ; CODE XREF: QG2DObject_ctorFull+86↑j
                 mov     ecx, [esp+18h+arg_C]
                 mov     eax, [esp+18h+arg_8]
                 mov     edx, [esp+18h+arg_4]
@@ -338647,7 +338648,7 @@ loc_4D6BB6:                             ; CODE XREF: sub_4D6B20+86↑j
                 add     esp, 10h
                 retn    14h
 ; } // starts at 4D6B20
-sub_4D6B20      endp
+QG2DObject_ctorFull endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -338715,7 +338716,7 @@ sub_4D6BF0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D6C80      proc near               ; DATA XREF: sub_4D6EE0+85↓o
+sub_4D6C80      proc near               ; DATA XREF: QG2DObject_Load+85↓o
 
 arg_4           = dword ptr  8
 
@@ -338765,8 +338766,9 @@ sub_4D6CA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x3C (frame): posts command 0
 
-sub_4D6CC0      proc near               ; DATA XREF: .rdata:00510D9C↓o
+QG2DObject_SetFrame proc near           ; DATA XREF: .rdata:00510D9C↓o
 
 arg_0           = word ptr  4
 arg_2           = word ptr  6
@@ -338783,15 +338785,16 @@ arg_2           = word ptr  6
                 mov     [esp+10h+arg_2], 0
                 call    QGNet_Post
                 retn    4
-sub_4D6CC0      endp
+QG2DObject_SetFrame endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x38 (frame, sound, delay): posts command 1
 
-sub_4D6CF0      proc near               ; DATA XREF: .rdata:00510D98↓o
+QG2DObject_PlayTo proc near             ; DATA XREF: .rdata:00510D98↓o
 
 var_8           = word ptr -8
 var_6           = word ptr -6
@@ -338819,7 +338822,7 @@ arg_8           = word ptr  0Ch
                 call    QGNet_Post
                 add     esp, 8
                 retn    0Ch
-sub_4D6CF0      endp
+QG2DObject_PlayTo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -338935,8 +338938,9 @@ sub_4D6DB0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; command 0: frame +0x50; command 1: the same and a sound, played after a delay
 
-sub_4D6E20      proc near               ; DATA XREF: .rdata:00510D78↓o
+QG2DObject_ExecuteCommand proc near     ; DATA XREF: .rdata:00510D78↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -338966,7 +338970,7 @@ arg_4           = dword ptr  8
                 jmp     short loc_4D6EB6
 ; ---------------------------------------------------------------------------
 
-loc_4D6E51:                             ; CODE XREF: sub_4D6E20+23↑j
+loc_4D6E51:                             ; CODE XREF: QG2DObject_ExecuteCommand+23↑j
                 cmp     eax, 1
                 jnz     short loc_4D6EB6
                 mov     ebp, [esp+1Ch+arg_4]
@@ -338990,7 +338994,7 @@ loc_4D6E51:                             ; CODE XREF: sub_4D6E20+23↑j
                 call    QGSound_ctor
                 mov     esi, eax
 
-loc_4D6E8F:                             ; CODE XREF: sub_4D6E20+5C↑j
+loc_4D6E8F:                             ; CODE XREF: QG2DObject_ExecuteCommand+5C↑j
                 mov     edi, [esi]
                 push    0
                 push    0
@@ -339007,8 +339011,8 @@ loc_4D6E8F:                             ; CODE XREF: sub_4D6E20+5C↑j
                 push    eax
                 call    dword ptr [edi+30h]
 
-loc_4D6EB6:                             ; CODE XREF: sub_4D6E20+2F↑j
-                                        ; sub_4D6E20+34↑j ...
+loc_4D6EB6:                             ; CODE XREF: QG2DObject_ExecuteCommand+2F↑j
+                                        ; QG2DObject_ExecuteCommand+34↑j ...
                 mov     ecx, [esp+1Ch+var_C]
                 pop     edi
                 pop     esi
@@ -339019,15 +339023,16 @@ loc_4D6EB6:                             ; CODE XREF: sub_4D6E20+2F↑j
                 add     esp, 0Ch
                 retn    8
 ; } // starts at 4D6E20
-sub_4D6E20      endp
+QG2DObject_ExecuteCommand endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; loads one QGGraphic for each view of the mask
 
-sub_4D6EE0      proc near               ; DATA XREF: .rdata:00510D7C↓o
+QG2DObject_Load proc near               ; DATA XREF: .rdata:00510D7C↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -339062,7 +339067,7 @@ arg_4           = dword ptr  8
                 jz      short loc_4D6F8A
                 lea     esi, [edi+60h]
 
-loc_4D6F24:                             ; CODE XREF: sub_4D6EE0+A8↓j
+loc_4D6F24:                             ; CODE XREF: QG2DObject_Load+A8↓j
                 test    bl, 1
                 jz      short loc_4D6F7E
                 push    58h ; 'X'
@@ -339083,10 +339088,10 @@ loc_4D6F24:                             ; CODE XREF: sub_4D6EE0+A8↓j
                 jmp     short loc_4D6F5E
 ; ---------------------------------------------------------------------------
 
-loc_4D6F5C:                             ; CODE XREF: sub_4D6EE0+67↑j
+loc_4D6F5C:                             ; CODE XREF: QG2DObject_Load+67↑j
                 xor     eax, eax
 
-loc_4D6F5E:                             ; CODE XREF: sub_4D6EE0+7A↑j
+loc_4D6F5E:                             ; CODE XREF: QG2DObject_Load+7A↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    edi
@@ -339096,14 +339101,14 @@ loc_4D6F5E:                             ; CODE XREF: sub_4D6EE0+7A↑j
                 call    dword ptr [edx+4]
                 mov     dword ptr [esi], 0
 
-loc_4D6F7E:                             ; CODE XREF: sub_4D6EE0+47↑j
+loc_4D6F7E:                             ; CODE XREF: QG2DObject_Load+47↑j
                 sar     ebx, 1
                 add     esi, 4
                 add     ebp, 64h ; 'd'
                 test    ebx, ebx
                 jnz     short loc_4D6F24
 
-loc_4D6F8A:                             ; CODE XREF: sub_4D6EE0+3F↑j
+loc_4D6F8A:                             ; CODE XREF: QG2DObject_Load+3F↑j
                 mov     ecx, [esp+1Ch+var_C]
                 mov     dword ptr [edi+5Ch], 0
                 mov     dword ptr [edi+54h], 0
@@ -339115,7 +339120,7 @@ loc_4D6F8A:                             ; CODE XREF: sub_4D6EE0+3F↑j
                 add     esp, 0Ch
                 retn    8
 ; } // starts at 4D6EE0
-sub_4D6EE0      endp
+QG2DObject_Load endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -339228,8 +339233,9 @@ sub_4D6FB0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; puts the current view's graphic on its sub-frame; frame 0x7FFF hides it, -1 is the last
 
-sub_4D7090      proc near               ; DATA XREF: .rdata:00510D84↓o
+QG2DObject_Show proc near               ; DATA XREF: .rdata:00510D84↓o
 
 var_C           = byte ptr -0Ch
 var_8           = byte ptr -8
@@ -339258,8 +339264,8 @@ arg_0           = dword ptr  4
                 push    eax
                 call    NavSet_EntryPoint
 
-loc_4D70CB:                             ; CODE XREF: sub_4D7090+11↑j
-                                        ; sub_4D7090+1A↑j
+loc_4D70CB:                             ; CODE XREF: QG2DObject_Show+11↑j
+                                        ; QG2DObject_Show+1A↑j
                 mov     ebp, [esp+1Ch+arg_0]
                 mov     edx, 1
                 mov     eax, [ebp+14h]
@@ -339278,7 +339284,7 @@ loc_4D70CB:                             ; CODE XREF: sub_4D7090+11↑j
                 dec     ecx
                 mov     [esi+50h], ecx
 
-loc_4D70FB:                             ; CODE XREF: sub_4D7090+5F↑j
+loc_4D70FB:                             ; CODE XREF: QG2DObject_Show+5F↑j
                 mov     eax, [esi+ebx*4+60h]
                 test    eax, eax
                 jnz     short loc_4D711B
@@ -339291,7 +339297,7 @@ loc_4D70FB:                             ; CODE XREF: sub_4D7090+5F↑j
                 call    dword ptr [eax+0Ch]
                 mov     dword ptr [esi+ebx*4+60h], 1
 
-loc_4D711B:                             ; CODE XREF: sub_4D7090+71↑j
+loc_4D711B:                             ; CODE XREF: QG2DObject_Show+71↑j
                 mov     eax, [esi+50h]
                 cmp     eax, 7FFFh
                 jz      short loc_4D7146
@@ -339308,11 +339314,11 @@ loc_4D711B:                             ; CODE XREF: sub_4D7090+71↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4D7146:                             ; CODE XREF: sub_4D7090+93↑j
+loc_4D7146:                             ; CODE XREF: QG2DObject_Show+93↑j
                 mov     dword ptr [edi+44h], 0
                 mov     dword ptr [edi+3Ch], 2
 
-loc_4D7154:                             ; CODE XREF: sub_4D7090+53↑j
+loc_4D7154:                             ; CODE XREF: QG2DObject_Show+53↑j
                 mov     [esi+54h], ebp
                 mov     dword ptr [esi+58h], 1
                 pop     edi
@@ -339321,15 +339327,16 @@ loc_4D7154:                             ; CODE XREF: sub_4D7090+53↑j
                 pop     ebx
                 add     esp, 0Ch
                 retn    4
-sub_4D7090      endp
+QG2DObject_Show endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; plays the graphic toward the target frame: flags 0x21 forward, 0x28 backward
 
-sub_4D7170      proc near               ; DATA XREF: .rdata:00510D88↓o
+QG2DObject_Update proc near             ; DATA XREF: .rdata:00510D88↓o
 
 var_1C          = byte ptr -1Ch
 var_C           = dword ptr -0Ch
@@ -339364,7 +339371,7 @@ var_4           = dword ptr -4
                 dec     ecx
                 mov     [edi+50h], ecx
 
-loc_4D71BF:                             ; CODE XREF: sub_4D7170+43↑j
+loc_4D71BF:                             ; CODE XREF: QG2DObject_Update+43↑j
                 mov     eax, [esi+44h]
                 mov     ecx, [edi+50h]
                 sar     eax, 10h
@@ -339379,7 +339386,7 @@ loc_4D71BF:                             ; CODE XREF: sub_4D7170+43↑j
                 jmp     short loc_4D7220
 ; ---------------------------------------------------------------------------
 
-loc_4D71E2:                             ; CODE XREF: sub_4D7170+5A↑j
+loc_4D71E2:                             ; CODE XREF: QG2DObject_Update+5A↑j
                 jle     short loc_4D71FA
                 shl     ecx, 10h
                 inc     eax
@@ -339390,7 +339397,7 @@ loc_4D71E2:                             ; CODE XREF: sub_4D7170+5A↑j
                 jmp     short loc_4D7220
 ; ---------------------------------------------------------------------------
 
-loc_4D71FA:                             ; CODE XREF: sub_4D7170:loc_4D71E2↑j
+loc_4D71FA:                             ; CODE XREF: QG2DObject_Update:loc_4D71E2↑j
                 mov     ecx, [edi+5Ch]
                 test    ecx, ecx
                 jz      short loc_4D7220
@@ -339404,11 +339411,11 @@ loc_4D71FA:                             ; CODE XREF: sub_4D7170:loc_4D71E2↑j
                 jmp     short loc_4D7220
 ; ---------------------------------------------------------------------------
 
-loc_4D7219:                             ; CODE XREF: sub_4D7170+3E↑j
+loc_4D7219:                             ; CODE XREF: QG2DObject_Update+3E↑j
                 mov     dword ptr [esi+3Ch], 2
 
-loc_4D7220:                             ; CODE XREF: sub_4D7170+70↑j
-                                        ; sub_4D7170+88↑j ...
+loc_4D7220:                             ; CODE XREF: QG2DObject_Update+70↑j
+                                        ; QG2DObject_Update+88↑j ...
                 mov     eax, [edi+58h]
                 mov     dword ptr [edi+5Ch], 0
                 test    eax, eax
@@ -339436,7 +339443,7 @@ loc_4D7220:                             ; CODE XREF: sub_4D7170+70↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4D726E:                             ; CODE XREF: sub_4D7170+BE↑j
+loc_4D726E:                             ; CODE XREF: QG2DObject_Update+BE↑j
                 push    0
                 mov     ecx, esi
                 call    dword ptr [eax+14h]
@@ -339452,8 +339459,8 @@ loc_4D726E:                             ; CODE XREF: sub_4D7170+BE↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
 
-loc_4D7296:                             ; CODE XREF: sub_4D7170+30↑j
-                                        ; sub_4D7170+107↑j
+loc_4D7296:                             ; CODE XREF: QG2DObject_Update+30↑j
+                                        ; QG2DObject_Update+107↑j
                 mov     ecx, [esp+24h+var_C]
                 pop     edi
                 mov     al, 1
@@ -339462,7 +339469,7 @@ loc_4D7296:                             ; CODE XREF: sub_4D7170+30↑j
                 add     esp, 1Ch
                 retn
 ; } // starts at 4D7170
-sub_4D7170      endp
+QG2DObject_Update endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340492,9 +340499,10 @@ loc_4D7A98:                             ; CODE XREF: .text:004D7A8D↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (id, value): a world object that is only a number (+0x1C)
 
-sub_4D7AA0      proc near               ; CODE XREF: sub_4D8830+50D↓p
-                                        ; sub_4D8830+8DF↓p ...
+QGWorldValue_ctor proc near             ; CODE XREF: QGWorldMgr_BuildWorld+50D↓p
+                                        ; QGWorldMgr_BuildWorld+8DF↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -340511,7 +340519,7 @@ arg_4           = dword ptr  8
                 mov     eax, esi
                 pop     esi
                 retn    8
-sub_4D7AA0      endp
+QGWorldValue_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340618,8 +340626,9 @@ sub_4D7B60      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; 0x23B next id, then 0x85 lists of 12 bytes, one per room number of the table at 0x510C00
 
-sub_4D7B70      proc near               ; CODE XREF: QGApp_Run+371↑p
+QGWorldMgr_ctor proc near               ; CODE XREF: QGApp_Run+371↑p
                 push    esi
                 mov     esi, ecx
                 push    offset sub_4D8690 ; void (__thiscall *)(void *)
@@ -340633,7 +340642,7 @@ sub_4D7B70      proc near               ; CODE XREF: QGApp_Run+371↑p
                 mov     eax, esi
                 pop     esi
                 retn
-sub_4D7B70      endp
+QGWorldMgr_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340691,9 +340700,10 @@ sub_4D7BC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Add(room, object, flags): into the current scene if the room is current, else onto the room's list
 
-; int __stdcall sub_4D7BF0(int pExceptionObject, int, int)
-sub_4D7BF0      proc near               ; CODE XREF: QGNet_HandleMessage+46B↑p
+; int __stdcall QGWorldMgr_Add(int pExceptionObject, int, int)
+QGWorldMgr_Add  proc near               ; CODE XREF: QGNet_HandleMessage+46B↑p
                                         ; QGWorldMgr_CreateObject+2A3↓p ...
 
 pExceptionObject= dword ptr  4
@@ -340718,8 +340728,8 @@ arg_8           = dword ptr  0Ch
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4D7C1E:                             ; CODE XREF: sub_4D7BF0+14↑j
-                                        ; sub_4D7BF0+19↑j
+loc_4D7C1E:                             ; CODE XREF: QGWorldMgr_Add+14↑j
+                                        ; QGWorldMgr_Add+19↑j
                 push    eax             ; pExceptionObject
                 call    sub_4D8240
                 lea     ecx, [eax+eax*2]
@@ -340738,13 +340748,13 @@ loc_4D7C1E:                             ; CODE XREF: sub_4D7BF0+14↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4D7C4D:                             ; CODE XREF: sub_4D7BF0+48↑j
+loc_4D7C4D:                             ; CODE XREF: QGWorldMgr_Add+48↑j
                 mov     [eax+8], ecx
                 mov     [eax+4], ecx
                 mov     [ecx+0Ch], eax
                 pop     esi
                 retn    0Ch
-sub_4D7BF0      endp
+QGWorldMgr_Add  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -341009,7 +341019,7 @@ loc_4D7EEA:                             ; CODE XREF: QGWorldMgr_CreateObject+67�
                 push    esi             ; int
                 push    eax             ; pExceptionObject
                 mov     ecx, edi
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+44h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -341073,9 +341083,10 @@ sub_4D7F40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (room, a, b, name, tree, flags): a QGCharacter, named and added
 
-; int __stdcall sub_4D7F80(int pExceptionObject, int, int, int, int, int)
-sub_4D7F80      proc near               ; CODE XREF: QGNet_HandleMessage+915↑p
+; int __stdcall QGWorldMgr_NewCharacter(int pExceptionObject, int, int, int, int, int)
+QGWorldMgr_NewCharacter proc near       ; CODE XREF: QGNet_HandleMessage+915↑p
                                         ; QGNet_HandleMessage+A24↑p ...
 
 var_10          = dword ptr -10h
@@ -341118,10 +341129,10 @@ arg_14          = dword ptr  18h
                 jmp     short loc_4D7FCF
 ; ---------------------------------------------------------------------------
 
-loc_4D7FCD:                             ; CODE XREF: sub_4D7F80+36↑j
+loc_4D7FCD:                             ; CODE XREF: QGWorldMgr_NewCharacter+36↑j
                 xor     esi, esi
 
-loc_4D7FCF:                             ; CODE XREF: sub_4D7F80+4B↑j
+loc_4D7FCF:                             ; CODE XREF: QGWorldMgr_NewCharacter+4B↑j
                 mov     ecx, [esp+1Ch+arg_10]
                 mov     eax, [esi+10h]
                 lea     edi, [esi+10h]
@@ -341134,7 +341145,7 @@ loc_4D7FCF:                             ; CODE XREF: sub_4D7F80+4B↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_4D7FF6:                             ; CODE XREF: sub_4D7F80+80↓j
+loc_4D7FF6:                             ; CODE XREF: QGWorldMgr_NewCharacter+80↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -341151,7 +341162,7 @@ loc_4D7FF6:                             ; CODE XREF: sub_4D7F80+80↓j
                 push    eax             ; int
                 mov     eax, [esp+24h+pExceptionObject]
                 push    eax             ; pExceptionObject
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+1Ch+var_C]
                 mov     eax, esi
                 pop     edi
@@ -341161,16 +341172,17 @@ loc_4D7FF6:                             ; CODE XREF: sub_4D7F80+80↓j
                 add     esp, 10h
                 retn    18h
 ; } // starts at 4D7F80
-sub_4D7F80      endp
+QGWorldMgr_NewCharacter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (room, a, b, tree, c, flags): the object of sub_474620, added (?)
 
-; int __stdcall sub_4D8040(int pExceptionObject, int, int, int, int, int)
-sub_4D8040      proc near               ; CODE XREF: QGNet_HandleMessage+B2C↑p
+; int __stdcall QGWorldMgr_NewActor(int pExceptionObject, int, int, int, int, int)
+QGWorldMgr_NewActor proc near           ; CODE XREF: QGNet_HandleMessage+B2C↑p
                                         ; QGNet_HandleMessage+D01↑p ...
 
 var_10          = dword ptr -10h
@@ -341213,7 +341225,7 @@ arg_14          = dword ptr  18h
                 call    sub_474620
                 mov     esi, eax
 
-loc_4D808A:                             ; CODE XREF: sub_4D8040+30↑j
+loc_4D808A:                             ; CODE XREF: QGWorldMgr_NewActor+30↑j
                 mov     eax, [esp+18h+arg_C]
                 mov     edx, [esi]
                 push    eax
@@ -341228,7 +341240,7 @@ loc_4D808A:                             ; CODE XREF: sub_4D8040+30↑j
                 push    edx             ; pExceptionObject
                 mov     ecx, edi
                 mov     dword ptr [esi+64h], 3FB55555h
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+18h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -341237,7 +341249,7 @@ loc_4D808A:                             ; CODE XREF: sub_4D8040+30↑j
                 add     esp, 10h
                 retn    18h
 ; } // starts at 4D8040
-sub_4D8040      endp
+QGWorldMgr_NewActor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -341329,7 +341341,7 @@ loc_4D812A:                             ; CODE XREF: sub_4D80E0+30↑j
                 mov     ecx, edi
                 mov     [esi+5Ch], eax
                 mov     dword ptr [esi+64h], 3FB55555h
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+18h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -341398,7 +341410,7 @@ loc_4D8213:                             ; CODE XREF: sub_4D81C0+4F↑j
                 push    edx             ; pExceptionObject
                 mov     ecx, edi
                 mov     [esp+24h+var_4], 0FFFFFFFFh
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+18h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -341470,9 +341482,10 @@ sub_4D8240      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Find(room or -1, id): the object with that id (+0x14), NULL if none
 
-; int __stdcall sub_4D82B0(int pExceptionObject, int)
-sub_4D82B0      proc near               ; CODE XREF: sub_408200+5B↑p
+; int __stdcall QGWorldMgr_Find(int pExceptionObject, int)
+QGWorldMgr_Find proc near               ; CODE XREF: sub_408200+5B↑p
                                         ; sub_425D40+19E↑p ...
 
 pExceptionObject= dword ptr  4
@@ -341497,33 +341510,33 @@ arg_4           = dword ptr  8
                 test    eax, eax
                 jz      short loc_4D82E8
 
-loc_4D82DC:                             ; CODE XREF: sub_4D82B0+36↓j
+loc_4D82DC:                             ; CODE XREF: QGWorldMgr_Find+36↓j
                 cmp     [eax+14h], ebx
                 jz      short loc_4D833C
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_4D82DC
 
-loc_4D82E8:                             ; CODE XREF: sub_4D82B0+2A↑j
+loc_4D82E8:                             ; CODE XREF: QGWorldMgr_Find+2A↑j
                 xor     ecx, ecx
                 lea     edx, [esi+8]
 
-loc_4D82ED:                             ; CODE XREF: sub_4D82B0+5D↓j
+loc_4D82ED:                             ; CODE XREF: QGWorldMgr_Find+5D↓j
                 cmp     ecx, edi
                 jz      short loc_4D8303
                 mov     eax, [edx]
                 test    eax, eax
                 jz      short loc_4D8303
 
-loc_4D82F7:                             ; CODE XREF: sub_4D82B0+51↓j
+loc_4D82F7:                             ; CODE XREF: QGWorldMgr_Find+51↓j
                 cmp     [eax+14h], ebx
                 jz      short loc_4D833C
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_4D82F7
 
-loc_4D8303:                             ; CODE XREF: sub_4D82B0+3F↑j
-                                        ; sub_4D82B0+45↑j
+loc_4D8303:                             ; CODE XREF: QGWorldMgr_Find+3F↑j
+                                        ; QGWorldMgr_Find+45↑j
                 inc     ecx
                 add     edx, 0Ch
                 cmp     ecx, 85h
@@ -341535,38 +341548,38 @@ loc_4D8303:                             ; CODE XREF: sub_4D82B0+3F↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4D8317:                             ; CODE XREF: sub_4D82B0+14↑j
+loc_4D8317:                             ; CODE XREF: QGWorldMgr_Find+14↑j
                 xor     edx, edx
                 lea     ecx, [esi+8]
 
-loc_4D831C:                             ; CODE XREF: sub_4D82B0+88↓j
+loc_4D831C:                             ; CODE XREF: QGWorldMgr_Find+88↓j
                 mov     eax, [ecx]
                 test    eax, eax
                 jz      short loc_4D832E
 
-loc_4D8322:                             ; CODE XREF: sub_4D82B0+7C↓j
+loc_4D8322:                             ; CODE XREF: QGWorldMgr_Find+7C↓j
                 cmp     [eax+14h], ebx
                 jz      short loc_4D833C
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_4D8322
 
-loc_4D832E:                             ; CODE XREF: sub_4D82B0+70↑j
+loc_4D832E:                             ; CODE XREF: QGWorldMgr_Find+70↑j
                 inc     edx
                 add     ecx, 0Ch
                 cmp     edx, 85h
                 jl      short loc_4D831C
 
-loc_4D833A:                             ; CODE XREF: sub_4D82B0+C↑j
+loc_4D833A:                             ; CODE XREF: QGWorldMgr_Find+C↑j
                 xor     eax, eax
 
-loc_4D833C:                             ; CODE XREF: sub_4D82B0+2F↑j
-                                        ; sub_4D82B0+4A↑j ...
+loc_4D833C:                             ; CODE XREF: QGWorldMgr_Find+2F↑j
+                                        ; QGWorldMgr_Find+4A↑j ...
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    8
-sub_4D82B0      endp
+QGWorldMgr_Find endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -342030,7 +342043,7 @@ sub_4D85C0      endp
 
 
 ; void __thiscall sub_4D8690(void *)
-sub_4D8690      proc near               ; DATA XREF: sub_4D7B70+3↑o
+sub_4D8690      proc near               ; DATA XREF: QGWorldMgr_ctor+3↑o
                                         ; sub_4D7BA0↑o
                 push    esi
                 mov     esi, ecx
@@ -342126,17 +342139,17 @@ loc_4D873C:                             ; CODE XREF: .text:004D8731↑j
                 retn    4
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D6B20
+; START OF FUNCTION CHUNK FOR QG2DObject_ctorFull
 ;   ADDITIONAL PARENT FUNCTION QG2DObject_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_4D6BF0
 
 loc_4D8750:                             ; CODE XREF: QG2DObject_ctor+2F0F9↓j
-                                        ; sub_4D6B20+2F069↓j ...
+                                        ; QG2DObject_ctorFull+2F069↓j ...
 ; __unwind { // SEH_4D6BF0
                 mov     dword ptr [ecx], offset off_510DA0
                 retn
 ; } // starts at 4D8750
-; END OF FUNCTION CHUNK FOR sub_4D6B20
+; END OF FUNCTION CHUNK FOR QG2DObject_ctorFull
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -342147,7 +342160,7 @@ loc_4D8750:                             ; CODE XREF: QG2DObject_ctor+2F0F9↓j
 
 ; void __thiscall unknown_libname_3(void *)
 unknown_libname_3 proc near             ; DATA XREF: QG2DObject_ctor+4B↑o
-                                        ; sub_4D6B20+46↑o
+                                        ; QG2DObject_ctorFull+46↑o
                 mov     eax, ecx
                 mov     dword ptr [eax], 0
                 retn
@@ -342205,7 +342218,7 @@ loc_4D87C1:                             ; CODE XREF: .text:004D87AF↑j
 ; Attributes: library function
 
 ; exception *__thiscall exception::exception(exception *__hidden this)
-??0exception@@QAE@XZ proc near          ; DATA XREF: sub_4D7B70+8↑o
+??0exception@@QAE@XZ proc near          ; DATA XREF: QGWorldMgr_ctor+8↑o
                 mov     eax, ecx
                 xor     ecx, ecx
                 mov     dword ptr [eax], offset off_510EB8
@@ -342249,8 +342262,9 @@ loc_4D881D:                             ; CODE XREF: .text:004D8812↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; the new game's world: every picture, character, plain object and owner's stock (tools/worlddata.py records it)
 
-sub_4D8830      proc near               ; CODE XREF: QGApp_GiveStartingKit+BEF↑p
+QGWorldMgr_BuildWorld proc near         ; CODE XREF: QGApp_GiveStartingKit+BEF↑p
                                         ; QGApp_GiveStartingKit+C1E↑p
 
 var_BC          = dword ptr -0BCh
@@ -342295,7 +342309,7 @@ var_4           = dword ptr -4
                 setnz   al
                 mov     [esp+0CCh+var_AC], eax
 
-loc_4D886C:                             ; CODE XREF: sub_4D8830+54↓j
+loc_4D886C:                             ; CODE XREF: QGWorldMgr_BuildWorld+54↓j
                 mov     ecx, g_inventory
                 push    2
                 push    0FAh
@@ -342331,14 +342345,14 @@ loc_4D886C:                             ; CODE XREF: sub_4D8830+54↓j
                 jmp     short loc_4D88E9
 ; ---------------------------------------------------------------------------
 
-loc_4D88DB:                             ; CODE XREF: sub_4D8830+99↑j
+loc_4D88DB:                             ; CODE XREF: QGWorldMgr_BuildWorld+99↑j
                 mov     eax, [ecx]
                 push    2
                 push    1
                 push    18AFBh
                 call    dword ptr [eax+10h]
 
-loc_4D88E9:                             ; CODE XREF: sub_4D8830+A9↑j
+loc_4D88E9:                             ; CODE XREF: QGWorldMgr_BuildWorld+A9↑j
                 mov     ecx, g_inventory
                 push    3
                 push    0FAh
@@ -342497,7 +342511,7 @@ loc_4D88E9:                             ; CODE XREF: sub_4D8830+A9↑j
                 call    dword ptr [eax+10h]
                 mov     edi, 5
 
-loc_4D8B14:                             ; CODE XREF: sub_4D8830+2F9↓j
+loc_4D8B14:                             ; CODE XREF: QGWorldMgr_BuildWorld+2F9↓j
                 mov     ecx, g_inventory
                 push    0Ah
                 push    1
@@ -342508,7 +342522,7 @@ loc_4D8B14:                             ; CODE XREF: sub_4D8830+2F9↓j
                 jnz     short loc_4D8B14
                 mov     edi, 5
 
-loc_4D8B30:                             ; CODE XREF: sub_4D8830+315↓j
+loc_4D8B30:                             ; CODE XREF: QGWorldMgr_BuildWorld+315↓j
                 mov     ecx, g_inventory
                 push    0Ah
                 push    1
@@ -342519,7 +342533,7 @@ loc_4D8B30:                             ; CODE XREF: sub_4D8830+315↓j
                 jnz     short loc_4D8B30
                 mov     edi, 5
 
-loc_4D8B4C:                             ; CODE XREF: sub_4D8830+331↓j
+loc_4D8B4C:                             ; CODE XREF: QGWorldMgr_BuildWorld+331↓j
                 mov     ecx, g_inventory
                 push    0Ah
                 push    1
@@ -342530,7 +342544,7 @@ loc_4D8B4C:                             ; CODE XREF: sub_4D8830+331↓j
                 jnz     short loc_4D8B4C
                 mov     edi, 5
 
-loc_4D8B68:                             ; CODE XREF: sub_4D8830+34D↓j
+loc_4D8B68:                             ; CODE XREF: QGWorldMgr_BuildWorld+34D↓j
                 mov     ecx, g_inventory
                 push    0Ah
                 push    1
@@ -342571,7 +342585,7 @@ loc_4D8B68:                             ; CODE XREF: sub_4D8830+34D↓j
                 call    dword ptr [edx+10h]
                 mov     edi, ebx
 
-loc_4D8BE5:                             ; CODE XREF: sub_4D8830+3CD↓j
+loc_4D8BE5:                             ; CODE XREF: QGWorldMgr_BuildWorld+3CD↓j
                 mov     ecx, g_inventory
                 push    0Dh
                 push    0FAh
@@ -342582,7 +342596,7 @@ loc_4D8BE5:                             ; CODE XREF: sub_4D8830+3CD↓j
                 jnz     short loc_4D8BE5
                 mov     edi, 4
 
-loc_4D8C04:                             ; CODE XREF: sub_4D8830+3EC↓j
+loc_4D8C04:                             ; CODE XREF: QGWorldMgr_BuildWorld+3EC↓j
                 mov     ecx, g_inventory
                 push    0Eh
                 push    0FAh
@@ -342627,10 +342641,10 @@ loc_4D8C04:                             ; CODE XREF: sub_4D8830+3EC↓j
                 jmp     short loc_4D8C9E
 ; ---------------------------------------------------------------------------
 
-loc_4D8C9A:                             ; CODE XREF: sub_4D8830+456↑j
+loc_4D8C9A:                             ; CODE XREF: QGWorldMgr_BuildWorld+456↑j
                 mov     [esp+0CCh+var_B4], ebp
 
-loc_4D8C9E:                             ; CODE XREF: sub_4D8830+468↑j
+loc_4D8C9E:                             ; CODE XREF: QGWorldMgr_BuildWorld+468↑j
                 mov     edx, [edi]
                 push    1
                 push    2Bh ; '+'
@@ -342685,20 +342699,20 @@ loc_4D8C9E:                             ; CODE XREF: sub_4D8830+468↑j
                 push    32h ; '2'
                 push    0
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D8D46
 ; ---------------------------------------------------------------------------
 
-loc_4D8D44:                             ; CODE XREF: sub_4D8830+505↑j
+loc_4D8D44:                             ; CODE XREF: QGWorldMgr_BuildWorld+505↑j
                 xor     eax, eax
 
-loc_4D8D46:                             ; CODE XREF: sub_4D8830+512↑j
+loc_4D8D46:                             ; CODE XREF: QGWorldMgr_BuildWorld+512↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0               ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342713,20 +342727,20 @@ loc_4D8D46:                             ; CODE XREF: sub_4D8830+512↑j
                 push    5Fh ; '_'
                 push    1
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8D93
 ; ---------------------------------------------------------------------------
 
-loc_4D8D91:                             ; CODE XREF: sub_4D8830+54D↑j
+loc_4D8D91:                             ; CODE XREF: QGWorldMgr_BuildWorld+54D↑j
                 xor     eax, eax
 
-loc_4D8D93:                             ; CODE XREF: sub_4D8830+55F↑j
+loc_4D8D93:                             ; CODE XREF: QGWorldMgr_BuildWorld+55F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0C8h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342741,20 +342755,20 @@ loc_4D8D93:                             ; CODE XREF: sub_4D8830+55F↑j
                 push    5Eh ; '^'
                 push    2
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8DE3
 ; ---------------------------------------------------------------------------
 
-loc_4D8DE1:                             ; CODE XREF: sub_4D8830+59D↑j
+loc_4D8DE1:                             ; CODE XREF: QGWorldMgr_BuildWorld+59D↑j
                 xor     eax, eax
 
-loc_4D8DE3:                             ; CODE XREF: sub_4D8830+5AF↑j
+loc_4D8DE3:                             ; CODE XREF: QGWorldMgr_BuildWorld+5AF↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0C8h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342769,20 +342783,20 @@ loc_4D8DE3:                             ; CODE XREF: sub_4D8830+5AF↑j
                 push    57h ; 'W'
                 push    3
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8E33
 ; ---------------------------------------------------------------------------
 
-loc_4D8E31:                             ; CODE XREF: sub_4D8830+5ED↑j
+loc_4D8E31:                             ; CODE XREF: QGWorldMgr_BuildWorld+5ED↑j
                 xor     eax, eax
 
-loc_4D8E33:                             ; CODE XREF: sub_4D8830+5FF↑j
+loc_4D8E33:                             ; CODE XREF: QGWorldMgr_BuildWorld+5FF↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0C8h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342797,20 +342811,20 @@ loc_4D8E33:                             ; CODE XREF: sub_4D8830+5FF↑j
                 push    63h ; 'c'
                 push    6
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8E84
 ; ---------------------------------------------------------------------------
 
-loc_4D8E82:                             ; CODE XREF: sub_4D8830+63D↑j
+loc_4D8E82:                             ; CODE XREF: QGWorldMgr_BuildWorld+63D↑j
                 xor     eax, eax
 
-loc_4D8E84:                             ; CODE XREF: sub_4D8830+650↑j
+loc_4D8E84:                             ; CODE XREF: QGWorldMgr_BuildWorld+650↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342825,20 +342839,20 @@ loc_4D8E84:                             ; CODE XREF: sub_4D8830+650↑j
                 push    60h ; '`'
                 push    7
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8ED4
 ; ---------------------------------------------------------------------------
 
-loc_4D8ED2:                             ; CODE XREF: sub_4D8830+68E↑j
+loc_4D8ED2:                             ; CODE XREF: QGWorldMgr_BuildWorld+68E↑j
                 xor     eax, eax
 
-loc_4D8ED4:                             ; CODE XREF: sub_4D8830+6A0↑j
+loc_4D8ED4:                             ; CODE XREF: QGWorldMgr_BuildWorld+6A0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342853,20 +342867,20 @@ loc_4D8ED4:                             ; CODE XREF: sub_4D8830+6A0↑j
                 push    5Eh ; '^'
                 push    8
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8F24
 ; ---------------------------------------------------------------------------
 
-loc_4D8F22:                             ; CODE XREF: sub_4D8830+6DE↑j
+loc_4D8F22:                             ; CODE XREF: QGWorldMgr_BuildWorld+6DE↑j
                 xor     eax, eax
 
-loc_4D8F24:                             ; CODE XREF: sub_4D8830+6F0↑j
+loc_4D8F24:                             ; CODE XREF: QGWorldMgr_BuildWorld+6F0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342881,20 +342895,20 @@ loc_4D8F24:                             ; CODE XREF: sub_4D8830+6F0↑j
                 push    62h ; 'b'
                 push    9
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8F74
 ; ---------------------------------------------------------------------------
 
-loc_4D8F72:                             ; CODE XREF: sub_4D8830+72E↑j
+loc_4D8F72:                             ; CODE XREF: QGWorldMgr_BuildWorld+72E↑j
                 xor     eax, eax
 
-loc_4D8F74:                             ; CODE XREF: sub_4D8830+740↑j
+loc_4D8F74:                             ; CODE XREF: QGWorldMgr_BuildWorld+740↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342909,20 +342923,20 @@ loc_4D8F74:                             ; CODE XREF: sub_4D8830+740↑j
                 push    63h ; 'c'
                 push    0Ah
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D8FC4
 ; ---------------------------------------------------------------------------
 
-loc_4D8FC2:                             ; CODE XREF: sub_4D8830+77E↑j
+loc_4D8FC2:                             ; CODE XREF: QGWorldMgr_BuildWorld+77E↑j
                 xor     eax, eax
 
-loc_4D8FC4:                             ; CODE XREF: sub_4D8830+790↑j
+loc_4D8FC4:                             ; CODE XREF: QGWorldMgr_BuildWorld+790↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -342937,20 +342951,20 @@ loc_4D8FC4:                             ; CODE XREF: sub_4D8830+790↑j
                 push    54h ; 'T'
                 push    0Bh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9014
 ; ---------------------------------------------------------------------------
 
-loc_4D9012:                             ; CODE XREF: sub_4D8830+7CE↑j
+loc_4D9012:                             ; CODE XREF: QGWorldMgr_BuildWorld+7CE↑j
                 xor     eax, eax
 
-loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
+loc_4D9014:                             ; CODE XREF: QGWorldMgr_BuildWorld+7E0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    5               ; int
                 push    17h             ; int
@@ -342958,7 +342972,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    0Ch             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    0               ; int
                 push    5               ; int
                 push    36h ; '6'       ; int
@@ -342966,7 +342980,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    0Dh             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    0               ; int
                 push    5               ; int
                 push    37h ; '7'       ; int
@@ -342974,7 +342988,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    0Eh             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    0               ; int
                 push    5               ; int
                 push    38h ; '8'       ; int
@@ -342982,7 +342996,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    0Fh             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    0               ; int
                 push    5               ; int
                 push    39h ; '9'       ; int
@@ -342990,7 +343004,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    10h             ; int
                 push    0D2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    0               ; int
                 push    1               ; int
                 push    edi             ; int
@@ -342998,7 +343012,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    11h             ; int
                 push    0DCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 lea     ecx, [eax+10h]
                 push    3
                 mov     eax, [ecx]
@@ -343010,7 +343024,7 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    12h             ; int
                 push    0DCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    3
@@ -343025,20 +343039,20 @@ loc_4D9014:                             ; CODE XREF: sub_4D8830+7E0↑j
                 push    0
                 push    15h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9118
 ; ---------------------------------------------------------------------------
 
-loc_4D9116:                             ; CODE XREF: sub_4D8830+8D7↑j
+loc_4D9116:                             ; CODE XREF: QGWorldMgr_BuildWorld+8D7↑j
                 xor     eax, eax
 
-loc_4D9118:                             ; CODE XREF: sub_4D8830+8E4↑j
+loc_4D9118:                             ; CODE XREF: QGWorldMgr_BuildWorld+8E4↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0DCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343053,20 +343067,20 @@ loc_4D9118:                             ; CODE XREF: sub_4D8830+8E4↑j
                 push    63h ; 'c'
                 push    16h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9168
 ; ---------------------------------------------------------------------------
 
-loc_4D9166:                             ; CODE XREF: sub_4D8830+922↑j
+loc_4D9166:                             ; CODE XREF: QGWorldMgr_BuildWorld+922↑j
                 xor     eax, eax
 
-loc_4D9168:                             ; CODE XREF: sub_4D8830+934↑j
+loc_4D9168:                             ; CODE XREF: QGWorldMgr_BuildWorld+934↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0DCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343081,20 +343095,20 @@ loc_4D9168:                             ; CODE XREF: sub_4D8830+934↑j
                 push    5Bh ; '['
                 push    17h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D91B8
 ; ---------------------------------------------------------------------------
 
-loc_4D91B6:                             ; CODE XREF: sub_4D8830+972↑j
+loc_4D91B6:                             ; CODE XREF: QGWorldMgr_BuildWorld+972↑j
                 xor     eax, eax
 
-loc_4D91B8:                             ; CODE XREF: sub_4D8830+984↑j
+loc_4D91B8:                             ; CODE XREF: QGWorldMgr_BuildWorld+984↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0DCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+0CCh+var_B4]
                 push    1
                 push    1
@@ -343116,20 +343130,20 @@ loc_4D91B8:                             ; CODE XREF: sub_4D8830+984↑j
                 push    60h ; '`'
                 push    1Fh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D921A
 ; ---------------------------------------------------------------------------
 
-loc_4D9218:                             ; CODE XREF: sub_4D8830+9D4↑j
+loc_4D9218:                             ; CODE XREF: QGWorldMgr_BuildWorld+9D4↑j
                 xor     eax, eax
 
-loc_4D921A:                             ; CODE XREF: sub_4D8830+9E6↑j
+loc_4D921A:                             ; CODE XREF: QGWorldMgr_BuildWorld+9E6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343144,20 +343158,20 @@ loc_4D921A:                             ; CODE XREF: sub_4D8830+9E6↑j
                 push    63h ; 'c'
                 push    20h ; ' '
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D926A
 ; ---------------------------------------------------------------------------
 
-loc_4D9268:                             ; CODE XREF: sub_4D8830+A24↑j
+loc_4D9268:                             ; CODE XREF: QGWorldMgr_BuildWorld+A24↑j
                 xor     eax, eax
 
-loc_4D926A:                             ; CODE XREF: sub_4D8830+A36↑j
+loc_4D926A:                             ; CODE XREF: QGWorldMgr_BuildWorld+A36↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343172,20 +343186,20 @@ loc_4D926A:                             ; CODE XREF: sub_4D8830+A36↑j
                 push    5Fh ; '_'
                 push    21h ; '!'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D92BA
 ; ---------------------------------------------------------------------------
 
-loc_4D92B8:                             ; CODE XREF: sub_4D8830+A74↑j
+loc_4D92B8:                             ; CODE XREF: QGWorldMgr_BuildWorld+A74↑j
                 xor     eax, eax
 
-loc_4D92BA:                             ; CODE XREF: sub_4D8830+A86↑j
+loc_4D92BA:                             ; CODE XREF: QGWorldMgr_BuildWorld+A86↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343200,20 +343214,20 @@ loc_4D92BA:                             ; CODE XREF: sub_4D8830+A86↑j
                 push    61h ; 'a'
                 push    23h ; '#'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D930A
 ; ---------------------------------------------------------------------------
 
-loc_4D9308:                             ; CODE XREF: sub_4D8830+AC4↑j
+loc_4D9308:                             ; CODE XREF: QGWorldMgr_BuildWorld+AC4↑j
                 xor     eax, eax
 
-loc_4D930A:                             ; CODE XREF: sub_4D8830+AD6↑j
+loc_4D930A:                             ; CODE XREF: QGWorldMgr_BuildWorld+AD6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343228,20 +343242,20 @@ loc_4D930A:                             ; CODE XREF: sub_4D8830+AD6↑j
                 push    62h ; 'b'
                 push    25h ; '%'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D935A
 ; ---------------------------------------------------------------------------
 
-loc_4D9358:                             ; CODE XREF: sub_4D8830+B14↑j
+loc_4D9358:                             ; CODE XREF: QGWorldMgr_BuildWorld+B14↑j
                 xor     eax, eax
 
-loc_4D935A:                             ; CODE XREF: sub_4D8830+B26↑j
+loc_4D935A:                             ; CODE XREF: QGWorldMgr_BuildWorld+B26↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343256,20 +343270,20 @@ loc_4D935A:                             ; CODE XREF: sub_4D8830+B26↑j
                 push    0
                 push    24h ; '$'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D93AA
 ; ---------------------------------------------------------------------------
 
-loc_4D93A8:                             ; CODE XREF: sub_4D8830+B64↑j
+loc_4D93A8:                             ; CODE XREF: QGWorldMgr_BuildWorld+B64↑j
                 xor     eax, eax
 
-loc_4D93AA:                             ; CODE XREF: sub_4D8830+B76↑j
+loc_4D93AA:                             ; CODE XREF: QGWorldMgr_BuildWorld+B76↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343284,20 +343298,20 @@ loc_4D93AA:                             ; CODE XREF: sub_4D8830+B76↑j
                 push    5Eh ; '^'
                 push    22h ; '"'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D93F6
 ; ---------------------------------------------------------------------------
 
-loc_4D93F4:                             ; CODE XREF: sub_4D8830+BB0↑j
+loc_4D93F4:                             ; CODE XREF: QGWorldMgr_BuildWorld+BB0↑j
                 xor     eax, eax
 
-loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
+loc_4D93F6:                             ; CODE XREF: QGWorldMgr_BuildWorld+BC2↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    13h             ; int
                 push    edi             ; int
@@ -343305,7 +343319,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    26h ; '&'       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ebx, [esp+0CCh+var_AC]
                 test    ebx, ebx
                 jz      loc_4D94D2
@@ -343323,7 +343337,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    27h ; '''       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2Ch ; ','       ; int
                 push    edi             ; int
@@ -343331,7 +343345,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    28h ; '('       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2Dh ; '-'       ; int
                 push    edi             ; int
@@ -343339,7 +343353,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    29h ; ')'       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2Eh ; '.'       ; int
                 push    edi             ; int
@@ -343347,7 +343361,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    2Ah ; '*'       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2Fh ; '/'       ; int
                 push    edi             ; int
@@ -343355,7 +343369,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    2Bh ; '+'       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    30h ; '0'       ; int
                 push    edi             ; int
@@ -343363,7 +343377,7 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    2Ch ; ','       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    31h ; '1'       ; int
                 push    edi             ; int
@@ -343371,9 +343385,9 @@ loc_4D93F6:                             ; CODE XREF: sub_4D8830+BC2↑j
                 push    2Dh ; '-'       ; int
                 push    0E6h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
 
-loc_4D94D2:                             ; CODE XREF: sub_4D8830+BF7↑j
+loc_4D94D2:                             ; CODE XREF: QGWorldMgr_BuildWorld+BF7↑j
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343384,20 +343398,20 @@ loc_4D94D2:                             ; CODE XREF: sub_4D8830+BF7↑j
                 push    0
                 push    2Eh ; '.'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D94FE
 ; ---------------------------------------------------------------------------
 
-loc_4D94FC:                             ; CODE XREF: sub_4D8830+CBD↑j
+loc_4D94FC:                             ; CODE XREF: QGWorldMgr_BuildWorld+CBD↑j
                 xor     eax, eax
 
-loc_4D94FE:                             ; CODE XREF: sub_4D8830+CCA↑j
+loc_4D94FE:                             ; CODE XREF: QGWorldMgr_BuildWorld+CCA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343408,20 +343422,20 @@ loc_4D94FE:                             ; CODE XREF: sub_4D8830+CCA↑j
                 push    0
                 push    2Fh ; '/'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9540
 ; ---------------------------------------------------------------------------
 
-loc_4D953E:                             ; CODE XREF: sub_4D8830+CFF↑j
+loc_4D953E:                             ; CODE XREF: QGWorldMgr_BuildWorld+CFF↑j
                 xor     eax, eax
 
-loc_4D9540:                             ; CODE XREF: sub_4D8830+D0C↑j
+loc_4D9540:                             ; CODE XREF: QGWorldMgr_BuildWorld+D0C↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343432,20 +343446,20 @@ loc_4D9540:                             ; CODE XREF: sub_4D8830+D0C↑j
                 push    0
                 push    30h ; '0'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9582
 ; ---------------------------------------------------------------------------
 
-loc_4D9580:                             ; CODE XREF: sub_4D8830+D41↑j
+loc_4D9580:                             ; CODE XREF: QGWorldMgr_BuildWorld+D41↑j
                 xor     eax, eax
 
-loc_4D9582:                             ; CODE XREF: sub_4D8830+D4E↑j
+loc_4D9582:                             ; CODE XREF: QGWorldMgr_BuildWorld+D4E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343456,20 +343470,20 @@ loc_4D9582:                             ; CODE XREF: sub_4D8830+D4E↑j
                 push    0
                 push    31h ; '1'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D95C4
 ; ---------------------------------------------------------------------------
 
-loc_4D95C2:                             ; CODE XREF: sub_4D8830+D83↑j
+loc_4D95C2:                             ; CODE XREF: QGWorldMgr_BuildWorld+D83↑j
                 xor     eax, eax
 
-loc_4D95C4:                             ; CODE XREF: sub_4D8830+D90↑j
+loc_4D95C4:                             ; CODE XREF: QGWorldMgr_BuildWorld+D90↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343480,20 +343494,20 @@ loc_4D95C4:                             ; CODE XREF: sub_4D8830+D90↑j
                 push    0
                 push    32h ; '2'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9606
 ; ---------------------------------------------------------------------------
 
-loc_4D9604:                             ; CODE XREF: sub_4D8830+DC5↑j
+loc_4D9604:                             ; CODE XREF: QGWorldMgr_BuildWorld+DC5↑j
                 xor     eax, eax
 
-loc_4D9606:                             ; CODE XREF: sub_4D8830+DD2↑j
+loc_4D9606:                             ; CODE XREF: QGWorldMgr_BuildWorld+DD2↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343504,20 +343518,20 @@ loc_4D9606:                             ; CODE XREF: sub_4D8830+DD2↑j
                 push    0
                 push    33h ; '3'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9648
 ; ---------------------------------------------------------------------------
 
-loc_4D9646:                             ; CODE XREF: sub_4D8830+E07↑j
+loc_4D9646:                             ; CODE XREF: QGWorldMgr_BuildWorld+E07↑j
                 xor     eax, eax
 
-loc_4D9648:                             ; CODE XREF: sub_4D8830+E14↑j
+loc_4D9648:                             ; CODE XREF: QGWorldMgr_BuildWorld+E14↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0F0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -343528,20 +343542,20 @@ loc_4D9648:                             ; CODE XREF: sub_4D8830+E14↑j
                 push    0
                 push    34h ; '4'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D968A
 ; ---------------------------------------------------------------------------
 
-loc_4D9688:                             ; CODE XREF: sub_4D8830+E49↑j
+loc_4D9688:                             ; CODE XREF: QGWorldMgr_BuildWorld+E49↑j
                 xor     eax, eax
 
-loc_4D968A:                             ; CODE XREF: sub_4D8830+E56↑j
+loc_4D968A:                             ; CODE XREF: QGWorldMgr_BuildWorld+E56↑j
                 push    0               ; int
                 push    eax             ; int
                 push    0FAh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343556,20 +343570,20 @@ loc_4D968A:                             ; CODE XREF: sub_4D8830+E56↑j
                 push    63h ; 'c'
                 push    35h ; '5'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D96DA
 ; ---------------------------------------------------------------------------
 
-loc_4D96D8:                             ; CODE XREF: sub_4D8830+E94↑j
+loc_4D96D8:                             ; CODE XREF: QGWorldMgr_BuildWorld+E94↑j
                 xor     eax, eax
 
-loc_4D96DA:                             ; CODE XREF: sub_4D8830+EA6↑j
+loc_4D96DA:                             ; CODE XREF: QGWorldMgr_BuildWorld+EA6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    10Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343584,20 +343598,20 @@ loc_4D96DA:                             ; CODE XREF: sub_4D8830+EA6↑j
                 push    62h ; 'b'
                 push    36h ; '6'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D972A
 ; ---------------------------------------------------------------------------
 
-loc_4D9728:                             ; CODE XREF: sub_4D8830+EE4↑j
+loc_4D9728:                             ; CODE XREF: QGWorldMgr_BuildWorld+EE4↑j
                 xor     eax, eax
 
-loc_4D972A:                             ; CODE XREF: sub_4D8830+EF6↑j
+loc_4D972A:                             ; CODE XREF: QGWorldMgr_BuildWorld+EF6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    122h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343612,20 +343626,20 @@ loc_4D972A:                             ; CODE XREF: sub_4D8830+EF6↑j
                 push    63h ; 'c'
                 push    37h ; '7'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D977A
 ; ---------------------------------------------------------------------------
 
-loc_4D9778:                             ; CODE XREF: sub_4D8830+F34↑j
+loc_4D9778:                             ; CODE XREF: QGWorldMgr_BuildWorld+F34↑j
                 xor     eax, eax
 
-loc_4D977A:                             ; CODE XREF: sub_4D8830+F46↑j
+loc_4D977A:                             ; CODE XREF: QGWorldMgr_BuildWorld+F46↑j
                 push    0               ; int
                 push    eax             ; int
                 push    122h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343640,26 +343654,26 @@ loc_4D977A:                             ; CODE XREF: sub_4D8830+F46↑j
                 push    63h ; 'c'
                 push    38h ; '8'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D97CA
 ; ---------------------------------------------------------------------------
 
-loc_4D97C8:                             ; CODE XREF: sub_4D8830+F84↑j
+loc_4D97C8:                             ; CODE XREF: QGWorldMgr_BuildWorld+F84↑j
                 xor     eax, eax
 
-loc_4D97CA:                             ; CODE XREF: sub_4D8830+F96↑j
+loc_4D97CA:                             ; CODE XREF: QGWorldMgr_BuildWorld+F96↑j
                 push    0               ; int
                 push    eax             ; int
                 push    136h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 test    ebx, ebx
                 jz      short loc_4D97F3
                 mov     eax, g_game
                 or      dword ptr [eax+0A4h], 100000h
 
-loc_4D97F3:                             ; CODE XREF: sub_4D8830+FB2↑j
+loc_4D97F3:                             ; CODE XREF: QGWorldMgr_BuildWorld+FB2↑j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343674,20 +343688,20 @@ loc_4D97F3:                             ; CODE XREF: sub_4D8830+FB2↑j
                 push    6
                 push    3Ah ; ':'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D982D
 ; ---------------------------------------------------------------------------
 
-loc_4D982B:                             ; CODE XREF: sub_4D8830+FE7↑j
+loc_4D982B:                             ; CODE XREF: QGWorldMgr_BuildWorld+FE7↑j
                 xor     eax, eax
 
-loc_4D982D:                             ; CODE XREF: sub_4D8830+FF9↑j
+loc_4D982D:                             ; CODE XREF: QGWorldMgr_BuildWorld+FF9↑j
                 push    0               ; int
                 push    eax             ; int
                 push    140h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+0CCh+var_B4]
                 push    1
                 push    1
@@ -343701,7 +343715,7 @@ loc_4D982D:                             ; CODE XREF: sub_4D8830+FF9↑j
                 push    39h ; '9'       ; int
                 push    140h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343716,20 +343730,20 @@ loc_4D982D:                             ; CODE XREF: sub_4D8830+FF9↑j
                 push    61h ; 'a'
                 push    3Bh ; ';'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D98A2
 ; ---------------------------------------------------------------------------
 
-loc_4D98A0:                             ; CODE XREF: sub_4D8830+105C↑j
+loc_4D98A0:                             ; CODE XREF: QGWorldMgr_BuildWorld+105C↑j
                 xor     eax, eax
 
-loc_4D98A2:                             ; CODE XREF: sub_4D8830+106E↑j
+loc_4D98A2:                             ; CODE XREF: QGWorldMgr_BuildWorld+106E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    140h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343744,20 +343758,20 @@ loc_4D98A2:                             ; CODE XREF: sub_4D8830+106E↑j
                 push    63h ; 'c'
                 push    3Dh ; '='
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D98F2
 ; ---------------------------------------------------------------------------
 
-loc_4D98F0:                             ; CODE XREF: sub_4D8830+10AC↑j
+loc_4D98F0:                             ; CODE XREF: QGWorldMgr_BuildWorld+10AC↑j
                 xor     eax, eax
 
-loc_4D98F2:                             ; CODE XREF: sub_4D8830+10BE↑j
+loc_4D98F2:                             ; CODE XREF: QGWorldMgr_BuildWorld+10BE↑j
                 push    0               ; int
                 push    eax             ; int
                 push    15Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343772,20 +343786,20 @@ loc_4D98F2:                             ; CODE XREF: sub_4D8830+10BE↑j
                 push    62h ; 'b'
                 push    3Ch ; '<'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9942
 ; ---------------------------------------------------------------------------
 
-loc_4D9940:                             ; CODE XREF: sub_4D8830+10FC↑j
+loc_4D9940:                             ; CODE XREF: QGWorldMgr_BuildWorld+10FC↑j
                 xor     eax, eax
 
-loc_4D9942:                             ; CODE XREF: sub_4D8830+110E↑j
+loc_4D9942:                             ; CODE XREF: QGWorldMgr_BuildWorld+110E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    15Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343800,20 +343814,20 @@ loc_4D9942:                             ; CODE XREF: sub_4D8830+110E↑j
                 push    62h ; 'b'
                 push    3Eh ; '>'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9992
 ; ---------------------------------------------------------------------------
 
-loc_4D9990:                             ; CODE XREF: sub_4D8830+114C↑j
+loc_4D9990:                             ; CODE XREF: QGWorldMgr_BuildWorld+114C↑j
                 xor     eax, eax
 
-loc_4D9992:                             ; CODE XREF: sub_4D8830+115E↑j
+loc_4D9992:                             ; CODE XREF: QGWorldMgr_BuildWorld+115E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    163h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343828,20 +343842,20 @@ loc_4D9992:                             ; CODE XREF: sub_4D8830+115E↑j
                 push    63h ; 'c'
                 push    3Fh ; '?'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D99E2
 ; ---------------------------------------------------------------------------
 
-loc_4D99E0:                             ; CODE XREF: sub_4D8830+119C↑j
+loc_4D99E0:                             ; CODE XREF: QGWorldMgr_BuildWorld+119C↑j
                 xor     eax, eax
 
-loc_4D99E2:                             ; CODE XREF: sub_4D8830+11AE↑j
+loc_4D99E2:                             ; CODE XREF: QGWorldMgr_BuildWorld+11AE↑j
                 push    0               ; int
                 push    eax             ; int
                 push    163h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    1               ; int
                 push    15h             ; int
@@ -343849,7 +343863,7 @@ loc_4D99E2:                             ; CODE XREF: sub_4D8830+11AE↑j
                 push    40h ; '@'       ; int
                 push    168h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343864,20 +343878,20 @@ loc_4D99E2:                             ; CODE XREF: sub_4D8830+11AE↑j
                 push    63h ; 'c'
                 push    46h ; 'F'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9A4B
 ; ---------------------------------------------------------------------------
 
-loc_4D9A49:                             ; CODE XREF: sub_4D8830+1205↑j
+loc_4D9A49:                             ; CODE XREF: QGWorldMgr_BuildWorld+1205↑j
                 xor     eax, eax
 
-loc_4D9A4B:                             ; CODE XREF: sub_4D8830+1217↑j
+loc_4D9A4B:                             ; CODE XREF: QGWorldMgr_BuildWorld+1217↑j
                 push    0               ; int
                 push    eax             ; int
                 push    172h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343892,20 +343906,20 @@ loc_4D9A4B:                             ; CODE XREF: sub_4D8830+1217↑j
                 push    62h ; 'b'
                 push    47h ; 'G'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9A9B
 ; ---------------------------------------------------------------------------
 
-loc_4D9A99:                             ; CODE XREF: sub_4D8830+1255↑j
+loc_4D9A99:                             ; CODE XREF: QGWorldMgr_BuildWorld+1255↑j
                 xor     eax, eax
 
-loc_4D9A9B:                             ; CODE XREF: sub_4D8830+1267↑j
+loc_4D9A9B:                             ; CODE XREF: QGWorldMgr_BuildWorld+1267↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343920,20 +343934,20 @@ loc_4D9A9B:                             ; CODE XREF: sub_4D8830+1267↑j
                 push    0C5h
                 push    4Bh ; 'K'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9AEE
 ; ---------------------------------------------------------------------------
 
-loc_4D9AEC:                             ; CODE XREF: sub_4D8830+12A5↑j
+loc_4D9AEC:                             ; CODE XREF: QGWorldMgr_BuildWorld+12A5↑j
                 xor     eax, eax
 
-loc_4D9AEE:                             ; CODE XREF: sub_4D8830+12BA↑j
+loc_4D9AEE:                             ; CODE XREF: QGWorldMgr_BuildWorld+12BA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343948,20 +343962,20 @@ loc_4D9AEE:                             ; CODE XREF: sub_4D8830+12BA↑j
                 push    63h ; 'c'
                 push    4Ch ; 'L'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9B3E
 ; ---------------------------------------------------------------------------
 
-loc_4D9B3C:                             ; CODE XREF: sub_4D8830+12F8↑j
+loc_4D9B3C:                             ; CODE XREF: QGWorldMgr_BuildWorld+12F8↑j
                 xor     eax, eax
 
-loc_4D9B3E:                             ; CODE XREF: sub_4D8830+130A↑j
+loc_4D9B3E:                             ; CODE XREF: QGWorldMgr_BuildWorld+130A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -343976,20 +343990,20 @@ loc_4D9B3E:                             ; CODE XREF: sub_4D8830+130A↑j
                 push    60h ; '`'
                 push    4Dh ; 'M'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9B8E
 ; ---------------------------------------------------------------------------
 
-loc_4D9B8C:                             ; CODE XREF: sub_4D8830+1348↑j
+loc_4D9B8C:                             ; CODE XREF: QGWorldMgr_BuildWorld+1348↑j
                 xor     eax, eax
 
-loc_4D9B8E:                             ; CODE XREF: sub_4D8830+135A↑j
+loc_4D9B8E:                             ; CODE XREF: QGWorldMgr_BuildWorld+135A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344004,20 +344018,20 @@ loc_4D9B8E:                             ; CODE XREF: sub_4D8830+135A↑j
                 push    62h ; 'b'
                 push    4Eh ; 'N'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9BDE
 ; ---------------------------------------------------------------------------
 
-loc_4D9BDC:                             ; CODE XREF: sub_4D8830+1398↑j
+loc_4D9BDC:                             ; CODE XREF: QGWorldMgr_BuildWorld+1398↑j
                 xor     eax, eax
 
-loc_4D9BDE:                             ; CODE XREF: sub_4D8830+13AA↑j
+loc_4D9BDE:                             ; CODE XREF: QGWorldMgr_BuildWorld+13AA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344032,20 +344046,20 @@ loc_4D9BDE:                             ; CODE XREF: sub_4D8830+13AA↑j
                 push    61h ; 'a'
                 push    4Fh ; 'O'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9C2E
 ; ---------------------------------------------------------------------------
 
-loc_4D9C2C:                             ; CODE XREF: sub_4D8830+13E8↑j
+loc_4D9C2C:                             ; CODE XREF: QGWorldMgr_BuildWorld+13E8↑j
                 xor     eax, eax
 
-loc_4D9C2E:                             ; CODE XREF: sub_4D8830+13FA↑j
+loc_4D9C2E:                             ; CODE XREF: QGWorldMgr_BuildWorld+13FA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    186h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344060,20 +344074,20 @@ loc_4D9C2E:                             ; CODE XREF: sub_4D8830+13FA↑j
                 push    63h ; 'c'
                 push    50h ; 'P'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9C7E
 ; ---------------------------------------------------------------------------
 
-loc_4D9C7C:                             ; CODE XREF: sub_4D8830+1438↑j
+loc_4D9C7C:                             ; CODE XREF: QGWorldMgr_BuildWorld+1438↑j
                 xor     eax, eax
 
-loc_4D9C7E:                             ; CODE XREF: sub_4D8830+144A↑j
+loc_4D9C7E:                             ; CODE XREF: QGWorldMgr_BuildWorld+144A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    190h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344088,20 +344102,20 @@ loc_4D9C7E:                             ; CODE XREF: sub_4D8830+144A↑j
                 push    63h ; 'c'
                 push    51h ; 'Q'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9CCE
 ; ---------------------------------------------------------------------------
 
-loc_4D9CCC:                             ; CODE XREF: sub_4D8830+1488↑j
+loc_4D9CCC:                             ; CODE XREF: QGWorldMgr_BuildWorld+1488↑j
                 xor     eax, eax
 
-loc_4D9CCE:                             ; CODE XREF: sub_4D8830+149A↑j
+loc_4D9CCE:                             ; CODE XREF: QGWorldMgr_BuildWorld+149A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    190h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344116,20 +344130,20 @@ loc_4D9CCE:                             ; CODE XREF: sub_4D8830+149A↑j
                 push    60h ; '`'
                 push    52h ; 'R'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9D1E
 ; ---------------------------------------------------------------------------
 
-loc_4D9D1C:                             ; CODE XREF: sub_4D8830+14D8↑j
+loc_4D9D1C:                             ; CODE XREF: QGWorldMgr_BuildWorld+14D8↑j
                 xor     eax, eax
 
-loc_4D9D1E:                             ; CODE XREF: sub_4D8830+14EA↑j
+loc_4D9D1E:                             ; CODE XREF: QGWorldMgr_BuildWorld+14EA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    190h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344144,20 +344158,20 @@ loc_4D9D1E:                             ; CODE XREF: sub_4D8830+14EA↑j
                 push    0CAh
                 push    53h ; 'S'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9D71
 ; ---------------------------------------------------------------------------
 
-loc_4D9D6F:                             ; CODE XREF: sub_4D8830+1528↑j
+loc_4D9D6F:                             ; CODE XREF: QGWorldMgr_BuildWorld+1528↑j
                 xor     eax, eax
 
-loc_4D9D71:                             ; CODE XREF: sub_4D8830+153D↑j
+loc_4D9D71:                             ; CODE XREF: QGWorldMgr_BuildWorld+153D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    190h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344172,20 +344186,20 @@ loc_4D9D71:                             ; CODE XREF: sub_4D8830+153D↑j
                 push    63h ; 'c'
                 push    54h ; 'T'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9DC1
 ; ---------------------------------------------------------------------------
 
-loc_4D9DBF:                             ; CODE XREF: sub_4D8830+157B↑j
+loc_4D9DBF:                             ; CODE XREF: QGWorldMgr_BuildWorld+157B↑j
                 xor     eax, eax
 
-loc_4D9DC1:                             ; CODE XREF: sub_4D8830+158D↑j
+loc_4D9DC1:                             ; CODE XREF: QGWorldMgr_BuildWorld+158D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    19Ah            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344200,20 +344214,20 @@ loc_4D9DC1:                             ; CODE XREF: sub_4D8830+158D↑j
                 push    62h ; 'b'
                 push    55h ; 'U'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9E11
 ; ---------------------------------------------------------------------------
 
-loc_4D9E0F:                             ; CODE XREF: sub_4D8830+15CB↑j
+loc_4D9E0F:                             ; CODE XREF: QGWorldMgr_BuildWorld+15CB↑j
                 xor     eax, eax
 
-loc_4D9E11:                             ; CODE XREF: sub_4D8830+15DD↑j
+loc_4D9E11:                             ; CODE XREF: QGWorldMgr_BuildWorld+15DD↑j
                 push    0               ; int
                 push    eax             ; int
                 push    19Fh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -344224,20 +344238,20 @@ loc_4D9E11:                             ; CODE XREF: sub_4D8830+15DD↑j
                 push    0
                 push    56h ; 'V'
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4D9E53
 ; ---------------------------------------------------------------------------
 
-loc_4D9E51:                             ; CODE XREF: sub_4D8830+1612↑j
+loc_4D9E51:                             ; CODE XREF: QGWorldMgr_BuildWorld+1612↑j
                 xor     eax, eax
 
-loc_4D9E53:                             ; CODE XREF: sub_4D8830+161F↑j
+loc_4D9E53:                             ; CODE XREF: QGWorldMgr_BuildWorld+161F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1B8h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+0CCh+var_B4]
                 mov     ebx, [esp+0CCh+var_B0]
                 push    1
@@ -344267,20 +344281,20 @@ loc_4D9E53:                             ; CODE XREF: sub_4D8830+161F↑j
                 push    63h ; 'c'
                 push    6Dh ; 'm'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9EC9
 ; ---------------------------------------------------------------------------
 
-loc_4D9EC7:                             ; CODE XREF: sub_4D8830+1683↑j
+loc_4D9EC7:                             ; CODE XREF: QGWorldMgr_BuildWorld+1683↑j
                 xor     eax, eax
 
-loc_4D9EC9:                             ; CODE XREF: sub_4D8830+1695↑j
+loc_4D9EC9:                             ; CODE XREF: QGWorldMgr_BuildWorld+1695↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344295,20 +344309,20 @@ loc_4D9EC9:                             ; CODE XREF: sub_4D8830+1695↑j
                 push    62h ; 'b'
                 push    6Bh ; 'k'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9F19
 ; ---------------------------------------------------------------------------
 
-loc_4D9F17:                             ; CODE XREF: sub_4D8830+16D3↑j
+loc_4D9F17:                             ; CODE XREF: QGWorldMgr_BuildWorld+16D3↑j
                 xor     eax, eax
 
-loc_4D9F19:                             ; CODE XREF: sub_4D8830+16E5↑j
+loc_4D9F19:                             ; CODE XREF: QGWorldMgr_BuildWorld+16E5↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344323,20 +344337,20 @@ loc_4D9F19:                             ; CODE XREF: sub_4D8830+16E5↑j
                 push    62h ; 'b'
                 push    6Ch ; 'l'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9F69
 ; ---------------------------------------------------------------------------
 
-loc_4D9F67:                             ; CODE XREF: sub_4D8830+1723↑j
+loc_4D9F67:                             ; CODE XREF: QGWorldMgr_BuildWorld+1723↑j
                 xor     eax, eax
 
-loc_4D9F69:                             ; CODE XREF: sub_4D8830+1735↑j
+loc_4D9F69:                             ; CODE XREF: QGWorldMgr_BuildWorld+1735↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344351,23 +344365,23 @@ loc_4D9F69:                             ; CODE XREF: sub_4D8830+1735↑j
                 push    61h ; 'a'
                 push    6Ah ; 'j'
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4D9FB9
 ; ---------------------------------------------------------------------------
 
-loc_4D9FB7:                             ; CODE XREF: sub_4D8830+1773↑j
+loc_4D9FB7:                             ; CODE XREF: QGWorldMgr_BuildWorld+1773↑j
                 xor     eax, eax
 
-loc_4D9FB9:                             ; CODE XREF: sub_4D8830+1785↑j
+loc_4D9FB9:                             ; CODE XREF: QGWorldMgr_BuildWorld+1785↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ebx, 6Eh ; 'n'
 
-loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
+loc_4D9FD4:                             ; CODE XREF: QGWorldMgr_BuildWorld+17C1↓j
                 lea     eax, [ebx-6Dh]
                 push    0               ; int
                 push    eax             ; int
@@ -344376,7 +344390,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    ebx             ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 inc     ebx
                 lea     ecx, [ebx-6Eh]
                 cmp     ecx, 9
@@ -344389,7 +344403,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    7Ch ; '|'       ; int
                 push    1C2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    0Ah             ; int
                 push    edi             ; int
@@ -344397,7 +344411,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    7Dh ; '}'       ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    4               ; int
                 push    edi             ; int
@@ -344405,7 +344419,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    7Eh ; '~'       ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    5               ; int
                 push    edi             ; int
@@ -344413,7 +344427,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    7Fh             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    7               ; int
                 push    edi             ; int
@@ -344421,7 +344435,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    81h             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    8               ; int
                 push    edi             ; int
@@ -344429,7 +344443,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    82h             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    9               ; int
                 push    edi             ; int
@@ -344437,7 +344451,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    84h             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ecx, [esp+0CCh+var_B4]
                 mov     ebx, [esp+0CCh+var_B0]
                 push    1
@@ -344452,7 +344466,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    80h             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ecx, [esp+0CCh+var_B4]
                 push    1
                 push    1
@@ -344466,7 +344480,7 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    83h             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344481,20 +344495,20 @@ loc_4D9FD4:                             ; CODE XREF: sub_4D8830+17C1↓j
                 push    62h ; 'b'
                 push    85h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA120
 ; ---------------------------------------------------------------------------
 
-loc_4DA11E:                             ; CODE XREF: sub_4D8830+18D7↑j
+loc_4DA11E:                             ; CODE XREF: QGWorldMgr_BuildWorld+18D7↑j
                 xor     eax, eax
 
-loc_4DA120:                             ; CODE XREF: sub_4D8830+18EC↑j
+loc_4DA120:                             ; CODE XREF: QGWorldMgr_BuildWorld+18EC↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344509,20 +344523,20 @@ loc_4DA120:                             ; CODE XREF: sub_4D8830+18EC↑j
                 push    63h ; 'c'
                 push    86h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA173
 ; ---------------------------------------------------------------------------
 
-loc_4DA171:                             ; CODE XREF: sub_4D8830+192A↑j
+loc_4DA171:                             ; CODE XREF: QGWorldMgr_BuildWorld+192A↑j
                 xor     eax, eax
 
-loc_4DA173:                             ; CODE XREF: sub_4D8830+193F↑j
+loc_4DA173:                             ; CODE XREF: QGWorldMgr_BuildWorld+193F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344537,20 +344551,20 @@ loc_4DA173:                             ; CODE XREF: sub_4D8830+193F↑j
                 push    62h ; 'b'
                 push    87h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA1C6
 ; ---------------------------------------------------------------------------
 
-loc_4DA1C4:                             ; CODE XREF: sub_4D8830+197D↑j
+loc_4DA1C4:                             ; CODE XREF: QGWorldMgr_BuildWorld+197D↑j
                 xor     eax, eax
 
-loc_4DA1C6:                             ; CODE XREF: sub_4D8830+1992↑j
+loc_4DA1C6:                             ; CODE XREF: QGWorldMgr_BuildWorld+1992↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344565,20 +344579,20 @@ loc_4DA1C6:                             ; CODE XREF: sub_4D8830+1992↑j
                 push    63h ; 'c'
                 push    88h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA219
 ; ---------------------------------------------------------------------------
 
-loc_4DA217:                             ; CODE XREF: sub_4D8830+19D0↑j
+loc_4DA217:                             ; CODE XREF: QGWorldMgr_BuildWorld+19D0↑j
                 xor     eax, eax
 
-loc_4DA219:                             ; CODE XREF: sub_4D8830+19E5↑j
+loc_4DA219:                             ; CODE XREF: QGWorldMgr_BuildWorld+19E5↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344593,20 +344607,20 @@ loc_4DA219:                             ; CODE XREF: sub_4D8830+19E5↑j
                 push    5Fh ; '_'
                 push    89h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA26C
 ; ---------------------------------------------------------------------------
 
-loc_4DA26A:                             ; CODE XREF: sub_4D8830+1A23↑j
+loc_4DA26A:                             ; CODE XREF: QGWorldMgr_BuildWorld+1A23↑j
                 xor     eax, eax
 
-loc_4DA26C:                             ; CODE XREF: sub_4D8830+1A38↑j
+loc_4DA26C:                             ; CODE XREF: QGWorldMgr_BuildWorld+1A38↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344621,20 +344635,20 @@ loc_4DA26C:                             ; CODE XREF: sub_4D8830+1A38↑j
                 push    60h ; '`'
                 push    8Ah
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA2BF
 ; ---------------------------------------------------------------------------
 
-loc_4DA2BD:                             ; CODE XREF: sub_4D8830+1A76↑j
+loc_4DA2BD:                             ; CODE XREF: QGWorldMgr_BuildWorld+1A76↑j
                 xor     eax, eax
 
-loc_4DA2BF:                             ; CODE XREF: sub_4D8830+1A8B↑j
+loc_4DA2BF:                             ; CODE XREF: QGWorldMgr_BuildWorld+1A8B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344649,20 +344663,20 @@ loc_4DA2BF:                             ; CODE XREF: sub_4D8830+1A8B↑j
                 push    61h ; 'a'
                 push    8Bh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA312
 ; ---------------------------------------------------------------------------
 
-loc_4DA310:                             ; CODE XREF: sub_4D8830+1AC9↑j
+loc_4DA310:                             ; CODE XREF: QGWorldMgr_BuildWorld+1AC9↑j
                 xor     eax, eax
 
-loc_4DA312:                             ; CODE XREF: sub_4D8830+1ADE↑j
+loc_4DA312:                             ; CODE XREF: QGWorldMgr_BuildWorld+1ADE↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -344673,20 +344687,20 @@ loc_4DA312:                             ; CODE XREF: sub_4D8830+1ADE↑j
                 push    0
                 push    8Ch
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DA357
 ; ---------------------------------------------------------------------------
 
-loc_4DA355:                             ; CODE XREF: sub_4D8830+1B13↑j
+loc_4DA355:                             ; CODE XREF: QGWorldMgr_BuildWorld+1B13↑j
                 xor     eax, eax
 
-loc_4DA357:                             ; CODE XREF: sub_4D8830+1B23↑j
+loc_4DA357:                             ; CODE XREF: QGWorldMgr_BuildWorld+1B23↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1CCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     edi, [esp+0CCh+var_AC]
                 test    edi, edi
                 jnz     loc_4DA5BD
@@ -344704,20 +344718,20 @@ loc_4DA357:                             ; CODE XREF: sub_4D8830+1B23↑j
                 push    5Ch ; '\'
                 push    8Dh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA3B5
 ; ---------------------------------------------------------------------------
 
-loc_4DA3B3:                             ; CODE XREF: sub_4D8830+1B6D↑j
+loc_4DA3B3:                             ; CODE XREF: QGWorldMgr_BuildWorld+1B6D↑j
                 xor     eax, eax
 
-loc_4DA3B5:                             ; CODE XREF: sub_4D8830+1B81↑j
+loc_4DA3B5:                             ; CODE XREF: QGWorldMgr_BuildWorld+1B81↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344732,20 +344746,20 @@ loc_4DA3B5:                             ; CODE XREF: sub_4D8830+1B81↑j
                 push    5Bh ; '['
                 push    8Eh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA408
 ; ---------------------------------------------------------------------------
 
-loc_4DA406:                             ; CODE XREF: sub_4D8830+1BBF↑j
+loc_4DA406:                             ; CODE XREF: QGWorldMgr_BuildWorld+1BBF↑j
                 xor     eax, eax
 
-loc_4DA408:                             ; CODE XREF: sub_4D8830+1BD4↑j
+loc_4DA408:                             ; CODE XREF: QGWorldMgr_BuildWorld+1BD4↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344760,20 +344774,20 @@ loc_4DA408:                             ; CODE XREF: sub_4D8830+1BD4↑j
                 push    5Ah ; 'Z'
                 push    8Fh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA45B
 ; ---------------------------------------------------------------------------
 
-loc_4DA459:                             ; CODE XREF: sub_4D8830+1C12↑j
+loc_4DA459:                             ; CODE XREF: QGWorldMgr_BuildWorld+1C12↑j
                 xor     eax, eax
 
-loc_4DA45B:                             ; CODE XREF: sub_4D8830+1C27↑j
+loc_4DA45B:                             ; CODE XREF: QGWorldMgr_BuildWorld+1C27↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344788,20 +344802,20 @@ loc_4DA45B:                             ; CODE XREF: sub_4D8830+1C27↑j
                 push    59h ; 'Y'
                 push    90h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA4AE
 ; ---------------------------------------------------------------------------
 
-loc_4DA4AC:                             ; CODE XREF: sub_4D8830+1C65↑j
+loc_4DA4AC:                             ; CODE XREF: QGWorldMgr_BuildWorld+1C65↑j
                 xor     eax, eax
 
-loc_4DA4AE:                             ; CODE XREF: sub_4D8830+1C7A↑j
+loc_4DA4AE:                             ; CODE XREF: QGWorldMgr_BuildWorld+1C7A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344816,20 +344830,20 @@ loc_4DA4AE:                             ; CODE XREF: sub_4D8830+1C7A↑j
                 push    58h ; 'X'
                 push    91h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA501
 ; ---------------------------------------------------------------------------
 
-loc_4DA4FF:                             ; CODE XREF: sub_4D8830+1CB8↑j
+loc_4DA4FF:                             ; CODE XREF: QGWorldMgr_BuildWorld+1CB8↑j
                 xor     eax, eax
 
-loc_4DA501:                             ; CODE XREF: sub_4D8830+1CCD↑j
+loc_4DA501:                             ; CODE XREF: QGWorldMgr_BuildWorld+1CCD↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344844,20 +344858,20 @@ loc_4DA501:                             ; CODE XREF: sub_4D8830+1CCD↑j
                 push    57h ; 'W'
                 push    92h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA554
 ; ---------------------------------------------------------------------------
 
-loc_4DA552:                             ; CODE XREF: sub_4D8830+1D0B↑j
+loc_4DA552:                             ; CODE XREF: QGWorldMgr_BuildWorld+1D0B↑j
                 xor     eax, eax
 
-loc_4DA554:                             ; CODE XREF: sub_4D8830+1D20↑j
+loc_4DA554:                             ; CODE XREF: QGWorldMgr_BuildWorld+1D20↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344872,22 +344886,22 @@ loc_4DA554:                             ; CODE XREF: sub_4D8830+1D20↑j
                 push    56h ; 'V'
                 push    93h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA5A7
 ; ---------------------------------------------------------------------------
 
-loc_4DA5A5:                             ; CODE XREF: sub_4D8830+1D5E↑j
+loc_4DA5A5:                             ; CODE XREF: QGWorldMgr_BuildWorld+1D5E↑j
                 xor     eax, eax
 
-loc_4DA5A7:                             ; CODE XREF: sub_4D8830+1D73↑j
+loc_4DA5A7:                             ; CODE XREF: QGWorldMgr_BuildWorld+1D73↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1D6h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
 
-loc_4DA5BD:                             ; CODE XREF: sub_4D8830+1B43↑j
+loc_4DA5BD:                             ; CODE XREF: QGWorldMgr_BuildWorld+1B43↑j
                 push    0               ; int
                 push    1               ; int
                 push    10h             ; int
@@ -344895,7 +344909,7 @@ loc_4DA5BD:                             ; CODE XREF: sub_4D8830+1B43↑j
                 push    94h             ; int
                 push    1E0h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344910,20 +344924,20 @@ loc_4DA5BD:                             ; CODE XREF: sub_4D8830+1B43↑j
                 push    63h ; 'c'
                 push    95h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA616
 ; ---------------------------------------------------------------------------
 
-loc_4DA614:                             ; CODE XREF: sub_4D8830+1DCD↑j
+loc_4DA614:                             ; CODE XREF: QGWorldMgr_BuildWorld+1DCD↑j
                 xor     eax, eax
 
-loc_4DA616:                             ; CODE XREF: sub_4D8830+1DE2↑j
+loc_4DA616:                             ; CODE XREF: QGWorldMgr_BuildWorld+1DE2↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344938,20 +344952,20 @@ loc_4DA616:                             ; CODE XREF: sub_4D8830+1DE2↑j
                 push    63h ; 'c'
                 push    96h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA669
 ; ---------------------------------------------------------------------------
 
-loc_4DA667:                             ; CODE XREF: sub_4D8830+1E20↑j
+loc_4DA667:                             ; CODE XREF: QGWorldMgr_BuildWorld+1E20↑j
                 xor     eax, eax
 
-loc_4DA669:                             ; CODE XREF: sub_4D8830+1E35↑j
+loc_4DA669:                             ; CODE XREF: QGWorldMgr_BuildWorld+1E35↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -344966,20 +344980,20 @@ loc_4DA669:                             ; CODE XREF: sub_4D8830+1E35↑j
                 push    63h ; 'c'
                 push    97h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA6BC
 ; ---------------------------------------------------------------------------
 
-loc_4DA6BA:                             ; CODE XREF: sub_4D8830+1E73↑j
+loc_4DA6BA:                             ; CODE XREF: QGWorldMgr_BuildWorld+1E73↑j
                 xor     eax, eax
 
-loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
+loc_4DA6BC:                             ; CODE XREF: QGWorldMgr_BuildWorld+1E88↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 test    edi, edi
                 jz      loc_4DA838
                 mov     edi, [esp+0CCh+var_9C]
@@ -344990,7 +345004,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    98h             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    18h             ; int
                 push    edi             ; int
@@ -344998,7 +345012,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    99h             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    27h ; '''       ; int
                 push    edi             ; int
@@ -345006,7 +345020,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Ah             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ah             ; int
                 push    edi             ; int
@@ -345014,7 +345028,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Bh             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Bh             ; int
                 push    edi             ; int
@@ -345022,7 +345036,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Ch             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ch             ; int
                 push    edi             ; int
@@ -345030,7 +345044,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Dh             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Dh             ; int
                 push    edi             ; int
@@ -345038,7 +345052,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Eh             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    0Eh             ; int
                 push    edi             ; int
@@ -345046,7 +345060,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    9Fh             ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    0Fh             ; int
                 push    edi             ; int
@@ -345054,7 +345068,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A0h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    24h ; '$'       ; int
                 push    edi             ; int
@@ -345062,7 +345076,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A1h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ebx, [esp+0CCh+var_A0]
                 push    0               ; int
                 push    1Eh             ; int
@@ -345071,7 +345085,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A2h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Fh             ; int
                 push    ebx             ; int
@@ -345079,7 +345093,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A3h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    20h ; ' '       ; int
                 push    ebx             ; int
@@ -345087,7 +345101,7 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A4h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    21h ; '!'       ; int
                 push    ebx             ; int
@@ -345095,15 +345109,15 @@ loc_4DA6BC:                             ; CODE XREF: sub_4D8830+1E88↑j
                 push    0A5h            ; int
                 push    1F4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ebx, [esp+0CCh+var_B0]
                 jmp     short loc_4DA83C
 ; ---------------------------------------------------------------------------
 
-loc_4DA838:                             ; CODE XREF: sub_4D8830+1EA4↑j
+loc_4DA838:                             ; CODE XREF: QGWorldMgr_BuildWorld+1EA4↑j
                 mov     edi, [esp+0CCh+var_9C]
 
-loc_4DA83C:                             ; CODE XREF: sub_4D8830+2006↑j
+loc_4DA83C:                             ; CODE XREF: QGWorldMgr_BuildWorld+2006↑j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345118,20 +345132,20 @@ loc_4DA83C:                             ; CODE XREF: sub_4D8830+2006↑j
                 push    63h ; 'c'
                 push    0A6h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA879
 ; ---------------------------------------------------------------------------
 
-loc_4DA877:                             ; CODE XREF: sub_4D8830+2030↑j
+loc_4DA877:                             ; CODE XREF: QGWorldMgr_BuildWorld+2030↑j
                 xor     eax, eax
 
-loc_4DA879:                             ; CODE XREF: sub_4D8830+2045↑j
+loc_4DA879:                             ; CODE XREF: QGWorldMgr_BuildWorld+2045↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345146,20 +345160,20 @@ loc_4DA879:                             ; CODE XREF: sub_4D8830+2045↑j
                 push    60h ; '`'
                 push    0A7h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA8CC
 ; ---------------------------------------------------------------------------
 
-loc_4DA8CA:                             ; CODE XREF: sub_4D8830+2083↑j
+loc_4DA8CA:                             ; CODE XREF: QGWorldMgr_BuildWorld+2083↑j
                 xor     eax, eax
 
-loc_4DA8CC:                             ; CODE XREF: sub_4D8830+2098↑j
+loc_4DA8CC:                             ; CODE XREF: QGWorldMgr_BuildWorld+2098↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345174,20 +345188,20 @@ loc_4DA8CC:                             ; CODE XREF: sub_4D8830+2098↑j
                 push    61h ; 'a'
                 push    0A8h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA91F
 ; ---------------------------------------------------------------------------
 
-loc_4DA91D:                             ; CODE XREF: sub_4D8830+20D6↑j
+loc_4DA91D:                             ; CODE XREF: QGWorldMgr_BuildWorld+20D6↑j
                 xor     eax, eax
 
-loc_4DA91F:                             ; CODE XREF: sub_4D8830+20EB↑j
+loc_4DA91F:                             ; CODE XREF: QGWorldMgr_BuildWorld+20EB↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345202,20 +345216,20 @@ loc_4DA91F:                             ; CODE XREF: sub_4D8830+20EB↑j
                 push    62h ; 'b'
                 push    0A9h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA972
 ; ---------------------------------------------------------------------------
 
-loc_4DA970:                             ; CODE XREF: sub_4D8830+2129↑j
+loc_4DA970:                             ; CODE XREF: QGWorldMgr_BuildWorld+2129↑j
                 xor     eax, eax
 
-loc_4DA972:                             ; CODE XREF: sub_4D8830+213E↑j
+loc_4DA972:                             ; CODE XREF: QGWorldMgr_BuildWorld+213E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345230,20 +345244,20 @@ loc_4DA972:                             ; CODE XREF: sub_4D8830+213E↑j
                 push    5Fh ; '_'
                 push    0AAh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DA9C5
 ; ---------------------------------------------------------------------------
 
-loc_4DA9C3:                             ; CODE XREF: sub_4D8830+217C↑j
+loc_4DA9C3:                             ; CODE XREF: QGWorldMgr_BuildWorld+217C↑j
                 xor     eax, eax
 
-loc_4DA9C5:                             ; CODE XREF: sub_4D8830+2191↑j
+loc_4DA9C5:                             ; CODE XREF: QGWorldMgr_BuildWorld+2191↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345258,20 +345272,20 @@ loc_4DA9C5:                             ; CODE XREF: sub_4D8830+2191↑j
                 push    5Eh ; '^'
                 push    0ABh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DAA18
 ; ---------------------------------------------------------------------------
 
-loc_4DAA16:                             ; CODE XREF: sub_4D8830+21CF↑j
+loc_4DAA16:                             ; CODE XREF: QGWorldMgr_BuildWorld+21CF↑j
                 xor     eax, eax
 
-loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
+loc_4DAA18:                             ; CODE XREF: QGWorldMgr_BuildWorld+21E4↑j
                 push    0               ; int
                 push    eax             ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     eax, [esp+0CCh+var_AC]
                 test    eax, eax
                 jz      loc_4DAAFA
@@ -345282,7 +345296,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0ACh            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    10h             ; int
                 push    edi             ; int
@@ -345290,7 +345304,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0ADh            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Dh             ; int
                 push    edi             ; int
@@ -345298,7 +345312,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0AEh            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ch             ; int
                 push    edi             ; int
@@ -345306,7 +345320,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0AFh            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    12h             ; int
                 push    edi             ; int
@@ -345314,7 +345328,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0B0h            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    13h             ; int
                 push    edi             ; int
@@ -345322,7 +345336,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0B1h            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    19h             ; int
                 push    edi             ; int
@@ -345330,7 +345344,7 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0B2h            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    18h             ; int
                 push    edi             ; int
@@ -345338,9 +345352,9 @@ loc_4DAA18:                             ; CODE XREF: sub_4D8830+21E4↑j
                 push    0B3h            ; int
                 push    1FEh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
 
-loc_4DAAFA:                             ; CODE XREF: sub_4D8830+2204↑j
+loc_4DAAFA:                             ; CODE XREF: QGWorldMgr_BuildWorld+2204↑j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345355,20 +345369,20 @@ loc_4DAAFA:                             ; CODE XREF: sub_4D8830+2204↑j
                 push    62h ; 'b'
                 push    0B4h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DAB37
 ; ---------------------------------------------------------------------------
 
-loc_4DAB35:                             ; CODE XREF: sub_4D8830+22EE↑j
+loc_4DAB35:                             ; CODE XREF: QGWorldMgr_BuildWorld+22EE↑j
                 xor     eax, eax
 
-loc_4DAB37:                             ; CODE XREF: sub_4D8830+2303↑j
+loc_4DAB37:                             ; CODE XREF: QGWorldMgr_BuildWorld+2303↑j
                 push    0               ; int
                 push    eax             ; int
                 push    208h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -345379,20 +345393,20 @@ loc_4DAB37:                             ; CODE XREF: sub_4D8830+2303↑j
                 push    0
                 push    0C6h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DAB7C
 ; ---------------------------------------------------------------------------
 
-loc_4DAB7A:                             ; CODE XREF: sub_4D8830+2338↑j
+loc_4DAB7A:                             ; CODE XREF: QGWorldMgr_BuildWorld+2338↑j
                 xor     eax, eax
 
-loc_4DAB7C:                             ; CODE XREF: sub_4D8830+2348↑j
+loc_4DAB7C:                             ; CODE XREF: QGWorldMgr_BuildWorld+2348↑j
                 push    0               ; int
                 push    eax             ; int
                 push    208h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -345403,20 +345417,20 @@ loc_4DAB7C:                             ; CODE XREF: sub_4D8830+2348↑j
                 push    0
                 push    0C8h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DABC1
 ; ---------------------------------------------------------------------------
 
-loc_4DABBF:                             ; CODE XREF: sub_4D8830+237D↑j
+loc_4DABBF:                             ; CODE XREF: QGWorldMgr_BuildWorld+237D↑j
                 xor     eax, eax
 
-loc_4DABC1:                             ; CODE XREF: sub_4D8830+238D↑j
+loc_4DABC1:                             ; CODE XREF: QGWorldMgr_BuildWorld+238D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    208h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+0CCh+var_B4]
                 push    1
                 push    1
@@ -345430,7 +345444,7 @@ loc_4DABC1:                             ; CODE XREF: sub_4D8830+238D↑j
                 push    0C9h            ; int
                 push    212h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345445,20 +345459,20 @@ loc_4DABC1:                             ; CODE XREF: sub_4D8830+238D↑j
                 push    62h ; 'b'
                 push    0CBh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DAC3A
 ; ---------------------------------------------------------------------------
 
-loc_4DAC38:                             ; CODE XREF: sub_4D8830+23F1↑j
+loc_4DAC38:                             ; CODE XREF: QGWorldMgr_BuildWorld+23F1↑j
                 xor     eax, eax
 
-loc_4DAC3A:                             ; CODE XREF: sub_4D8830+2406↑j
+loc_4DAC3A:                             ; CODE XREF: QGWorldMgr_BuildWorld+2406↑j
                 push    0               ; int
                 push    eax             ; int
                 push    21Ch            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345473,20 +345487,20 @@ loc_4DAC3A:                             ; CODE XREF: sub_4D8830+2406↑j
                 push    63h ; 'c'
                 push    0CCh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DAC8D
 ; ---------------------------------------------------------------------------
 
-loc_4DAC8B:                             ; CODE XREF: sub_4D8830+2444↑j
+loc_4DAC8B:                             ; CODE XREF: QGWorldMgr_BuildWorld+2444↑j
                 xor     eax, eax
 
-loc_4DAC8D:                             ; CODE XREF: sub_4D8830+2459↑j
+loc_4DAC8D:                             ; CODE XREF: QGWorldMgr_BuildWorld+2459↑j
                 push    0               ; int
                 push    eax             ; int
                 push    21Ch            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    1               ; int
                 push    5               ; int
@@ -345494,10 +345508,10 @@ loc_4DAC8D:                             ; CODE XREF: sub_4D8830+2459↑j
                 push    0CDh            ; int
                 push    21Ch            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 xor     edi, edi
 
-loc_4DACC1:                             ; CODE XREF: sub_4D8830+24B3↓j
+loc_4DACC1:                             ; CODE XREF: QGWorldMgr_BuildWorld+24B3↓j
                 push    0               ; int
                 lea     eax, [edi+11h]
                 push    64h ; 'd'       ; int
@@ -345506,7 +345520,7 @@ loc_4DACC1:                             ; CODE XREF: sub_4D8830+24B3↓j
                 push    0CEh            ; int
                 push    21Ch            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 inc     edi
                 cmp     edi, 0Ah
                 jl      short loc_4DACC1
@@ -345524,7 +345538,7 @@ loc_4DACC1:                             ; CODE XREF: sub_4D8830+24B3↓j
                 push    226h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0E4h+var_A0], eax
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -345535,20 +345549,20 @@ loc_4DACC1:                             ; CODE XREF: sub_4D8830+24B3↓j
                 push    0
                 push    0D0h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DAD3E
 ; ---------------------------------------------------------------------------
 
-loc_4DAD3C:                             ; CODE XREF: sub_4D8830+24FA↑j
+loc_4DAD3C:                             ; CODE XREF: QGWorldMgr_BuildWorld+24FA↑j
                 xor     eax, eax
 
-loc_4DAD3E:                             ; CODE XREF: sub_4D8830+250A↑j
+loc_4DAD3E:                             ; CODE XREF: QGWorldMgr_BuildWorld+250A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    226h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345563,20 +345577,20 @@ loc_4DAD3E:                             ; CODE XREF: sub_4D8830+250A↑j
                 push    0
                 push    0D1h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DAD91
 ; ---------------------------------------------------------------------------
 
-loc_4DAD8F:                             ; CODE XREF: sub_4D8830+2548↑j
+loc_4DAD8F:                             ; CODE XREF: QGWorldMgr_BuildWorld+2548↑j
                 xor     eax, eax
 
-loc_4DAD91:                             ; CODE XREF: sub_4D8830+255D↑j
+loc_4DAD91:                             ; CODE XREF: QGWorldMgr_BuildWorld+255D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    226h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345591,20 +345605,20 @@ loc_4DAD91:                             ; CODE XREF: sub_4D8830+255D↑j
                 push    0
                 push    0D2h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DADE4
 ; ---------------------------------------------------------------------------
 
-loc_4DADE2:                             ; CODE XREF: sub_4D8830+259B↑j
+loc_4DADE2:                             ; CODE XREF: QGWorldMgr_BuildWorld+259B↑j
                 xor     eax, eax
 
-loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
+loc_4DADE4:                             ; CODE XREF: QGWorldMgr_BuildWorld+25B0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    227h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     eax, [esp+0CCh+var_AC]
                 test    eax, eax
                 jz      loc_4DAEA0
@@ -345616,7 +345630,7 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D3h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    18h             ; int
                 push    ebx             ; int
@@ -345624,7 +345638,7 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D4h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ah             ; int
                 push    ebx             ; int
@@ -345632,7 +345646,7 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D5h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     edi, [esp+0CCh+var_A4]
                 push    0               ; int
                 push    19h             ; int
@@ -345641,7 +345655,7 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D6h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Bh             ; int
                 push    edi             ; int
@@ -345649,7 +345663,7 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D7h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ch             ; int
                 push    edi             ; int
@@ -345657,15 +345671,15 @@ loc_4DADE4:                             ; CODE XREF: sub_4D8830+25B0↑j
                 push    0D8h            ; int
                 push    230h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 jmp     short loc_4DAEA8
 ; ---------------------------------------------------------------------------
 
-loc_4DAEA0:                             ; CODE XREF: sub_4D8830+25D0↑j
+loc_4DAEA0:                             ; CODE XREF: QGWorldMgr_BuildWorld+25D0↑j
                 mov     ebx, [esp+0CCh+var_A8]
                 mov     edi, [esp+0CCh+var_A4]
 
-loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
+loc_4DAEA8:                             ; CODE XREF: QGWorldMgr_BuildWorld+266E↑j
                 mov     eax, [esp+0CCh+var_AC]
                 test    eax, eax
                 jz      loc_4DAFA4
@@ -345676,7 +345690,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0D9h            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ah             ; int
                 push    ebx             ; int
@@ -345684,7 +345698,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DAh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Bh             ; int
                 push    ebx             ; int
@@ -345692,7 +345706,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DBh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Eh             ; int
                 push    ebx             ; int
@@ -345700,7 +345714,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DCh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    18h             ; int
                 push    edi             ; int
@@ -345708,7 +345722,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DDh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ch             ; int
                 push    edi             ; int
@@ -345716,7 +345730,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DEh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Dh             ; int
                 push    edi             ; int
@@ -345724,7 +345738,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0DFh            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    19h             ; int
                 push    edi             ; int
@@ -345732,7 +345746,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0E0h            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Fh             ; int
                 push    edi             ; int
@@ -345740,7 +345754,7 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0E1h            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    20h ; ' '       ; int
                 push    edi             ; int
@@ -345748,9 +345762,9 @@ loc_4DAEA8:                             ; CODE XREF: sub_4D8830+266E↑j
                 push    0E2h            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
 
-loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
+loc_4DAFA4:                             ; CODE XREF: QGWorldMgr_BuildWorld+267E↑j
                 mov     ecx, [esp+0CCh+var_A0]
                 push    0               ; int
                 push    10h             ; int
@@ -345759,7 +345773,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E3h            ; int
                 push    235h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     eax, [esp+0CCh+var_AC]
                 test    eax, eax
                 jz      loc_4DB05C
@@ -345770,7 +345784,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E4h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Ah             ; int
                 push    edi             ; int
@@ -345778,7 +345792,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E5h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2               ; int
                 push    edi             ; int
@@ -345786,7 +345800,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E6h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Bh             ; int
                 push    edi             ; int
@@ -345794,7 +345808,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E7h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Dh             ; int
                 push    edi             ; int
@@ -345802,7 +345816,7 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E8h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1Eh             ; int
                 push    edi             ; int
@@ -345810,9 +345824,9 @@ loc_4DAFA4:                             ; CODE XREF: sub_4D8830+267E↑j
                 push    0E9h            ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
 
-loc_4DB05C:                             ; CODE XREF: sub_4D8830+2796↑j
+loc_4DB05C:                             ; CODE XREF: QGWorldMgr_BuildWorld+2796↑j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345827,24 +345841,24 @@ loc_4DB05C:                             ; CODE XREF: sub_4D8830+2796↑j
                 push    0
                 push    0EAh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB099
 ; ---------------------------------------------------------------------------
 
-loc_4DB097:                             ; CODE XREF: sub_4D8830+2850↑j
+loc_4DB097:                             ; CODE XREF: QGWorldMgr_BuildWorld+2850↑j
                 xor     eax, eax
 
-loc_4DB099:                             ; CODE XREF: sub_4D8830+2865↑j
+loc_4DB099:                             ; CODE XREF: QGWorldMgr_BuildWorld+2865↑j
                 push    0               ; int
                 push    eax             ; int
                 push    23Ah            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     edi, 5Bh ; '['
                 mov     ebx, 5Ah ; 'Z'
 
-loc_4DB0B9:                             ; CODE XREF: sub_4D8830+293B↓j
+loc_4DB0B9:                             ; CODE XREF: QGWorldMgr_BuildWorld+293B↓j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345861,20 +345875,20 @@ loc_4DB0B9:                             ; CODE XREF: sub_4D8830+293B↓j
                 push    edi
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB0FA
 ; ---------------------------------------------------------------------------
 
-loc_4DB0F8:                             ; CODE XREF: sub_4D8830+28AD↑j
+loc_4DB0F8:                             ; CODE XREF: QGWorldMgr_BuildWorld+28AD↑j
                 xor     eax, eax
 
-loc_4DB0FA:                             ; CODE XREF: sub_4D8830+28C6↑j
+loc_4DB0FA:                             ; CODE XREF: QGWorldMgr_BuildWorld+28C6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    244h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345890,21 +345904,21 @@ loc_4DB0FA:                             ; CODE XREF: sub_4D8830+28C6↑j
                 push    63h ; 'c'
                 push    edx
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB14C
 ; ---------------------------------------------------------------------------
 
-loc_4DB14A:                             ; CODE XREF: sub_4D8830+2900↑j
+loc_4DB14A:                             ; CODE XREF: QGWorldMgr_BuildWorld+2900↑j
                 xor     eax, eax
 
-loc_4DB14C:                             ; CODE XREF: sub_4D8830+2918↑j
+loc_4DB14C:                             ; CODE XREF: QGWorldMgr_BuildWorld+2918↑j
                 push    0               ; int
                 push    eax             ; int
                 lea     eax, [edi+1EAh]
                 mov     ecx, esi
                 push    eax             ; pExceptionObject
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 inc     edi
                 lea     ecx, [edi-5Bh]
                 cmp     ecx, 9
@@ -345923,20 +345937,20 @@ loc_4DB14C:                             ; CODE XREF: sub_4D8830+2918↑j
                 push    63h ; 'c'
                 push    11Fh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB1AF
 ; ---------------------------------------------------------------------------
 
-loc_4DB1AD:                             ; CODE XREF: sub_4D8830+2965↑j
+loc_4DB1AD:                             ; CODE XREF: QGWorldMgr_BuildWorld+2965↑j
                 xor     eax, eax
 
-loc_4DB1AF:                             ; CODE XREF: sub_4D8830+297B↑j
+loc_4DB1AF:                             ; CODE XREF: QGWorldMgr_BuildWorld+297B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345951,20 +345965,20 @@ loc_4DB1AF:                             ; CODE XREF: sub_4D8830+297B↑j
                 push    62h ; 'b'
                 push    120h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB203
 ; ---------------------------------------------------------------------------
 
-loc_4DB201:                             ; CODE XREF: sub_4D8830+29B9↑j
+loc_4DB201:                             ; CODE XREF: QGWorldMgr_BuildWorld+29B9↑j
                 xor     eax, eax
 
-loc_4DB203:                             ; CODE XREF: sub_4D8830+29CF↑j
+loc_4DB203:                             ; CODE XREF: QGWorldMgr_BuildWorld+29CF↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -345979,20 +345993,20 @@ loc_4DB203:                             ; CODE XREF: sub_4D8830+29CF↑j
                 push    61h ; 'a'
                 push    121h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB257
 ; ---------------------------------------------------------------------------
 
-loc_4DB255:                             ; CODE XREF: sub_4D8830+2A0D↑j
+loc_4DB255:                             ; CODE XREF: QGWorldMgr_BuildWorld+2A0D↑j
                 xor     eax, eax
 
-loc_4DB257:                             ; CODE XREF: sub_4D8830+2A23↑j
+loc_4DB257:                             ; CODE XREF: QGWorldMgr_BuildWorld+2A23↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346007,20 +346021,20 @@ loc_4DB257:                             ; CODE XREF: sub_4D8830+2A23↑j
                 push    60h ; '`'
                 push    122h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB2AB
 ; ---------------------------------------------------------------------------
 
-loc_4DB2A9:                             ; CODE XREF: sub_4D8830+2A61↑j
+loc_4DB2A9:                             ; CODE XREF: QGWorldMgr_BuildWorld+2A61↑j
                 xor     eax, eax
 
-loc_4DB2AB:                             ; CODE XREF: sub_4D8830+2A77↑j
+loc_4DB2AB:                             ; CODE XREF: QGWorldMgr_BuildWorld+2A77↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346035,20 +346049,20 @@ loc_4DB2AB:                             ; CODE XREF: sub_4D8830+2A77↑j
                 push    5Fh ; '_'
                 push    123h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB2FF
 ; ---------------------------------------------------------------------------
 
-loc_4DB2FD:                             ; CODE XREF: sub_4D8830+2AB5↑j
+loc_4DB2FD:                             ; CODE XREF: QGWorldMgr_BuildWorld+2AB5↑j
                 xor     eax, eax
 
-loc_4DB2FF:                             ; CODE XREF: sub_4D8830+2ACB↑j
+loc_4DB2FF:                             ; CODE XREF: QGWorldMgr_BuildWorld+2ACB↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346063,20 +346077,20 @@ loc_4DB2FF:                             ; CODE XREF: sub_4D8830+2ACB↑j
                 push    5Eh ; '^'
                 push    124h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB353
 ; ---------------------------------------------------------------------------
 
-loc_4DB351:                             ; CODE XREF: sub_4D8830+2B09↑j
+loc_4DB351:                             ; CODE XREF: QGWorldMgr_BuildWorld+2B09↑j
                 xor     eax, eax
 
-loc_4DB353:                             ; CODE XREF: sub_4D8830+2B1F↑j
+loc_4DB353:                             ; CODE XREF: QGWorldMgr_BuildWorld+2B1F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Eh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346091,20 +346105,20 @@ loc_4DB353:                             ; CODE XREF: sub_4D8830+2B1F↑j
                 push    63h ; 'c'
                 push    143h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB3A7
 ; ---------------------------------------------------------------------------
 
-loc_4DB3A5:                             ; CODE XREF: sub_4D8830+2B5D↑j
+loc_4DB3A5:                             ; CODE XREF: QGWorldMgr_BuildWorld+2B5D↑j
                 xor     eax, eax
 
-loc_4DB3A7:                             ; CODE XREF: sub_4D8830+2B73↑j
+loc_4DB3A7:                             ; CODE XREF: QGWorldMgr_BuildWorld+2B73↑j
                 push    0               ; int
                 push    eax             ; int
                 push    24Fh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346119,20 +346133,20 @@ loc_4DB3A7:                             ; CODE XREF: sub_4D8830+2B73↑j
                 push    63h ; 'c'
                 push    144h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB3FB
 ; ---------------------------------------------------------------------------
 
-loc_4DB3F9:                             ; CODE XREF: sub_4D8830+2BB1↑j
+loc_4DB3F9:                             ; CODE XREF: QGWorldMgr_BuildWorld+2BB1↑j
                 xor     eax, eax
 
-loc_4DB3FB:                             ; CODE XREF: sub_4D8830+2BC7↑j
+loc_4DB3FB:                             ; CODE XREF: QGWorldMgr_BuildWorld+2BC7↑j
                 push    0               ; int
                 push    eax             ; int
                 push    250h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346147,20 +346161,20 @@ loc_4DB3FB:                             ; CODE XREF: sub_4D8830+2BC7↑j
                 push    63h ; 'c'
                 push    145h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB44F
 ; ---------------------------------------------------------------------------
 
-loc_4DB44D:                             ; CODE XREF: sub_4D8830+2C05↑j
+loc_4DB44D:                             ; CODE XREF: QGWorldMgr_BuildWorld+2C05↑j
                 xor     eax, eax
 
-loc_4DB44F:                             ; CODE XREF: sub_4D8830+2C1B↑j
+loc_4DB44F:                             ; CODE XREF: QGWorldMgr_BuildWorld+2C1B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    252h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346175,20 +346189,20 @@ loc_4DB44F:                             ; CODE XREF: sub_4D8830+2C1B↑j
                 push    63h ; 'c'
                 push    146h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB4A3
 ; ---------------------------------------------------------------------------
 
-loc_4DB4A1:                             ; CODE XREF: sub_4D8830+2C59↑j
+loc_4DB4A1:                             ; CODE XREF: QGWorldMgr_BuildWorld+2C59↑j
                 xor     eax, eax
 
-loc_4DB4A3:                             ; CODE XREF: sub_4D8830+2C6F↑j
+loc_4DB4A3:                             ; CODE XREF: QGWorldMgr_BuildWorld+2C6F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    253h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346203,20 +346217,20 @@ loc_4DB4A3:                             ; CODE XREF: sub_4D8830+2C6F↑j
                 push    63h ; 'c'
                 push    147h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB4F7
 ; ---------------------------------------------------------------------------
 
-loc_4DB4F5:                             ; CODE XREF: sub_4D8830+2CAD↑j
+loc_4DB4F5:                             ; CODE XREF: QGWorldMgr_BuildWorld+2CAD↑j
                 xor     eax, eax
 
-loc_4DB4F7:                             ; CODE XREF: sub_4D8830+2CC3↑j
+loc_4DB4F7:                             ; CODE XREF: QGWorldMgr_BuildWorld+2CC3↑j
                 push    0               ; int
                 push    eax             ; int
                 push    254h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346231,20 +346245,20 @@ loc_4DB4F7:                             ; CODE XREF: sub_4D8830+2CC3↑j
                 push    63h ; 'c'
                 push    148h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB54B
 ; ---------------------------------------------------------------------------
 
-loc_4DB549:                             ; CODE XREF: sub_4D8830+2D01↑j
+loc_4DB549:                             ; CODE XREF: QGWorldMgr_BuildWorld+2D01↑j
                 xor     eax, eax
 
-loc_4DB54B:                             ; CODE XREF: sub_4D8830+2D17↑j
+loc_4DB54B:                             ; CODE XREF: QGWorldMgr_BuildWorld+2D17↑j
                 push    0               ; int
                 push    eax             ; int
                 push    255h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346259,20 +346273,20 @@ loc_4DB54B:                             ; CODE XREF: sub_4D8830+2D17↑j
                 push    62h ; 'b'
                 push    149h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB59F
 ; ---------------------------------------------------------------------------
 
-loc_4DB59D:                             ; CODE XREF: sub_4D8830+2D55↑j
+loc_4DB59D:                             ; CODE XREF: QGWorldMgr_BuildWorld+2D55↑j
                 xor     eax, eax
 
-loc_4DB59F:                             ; CODE XREF: sub_4D8830+2D6B↑j
+loc_4DB59F:                             ; CODE XREF: QGWorldMgr_BuildWorld+2D6B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    250h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346287,24 +346301,24 @@ loc_4DB59F:                             ; CODE XREF: sub_4D8830+2D6B↑j
                 push    63h ; 'c'
                 push    14Ah
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB5F3
 ; ---------------------------------------------------------------------------
 
-loc_4DB5F1:                             ; CODE XREF: sub_4D8830+2DA9↑j
+loc_4DB5F1:                             ; CODE XREF: QGWorldMgr_BuildWorld+2DA9↑j
                 xor     eax, eax
 
-loc_4DB5F3:                             ; CODE XREF: sub_4D8830+2DBF↑j
+loc_4DB5F3:                             ; CODE XREF: QGWorldMgr_BuildWorld+2DBF↑j
                 push    0               ; int
                 push    eax             ; int
                 push    251h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     edi, 14Fh
                 mov     ebx, 63h ; 'c'
 
-loc_4DB613:                             ; CODE XREF: sub_4D8830+2E97↓j
+loc_4DB613:                             ; CODE XREF: QGWorldMgr_BuildWorld+2E97↓j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346320,20 +346334,20 @@ loc_4DB613:                             ; CODE XREF: sub_4D8830+2E97↓j
                 push    1
                 push    ebx
                 push    edi
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB651
 ; ---------------------------------------------------------------------------
 
-loc_4DB64F:                             ; CODE XREF: sub_4D8830+2E07↑j
+loc_4DB64F:                             ; CODE XREF: QGWorldMgr_BuildWorld+2E07↑j
                 xor     eax, eax
 
-loc_4DB651:                             ; CODE XREF: sub_4D8830+2E1D↑j
+loc_4DB651:                             ; CODE XREF: QGWorldMgr_BuildWorld+2E1D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    258h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346349,21 +346363,21 @@ loc_4DB651:                             ; CODE XREF: sub_4D8830+2E1D↑j
                 push    63h ; 'c'
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB6A4
 ; ---------------------------------------------------------------------------
 
-loc_4DB6A2:                             ; CODE XREF: sub_4D8830+2E5B↑j
+loc_4DB6A2:                             ; CODE XREF: QGWorldMgr_BuildWorld+2E5B↑j
                 xor     eax, eax
 
-loc_4DB6A4:                             ; CODE XREF: sub_4D8830+2E70↑j
+loc_4DB6A4:                             ; CODE XREF: QGWorldMgr_BuildWorld+2E70↑j
                 push    0               ; int
                 lea     edx, [edi+10Ah]
                 push    eax             ; int
                 push    edx             ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 dec     ebx
                 inc     edi
                 lea     eax, [edi-14Fh]
@@ -346383,20 +346397,20 @@ loc_4DB6A4:                             ; CODE XREF: sub_4D8830+2E70↑j
                 push    62h ; 'b'
                 push    17Fh
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB70B
 ; ---------------------------------------------------------------------------
 
-loc_4DB709:                             ; CODE XREF: sub_4D8830+2EC1↑j
+loc_4DB709:                             ; CODE XREF: QGWorldMgr_BuildWorld+2EC1↑j
                 xor     eax, eax
 
-loc_4DB70B:                             ; CODE XREF: sub_4D8830+2ED7↑j
+loc_4DB70B:                             ; CODE XREF: QGWorldMgr_BuildWorld+2ED7↑j
                 push    0               ; int
                 push    eax             ; int
                 push    259h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346411,24 +346425,24 @@ loc_4DB70B:                             ; CODE XREF: sub_4D8830+2ED7↑j
                 push    62h ; 'b'
                 push    180h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB75F
 ; ---------------------------------------------------------------------------
 
-loc_4DB75D:                             ; CODE XREF: sub_4D8830+2F15↑j
+loc_4DB75D:                             ; CODE XREF: QGWorldMgr_BuildWorld+2F15↑j
                 xor     eax, eax
 
-loc_4DB75F:                             ; CODE XREF: sub_4D8830+2F2B↑j
+loc_4DB75F:                             ; CODE XREF: QGWorldMgr_BuildWorld+2F2B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    25Ah            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     edi, 185h
                 mov     ebx, 62h ; 'b'
 
-loc_4DB77F:                             ; CODE XREF: sub_4D8830+3003↓j
+loc_4DB77F:                             ; CODE XREF: QGWorldMgr_BuildWorld+3003↓j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346444,20 +346458,20 @@ loc_4DB77F:                             ; CODE XREF: sub_4D8830+3003↓j
                 push    ebx
                 push    edi
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB7BD
 ; ---------------------------------------------------------------------------
 
-loc_4DB7BB:                             ; CODE XREF: sub_4D8830+2F73↑j
+loc_4DB7BB:                             ; CODE XREF: QGWorldMgr_BuildWorld+2F73↑j
                 xor     eax, eax
 
-loc_4DB7BD:                             ; CODE XREF: sub_4D8830+2F89↑j
+loc_4DB7BD:                             ; CODE XREF: QGWorldMgr_BuildWorld+2F89↑j
                 push    0               ; int
                 push    eax             ; int
                 push    262h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346473,21 +346487,21 @@ loc_4DB7BD:                             ; CODE XREF: sub_4D8830+2F89↑j
                 push    63h ; 'c'
                 push    edx
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB810
 ; ---------------------------------------------------------------------------
 
-loc_4DB80E:                             ; CODE XREF: sub_4D8830+2FC7↑j
+loc_4DB80E:                             ; CODE XREF: QGWorldMgr_BuildWorld+2FC7↑j
                 xor     eax, eax
 
-loc_4DB810:                             ; CODE XREF: sub_4D8830+2FDC↑j
+loc_4DB810:                             ; CODE XREF: QGWorldMgr_BuildWorld+2FDC↑j
                 push    0               ; int
                 push    eax             ; int
                 lea     eax, [edi+0DEh]
                 mov     ecx, esi
                 push    eax             ; pExceptionObject
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 dec     ebx
                 inc     edi
                 lea     ecx, [edi-185h]
@@ -346496,7 +346510,7 @@ loc_4DB810:                             ; CODE XREF: sub_4D8830+2FDC↑j
                 mov     edi, 1B7h
                 mov     ebx, 62h ; 'b'
 
-loc_4DB843:                             ; CODE XREF: sub_4D8830+30C7↓j
+loc_4DB843:                             ; CODE XREF: QGWorldMgr_BuildWorld+30C7↓j
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346512,20 +346526,20 @@ loc_4DB843:                             ; CODE XREF: sub_4D8830+30C7↓j
                 push    1
                 push    ebx
                 push    edi
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB881
 ; ---------------------------------------------------------------------------
 
-loc_4DB87F:                             ; CODE XREF: sub_4D8830+3037↑j
+loc_4DB87F:                             ; CODE XREF: QGWorldMgr_BuildWorld+3037↑j
                 xor     eax, eax
 
-loc_4DB881:                             ; CODE XREF: sub_4D8830+304D↑j
+loc_4DB881:                             ; CODE XREF: QGWorldMgr_BuildWorld+304D↑j
                 push    0               ; int
                 push    eax             ; int
                 push    26Ch            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346541,21 +346555,21 @@ loc_4DB881:                             ; CODE XREF: sub_4D8830+304D↑j
                 push    63h ; 'c'
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB8D4
 ; ---------------------------------------------------------------------------
 
-loc_4DB8D2:                             ; CODE XREF: sub_4D8830+308B↑j
+loc_4DB8D2:                             ; CODE XREF: QGWorldMgr_BuildWorld+308B↑j
                 xor     eax, eax
 
-loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
+loc_4DB8D4:                             ; CODE XREF: QGWorldMgr_BuildWorld+30A0↑j
                 push    0               ; int
                 lea     edx, [edi+0B6h]
                 push    eax             ; int
                 push    edx             ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 dec     ebx
                 inc     edi
                 lea     eax, [edi-1B7h]
@@ -346576,7 +346590,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1E9h            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    4               ; int
                 push    edi             ; int
@@ -346584,7 +346598,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1EAh            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    1               ; int
                 push    edi             ; int
@@ -346592,7 +346606,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1EBh            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2               ; int
                 push    edi             ; int
@@ -346600,7 +346614,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1ECh            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    14h             ; int
                 push    edi             ; int
@@ -346608,7 +346622,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1EDh            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    15h             ; int
                 push    edi             ; int
@@ -346616,7 +346630,7 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    1EEh            ; int
                 push    2A8h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346631,20 +346645,20 @@ loc_4DB8D4:                             ; CODE XREF: sub_4D8830+30A0↑j
                 push    63h ; 'c'
                 push    1F1h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DB9DE
 ; ---------------------------------------------------------------------------
 
-loc_4DB9DC:                             ; CODE XREF: sub_4D8830+3195↑j
+loc_4DB9DC:                             ; CODE XREF: QGWorldMgr_BuildWorld+3195↑j
                 xor     eax, eax
 
-loc_4DB9DE:                             ; CODE XREF: sub_4D8830+31AA↑j
+loc_4DB9DE:                             ; CODE XREF: QGWorldMgr_BuildWorld+31AA↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346659,20 +346673,20 @@ loc_4DB9DE:                             ; CODE XREF: sub_4D8830+31AA↑j
                 push    62h ; 'b'
                 push    1F2h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DBA31
 ; ---------------------------------------------------------------------------
 
-loc_4DBA2F:                             ; CODE XREF: sub_4D8830+31E8↑j
+loc_4DBA2F:                             ; CODE XREF: QGWorldMgr_BuildWorld+31E8↑j
                 xor     eax, eax
 
-loc_4DBA31:                             ; CODE XREF: sub_4D8830+31FD↑j
+loc_4DBA31:                             ; CODE XREF: QGWorldMgr_BuildWorld+31FD↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0D8h+var_4], ebp
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     edi, [esp+0CCh+var_B4]
                 push    1
                 push    1
@@ -346686,7 +346700,7 @@ loc_4DBA31:                             ; CODE XREF: sub_4D8830+31FD↑j
                 dec     ecx
                 sub     edx, eax
 
-loc_4DBA64:                             ; CODE XREF: sub_4D8830+323E↓j
+loc_4DBA64:                             ; CODE XREF: QGWorldMgr_BuildWorld+323E↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -346696,7 +346710,7 @@ loc_4DBA64:                             ; CODE XREF: sub_4D8830+323E↓j
                 mov     [esp+0CCh+var_4], 73h ; 's'
                 mov     ecx, ebp
 
-loc_4DBA7D:                             ; CODE XREF: sub_4D8830+325C↓j
+loc_4DBA7D:                             ; CODE XREF: QGWorldMgr_BuildWorld+325C↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, byte_5601CC[ecx]
@@ -346716,7 +346730,7 @@ loc_4DBA7D:                             ; CODE XREF: sub_4D8830+325C↓j
                 dec     ecx
                 sub     edx, eax
 
-loc_4DBAB5:                             ; CODE XREF: sub_4D8830+328F↓j
+loc_4DBAB5:                             ; CODE XREF: QGWorldMgr_BuildWorld+328F↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -346736,7 +346750,7 @@ loc_4DBAB5:                             ; CODE XREF: sub_4D8830+328F↓j
                 dec     ecx
                 sub     edx, eax
 
-loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
+loc_4DBAE8:                             ; CODE XREF: QGWorldMgr_BuildWorld+32C2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -346752,7 +346766,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0E4h+var_4], 76h ; 'v'
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_94]
                 push    0Dh             ; int
@@ -346761,7 +346775,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F4h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_94]
                 push    0Eh             ; int
@@ -346770,7 +346784,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F5h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_94]
                 push    0Fh             ; int
@@ -346779,7 +346793,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F6h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_94]
                 push    10h             ; int
@@ -346788,7 +346802,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F9h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_94]
                 push    11h             ; int
@@ -346797,7 +346811,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FAh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_94]
                 push    12h             ; int
@@ -346806,7 +346820,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FBh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_94]
                 push    13h             ; int
@@ -346815,7 +346829,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FCh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_94]
                 push    14h             ; int
@@ -346824,7 +346838,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FDh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_94]
                 push    15h             ; int
@@ -346833,7 +346847,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FEh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_94]
                 push    1Eh             ; int
@@ -346842,7 +346856,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F7h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_94]
                 push    1Fh             ; int
@@ -346851,7 +346865,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1F8h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_94]
                 push    20h ; ' '       ; int
@@ -346860,7 +346874,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    1FFh            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_94]
                 push    22h ; '"'       ; int
@@ -346869,7 +346883,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    200h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_94]
                 push    23h ; '#'       ; int
@@ -346878,7 +346892,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    201h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_4C]
                 push    17h             ; int
@@ -346887,7 +346901,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    202h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_2C]
                 push    18h             ; int
@@ -346896,7 +346910,7 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    203h            ; int
                 push    2B2h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346911,20 +346925,20 @@ loc_4DBAE8:                             ; CODE XREF: sub_4D8830+32C2↓j
                 push    63h ; 'c'
                 push    204h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DBD17
 ; ---------------------------------------------------------------------------
 
-loc_4DBD15:                             ; CODE XREF: sub_4D8830+34CE↑j
+loc_4DBD15:                             ; CODE XREF: QGWorldMgr_BuildWorld+34CE↑j
                 xor     eax, eax
 
-loc_4DBD17:                             ; CODE XREF: sub_4D8830+34E3↑j
+loc_4DBD17:                             ; CODE XREF: QGWorldMgr_BuildWorld+34E3↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -346939,20 +346953,20 @@ loc_4DBD17:                             ; CODE XREF: sub_4D8830+34E3↑j
                 push    62h ; 'b'
                 push    205h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DBD68
 ; ---------------------------------------------------------------------------
 
-loc_4DBD66:                             ; CODE XREF: sub_4D8830+351F↑j
+loc_4DBD66:                             ; CODE XREF: QGWorldMgr_BuildWorld+351F↑j
                 xor     eax, eax
 
-loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
+loc_4DBD68:                             ; CODE XREF: QGWorldMgr_BuildWorld+3534↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_6C]
                 push    1               ; int
@@ -346961,7 +346975,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    206h            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_6C]
                 push    2               ; int
@@ -346970,7 +346984,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    207h            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_6C]
                 push    1Eh             ; int
@@ -346979,7 +346993,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    208h            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     eax, [esp+0D0h+var_6C]
                 push    1Fh             ; int
@@ -346988,7 +347002,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    209h            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     ecx, [esp+0D0h+var_6C]
                 push    26h ; '&'       ; int
@@ -346997,7 +347011,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    20Ah            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 lea     edx, [esp+0D0h+var_6C]
                 push    27h ; '''       ; int
@@ -347006,7 +347020,7 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    20Bh            ; int
                 push    2B3h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347017,20 +347031,20 @@ loc_4DBD68:                             ; CODE XREF: sub_4D8830+3534↑j
                 push    0
                 push    20Ch
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBE53
 ; ---------------------------------------------------------------------------
 
-loc_4DBE51:                             ; CODE XREF: sub_4D8830+360F↑j
+loc_4DBE51:                             ; CODE XREF: QGWorldMgr_BuildWorld+360F↑j
                 xor     eax, eax
 
-loc_4DBE53:                             ; CODE XREF: sub_4D8830+361F↑j
+loc_4DBE53:                             ; CODE XREF: QGWorldMgr_BuildWorld+361F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2BCh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347041,20 +347055,20 @@ loc_4DBE53:                             ; CODE XREF: sub_4D8830+361F↑j
                 push    0
                 push    20Dh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBE96
 ; ---------------------------------------------------------------------------
 
-loc_4DBE94:                             ; CODE XREF: sub_4D8830+3652↑j
+loc_4DBE94:                             ; CODE XREF: QGWorldMgr_BuildWorld+3652↑j
                 xor     eax, eax
 
-loc_4DBE96:                             ; CODE XREF: sub_4D8830+3662↑j
+loc_4DBE96:                             ; CODE XREF: QGWorldMgr_BuildWorld+3662↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2BDh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347065,20 +347079,20 @@ loc_4DBE96:                             ; CODE XREF: sub_4D8830+3662↑j
                 push    0
                 push    20Eh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBED9
 ; ---------------------------------------------------------------------------
 
-loc_4DBED7:                             ; CODE XREF: sub_4D8830+3695↑j
+loc_4DBED7:                             ; CODE XREF: QGWorldMgr_BuildWorld+3695↑j
                 xor     eax, eax
 
-loc_4DBED9:                             ; CODE XREF: sub_4D8830+36A5↑j
+loc_4DBED9:                             ; CODE XREF: QGWorldMgr_BuildWorld+36A5↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2BEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347089,20 +347103,20 @@ loc_4DBED9:                             ; CODE XREF: sub_4D8830+36A5↑j
                 push    0
                 push    20Fh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBF1C
 ; ---------------------------------------------------------------------------
 
-loc_4DBF1A:                             ; CODE XREF: sub_4D8830+36D8↑j
+loc_4DBF1A:                             ; CODE XREF: QGWorldMgr_BuildWorld+36D8↑j
                 xor     eax, eax
 
-loc_4DBF1C:                             ; CODE XREF: sub_4D8830+36E8↑j
+loc_4DBF1C:                             ; CODE XREF: QGWorldMgr_BuildWorld+36E8↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2BFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347113,20 +347127,20 @@ loc_4DBF1C:                             ; CODE XREF: sub_4D8830+36E8↑j
                 push    0
                 push    210h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBF5F
 ; ---------------------------------------------------------------------------
 
-loc_4DBF5D:                             ; CODE XREF: sub_4D8830+371B↑j
+loc_4DBF5D:                             ; CODE XREF: QGWorldMgr_BuildWorld+371B↑j
                 xor     eax, eax
 
-loc_4DBF5F:                             ; CODE XREF: sub_4D8830+372B↑j
+loc_4DBF5F:                             ; CODE XREF: QGWorldMgr_BuildWorld+372B↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2C0h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347137,20 +347151,20 @@ loc_4DBF5F:                             ; CODE XREF: sub_4D8830+372B↑j
                 push    0
                 push    211h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DBFA2
 ; ---------------------------------------------------------------------------
 
-loc_4DBFA0:                             ; CODE XREF: sub_4D8830+375E↑j
+loc_4DBFA0:                             ; CODE XREF: QGWorldMgr_BuildWorld+375E↑j
                 xor     eax, eax
 
-loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
+loc_4DBFA2:                             ; CODE XREF: QGWorldMgr_BuildWorld+376E↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2C1h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    1               ; int
                 push    20h ; ' '       ; int
@@ -347158,7 +347172,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    212h            ; int
                 push    2D0h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D8040
+                call    QGWorldMgr_NewActor
                 mov     ebx, [esp+0CCh+var_B4]
                 mov     ebp, [esp+0CCh+var_B0]
                 push    1
@@ -347182,7 +347196,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    2DAh            ; pExceptionObject
                 mov     ecx, esi
                 mov     ebx, eax
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2               ; int
                 push    edi             ; int
@@ -347190,7 +347204,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    214h            ; int
                 push    2DAh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    3               ; int
                 push    edi             ; int
@@ -347198,7 +347212,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    215h            ; int
                 push    2DAh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    4               ; int
                 push    edi             ; int
@@ -347206,7 +347220,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    216h            ; int
                 push    2DAh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2               ; int
                 push    ebx             ; int
@@ -347214,7 +347228,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    217h            ; int
                 push    2DAh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ecx, [esp+0CCh+var_74]
                 push    1
                 push    2Eh ; '.'
@@ -347264,7 +347278,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     [esp+0E4h+var_A4], eax
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    7               ; int
                 push    ebp             ; int
@@ -347272,7 +347286,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    219h            ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     eax, [esp+0CCh+var_A4]
                 push    0               ; int
                 push    12h             ; int
@@ -347281,7 +347295,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    21Ah            ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    9               ; int
                 push    ebx             ; int
@@ -347289,7 +347303,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    21Bh            ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ecx, [esp+0CCh+var_A8]
                 push    0               ; int
                 push    8               ; int
@@ -347298,7 +347312,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    21Ch            ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     edx, [esp+0CCh+var_AC]
                 push    0               ; int
                 push    5               ; int
@@ -347307,7 +347321,7 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    21Dh            ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347318,20 +347332,20 @@ loc_4DBFA2:                             ; CODE XREF: sub_4D8830+376E↑j
                 push    0
                 push    21Eh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC1A7
 ; ---------------------------------------------------------------------------
 
-loc_4DC1A5:                             ; CODE XREF: sub_4D8830+3963↑j
+loc_4DC1A5:                             ; CODE XREF: QGWorldMgr_BuildWorld+3963↑j
                 xor     eax, eax
 
-loc_4DC1A7:                             ; CODE XREF: sub_4D8830+3973↑j
+loc_4DC1A7:                             ; CODE XREF: QGWorldMgr_BuildWorld+3973↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347342,20 +347356,20 @@ loc_4DC1A7:                             ; CODE XREF: sub_4D8830+3973↑j
                 push    0
                 push    21Fh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC1EA
 ; ---------------------------------------------------------------------------
 
-loc_4DC1E8:                             ; CODE XREF: sub_4D8830+39A6↑j
+loc_4DC1E8:                             ; CODE XREF: QGWorldMgr_BuildWorld+39A6↑j
                 xor     eax, eax
 
-loc_4DC1EA:                             ; CODE XREF: sub_4D8830+39B6↑j
+loc_4DC1EA:                             ; CODE XREF: QGWorldMgr_BuildWorld+39B6↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347366,20 +347380,20 @@ loc_4DC1EA:                             ; CODE XREF: sub_4D8830+39B6↑j
                 push    0
                 push    220h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC22D
 ; ---------------------------------------------------------------------------
 
-loc_4DC22B:                             ; CODE XREF: sub_4D8830+39E9↑j
+loc_4DC22B:                             ; CODE XREF: QGWorldMgr_BuildWorld+39E9↑j
                 xor     eax, eax
 
-loc_4DC22D:                             ; CODE XREF: sub_4D8830+39F9↑j
+loc_4DC22D:                             ; CODE XREF: QGWorldMgr_BuildWorld+39F9↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347390,20 +347404,20 @@ loc_4DC22D:                             ; CODE XREF: sub_4D8830+39F9↑j
                 push    0
                 push    221h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC270
 ; ---------------------------------------------------------------------------
 
-loc_4DC26E:                             ; CODE XREF: sub_4D8830+3A2C↑j
+loc_4DC26E:                             ; CODE XREF: QGWorldMgr_BuildWorld+3A2C↑j
                 xor     eax, eax
 
-loc_4DC270:                             ; CODE XREF: sub_4D8830+3A3C↑j
+loc_4DC270:                             ; CODE XREF: QGWorldMgr_BuildWorld+3A3C↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347414,20 +347428,20 @@ loc_4DC270:                             ; CODE XREF: sub_4D8830+3A3C↑j
                 push    0
                 push    222h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC2B3
 ; ---------------------------------------------------------------------------
 
-loc_4DC2B1:                             ; CODE XREF: sub_4D8830+3A6F↑j
+loc_4DC2B1:                             ; CODE XREF: QGWorldMgr_BuildWorld+3A6F↑j
                 xor     eax, eax
 
-loc_4DC2B3:                             ; CODE XREF: sub_4D8830+3A7F↑j
+loc_4DC2B3:                             ; CODE XREF: QGWorldMgr_BuildWorld+3A7F↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347438,20 +347452,20 @@ loc_4DC2B3:                             ; CODE XREF: sub_4D8830+3A7F↑j
                 push    0
                 push    223h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC2F6
 ; ---------------------------------------------------------------------------
 
-loc_4DC2F4:                             ; CODE XREF: sub_4D8830+3AB2↑j
+loc_4DC2F4:                             ; CODE XREF: QGWorldMgr_BuildWorld+3AB2↑j
                 xor     eax, eax
 
-loc_4DC2F6:                             ; CODE XREF: sub_4D8830+3AC2↑j
+loc_4DC2F6:                             ; CODE XREF: QGWorldMgr_BuildWorld+3AC2↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347462,20 +347476,20 @@ loc_4DC2F6:                             ; CODE XREF: sub_4D8830+3AC2↑j
                 push    0
                 push    224h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC339
 ; ---------------------------------------------------------------------------
 
-loc_4DC337:                             ; CODE XREF: sub_4D8830+3AF5↑j
+loc_4DC337:                             ; CODE XREF: QGWorldMgr_BuildWorld+3AF5↑j
                 xor     eax, eax
 
-loc_4DC339:                             ; CODE XREF: sub_4D8830+3B05↑j
+loc_4DC339:                             ; CODE XREF: QGWorldMgr_BuildWorld+3B05↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347486,20 +347500,20 @@ loc_4DC339:                             ; CODE XREF: sub_4D8830+3B05↑j
                 push    0
                 push    225h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC37C
 ; ---------------------------------------------------------------------------
 
-loc_4DC37A:                             ; CODE XREF: sub_4D8830+3B38↑j
+loc_4DC37A:                             ; CODE XREF: QGWorldMgr_BuildWorld+3B38↑j
                 xor     eax, eax
 
-loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
+loc_4DC37C:                             ; CODE XREF: QGWorldMgr_BuildWorld+3B48↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2DFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    0               ; int
                 push    1               ; int
                 push    edi             ; int
@@ -347507,7 +347521,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    226h            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    2               ; int
                 push    ebp             ; int
@@ -347515,7 +347529,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    227h            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     eax, [esp+0CCh+var_A4]
                 push    0               ; int
                 push    3               ; int
@@ -347524,7 +347538,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    228h            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    0               ; int
                 push    4               ; int
                 push    ebx             ; int
@@ -347532,7 +347546,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    229h            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     ecx, [esp+0CCh+var_A8]
                 push    0               ; int
                 push    5               ; int
@@ -347541,7 +347555,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    22Ah            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 mov     edx, [esp+0CCh+var_AC]
                 push    0               ; int
                 push    6               ; int
@@ -347550,7 +347564,7 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    22Bh            ; int
                 push    2E4h            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347561,20 +347575,20 @@ loc_4DC37C:                             ; CODE XREF: sub_4D8830+3B48↑j
                 push    0
                 push    22Ch
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC45B
 ; ---------------------------------------------------------------------------
 
-loc_4DC459:                             ; CODE XREF: sub_4D8830+3C17↑j
+loc_4DC459:                             ; CODE XREF: QGWorldMgr_BuildWorld+3C17↑j
                 xor     eax, eax
 
-loc_4DC45B:                             ; CODE XREF: sub_4D8830+3C27↑j
+loc_4DC45B:                             ; CODE XREF: QGWorldMgr_BuildWorld+3C27↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2F8h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347585,20 +347599,20 @@ loc_4DC45B:                             ; CODE XREF: sub_4D8830+3C27↑j
                 push    0
                 push    22Dh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC49E
 ; ---------------------------------------------------------------------------
 
-loc_4DC49C:                             ; CODE XREF: sub_4D8830+3C5A↑j
+loc_4DC49C:                             ; CODE XREF: QGWorldMgr_BuildWorld+3C5A↑j
                 xor     eax, eax
 
-loc_4DC49E:                             ; CODE XREF: sub_4D8830+3C6A↑j
+loc_4DC49E:                             ; CODE XREF: QGWorldMgr_BuildWorld+3C6A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2F9h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347609,20 +347623,20 @@ loc_4DC49E:                             ; CODE XREF: sub_4D8830+3C6A↑j
                 push    0
                 push    22Eh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC4E1
 ; ---------------------------------------------------------------------------
 
-loc_4DC4DF:                             ; CODE XREF: sub_4D8830+3C9D↑j
+loc_4DC4DF:                             ; CODE XREF: QGWorldMgr_BuildWorld+3C9D↑j
                 xor     eax, eax
 
-loc_4DC4E1:                             ; CODE XREF: sub_4D8830+3CAD↑j
+loc_4DC4E1:                             ; CODE XREF: QGWorldMgr_BuildWorld+3CAD↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2FAh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347633,20 +347647,20 @@ loc_4DC4E1:                             ; CODE XREF: sub_4D8830+3CAD↑j
                 push    0
                 push    22Fh
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC524
 ; ---------------------------------------------------------------------------
 
-loc_4DC522:                             ; CODE XREF: sub_4D8830+3CE0↑j
+loc_4DC522:                             ; CODE XREF: QGWorldMgr_BuildWorld+3CE0↑j
                 xor     eax, eax
 
-loc_4DC524:                             ; CODE XREF: sub_4D8830+3CF0↑j
+loc_4DC524:                             ; CODE XREF: QGWorldMgr_BuildWorld+3CF0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2FDh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347657,20 +347671,20 @@ loc_4DC524:                             ; CODE XREF: sub_4D8830+3CF0↑j
                 push    0
                 push    230h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC567
 ; ---------------------------------------------------------------------------
 
-loc_4DC565:                             ; CODE XREF: sub_4D8830+3D23↑j
+loc_4DC565:                             ; CODE XREF: QGWorldMgr_BuildWorld+3D23↑j
                 xor     eax, eax
 
-loc_4DC567:                             ; CODE XREF: sub_4D8830+3D33↑j
+loc_4DC567:                             ; CODE XREF: QGWorldMgr_BuildWorld+3D33↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2FEh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347681,20 +347695,20 @@ loc_4DC567:                             ; CODE XREF: sub_4D8830+3D33↑j
                 push    0
                 push    231h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC5AA
 ; ---------------------------------------------------------------------------
 
-loc_4DC5A8:                             ; CODE XREF: sub_4D8830+3D66↑j
+loc_4DC5A8:                             ; CODE XREF: QGWorldMgr_BuildWorld+3D66↑j
                 xor     eax, eax
 
-loc_4DC5AA:                             ; CODE XREF: sub_4D8830+3D76↑j
+loc_4DC5AA:                             ; CODE XREF: QGWorldMgr_BuildWorld+3D76↑j
                 push    0               ; int
                 push    eax             ; int
                 push    2FFh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    88h
                 push    offset g_heap_QG2DObject
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -347709,20 +347723,20 @@ loc_4DC5AA:                             ; CODE XREF: sub_4D8830+3D76↑j
                 push    63h ; 'c'
                 push    232h
                 mov     ecx, eax
-                call    sub_4D6B20
+                call    QG2DObject_ctorFull
                 jmp     short loc_4DC5FC
 ; ---------------------------------------------------------------------------
 
-loc_4DC5FA:                             ; CODE XREF: sub_4D8830+3DB2↑j
+loc_4DC5FA:                             ; CODE XREF: QGWorldMgr_BuildWorld+3DB2↑j
                 xor     eax, eax
 
-loc_4DC5FC:                             ; CODE XREF: sub_4D8830+3DC8↑j
+loc_4DC5FC:                             ; CODE XREF: QGWorldMgr_BuildWorld+3DC8↑j
                 push    0               ; int
                 push    eax             ; int
                 push    30Ch            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     eax, [esp+0CCh+var_AC]
                 push    0               ; int
                 push    8               ; int
@@ -347731,7 +347745,7 @@ loc_4DC5FC:                             ; CODE XREF: sub_4D8830+3DC8↑j
                 push    233h            ; int
                 push    30Ch            ; pExceptionObject
                 mov     ecx, esi
-                call    sub_4D7F80
+                call    QGWorldMgr_NewCharacter
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347742,20 +347756,20 @@ loc_4DC5FC:                             ; CODE XREF: sub_4D8830+3DC8↑j
                 push    0
                 push    234h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC65B
 ; ---------------------------------------------------------------------------
 
-loc_4DC659:                             ; CODE XREF: sub_4D8830+3E17↑j
+loc_4DC659:                             ; CODE XREF: QGWorldMgr_BuildWorld+3E17↑j
                 xor     eax, eax
 
-loc_4DC65B:                             ; CODE XREF: sub_4D8830+3E27↑j
+loc_4DC65B:                             ; CODE XREF: QGWorldMgr_BuildWorld+3E27↑j
                 push    0               ; int
                 push    eax             ; int
                 push    316h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347766,20 +347780,20 @@ loc_4DC65B:                             ; CODE XREF: sub_4D8830+3E27↑j
                 push    0
                 push    235h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC69E
 ; ---------------------------------------------------------------------------
 
-loc_4DC69C:                             ; CODE XREF: sub_4D8830+3E5A↑j
+loc_4DC69C:                             ; CODE XREF: QGWorldMgr_BuildWorld+3E5A↑j
                 xor     eax, eax
 
-loc_4DC69E:                             ; CODE XREF: sub_4D8830+3E6A↑j
+loc_4DC69E:                             ; CODE XREF: QGWorldMgr_BuildWorld+3E6A↑j
                 push    0               ; int
                 push    eax             ; int
                 push    31Bh            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347790,20 +347804,20 @@ loc_4DC69E:                             ; CODE XREF: sub_4D8830+3E6A↑j
                 push    0
                 push    236h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC6E1
 ; ---------------------------------------------------------------------------
 
-loc_4DC6DF:                             ; CODE XREF: sub_4D8830+3E9D↑j
+loc_4DC6DF:                             ; CODE XREF: QGWorldMgr_BuildWorld+3E9D↑j
                 xor     eax, eax
 
-loc_4DC6E1:                             ; CODE XREF: sub_4D8830+3EAD↑j
+loc_4DC6E1:                             ; CODE XREF: QGWorldMgr_BuildWorld+3EAD↑j
                 push    0               ; int
                 push    eax             ; int
                 push    325h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347814,20 +347828,20 @@ loc_4DC6E1:                             ; CODE XREF: sub_4D8830+3EAD↑j
                 push    0
                 push    237h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC724
 ; ---------------------------------------------------------------------------
 
-loc_4DC722:                             ; CODE XREF: sub_4D8830+3EE0↑j
+loc_4DC722:                             ; CODE XREF: QGWorldMgr_BuildWorld+3EE0↑j
                 xor     eax, eax
 
-loc_4DC724:                             ; CODE XREF: sub_4D8830+3EF0↑j
+loc_4DC724:                             ; CODE XREF: QGWorldMgr_BuildWorld+3EF0↑j
                 push    0               ; int
                 push    eax             ; int
                 push    326h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347838,20 +347852,20 @@ loc_4DC724:                             ; CODE XREF: sub_4D8830+3EF0↑j
                 push    0
                 push    238h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC767
 ; ---------------------------------------------------------------------------
 
-loc_4DC765:                             ; CODE XREF: sub_4D8830+3F23↑j
+loc_4DC765:                             ; CODE XREF: QGWorldMgr_BuildWorld+3F23↑j
                 xor     eax, eax
 
-loc_4DC767:                             ; CODE XREF: sub_4D8830+3F33↑j
+loc_4DC767:                             ; CODE XREF: QGWorldMgr_BuildWorld+3F33↑j
                 push    0               ; int
                 push    eax             ; int
                 push    316h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347862,20 +347876,20 @@ loc_4DC767:                             ; CODE XREF: sub_4D8830+3F33↑j
                 push    0
                 push    239h
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC7AA
 ; ---------------------------------------------------------------------------
 
-loc_4DC7A8:                             ; CODE XREF: sub_4D8830+3F66↑j
+loc_4DC7A8:                             ; CODE XREF: QGWorldMgr_BuildWorld+3F66↑j
                 xor     eax, eax
 
-loc_4DC7AA:                             ; CODE XREF: sub_4D8830+3F76↑j
+loc_4DC7AA:                             ; CODE XREF: QGWorldMgr_BuildWorld+3F76↑j
                 push    0               ; int
                 push    eax             ; int
                 push    320h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 push    20h ; ' '
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -347886,20 +347900,20 @@ loc_4DC7AA:                             ; CODE XREF: sub_4D8830+3F76↑j
                 push    0
                 push    23Ah
                 mov     ecx, eax
-                call    sub_4D7AA0
+                call    QGWorldValue_ctor
                 jmp     short loc_4DC7ED
 ; ---------------------------------------------------------------------------
 
-loc_4DC7EB:                             ; CODE XREF: sub_4D8830+3FA9↑j
+loc_4DC7EB:                             ; CODE XREF: QGWorldMgr_BuildWorld+3FA9↑j
                 xor     eax, eax
 
-loc_4DC7ED:                             ; CODE XREF: sub_4D8830+3FB9↑j
+loc_4DC7ED:                             ; CODE XREF: QGWorldMgr_BuildWorld+3FB9↑j
                 push    0               ; int
                 push    eax             ; int
                 push    321h            ; pExceptionObject
                 mov     ecx, esi
                 mov     byte ptr [esp+0D8h+var_4], 76h ; 'v'
-                call    sub_4D7BF0
+                call    QGWorldMgr_Add
                 mov     ecx, [esp+0CCh+var_B4]
                 test    ecx, ecx
                 jz      short loc_4DC814
@@ -347907,7 +347921,7 @@ loc_4DC7ED:                             ; CODE XREF: sub_4D8830+3FB9↑j
                 push    1
                 call    dword ptr [edx]
 
-loc_4DC814:                             ; CODE XREF: sub_4D8830+3FDA↑j
+loc_4DC814:                             ; CODE XREF: QGWorldMgr_BuildWorld+3FDA↑j
                 mov     ecx, [esp+0CCh+var_C]
                 pop     edi
                 pop     esi
@@ -347917,7 +347931,7 @@ loc_4DC814:                             ; CODE XREF: sub_4D8830+3FDA↑j
                 add     esp, 0BCh
                 retn
 ; } // starts at 4D8830
-sub_4D8830      endp
+QGWorldMgr_BuildWorld endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -426898,7 +426912,7 @@ SEH_4D6A50:                             ; DATA XREF: QG2DObject_ctor+2↑o
 ; END OF FUNCTION CHUNK FOR QG2DObject_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D6B20
+; START OF FUNCTION CHUNK FOR QG2DObject_ctorFull
 
 loc_505B70:                             ; DATA XREF: .rdata:stru_520BF0↓o
 ; __unwind { // SEH_4D6B20
@@ -426924,11 +426938,11 @@ loc_505B8E:                             ; DATA XREF: .rdata:00520C08↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4D6B20:                             ; DATA XREF: sub_4D6B20+2↑o
+SEH_4D6B20:                             ; DATA XREF: QG2DObject_ctorFull+2↑o
                 mov     eax, offset stru_520BD0
                 jmp     ___CxxFrameHandler
 ; } // starts at 505B70
-; END OF FUNCTION CHUNK FOR sub_4D6B20
+; END OF FUNCTION CHUNK FOR QG2DObject_ctorFull
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D6BF0
@@ -426992,7 +427006,7 @@ SEH_4D6BF0:                             ; DATA XREF: sub_4D6BF0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4D6BF0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D6E20
+; START OF FUNCTION CHUNK FOR QG2DObject_ExecuteCommand
 
 loc_505C20:                             ; DATA XREF: .rdata:stru_520C70↓o
 ; __unwind { // SEH_4D6E20
@@ -427003,14 +427017,14 @@ loc_505C20:                             ; DATA XREF: .rdata:stru_520C70↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D6E20:                             ; DATA XREF: sub_4D6E20+8↑o
+SEH_4D6E20:                             ; DATA XREF: QG2DObject_ExecuteCommand+8↑o
                 mov     eax, offset stru_520C50
                 jmp     ___CxxFrameHandler
 ; } // starts at 505C20
-; END OF FUNCTION CHUNK FOR sub_4D6E20
+; END OF FUNCTION CHUNK FOR QG2DObject_ExecuteCommand
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D6EE0
+; START OF FUNCTION CHUNK FOR QG2DObject_Load
 
 loc_505C40:                             ; DATA XREF: .rdata:stru_520C98↓o
 ; __unwind { // SEH_4D6EE0
@@ -427021,11 +427035,11 @@ loc_505C40:                             ; DATA XREF: .rdata:stru_520C98↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D6EE0:                             ; DATA XREF: sub_4D6EE0+8↑o
+SEH_4D6EE0:                             ; DATA XREF: QG2DObject_Load+8↑o
                 mov     eax, offset stru_520C78
                 jmp     ___CxxFrameHandler
 ; } // starts at 505C40
-; END OF FUNCTION CHUNK FOR sub_4D6EE0
+; END OF FUNCTION CHUNK FOR QG2DObject_Load
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D6FB0
@@ -427043,7 +427057,7 @@ SEH_4D6FB0:                             ; DATA XREF: sub_4D6FB0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4D6FB0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D7170
+; START OF FUNCTION CHUNK FOR QG2DObject_Update
 
 loc_505C80:                             ; DATA XREF: .rdata:stru_520CE8↓o
 ; __unwind { // SEH_4D7170              ; void *
@@ -427056,11 +427070,11 @@ loc_505C88:                             ; DATA XREF: .rdata:00520CF0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4D7170:                             ; DATA XREF: sub_4D7170+8↑o
+SEH_4D7170:                             ; DATA XREF: QG2DObject_Update+8↑o
                 mov     eax, offset stru_520CC8
                 jmp     ___CxxFrameHandler
 ; } // starts at 505C80
-; END OF FUNCTION CHUNK FOR sub_4D7170
+; END OF FUNCTION CHUNK FOR QG2DObject_Update
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D7370
@@ -427208,7 +427222,7 @@ SEH_4D7C60:                             ; DATA XREF: QGWorldMgr_CreateObject+8�
 ; END OF FUNCTION CHUNK FOR QGWorldMgr_CreateObject
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D7F80
+; START OF FUNCTION CHUNK FOR QGWorldMgr_NewCharacter
 
 unknown_libname_177:                    ; DATA XREF: .rdata:stru_520E20↓o
 ; __unwind { // SEH_4D7F80              ; Microsoft VisualC 2-14/net runtime
@@ -427219,14 +427233,14 @@ unknown_libname_177:                    ; DATA XREF: .rdata:stru_520E20↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D7F80:                             ; DATA XREF: sub_4D7F80+2↑o
+SEH_4D7F80:                             ; DATA XREF: QGWorldMgr_NewCharacter+2↑o
                 mov     eax, offset stru_520E00
                 jmp     ___CxxFrameHandler
 ; } // starts at 505D90
-; END OF FUNCTION CHUNK FOR sub_4D7F80
+; END OF FUNCTION CHUNK FOR QGWorldMgr_NewCharacter
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D8040
+; START OF FUNCTION CHUNK FOR QGWorldMgr_NewActor
 
 unknown_libname_178:                    ; DATA XREF: .rdata:stru_520E48↓o
 ; __unwind { // SEH_4D8040              ; Microsoft VisualC 2-14/net runtime
@@ -427237,11 +427251,11 @@ unknown_libname_178:                    ; DATA XREF: .rdata:stru_520E48↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D8040:                             ; DATA XREF: sub_4D8040+2↑o
+SEH_4D8040:                             ; DATA XREF: QGWorldMgr_NewActor+2↑o
                 mov     eax, offset stru_520E28
                 jmp     ___CxxFrameHandler
 ; } // starts at 505DB0
-; END OF FUNCTION CHUNK FOR sub_4D8040
+; END OF FUNCTION CHUNK FOR QGWorldMgr_NewActor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D80E0
@@ -427295,7 +427309,7 @@ SEH_4D8240:                             ; DATA XREF: sub_4D8240+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4D8240
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D8830
+; START OF FUNCTION CHUNK FOR QGWorldMgr_BuildWorld
 
 loc_505E30:                             ; DATA XREF: .rdata:stru_520F20↓o
 ; __unwind { // SEH_4D8830
@@ -428478,11 +428492,11 @@ loc_506633:                             ; DATA XREF: .rdata:005213C0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D8830:                             ; DATA XREF: sub_4D8830+2↑o
+SEH_4D8830:                             ; DATA XREF: QGWorldMgr_BuildWorld+2↑o
                 mov     eax, offset stru_520F00
                 jmp     ___CxxFrameHandler
 ; } // starts at 505E30
-; END OF FUNCTION CHUNK FOR sub_4D8830
+; END OF FUNCTION CHUNK FOR QGWorldMgr_BuildWorld
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4DC860
@@ -435252,31 +435266,31 @@ off_510D48      dd offset loc_4D86E0    ; DATA XREF: sub_4D69C0+3↑o
                                         ; .text:004D86E9↑o
                 dd offset G2Node_Unlink
 off_510D50      dd offset loc_4D86C0    ; DATA XREF: QG2DObject_ctor+73↑o
-                                        ; sub_4D6B20+6E↑o ...
+                                        ; QG2DObject_ctorFull+6E↑o ...
                 align 8
 off_510D58      dd offset loc_4D86B0    ; DATA XREF: QG2DObject_ctor+6C↑o
-                                        ; sub_4D6B20+67↑o ...
+                                        ; QG2DObject_ctorFull+67↑o ...
                 dd offset sub_407D10
 QG2DObject_vtbl dd offset loc_4D6AF0    ; DATA XREF: QG2DObject_ctor+66↑o
-                                        ; sub_4D6B20+61↑o ...
+                                        ; QG2DObject_ctorFull+61↑o ...
                                         ; what QGGame +0x00 (world lookup) returns for a picture: +0x38 takes 3 args
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
                 dd offset sub_4D6D40
                 dd offset sub_4D6D50
                 dd offset sub_4D6DB0
-                dd offset sub_4D6E20
-                dd offset sub_4D6EE0
+                dd offset QG2DObject_ExecuteCommand
+                dd offset QG2DObject_Load
                 dd offset sub_4D6FB0
-                dd offset sub_4D7090
-                dd offset sub_4D7170
+                dd offset QG2DObject_Show
+                dd offset QG2DObject_Update
                 dd offset j_nullsub_2
                 dd offset j_nullsub_2
                 dd offset sub_4D6CA0
-                dd offset sub_4D6CF0
-                dd offset sub_4D6CC0
+                dd offset QG2DObject_PlayTo
+                dd offset QG2DObject_SetFrame
 off_510DA0      dd offset loc_4D8770    ; DATA XREF: QG2DObject_ctor+3F↑o
-                                        ; sub_4D6B20+3A↑o ...
+                                        ; QG2DObject_ctorFull+3A↑o ...
                 align 8
 off_510DA8      dd offset loc_4D7300    ; DATA XREF: QGWorldObject_baseA+23↑o
                                         ; QGWorldObject_baseC+33↑o ...
@@ -435338,7 +435352,7 @@ off_510E38      dd offset sub_4D7960    ; DATA XREF: sub_4D7940+14↑o
                 dd offset sub_42B570
                 align 10h
 off_510E80      dd offset loc_4D7A80    ; DATA XREF: QGWorldObj5_ctor+F↑o
-                                        ; sub_4D7AA0+13↑o ...
+                                        ; QGWorldValue_ctor+13↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
                 dd offset sub_4D7B10
@@ -443728,7 +443742,7 @@ stru_520BB0     UnwindMapEntry <-1, offset loc_505B30>
                 UnwindMapEntry <1, offset loc_505B43>
                 UnwindMapEntry <2, offset loc_505B4E>
 stru_520BD0     FuncInfoV1 <19930520h, 4, offset stru_520BF0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D6B20:SEH_4D6B20↑o
+                                        ; DATA XREF: QG2DObject_ctorFull:SEH_4D6B20↑o
                 align 10h
 stru_520BF0     UnwindMapEntry <-1, offset loc_505B70>
                                         ; DATA XREF: .rdata:stru_520BD0↑o
@@ -443744,12 +443758,12 @@ stru_520C30     UnwindMapEntry <-1, offset loc_505BB0>
                 UnwindMapEntry <1, offset loc_505BDB>
                 UnwindMapEntry <2, offset loc_505BFE>
 stru_520C50     FuncInfoV1 <19930520h, 1, offset stru_520C70, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D6E20:SEH_4D6E20↑o
+                                        ; DATA XREF: QG2DObject_ExecuteCommand:SEH_4D6E20↑o
                 align 10h
 stru_520C70     UnwindMapEntry <-1, offset loc_505C20>
                                         ; DATA XREF: .rdata:stru_520C50↑o
 stru_520C78     FuncInfoV1 <19930520h, 1, offset stru_520C98, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D6EE0:SEH_4D6EE0↑o
+                                        ; DATA XREF: QG2DObject_Load:SEH_4D6EE0↑o
                 align 8
 stru_520C98     UnwindMapEntry <-1, offset loc_505C40>
                                         ; DATA XREF: .rdata:stru_520C78↑o
@@ -443759,7 +443773,7 @@ stru_520CA0     FuncInfoV1 <19930520h, 1, offset stru_520CC0, 0, 0, 0, 0>
 stru_520CC0     UnwindMapEntry <-1, offset loc_505C60>
                                         ; DATA XREF: .rdata:stru_520CA0↑o
 stru_520CC8     FuncInfoV1 <19930520h, 2, offset stru_520CE8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D7170:SEH_4D7170↑o
+                                        ; DATA XREF: QG2DObject_Update:SEH_4D7170↑o
                 align 8
 stru_520CE8     UnwindMapEntry <-1, offset loc_505C80>
                                         ; DATA XREF: .rdata:stru_520CC8↑o
@@ -443799,13 +443813,13 @@ stru_520DB8     UnwindMapEntry <-1, offset loc_505D20>
                 UnwindMapEntry <-1, offset unknown_libname_176> ; Microsoft VisualC 2-14/net runtime
                 UnwindMapEntry <7, offset loc_505D75>
 stru_520E00     FuncInfoV1 <19930520h, 1, offset stru_520E20, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D7F80:SEH_4D7F80↑o
+                                        ; DATA XREF: QGWorldMgr_NewCharacter:SEH_4D7F80↑o
                 align 10h
 stru_520E20     UnwindMapEntry <-1, offset unknown_libname_177>
                                         ; DATA XREF: .rdata:stru_520E00↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_520E28     FuncInfoV1 <19930520h, 1, offset stru_520E48, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D8040:SEH_4D8040↑o
+                                        ; DATA XREF: QGWorldMgr_NewActor:SEH_4D8040↑o
                 align 8
 stru_520E48     UnwindMapEntry <-1, offset unknown_libname_178>
                                         ; DATA XREF: .rdata:stru_520E28↑o
@@ -443844,7 +443858,7 @@ stru_520ED8     FuncInfoV1 <19930520h, 1, offset stru_520EF8, 0, 0, 0, 0>
 stru_520EF8     UnwindMapEntry <-1, offset loc_505E10>
                                         ; DATA XREF: .rdata:stru_520ED8↑o
 stru_520F00     FuncInfoV1 <19930520h, 149, offset stru_520F20, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D8830:SEH_4D8830↑o
+                                        ; DATA XREF: QGWorldMgr_BuildWorld:SEH_4D8830↑o
                 align 10h
 stru_520F20     UnwindMapEntry <-1, offset loc_505E30>
                                         ; DATA XREF: .rdata:stru_520F00↑o
@@ -459471,7 +459485,7 @@ aQgfreemodel    db 'QGFreeModel',0      ; DATA XREF: QGFreeModel_Init+5↑o
 aQgworldmgrCrea db 'QGWorldMgr::CreateObject',0
                                         ; DATA XREF: QGWorldMgr_CreateObject+249↑o
                 align 4
-byte_5601CC     db 48h                  ; DATA XREF: sub_4D8830+3250↑r
+byte_5601CC     db 48h                  ; DATA XREF: QGWorldMgr_BuildWorld+3250↑r
 aOmunculous     db 'omunculous',0
 off_5601D8      dd offset QuickTime_CallComponent
                                         ; DATA XREF: sub_4EB670↑r

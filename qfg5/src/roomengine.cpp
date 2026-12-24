@@ -10,6 +10,7 @@ namespace {
 
 const uint32_t kDone = 0x80000000u;
 const uint32_t kPending = 0xB0000000u;
+const uint32_t kNotYet = 0x20000000u;     // try the step again next frame
 const uint32_t kAtomSize = 0x78;
 const uint32_t kScriptAtoms = 128;   // the most steps a script can hold
 
@@ -168,6 +169,7 @@ void RoomEngine::newGame() {
 	_poison = _poisonDose = 0;
 	_heroTickMs = 0;
 	_heroName.clear();
+	_pictureFrames.clear();
 	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
@@ -230,7 +232,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(8);
+	put(9);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -256,8 +258,10 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		put((uint32_t)c.second);
 	}
 	put((uint32_t)_inventory.savings);
-	put((uint32_t)_inventory.items().size());
-	for (const ItemStack &s : _inventory.items()) {
+	std::vector<ItemStack> stacks = _inventory.items();
+	stacks.insert(stacks.end(), _inventory.stock().begin(), _inventory.stock().end());
+	put((uint32_t)stacks.size());
+	for (const ItemStack &s : stacks) {
 		put((uint32_t)s.id);
 		put((uint32_t)s.count);
 		put((uint32_t)s.kind);
@@ -269,6 +273,11 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	put((uint32_t)_heroName.size());
 	for (char ch : _heroName)
 		put((uint8_t)ch);
+	put((uint32_t)_pictureFrames.size());
+	for (const auto &p : _pictureFrames) {
+		put((uint32_t)p.first);
+		put((uint32_t)p.second);
+	}
 	return out;
 }
 
@@ -286,7 +295,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 8)
+	if (magic != 0x53354751 || version < 5 || version > 9)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -313,9 +322,7 @@ const uint32_t magic = get(), version = get();
 	inventory.savings = (int)get();
 	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
 		const int id = (int)get(), count = (int)get(), kind = (int)get();
-		ItemStack *s = inventory.add(id, count);
-		if (s)
-			s->kind = kind;
+		inventory.add(id, count, kind);
 	}
 	int worn[4] = {};
 	for (int i = 0; i < 4 && version >= 6; i++)
@@ -324,6 +331,11 @@ const uint32_t magic = get(), version = get();
 	std::string heroName;
 	for (uint32_t n = version >= 8 ? get() : 0; ok && n && heroName.size() < 64; n--)
 		heroName += (char)get();
+	std::map<int, int> pictures;
+	for (uint32_t i = 0, n = version >= 9 ? get() : 0; i < n && ok; i++) {
+		const int id = (int)get();
+		pictures[id] = (int)get();
+	}
 	if (!ok)
 		return false;
 	newGame();
@@ -332,7 +344,10 @@ const uint32_t magic = get(), version = get();
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
 	write32(_game + kGameDay, day);
 	_cursors = cursors;
+	if (version < 9)
+		inventory.setStock(_inventory.stock());   // saved before the others had their stock
 	_inventory = inventory;
+	_pictureFrames = pictures;
 	memcpy(_worn, worn, sizeof _worn);
 	_poison = poison;
 	_poisonDose = poisonDose;
@@ -399,6 +414,8 @@ void RoomEngine::leaveRoom() {
 	_effectTickMs = 0;
 	_unknownObjects.clear();
 	_pictures.clear();
+	_pictureMoves.clear();
+	_scriptWaiters.clear();
 	_trees.clear();
 	_treeObjects.clear();
 	_strings.clear();
@@ -482,6 +499,7 @@ void RoomEngine::update(uint32_t ms) {
 	updateCombat();
 	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
 	updateSounds();
+	updatePictures();
 	while (!_dead.empty() && _dead.front().dueMs <= _clock) {
 		engineFree(_dead.front().atoms);
 		engineFree(_dead.front().script);
@@ -960,6 +978,19 @@ void RoomEngine::deleteScript(uint32_t script) {
 		if (_later[i].fn == trap(kVmFunction, 0) && _later[i].b >= first && _later[i].b < last)
 			_later[i].fn = 0;
 	}
+	for (size_t i = 0; i < _scriptWaiters.size();) {
+		const ScriptWaiter w = _scriptWaiters[i];
+		if (w.sub != script && w.script != script) {
+			i++;
+			continue;
+		}
+		_scriptWaiters.erase(_scriptWaiters.begin() + i);
+		if (w.script != script)
+			finishAtom(w.script, w.atom);
+	}
+	for (size_t i = 0; i < _pictureMoves.size(); i++)
+		if (_pictureMoves[i].script == script)
+			_pictureMoves[i].atom = _pictureMoves[i].script = 0;
 	// freed later: the room may still be in one of the script's own functions
 	const Dead dead = {script, first, _clock + 5000};
 	_dead.push_back(dead);
@@ -1107,6 +1138,51 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		}
 		moveTo(p48, (int)p50);   // the hero, who is not seen, is there at once
 		return kDone;
+	case 0x1B:     // take a character's model out of the scene
+	case 0x1C:     // and put it back
+		if (RoomPerson *p = personAt(p48))
+			p->hidden = type == 0x1B;
+		return kDone;
+	case 0x25: {   // show a graphic, playing it as the flags say: 0x21 once forward, 0x28 once backward
+		const std::map<uint32_t, int>::const_iterator g = _graphics.find(p48);
+		if (g == _graphics.end())
+			return kDone;
+		int subs = 1, delay = 100;
+		_client->graphicInfo(_world->graphics()[g->second - 1].id, &subs, &delay);
+		_world->graphicPlay(g->second, (p50 & 8) != 0);
+		if (!(p50 & 0x20))
+			return kDone;
+		Later l = later((uint32_t)subs * std::max(delay, 1));
+		l.script = script;
+		l.atom = atom;
+		_later.push_back(l);
+		return kPending;
+	}
+	case 0x34:     // start another script; the step waits for it to end
+		if (!_scripts.count(p48) || p48 == script)
+			return kDone;
+		_scriptWaiters.push_back({p48, script, atom});
+		if (!_scripts[p48].started) {
+			_scripts[p48].started = true;
+			_started.push_back(p48);
+			if (!updateScript(p48, 0))
+				deleteScript(p48);
+		}
+		return kPending;
+	case 0x39: {   // wait until the integer at p48 compares with p58 as p50 says
+		if (!p48)
+			return kDone;
+		const int32_t x = (int32_t)read32(p48), y = (int32_t)p58;
+		const bool results[] = {x == y, x != y, x > y, x >= y, x < y, x <= y};
+		return p50 < 6 && !results[p50] ? kNotYet : kDone;
+	}
+	case 0x5D:     // a word of the conversation window
+		write32(_talk + 0x84, p48);
+		return kDone;
+	case 0x27:     // a picture moves to a frame: with a sound it is animated, else it just changes
+		if (!p48)
+			return kDone;
+		return movePicture(p48, (int)p50, p58, (int)p68, script, atom) ? kPending : kDone;
 	case 0x03:     // be at an entry point
 		moveTo(p48, (int)p50);
 		return kDone;
@@ -1127,6 +1203,7 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		if (RoomPerson *p = personAt(p48))
 			_world->setActorPosture(p->actor, (int)p50);
 		return kDone;
+	case 0x0C:
 	case 0x13:     // attitude
 		setAttitude(p48, (int)p50);
 		return kDone;
@@ -1300,6 +1377,16 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmChar:
 	case kVmCharSub:
 		return charCall(cls, offset, self, a, n);
+	case kVmObject2D:
+		if (offset == 0x38) {   // animate to a frame(frame, sound, sound delay)
+			movePicture(self, (int)a[0], a[1], (int)a[2], 0, 0);
+			return 0;
+		}
+		if (offset == 0x3C) {   // be on a frame
+			movePicture(self, (int)a[0], 0, 0, 0, 0);
+			return 0;
+		}
+		break;
 	case kVmApp:
 		if (offset == 0x10) {   // Autosave
 			_autosave = true;
@@ -1427,9 +1514,7 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		break;
 	case kVmInventory:
 		if (offset == 0x10 || offset == 0x14) {   // AddItem(id, count, kind), with or without its sound
-			ItemStack *s = _inventory.add((int)a[0], (int)a[1]);
-			if (s)
-				s->kind = (int)a[2];
+			_inventory.add((int)a[0], (int)a[1], (int)a[2]);
 			return 0;
 		}
 		if (offset == 0x18) {   // FindItem(id, kind)

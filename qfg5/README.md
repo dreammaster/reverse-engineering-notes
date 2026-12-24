@@ -36,6 +36,7 @@ cmake -S . -B build -G "MinGW Makefiles"; cmake --build build
 build\spkdump check "D:\GOG Games\Quest for Glory 5\DATA\HDNW.SPK"     # also CDN, HDN, CDA
 build\roomcheck "D:\GOG Games\Quest for Glory 5"
 python tools/gen_tables.py      # regenerate src/qfg5_flags.h and src/qfg5_rooms.h from the exe
+python tools/worlddata.py       # regenerate src/world_data.inc (needs the unicorn module), see docs/world.md
 ```
 
 ## Play

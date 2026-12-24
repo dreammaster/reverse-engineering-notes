@@ -48,7 +48,8 @@ struct GameGraphic {
 	uint32_t startMs;     /* clock value when it was last shown (animation phase) */
 	uint32_t sub;         /* fixed sub-frame when `animate` is off */
 	bool animate;
-	GameGraphic() : id(0), attached(false), shown(false), startMs(0), sub(0), animate(true) {}
+	bool once, reverse;   /* played once and left on its last sub-frame; from the last to the first */
+	GameGraphic() : id(0), attached(false), shown(false), startMs(0), sub(0), animate(true), once(false), reverse(false) {}
 };
 
 /* A 3-D character placed in the room by NewCharacterD4(objId, ..., entrySlot, handler): the model number is the object id and its animations are id*100 + n (docs/formats.md). */
@@ -153,6 +154,8 @@ public:
 	int newGraphic(uint32_t id);
 	void viewAddGraphic(int handle);
 	void graphicDraw(int handle, bool on);
+	/* Shows a graphic and plays it once, forward or backward. */
+	void graphicPlay(int h, bool reverse);
 	void graphicSetSub(int handle, uint32_t sub);   /* freeze on one sub-frame */
 	void deleteGraphic(int handle);                 /* destructor: detaches and forgets it */
 	const std::vector<GameGraphic> &graphics() const {
