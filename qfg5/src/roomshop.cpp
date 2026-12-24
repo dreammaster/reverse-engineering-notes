@@ -2,6 +2,7 @@
  * The shop windows of RoomEngine (QGGame +0x80, QGMenuDlg): a room says whether the hero buys or sells, adds the wares with their prices and shows
  * the window. The port lists them as the choices of a menu; each pick trades one item (QGMenuDlg_ConfirmTrade, 0x434380) and "Done" closes it.
  */
+#include "combat.h"
 #include "hero.h"
 #include "roomengine.h"
 #include <stdio.h>
@@ -41,8 +42,10 @@ uint32_t RoomEngine::shopCall(int offset, uint32_t self, const uint32_t *a) {
 
 std::string RoomEngine::itemName(int item) {
 	const ItemInfo *info = Inventory::info(item);
-	const QgmTree *t = info ? _client->tree(kItemTree) : 0;
-	const QgmNode *name = t ? qgmFind(*t, 1, info->name, 1, 1) : 0;
+	// spells and abilities are items too, but their texts are filed apart; the abilities' are past the item table, nouns 169 on
+	const int noun = info ? info->name : combat::ability(item) ? 169 + item - combat::kHeal : 0;
+	const QgmTree *t = noun ? _client->tree(kItemTree) : 0;
+	const QgmNode *name = t ? qgmFind(*t, combat::spellData(item) || combat::ability(item) ? 2 : 1, noun, 1, 1) : 0;
 	if (name)
 		return name->text;
 	char text[24];

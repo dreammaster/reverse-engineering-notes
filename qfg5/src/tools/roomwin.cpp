@@ -148,9 +148,10 @@ struct Viewer {
 	int held;                            // the item taken in hand, 0 none
 	int entry;                           // the entry point the hero came in by
 	bool restoring;                      // the room about to start is that of a saved game
+	int spellChosen;                      // what the K key casts
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), messageEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0) {
 	}
 
 	~Viewer() {
@@ -657,21 +658,52 @@ struct Viewer {
 		return ok;
 	}
 
-	/// Cast a spell at that person or whoever is in view (-1).
+	/// Cast a spell (or use an ability) at that person or whoever is in view (-1).
 	bool cast(int spell, int person) {
 		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
 			return false;
-		if (person < 0 && spell != combat::kProtection)
+		const bool aimed = !combat::isSelfSpell(spell) && !combat::isAreaSpell(spell);
+		if (aimed && person < 0)
 			person = foeInView();
-		if (spell != combat::kProtection && (person < 0 || people[person].index == kHeroPerson))
+		if (aimed && (person < 0 || people[person].index == kHeroPerson))
 			return false;
-		const bool ok = engine->heroCast(spell, spell == combat::kProtection ? 0 : people[person].index);
+		const bool ok = engine->heroCast(spell, aimed ? people[person].index : 0);
 		if (ok) {
 			held = 0;
 			captionEnd = 0;
 		}
 		sync();
 		return ok;
+	}
+
+	/// Throw a dagger or spear at that person or whoever is in view (-1).
+	bool throwAt(int person) {
+		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
+			return false;
+		if (person < 0)
+			person = foeInView();
+		if (person < 0 || people[person].index == kHeroPerson)
+			return false;
+		const bool ok = engine->heroThrow(people[person].index);
+		if (ok) {
+			held = 0;
+			captionEnd = 0;
+		}
+		sync();
+		return ok;
+	}
+
+	/// Choose the next of the spells and abilities the hero knows, and say which.
+	void nextSpell() {
+		const std::vector<int> known = engine->knownSpells();
+		if (known.empty()) {
+			message = "you know no spells";
+		} else {
+			const auto it = std::find(known.begin(), known.end(), spellChosen);
+			spellChosen = it == known.end() || it + 1 == known.end() ? known.front() : *(it + 1);
+			message = "ready: " + engine->itemName(spellChosen);
+		}
+		messageEnd = clock + 2500;
 	}
 
 	/// Take the first pill or potion that would help with what is lowest.
@@ -1023,7 +1055,7 @@ struct Viewer {
 			char count[24] = "";
 			if (carried[i].count > 1)
 				snprintf(count, sizeof count, " (%d)", carried[i].count);
-			rows.push_back(engine->itemName(carried[i].id) + count);
+			rows.push_back(engine->itemName(carried[i].id) + count + (engine->isWorn(carried[i].id) ? "  - in use" : ""));
 			packItems.push_back(carried[i].id);
 		}
 		if (carried.size() > kRows)
@@ -1070,8 +1102,9 @@ struct Viewer {
 					game->clickNoun(t ? tree : assets->contextTree, noun, 0xB5);   // the line for any other item
 			}
 		} else {
-			if (engine->useOnSelf(item)) {
-				message = "you take: " + engine->itemName(item);
+			const bool worn = engine->wear(item);
+			if (worn || engine->useOnSelf(item)) {
+				message = (worn ? "you ready: " : "you take: ") + engine->itemName(item);
 				messageEnd = clock + 2500;
 			}
 			held = 0;
@@ -1475,6 +1508,9 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "give") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
 			v.engine->inventory().add(x, 1);
 			printf("give: item %X\n", x);
+		} else if (!strcmp(word, "flag") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
+			v.engine->setFlag(x, true);
+			printf("flag: %X set\n", x);
 		} else if ((!strcmp(word, "save") || !strcmp(word, "load")) && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
 			const bool ok = word[0] == 's' ? v.saveGame(file) : v.loadGame(file);
 			printf("%s %s: %s\n", word, file, ok ? "done" : "failed");
@@ -1486,11 +1522,36 @@ bool runScript(Viewer &v, const std::string &script) {
 			const bool second = cmd.find("second") != std::string::npos;
 			printf("attack: %s\n", v.attack(x >= 0 && x < (int)v.people.size() ? x : -1, second) ? "going in" : "not possible");
 		} else if (!strcmp(word, "cast") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
-			const int spell = !strcmp(file, "flame") ? combat::kFlameDart : !strcmp(file, "bolt") ? combat::kForceBolt :
-			                  !strcmp(file, "lightning") ? combat::kLightningBall : !strcmp(file, "protect") ? combat::kProtection : 0;
+			static const struct {
+				const char *name;
+				int spell;
+			} kNames[] = {
+				{"bolt", combat::kForceBolt}, {"flame", combat::kFlameDart}, {"frost", combat::kFrostBite},
+				{"lightning", combat::kLightningBall}, {"dazzle", combat::kDazzle}, {"calm", combat::kCalm}, {"hide", combat::kHide},
+				{"reversal", combat::kReversal}, {"protect", combat::kProtection}, {"resist", combat::kResistance},
+				{"aura", combat::kAura}, {"zap", combat::kZap}, {"whirlwind", combat::kWhirlwind}, {"augment", combat::kAugment},
+				{"boom", combat::kBoom}, {"fascinate", combat::kFascination}, {"nuke", combat::kThermonuclear},
+				{"dragonfire", combat::kDragonFire}, {"firstaid", combat::kFirstAid}, {"shrink", combat::kShrink},
+				{"heal", combat::kHeal}, {"shield", combat::kHonorShield}, {"ward", combat::kMagicWard},
+				{"undead", combat::kDestroyUndead}, {"peace", combat::kPeace}, {"strength", combat::kHolyStrength},
+				{"awe", combat::kAwe}
+			};
+			int spell = 0;
+			for (const auto &n : kNames)
+				if (!strcmp(file, n.name))
+					spell = n.spell;
 			x = -1;
 			sscanf(cmd.c_str(), "%*s %*s %d", &x);
-			printf("cast %s: %s\n", file, v.cast(spell, x >= 0 && x < (int)v.people.size() ? x : -1) ? "casting" : "not possible");
+			printf("cast %s: %s\n", file, spell && v.cast(spell, x >= 0 && x < (int)v.people.size() ? x : -1) ? "casting" : "not possible");
+		} else if (!strcmp(word, "throw")) {
+			x = -1;
+			sscanf(cmd.c_str(), "%*s %d", &x);
+			printf("throw: %s\n", v.throwAt(x >= 0 && x < (int)v.people.size() ? x : -1) ? "thrown" : "not possible");
+		} else if (!strcmp(word, "spells")) {
+			printf("spells:");
+			for (int spell : v.engine->knownSpells())
+				printf(" %s,", v.engine->itemName(spell).c_str());
+			printf("\n");
 		} else if (!strcmp(word, "drink")) {
 			printf("drink: %s\n", v.drink() ? "taken" : "nothing to take");
 		} else if (!strcmp(word, "block")) {
@@ -1724,6 +1785,15 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				redraw(hwnd);
 		} else if (wparam == 'R') {
 			if (v.drink())
+				redraw(hwnd);
+		} else if (wparam == 'N') {
+			v.nextSpell();
+			redraw(hwnd);
+		} else if (wparam == 'K') {
+			if (v.cast(v.spellChosen, -1))
+				redraw(hwnd);
+		} else if (wparam == 'Y') {
+			if (v.throwAt(-1))
 				redraw(hwnd);
 		} else if (wparam == 'B') {
 			v.engine->heroGuard();

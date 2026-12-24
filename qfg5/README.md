@@ -55,8 +55,10 @@ selling; G hands the hero 100 drachmas to try them. I opens the pack: pick an it
 (right click puts it away). F5 saves and F9 loads (`roomwin.sav`). H prints the hero's statistics; skill checks can now fail, and tire the hero. The hero is a fighter unless
 `--class mage`, `thief` or `paladin` says otherwise; rooms offer and allow different things to each.
 
-Fights: right click a monster (or press A) to attack, Z for the weapon's other attack, B to block, Q and E to step aside. A mage casts
-with F (Flame Dart), L (Lightning Ball), O (Force Bolt) and P (Protection). R takes a pill or potion that would help, G and I as above.
+Fights: right click a monster (or press A) to attack, Z for the weapon's other attack, B to block, Q and E to step aside, Y to throw
+a dagger or spear. A mage casts with F (Flame Dart), L (Lightning Ball), O (Force Bolt) and P (Protection); N chooses among all the spells
+and paladin abilities the hero knows and K uses the one chosen. R takes a pill or potion that would help. To wear or wield something else,
+pick it from the pack and click on the empty scene.
 Monsters in the wilds and dungeons start on their own when the hero is near; townsfolk only fight when attacked (with `attack n` in a
 script) or when their room says so. See [docs/combat.md](docs/combat.md) for what is exact and what is approximate.
 

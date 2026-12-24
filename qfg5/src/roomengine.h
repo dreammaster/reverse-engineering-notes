@@ -62,6 +62,8 @@ struct Foe {
 	bool fighting, dead, calm, canAttack;
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, nextChoiceMs;
+	int spell;             ///< what it is casting, 0 nothing
+	std::map<int, uint32_t> effects;    ///< spells on it, by when they wear off
 	double radius() const;
 	double reach() const;
 };
@@ -147,10 +149,20 @@ public:
 	/// Raise the guard, or step aside.
 	bool heroGuard();
 	bool heroDodge(bool left);
-	/// Does the hero know a spell (a mage, the few that are ported)?
+	/// The level the hero knows a combat spell at (a mage, or one the pack holds), 1 for a paladin's ability, 0 not at all.
 	int spellLevel(int spell) const;
-	/// Cast an attack spell at people()[index], or Protection on the hero (any index). False without the spell, the mana or a target.
+	std::vector<int> knownSpells() const;
+	/// Cast a spell or use an ability. `index` matters only for those aimed at one of the people(). False without the knowledge, the mana
+	/// or stamina, or a target.
 	bool heroCast(int spell, size_t index);
+	/// Throw a dagger or spear at people()[index].
+	bool heroThrow(size_t index);
+	/// Is a spell's (or potion's) effect on the hero?
+	bool heroHas(int spell) const;
+	/// Wear or wield a weapon, shield, armour or helm from the pack. False if `item` is none of those or not carried.
+	bool wear(int item);
+	/// Is it what the hero has on or in hand?
+	bool isWorn(int item) const;
 	/// Swallow a pill or potion from the pack. False if it is not one, or would do nothing.
 	bool useOnSelf(int item);
 	bool heroDead() const {
@@ -348,8 +360,22 @@ private:
 	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
 	int _heroSpell;                              ///< the spell the hero is casting
-	uint32_t _protectedUntilMs;
+	int _heroSpellCost;                          ///< what the ability being used took
+	int _heroThrown;                             ///< the item in the air
+	int _worn[4];                                ///< what was chosen of each kind of gear (types 2 to 5), 0 the best carried
+	int _heroCharge, _augment;                   ///< what Zap adds to the next blow, Augment to the next spell
+	std::map<int, uint32_t> _effects;            ///< spells on the hero, by when they wear off
+	uint32_t _effectTickMs;
 	void releaseSpell();
+	void spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s);
+	void spellOnHero(Foe &f, int spell, const combat::SpellStrength &s);
+	void releaseFoeSpell(Foe &f);
+	bool dodges(Foe &f);
+	int wardOff(const combat::Blow &blow);
+	void heroHurtBy(int damage, bool flinch);
+	void calmFoe(Foe &f, int durationMs, const char *message);
+	bool underSpell(const Foe &f, int spell) const;
+	void tickEffects();
 	void damageFoe(Foe &f, combat::Blow blow, const char *message);
 	void addFoe(const RoomPerson &p);
 	Foe *foeOf(uint32_t obj);
@@ -363,7 +389,7 @@ private:
 	bool heroBusy() const;
 	void choose(Foe &f);
 	void strikeFoe(Foe &f, int strength);
-	void strikeHero(Foe &f, int strength);
+	void strikeHero(Foe &f, int strength, int kind, int weapon);
 	void kill(Foe &f, int damage);
 	void writePosition(uint32_t obj, const double pos[3]);
 	void combatMessage(const Foe &f, const char *format, int a, int b);

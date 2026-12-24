@@ -58,25 +58,86 @@ otherwise now and then, if it faces the hero, raises its guard or steps aside, w
 port keeps those chances and intervals but replaces the rest: it walks straight up to the hero, attacks at random among its attacks,
 and chooses every 300 ms.
 
+The original's behaviour routine (`sub_427340`) also watches for projectiles coming at the monster, times their arrival
+(`sub_423530`) and moves it out of the way. The port has creatures with stepping animations dodge a bolt or a thrown weapon by their
+dodge chance (?).
+
 ## The rooms' side
 
 A character's second base takes: +0xE8 attitude (0 calms, 3 or more fights), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,
 and do so in most monster rooms: +0x320 `(character, target)` may refuse a fight (passed the primary pointer), +0x324
 `(character, blow, arg)` may swallow or change a blow, +0x32C `(character)` may refuse a death (both passed the second base).
 
-## Spells and potions
+## Spells
 
-Spell records (0x55E778, 32 bytes): id, cost, cost per level, levels, factor. `QGHeroChar_SpellStrength` gives damage and duration; for
-the attack spells damage is level / factor + Random(20), Protection lasts factor * level ms and halves what is taken. A new mage's
-levels are at 0x556698. Which id is which spell is inferred from the manual's descriptions: 0x18C80 Flame Dart (cheapest, no use under
-water), 0x18C82 Lightning Ball, 0x18C7F Force Bolt (?), 0x18C8A Protection. Which kind of blow each makes is assumed.
+Spells and paladin abilities are items (type 10), so the pack can hold them and their names are among the item texts (tree 101).
+Ids: 18C7C Open, 7D Fetch, 7E Trigger, 7F Force Bolt, 80 Flame Dart, 81 Frost Bite, 82 Lightning Ball, 83 Dazzle, 84 Calm, 85 Hide,
+86 Glide, 87 Detect Magic, 88 Levitate, 89 Reversal, 8A Protection, 8B Resistance, 8C Aura, 8D Juggling Lights, 8E Summon Staff,
+8F Zap, 90 Whirlwind, 91 Augment, 92 RIP, 93 Boom, 94 Fascination, 95 Thermonuclear Blast, 96 Dragon Fire, 97 First Aid, 98 Shrink;
+18CE0 Heal, CE1 Honor Shield, CE2 Magic Ward, CE3 Destroy Undead, CE4 Peace, CE5 Sense Aura, CE6 Holy Strength, CE7 Awe.
+
+Spell records (0x55E778, 32 bytes, from 0x18C7B): id, cost, cost per level, levels, factor. A new mage's levels are at 0x556698.
+`QGHeroChar_SpellStrength` (0x4C4B90) gives the value and duration of each, `QGHeroChar_CanCast` (0x4C48F0) the cost of the paladin's
+abilities. `sub_44DA50` carries a cast out, `sub_4CB860` hands the spell to one target or to everyone, and the target takes it in
+`QGCharacter_UseItemOn` (0x4CA120) or, for monsters, `sub_4CB050`.
+
+| Spell | What it does |
+|---|---|
+| Force Bolt, Flame Dart, Lightning Ball | a bolt at one target; Reversal sends it back |
+| Frost Bite, Dragon Fire | hurt every creature (?: where the original applies the damage was not found) |
+| Boom | hurts those within 20 ft |
+| Thermonuclear Blast | 20000 to everyone, the caster too |
+| Dazzle, Fascination, Whirlwind | hold the target; the whirlwind also does 10 a second, to those within 10 ft of it too |
+| Calm, Peace | a creature that has not been hurt stops fighting |
+| Awe | creatures stop for a while, longer the more honourable the hero (?: the original has them cower or flee) |
+| Shrink | halves what the target does |
+| Hide | creatures lose sight of the hero until a blow or a spell |
+| Zap | charges the weapon: the next blow does that much more |
+| Augment | the next spell is that much stronger |
+| First Aid, Heal | give health back |
+| Destroy Undead | a blow to models 83-85 only |
+| Protection, Honor Shield | halve what is taken (quarter, from a shot) |
+| Resistance, Magic Ward | against elemental blows: scale them down; spend stamina instead of health |
+| Reversal, Aura | send bolts back; keep the undead from draining |
+| Holy Strength | adds half the stamina to Strength |
+
+Not ported: the spells with no part in fighting (Open, Fetch, Trigger, Glide, Detect Magic, Levitate, Juggling Lights, Summon Staff,
+RIP, Sense Aura) beyond what rooms do with them.
+
+In the port a mage knows the spells the original gives a new one; any spell item carried counts as learned (?). A paladin always has
+Heal and gets each other ability when its story flag is set: Honor Shield 0x148, Magic Ward 0x149, Destroy Undead 0x144, Peace 0x14A,
+Holy Strength 0x147, Awe 0x143. What sets those flags was not found.
+
+## Monsters' magic, shots and drains
+
+A monster record's word 14 points to what it casts: count, whether it reverses bolts, and up to three (spell, level). Its level is
+scaled by (difficulty + 221) / 256 (`sub_42E5C0`) and its strength follows the hero's formula. Monsters are unharmed by the elemental
+spells of their own list. Word 15 is what it throws or shoots. When it casts or shoots is the port's choice: whenever out of reach
+and due, and one time in three up close.
+
+The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fire, Resistance, Magic Ward, Poison Cure against poison
+(monsters poisoning was not traced, so nothing poisons yet).
+
+Once a second (`sub_4C2AE0`) the whirlwind batters what it holds, and models 83 and 85 within 15 ft of a hero without Aura drain
+stamina (8 and 4).
+
+## Throwing
+
+A dagger or spear from the pack is thrown (`Y` in the viewer) and used up, up to 40 ft. Whether it lands is a Throwing check, its
+damage that of a blow with the thing thrown (?: both).
+
+## Potions and gear
 
 Pills and potions (`QGHeroChar_OnClickEvent`): healing 100 or 1000, stamina 200 or all of it, mana 100 or 1000; refused when full.
+Poison Cure and Fire Proofing last five minutes (?).
+
+The hero wears the best weapon, shield, armour and helm carried, or what was chosen: pick one from the pack and click on the empty
+scene. Saved games keep the choice (save version 6).
 
 ## Choices the port makes (?)
 
 * The difficulty is 50; the setting's default was not traced.
 * Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room calms them.
-* The hero wears the best weapon, armour, shield and helm carried: there is no equipment screen.
 * The hero is drawn only during a fight, and walks only to reach a foe.
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.
+* Spells and shots take effect the moment they are let go: nothing flies across the room.

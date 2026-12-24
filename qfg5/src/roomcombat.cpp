@@ -4,11 +4,12 @@
  *
  * The original's behaviour code (sub_427340 and what it calls) is a large state machine of character commands. What is here is much smaller and
  * only takes over its thresholds: a monster walks up until it is within reach, strikes at its interval, and between strikes now and then guards or
- * steps aside (sub_42C1A0). When a monster starts a fight unprovoked is the port's own rule (engage()). See docs/combat.md.
+ * steps aside (sub_42C1A0); those that can cast or shoot sometimes do that instead. When a monster starts a fight unprovoked is the port's own rule (engage()). See docs/combat.md.
  */
 #include "roomengine.h"
 #include "npcseq.h"
 #include <algorithm>
+#include <iterator>
 #include <math.h>
 #include <stdio.h>
 
@@ -16,16 +17,29 @@ namespace {
 enum {
 	// sequence states of the fighters' classes
 	kStateStand = 0, kStateDrawWeapon = 13, kStateAttack = 15, kStateGuard = 16, kStateUnguard = 17, kStateHit = 18, kStateDie = 22,
-	kStateStepRight = 5, kStateStepLeft = 6, kStateCast = 8,
+	kStateStepRight = 5, kStateStepLeft = 6, kStateCast = 8, kStateThrow = 11,
 	// a character, from its first base: the room's callbacks (the engagement one is passed this pointer, the others the second base) and place
 	kOnEngage = 0x330, kOnBlow = 0x334, kOnDeath = 0x33C, kCharPosition = 0x40,
 	kBlowSize = 0x30, kObjSecondary = 0x10,
 	kDeadWordFlag = 247,            // story word 0xAC, bit 23: character 0x45 has died
-	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kChoiceMs = 300, kActionTimeoutMs = 4000, kHeroLingerMs = 3000
+	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kChoiceMs = 300, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
+	kTickMs = 1000, kCastPauseMs = 2500, kPotionMs = 300000,
+	kStatHonor = 5, kStatThrowing = 11, kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
+	kWraith = 83, kDrainer = 85, kLearnedLevel = 200
 };
 const double kHeroRadius = 1.25, kHeroReach = 2.0, kHeroRun = 6.5, kReachSlack = 1.0;
 // how near (feet) a hostile monster notices the hero: the port's choice
 const double kNoticeRange = 60.0;
+// how far a thrown weapon carries, how close Boom and the whirlwind take people, and how close the undead must be to drain
+const double kThrowRange = 40.0, kBoomRange = 20.0, kWhirlwindRange = 10.0, kDrainRange = 15.0;
+// what can be thrown, the first carried goes first
+const int kThrowables[] = {0x18AF6, 0x18AF7, 0x18AF8, 0x18AF9, 0x18AFD, 0x18AFE, 0x18AFF, 0x18B00};
+const int kCombatSpells[] = {
+	combat::kForceBolt, combat::kFlameDart, combat::kFrostBite, combat::kLightningBall, combat::kDazzle, combat::kCalm, combat::kHide,
+	combat::kReversal, combat::kProtection, combat::kResistance, combat::kAura, combat::kZap, combat::kWhirlwind, combat::kAugment,
+	combat::kBoom, combat::kFascination, combat::kThermonuclear, combat::kDragonFire, combat::kFirstAid, combat::kShrink,
+	combat::kHeal, combat::kHonorShield, combat::kMagicWard, combat::kDestroyUndead, combat::kPeace, combat::kHolyStrength, combat::kAwe
+};
 const uint32_t kHeroModels[3] = {10, 20, 25};   // fighter (and paladin), mage, thief: monsters 1 to 3 are the same figures
 
 double along(const double a[3], const double b[3]) {
@@ -34,6 +48,11 @@ double along(const double a[3], const double b[3]) {
 
 double facing(const double from[3], const double to[3]) {
 	return atan2(to[1] - from[1], to[0] - from[0]);
+}
+
+/// The bolts that fly at one target, which Reversal can send back.
+bool isProjectile(int spell) {
+	return spell == combat::kForceBolt || spell == combat::kFlameDart || spell == combat::kLightningBall;
 }
 
 /// The attack of state 15 the hero makes with `weapon` (sub_4B0340); `second` is the other of the two.
@@ -106,6 +125,7 @@ void RoomEngine::addFoe(const RoomPerson &p) {
 	                                (_stats.classFlags & Hero::kThief) != 0);
 	f.health = f.monster.health;
 	f.canAttack = blocksOf(a, kStateAttack) > 0;
+	f.spell = 0;
 	_foes.push_back(f);
 }
 
@@ -181,8 +201,24 @@ void RoomEngine::heroPosition(double pos[3]) const {
 		pos[i] = readDouble(_player + kCharPosition + 8 * i);
 }
 
-/// The best piece of one type (2 weapon, 3 shield, 4 armour, 5 helm) the hero carries, 0 none.
+bool RoomEngine::wear(int item) {
+	const ItemInfo *info = Inventory::info(item);
+	if (!info || info->type < 2 || info->type > 5 || !_inventory.find(item))
+		return false;
+	_worn[info->type - 2] = item;
+	return true;
+}
+
+bool RoomEngine::isWorn(int item) const {
+	const ItemInfo *info = Inventory::info(item);
+	return info && info->type >= 2 && info->type <= 5 && equipped(info->type) == item;
+}
+
+/// The piece of one type (2 weapon, 3 shield, 4 armour, 5 helm) the hero has on: the one chosen, else the best carried; 0 none.
 int RoomEngine::equipped(int type) const {
+	for (const ItemStack &s : _inventory.items())
+		if (s.id == _worn[type - 2])
+			return s.id;
 	int best = 0, bestPower = -1;
 	for (const ItemStack &s : _inventory.items()) {
 		const ItemInfo *info = Inventory::info(s.id);
@@ -212,7 +248,17 @@ int RoomEngine::heroArmour() const {
 }
 
 bool RoomEngine::heroBusy() const {
-	return _heroAction != 0 || _heroStrike != 0 || _heroSpell != 0;
+	return _heroAction != 0 || _heroStrike != 0 || _heroSpell != 0 || _heroThrown != 0;
+}
+
+bool RoomEngine::heroHas(int spell) const {
+	const auto it = _effects.find(spell);
+	return it != _effects.end() && _clock < it->second;
+}
+
+bool RoomEngine::underSpell(const Foe &f, int spell) const {
+	const auto it = f.effects.find(spell);
+	return it != f.effects.end() && _clock < it->second;
 }
 
 bool RoomEngine::heroAttack(size_t index, bool second) {
@@ -221,10 +267,37 @@ bool RoomEngine::heroAttack(size_t index, bool second) {
 	Foe *f = foeOf(_people[index].obj);
 	if (!f || f->dead)
 		return false;
+	_effects.erase(combat::kHide);
 	engage(*f);
 	showHero();
 	_heroTarget = f->obj;
 	_heroStrike = second ? 2 : 1;       // made as soon as the foe is in reach
+	return true;
+}
+
+bool RoomEngine::heroThrow(size_t index) {
+	if (!_room || heroDead() || index >= _people.size() || heroBusy())
+		return false;
+	Foe *f = foeOf(_people[index].obj);
+	double hero[3], at[3], yaw;
+	heroPosition(hero);
+	if (!f || f->dead || !_world->actorPlace(f->actor, at, &yaw) || along(hero, at) > kThrowRange)
+		return false;
+	int item = 0;
+	for (int id : kThrowables)
+		if (!item && _inventory.find(id))
+			item = id;
+	if (!item)
+		return false;
+	_effects.erase(combat::kHide);
+	engage(*f);
+	showHero();
+	_heroTarget = f->obj;
+	_heroThrown = item;
+	_inventory.add(item, -1);
+	_world->placeActor(_heroActor, hero, facing(hero, at));
+	if (!act(_heroActor, kStateThrow, 0, &_heroAction, &_heroUntilMs))
+		_world->strikes.push_back(std::make_pair(_heroActor, 0));      // no animation for it: it is thrown at once
 	return true;
 }
 
@@ -243,29 +316,63 @@ bool RoomEngine::heroDodge(bool left) {
 }
 
 int RoomEngine::spellLevel(int spell) const {
+	const combat::Ability *a = combat::ability(spell);
+	if (a) {
+		// ASSUMPTION: every paladin can heal; the others come with their story flags
+		return (_stats.classFlags & Hero::kPaladin) && (spell == combat::kHeal || flag(a->flag)) ? 1 : 0;
+	}
 	const combat::SpellData *d = combat::spellData(spell);
-	const bool ported = spell == combat::kForceBolt || spell == combat::kFlameDart || spell == combat::kLightningBall || spell == combat::kProtection;
-	return d && ported && (_stats.classFlags & Hero::kMage) ? d->mageLevel : 0;
+	if (!d || std::find(std::begin(kCombatSpells), std::end(kCombatSpells), spell) == std::end(kCombatSpells))
+		return 0;
+	// a learned spell is one the pack holds (the port's way of saying it); a new mage starts with some
+	bool learned = false;
+	for (const ItemStack &item : _inventory.items())
+		learned |= item.id == spell;
+	if (learned)
+		return std::max((int)kLearnedLevel, d->mageLevel);
+	return (_stats.classFlags & Hero::kMage) ? d->mageLevel : 0;
+}
+
+std::vector<int> RoomEngine::knownSpells() const {
+	std::vector<int> known;
+	for (int spell : kCombatSpells)
+		if (spellLevel(spell))
+			known.push_back(spell);
+	return known;
 }
 
 bool RoomEngine::heroCast(int spell, size_t index) {
-	const combat::SpellData *d = combat::spellData(spell);
-	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || _mana < d->cost)
+	if (!_room || heroDead() || heroBusy() || !spellLevel(spell))
 		return false;
-	if (spell != combat::kProtection) {
-		Foe *f = index < _people.size() ? foeOf(_people[index].obj) : 0;
-		if (!f || f->dead)
+	const bool able = combat::ability(spell) != 0;
+	const int cost = able ? combat::abilityCost(spell, _stamina, maxStat(kStatHealth) - _health, _stats.value[kStatHonor]) :
+	                 combat::spellData(spell)->cost;
+	if (cost < 0 || (spell == combat::kHeal && !cost) || (!able && _mana < cost))
+		return false;
+	Foe *target = 0;
+	if (!combat::isSelfSpell(spell) && !combat::isAreaSpell(spell)) {
+		target = index < _people.size() ? foeOf(_people[index].obj) : 0;
+		if (!target || target->dead)
 			return false;
-		engage(*f);
-		_heroTarget = f->obj;
+		if (spell == combat::kDestroyUndead && (target->model < kWraith || target->model > kDrainer))
+			return false;
+		_heroTarget = target->obj;
+	}
+	if (!combat::isSelfSpell(spell) && spell != combat::kCalm && spell != combat::kPeace && spell != combat::kAwe) {
+		_effects.erase(combat::kHide);
+		if (target)
+			engage(*target);
 	}
 	showHero();
 	_heroSpell = spell;
-	useMana(d->cost);
+	_heroSpellCost = cost;
+	if (able)
+		useStamina(cost);
+	else
+		useMana(cost);
 	double hero[3], at[3], yaw;
 	heroPosition(hero);
-	Foe *target = foeOf(_heroTarget);
-	if (spell != combat::kProtection && target && _world->actorPlace(target->actor, at, &yaw))
+	if (target && _world->actorPlace(target->actor, at, &yaw))
 		_world->placeActor(_heroActor, hero, facing(hero, at));
 	if (!act(_heroActor, kStateCast, 0, &_heroAction, &_heroUntilMs))
 		releaseSpell();                         // no casting animation: it happens at once
@@ -278,19 +385,243 @@ void RoomEngine::releaseSpell() {
 	_heroSpell = 0;
 	if (!spell)
 		return;
-	const int level = spellLevel(spell);
-	if (spell == combat::kProtection) {
-		_protectedUntilMs = _clock + combat::spellData(spell)->factor * level;
-		_combatLog.push_back("you are protected");
+	const combat::Random rnd = [this](uint32_t n) {
+		return random(n);
+	};
+	combat::SpellStrength s;
+	if (combat::ability(spell)) {
+		s = combat::abilityStrength(spell, _heroSpellCost, _stamina, _stats.value[kStatHonor]);
+	} else {
+		s = combat::spellStrength(spell, spellLevel(spell), combat::kDefaultDifficulty, rnd);
+		if (_augment && spell != combat::kAugment) {
+			s.value += _augment;
+			_augment = 0;
+		}
+	}
+
+	switch (spell) {
+	case combat::kFirstAid:
+	case combat::kHeal:
+		hurtHero(-s.value);
+		_combatLog.push_back("you feel better");
+		return;
+	case combat::kZap:
+		_heroCharge = s.value;
+		_combatLog.push_back("your weapon crackles");
+		return;
+	case combat::kAugment:
+		_augment = s.value;
+		_combatLog.push_back("your magic swells");
+		return;
+	case combat::kHide:
+		_effects[spell] = _clock + s.durationMs;
+		for (Foe &f : _foes)
+			f.fighting = false;
+		_combatLog.push_back("you are hidden");
+		return;
+	default:
+		break;
+	}
+	if (combat::isSelfSpell(spell)) {
+		_effects[spell] = _clock + s.durationMs;
+		_combatLog.push_back(spell == combat::kProtection || spell == combat::kHonorShield ? "you are protected" : "the spell settles on you");
 		return;
 	}
-	Foe *f = foeOf(_heroTarget);
-	if (!f || f->dead)
+
+	Foe *aimed = foeOf(_heroTarget);
+	if (!combat::isAreaSpell(spell)) {
+		if (!aimed || aimed->dead)
+			return;
+		spellOnFoe(*aimed, spell, s);
+		if (spell != combat::kWhirlwind)
+			return;
+	}
+	// everyone it reaches: the creatures, and whoever else has joined the fight
+	double hero[3], at[3], centre[3], yaw;
+	heroPosition(hero);
+	if (spell == combat::kWhirlwind && !_world->actorPlace(aimed->actor, centre, &yaw))
 		return;
-	const combat::Blow blow = combat::spellBlow(spell, level, [this](uint32_t n) {
-		return random(n);
-	});
-	damageFoe(*f, blow, "your spell hits %s for %d, %d left");
+	for (Foe &f : _foes) {
+		if (f.dead || !_world->actors()[f.actor - 1].present || (f.monster.side && !f.fighting) || !_world->actorPlace(f.actor, at, &yaw))
+			continue;
+		if ((spell == combat::kBoom && along(at, hero) > kBoomRange) ||
+		        (spell == combat::kWhirlwind && (&f == aimed || along(at, centre) > kWhirlwindRange)))
+			continue;
+		spellOnFoe(f, spell, s);
+	}
+	if (spell == combat::kThermonuclear) {     // it takes its caster too
+		const int damage = wardOff(combat::spellBlow(spell, s.value));
+		char text[64];
+		snprintf(text, sizeof text, "the blast takes you for %d, %d left", damage, std::max(0, _health - damage));
+		_combatLog.push_back(text);
+		heroHurtBy(damage, true);
+	}
+}
+
+void RoomEngine::calmFoe(Foe &f, int durationMs, const char *message) {
+	f.effects[combat::kCalm] = _clock + durationMs;
+	f.fighting = false;
+	_world->stopActor(f.actor);
+	combatMessage(f, message, 0, 0);
+}
+
+/* The original's creatures time what is flying at them (sub_423530) and get out of its way; how often is the port's choice: their dodge's share
+ * of the choices they make while waiting. */
+bool RoomEngine::dodges(Foe &f) {
+	if (!f.fighting || f.action || underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination))
+		return false;
+	const int r = (int)random(255);
+	if (r < f.monster.blockChance || r >= f.monster.dodgeChance ||
+	        !act(f.actor, random(2) ? kStateStepRight : kStateStepLeft, 0, &f.action, &f.actionUntilMs))
+		return false;
+	combatMessage(f, "%s steps out of the way", 0, 0);
+	return true;
+}
+
+/* A spell of the hero's reaching a creature (QGCharacter_UseItemOn and the monster's override sub_4CB050). */
+void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
+	switch (spell) {
+	case combat::kCalm:
+	case combat::kPeace:
+		if (f.health == f.monster.health)          // only one that has not been hurt can be talked down
+			calmFoe(f, s.durationMs, "%s grows calm");
+		return;
+	case combat::kAwe:
+		calmFoe(f, s.durationMs, "%s cowers");
+		return;
+	case combat::kDazzle:
+		engage(f);
+		f.effects[spell] = _clock + s.durationMs;
+		combatMessage(f, "%s is dazzled", 0, 0);
+		return;
+	case combat::kFascination:
+		f.effects[spell] = _clock + 6000;
+		_world->stopActor(f.actor);
+		combatMessage(f, "%s is spellbound", 0, 0);
+		return;
+	case combat::kShrink:
+		engage(f);
+		f.effects[spell] = _clock + s.durationMs;
+		combatMessage(f, "%s shrinks", 0, 0);
+		return;
+	case combat::kWhirlwind:
+		engage(f);
+		f.effects[spell] = _clock + s.durationMs;
+		combatMessage(f, "the whirlwind takes %s", 0, 0);
+		return;
+	default:
+		break;
+	}
+	const combat::Blow blow = combat::spellBlow(spell, s.value);
+	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+	if (magic) {
+		for (int i = 0; i < magic->count; i++)
+			if (magic->spells[i].spell == spell && blow.kind == combat::kElemental) {
+				combatMessage(f, "%s is unharmed by its own magic", 0, 0);
+				return;
+			}
+		if (magic->reversal && isProjectile(spell)) {
+			combatMessage(f, "your spell comes back off %s", 0, 0);
+			spellOnHero(f, spell, s);
+			return;
+		}
+	}
+	if (isProjectile(spell) && dodges(f))
+		return;
+	engage(f);
+	damageFoe(f, blow, "your spell hits %s for %d, %d left");
+}
+
+/// What the hero's wards leave of a blow that is no strike (QGHeroChar_ReceiveBlow).
+int RoomEngine::wardOff(const combat::Blow &blow) {
+	int damage = blow.damage;
+	if (blow.kind == combat::kPoison)
+		return heroHas(combat::kPoisonCure) ? 0 : damage;
+	if (blow.kind == combat::kFire && heroHas(combat::kFireProofing))
+		damage = blow.weapon == 0x18D47 ? damage * 2 / 5 : damage / 4;
+	if (heroHas(combat::kResistance) && combat::resistanceCovers(blow.weapon))
+		damage = (int)(damage * (spellLevel(combat::kResistance) * 0.0015));    // (sic) a better spell lets more through
+	if (heroHas(combat::kMagicWard)) {
+		const int budget = 2 * _stamina;
+		if (budget >= damage) {
+			setHeroStat(kStatStamina, _stamina - damage / 2);
+			return 0;
+		}
+		damage -= budget;
+		setHeroStat(kStatStamina, 0);
+		_effects.erase(combat::kMagicWard);
+	}
+	return damage;
+}
+
+/// Take the damage off the hero, and see whether that was the end.
+void RoomEngine::heroHurtBy(int damage, bool flinch) {
+	hurtHero(damage);
+	if (!_health) {
+		_combatLog.push_back("you have died");
+		if (_heroActor)
+			act(_heroActor, kStateDie, damage >= 40 ? 1 : 0, &_heroAction, &_heroUntilMs);
+		_heroAction = kStateDie;
+		_heroStrike = _heroSpell = _heroThrown = 0;
+		for (Foe &o : _foes)
+			o.fighting = false;
+	} else if (flinch && !_heroStrike && !_heroSpell && !_heroThrown && (int)random(256) > 120 && _heroActor) {
+		act(_heroActor, kStateHit, 0, &_heroAction, &_heroUntilMs);
+	}
+}
+
+void RoomEngine::spellOnHero(Foe &f, int spell, const combat::SpellStrength &s) {
+	if (heroDead())
+		return;
+	combat::Blow blow = combat::spellBlow(spell, s.value);
+	if (heroHas(combat::kReversal) && isProjectile(spell)) {
+		combatMessage(f, "the spell turns back on %s", 0, 0);
+		damageFoe(f, blow, "it hits %s for %d, %d left");
+		return;
+	}
+	showHero();
+	const int damage = wardOff(blow);
+	heroHurtBy(damage, true);
+	combatMessage(f, "magic from %s hits you for %d, %d left", damage, _health);
+}
+
+/// A creature's spell goes (sub_42E5C0).
+void RoomEngine::releaseFoeSpell(Foe &f) {
+	const int spell = f.spell;
+	f.spell = 0;
+	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+	if (!spell || !magic || f.dead || !f.fighting || heroDead())
+		return;
+	for (int i = 0; i < magic->count; i++)
+		if (magic->spells[i].spell == spell) {
+			const int level = (combat::kDefaultDifficulty + 0xDD) * magic->spells[i].level >> 8;
+			spellOnHero(f, spell, combat::spellStrength(spell, level, combat::kDefaultDifficulty, [this](uint32_t n) {
+				return random(n);
+			}));
+			return;
+		}
+}
+
+/* Once a second (sub_4C2AE0): the whirlwind batters what it holds, and the undead close by sap the hero unless Aura keeps them off. */
+void RoomEngine::tickEffects() {
+	if (_clock < _effectTickMs)
+		return;
+	_effectTickMs = _clock + kTickMs;
+	double hero[3], at[3], yaw;
+	heroPosition(hero);
+	for (Foe &f : _foes) {
+		if (f.dead || !_world->actors()[f.actor - 1].present)
+			continue;
+		if (underSpell(f, combat::kWhirlwind)) {
+			const combat::Blow blow = {combat::kWind, 10, combat::kNoRoll, combat::kWhirlwind};
+			damageFoe(f, blow, "the whirlwind batters %s for %d, %d left");
+		}
+		if (!f.dead && (f.model == kWraith || f.model == kDrainer) && !heroDead() && !heroHas(combat::kAura) &&
+		        _world->actorPlace(f.actor, at, &yaw) && along(at, hero) < kDrainRange) {
+			useStamina(f.model == kWraith ? 8 : 4);
+			combatMessage(f, "%s drains you", 0, 0);
+		}
+	}
 }
 
 /* The pills and potions of QGHeroChar_OnClickEvent: what they give back. */
@@ -318,6 +649,12 @@ bool RoomEngine::useOnSelf(int item) {
 		if (_mana >= maxStat(18))
 			return false;
 		setHeroStat(18, _mana + (item == kManaPotion ? 1000 : 100));
+		break;
+	case combat::kPoisonCure:
+	case combat::kFireProofing:
+		if (heroHas(item))
+			return false;
+		_effects[item] = _clock + kPotionMs;       // the port's choice of how long
 		break;
 	default:
 		return false;
@@ -359,13 +696,20 @@ void RoomEngine::strikeFoe(Foe &f, int strength) {
 	combat::Stats mine = {};
 	for (int i = 0; i < 16; i++)
 		mine.value[i] = _stats.value[i];
-	combat::Blow blow = combat::makeBlow(mine, weapon, strength, 1);
+	if (heroHas(combat::kHolyStrength))
+		mine.value[0] += _stamina / 2;
+	combat::Blow blow = combat::makeBlow(mine, weapon, strength, combat::kStrike);
 	if (skillCheck(4, 0, 0))                    // Luck
 		blow.attack += _stats.value[4] / 8;
 	skillCheck(6, 300, 0);                      // Offense is practised
-	if (_stats.value[10] > 0 && skillCheck(10, 0, -100))   // Acrobatics
-		blow.attack += 25;
-	blow.damage += (int)random(10);
+	if (_heroCharge) {                          // Zap goes off with the blow
+		blow.damage += _heroCharge;
+		_heroCharge = 0;
+	} else {
+		if (_stats.value[10] > 0 && skillCheck(10, 0, -100))   // Acrobatics
+			blow.attack += 25;
+		blow.damage += (int)random(10);
+	}
 	damageFoe(f, blow, "you hit %s for %d, %d left");
 }
 
@@ -440,38 +784,29 @@ void RoomEngine::kill(Foe &f, int damage) {
 	combatMessage(f, "%s dies", 0, 0);
 }
 
-/// A monster's blow arrives (sub_42DB70 builds it; the hero takes it with sub_4C4300 and sub_4C2190).
-void RoomEngine::strikeHero(Foe &f, int strength) {
+/// A monster's blow or shot arrives (sub_42DB70 builds it; the hero takes it with sub_4C4300 and sub_4C2190).
+void RoomEngine::strikeHero(Foe &f, int strength, int kind, int weapon) {
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};
-	combat::Blow blow = combat::makeBlow(f.monster.stats, f.monster.weapon,
-	                                     combat::scaledStrength(strength, combat::kDefaultDifficulty), 1);
+	combat::Blow blow = combat::makeBlow(f.monster.stats, weapon, combat::scaledStrength(strength, combat::kDefaultDifficulty), kind);
 	if (skillCheck(4, 0, 0))                    // Luck
 		blow.attack -= _stats.value[4] / 8;
 	if (random(100) < 35 && skillCheck(7, 0, 0))   // a parry
 		blow.attack -= _stats.value[7] / 2;
-	blow.damage = std::max(1, blow.damage - (heroArmour() >> 1));
+	blow.damage = std::max(1, blow.damage - (heroArmour() >> (kind == combat::kMissile ? 2 : 1)));
+	if (heroHas(combat::kProtection) || heroHas(combat::kHonorShield))
+		blow.damage /= kind == combat::kMissile ? 4 : 2;
+	if (underSpell(f, combat::kShrink))
+		blow.damage /= 2;
 	combat::Stats mine = {};
 	for (int i = 0; i < 16; i++)
 		mine.value[i] = _stats.value[i];
 	const bool guarded = _heroAction == kStateGuard;
-	int damage = combat::receiveBlow(mine, blow, 0, guarded, rnd);
-	if (damage && _clock < _protectedUntilMs)
-		damage = std::max(1, damage / 2);
-	hurtHero(damage);
-	combatMessage(f, guarded ? "you block %s: %d damage, %d left" : "%s hits you for %d, %d left", damage, _health);
-	if (!_health) {
-		_combatLog.push_back("you have died");
-		if (_heroActor)
-			act(_heroActor, kStateDie, damage >= 40 ? 1 : 0, &_heroAction, &_heroUntilMs);
-		_heroAction = kStateDie;
-		_heroStrike = _heroSpell = 0;
-		for (Foe &o : _foes)
-			o.fighting = false;
-	} else if (!guarded && !_heroStrike && (int)random(256) > 120 && _heroActor) {
-		act(_heroActor, kStateHit, 0, &_heroAction, &_heroUntilMs);
-	}
+	const int damage = combat::receiveBlow(mine, blow, 0, guarded, rnd);
+	heroHurtBy(damage, !guarded);
+	combatMessage(f, guarded ? "you block %s: %d damage, %d left" : kind == combat::kMissile ? "%s's shot hits you for %d, %d left" :
+	              "%s hits you for %d, %d left", damage, _health);
 }
 
 /// Move the characters' own positions (what rooms measure with) to where their actors are.
@@ -504,27 +839,52 @@ void RoomEngine::updateCombat() {
 	const std::vector<std::pair<int, int> > strikes = _world->strikes;
 	_world->strikes.clear();
 	for (const std::pair<int, int> &s : strikes) {
-		if (s.second < 0) {
+		if (s.second < 0) {                         // where a casting animation lets the spell go
 			if (s.first == _heroActor)
 				releaseSpell();
+			for (Foe &f : _foes)
+				if (f.actor == s.first)
+					releaseFoeSpell(f);
 			continue;
 		}
 		if (s.first == _heroActor) {
 			Foe *f = foeOf(_heroTarget);
-			if (f && !f->dead && !heroDead() && _world->actorPlace(f->actor, pos, &yaw) && f->action != kStateStepLeft && f->action != kStateStepRight &&
-			        along(pos, hero) - f->radius() - kHeroRadius <= kHeroReach + kReachSlack)
+			const int thrown = _heroThrown;
+			_heroThrown = 0;
+			if (!f || f->dead || heroDead() || !_world->actorPlace(f->actor, pos, &yaw))
+				continue;
+			const bool aside = f->action == kStateStepLeft || f->action == kStateStepRight;
+			if (thrown) {
+				// ASSUMPTION: a throw lands on a Throwing check and is otherwise figured like a strike with what was thrown
+				if (aside || dodges(*f)) {
+					continue;
+				}
+				if (!skillCheck(kStatThrowing, 0, 0)) {
+					combatMessage(*f, "your throw misses %s", 0, 0);
+					continue;
+				}
+				combat::Stats mine = {};
+				for (int i = 0; i < 16; i++)
+					mine.value[i] = _stats.value[i];
+				damageFoe(*f, combat::makeBlow(mine, thrown, s.second, combat::kMissile), "your throw hits %s for %d, %d left");
+			} else if (!aside && along(pos, hero) - f->radius() - kHeroRadius <= kHeroReach + kReachSlack) {
 				strikeFoe(*f, s.second);
+			}
 			continue;
 		}
 		for (Foe &f : _foes) {
-			if (f.actor != s.first || f.dead || !f.fighting || heroDead())
+			if (f.actor != s.first || f.dead || !f.fighting || heroDead() || !_world->actorPlace(f.actor, pos, &yaw))
 				continue;
+			const bool shot = f.action == kStateThrow;
 			if (_heroAction == kStateStepLeft || _heroAction == kStateStepRight)
 				combatMessage(f, "you step out of the way of %s", 0, 0);
-			else if (_world->actorPlace(f.actor, pos, &yaw) && along(pos, hero) - f.radius() - kHeroRadius <= f.reach() + kReachSlack)
-				strikeHero(f, s.second);
+			else if (shot)
+				strikeHero(f, s.second, combat::kMissile, f.monster.thrown);
+			else if (along(pos, hero) - f.radius() - kHeroRadius <= f.reach() + kReachSlack)
+				strikeHero(f, s.second, combat::kStrike, f.monster.weapon);
 		}
 	}
+	tickEffects();
 
 	for (Foe &f : _foes) {
 		if (f.dead || !_world->actors()[f.actor - 1].present)
@@ -534,13 +894,38 @@ void RoomEngine::updateCombat() {
 			continue;
 		writePosition(f.obj, pos);
 		// ASSUMPTION: who starts on their own: those not of the townsfolk's side, out in the wilds and the dungeons, not told to be calm
-		if (!f.fighting && !f.calm && f.canAttack && !f.monster.side && _number >= 500 && along(pos, hero) <= kNoticeRange && !heroDead() && !locked())
+		const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+		const bool hidden = heroHas(combat::kHide);
+		if (!f.fighting && !f.calm && !underSpell(f, combat::kCalm) && !hidden && (f.canAttack || magic) && !f.monster.side && _number >= 500 &&
+		        along(pos, hero) <= kNoticeRange && !heroDead() && !locked())
 			engage(f);
-		if (!f.fighting || f.action || locked() || menuOpen())
+		if (!f.fighting || f.action || locked() || menuOpen() || hidden)
 			continue;
+		if (underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination)) {
+			_world->stopActor(f.actor);
+			continue;
+		}
 		const double gap = along(pos, hero) - f.radius() - kHeroRadius;
 		const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
-		if (gap > f.reach()) {
+		const bool far = gap > f.reach();
+		const combat::Random rnd = [this](uint32_t n) {
+			return random(n);
+		};
+		// a spell or a shot, always from afar and now and then up close (the port's choice)
+		if (_clock >= f.nextAttackMs && (magic || (far && f.monster.thrown)) && (far || !f.canAttack || !random(3))) {
+			_world->stopActor(f.actor);
+			_world->placeActor(f.actor, pos, facing(pos, hero));
+			f.nextAttackMs = _clock + kCastPauseMs + combat::jitterTime(f.monster.attackSpec, rnd);
+			if (magic) {
+				f.spell = magic->spells[random(magic->count)].spell;
+				if (!act(f.actor, kStateCast, 0, &f.action, &f.actionUntilMs))
+					releaseFoeSpell(f);
+			} else if (!act(f.actor, kStateThrow, 0, &f.action, &f.actionUntilMs)) {
+				strikeHero(f, 0, combat::kMissile, f.monster.thrown);
+			}
+			continue;
+		}
+		if (far) {
 			if (data.run <= 0)
 				continue;                              // it waits to be come at
 			const double to = facing(hero, pos), stand = f.radius() + kHeroRadius + f.reach() / 2;
@@ -554,9 +939,7 @@ void RoomEngine::updateCombat() {
 			const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
 			const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
 			act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
-			f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, [this](uint32_t n) {
-				return random(n);
-			});
+			f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd);
 		} else if (_clock >= f.nextChoiceMs) {
 			choose(f);
 		}
@@ -568,6 +951,8 @@ void RoomEngine::updateCombat() {
 		settle(_heroActor, &_heroAction, &_heroUntilMs);
 	if (!_heroAction && _heroSpell)
 		releaseSpell();
+	if (!_heroAction && _heroThrown && _world->strikes.empty())
+		_heroThrown = 0;                        // the animation had no moment for it
 	Foe *target = foeOf(_heroTarget);
 	if (_heroStrike && !_heroAction) {
 		if (!target || target->dead || !_world->actorPlace(target->actor, pos, &yaw)) {
@@ -589,7 +974,7 @@ void RoomEngine::updateCombat() {
 	}
 
 	// the hero goes out of sight again once it is over
-	if (fighting() || heroDead() || _heroAction || _heroStrike || _clock < _protectedUntilMs)
+	if (fighting() || heroDead() || _heroAction || _heroStrike)
 		_heroLingerMs = _clock + kHeroLingerMs;
 	else if (_clock >= _heroLingerMs) {
 		_world->deleteActor(_heroActor);

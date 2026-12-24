@@ -159,6 +159,8 @@ void RoomEngine::showView() {
 
 void RoomEngine::newGame() {
 	leaveRoom();
+	_effects.clear();
+	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
 		engineFree(_persistent[i]);
@@ -216,7 +218,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(5);
+	put(6);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -248,6 +250,8 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		put((uint32_t)s.count);
 		put((uint32_t)s.kind);
 	}
+	for (int item : _worn)
+		put((uint32_t)item);
 	return out;
 }
 
@@ -264,7 +268,8 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		v |= (uint32_t)data[at++] << (8 * i);
 		return v;
 	};
-if (get() != 0x53354751 || get() != 5)
+const uint32_t magic = get(), version = get();
+	if (magic != 0x53354751 || (version != 5 && version != 6))
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -295,6 +300,9 @@ if (get() != 0x53354751 || get() != 5)
 		if (s)
 			s->kind = kind;
 	}
+	int worn[4] = {};
+	for (int i = 0; i < 4 && version >= 6; i++)
+		worn[i] = (int)get();
 	if (!ok)
 		return false;
 	newGame();
@@ -304,6 +312,7 @@ if (get() != 0x53354751 || get() != 5)
 	_cursors = cursors;
 	setHeroClass(heroClass);
 	_inventory = inventory;
+	memcpy(_worn, worn, sizeof _worn);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		_stats.value[i] = stats.value[i];
 		_stats.experience[i] = stats.experience[i];
@@ -355,11 +364,14 @@ void RoomEngine::leaveRoom() {
 	_heroEntry = -1;
 	_people.clear();
 	_foes.clear();
+	_foes.reserve(256);       // the rooms' callbacks can add some while the fighting code holds on to others
 	_combatLog.clear();
 	_heroActor = _heroAction = _heroStrike = 0;
 	_heroUntilMs = _heroTarget = _heroLingerMs = 0;
 	_heroSpell = 0;
-	_protectedUntilMs = 0;
+	_heroSpellCost = _heroThrown = 0;
+	_heroCharge = _augment = 0;
+	_effectTickMs = 0;
 	_unknownObjects.clear();
 	_pictures.clear();
 	_trees.clear();

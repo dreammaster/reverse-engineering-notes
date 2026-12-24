@@ -14,10 +14,18 @@ enum {
 	kDefaultDifficulty = 50,       ///< QGGame+0x100, percent. ASSUMPTION: the setting's default was not traced
 	kNoRoll = 10000,               ///< an attack roll that defence does not reduce
 	kBareWeapon = 0x18BB4,         ///< what a monster without a weapon hits with
-	// the spells that can be cast here (names by matching the manual's descriptions to their cost and damage: inferred)
-	kForceBolt = 0x18C7F, kFlameDart = 0x18C80, kLightningBall = 0x18C82, kProtection = 0x18C8A,
+	// spells (the names are the game's own item names)
+	kForceBolt = 0x18C7F, kFlameDart = 0x18C80, kFrostBite = 0x18C81, kLightningBall = 0x18C82, kDazzle = 0x18C83, kCalm = 0x18C84,
+	kHide = 0x18C85, kReversal = 0x18C89, kProtection = 0x18C8A, kResistance = 0x18C8B, kAura = 0x18C8C, kZap = 0x18C8F,
+	kWhirlwind = 0x18C90, kAugment = 0x18C91, kBoom = 0x18C93, kFascination = 0x18C94, kThermonuclear = 0x18C95, kDragonFire = 0x18C96,
+	kFirstAid = 0x18C97, kShrink = 0x18C98,
+	// the paladin's abilities
+	kHeal = 0x18CE0, kHonorShield = 0x18CE1, kMagicWard = 0x18CE2, kDestroyUndead = 0x18CE3, kPeace = 0x18CE4, kHolyStrength = 0x18CE6,
+	kAwe = 0x18CE7,
+	// potions whose effect lasts
+	kPoisonCure = 0x18B0A, kFireProofing = 0x18B10,
 	// kinds of blow
-	kStrike = 1, kFire = 2, kElemental = 4, kMissile = 0x80
+	kStrike = 1, kFire = 2, kElemental = 4, kPoison = 8, kWind = 0x10, kExhaust = 0x20, kMissile = 0x80
 };
 
 /// Random(n) of the engine: 0..n-1.
@@ -55,6 +63,29 @@ struct Monster {
 	int weapon;                    ///< item id
 	int blockChance, dodgeChance;  ///< out of 255 at each choice between attacks, the second including the first
 	uint32_t attackSpec;           ///< packed ms | jitter << 24 between attacks
+	int thrown;                    ///< item id of what it throws or shoots from afar, 0 nothing
+};
+
+/// What a monster casts.
+struct MonsterSpell {
+	int spell, level;
+};
+
+struct MonsterMagic {
+	int number;                    ///< the monster number
+	int reversal;                  ///< above 0, the hero's bolts come back off it
+	int count;
+	MonsterSpell spells[3];
+};
+
+/// What a spell cast at some level carries (damage, healing or the like) and how long its effect lasts.
+struct SpellStrength {
+	int value, durationMs;
+};
+
+/// A paladin's ability: the story flag that says he has it and the least stamina it asks for.
+struct Ability {
+	int spell, flag, minStamina;
 };
 
 struct Blow {
@@ -75,10 +106,26 @@ void weaponData(int item, int *bonus, int *power);
 
 /// A spell's record, NULL if it is not a spell.
 const SpellData *spellData(int spell);
-/// A blow of one of the attack spells cast at `level`; its damage is 0 for any other spell.
-Blow spellBlow(int spell, int level, const Random &random);
+/// QGHeroChar_SpellStrength (sub_4C4B90).
+SpellStrength spellStrength(int spell, int level, int difficulty, const Random &random);
+/// The blow of an attack spell of that strength.
+Blow spellBlow(int spell, int value);
+/// Spells that need nobody to be picked: they reach everyone around.
+bool isAreaSpell(int spell);
+/// Spells cast on the caster himself.
+bool isSelfSpell(int spell);
 /// What a creature's immunities leave of a spell's blow.
 int resistSpell(int model, const Blow &blow);
+/// Resistance works against these.
+bool resistanceCovers(int spell);
+/// What a model casts, NULL nothing.
+const MonsterMagic *monsterMagic(int model);
+/// A paladin's ability, NULL if `spell` is none.
+const Ability *ability(int spell);
+/// The stamina an ability takes (sub_4C48F0), -1 if there is not enough.
+int abilityCost(int spell, int stamina, int missingHealth, int honor);
+/// What the ability then does: the healing, the damage, and how long it lasts.
+SpellStrength abilityStrength(int spell, int cost, int stamina, int honor);
 /// The monster a model makes, of animation class `cls`. `dodges`: it can step aside. `thiefHero`: a thief meets weaker monsters.
 Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefHero);
 

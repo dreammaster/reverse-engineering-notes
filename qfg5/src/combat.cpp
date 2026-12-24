@@ -19,11 +19,17 @@ enum {
 	kStrength = 0, kIntelligence = 1, kAgility = 2, kVitality = 3, kLuck = 4, kOffense = 6, kDefense = 7,
 	// words of a monster's record
 	kRecSide = 0, kRecHealth = 1, kRecIntelligence = 2, kRecAgility = 3, kRecVitality = 4, kRecCaution = 5, kRecOffense = 8, kRecDefense = 9,
-	kRecArmour = 10, kRecWeapon = 13
+	kRecArmour = 10, kRecWeapon = 13, kRecThrown = 15
 };
 
 /// Creatures that only enchanted steel touches (the weapons that do are generated: kWardBreakers).
 const int kWarded[] = {67, 77, 83, 84, 85};
+
+/// g_milestoneTable's abilities (0x510468): the flag and the least stamina.
+const Ability kAbilities[] = {
+	{kHeal, 0x146, 10}, {kHonorShield, 0x148, 65}, {kMagicWard, 0x149, 10}, {kDestroyUndead, 0x144, 15}, {kPeace, 0x14A, 20},
+	{kHolyStrength, 0x147, 10}, {kAwe, 0x143, 100}
+};
 
 } // namespace
 
@@ -60,28 +66,185 @@ const SpellData *spellData(int spell) {
 }
 
 /* sub_4C4B90: the attack spells' strength is the level over the spell's factor, and up to 19 more. ASSUMPTION: which kind of blow each is. */
-Blow spellBlow(int spell, int level, const Random &random) {
-	Blow b = {spell == kFlameDart ? kFire : kElemental, 0, kNoRoll, spell};
+SpellStrength spellStrength(int spell, int level, int difficulty, const Random &random) {
 	const SpellData *d = spellData(spell);
-	if (d && d->factor && (spell == kForceBolt || spell == kFlameDart || spell == kLightningBall))
-		b.damage = (int)random(20) + level * 1000 / d->factor / 1000;
+	// (sic) the creatures' own spells have no record there: the original takes the first one's factor, 50
+	const int factor = d && d->factor ? d->factor : 50;
+	SpellStrength s = {0, 1000};
+	switch (spell) {
+	case kForceBolt:
+	case kFlameDart:
+	case kLightningBall:
+	case 0x18CDF:
+	case 0x18D4A:
+		s.value = level / factor + (int)random(20);
+		break;
+	case kFrostBite:
+		s.durationMs = (level + 100) * 10;
+		s.value = ((int)random(100) + level) * 100 / factor;
+		break;
+	case kAugment:
+		s.durationMs = level * 100;
+		s.value = level / 10 + (int)random(20);
+		break;
+	case kZap:
+		s.value = level / 10 + (int)random(20);
+		break;
+	case kWhirlwind:
+	case 0x18D4B:
+		s.durationMs = level * 20;
+		s.value = level * s.durationMs / factor / 1000 + (int)random(20);
+		break;
+	case 0x18D47:
+		s.durationMs = level * 10;
+		s.value = 30 * (difficulty + 50);
+		break;
+	case 0x18D44:
+	case 0x18D45:
+	case 0x18D46:
+	case 0x18D4C:
+	case 0x18D4D:
+	case 0x18D4E:
+		s.durationMs = level * 10;
+		s.value = ((int)random(100) + level) * (difficulty + 125) / factor;
+		break;
+	case kFirstAid:
+		s.durationMs = 2000;
+		s.value = level / factor;
+		break;
+	case kDragonFire:
+	case 0x18D48:
+		s.durationMs = s.value = 5000;
+		break;
+	case kThermonuclear:
+		s.value = 20000;
+		break;
+	case 0x18C88:       // Levitate
+	case kShrink:
+		s.durationMs = 1000000;
+		break;
+	default:
+		s.durationMs = factor * level;
+		if (spell == kBoom)
+			s.value = level / 5 + (int)random(20);
+		break;
+	}
+	return s;
+}
+
+Blow spellBlow(int spell, int value) {
+	const int kind = spell == 0x18D47 || spell == 0x18D4E ? kFire : kElemental;
+	const Blow b = {kind, value, kNoRoll, spell};
 	return b;
+}
+
+bool isAreaSpell(int spell) {
+	// dword_510288, and Boom, which takes everyone close by
+	return spell == kFrostBite || spell == kDazzle || spell == kFascination || spell == kThermonuclear || spell == kDragonFire ||
+	       spell == kPeace || spell == kAwe || spell == kBoom;
+}
+
+bool isSelfSpell(int spell) {
+	switch (spell) {
+	case kHide:
+	case kReversal:
+	case kProtection:
+	case kResistance:
+	case kAura:
+	case kZap:
+	case kAugment:
+	case kFirstAid:
+	case kHeal:
+	case kHonorShield:
+	case kMagicWard:
+	case kHolyStrength:
+		return true;
+	default:
+		return false;
+	}
 }
 
 /* The second half of sub_4C2190, for the kinds that are neither a strike nor a missile. */
 int resistSpell(int model, const Blow &blow) {
-	const bool fire = blow.kind == kFire || blow.weapon == kFlameDart;
+	const bool fire = blow.kind == kFire || blow.weapon == kFlameDart || blow.weapon == 0x18D4E || blow.weapon == kDragonFire;
 	switch (model) {
 	case 67:
 	case 77:
 		return 0;
+	case 81:
+		return blow.weapon == 0x18D4A ? 0 : blow.damage;
 	case 100:
-		return fire ? 0 : blow.damage / 2;
+		if (fire)
+			return 0;
+		return blow.weapon == kFrostBite ? blow.damage : blow.damage / 2;
 	case 114:
 		return fire ? 0 : blow.damage;
 	default:
 		return blow.damage;
 	}
+}
+
+bool resistanceCovers(int spell) {
+	return spell == kFlameDart || spell == kFrostBite || spell == kLightningBall || spell == kWhirlwind || spell == kThermonuclear ||
+	       spell == kDragonFire || spell == 0x18CDF || (spell >= 0x18D44 && spell <= 0x18D48);
+}
+
+const MonsterMagic *monsterMagic(int model) {
+	const int number = monsterNumber(model);
+	for (const MonsterMagic &m : kMonsterMagic)
+		if (number && m.number == number)
+			return &m;
+	return nullptr;
+}
+
+const Ability *ability(int spell) {
+	for (const Ability &a : kAbilities)
+		if (a.spell == spell)
+			return &a;
+	return nullptr;
+}
+
+int abilityCost(int spell, int stamina, int missingHealth, int honor) {
+	const Ability *a = ability(spell);
+	if (!a || stamina < a->minStamina)
+		return -1;
+	switch (spell) {
+	case kHeal:             // half of what is missing, as far as the stamina goes
+		return std::max(0, std::min(missingHealth / 2, stamina));
+	case kHonorShield:
+		return stamina >= honor / 10 ? honor / 10 : -1;
+	case kDestroyUndead:
+		return std::min(a->minStamina, stamina / 2);
+	case kHolyStrength:
+		return stamina / 10;
+	default:
+		return a->minStamina;
+	}
+}
+
+SpellStrength abilityStrength(int spell, int cost, int stamina, int honor) {
+	SpellStrength s = {0, 250 * honor};
+	switch (spell) {
+	case kHeal:
+		s.value = 2 * cost;
+		break;
+	case kHonorShield:
+		s.value = 4 * cost;
+		break;
+	case kDestroyUndead:
+		s.value = 15 * cost;
+		break;
+	case kPeace:
+		s.durationMs = 50 * honor;
+		break;
+	case kHolyStrength:
+		s.value = 20 * stamina;
+		break;
+	default:                // Magic Ward and Awe
+		s.durationMs = 150 * honor;
+		break;
+	}
+	return s;
 }
 
 Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefHero) {
@@ -104,6 +267,7 @@ Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefH
 	const int d = difficulty >= 50 ? difficulty / 2 + 25 : difficulty;
 	m.armour = (d + 20) * r[kRecArmour] >> 6;
 	m.weapon = r[kRecWeapon] ? r[kRecWeapon] : (int)kBareWeapon;
+	m.thrown = r[kRecThrown];
 	const int skill = r[kRecIntelligence] + 2 * r[kRecAgility], caution = r[kRecCaution];
 	// the choices and the pace (sub_429C30): swordsmen by their wits, the others mostly by whether they can get out of the way
 	if (classData(cls).skilled) {

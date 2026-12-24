@@ -3,7 +3,8 @@
 
 Read from QfG5.exe (QFG5_EXE):
   byte_508470[objectId]       the monster number of a character model, 0 none
-  0x50779C + 0x44 * number    its record of 17 words (sub_429C30 makes the statistics from it)
+  0x50779C + 0x44 * number    its record of 17 words (sub_429C30 makes the statistics from it); word 14 points at
+                              its spells, 16 bytes: words count, reversal level, then up to three (spell - 0x18C7C, level)
   0x5102E0                    weapons: item id, attack bonus, power; ends with id 0
   word_508570                 (character, skill) pairs: the skill a kill teaches the hero
   off_556AA0[class]           the animation class's record: sizes, speeds and how many attacks there are
@@ -34,11 +35,20 @@ def main():
     monster_of = list(pe.rd(MONSTER_OF, OBJECTS))
     out.append("static const uint8_t kMonsterOf[%d] = {%s};" % (OBJECTS, ", ".join(map(str, monster_of))))
     count = max(monster_of) + 1
+    magic = []
     out.append("static const int kMonsterRecords[%d][%d] = {" % (count, RECORD_WORDS))
     for n in range(count):
         r = list(struct.unpack("<%di" % RECORD_WORDS, pe.rd(RECORDS + 4 * RECORD_WORDS * n, 4 * RECORD_WORDS))) if n else [0] * RECORD_WORDS
-        r[14] = r[15] = 0 if 0x500000 <= r[14] < 0x600000 or 0x500000 <= r[15] < 0x600000 else r[14]   # pointers
+        if 0x500000 <= r[14] < 0x600000:
+            w = struct.unpack("<8H", pe.rd(r[14], 16))
+            spells = ["{0x%X, %d}" % (FIRST_SPELL + w[2 + 2 * i], w[3 + 2 * i]) for i in range(min(w[0], 3))]
+            magic.append("\t{%d, %d, %d, {%s}}," % (n, w[1], len(spells), ", ".join(spells)))
+            r[14] = 0   # the pointer: the spells go in their own table
         out.append("\t{%s}," % ", ".join(map(str, r)))
+    out.append("};")
+    out.append("// monster number, reversal level, spells: (id, level)")
+    out.append("static const MonsterMagic kMonsterMagic[] = {")
+    out.extend(magic)
     out.append("};")
 
     out.append("static const WeaponData kWeapons[] = {")

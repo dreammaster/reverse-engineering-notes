@@ -31,3 +31,12 @@
 556698	g_startSpellsMage	-	29 words: a new mage's spell levels
 556710	g_startSpellsOther	-	29 words: spells of others with Magic
 556AA0	g_animClassRecords	-	per animation class: approach, radius, reach (doubles at 0/8/0x10), run/walk ft per ms, attack counts, fighting type
+44DA50	QGSpell_Execute	-	carries out a cast: switch on the spell (table byte_450E38), from QGNet_HandleMessage
+44B520	QGSpell_LaunchForceBolt	-	projectile with blow {kind 4, damage, attack 10000, direction, caster, spell}
+44BA60	QGSpell_LaunchFlameDart	-	as the force bolt
+44BFA0	QGSpell_LaunchLightning	-	as the force bolt
+4CB860	QGSpell_Deliver	-	hands a spell to its target, or to every character for the area spells
+4CB050	QGMonster_UseItemOn	-	monster handling of Dazzle, Hide, Fascination, Shrink (switch byte_4CB4D0)
+4C2AE0	QGStats_Tick	-	once a second: whirlwind damage, the undead draining the hero
+42E5C0	QGMonster_CastSpell	-	record word 14: count, reversal, (spell, level); level * (difficulty + 221) >> 8
+423530	QGMonster_TimeToImpact	-	(?) when an approaching projectile arrives
