@@ -302,8 +302,8 @@ if (get() != 0x53354751 || get() != 5)
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
 	write32(_game + kGameDay, day);
 	_cursors = cursors;
-	_inventory = inventory;
 	setHeroClass(heroClass);
+	_inventory = inventory;
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		_stats.value[i] = stats.value[i];
 		_stats.experience[i] = stats.experience[i];
@@ -354,6 +354,12 @@ void RoomEngine::leaveRoom() {
 	_inputLocks = 0;
 	_heroEntry = -1;
 	_people.clear();
+	_foes.clear();
+	_combatLog.clear();
+	_heroActor = _heroAction = _heroStrike = 0;
+	_heroUntilMs = _heroTarget = _heroLingerMs = 0;
+	_heroSpell = 0;
+	_protectedUntilMs = 0;
 	_unknownObjects.clear();
 	_pictures.clear();
 	_trees.clear();
@@ -432,6 +438,7 @@ void RoomEngine::update(uint32_t ms) {
 		write32(_game + kGameDay, read32(_game + kGameDay) + 1);
 	setTimeOfDay(now);
 	_world->update(ms);
+	updateCombat();
 	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
 	updateSounds();
 	while (!_dead.empty() && _dead.front().dueMs <= _clock) {
@@ -593,6 +600,7 @@ uint32_t RoomEngine::newPerson(uint32_t id, int model, uint32_t name, int entry,
 	if (name)
 		p.name = readString(name);
 	_people.push_back(p);
+	addFoe(p);
 	moveTo(o, entry);
 	return o;
 }
@@ -1389,6 +1397,29 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 		case 0xD8: {   // the character's voice
 			const uint32_t v = make(kVmVoice, 0x100);
 			return v;
+		}
+		case 0xE8: {   // attitude: 0 calms it, 3 and more make it fight
+			Foe *f = foeOf(self);
+			if (f) {
+				f->calm = a[0] == 0;
+				if (!a[0])
+					f->fighting = false;
+				else if ((int)a[0] >= 3)
+					engage(*f);
+			}
+			return 0;
+		}
+		case 0xA0: {   // fight (at the one named, or the nearest)
+			Foe *f = foeOf(self);
+			if (f)
+				engage(*f);
+			return 0;
+		}
+		case 0xA4: {   // stop fighting
+			Foe *f = foeOf(self);
+			if (f)
+				f->fighting = false;
+			return 0;
 		}
 		case 0xE4:     // posture: the block of the resting sequence
 			if (p)

@@ -23,6 +23,7 @@
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
 // "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "pack",
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
+// "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "block", "dodge left|right", "foes" (the monsters and the hero),
 // "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../audio.h"
 #include "../caption.h"
@@ -73,6 +74,8 @@ struct Way {
 };
 
 /// A character standing in the view.
+const size_t kHeroPerson = (size_t) -1;
+
 struct Person {
 	const MdlModel *model;
 	uint32_t objId;      // model number
@@ -108,6 +111,8 @@ struct Viewer {
 	bool echo;                            // print lines as they are said (script mode)
 	Caption caption;
 	uint32_t captionEnd;                  // game clock at which the caption goes away
+	std::string message;                  // the last thing that happened in a fight
+	uint32_t messageEnd;                  // `clock` at which it goes away
 	double heading;
 	bool outlines;
 	std::vector<std::pair<size_t, double> > history;   // views left through a way out, with the heading there
@@ -144,7 +149,7 @@ struct Viewer {
 	int entry;                           // the entry point the hero came in by
 	bool restoring;                      // the room about to start is that of a saved game
 
-	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false),
+	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), messageEnd(0), heading(0), outlines(false), onMap(false), audible(false),
 		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false) {
 	}
 
@@ -309,6 +314,13 @@ struct Viewer {
 				fprintf(stderr, "cannot go to room %d view %d\n", exit.room, exit.view);
 		}
 		engine->takeHeroEntry();   // there is no hero to move
+		for (const std::string &line : engine->takeCombatLog()) {
+			if (echo)
+				printf("  fight: %s\n", line.c_str());
+			message = line;
+			messageEnd = clock + 2500;
+			changed = true;
+		}
 		if (changed)
 			mask.clear();
 		return changed;
@@ -602,30 +614,135 @@ struct Viewer {
 		return false;
 	}
 
+	/// The person an attack is meant for: a monster that can be fought, preferably one in sight and near the middle.
+	int foeInView() {
+		compose();
+		int best = -1;
+		double bestScore = 1e18;
+		for (size_t i = 0; i < people.size(); i++) {
+			const Foe *f = people[i].index == kHeroPerson ? NULL : engine->foe(people[i].index);
+			if (!f || f->dead || (f->monster.side && !f->fighting))   // townsfolk are not picked by chance
+				continue;
+			// in sight before not, fighting before not, then by how far off the middle
+			double sum = 0;
+			size_t n = 0;
+			for (size_t k = 0; k < mask.size(); k++)
+				if (mask[k] == i + 1) {
+					sum += fabs((double)(k % kWidth) - kWidth / 2);
+					n++;
+				}
+			const double score = (n ? sum / n : 10000) + (f->fighting ? 0 : 100000);
+			if ((n || f->fighting) && score < bestScore) {
+				best = (int)i;
+				bestScore = score;
+			}
+		}
+		return best;
+	}
+
+	/// Attack that person, or whoever is in view (-1). Second: the weapon's other attack.
+	bool attack(int person, bool second) {
+		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
+			return false;
+		if (person < 0)
+			person = foeInView();
+		if (person < 0 || people[person].index == kHeroPerson)
+			return false;
+		const bool ok = engine->heroAttack(people[person].index, second);
+		if (ok) {
+			held = 0;
+			captionEnd = 0;
+		}
+		sync();
+		return ok;
+	}
+
+	/// Cast a spell at that person or whoever is in view (-1).
+	bool cast(int spell, int person) {
+		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
+			return false;
+		if (person < 0 && spell != combat::kProtection)
+			person = foeInView();
+		if (spell != combat::kProtection && (person < 0 || people[person].index == kHeroPerson))
+			return false;
+		const bool ok = engine->heroCast(spell, spell == combat::kProtection ? 0 : people[person].index);
+		if (ok) {
+			held = 0;
+			captionEnd = 0;
+		}
+		sync();
+		return ok;
+	}
+
+	/// Take the first pill or potion that would help with what is lowest.
+	bool drink() {
+		static const int kOrder[] = {0x18B09, 0x18B0D, 0x18B0C, 0x18B0F, 0x18B0B, 0x18B0E};
+		for (int item : kOrder)
+			if (engine->useOnSelf(item)) {
+				message = "you take: " + engine->itemName(item);
+				messageEnd = clock + 2500;
+				return true;
+			}
+		return false;
+	}
+
+	/// The lines over the bottom of the screen while there is fighting or the hero is hurt badly enough to watch.
+	std::vector<std::string> fightLines() const {
+		std::vector<std::string> lines;
+		if (onMap || (!engine->fighting() && !engine->heroDead() && clock >= messageEnd))
+			return lines;
+		char text[200];
+		snprintf(text, sizeof text, "Health %d/%d   Stamina %d/%d   Mana %d/%d", engine->heroStat(16), engine->heroStatMax(16), engine->heroStat(17),
+		         engine->heroStatMax(17), engine->heroStat(18), engine->heroStatMax(18));
+		lines.push_back(text);
+		for (size_t i = 0; i < people.size(); i++) {
+			const Foe *f = people[i].index == kHeroPerson ? NULL : engine->foe(people[i].index);
+			if (!f || !f->fighting || lines.size() >= 4)
+				continue;
+			snprintf(text, sizeof text, "%s  %d/%d", people[i].name.empty() ? "Enemy" : people[i].name.c_str(), f->health, f->monster.health);
+			lines.push_back(text);
+		}
+		if (engine->heroDead())
+			lines.push_back("You have died.  F9 loads a saved game.");
+		else if (clock < messageEnd)
+			lines.push_back(message);
+		return lines;
+	}
+
 	/// Take over who the room's code has put where.
 	void syncPeople() {
 		std::vector<Person> now;
 		for (size_t i = 0; !onMap && assets->hasRgd && i < engine->people().size(); i++) {
 			const RoomPerson &r = engine->people()[i];
 			const GameActor &a = game->actors()[r.actor - 1];
-			if (!a.present || a.entrySlot < 0 || (size_t)a.entrySlot >= assets->rgd.entries.size())
-				continue;
 			Person p;
+			if (!a.present || !game->actorPlace(r.actor, p.pos, &p.yaw))
+				continue;
 			p.index = i;
 			p.objId = (uint32_t)r.model;
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
 			p.actor = r.actor;
-			for (int k = 0; k < 3; k++)
-				p.pos[k] = a.walking ? a.pos[k] : assets->rgd.entries[a.entrySlot].pos[k];
-			p.yaw = a.walking ? a.yaw : assets->rgd.entries[a.entrySlot].orientation;
 			p.name = r.name;
 			p.inSight = false;
 			for (size_t k = 0; k < people.size(); k++)
 				if (people[k].actor == p.actor)
 					p.inSight = people[k].inSight;
 			now.push_back(p);
+		}
+		if (!onMap && engine->heroActor()) {   // drawn while there is a fight
+			Person p;
+			p.index = kHeroPerson;
+			p.objId = engine->heroModel();
+			p.model = actors->model(p.objId);
+			p.actor = engine->heroActor();
+			p.inSight = false;
+			for (size_t k = 0; k < people.size(); k++)
+				if (people[k].actor == p.actor)
+					p.inSight = people[k].inSight;
+			if (p.model && game->actorPlace(p.actor, p.pos, &p.yaw))
+				now.push_back(p);
 		}
 		people.swap(now);
 	}
@@ -718,10 +835,13 @@ struct Viewer {
 					sum = sum * 31 + clock;
 					break;
 				}
+		if (!onMap && (!game->particles().empty() || !game->fragments().empty()))
+			sum = sum * 31 + game->now();
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++) {
 				sum = sum * 31 + people[i].actor + game->actors()[people[i].actor - 1].entrySlot * 64;
-				if (game->actors()[people[i].actor - 1].walking)   // it may walk into sight
+				const GameActor &a = game->actors()[people[i].actor - 1];
+				if (a.walking || a.placed)   // it may walk into sight
 					sum = sum * 31 + (uint32_t)(int32_t)(people[i].pos[0] * 16) + (uint32_t)(int32_t)(people[i].pos[1] * 16) * 4096;
 				if (people[i].inSight) {
 					uint32_t frame = 0;
@@ -738,7 +858,8 @@ struct Viewer {
 			return -1;
 		if (mask.empty())
 			compose();
-		return mask.empty() ? -1 : mask[(size_t)y * kWidth + x] - 1;
+		const int i = mask.empty() ? -1 : mask[(size_t)y * kWidth + x] - 1;
+		return i >= 0 && people[i].index == kHeroPerson ? -1 : i;
 	}
 
 	/// Turn the view, keeping it inside a panorama that does not go all the way round.
@@ -788,6 +909,10 @@ struct Viewer {
 		game->animLengthMs = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
 			return a ? a->numFrames * (a->frameMs ? a->frameMs : 66) : 66;
+		};
+		game->partCount = [this](uint32_t id) -> int {
+			const MdlModel *m = actors->model(id);
+			return m ? (int)m->parts.size() : 0;
 		};
 		if (voices)
 			attachVoices(*game, *voices);
@@ -868,7 +993,8 @@ struct Viewer {
 	/// The hero's statistics, on the console.
 	void printHero() const {
 		static const char *const kNames[] = {"Strength", "Intelligence", "Agility", "Vitality", "Luck", "Honor", "Offense", "Defense", "Magic",
-			"Climbing", "Acrobatics", "Throwing", "Stealth", "Lock Picking", "Pickpocket", "Swimming", "Health", "Stamina", "Mana"};
+		                                     "Climbing", "Acrobatics", "Throwing", "Stealth", "Lock Picking", "Pickpocket", "Swimming", "Health", "Stamina", "Mana"
+		                                    };
 		for (int i = 0; i < 19; i++)
 			if (engine->heroStat(i))
 				printf("  %s %d\n", kNames[i], engine->heroStat(i));
@@ -944,6 +1070,10 @@ struct Viewer {
 					game->clickNoun(t ? tree : assets->contextTree, noun, 0xB5);   // the line for any other item
 			}
 		} else {
+			if (engine->useOnSelf(item)) {
+				message = "you take: " + engine->itemName(item);
+				messageEnd = clock + 2500;
+			}
 			held = 0;
 		}
 		if (held && !engine->inventory().find(held))
@@ -1010,6 +1140,15 @@ struct Viewer {
 		}
 		const int event = verb == kVerbLook ? 9 : 13;
 		const int person = personAt(x, y);
+		if (!onMap && engine->heroDead())
+			return;
+		if (person >= 0 && verb == kVerbAct) {
+			const Foe *f = engine->foe(people[person].index);
+			if (f && !f->dead && (f->fighting || !f->monster.side)) {
+				attack(person, false);
+				return;
+			}
+		}
 		if (person >= 0) {   // in front of everything
 			const std::string name = people[person].name;
 			const int before = said;
@@ -1088,6 +1227,11 @@ struct Viewer {
 			syncPeople();
 			if (showPeople && !people.empty())
 				drawPeople(px);
+			if (!game->particles().empty() || !game->fragments().empty()) {   // blood, spell flashes and what comes apart
+				drawFragments(*game, *actors, *renderer);
+				drawParticles(*game, *renderer);
+				px = renderer->rgba();
+			}
 		}
 		if (outlines && onMap) {
 			drawLocations(px);
@@ -1098,6 +1242,11 @@ struct Viewer {
 		if (captionShown()) {
 			const uint8_t white[3] = {255, 255, 255};
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
+		}
+		const std::vector<std::string> status = menuOpen() ? std::vector<std::string>() : fightLines();
+		if (!status.empty()) {
+			const uint8_t white[3] = {255, 255, 255};
+			captionDraw(*font, menuLayout(*font, status, kHeight), px, kWidth, kHeight, white);
 		}
 		if (menuOpen()) {
 			const uint8_t white[3] = {255, 255, 255}, yellow[3] = {255, 220, 80};
@@ -1331,6 +1480,34 @@ bool runScript(Viewer &v, const std::string &script) {
 			printf("%s %s: %s\n", word, file, ok ? "done" : "failed");
 		} else if (!strcmp(word, "hero")) {
 			v.printHero();
+		} else if (!strcmp(word, "attack")) {
+			x = -1;
+			sscanf(cmd.c_str(), "%*s %d", &x);
+			const bool second = cmd.find("second") != std::string::npos;
+			printf("attack: %s\n", v.attack(x >= 0 && x < (int)v.people.size() ? x : -1, second) ? "going in" : "not possible");
+		} else if (!strcmp(word, "cast") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
+			const int spell = !strcmp(file, "flame") ? combat::kFlameDart : !strcmp(file, "bolt") ? combat::kForceBolt :
+			                  !strcmp(file, "lightning") ? combat::kLightningBall : !strcmp(file, "protect") ? combat::kProtection : 0;
+			x = -1;
+			sscanf(cmd.c_str(), "%*s %*s %d", &x);
+			printf("cast %s: %s\n", file, v.cast(spell, x >= 0 && x < (int)v.people.size() ? x : -1) ? "casting" : "not possible");
+		} else if (!strcmp(word, "drink")) {
+			printf("drink: %s\n", v.drink() ? "taken" : "nothing to take");
+		} else if (!strcmp(word, "block")) {
+			printf("block: %s\n", v.engine->heroGuard() ? "guard up" : "not possible");
+		} else if (!strcmp(word, "dodge")) {
+			printf("dodge: %s\n", v.engine->heroDodge(cmd.find("right") == std::string::npos) ? "aside" : "not possible");
+		} else if (!strcmp(word, "foes")) {
+			v.compose();
+			for (size_t i = 0; i < v.people.size(); i++) {
+				const Foe *f = v.people[i].index == kHeroPerson ? NULL : v.engine->foe(v.people[i].index);
+				if (v.people[i].index == kHeroPerson)
+					printf("foes: %zu the hero at %.1f %.1f\n", i, v.people[i].pos[0], v.people[i].pos[1]);
+				else if (f)
+					printf("foes: %zu %s [%u] %d/%d%s%s at %.1f %.1f\n", i, v.people[i].name.empty() ? "(unnamed)" : v.people[i].name.c_str(),
+					       v.people[i].objId, f->health, f->monster.health, f->fighting ? " fighting" : "", f->dead ? " dead" : "", v.people[i].pos[0],
+					       v.people[i].pos[1]);
+			}
 		} else if (!strcmp(word, "pack")) {
 			v.openPack();
 			v.printMenu();
@@ -1536,6 +1713,22 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			redraw(hwnd);
 		} else if (wparam == 'H') {
 			v.printHero();
+		} else if (wparam == 'A' || wparam == 'Z') {
+			if (v.attack(-1, wparam == 'Z'))
+				redraw(hwnd);
+		} else if (wparam == 'F' || wparam == 'L' || wparam == 'O') {
+			if (v.cast(wparam == 'F' ? combat::kFlameDart : wparam == 'L' ? combat::kLightningBall : combat::kForceBolt, -1))
+				redraw(hwnd);
+		} else if (wparam == 'P') {
+			if (v.cast(combat::kProtection, -1))
+				redraw(hwnd);
+		} else if (wparam == 'R') {
+			if (v.drink())
+				redraw(hwnd);
+		} else if (wparam == 'B') {
+			v.engine->heroGuard();
+		} else if (wparam == 'Q' || wparam == 'E') {
+			v.engine->heroDodge(wparam == 'Q');
 		} else if (wparam == 'I') {
 			if (v.packOpen)
 				v.closeMenu();

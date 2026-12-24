@@ -43730,7 +43730,7 @@ loc_41D512:                             ; CODE XREF: sub_41D4B0+46↑j
                 fstp    [esp+28h+var_10]
                 fstp    [esp+28h+var_8]
                 fstp    st
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 mov     eax, [esi+158h]
                 test    eax, eax
                 jz      short loc_41D560
@@ -43793,7 +43793,7 @@ loc_41D5EC:                             ; CODE XREF: sub_41D4B0+120↑j
                 mov     ecx, edi
                 fidiv   dword ptr [esi+48h]
                 fstp    [esp+28h+var_8]
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 mov     eax, [esi+158h]
                 test    eax, eax
                 jz      short loc_41D612
@@ -45026,7 +45026,7 @@ arg_0           = dword ptr  4
                 cmp     ebp, 6Eh ; 'n'
                 push    edi
                 jg      short loc_41E135
-                mov     al, ss:byte_508470[ebp]
+                mov     al, ss:g_monsterOfModel[ebp]
                 test    al, al
                 jnz     short loc_41E185
 
@@ -50314,7 +50314,7 @@ sub_421030      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_421090      proc near               ; CODE XREF: sub_429860+280↓p
+sub_421090      proc near               ; CODE XREF: QGMonster_StartFight+280↓p
                                         ; sub_42C850+2C↓p ...
 
 var_C           = dword ptr -0Ch
@@ -51465,7 +51465,7 @@ sub_421B00      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_421C30      proc near               ; CODE XREF: sub_428A20+1A6↓p
+sub_421C30      proc near               ; CODE XREF: QGMonster_TickCommand+1A6↓p
                                         ; DATA XREF: .rdata:005088E0↓o ...
 
 var_34          = qword ptr -34h
@@ -52279,7 +52279,7 @@ loc_422550:                             ; CODE XREF: QGCharacter_OnClickEvent+B8
                 call    sub_4B01D0
                 push    eax
                 mov     ecx, edi
-                call    sub_4B0340
+                call    QGHero_ChooseAttack
                 cmp     eax, ebx
                 jl      short loc_42258B
                 lea     ecx, [edi+10h]
@@ -52290,7 +52290,7 @@ loc_422550:                             ; CODE XREF: QGCharacter_OnClickEvent+B8
                 push    edx
                 mov     [esp+28h+var_10], 0Ch
                 mov     [esp+28h+var_8], ebx
-                mov     [esp+28h+var_4], offset sub_4B0520
+                mov     [esp+28h+var_4], offset QGHero_OnStrike
                 call    dword ptr [eax+70h]
 
 loc_42258B:                             ; CODE XREF: QGCharacter_OnClickEvent+49↑j
@@ -53565,8 +53565,8 @@ sub_423080      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_423280      proc near               ; CODE XREF: sub_428A20+BBA↓p
-                                        ; sub_428A20+CD1↓p ...
+sub_423280      proc near               ; CODE XREF: QGMonster_TickCommand+BBA↓p
+                                        ; QGMonster_TickCommand+CD1↓p ...
 
 var_8           = qword ptr -8
 
@@ -55574,8 +55574,8 @@ sub_4243D0      endp
 ; Attributes: bp-based frame fuzzy-sp
 
 ; int __stdcall sub_424600(double)
-sub_424600      proc near               ; CODE XREF: sub_42DB70+18A↓p
-                                        ; sub_4B0520+24↓p
+sub_424600      proc near               ; CODE XREF: QGMonster_OnStrike+18A↓p
+                                        ; QGHero_OnStrike+24↓p
 
 var_5C          = dword ptr -5Ch
 var_58          = dword ptr -58h
@@ -56639,7 +56639,7 @@ sub_424E90      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_424ED0      proc near               ; CODE XREF: sub_429860+19A↓p
+sub_424ED0      proc near               ; CODE XREF: QGMonster_StartFight+19A↓p
                                         ; sub_4B0230+87↓p
                                         ; DATA XREF: ...
 
@@ -56686,7 +56686,7 @@ sub_424ED0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_424F30      proc near               ; CODE XREF: sub_429AF0+BB↓p
+sub_424F30      proc near               ; CODE XREF: QGMonster_StopFight+BB↓p
                                         ; sub_4B02D0+5F↓p
                                         ; DATA XREF: ...
                 xor     eax, eax
@@ -57925,7 +57925,7 @@ loc_425B10:                             ; CODE XREF: QGCharacter_SetupAppearance
                 jnz     short loc_425B2C
                 cmp     edi, 72h ; 'r'
                 jg      short loc_425B2C
-                movsx   eax, ds:byte_508470[edi]
+                movsx   eax, ds:g_monsterOfModel[edi]
                 jmp     short loc_425B2E
 ; ---------------------------------------------------------------------------
 
@@ -57998,7 +57998,7 @@ loc_425BBE:                             ; CODE XREF: QGCharacter_SetupAppearance
                 jge     short loc_425BF3
                 mov     ecx, esi
                 mov     dword ptr [esi+2ECh], 0
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -58079,7 +58079,7 @@ loc_425CA2:                             ; CODE XREF: QGCharacter_SetupAppearance
 
 loc_425CB1:                             ; CODE XREF: QGCharacter_SetupAppearance+B4↑j
                 mov     ecx, esi
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -58206,7 +58206,7 @@ loc_425E19:                             ; CODE XREF: sub_425D40+BD↑j
                 fidiv   dword ptr [ecx+48h]
                 mov     ecx, edi
                 fstp    [esp+18h+var_8]
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 mov     ecx, [esi+5F8h]
                 mov     eax, [ecx+158h]
                 cmp     eax, ebx
@@ -58851,7 +58851,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     [ecx+534h], eax
                 mov     [ecx+530h], eax
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 retn    4
 sub_426370      endp
 
@@ -62334,8 +62334,9 @@ sub_428A10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) per-tick handling of the fighting commands 0x108..0x11C
 
-sub_428A20      proc near               ; CODE XREF: sub_428A20+9A9↓p
+QGMonster_TickCommand proc near         ; CODE XREF: QGMonster_TickCommand+9A9↓p
                                         ; DATA XREF: .rdata:00508A00↓o ...
 
 var_9C          = qword ptr -9Ch
@@ -62380,14 +62381,14 @@ arg_0           = dword ptr  4
                 jmp     ds:jpt_428A60[ecx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_428A67:                             ; CODE XREF: sub_428A20+40↑j
+loc_428A67:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 cmp     dword ptr [esi+2DCh], 6 ; jumptable 00428A60 case 282
                 jnz     short loc_428A7D
                 cmp     dword ptr [esi+5DCh], 0Dh
                 jz      def_428A60      ; jumptable 00428A60 default case, cases 265-270,279-281
 
-loc_428A7D:                             ; CODE XREF: sub_428A20+4E↑j
+loc_428A7D:                             ; CODE XREF: QGMonster_TickCommand+4E↑j
                 mov     eax, [esi+4A4h]
                 test    eax, eax
                 jz      def_428A60      ; jumptable 00428A60 default case, cases 265-270,279-281
@@ -62432,16 +62433,16 @@ loc_428A7D:                             ; CODE XREF: sub_428A20+4E↑j
                 jmp     short loc_428B32
 ; ---------------------------------------------------------------------------
 
-loc_428B2B:                             ; CODE XREF: sub_428A20+102↑j
+loc_428B2B:                             ; CODE XREF: QGMonster_TickCommand+102↑j
                 or      ecx, 0FFFFFFFFh
                 jmp     short loc_428B32
 ; ---------------------------------------------------------------------------
 
-loc_428B30:                             ; CODE XREF: sub_428A20+EF↑j
+loc_428B30:                             ; CODE XREF: QGMonster_TickCommand+EF↑j
                 xor     ecx, ecx
 
-loc_428B32:                             ; CODE XREF: sub_428A20+109↑j
-                                        ; sub_428A20+10E↑j
+loc_428B32:                             ; CODE XREF: QGMonster_TickCommand+109↑j
+                                        ; QGMonster_TickCommand+10E↑j
                 test    ecx, ecx
                 jz      short loc_428B74
                 fcomp   ds:dbl_5085C8
@@ -62452,10 +62453,10 @@ loc_428B32:                             ; CODE XREF: sub_428A20+109↑j
                 jmp     short loc_428B4C
 ; ---------------------------------------------------------------------------
 
-loc_428B4A:                             ; CODE XREF: sub_428A20+121↑j
+loc_428B4A:                             ; CODE XREF: QGMonster_TickCommand+121↑j
                 xor     eax, eax
 
-loc_428B4C:                             ; CODE XREF: sub_428A20+128↑j
+loc_428B4C:                             ; CODE XREF: QGMonster_TickCommand+128↑j
                 xor     edx, edx
                 test    ecx, ecx
                 setnle  dl
@@ -62471,14 +62472,14 @@ loc_428B4C:                             ; CODE XREF: sub_428A20+128↑j
                 jmp     short loc_428B7D
 ; ---------------------------------------------------------------------------
 
-loc_428B74:                             ; CODE XREF: sub_428A20+114↑j
+loc_428B74:                             ; CODE XREF: QGMonster_TickCommand+114↑j
                 fstp    st
 
-loc_428B76:                             ; CODE XREF: sub_428A20+135↑j
+loc_428B76:                             ; CODE XREF: QGMonster_TickCommand+135↑j
                 mov     ecx, esi
                 call    sub_423AD0
 
-loc_428B7D:                             ; CODE XREF: sub_428A20+152↑j
+loc_428B7D:                             ; CODE XREF: QGMonster_TickCommand+152↑j
                 mov     eax, [esi+270h]
                 mov     eax, [eax+7Ch]
                 cmp     eax, 4
@@ -62493,12 +62494,12 @@ loc_428B7D:                             ; CODE XREF: sub_428A20+152↑j
                 mov     ecx, esi
                 call    sub_423080
 
-def_428A60:                             ; CODE XREF: sub_428A20+32↑j
-                                        ; sub_428A20+40↑j ...
+def_428A60:                             ; CODE XREF: QGMonster_TickCommand+32↑j
+                                        ; QGMonster_TickCommand+40↑j ...
                 mov     [esp+90h+var_7D], 0 ; jumptable 00428A60 default case, cases 265-270,279-281
 
-loc_428BB4:                             ; CODE XREF: sub_428A20+1E4↓j
-                                        ; sub_428A20+200↓j ...
+loc_428BB4:                             ; CODE XREF: QGMonster_TickCommand+1E4↓j
+                                        ; QGMonster_TickCommand+200↓j ...
                 mov     al, [esp+90h+var_7D]
                 test    al, al
                 jnz     short loc_428BCB
@@ -62507,7 +62508,7 @@ loc_428BB4:                             ; CODE XREF: sub_428A20+1E4↓j
                 mov     ecx, esi
                 call    sub_421C30
 
-loc_428BCB:                             ; CODE XREF: sub_428A20+19A↑j
+loc_428BCB:                             ; CODE XREF: QGMonster_TickCommand+19A↑j
                 mov     ecx, [esp+90h+var_C]
                 pop     edi
                 pop     esi
@@ -62518,7 +62519,7 @@ loc_428BCB:                             ; CODE XREF: sub_428A20+19A↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_428BE6:                             ; CODE XREF: sub_428A20+40↑j
+loc_428BE6:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     edx, g_app      ; jumptable 00428A60 case 283
                 mov     ecx, [esi+2A0h]
@@ -62537,7 +62538,7 @@ loc_428BE6:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     short loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428C22:                             ; CODE XREF: sub_428A20+40↑j
+loc_428C22:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 fld     qword ptr [esi+598h] ; jumptable 00428A60 cases 271,272
                 fcom    ds:dbl_5085C8
@@ -62546,7 +62547,7 @@ loc_428C22:                             ; CODE XREF: sub_428A20+40↑j
                 jz      short loc_428C37
                 fchs
 
-loc_428C37:                             ; CODE XREF: sub_428A20+213↑j
+loc_428C37:                             ; CODE XREF: QGMonster_TickCommand+213↑j
                 fcomp   ds:dbl_508668
                 fnstsw  ax
                 test    ah, 41h
@@ -62557,12 +62558,12 @@ loc_428C37:                             ; CODE XREF: sub_428A20+213↑j
                 cmp     edx, eax
                 jl      short loc_428C68
 
-loc_428C5A:                             ; CODE XREF: sub_428A20+222↑j
+loc_428C5A:                             ; CODE XREF: QGMonster_TickCommand+222↑j
                 mov     eax, [esi+510h]
                 test    eax, eax
                 jnz     loc_428D70
 
-loc_428C68:                             ; CODE XREF: sub_428A20+238↑j
+loc_428C68:                             ; CODE XREF: QGMonster_TickCommand+238↑j
                 fld     qword ptr [esi+598h]
                 fcomp   ds:dbl_5085C8
                 fnstsw  ax
@@ -62572,10 +62573,10 @@ loc_428C68:                             ; CODE XREF: sub_428A20+238↑j
                 jmp     short loc_428C81
 ; ---------------------------------------------------------------------------
 
-loc_428C7F:                             ; CODE XREF: sub_428A20+259↑j
+loc_428C7F:                             ; CODE XREF: QGMonster_TickCommand+259↑j
                 xor     bl, bl
 
-loc_428C81:                             ; CODE XREF: sub_428A20+25D↑j
+loc_428C81:                             ; CODE XREF: QGMonster_TickCommand+25D↑j
                 mov     ebp, [esp+90h+arg_0]
                 xor     eax, eax
                 mov     byte ptr [esp+90h+var_7C], bl
@@ -62595,7 +62596,7 @@ loc_428C81:                             ; CODE XREF: sub_428A20+25D↑j
                 mov     ecx, esi
                 call    sub_421B00
 
-loc_428CC0:                             ; CODE XREF: sub_428A20+283↑j
+loc_428CC0:                             ; CODE XREF: QGMonster_TickCommand+283↑j
                 mov     eax, [esi+450h]
                 mov     edx, [esi]
                 add     eax, 30h ; '0'
@@ -62609,10 +62610,10 @@ loc_428CC0:                             ; CODE XREF: sub_428A20+283↑j
                 jmp     short loc_428CEC
 ; ---------------------------------------------------------------------------
 
-loc_428CE6:                             ; CODE XREF: sub_428A20+2BC↑j
+loc_428CE6:                             ; CODE XREF: QGMonster_TickCommand+2BC↑j
                 fld     ds:dbl_5086A8
 
-loc_428CEC:                             ; CODE XREF: sub_428A20+2C4↑j
+loc_428CEC:                             ; CODE XREF: QGMonster_TickCommand+2C4↑j
                 fld     qword ptr [esi+5A0h]
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [esi+270h]
@@ -62633,7 +62634,7 @@ loc_428CEC:                             ; CODE XREF: sub_428A20+2C4↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428D2C:                             ; CODE XREF: sub_428A20+2FE↑j
+loc_428D2C:                             ; CODE XREF: QGMonster_TickCommand+2FE↑j
                 fxch    st(1)
                 fsub    st, st(1)
                 fstp    qword ptr [esi+48h]
@@ -62641,7 +62642,7 @@ loc_428D2C:                             ; CODE XREF: sub_428A20+2FE↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428D3A:                             ; CODE XREF: sub_428A20+40↑j
+loc_428D3A:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 fld     qword ptr [esi+5A0h] ; jumptable 00428A60 case 284
                 fcomp   ds:dbl_508770
@@ -62657,8 +62658,8 @@ loc_428D3A:                             ; CODE XREF: sub_428A20+40↑j
                 test    eax, eax
                 jg      loc_428BB4
 
-loc_428D70:                             ; CODE XREF: sub_428A20+242↑j
-                                        ; sub_428A20+32B↑j
+loc_428D70:                             ; CODE XREF: QGMonster_TickCommand+242↑j
+                                        ; QGMonster_TickCommand+32B↑j
                 push    1Ch
                 mov     ecx, esi
                 call    sub_423C40
@@ -62667,7 +62668,7 @@ loc_428D70:                             ; CODE XREF: sub_428A20+242↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428D85:                             ; CODE XREF: sub_428A20+40↑j
+loc_428D85:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     eax, [esi+4A4h] ; jumptable 00428A60 case 264
                 xor     ebx, ebx
@@ -62702,7 +62703,7 @@ loc_428D85:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428DEE:                             ; CODE XREF: sub_428A20+40↑j
+loc_428DEE:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 cmp     dword ptr [esi+2DCh], 7 ; jumptable 00428A60 case 273
                 jl      short loc_428E05
@@ -62711,10 +62712,10 @@ loc_428DEE:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     short loc_428E0B
 ; ---------------------------------------------------------------------------
 
-loc_428E05:                             ; CODE XREF: sub_428A20+3D5↑j
+loc_428E05:                             ; CODE XREF: QGMonster_TickCommand+3D5↑j
                 fld     ds:dbl_508770
 
-loc_428E0B:                             ; CODE XREF: sub_428A20+3E3↑j
+loc_428E0B:                             ; CODE XREF: QGMonster_TickCommand+3E3↑j
                 fcomp   qword ptr [esi+2A8h]
                 fnstsw  ax
                 test    ah, 41h
@@ -62724,7 +62725,7 @@ loc_428E0B:                             ; CODE XREF: sub_428A20+3E3↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428E24:                             ; CODE XREF: sub_428A20+3F6↑j
+loc_428E24:                             ; CODE XREF: QGMonster_TickCommand+3F6↑j
                 cmp     dword ptr [esi+278h], 113h
                 jz      short loc_428E3E
                 mov     ecx, [esi+450h]
@@ -62732,7 +62733,7 @@ loc_428E24:                             ; CODE XREF: sub_428A20+3F6↑j
                 mov     ecx, esi
                 call    sub_424360
 
-loc_428E3E:                             ; CODE XREF: sub_428A20+40E↑j
+loc_428E3E:                             ; CODE XREF: QGMonster_TickCommand+40E↑j
                 mov     ecx, esi
                 call    sub_423690
                 mov     ecx, esi
@@ -62740,7 +62741,7 @@ loc_428E3E:                             ; CODE XREF: sub_428A20+40E↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_428E51:                             ; CODE XREF: sub_428A20+40↑j
+loc_428E51:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     eax, [esi+474h] ; jumptable 00428A60 case 275
                 xor     ebp, ebp
@@ -62757,11 +62758,11 @@ loc_428E51:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     short loc_428E82
 ; ---------------------------------------------------------------------------
 
-loc_428E80:                             ; CODE XREF: sub_428A20+459↑j
+loc_428E80:                             ; CODE XREF: QGMonster_TickCommand+459↑j
                 xor     eax, eax
 
-loc_428E82:                             ; CODE XREF: sub_428A20+449↑j
-                                        ; sub_428A20+45E↑j
+loc_428E82:                             ; CODE XREF: QGMonster_TickCommand+449↑j
+                                        ; QGMonster_TickCommand+45E↑j
                 mov     [esi+450h], eax
                 lea     eax, [esi+30h]
                 lea     ecx, [esi+4B0h]
@@ -62780,7 +62781,7 @@ loc_428E82:                             ; CODE XREF: sub_428A20+449↑j
                 mov     [esi+2A8h], ebp
                 mov     [esi+2ACh], ebp
 
-loc_428ECC:                             ; CODE XREF: sub_428A20+49E↑j
+loc_428ECC:                             ; CODE XREF: QGMonster_TickCommand+49E↑j
                 fld     qword ptr [esi+2A8h]
                 fcomp   ds:dbl_508770
                 fnstsw  ax
@@ -62789,10 +62790,10 @@ loc_428ECC:                             ; CODE XREF: sub_428A20+49E↑j
                 jnz     short loc_428EE9
                 mov     eax, 111h
 
-loc_428EE9:                             ; CODE XREF: sub_428A20+4C2↑j
+loc_428EE9:                             ; CODE XREF: QGMonster_TickCommand+4C2↑j
                 mov     [esi+474h], eax
 
-loc_428EEF:                             ; CODE XREF: sub_428A20+43B↑j
+loc_428EEF:                             ; CODE XREF: QGMonster_TickCommand+43B↑j
                 mov     eax, [esi+270h]
                 mov     eax, [eax+7Ch]
                 cmp     eax, 4
@@ -62807,12 +62808,12 @@ loc_428EEF:                             ; CODE XREF: sub_428A20+43B↑j
                 mov     edx, [eax+44h]
                 mov     [esi+44Ch], edx
 
-loc_428F1E:                             ; CODE XREF: sub_428A20+4EA↑j
+loc_428F1E:                             ; CODE XREF: QGMonster_TickCommand+4EA↑j
                 mov     ecx, esi
                 call    sub_423080
 
-loc_428F25:                             ; CODE XREF: sub_428A20+4DB↑j
-                                        ; sub_428A20+4E0↑j
+loc_428F25:                             ; CODE XREF: QGMonster_TickCommand+4DB↑j
+                                        ; QGMonster_TickCommand+4E0↑j
                 mov     eax, [esi+474h]
                 sub     eax, 105h
                 jz      loc_42935D
@@ -62830,7 +62831,7 @@ loc_428F25:                             ; CODE XREF: sub_428A20+4DB↑j
                 test    ah, 40h
                 jnz     short loc_428FA7
 
-loc_428F6B:                             ; CODE XREF: sub_428A20+536↑j
+loc_428F6B:                             ; CODE XREF: QGMonster_TickCommand+536↑j
                 fld     qword ptr [esi+2A8h]
                 fcomp   ds:dbl_508770
                 fnstsw  ax
@@ -62850,8 +62851,8 @@ loc_428F6B:                             ; CODE XREF: sub_428A20+536↑j
                 jmp     loc_4293B0
 ; ---------------------------------------------------------------------------
 
-loc_428FA7:                             ; CODE XREF: sub_428A20+549↑j
-                                        ; sub_428A20+55C↑j
+loc_428FA7:                             ; CODE XREF: QGMonster_TickCommand+549↑j
+                                        ; QGMonster_TickCommand+55C↑j
                 cmp     dword ptr [esi+330h], 0FAh
                 jle     loc_4293B0
                 lea     edi, [esi+4B0h]
@@ -62878,7 +62879,7 @@ loc_428FA7:                             ; CODE XREF: sub_428A20+549↑j
                 test    ah, 41h
                 jnz     loc_4290AE
 
-loc_42901A:                             ; CODE XREF: sub_428A20+5E1↑j
+loc_42901A:                             ; CODE XREF: QGMonster_TickCommand+5E1↑j
                 lea     eax, [esp+90h+var_74]
                 lea     ecx, [esp+90h+var_3C]
                 push    eax
@@ -62919,8 +62920,8 @@ loc_42901A:                             ; CODE XREF: sub_428A20+5E1↑j
                 jmp     loc_4293B0
 ; ---------------------------------------------------------------------------
 
-loc_4290AE:                             ; CODE XREF: sub_428A20+5F4↑j
-                                        ; sub_428A20+613↑j
+loc_4290AE:                             ; CODE XREF: QGMonster_TickCommand+5F4↑j
+                                        ; QGMonster_TickCommand+613↑j
                 mov     al, [esi+5B8h]
                 mov     bl, 20h ; ' '
                 test    bl, al
@@ -62938,7 +62939,7 @@ loc_4290AE:                             ; CODE XREF: sub_428A20+5F4↑j
                 test    ah, 40h
                 jnz     short loc_42915A
 
-loc_4290F0:                             ; CODE XREF: sub_428A20+6BB↑j
+loc_4290F0:                             ; CODE XREF: QGMonster_TickCommand+6BB↑j
                 fld     qword ptr [ecx+0A8h]
                 fld     qword ptr [ecx+0A0h]
                 fld     qword ptr [esi+2A8h]
@@ -62953,7 +62954,7 @@ loc_4290F0:                             ; CODE XREF: sub_428A20+6BB↑j
                 jz      short loc_42911F
                 fchs
 
-loc_42911F:                             ; CODE XREF: sub_428A20+6FB↑j
+loc_42911F:                             ; CODE XREF: QGMonster_TickCommand+6FB↑j
                 fstp    [esp+90h+var_7C]
                 mov     eax, dword ptr [esp+90h+var_7C+4]
                 mov     ecx, dword ptr [esp+90h+var_7C]
@@ -62973,7 +62974,7 @@ loc_42911F:                             ; CODE XREF: sub_428A20+6FB↑j
                 fadd    [esp+90h+var_44]
                 fstp    [esp+90h+var_44]
 
-loc_42915A:                             ; CODE XREF: sub_428A20+6CE↑j
+loc_42915A:                             ; CODE XREF: QGMonster_TickCommand+6CE↑j
                 mov     eax, [esi+344h]
                 cmp     eax, ebp
                 jz      loc_429285
@@ -62985,7 +62986,7 @@ loc_42915A:                             ; CODE XREF: sub_428A20+6CE↑j
                 jnz     short loc_429187
                 fsub    dbl_5665B0
 
-loc_429187:                             ; CODE XREF: sub_428A20+75F↑j
+loc_429187:                             ; CODE XREF: QGMonster_TickCommand+75F↑j
                 fld     dbl_566578
                 fld     st(1)
                 fxch    st(1)
@@ -62997,7 +62998,7 @@ loc_429187:                             ; CODE XREF: sub_428A20+75F↑j
                 jz      short loc_4291A4
                 fadd    dbl_5665B0
 
-loc_4291A4:                             ; CODE XREF: sub_428A20+77C↑j
+loc_4291A4:                             ; CODE XREF: QGMonster_TickCommand+77C↑j
                 fcom    dbl_5665A8
                 fnstsw  ax
                 test    ah, 1
@@ -63024,7 +63025,7 @@ loc_4291A4:                             ; CODE XREF: sub_428A20+77C↑j
                 fcos
                 fstp    qword ptr [esi+490h]
 
-loc_4291FB:                             ; CODE XREF: sub_428A20+7BE↑j
+loc_4291FB:                             ; CODE XREF: QGMonster_TickCommand+7BE↑j
                 fld     qword ptr [esi+498h]
                 fcomp   qword ptr [esi+48h]
                 fld     qword ptr [esi+488h]
@@ -63041,7 +63042,7 @@ loc_4291FB:                             ; CODE XREF: sub_428A20+7BE↑j
                 fcos
                 fstp    qword ptr [esi+490h]
 
-loc_429236:                             ; CODE XREF: sub_428A20+7F9↑j
+loc_429236:                             ; CODE XREF: QGMonster_TickCommand+7F9↑j
                 fcomp   ds:dbl_5085C8
                 fld     qword ptr [esi+490h]
                 fmul    ds:dbl_508630
@@ -63058,7 +63059,7 @@ loc_429236:                             ; CODE XREF: sub_428A20+7F9↑j
                 jmp     short loc_429285
 ; ---------------------------------------------------------------------------
 
-loc_429269:                             ; CODE XREF: sub_428A20+82D↑j
+loc_429269:                             ; CODE XREF: QGMonster_TickCommand+82D↑j
                 fld     [esp+90h+var_4C]
                 fld     [esp+90h+var_6C]
                 fadd    [esp+90h+var_54]
@@ -63068,12 +63069,12 @@ loc_429269:                             ; CODE XREF: sub_428A20+82D↑j
                 fstp    [esp+90h+var_54]
                 fstp    [esp+90h+var_4C]
 
-loc_429283:                             ; CODE XREF: sub_428A20+78F↑j
-                                        ; sub_428A20+7AA↑j
+loc_429283:                             ; CODE XREF: QGMonster_TickCommand+78F↑j
+                                        ; QGMonster_TickCommand+7AA↑j
                 fstp    st
 
-loc_429285:                             ; CODE XREF: sub_428A20+698↑j
-                                        ; sub_428A20+742↑j ...
+loc_429285:                             ; CODE XREF: QGMonster_TickCommand+698↑j
+                                        ; QGMonster_TickCommand+742↑j ...
                 lea     ecx, [esp+90h+var_7C]
                 lea     edx, [esp+90h+var_54]
                 push    ecx
@@ -63101,7 +63102,7 @@ loc_429285:                             ; CODE XREF: sub_428A20+698↑j
                 jmp     short loc_429314
 ; ---------------------------------------------------------------------------
 
-loc_4292C9:                             ; CODE XREF: sub_428A20+89B↑j
+loc_4292C9:                             ; CODE XREF: QGMonster_TickCommand+89B↑j
                 mov     ecx, [esi+450h]
                 fld     qword ptr [edi]
                 fcomp   qword ptr [ecx+30h]
@@ -63122,27 +63123,27 @@ loc_4292C9:                             ; CODE XREF: sub_428A20+89B↑j
                 jmp     short loc_4292FE
 ; ---------------------------------------------------------------------------
 
-loc_4292FC:                             ; CODE XREF: sub_428A20+8B9↑j
-                                        ; sub_428A20+8C6↑j ...
+loc_4292FC:                             ; CODE XREF: QGMonster_TickCommand+8B9↑j
+                                        ; QGMonster_TickCommand+8C6↑j ...
                 xor     eax, eax
 
-loc_4292FE:                             ; CODE XREF: sub_428A20+8DA↑j
+loc_4292FE:                             ; CODE XREF: QGMonster_TickCommand+8DA↑j
                 test    al, al
                 jz      short loc_429307
                 mov     ecx, [ecx+70h]
                 jmp     short loc_42930C
 ; ---------------------------------------------------------------------------
 
-loc_429307:                             ; CODE XREF: sub_428A20+8E0↑j
+loc_429307:                             ; CODE XREF: QGMonster_TickCommand+8E0↑j
                 mov     ecx, 0FFFFFFFEh
 
-loc_42930C:                             ; CODE XREF: sub_428A20+8E5↑j
+loc_42930C:                             ; CODE XREF: QGMonster_TickCommand+8E5↑j
                 mov     eax, ecx
                 push    eax
                 mov     dword ptr [esp+94h+var_7C], eax
                 push    edi
 
-loc_429314:                             ; CODE XREF: sub_428A20+8A7↑j
+loc_429314:                             ; CODE XREF: QGMonster_TickCommand+8A7↑j
                 mov     ecx, esi
                 call    sub_4243D0
                 test    [esi+5B8h], bl
@@ -63161,13 +63162,13 @@ loc_429314:                             ; CODE XREF: sub_428A20+8A7↑j
                 mov     ecx, esi
                 call    dword ptr [eax+6Ch]
 
-loc_429350:                             ; CODE XREF: sub_428A20+655↑j
-                                        ; sub_428A20+901↑j ...
+loc_429350:                             ; CODE XREF: QGMonster_TickCommand+655↑j
+                                        ; QGMonster_TickCommand+901↑j ...
                 mov     [esp+90h+var_4], 0FFFFFFFFh
                 jmp     short loc_4293B0
 ; ---------------------------------------------------------------------------
 
-loc_42935D:                             ; CODE XREF: sub_428A20+510↑j
+loc_42935D:                             ; CODE XREF: QGMonster_TickCommand+510↑j
                 mov     ecx, [esi+270h]
                 call    sub_438650
                 test    eax, eax
@@ -63177,7 +63178,7 @@ loc_42935D:                             ; CODE XREF: sub_428A20+510↑j
                 mov     ecx, esi
                 call    dword ptr [edx+6Ch]
 
-loc_429375:                             ; CODE XREF: sub_428A20+94A↑j
+loc_429375:                             ; CODE XREF: QGMonster_TickCommand+94A↑j
                 fld     qword ptr [esi+2A8h]
                 fcomp   ds:dbl_508760
                 fnstsw  ax
@@ -63189,25 +63190,25 @@ loc_429375:                             ; CODE XREF: sub_428A20+94A↑j
                 test    eax, eax
                 jz      short loc_4293B0
 
-loc_42939D:                             ; CODE XREF: sub_428A20+966↑j
+loc_42939D:                             ; CODE XREF: QGMonster_TickCommand+966↑j
                 mov     ecx, [esi+450h]
                 push    ecx
                 push    111h
                 mov     ecx, esi
                 call    sub_421B00
 
-loc_4293B0:                             ; CODE XREF: sub_428A20+519↑j
-                                        ; sub_428A20+582↑j ...
+loc_4293B0:                             ; CODE XREF: QGMonster_TickCommand+519↑j
+                                        ; QGMonster_TickCommand+582↑j ...
                 cmp     dword ptr [esi+278h], 113h
                 jnz     loc_428BB4
                 mov     edx, [esi+474h]
                 mov     ecx, esi
                 push    edx
-                call    sub_428A20
+                call    QGMonster_TickCommand
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_4293D3:                             ; CODE XREF: sub_428A20+40↑j
+loc_4293D3:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     eax, [esi+270h] ; jumptable 00428A60 case 274
                 fld     qword ptr [esi+2A8h]
@@ -63228,7 +63229,7 @@ loc_4293D3:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_42941A:                             ; CODE XREF: sub_428A20+9CD↑j
+loc_42941A:                             ; CODE XREF: QGMonster_TickCommand+9CD↑j
                 mov     edx, [esi+450h]
                 mov     ecx, esi
                 push    edx
@@ -63249,10 +63250,10 @@ loc_42941A:                             ; CODE XREF: sub_428A20+9CD↑j
                 jmp     short loc_42945F
 ; ---------------------------------------------------------------------------
 
-loc_429459:                             ; CODE XREF: sub_428A20+A2F↑j
+loc_429459:                             ; CODE XREF: QGMonster_TickCommand+A2F↑j
                 fsub    ds:dbl_508638
 
-loc_42945F:                             ; CODE XREF: sub_428A20+A37↑j
+loc_42945F:                             ; CODE XREF: QGMonster_TickCommand+A37↑j
                 fstp    qword ptr [esi+2B8h]
                 mov     ecx, esi
                 call    sub_423080
@@ -63273,8 +63274,8 @@ loc_42945F:                             ; CODE XREF: sub_428A20+A37↑j
                 mov     ecx, esi
                 call    sub_423C40
 
-loc_4294A8:                             ; CODE XREF: sub_428A20+A6A↑j
-                                        ; sub_428A20+A7D↑j
+loc_4294A8:                             ; CODE XREF: QGMonster_TickCommand+A6A↑j
+                                        ; QGMonster_TickCommand+A7D↑j
                 lea     ecx, [esi+30h]
                 push    edi
                 push    ecx
@@ -63311,7 +63312,7 @@ loc_4294A8:                             ; CODE XREF: sub_428A20+A6A↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_429537:                             ; CODE XREF: sub_428A20+40↑j
+loc_429537:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 fld     qword ptr [esi+2A8h] ; jumptable 00428A60 case 277
                 fcomp   ds:dbl_508660
@@ -63327,7 +63328,7 @@ loc_429537:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_429567:                             ; CODE XREF: sub_428A20+B28↑j
+loc_429567:                             ; CODE XREF: QGMonster_TickCommand+B28↑j
                 mov     eax, [esi+450h]
                 mov     ecx, esi
                 push    eax
@@ -63341,10 +63342,10 @@ loc_429567:                             ; CODE XREF: sub_428A20+B28↑j
                 jmp     short loc_429592
 ; ---------------------------------------------------------------------------
 
-loc_42958F:                             ; CODE XREF: sub_428A20+B65↑j
+loc_42958F:                             ; CODE XREF: QGMonster_TickCommand+B65↑j
                 add     eax, 30h ; '0'
 
-loc_429592:                             ; CODE XREF: sub_428A20+B6D↑j
+loc_429592:                             ; CODE XREF: QGMonster_TickCommand+B6D↑j
                 push    eax
                 mov     ecx, esi
                 call    dword ptr [edx+0C0h]
@@ -63360,10 +63361,10 @@ loc_429592:                             ; CODE XREF: sub_428A20+B6D↑j
                 jmp     short loc_4295CB
 ; ---------------------------------------------------------------------------
 
-loc_4295C5:                             ; CODE XREF: sub_428A20+B9B↑j
+loc_4295C5:                             ; CODE XREF: QGMonster_TickCommand+B9B↑j
                 fsub    ds:dbl_5086F8
 
-loc_4295CB:                             ; CODE XREF: sub_428A20+BA3↑j
+loc_4295CB:                             ; CODE XREF: QGMonster_TickCommand+BA3↑j
                 fstp    qword ptr [esi+2B8h]
                 mov     ecx, esi
                 call    sub_423AD0
@@ -63386,7 +63387,7 @@ loc_4295CB:                             ; CODE XREF: sub_428A20+BA3↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_429621:                             ; CODE XREF: sub_428A20+40↑j
+loc_429621:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     eax, [esi+450h] ; jumptable 00428A60 case 276
                 mov     edi, [esi]
@@ -63403,11 +63404,11 @@ loc_429621:                             ; CODE XREF: sub_428A20+40↑j
                 jmp     short loc_429655
 ; ---------------------------------------------------------------------------
 
-loc_429651:                             ; CODE XREF: sub_428A20+C26↑j
+loc_429651:                             ; CODE XREF: QGMonster_TickCommand+C26↑j
                 add     eax, 30h ; '0'
                 push    eax
 
-loc_429655:                             ; CODE XREF: sub_428A20+C2F↑j
+loc_429655:                             ; CODE XREF: QGMonster_TickCommand+C2F↑j
                 mov     ecx, esi
                 call    dword ptr [edi+0C0h]
                 mov     edx, [esi+450h]
@@ -63433,13 +63434,13 @@ loc_429655:                             ; CODE XREF: sub_428A20+C2F↑j
                 jmp     short loc_4296C3
 ; ---------------------------------------------------------------------------
 
-loc_4296B3:                             ; CODE XREF: sub_428A20+C7D↑j
+loc_4296B3:                             ; CODE XREF: QGMonster_TickCommand+C7D↑j
                 fxch    st(1)
                 fsub    dbl_566588
                 fsub    st, st(1)
                 fstp    qword ptr [esi+2B8h]
 
-loc_4296C3:                             ; CODE XREF: sub_428A20+C91↑j
+loc_4296C3:                             ; CODE XREF: QGMonster_TickCommand+C91↑j
                 mov     ecx, esi
                 fstp    st
                 call    sub_423AD0
@@ -63454,11 +63455,11 @@ loc_4296C3:                             ; CODE XREF: sub_428A20+C91↑j
                 jle     short loc_4296EC
                 fchs
 
-loc_4296EC:                             ; CODE XREF: sub_428A20+CC8↑j
+loc_4296EC:                             ; CODE XREF: QGMonster_TickCommand+CC8↑j
                 fstp    qword ptr [esi+58h]
 
-loc_4296EF:                             ; CODE XREF: sub_428A20+CAE↑j
-                                        ; sub_428A20+CB8↑j
+loc_4296EF:                             ; CODE XREF: QGMonster_TickCommand+CAE↑j
+                                        ; QGMonster_TickCommand+CB8↑j
                 mov     ecx, esi
                 call    sub_423280
                 mov     ecx, [esi+270h]
@@ -63476,8 +63477,8 @@ loc_4296EF:                             ; CODE XREF: sub_428A20+CAE↑j
                 mov     ecx, esi
                 call    sub_423C40
 
-loc_42972B:                             ; CODE XREF: sub_428A20+CED↑j
-                                        ; sub_428A20+D00↑j
+loc_42972B:                             ; CODE XREF: QGMonster_TickCommand+CED↑j
+                                        ; QGMonster_TickCommand+D00↑j
                 mov     edx, [esi+330h]
                 mov     eax, [esi+27Ch]
                 cmp     edx, eax
@@ -63487,7 +63488,7 @@ loc_42972B:                             ; CODE XREF: sub_428A20+CED↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_42974B:                             ; CODE XREF: sub_428A20+40↑j
+loc_42974B:                             ; CODE XREF: QGMonster_TickCommand+40↑j
                                         ; DATA XREF: .text:jpt_428A60↓o
                 mov     ecx, esi        ; jumptable 00428A60 case 278
                 call    sub_423AD0
@@ -63508,8 +63509,8 @@ loc_42974B:                             ; CODE XREF: sub_428A20+40↑j
                 mov     ecx, esi
                 call    sub_423C40
 
-loc_42978E:                             ; CODE XREF: sub_428A20+D50↑j
-                                        ; sub_428A20+D63↑j
+loc_42978E:                             ; CODE XREF: QGMonster_TickCommand+D50↑j
+                                        ; QGMonster_TickCommand+D63↑j
                 fld     qword ptr [esi+2C8h]
                 fsub    ds:dbl_508668
                 fcomp   qword ptr [esi+2A8h]
@@ -63525,7 +63526,7 @@ loc_42978E:                             ; CODE XREF: sub_428A20+D50↑j
                 cmp     eax, ecx
                 jle     loc_428BB4
 
-loc_4297CD:                             ; CODE XREF: sub_428A20+D85↑j
+loc_4297CD:                             ; CODE XREF: QGMonster_TickCommand+D85↑j
                 mov     ecx, [esi+270h]
                 call    sub_438600
                 test    eax, eax
@@ -63539,23 +63540,23 @@ loc_4297CD:                             ; CODE XREF: sub_428A20+D85↑j
                 jmp     loc_428BB4
 ; ---------------------------------------------------------------------------
 
-loc_4297F4:                             ; CODE XREF: sub_428A20+DBA↑j
+loc_4297F4:                             ; CODE XREF: QGMonster_TickCommand+DBA↑j
                 mov     eax, [esi]
                 push    3FF00000h
                 push    0
                 mov     ecx, esi
                 call    dword ptr [eax+100h]
 
-loc_429805:                             ; CODE XREF: sub_428A20+9DF↑j
+loc_429805:                             ; CODE XREF: QGMonster_TickCommand+9DF↑j
                 mov     ecx, esi
                 call    QGCharacter_CommandFinished
                 jmp     loc_428BB4
 ; } // starts at 428A20
-sub_428A20      endp
+QGMonster_TickCommand endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_428A60      dd offset loc_428D85    ; DATA XREF: sub_428A20+40↑r
+jpt_428A60      dd offset loc_428D85    ; DATA XREF: QGMonster_TickCommand+40↑r
                 dd offset loc_428C22    ; jump table for switch statement
                 dd offset loc_428DEE
                 dd offset loc_4293D3
@@ -63568,7 +63569,7 @@ jpt_428A60      dd offset loc_428D85    ; DATA XREF: sub_428A20+40↑r
                 dd offset loc_428D3A
                 dd offset def_428A60
 byte_429844     db      0,   0Bh,   0Bh,   0Bh
-                                        ; DATA XREF: sub_428A20+3A↑r
+                                        ; DATA XREF: QGMonster_TickCommand+3A↑r
                 db    0Bh,   0Bh,   0Bh,     1 ; indirect table for switch statement
                 db      1,     2,     3,     4
                 db      5,     6,     7,   0Bh
@@ -63578,8 +63579,9 @@ byte_429844     db      0,   0Bh,   0Bh,   0Bh
 
 ; =============== S U B R O U T I N E =======================================
 
+; second base +0xA0(target or 0); room callback +0x320 may refuse
 
-sub_429860      proc near               ; DATA XREF: .rdata:00508A50↓o
+QGMonster_StartFight proc near          ; DATA XREF: .rdata:00508A50↓o
                                         ; .rdata:00508BE8↓o ...
 
 var_8           = qword ptr -8
@@ -63607,7 +63609,7 @@ arg_0           = dword ptr  4
                 test    ebx, ebx
                 jnz     loc_42994F
 
-loc_42989F:                             ; CODE XREF: sub_429860+22↑j
+loc_42989F:                             ; CODE XREF: QGMonster_StartFight+22↑j
                 mov     eax, [ebp+34Ch]
                 xor     edi, edi
                 test    eax, eax
@@ -63622,10 +63624,10 @@ loc_42989F:                             ; CODE XREF: sub_429860+22↑j
                 jmp     short loc_4298CD
 ; ---------------------------------------------------------------------------
 
-loc_4298CB:                             ; CODE XREF: sub_429860+64↑j
+loc_4298CB:                             ; CODE XREF: QGMonster_StartFight+64↑j
                 xor     edi, edi
 
-loc_4298CD:                             ; CODE XREF: sub_429860+69↑j
+loc_4298CD:                             ; CODE XREF: QGMonster_StartFight+69↑j
                 lea     ecx, [edi+30h]
                 lea     edx, [ebp+30h]
                 push    ecx
@@ -63634,13 +63636,13 @@ loc_4298CD:                             ; CODE XREF: sub_429860+69↑j
                 fstp    [esp+20h+var_8]
                 add     esp, 8
 
-loc_4298E1:                             ; CODE XREF: sub_429860+55↑j
+loc_4298E1:                             ; CODE XREF: QGMonster_StartFight+55↑j
                 mov     eax, g_sys_566540
                 mov     esi, [eax+8]
                 test    esi, esi
                 jz      short loc_429945
 
-loc_4298ED:                             ; CODE XREF: sub_429860+E3↓j
+loc_4298ED:                             ; CODE XREF: QGMonster_StartFight+E3↓j
                 mov     ecx, [esi+280h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
@@ -63667,27 +63669,27 @@ loc_4298ED:                             ; CODE XREF: sub_429860+E3↓j
                 jmp     short loc_42993E
 ; ---------------------------------------------------------------------------
 
-loc_429934:                             ; CODE XREF: sub_429860+C9↑j
+loc_429934:                             ; CODE XREF: QGMonster_StartFight+C9↑j
                 fstp    [esp+18h+var_8]
                 xor     edi, edi
                 jmp     short loc_42993E
 ; ---------------------------------------------------------------------------
 
-loc_42993C:                             ; CODE XREF: sub_429860+C5↑j
+loc_42993C:                             ; CODE XREF: QGMonster_StartFight+C5↑j
                 fstp    st
 
-loc_42993E:                             ; CODE XREF: sub_429860+9A↑j
-                                        ; sub_429860+AA↑j ...
+loc_42993E:                             ; CODE XREF: QGMonster_StartFight+9A↑j
+                                        ; QGMonster_StartFight+AA↑j ...
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_4298ED
 
-loc_429945:                             ; CODE XREF: sub_429860+8B↑j
+loc_429945:                             ; CODE XREF: QGMonster_StartFight+8B↑j
                 test    edi, edi
                 jz      loc_429AE5
                 mov     ebx, edi
 
-loc_42994F:                             ; CODE XREF: sub_429860+39↑j
+loc_42994F:                             ; CODE XREF: QGMonster_StartFight+39↑j
                 cmp     ebx, [ebp+4A4h]
                 jz      loc_429AE5
                 mov     eax, [ebp+320h]
@@ -63701,7 +63703,7 @@ loc_42994F:                             ; CODE XREF: sub_429860+39↑j
                 test    eax, eax
                 jz      loc_429AE5
 
-loc_429977:                             ; CODE XREF: sub_429860+103↑j
+loc_429977:                             ; CODE XREF: QGMonster_StartFight+103↑j
                 mov     edx, [ebp-10h]
                 lea     edi, [ebp-10h]
                 push    0
@@ -63713,14 +63715,14 @@ loc_429977:                             ; CODE XREF: sub_429860+103↑j
                 mov     ecx, ebp
                 call    sub_423DF0
 
-loc_429995:                             ; CODE XREF: sub_429860+12C↑j
+loc_429995:                             ; CODE XREF: QGMonster_StartFight+12C↑j
                 mov     dword ptr [ebp+278h], 0FFFFFFFFh
                 mov     eax, g_sys_566540
                 mov     esi, [eax+8]
                 test    esi, esi
                 jz      short loc_4299F7
 
-loc_4299AB:                             ; CODE XREF: sub_429860+195↓j
+loc_4299AB:                             ; CODE XREF: QGMonster_StartFight+195↓j
                 cmp     esi, edi
                 jz      short loc_4299F0
                 mov     ecx, [esi+280h]
@@ -63734,7 +63736,7 @@ loc_4299AB:                             ; CODE XREF: sub_429860+195↓j
                 jmp     short loc_4299F0
 ; ---------------------------------------------------------------------------
 
-loc_4299D2:                             ; CODE XREF: sub_429860+164↑j
+loc_4299D2:                             ; CODE XREF: QGMonster_StartFight+164↑j
                 cmp     [esi+4B4h], ebx
                 jnz     short loc_4299F0
                 mov     [ebp+344h], esi
@@ -63743,13 +63745,13 @@ loc_4299D2:                             ; CODE XREF: sub_429860+164↑j
                 jnz     short loc_4299F0
                 mov     [esi+354h], edi
 
-loc_4299F0:                             ; CODE XREF: sub_429860+14D↑j
-                                        ; sub_429860+15C↑j ...
+loc_4299F0:                             ; CODE XREF: QGMonster_StartFight+14D↑j
+                                        ; QGMonster_StartFight+15C↑j ...
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_4299AB
 
-loc_4299F7:                             ; CODE XREF: sub_429860+149↑j
+loc_4299F7:                             ; CODE XREF: QGMonster_StartFight+149↑j
                 push    ebx
                 mov     ecx, ebp
                 call    sub_424ED0
@@ -63767,8 +63769,8 @@ loc_4299F7:                             ; CODE XREF: sub_429860+149↑j
                 or      al, 21h
                 mov     [ebp+5B8h], eax
 
-loc_429A35:                             ; CODE XREF: sub_429860+1B1↑j
-                                        ; sub_429860+1C5↑j
+loc_429A35:                             ; CODE XREF: QGMonster_StartFight+1B1↑j
+                                        ; QGMonster_StartFight+1C5↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ebp+54Ch]
                 cmp     edx, [ecx+0ECh]
@@ -63781,7 +63783,7 @@ loc_429A35:                             ; CODE XREF: sub_429860+1B1↑j
                 lea     eax, [edx+eax+3E8h]
                 mov     [ebp+54Ch], eax
 
-loc_429A6C:                             ; CODE XREF: sub_429860+1E7↑j
+loc_429A6C:                             ; CODE XREF: QGMonster_StartFight+1E7↑j
                 lea     ecx, [ebp+30h]
                 push    ecx
                 mov     ecx, ebx
@@ -63795,7 +63797,7 @@ loc_429A6C:                             ; CODE XREF: sub_429860+1E7↑j
                 mov     ecx, ebp
                 call    dword ptr [edx+0E8h]
 
-loc_429A94:                             ; CODE XREF: sub_429860+225↑j
+loc_429A94:                             ; CODE XREF: QGMonster_StartFight+225↑j
                 cmp     dword ptr [ebp+2DCh], 3
                 jnz     short loc_429AD3
                 mov     eax, g_sys_566540
@@ -63803,7 +63805,7 @@ loc_429A94:                             ; CODE XREF: sub_429860+225↑j
                 test    ebx, ebx
                 jz      short loc_429AD3
 
-loc_429AA9:                             ; CODE XREF: sub_429860+271↓j
+loc_429AA9:                             ; CODE XREF: QGMonster_StartFight+271↓j
                 cmp     dword ptr [ebx+2ECh], 3
                 jnz     short loc_429ACC
                 mov     edi, [ebx+10h]
@@ -63815,13 +63817,13 @@ loc_429AA9:                             ; CODE XREF: sub_429860+271↓j
                 mov     ecx, esi
                 call    dword ptr [edi+0ECh]
 
-loc_429ACC:                             ; CODE XREF: sub_429860+250↑j
+loc_429ACC:                             ; CODE XREF: QGMonster_StartFight+250↑j
                 mov     ebx, [ebx+8]
                 test    ebx, ebx
                 jnz     short loc_429AA9
 
-loc_429AD3:                             ; CODE XREF: sub_429860+23B↑j
-                                        ; sub_429860+247↑j
+loc_429AD3:                             ; CODE XREF: QGMonster_StartFight+23B↑j
+                                        ; QGMonster_StartFight+247↑j
                 push    0Ah
                 mov     ecx, ebp
                 call    sub_423C40
@@ -63829,23 +63831,24 @@ loc_429AD3:                             ; CODE XREF: sub_429860+23B↑j
                 mov     ecx, ebp
                 call    sub_421090
 
-loc_429AE5:                             ; CODE XREF: sub_429860+16↑j
-                                        ; sub_429860+31↑j ...
+loc_429AE5:                             ; CODE XREF: QGMonster_StartFight+16↑j
+                                        ; QGMonster_StartFight+31↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 8
                 retn    4
-sub_429860      endp
+QGMonster_StartFight endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; second base +0xA4
 
-sub_429AF0      proc near               ; DATA XREF: .rdata:00508A54↓o
+QGMonster_StopFight proc near           ; DATA XREF: .rdata:00508A54↓o
                                         ; .rdata:00508BEC↓o ...
                 push    ebx
                 push    ebp
@@ -63874,8 +63877,8 @@ sub_429AF0      proc near               ; DATA XREF: .rdata:00508A54↓o
                 mov     ecx, edi
                 call    dword ptr [eax+0A0h]
 
-loc_429B41:                             ; CODE XREF: sub_429AF0+1A↑j
-                                        ; sub_429AF0+29↑j ...
+loc_429B41:                             ; CODE XREF: QGMonster_StopFight+1A↑j
+                                        ; QGMonster_StopFight+29↑j ...
                 mov     [edi+528h], ebp
                 cmp     esi, ebp
                 mov     [edi+2E0h], ebp
@@ -63888,7 +63891,7 @@ loc_429B41:                             ; CODE XREF: sub_429AF0+1A↑j
                 jz      short loc_429B91
                 lea     ebx, [edi-10h]
 
-loc_429B69:                             ; CODE XREF: sub_429AF0+9F↓j
+loc_429B69:                             ; CODE XREF: QGMonster_StopFight+9F↓j
                 cmp     esi, ebx
                 jz      short loc_429B8A
                 mov     ecx, [esi+280h]
@@ -63900,13 +63903,13 @@ loc_429B69:                             ; CODE XREF: sub_429AF0+9F↓j
                 jnz     short loc_429B8A
                 mov     [esi+354h], ebp
 
-loc_429B8A:                             ; CODE XREF: sub_429AF0+7B↑j
-                                        ; sub_429AF0+8A↑j ...
+loc_429B8A:                             ; CODE XREF: QGMonster_StopFight+7B↑j
+                                        ; QGMonster_StopFight+8A↑j ...
                 mov     esi, [esi+8]
                 cmp     esi, ebp
                 jnz     short loc_429B69
 
-loc_429B91:                             ; CODE XREF: sub_429AF0+74↑j
+loc_429B91:                             ; CODE XREF: QGMonster_StopFight+74↑j
                 mov     ecx, [edi+270h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
@@ -63916,7 +63919,7 @@ loc_429B91:                             ; CODE XREF: sub_429AF0+74↑j
                 mov     ecx, edi
                 call    sub_423C40
 
-loc_429BA9:                             ; CODE XREF: sub_429AF0+AE↑j
+loc_429BA9:                             ; CODE XREF: QGMonster_StopFight+AE↑j
                 mov     ecx, edi
                 call    sub_424F30
                 mov     eax, [edi+320h]
@@ -63928,14 +63931,14 @@ loc_429BA9:                             ; CODE XREF: sub_429AF0+AE↑j
                 call    eax
                 add     esp, 8
 
-loc_429BC4:                             ; CODE XREF: sub_429AF0+5F↑j
-                                        ; sub_429AF0+67↑j ...
+loc_429BC4:                             ; CODE XREF: QGMonster_StopFight+5F↑j
+                                        ; QGMonster_StopFight+67↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_429AF0      endp
+QGMonster_StopFight endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -63961,7 +63964,7 @@ loc_429BE1:                             ; CODE XREF: sub_429BD0+1C↓j
                 add     eax, 4
                 dec     esi
                 jnz     short loc_429BE1
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 pop     edi
                 pop     esi
                 retn    4
@@ -63992,7 +63995,7 @@ arg_8           = byte ptr  0Ch
 loc_429C1B:                             ; CODE XREF: sub_429C00+E↑j
                                         ; sub_429C00+17↑j
                 mov     [ecx+edx*4+4DCh], eax
-                call    sub_429C30
+                call    QGMonster_SetupStats
                 retn    0Ch
 sub_429C00      endp
 
@@ -64001,8 +64004,9 @@ sub_429C00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; statistics from the record g_monsterRecords[g_monsterOfModel[model]] and the difficulty
 
-sub_429C30      proc near               ; CODE XREF: sub_41D4B0+97↑p
+QGMonster_SetupStats proc near          ; CODE XREF: sub_41D4B0+97↑p
                                         ; sub_41D4B0+149↑p ...
                 push    ebx
                 push    ebp
@@ -64034,7 +64038,7 @@ sub_429C30      proc near               ; CODE XREF: sub_41D4B0+97↑p
                 jz      short loc_429C98
                 sub     edi, 14h
 
-loc_429C98:                             ; CODE XREF: sub_429C30+63↑j
+loc_429C98:                             ; CODE XREF: QGMonster_SetupStats+63↑j
                 lea     edx, [edi+4Bh]
                 mov     ecx, [esi+608h]
                 imul    edx, [esi+4E0h]
@@ -64060,15 +64064,15 @@ loc_429C98:                             ; CODE XREF: sub_429C30+63↑j
                 jmp     short loc_429CF8
 ; ---------------------------------------------------------------------------
 
-loc_429CE7:                             ; CODE XREF: sub_429C30+B1↑j
+loc_429CE7:                             ; CODE XREF: QGMonster_SetupStats+B1↑j
                 cmp     [esi+4DCh], ebx
                 jz      short loc_429CF8
                 lea     eax, [edi+14h]
                 imul    eax, ecx
                 sar     eax, 7
 
-loc_429CF8:                             ; CODE XREF: sub_429C30+A3↑j
-                                        ; sub_429C30+AC↑j ...
+loc_429CF8:                             ; CODE XREF: QGMonster_SetupStats+A3↑j
+                                        ; QGMonster_SetupStats+AC↑j ...
                 mov     ecx, [esi+608h]
                 push    eax
                 push    3
@@ -64133,7 +64137,7 @@ loc_429CF8:                             ; CODE XREF: sub_429C30+A3↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429DCE:                             ; CODE XREF: sub_429C30+160↑j
+loc_429DCE:                             ; CODE XREF: QGMonster_SetupStats+160↑j
                 mov     eax, [esi+280h]
                 mov     ecx, [eax+8Ch]
                 cmp     [ecx+88h], ebx
@@ -64171,7 +64175,7 @@ loc_429DCE:                             ; CODE XREF: sub_429C30+160↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429E46:                             ; CODE XREF: sub_429C30+1C2↑j
+loc_429E46:                             ; CODE XREF: QGMonster_SetupStats+1C2↑j
                 mov     [esi+528h], ebx
                 mov     eax, [esi+2Ch]
                 cmp     eax, ebp
@@ -64185,7 +64189,7 @@ loc_429E46:                             ; CODE XREF: sub_429C30+1C2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429E68:                             ; CODE XREF: sub_429C30+221↑j
+loc_429E68:                             ; CODE XREF: QGMonster_SetupStats+221↑j
                 mov     [esi+52Ch], ebp
                 mov     dword ptr [esi+520h], 660004B0h
                 pop     edi
@@ -64195,7 +64199,7 @@ loc_429E68:                             ; CODE XREF: sub_429C30+221↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429E7D:                             ; CODE XREF: sub_429C30+1B0↑j
+loc_429E7D:                             ; CODE XREF: QGMonster_SetupStats+1B0↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx+0BCh]
                 cmp     eax, ebx
@@ -64217,7 +64221,7 @@ loc_429E7D:                             ; CODE XREF: sub_429C30+1B0↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429EBF:                             ; CODE XREF: sub_429C30+26C↑j
+loc_429EBF:                             ; CODE XREF: QGMonster_SetupStats+26C↑j
                 mov     eax, 78h ; 'x'
                 mov     dword ptr [esi+52Ch], 0A0h
                 mov     [esi+524h], eax
@@ -64230,8 +64234,8 @@ loc_429EBF:                             ; CODE XREF: sub_429C30+26C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_429EE9:                             ; CODE XREF: sub_429C30+25B↑j
-                                        ; sub_429C30+266↑j
+loc_429EE9:                             ; CODE XREF: QGMonster_SetupStats+25B↑j
+                                        ; QGMonster_SetupStats+266↑j
                 mov     ebx, [esi+4F0h]
                 mov     ecx, [esi+4E4h]
                 mov     eax, ebx
@@ -64268,20 +64272,20 @@ loc_429EE9:                             ; CODE XREF: sub_429C30+25B↑j
                 jle     short loc_429F5A
                 mov     dword ptr [esi+52Ch], 0FAh
 
-loc_429F5A:                             ; CODE XREF: sub_429C30+31E↑j
+loc_429F5A:                             ; CODE XREF: QGMonster_SetupStats+31E↑j
                 mov     eax, 0E000020Dh
                 sub     eax, ebx
                 shl     eax, 2
                 mov     [esi+520h], eax
 
-loc_429F6A:                             ; CODE XREF: sub_429C30+14↑j
-                                        ; sub_429C30+20↑j ...
+loc_429F6A:                             ; CODE XREF: QGMonster_SetupStats+14↑j
+                                        ; QGMonster_SetupStats+20↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_429C30      endp
+QGMonster_SetupStats endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -66989,7 +66993,7 @@ loc_42B9E9:                             ; CODE XREF: sub_42B580+465↑j
                 jz      short loc_42BA61
                 push    ecx
                 mov     ecx, ebx
-                call    sub_4B0340
+                call    QGHero_ChooseAttack
                 test    eax, eax
                 jl      short loc_42BA61
                 mov     eax, [esi+280h]
@@ -67156,7 +67160,7 @@ loc_42BBDE:                             ; CODE XREF: sub_42B580+692↓j
                 push    eax
                 push    ecx             ; double
                 mov     ecx, esi
-                call    sub_42C1A0
+                call    QGMonster_ThinkFight
                 mov     ecx, [esp+74h+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -67397,7 +67401,7 @@ loc_42BE81:                             ; CODE XREF: sub_42B580+8C6↑j
                 push    edx
                 push    eax             ; double
                 mov     ecx, esi
-                call    sub_42C1A0
+                call    QGMonster_ThinkFight
                 mov     ecx, [esp+74h+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -67691,9 +67695,10 @@ sub_42C190      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (distance, angle): in reach attack when due, else roll to guard/dodge/wait; else approach
 
-; int __stdcall sub_42C1A0(double)
-sub_42C1A0      proc near               ; CODE XREF: sub_42B580+66A↑p
+; int __stdcall QGMonster_ThinkFight(double)
+QGMonster_ThinkFight proc near          ; CODE XREF: sub_42B580+66A↑p
                                         ; sub_42B580+90D↑p
 
 var_1C          = qword ptr -1Ch
@@ -67713,7 +67718,7 @@ arg_0           = qword ptr  4
                 test    edi, edi
                 jz      short loc_42C1F2
 
-loc_42C1BE:                             ; CODE XREF: sub_42C1A0+46↓j
+loc_42C1BE:                             ; CODE XREF: QGMonster_ThinkFight+46↓j
                 cmp     edi, esi
                 jz      short loc_42C1E1
                 mov     ecx, [edi+4B4h]
@@ -67726,19 +67731,19 @@ loc_42C1BE:                             ; CODE XREF: sub_42C1A0+46↓j
                 test    eax, eax
                 jnz     short loc_42C1E8
 
-loc_42C1E1:                             ; CODE XREF: sub_42C1A0+20↑j
-                                        ; sub_42C1A0+30↑j
+loc_42C1E1:                             ; CODE XREF: QGMonster_ThinkFight+20↑j
+                                        ; QGMonster_ThinkFight+30↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_42C1BE
 
-loc_42C1E8:                             ; CODE XREF: sub_42C1A0+3F↑j
+loc_42C1E8:                             ; CODE XREF: QGMonster_ThinkFight+3F↑j
                 test    edi, edi
                 jz      short loc_42C1F2
                 mov     [esi+354h], edi
 
-loc_42C1F2:                             ; CODE XREF: sub_42C1A0+10↑j
-                                        ; sub_42C1A0+1C↑j ...
+loc_42C1F2:                             ; CODE XREF: QGMonster_ThinkFight+10↑j
+                                        ; QGMonster_ThinkFight+1C↑j ...
                 fld     qword ptr [esi+5A8h]
                 fcom    ds:dbl_5085C8
                 fnstsw  ax
@@ -67746,7 +67751,7 @@ loc_42C1F2:                             ; CODE XREF: sub_42C1A0+10↑j
                 jz      short loc_42C207
                 fchs
 
-loc_42C207:                             ; CODE XREF: sub_42C1A0+63↑j
+loc_42C207:                             ; CODE XREF: QGMonster_ThinkFight+63↑j
                 mov     eax, [esi+280h]
                 fstp    [esp+14h+var_8]
                 mov     ecx, [eax+8Ch]
@@ -67769,8 +67774,8 @@ loc_42C207:                             ; CODE XREF: sub_42C1A0+63↑j
                 call    sub_4ADBF0
                 mov     dword ptr [esi+5F8h], 0
 
-loc_42C25D:                             ; CODE XREF: sub_42C1A0+91↑j
-                                        ; sub_42C1A0+9B↑j
+loc_42C25D:                             ; CODE XREF: QGMonster_ThinkFight+91↑j
+                                        ; QGMonster_ThinkFight+9B↑j
                 mov     eax, [esi+280h]
                 mov     ecx, [esi+5A8h]
                 mov     edx, [esi+5ACh]
@@ -67790,8 +67795,8 @@ loc_42C25D:                             ; CODE XREF: sub_42C1A0+91↑j
                 test    al, al
                 jz      short loc_42C306
 
-loc_42C2A0:                             ; CODE XREF: sub_42C1A0+DD↑j
-                                        ; sub_42C1A0+E2↑j ...
+loc_42C2A0:                             ; CODE XREF: QGMonster_ThinkFight+DD↑j
+                                        ; QGMonster_ThinkFight+E2↑j ...
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [esi+550h]
                 mov     edx, [ecx+0ECh]
@@ -67815,18 +67820,18 @@ loc_42C2A0:                             ; CODE XREF: sub_42C1A0+DD↑j
                 jmp     short loc_42C30B
 ; ---------------------------------------------------------------------------
 
-loc_42C2F3:                             ; CODE XREF: sub_42C1A0+14C↑j
+loc_42C2F3:                             ; CODE XREF: QGMonster_ThinkFight+14C↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+0ECh]
                 inc     eax
                 mov     [esi+550h], eax
 
-loc_42C306:                             ; CODE XREF: sub_42C1A0+FE↑j
-                                        ; sub_42C1A0+640↓j ...
+loc_42C306:                             ; CODE XREF: QGMonster_ThinkFight+FE↑j
+                                        ; QGMonster_ThinkFight+640↓j ...
                 mov     eax, 100h
 
-loc_42C30B:                             ; CODE XREF: sub_42C1A0+151↑j
-                                        ; sub_42C1A0+633↓j ...
+loc_42C30B:                             ; CODE XREF: QGMonster_ThinkFight+151↑j
+                                        ; QGMonster_ThinkFight+633↓j ...
                 test    eax, eax
                 jge     short loc_42C321
                 push    0FFFFFFFFh
@@ -67839,7 +67844,7 @@ loc_42C30B:                             ; CODE XREF: sub_42C1A0+151↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42C321:                             ; CODE XREF: sub_42C1A0+16D↑j
+loc_42C321:                             ; CODE XREF: QGMonster_ThinkFight+16D↑j
                 cmp     eax, [esi+524h]
                 jge     short loc_42C338
                 mov     ebx, 11Bh
@@ -67847,7 +67852,7 @@ loc_42C321:                             ; CODE XREF: sub_42C1A0+16D↑j
                 jmp     loc_42C3EA
 ; ---------------------------------------------------------------------------
 
-loc_42C338:                             ; CODE XREF: sub_42C1A0+187↑j
+loc_42C338:                             ; CODE XREF: QGMonster_ThinkFight+187↑j
                 cmp     eax, [esi+528h]
                 jge     short loc_42C36E
                 fld     [esp+14h+arg_0]
@@ -67858,14 +67863,14 @@ loc_42C338:                             ; CODE XREF: sub_42C1A0+187↑j
                 jz      short loc_42C35B
                 mov     ebx, 10Fh
 
-loc_42C35B:                             ; CODE XREF: sub_42C1A0+1B4↑j
+loc_42C35B:                             ; CODE XREF: QGMonster_ThinkFight+1B4↑j
                 mov     ecx, [esi+4B4h]
                 mov     edi, 400004B0h
                 mov     dword_5665C4, ecx
                 jmp     short loc_42C3EA
 ; ---------------------------------------------------------------------------
 
-loc_42C36E:                             ; CODE XREF: sub_42C1A0+19E↑j
+loc_42C36E:                             ; CODE XREF: QGMonster_ThinkFight+19E↑j
                 cmp     eax, [esi+52Ch]
                 jge     short loc_42C3C7
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -67888,7 +67893,7 @@ loc_42C36E:                             ; CODE XREF: sub_42C1A0+19E↑j
                 jmp     short loc_42C3EA
 ; ---------------------------------------------------------------------------
 
-loc_42C3C7:                             ; CODE XREF: sub_42C1A0+1D4↑j
+loc_42C3C7:                             ; CODE XREF: QGMonster_ThinkFight+1D4↑j
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
                 lea     edx, [esi+4C0h]
@@ -67898,8 +67903,8 @@ loc_42C3C7:                             ; CODE XREF: sub_42C1A0+1D4↑j
                 fstp    qword ptr [esi+2C8h]
                 mov     edi, 4000012Ch
 
-loc_42C3EA:                             ; CODE XREF: sub_42C1A0+193↑j
-                                        ; sub_42C1A0+1CC↑j ...
+loc_42C3EA:                             ; CODE XREF: QGMonster_ThinkFight+193↑j
+                                        ; QGMonster_ThinkFight+1CC↑j ...
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    0
@@ -67926,7 +67931,7 @@ loc_42C3EA:                             ; CODE XREF: sub_42C1A0+193↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42C442:                             ; CODE XREF: sub_42C1A0+83↑j
+loc_42C442:                             ; CODE XREF: QGMonster_ThinkFight+83↑j
                 mov     eax, [esi+530h]
                 test    eax, eax
                 jnz     loc_42C7AF
@@ -67949,8 +67954,8 @@ loc_42C442:                             ; CODE XREF: sub_42C1A0+83↑j
                 call    sub_4ADBF0
                 mov     dword ptr [esi+5F8h], 0
 
-loc_42C499:                             ; CODE XREF: sub_42C1A0+2CD↑j
-                                        ; sub_42C1A0+2D7↑j
+loc_42C499:                             ; CODE XREF: QGMonster_ThinkFight+2CD↑j
+                                        ; QGMonster_ThinkFight+2D7↑j
                 fld     [esp+14h+var_8]
                 fcomp   ds:dbl_508668
                 mov     edx, [esi+4B4h]
@@ -67967,7 +67972,7 @@ loc_42C499:                             ; CODE XREF: sub_42C1A0+2CD↑j
                 test    eax, eax
                 jnz     loc_42C5E5
 
-loc_42C4DD:                             ; CODE XREF: sub_42C1A0+32D↑j
+loc_42C4DD:                             ; CODE XREF: QGMonster_ThinkFight+32D↑j
                 cmp     dword ptr [esi+2Ch], 50h ; 'P'
                 jnz     short loc_42C4FA
                 mov     eax, [esi+280h]
@@ -67977,8 +67982,8 @@ loc_42C4DD:                             ; CODE XREF: sub_42C1A0+32D↑j
                 cmp     eax, 6
                 jle     loc_42C7AF
 
-loc_42C4FA:                             ; CODE XREF: sub_42C1A0+341↑j
-                                        ; sub_42C1A0+34F↑j
+loc_42C4FA:                             ; CODE XREF: QGMonster_ThinkFight+341↑j
+                                        ; QGMonster_ThinkFight+34F↑j
                 fld     qword ptr [esi+5A8h]
                 mov     eax, [esi+354h]
                 fst     [esp+14h+arg_0]
@@ -68007,10 +68012,10 @@ loc_42C4FA:                             ; CODE XREF: sub_42C1A0+341↑j
                 jmp     short loc_42C55F
 ; ---------------------------------------------------------------------------
 
-loc_42C55D:                             ; CODE XREF: sub_42C1A0+3B4↑j
+loc_42C55D:                             ; CODE XREF: QGMonster_ThinkFight+3B4↑j
                 xor     ecx, ecx
 
-loc_42C55F:                             ; CODE XREF: sub_42C1A0+3BB↑j
+loc_42C55F:                             ; CODE XREF: QGMonster_ThinkFight+3BB↑j
                 mov     edx, [esi+354h]
                 fld     qword ptr [edx+5A8h]
                 fcomp   ds:dbl_5085C8
@@ -68021,10 +68026,10 @@ loc_42C55F:                             ; CODE XREF: sub_42C1A0+3BB↑j
                 jmp     short loc_42C581
 ; ---------------------------------------------------------------------------
 
-loc_42C57F:                             ; CODE XREF: sub_42C1A0+3D6↑j
+loc_42C57F:                             ; CODE XREF: QGMonster_ThinkFight+3D6↑j
                 xor     eax, eax
 
-loc_42C581:                             ; CODE XREF: sub_42C1A0+3DD↑j
+loc_42C581:                             ; CODE XREF: QGMonster_ThinkFight+3DD↑j
                 cmp     ecx, eax
                 jnz     short loc_42C5AB
                 fld     qword ptr [edx+5A8h]
@@ -68034,7 +68039,7 @@ loc_42C581:                             ; CODE XREF: sub_42C1A0+3DD↑j
                 jz      short loc_42C59A
                 fchs
 
-loc_42C59A:                             ; CODE XREF: sub_42C1A0+3F6↑j
+loc_42C59A:                             ; CODE XREF: QGMonster_ThinkFight+3F6↑j
                 fld     [esp+14h+var_8]
                 fcomp   st(1)
                 fnstsw  ax
@@ -68043,8 +68048,8 @@ loc_42C59A:                             ; CODE XREF: sub_42C1A0+3F6↑j
                 jz      short loc_42C5AB
                 fchs
 
-loc_42C5AB:                             ; CODE XREF: sub_42C1A0+36C↑j
-                                        ; sub_42C1A0+37A↑j ...
+loc_42C5AB:                             ; CODE XREF: QGMonster_ThinkFight+36C↑j
+                                        ; QGMonster_ThinkFight+37A↑j ...
                 fcomp   ds:dbl_5085C8
                 mov     dword_5665C0, 110h
                 fnstsw  ax
@@ -68052,7 +68057,7 @@ loc_42C5AB:                             ; CODE XREF: sub_42C1A0+36C↑j
                 jz      short loc_42C5CC
                 mov     dword_5665C0, 10Fh
 
-loc_42C5CC:                             ; CODE XREF: sub_42C1A0+420↑j
+loc_42C5CC:                             ; CODE XREF: QGMonster_ThinkFight+420↑j
                 mov     edx, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    0
@@ -68065,8 +68070,8 @@ loc_42C5CC:                             ; CODE XREF: sub_42C1A0+420↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42C5E5:                             ; CODE XREF: sub_42C1A0+314↑j
-                                        ; sub_42C1A0+337↑j
+loc_42C5E5:                             ; CODE XREF: QGMonster_ThinkFight+314↑j
+                                        ; QGMonster_ThinkFight+337↑j
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    0
@@ -68080,7 +68085,7 @@ loc_42C5E5:                             ; CODE XREF: sub_42C1A0+314↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42C608:                             ; CODE XREF: sub_42C1A0+2BF↑j
+loc_42C608:                             ; CODE XREF: QGMonster_ThinkFight+2BF↑j
                 mov     dword_5665C0, 0FFFFFFFFh
                 mov     eax, [esi+518h]
                 test    eax, eax
@@ -68109,20 +68114,20 @@ loc_42C608:                             ; CODE XREF: sub_42C1A0+2BF↑j
                 test    ah, 40h
                 jnz     short loc_42C67A
 
-loc_42C670:                             ; CODE XREF: sub_42C1A0+4BB↑j
+loc_42C670:                             ; CODE XREF: QGMonster_ThinkFight+4BB↑j
                 push    1Ch
                 lea     ecx, [esi+10h]
                 call    sub_423C40
 
-loc_42C67A:                             ; CODE XREF: sub_42C1A0+4CE↑j
+loc_42C67A:                             ; CODE XREF: QGMonster_ThinkFight+4CE↑j
                 mov     dword_5665C0, 10Eh
                 mov     ecx, [esi+4B4h]
                 mov     dword_5665C4, ecx
                 jmp     loc_42C797
 ; ---------------------------------------------------------------------------
 
-loc_42C695:                             ; CODE XREF: sub_42C1A0+47A↑j
-                                        ; sub_42C1A0+48B↑j ...
+loc_42C695:                             ; CODE XREF: QGMonster_ThinkFight+47A↑j
+                                        ; QGMonster_ThinkFight+48B↑j ...
                 mov     edi, [esi+354h]
                 test    edi, edi
                 jz      loc_42C781
@@ -68138,7 +68143,7 @@ loc_42C695:                             ; CODE XREF: sub_42C1A0+47A↑j
                 jz      short loc_42C6CB
                 fchs
 
-loc_42C6CB:                             ; CODE XREF: sub_42C1A0+527↑j
+loc_42C6CB:                             ; CODE XREF: QGMonster_ThinkFight+527↑j
                 fld     [esp+14h+var_8]
                 fcomp   st(1)
                 fnstsw  ax
@@ -68147,8 +68152,8 @@ loc_42C6CB:                             ; CODE XREF: sub_42C1A0+527↑j
                 jz      short loc_42C6DC
                 xor     edi, edi
 
-loc_42C6DC:                             ; CODE XREF: sub_42C1A0+514↑j
-                                        ; sub_42C1A0+538↑j
+loc_42C6DC:                             ; CODE XREF: QGMonster_ThinkFight+514↑j
+                                        ; QGMonster_ThinkFight+538↑j
                 test    edi, edi
                 jz      loc_42C781
                 fld     qword ptr [edi+5A8h]
@@ -68187,19 +68192,19 @@ loc_42C6DC:                             ; CODE XREF: sub_42C1A0+514↑j
                 test    ah, 40h
                 jnz     short loc_42C797
 
-loc_42C775:                             ; CODE XREF: sub_42C1A0+5C0↑j
+loc_42C775:                             ; CODE XREF: QGMonster_ThinkFight+5C0↑j
                 mov     dword_5665C0, 1Ch
                 jmp     short loc_42C797
 ; ---------------------------------------------------------------------------
 
-loc_42C781:                             ; CODE XREF: sub_42C1A0+4FD↑j
-                                        ; sub_42C1A0+53E↑j ...
+loc_42C781:                             ; CODE XREF: QGMonster_ThinkFight+4FD↑j
+                                        ; QGMonster_ThinkFight+53E↑j ...
                 mov     dword_5665C0, 113h
                 mov     edx, [esi+4B4h]
                 mov     dword_5665C4, edx
 
-loc_42C797:                             ; CODE XREF: sub_42C1A0+4F0↑j
-                                        ; sub_42C1A0+5D3↑j ...
+loc_42C797:                             ; CODE XREF: QGMonster_ThinkFight+4F0↑j
+                                        ; QGMonster_ThinkFight+5D3↑j ...
                 mov     eax, dword_5665C0
                 test    eax, eax
                 jle     short loc_42C7AF
@@ -68208,8 +68213,8 @@ loc_42C797:                             ; CODE XREF: sub_42C1A0+4F0↑j
                 lea     ecx, [esi+10h]
                 call    QGCharacter_ExecuteCommand ; 'QGCharacter::ExecuteCommand' / 'Undefined command'
 
-loc_42C7AF:                             ; CODE XREF: sub_42C1A0+285↑j
-                                        ; sub_42C1A0+28D↑j ...
+loc_42C7AF:                             ; CODE XREF: QGMonster_ThinkFight+285↑j
+                                        ; QGMonster_ThinkFight+28D↑j ...
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -68217,8 +68222,8 @@ loc_42C7AF:                             ; CODE XREF: sub_42C1A0+285↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42C7B8:                             ; CODE XREF: sub_42C1A0+114↑j
-                                        ; sub_42C1A0+122↑j
+loc_42C7B8:                             ; CODE XREF: QGMonster_ThinkFight+114↑j
+                                        ; QGMonster_ThinkFight+122↑j
                 fld     [esp+14h+var_8]
                 fcomp   ds:dbl_508828
                 fnstsw  ax
@@ -68230,7 +68235,7 @@ loc_42C7B8:                             ; CODE XREF: sub_42C1A0+114↑j
                 jmp     loc_42C30B
 ; ---------------------------------------------------------------------------
 
-loc_42C7D8:                             ; CODE XREF: sub_42C1A0+627↑j
+loc_42C7D8:                             ; CODE XREF: QGMonster_ThinkFight+627↑j
                 mov     eax, [esi+528h]
                 test    eax, eax
                 jz      loc_42C306
@@ -68247,7 +68252,7 @@ loc_42C7D8:                             ; CODE XREF: sub_42C1A0+627↑j
                 mov     eax, [esi+528h]
                 dec     eax
                 jmp     loc_42C30B
-sub_42C1A0      endp
+QGMonster_ThinkFight endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -68282,7 +68287,7 @@ sub_42C820      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_42C850      proc near               ; CODE XREF: sub_428A20+9EA↑p
+sub_42C850      proc near               ; CODE XREF: QGMonster_TickCommand+9EA↑p
                                         ; sub_42B580+393↑p ...
 
 var_10          = dword ptr -10h
@@ -68357,7 +68362,7 @@ loc_42C8D7:                             ; CODE XREF: sub_42C850+37↑j
                 mov     ecx, ebx
                 mov     [esp+24h+var_10], 0Ch
                 mov     [esp+24h+var_8], offset sub_42D0C0
-                mov     [esp+24h+var_4], offset sub_42DB70
+                mov     [esp+24h+var_4], offset QGMonster_OnStrike
                 call    dword ptr [eax+70h]
 
 loc_42C901:                             ; CODE XREF: sub_42C850+85↑j
@@ -69510,9 +69515,9 @@ loc_42D39F:                             ; CODE XREF: QGCharacter_TakeBlow+2BB↑
                 jnz     short loc_42D3DE
 
 loc_42D3A3:                             ; CODE XREF: QGCharacter_TakeBlow+2A6↑j
-                movsx   edx, ds:word_508570
+                movsx   edx, ds:g_killSkills
                 cmp     edx, edi
-                mov     eax, offset word_508570
+                mov     eax, offset g_killSkills
                 jge     short loc_42D3BE
 
 loc_42D3B3:                             ; CODE XREF: QGCharacter_TakeBlow+2DC↓j
@@ -70270,9 +70275,10 @@ sub_42D860      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; strike callback of the attack animation: strength scaled by difficulty, next attack time
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_42DB70      proc near               ; DATA XREF: sub_42C850+A6↑o
+QGMonster_OnStrike proc near            ; DATA XREF: sub_42C850+A6↑o
 
 var_40          = qword ptr -40h
 var_34          = dword ptr -34h
@@ -70315,7 +70321,7 @@ arg_4           = dword ptr  0Ch
                 sar     eax, 7
                 mov     [ebp+arg_4], eax
 
-loc_42DBB5:                             ; CODE XREF: sub_42DB70+26↑j
+loc_42DBB5:                             ; CODE XREF: QGMonster_OnStrike+26↑j
                 mov     ebx, [ebp+arg_0]
                 test    ebx, ebx
                 jz      short loc_42DBC1
@@ -70323,10 +70329,10 @@ loc_42DBB5:                             ; CODE XREF: sub_42DB70+26↑j
                 jmp     short loc_42DBC3
 ; ---------------------------------------------------------------------------
 
-loc_42DBC1:                             ; CODE XREF: sub_42DB70+4A↑j
+loc_42DBC1:                             ; CODE XREF: QGMonster_OnStrike+4A↑j
                 xor     edi, edi
 
-loc_42DBC3:                             ; CODE XREF: sub_42DB70+4F↑j
+loc_42DBC3:                             ; CODE XREF: QGMonster_OnStrike+4F↑j
                 mov     ecx, [edi+520h]
                 push    1
                 push    ecx
@@ -70340,14 +70346,14 @@ loc_42DBC3:                             ; CODE XREF: sub_42DB70+4F↑j
                 jz      short loc_42DBEB
                 fchs
 
-loc_42DBEB:                             ; CODE XREF: sub_42DB70+77↑j
+loc_42DBEB:                             ; CODE XREF: QGMonster_OnStrike+77↑j
                 fcomp   ds:dbl_508828
                 fnstsw  ax
                 test    ah, 41h
                 jnz     short loc_42DBFA
                 sar     ecx, 1
 
-loc_42DBFA:                             ; CODE XREF: sub_42DB70+86↑j
+loc_42DBFA:                             ; CODE XREF: QGMonster_OnStrike+86↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     dword ptr [esp+4Ch+var_40], 0
                 mov     dword ptr [esp+4Ch+var_40+4], 0
@@ -70365,7 +70371,7 @@ loc_42DBFA:                             ; CODE XREF: sub_42DB70+86↑j
                 jmp     ds:jpt_42DC3E[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_42DC45:                             ; CODE XREF: sub_42DB70+CE↑j
+loc_42DC45:                             ; CODE XREF: QGMonster_OnStrike+CE↑j
                                         ; DATA XREF: .text:jpt_42DC3E↓o
                 test    eax, eax        ; jumptable 0042DC3E case 77
                 jnz     short loc_42DC54
@@ -70373,7 +70379,7 @@ loc_42DC45:                             ; CODE XREF: sub_42DB70+CE↑j
                 jmp     loc_42DCE8
 ; ---------------------------------------------------------------------------
 
-loc_42DC54:                             ; CODE XREF: sub_42DB70+D7↑j
+loc_42DC54:                             ; CODE XREF: QGMonster_OnStrike+D7↑j
                 cmp     eax, 2
                 jnz     def_42DC3E      ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
                 mov     eax, dword ptr dbl_5665A8
@@ -70383,7 +70389,7 @@ loc_42DC54:                             ; CODE XREF: sub_42DB70+D7↑j
                 jmp     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
 ; ---------------------------------------------------------------------------
 
-loc_42DC72:                             ; CODE XREF: sub_42DB70+CE↑j
+loc_42DC72:                             ; CODE XREF: QGMonster_OnStrike+CE↑j
                                         ; DATA XREF: .text:jpt_42DC3E↓o
                 test    eax, eax        ; jumptable 0042DC3E case 82
                 jz      short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
@@ -70394,7 +70400,7 @@ loc_42DC72:                             ; CODE XREF: sub_42DB70+CE↑j
                 jmp     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
 ; ---------------------------------------------------------------------------
 
-loc_42DC8B:                             ; CODE XREF: sub_42DB70+CE↑j
+loc_42DC8B:                             ; CODE XREF: QGMonster_OnStrike+CE↑j
                                         ; DATA XREF: .text:jpt_42DC3E↓o
                 test    eax, eax        ; jumptable 0042DC3E cases 100,114
                 jz      short loc_42DCE2
@@ -70411,7 +70417,7 @@ loc_42DC8B:                             ; CODE XREF: sub_42DB70+CE↑j
                 jmp     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
 ; ---------------------------------------------------------------------------
 
-loc_42DCB5:                             ; CODE XREF: sub_42DB70+131↑j
+loc_42DCB5:                             ; CODE XREF: QGMonster_OnStrike+131↑j
                 cmp     eax, 2
                 jnz     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
                 mov     dword ptr [esp+4Ch+var_40], 0CCCCCCCDh
@@ -70419,8 +70425,8 @@ loc_42DCB5:                             ; CODE XREF: sub_42DB70+131↑j
                 jmp     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
 ; ---------------------------------------------------------------------------
 
-loc_42DCCC:                             ; CODE XREF: sub_42DB70+127↑j
-                                        ; sub_42DB70+12C↑j
+loc_42DCCC:                             ; CODE XREF: QGMonster_OnStrike+127↑j
+                                        ; QGMonster_OnStrike+12C↑j
                 mov     ecx, dword ptr dbl_566560
                 mov     edx, dword ptr dbl_566560+4
                 mov     dword ptr [esp+4Ch+var_40], ecx
@@ -70428,16 +70434,16 @@ loc_42DCCC:                             ; CODE XREF: sub_42DB70+127↑j
                 jmp     short def_42DC3E ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
 ; ---------------------------------------------------------------------------
 
-loc_42DCE2:                             ; CODE XREF: sub_42DB70+11D↑j
-                                        ; sub_42DB70+122↑j
+loc_42DCE2:                             ; CODE XREF: QGMonster_OnStrike+11D↑j
+                                        ; QGMonster_OnStrike+122↑j
                 fld     dbl_566560
 
-loc_42DCE8:                             ; CODE XREF: sub_42DB70+DF↑j
+loc_42DCE8:                             ; CODE XREF: QGMonster_OnStrike+DF↑j
                 fchs
                 fstp    [esp+4Ch+var_40]
 
-def_42DC3E:                             ; CODE XREF: sub_42DB70+C0↑j
-                                        ; sub_42DB70+CE↑j ...
+def_42DC3E:                             ; CODE XREF: QGMonster_OnStrike+C0↑j
+                                        ; QGMonster_OnStrike+CE↑j ...
                 mov     eax, dword ptr [esp+4Ch+var_40+4] ; jumptable 0042DC3E default case, cases 78-81,83-99,101-113
                 mov     ecx, dword ptr [esp+4Ch+var_40]
                 push    eax
@@ -70475,13 +70481,13 @@ def_42DC3E:                             ; CODE XREF: sub_42DB70+C0↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_42DD5D:                             ; CODE XREF: sub_42DB70+193↑j
+loc_42DD5D:                             ; CODE XREF: QGMonster_OnStrike+193↑j
                 mov     eax, [ebx+3C4h]
                 cmp     eax, ecx
                 jnz     short loc_42DD6C
                 mov     eax, 18BB4h
 
-loc_42DD6C:                             ; CODE XREF: sub_42DB70+1F5↑j
+loc_42DD6C:                             ; CODE XREF: QGMonster_OnStrike+1F5↑j
                 mov     edx, [ebp+arg_4]
                 mov     ecx, 1
                 mov     [esp+4Ch+var_34], ecx
@@ -70499,12 +70505,12 @@ loc_42DD6C:                             ; CODE XREF: sub_42DB70+1F5↑j
                 jz      loc_42DE95
                 mov     dword ptr [esp+4Ch+var_40], offset dword_5665D0
 
-loc_42DDC6:                             ; CODE XREF: sub_42DB70+31F↓j
+loc_42DDC6:                             ; CODE XREF: QGMonster_OnStrike+31F↓j
                 cmp     dword ptr [edi+2Ch], 4Dh ; 'M'
                 jnz     short loc_42DDD6
                 add     dword ptr [edi+55Ch], 4B0h
 
-loc_42DDD6:                             ; CODE XREF: sub_42DB70+25A↑j
+loc_42DDD6:                             ; CODE XREF: QGMonster_OnStrike+25A↑j
                 test    byte ptr [edi+5C8h], 20h
                 jnz     short loc_42DE1F
                 mov     eax, [esi+30h]
@@ -70521,7 +70527,7 @@ loc_42DDD6:                             ; CODE XREF: sub_42DB70+25A↑j
                 mov     [edi+4D4h], edx
                 mov     dword ptr [edi+5C4h], 5DCh
 
-loc_42DE1F:                             ; CODE XREF: sub_42DB70+26D↑j
+loc_42DE1F:                             ; CODE XREF: QGMonster_OnStrike+26D↑j
                 fld     qword ptr [esi+38h]
                 fsub    qword ptr [ebx+38h]
                 fld     qword ptr [esi+30h]
@@ -70554,8 +70560,8 @@ loc_42DE1F:                             ; CODE XREF: sub_42DB70+26D↑j
                 mov     ecx, ebx
                 call    dword ptr [edx+0A4h]
 
-loc_42DE80:                             ; CODE XREF: sub_42DB70+2E1↑j
-                                        ; sub_42DB70+2FC↑j ...
+loc_42DE80:                             ; CODE XREF: QGMonster_OnStrike+2E1↑j
+                                        ; QGMonster_OnStrike+2FC↑j ...
                 mov     eax, dword ptr [esp+4Ch+var_40]
                 add     eax, 4
                 mov     dword ptr [esp+4Ch+var_40], eax
@@ -70563,7 +70569,7 @@ loc_42DE80:                             ; CODE XREF: sub_42DB70+2E1↑j
                 test    esi, esi
                 jnz     loc_42DDC6
 
-loc_42DE95:                             ; CODE XREF: sub_42DB70+248↑j
+loc_42DE95:                             ; CODE XREF: QGMonster_OnStrike+248↑j
                 mov     ecx, [esp+4Ch+var_C]
                 pop     edi
                 pop     esi
@@ -70573,17 +70579,17 @@ loc_42DE95:                             ; CODE XREF: sub_42DB70+248↑j
                 pop     ebp
                 retn
 ; } // starts at 42DB70
-sub_42DB70      endp
+QGMonster_OnStrike endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_42DC3E      dd offset loc_42DC45    ; DATA XREF: sub_42DB70+CE↑r
+jpt_42DC3E      dd offset loc_42DC45    ; DATA XREF: QGMonster_OnStrike+CE↑r
                 dd offset loc_42DC72    ; jump table for switch statement
                 dd offset loc_42DC8B
                 dd offset loc_42DC8B
                 dd offset def_42DC3E
 byte_42DEBC     db      0,     4,     4,     4
-                                        ; DATA XREF: sub_42DB70+C8↑r
+                                        ; DATA XREF: QGMonster_OnStrike+C8↑r
                 db      4,     1,     4,     4 ; indirect table for switch statement
                 db      4,     4,     4,     4
                 db      4,     4,     4,     4
@@ -70843,7 +70849,7 @@ var_4           = dword ptr -4
                 lea     edx, [esi+10h]
                 mov     ecx, eax
                 push    edx
-                call    sub_4C1E40
+                call    QGStats_ctor
                 jmp     short loc_42E12E
 ; ---------------------------------------------------------------------------
 
@@ -70851,7 +70857,7 @@ loc_42E120:                             ; CODE XREF: sub_42E0D0+41↑j
                 xor     edx, edx
                 mov     ecx, eax
                 push    edx
-                call    sub_4C1E40
+                call    QGStats_ctor
                 jmp     short loc_42E12E
 ; ---------------------------------------------------------------------------
 
@@ -74086,7 +74092,7 @@ loc_430485:                             ; CODE XREF: sub_4303A0+33↑j
                 test    eax, eax
                 jz      short loc_4304AE
                 mov     ecx, esi
-                call    sub_4305C0
+                call    QGApp_GiveStartingKit
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 pop     esi
@@ -74209,8 +74215,9 @@ byte_4305A0     db      0,     5,     5,     5
 
 ; =============== S U B R O U T I N E =======================================
 
+; new hero: 200 drachmas, arms by class, spells from g_startSpells*
 
-sub_4305C0      proc near               ; CODE XREF: sub_4303A0+F7↑p
+QGApp_GiveStartingKit proc near         ; CODE XREF: sub_4303A0+F7↑p
                                         ; sub_431290+1E↓p ...
 
 var_1C          = dword ptr -1Ch
@@ -74251,36 +74258,36 @@ var_4           = dword ptr -4
                 jmp     ds:jpt_43061E[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_430625:                             ; CODE XREF: sub_4305C0+5E↑j
+loc_430625:                             ; CODE XREF: QGApp_GiveStartingKit+5E↑j
                                         ; DATA XREF: .text:jpt_43061E↓o
                 mov     [esp+2Ch+var_18], ebx ; jumptable 0043061E case 1
                 jmp     short def_43061E ; jumptable 0043061E default case
 ; ---------------------------------------------------------------------------
 
-loc_43062B:                             ; CODE XREF: sub_4305C0+5E↑j
+loc_43062B:                             ; CODE XREF: QGApp_GiveStartingKit+5E↑j
                                         ; DATA XREF: .text:jpt_43061E↓o
                 mov     [esp+2Ch+var_18], esi ; jumptable 0043061E case 2
                 jmp     short def_43061E ; jumptable 0043061E default case
 ; ---------------------------------------------------------------------------
 
-loc_430631:                             ; CODE XREF: sub_4305C0+5E↑j
+loc_430631:                             ; CODE XREF: QGApp_GiveStartingKit+5E↑j
                                         ; DATA XREF: .text:jpt_43061E↓o
                 mov     [esp+2Ch+var_18], 8 ; jumptable 0043061E case 5
                 jmp     short def_43061E ; jumptable 0043061E default case
 ; ---------------------------------------------------------------------------
 
-loc_43063B:                             ; CODE XREF: sub_4305C0+5E↑j
+loc_43063B:                             ; CODE XREF: QGApp_GiveStartingKit+5E↑j
                                         ; DATA XREF: .text:jpt_43061E↓o
                 mov     [esp+2Ch+var_18], edi ; jumptable 0043061E case 3
                 jmp     short def_43061E ; jumptable 0043061E default case
 ; ---------------------------------------------------------------------------
 
-loc_430641:                             ; CODE XREF: sub_4305C0+5E↑j
+loc_430641:                             ; CODE XREF: QGApp_GiveStartingKit+5E↑j
                                         ; DATA XREF: .text:jpt_43061E↓o
                 mov     [esp+2Ch+var_18], 21h ; '!' ; jumptable 0043061E case 4
 
-def_43061E:                             ; CODE XREF: sub_4305C0+5C↑j
-                                        ; sub_4305C0+69↑j ...
+def_43061E:                             ; CODE XREF: QGApp_GiveStartingKit+5C↑j
+                                        ; QGApp_GiveStartingKit+69↑j ...
                 mov     edx, [esp+2Ch+var_1C] ; jumptable 0043061E default case
                 or      ebp, 0FFFFFFFFh
                 cmp     dword ptr [edx+50h], 5
@@ -74301,10 +74308,10 @@ def_43061E:                             ; CODE XREF: sub_4305C0+5C↑j
                 jmp     short loc_430691
 ; ---------------------------------------------------------------------------
 
-loc_43068F:                             ; CODE XREF: sub_4305C0+B8↑j
+loc_43068F:                             ; CODE XREF: QGApp_GiveStartingKit+B8↑j
                 xor     eax, eax
 
-loc_430691:                             ; CODE XREF: sub_4305C0+CD↑j
+loc_430691:                             ; CODE XREF: QGApp_GiveStartingKit+CD↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74318,7 +74325,7 @@ loc_430691:                             ; CODE XREF: sub_4305C0+CD↑j
                 jmp     ds:jpt_4306B6[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4306BD:                             ; CODE XREF: sub_4305C0+F6↑j
+loc_4306BD:                             ; CODE XREF: QGApp_GiveStartingKit+F6↑j
                                         ; DATA XREF: .text:jpt_4306B6↓o
                 push    24h ; '$'       ; jumptable 004306B6 case 1
                 push    offset g_heap_QGInventoryItem
@@ -74336,17 +74343,17 @@ loc_4306BD:                             ; CODE XREF: sub_4305C0+F6↑j
                 jmp     short loc_4306ED
 ; ---------------------------------------------------------------------------
 
-loc_4306EB:                             ; CODE XREF: sub_4305C0+117↑j
+loc_4306EB:                             ; CODE XREF: QGApp_GiveStartingKit+117↑j
                 xor     eax, eax
 
-loc_4306ED:                             ; CODE XREF: sub_4305C0+129↑j
+loc_4306ED:                             ; CODE XREF: QGApp_GiveStartingKit+129↑j
                 mov     ecx, g_talkMgr
                 mov     [esp+2Ch+var_4], ebp
                 mov     [ecx+0C7Ch], eax
                 jmp     loc_430BFB
 ; ---------------------------------------------------------------------------
 
-loc_430702:                             ; CODE XREF: sub_4305C0+F6↑j
+loc_430702:                             ; CODE XREF: QGApp_GiveStartingKit+F6↑j
                                         ; DATA XREF: .text:jpt_4306B6↓o
                 push    24h ; '$'       ; jumptable 004306B6 case 2
                 push    offset g_heap_QGInventoryItem
@@ -74364,10 +74371,10 @@ loc_430702:                             ; CODE XREF: sub_4305C0+F6↑j
                 jmp     short loc_430736
 ; ---------------------------------------------------------------------------
 
-loc_430734:                             ; CODE XREF: sub_4305C0+160↑j
+loc_430734:                             ; CODE XREF: QGApp_GiveStartingKit+160↑j
                 xor     eax, eax
 
-loc_430736:                             ; CODE XREF: sub_4305C0+172↑j
+loc_430736:                             ; CODE XREF: QGApp_GiveStartingKit+172↑j
                 mov     edx, g_talkMgr
                 push    0
                 push    eax
@@ -74391,7 +74398,7 @@ loc_430736:                             ; CODE XREF: sub_4305C0+172↑j
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
-loc_43078D:                             ; CODE XREF: sub_4305C0+F6↑j
+loc_43078D:                             ; CODE XREF: QGApp_GiveStartingKit+F6↑j
                                         ; DATA XREF: .text:jpt_4306B6↓o
                 push    24h ; '$'       ; jumptable 004306B6 case 5
                 push    offset g_heap_QGInventoryItem
@@ -74409,10 +74416,10 @@ loc_43078D:                             ; CODE XREF: sub_4305C0+F6↑j
                 jmp     short loc_4307C1
 ; ---------------------------------------------------------------------------
 
-loc_4307BF:                             ; CODE XREF: sub_4305C0+1EB↑j
+loc_4307BF:                             ; CODE XREF: QGApp_GiveStartingKit+1EB↑j
                 xor     eax, eax
 
-loc_4307C1:                             ; CODE XREF: sub_4305C0+1FD↑j
+loc_4307C1:                             ; CODE XREF: QGApp_GiveStartingKit+1FD↑j
                 mov     ecx, g_talkMgr
                 push    0
                 push    eax
@@ -74436,10 +74443,10 @@ loc_4307C1:                             ; CODE XREF: sub_4305C0+1FD↑j
                 jmp     short loc_430813
 ; ---------------------------------------------------------------------------
 
-loc_430811:                             ; CODE XREF: sub_4305C0+23D↑j
+loc_430811:                             ; CODE XREF: QGApp_GiveStartingKit+23D↑j
                 xor     eax, eax
 
-loc_430813:                             ; CODE XREF: sub_4305C0+24F↑j
+loc_430813:                             ; CODE XREF: QGApp_GiveStartingKit+24F↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74461,7 +74468,7 @@ loc_430813:                             ; CODE XREF: sub_4305C0+24F↑j
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
-loc_43085E:                             ; CODE XREF: sub_4305C0+F6↑j
+loc_43085E:                             ; CODE XREF: QGApp_GiveStartingKit+F6↑j
                                         ; DATA XREF: .text:jpt_4306B6↓o
                 push    24h ; '$'       ; jumptable 004306B6 case 3
                 push    offset g_heap_QGInventoryItem
@@ -74479,10 +74486,10 @@ loc_43085E:                             ; CODE XREF: sub_4305C0+F6↑j
                 jmp     short loc_430891
 ; ---------------------------------------------------------------------------
 
-loc_43088F:                             ; CODE XREF: sub_4305C0+2BC↑j
+loc_43088F:                             ; CODE XREF: QGApp_GiveStartingKit+2BC↑j
                 xor     eax, eax
 
-loc_430891:                             ; CODE XREF: sub_4305C0+2CD↑j
+loc_430891:                             ; CODE XREF: QGApp_GiveStartingKit+2CD↑j
                 mov     edx, g_talkMgr
                 push    0
                 push    eax
@@ -74506,10 +74513,10 @@ loc_430891:                             ; CODE XREF: sub_4305C0+2CD↑j
                 jmp     short loc_4308E3
 ; ---------------------------------------------------------------------------
 
-loc_4308E1:                             ; CODE XREF: sub_4305C0+30D↑j
+loc_4308E1:                             ; CODE XREF: QGApp_GiveStartingKit+30D↑j
                 xor     eax, eax
 
-loc_4308E3:                             ; CODE XREF: sub_4305C0+31F↑j
+loc_4308E3:                             ; CODE XREF: QGApp_GiveStartingKit+31F↑j
                 mov     ecx, g_talkMgr
                 push    0
                 push    eax
@@ -74533,10 +74540,10 @@ loc_4308E3:                             ; CODE XREF: sub_4305C0+31F↑j
                 jmp     short loc_430935
 ; ---------------------------------------------------------------------------
 
-loc_430933:                             ; CODE XREF: sub_4305C0+35F↑j
+loc_430933:                             ; CODE XREF: QGApp_GiveStartingKit+35F↑j
                 xor     eax, eax
 
-loc_430935:                             ; CODE XREF: sub_4305C0+371↑j
+loc_430935:                             ; CODE XREF: QGApp_GiveStartingKit+371↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74558,10 +74565,10 @@ loc_430935:                             ; CODE XREF: sub_4305C0+371↑j
                 jmp     short loc_43097B
 ; ---------------------------------------------------------------------------
 
-loc_430979:                             ; CODE XREF: sub_4305C0+3A5↑j
+loc_430979:                             ; CODE XREF: QGApp_GiveStartingKit+3A5↑j
                 xor     eax, eax
 
-loc_43097B:                             ; CODE XREF: sub_4305C0+3B7↑j
+loc_43097B:                             ; CODE XREF: QGApp_GiveStartingKit+3B7↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74583,7 +74590,7 @@ loc_43097B:                             ; CODE XREF: sub_4305C0+3B7↑j
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
-loc_4309C6:                             ; CODE XREF: sub_4305C0+F6↑j
+loc_4309C6:                             ; CODE XREF: QGApp_GiveStartingKit+F6↑j
                                         ; DATA XREF: .text:jpt_4306B6↓o
                 push    24h ; '$'       ; jumptable 004306B6 case 4
                 push    offset g_heap_QGInventoryItem
@@ -74601,10 +74608,10 @@ loc_4309C6:                             ; CODE XREF: sub_4305C0+F6↑j
                 jmp     short loc_4309FA
 ; ---------------------------------------------------------------------------
 
-loc_4309F8:                             ; CODE XREF: sub_4305C0+424↑j
+loc_4309F8:                             ; CODE XREF: QGApp_GiveStartingKit+424↑j
                 xor     eax, eax
 
-loc_4309FA:                             ; CODE XREF: sub_4305C0+436↑j
+loc_4309FA:                             ; CODE XREF: QGApp_GiveStartingKit+436↑j
                 mov     edx, g_talkMgr
                 push    0
                 push    eax
@@ -74628,10 +74635,10 @@ loc_4309FA:                             ; CODE XREF: sub_4305C0+436↑j
                 jmp     short loc_430A4C
 ; ---------------------------------------------------------------------------
 
-loc_430A4A:                             ; CODE XREF: sub_4305C0+476↑j
+loc_430A4A:                             ; CODE XREF: QGApp_GiveStartingKit+476↑j
                 xor     eax, eax
 
-loc_430A4C:                             ; CODE XREF: sub_4305C0+488↑j
+loc_430A4C:                             ; CODE XREF: QGApp_GiveStartingKit+488↑j
                 mov     ecx, g_talkMgr
                 push    0
                 push    eax
@@ -74655,10 +74662,10 @@ loc_430A4C:                             ; CODE XREF: sub_4305C0+488↑j
                 jmp     short loc_430A9E
 ; ---------------------------------------------------------------------------
 
-loc_430A9C:                             ; CODE XREF: sub_4305C0+4C8↑j
+loc_430A9C:                             ; CODE XREF: QGApp_GiveStartingKit+4C8↑j
                 xor     eax, eax
 
-loc_430A9E:                             ; CODE XREF: sub_4305C0+4DA↑j
+loc_430A9E:                             ; CODE XREF: QGApp_GiveStartingKit+4DA↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74680,10 +74687,10 @@ loc_430A9E:                             ; CODE XREF: sub_4305C0+4DA↑j
                 jmp     short loc_430AE4
 ; ---------------------------------------------------------------------------
 
-loc_430AE2:                             ; CODE XREF: sub_4305C0+50E↑j
+loc_430AE2:                             ; CODE XREF: QGApp_GiveStartingKit+50E↑j
                 xor     eax, eax
 
-loc_430AE4:                             ; CODE XREF: sub_4305C0+520↑j
+loc_430AE4:                             ; CODE XREF: QGApp_GiveStartingKit+520↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74705,7 +74712,7 @@ loc_430AE4:                             ; CODE XREF: sub_4305C0+520↑j
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
-def_4306B6:                             ; CODE XREF: sub_4305C0+F0↑j
+def_4306B6:                             ; CODE XREF: QGApp_GiveStartingKit+F0↑j
                 push    24h ; '$'       ; jumptable 004306B6 default case
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74722,10 +74729,10 @@ def_4306B6:                             ; CODE XREF: sub_4305C0+F0↑j
                 jmp     short loc_430B63
 ; ---------------------------------------------------------------------------
 
-loc_430B61:                             ; CODE XREF: sub_4305C0+58D↑j
+loc_430B61:                             ; CODE XREF: QGApp_GiveStartingKit+58D↑j
                 xor     eax, eax
 
-loc_430B63:                             ; CODE XREF: sub_4305C0+59F↑j
+loc_430B63:                             ; CODE XREF: QGApp_GiveStartingKit+59F↑j
                 mov     edx, g_talkMgr
                 push    0
                 push    eax
@@ -74749,10 +74756,10 @@ loc_430B63:                             ; CODE XREF: sub_4305C0+59F↑j
                 jmp     short loc_430BB1
 ; ---------------------------------------------------------------------------
 
-loc_430BAF:                             ; CODE XREF: sub_4305C0+5DB↑j
+loc_430BAF:                             ; CODE XREF: QGApp_GiveStartingKit+5DB↑j
                 xor     eax, eax
 
-loc_430BB1:                             ; CODE XREF: sub_4305C0+5ED↑j
+loc_430BB1:                             ; CODE XREF: QGApp_GiveStartingKit+5ED↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74774,15 +74781,15 @@ loc_430BB1:                             ; CODE XREF: sub_4305C0+5ED↑j
                 jmp     short loc_430BF7
 ; ---------------------------------------------------------------------------
 
-loc_430BF5:                             ; CODE XREF: sub_4305C0+1B2↑j
-                                        ; sub_4305C0+283↑j ...
+loc_430BF5:                             ; CODE XREF: QGApp_GiveStartingKit+1B2↑j
+                                        ; QGApp_GiveStartingKit+283↑j ...
                 xor     eax, eax
 
-loc_430BF7:                             ; CODE XREF: sub_4305C0+1C8↑j
-                                        ; sub_4305C0+299↑j ...
+loc_430BF7:                             ; CODE XREF: QGApp_GiveStartingKit+1C8↑j
+                                        ; QGApp_GiveStartingKit+299↑j ...
                 mov     [esp+2Ch+var_4], ebp
 
-loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
+loc_430BFB:                             ; CODE XREF: QGApp_GiveStartingKit+13D↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74807,10 +74814,10 @@ loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
                 jmp     short loc_430C49
 ; ---------------------------------------------------------------------------
 
-loc_430C47:                             ; CODE XREF: sub_4305C0+673↑j
+loc_430C47:                             ; CODE XREF: QGApp_GiveStartingKit+673↑j
                 xor     eax, eax
 
-loc_430C49:                             ; CODE XREF: sub_4305C0+685↑j
+loc_430C49:                             ; CODE XREF: QGApp_GiveStartingKit+685↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74832,10 +74839,10 @@ loc_430C49:                             ; CODE XREF: sub_4305C0+685↑j
                 jmp     short loc_430C8F
 ; ---------------------------------------------------------------------------
 
-loc_430C8D:                             ; CODE XREF: sub_4305C0+6B9↑j
+loc_430C8D:                             ; CODE XREF: QGApp_GiveStartingKit+6B9↑j
                 xor     eax, eax
 
-loc_430C8F:                             ; CODE XREF: sub_4305C0+6CB↑j
+loc_430C8F:                             ; CODE XREF: QGApp_GiveStartingKit+6CB↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74857,10 +74864,10 @@ loc_430C8F:                             ; CODE XREF: sub_4305C0+6CB↑j
                 jmp     short loc_430CD5
 ; ---------------------------------------------------------------------------
 
-loc_430CD3:                             ; CODE XREF: sub_4305C0+6FF↑j
+loc_430CD3:                             ; CODE XREF: QGApp_GiveStartingKit+6FF↑j
                 xor     eax, eax
 
-loc_430CD5:                             ; CODE XREF: sub_4305C0+711↑j
+loc_430CD5:                             ; CODE XREF: QGApp_GiveStartingKit+711↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74873,7 +74880,7 @@ loc_430CD5:                             ; CODE XREF: sub_4305C0+711↑j
                 cmp     eax, 3
                 jnz     short loc_430D40
 
-loc_430CFA:                             ; CODE XREF: sub_4305C0+733↑j
+loc_430CFA:                             ; CODE XREF: QGApp_GiveStartingKit+733↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74890,18 +74897,18 @@ loc_430CFA:                             ; CODE XREF: sub_4305C0+733↑j
                 jmp     short loc_430D2E
 ; ---------------------------------------------------------------------------
 
-loc_430D2C:                             ; CODE XREF: sub_4305C0+758↑j
+loc_430D2C:                             ; CODE XREF: QGApp_GiveStartingKit+758↑j
                 xor     eax, eax
 
-loc_430D2E:                             ; CODE XREF: sub_4305C0+76A↑j
+loc_430D2E:                             ; CODE XREF: QGApp_GiveStartingKit+76A↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 call    QGInventory_InsertStack
 
-loc_430D40:                             ; CODE XREF: sub_4305C0+94↑j
-                                        ; sub_4305C0+653↑j ...
+loc_430D40:                             ; CODE XREF: QGApp_GiveStartingKit+94↑j
+                                        ; QGApp_GiveStartingKit+653↑j ...
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74918,10 +74925,10 @@ loc_430D40:                             ; CODE XREF: sub_4305C0+94↑j
                 jmp     short loc_430D74
 ; ---------------------------------------------------------------------------
 
-loc_430D72:                             ; CODE XREF: sub_4305C0+79E↑j
+loc_430D72:                             ; CODE XREF: QGApp_GiveStartingKit+79E↑j
                 xor     eax, eax
 
-loc_430D74:                             ; CODE XREF: sub_4305C0+7B0↑j
+loc_430D74:                             ; CODE XREF: QGApp_GiveStartingKit+7B0↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74943,10 +74950,10 @@ loc_430D74:                             ; CODE XREF: sub_4305C0+7B0↑j
                 jmp     short loc_430DBA
 ; ---------------------------------------------------------------------------
 
-loc_430DB8:                             ; CODE XREF: sub_4305C0+7E4↑j
+loc_430DB8:                             ; CODE XREF: QGApp_GiveStartingKit+7E4↑j
                 xor     eax, eax
 
-loc_430DBA:                             ; CODE XREF: sub_4305C0+7F6↑j
+loc_430DBA:                             ; CODE XREF: QGApp_GiveStartingKit+7F6↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
@@ -74962,7 +74969,7 @@ loc_430DBA:                             ; CODE XREF: sub_4305C0+7F6↑j
                 mov     [eax+5F8h], edx
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
 
-loc_430DF7:                             ; CODE XREF: sub_4305C0+819↑j
+loc_430DF7:                             ; CODE XREF: QGApp_GiveStartingKit+819↑j
                 mov     eax, [eax+5FCh]
                 test    eax, eax
                 jz      short loc_430E28
@@ -74973,8 +74980,8 @@ loc_430DF7:                             ; CODE XREF: sub_4305C0+819↑j
                 jg      short loc_430E19
                 mov     edx, 32h ; '2'
 
-loc_430E19:                             ; CODE XREF: sub_4305C0+84B↑j
-                                        ; sub_4305C0+852↑j
+loc_430E19:                             ; CODE XREF: QGApp_GiveStartingKit+84B↑j
+                                        ; QGApp_GiveStartingKit+852↑j
                 mov     ecx, g_inventory
                 push    0
                 push    edx
@@ -74982,7 +74989,7 @@ loc_430E19:                             ; CODE XREF: sub_4305C0+84B↑j
                 mov     esi, [ecx]
                 call    dword ptr [esi+10h]
 
-loc_430E28:                             ; CODE XREF: sub_4305C0+83F↑j
+loc_430E28:                             ; CODE XREF: QGApp_GiveStartingKit+83F↑j
                 mov     ebx, [esp+2Ch+var_1C]
                 mov     eax, [ebx+12Ch]
                 lea     esi, [ebx+12Ch]
@@ -74990,7 +74997,7 @@ loc_430E28:                             ; CODE XREF: sub_4305C0+83F↑j
                 jz      short loc_430E94
                 mov     edi, 1Ah
 
-loc_430E41:                             ; CODE XREF: sub_4305C0+8D2↓j
+loc_430E41:                             ; CODE XREF: QGApp_GiveStartingKit+8D2↓j
                 mov     eax, [esi+4]
                 test    eax, eax
                 jle     short loc_430E8A
@@ -75012,23 +75019,23 @@ loc_430E41:                             ; CODE XREF: sub_4305C0+8D2↓j
                 jmp     short loc_430E78
 ; ---------------------------------------------------------------------------
 
-loc_430E76:                             ; CODE XREF: sub_4305C0+8A2↑j
+loc_430E76:                             ; CODE XREF: QGApp_GiveStartingKit+8A2↑j
                 xor     eax, eax
 
-loc_430E78:                             ; CODE XREF: sub_4305C0+8B4↑j
+loc_430E78:                             ; CODE XREF: QGApp_GiveStartingKit+8B4↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 call    QGInventory_InsertStack
 
-loc_430E8A:                             ; CODE XREF: sub_4305C0+886↑j
+loc_430E8A:                             ; CODE XREF: QGApp_GiveStartingKit+886↑j
                 mov     eax, [esi+8]
                 add     esi, 8
                 test    eax, eax
                 jnz     short loc_430E41
 
-loc_430E94:                             ; CODE XREF: sub_4305C0+87A↑j
+loc_430E94:                             ; CODE XREF: QGApp_GiveStartingKit+87A↑j
                 push    5B0h
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -75049,10 +75056,10 @@ loc_430E94:                             ; CODE XREF: sub_4305C0+87A↑j
                 jmp     short loc_430ED7
 ; ---------------------------------------------------------------------------
 
-loc_430ED5:                             ; CODE XREF: sub_4305C0+8EF↑j
+loc_430ED5:                             ; CODE XREF: QGApp_GiveStartingKit+8EF↑j
                 xor     eax, eax
 
-loc_430ED7:                             ; CODE XREF: sub_4305C0+913↑j
+loc_430ED7:                             ; CODE XREF: QGApp_GiveStartingKit+913↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+2Ch+var_4], ebp
                 mov     [edx+144h], eax
@@ -75089,7 +75096,7 @@ loc_430ED7:                             ; CODE XREF: sub_4305C0+913↑j
                 sub     edi, edx
                 lea     ecx, [edx-1]
 
-loc_430F58:                             ; CODE XREF: sub_4305C0+9A2↓j
+loc_430F58:                             ; CODE XREF: QGApp_GiveStartingKit+9A2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edi+ecx]
@@ -75112,7 +75119,7 @@ loc_430F58:                             ; CODE XREF: sub_4305C0+9A2↓j
                 xor     edi, edi
                 mov     ebp, [eax+2Ch]
 
-loc_430F89:                             ; CODE XREF: sub_4305C0+9EA↓j
+loc_430F89:                             ; CODE XREF: QGApp_GiveStartingKit+9EA↓j
                 mov     eax, [ebx+11Ch]
                 mov     edx, edi
                 add     edx, eax
@@ -75129,7 +75136,7 @@ loc_430F89:                             ; CODE XREF: sub_4305C0+9EA↓j
                 jmp     short loc_431024
 ; ---------------------------------------------------------------------------
 
-loc_430FAE:                             ; CODE XREF: sub_4305C0+964↑j
+loc_430FAE:                             ; CODE XREF: QGApp_GiveStartingKit+964↑j
                 mov     eax, [eax+144h]
                 mov     edx, [ebx+54h]
                 add     eax, 0C0h
@@ -75137,7 +75144,7 @@ loc_430FAE:                             ; CODE XREF: sub_4305C0+964↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_430FC7:                             ; CODE XREF: sub_4305C0+A11↓j
+loc_430FC7:                             ; CODE XREF: QGApp_GiveStartingKit+A11↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -75160,7 +75167,7 @@ loc_430FC7:                             ; CODE XREF: sub_4305C0+A11↓j
                 mov     ebx, [eax+2Ch]
                 lea     ebp, [ecx+80h]
 
-loc_431008:                             ; CODE XREF: sub_4305C0+A62↓j
+loc_431008:                             ; CODE XREF: QGApp_GiveStartingKit+A62↓j
                 mov     edx, [ebp+0]
                 mov     ecx, [edi+4]
                 mov     eax, [edx+3Ch]
@@ -75174,8 +75181,8 @@ loc_431008:                             ; CODE XREF: sub_4305C0+A62↓j
                 test    eax, eax
                 jge     short loc_431008
 
-loc_431024:                             ; CODE XREF: sub_4305C0+9EC↑j
-                                        ; sub_4305C0+A32↑j
+loc_431024:                             ; CODE XREF: QGApp_GiveStartingKit+9EC↑j
+                                        ; QGApp_GiveStartingKit+A32↑j
                 mov     ebx, [esi]
                 push    0Dh
                 mov     ecx, esi
@@ -75199,10 +75206,10 @@ loc_431024:                             ; CODE XREF: sub_4305C0+9EC↑j
                 jmp     short loc_431067
 ; ---------------------------------------------------------------------------
 
-loc_431065:                             ; CODE XREF: sub_4305C0+A91↑j
+loc_431065:                             ; CODE XREF: QGApp_GiveStartingKit+A91↑j
                 xor     eax, eax
 
-loc_431067:                             ; CODE XREF: sub_4305C0+AA3↑j
+loc_431067:                             ; CODE XREF: QGApp_GiveStartingKit+AA3↑j
                 mov     edx, g_talkMgr
                 push    0
                 push    eax
@@ -75211,7 +75218,7 @@ loc_431067:                             ; CODE XREF: sub_4305C0+AA3↑j
                 mov     ecx, g_inventory
                 call    QGInventory_InsertStack
 
-loc_431089:                             ; CODE XREF: sub_4305C0+A71↑j
+loc_431089:                             ; CODE XREF: QGApp_GiveStartingKit+A71↑j
                 push    8
                 mov     ecx, esi
                 call    edi
@@ -75220,7 +75227,7 @@ loc_431089:                             ; CODE XREF: sub_4305C0+A71↑j
                 mov     ebp, [ebx+64h]
                 xor     edi, edi
 
-loc_431098:                             ; CODE XREF: sub_4305C0+AE3↓j
+loc_431098:                             ; CODE XREF: QGApp_GiveStartingKit+AE3↓j
                 push    0
                 push    edi
                 mov     ecx, esi
@@ -75231,26 +75238,26 @@ loc_431098:                             ; CODE XREF: sub_4305C0+AE3↓j
                 jmp     loc_431167
 ; ---------------------------------------------------------------------------
 
-loc_4310AA:                             ; CODE XREF: sub_4305C0+AD1↑j
+loc_4310AA:                             ; CODE XREF: QGApp_GiveStartingKit+AD1↑j
                 mov     eax, [esp+2Ch+var_1C]
-                mov     edi, offset dword_556710
+                mov     edi, offset g_startSpellsOther
                 cmp     dword ptr [eax+11Ch], 5
                 jnz     short loc_4310C3
                 mov     edi, offset dword_566600
                 jmp     short loc_4310CF
 ; ---------------------------------------------------------------------------
 
-loc_4310C3:                             ; CODE XREF: sub_4305C0+AFA↑j
+loc_4310C3:                             ; CODE XREF: QGApp_GiveStartingKit+AFA↑j
                 test    byte ptr [esp+2Ch+var_18], 2
                 jz      short loc_4310CF
-                mov     edi, offset dword_556698
+                mov     edi, offset g_startSpellsMage
 
-loc_4310CF:                             ; CODE XREF: sub_4305C0+B01↑j
-                                        ; sub_4305C0+B08↑j
+loc_4310CF:                             ; CODE XREF: QGApp_GiveStartingKit+B01↑j
+                                        ; QGApp_GiveStartingKit+B08↑j
                 mov     ebx, [ebx+64h]
                 xor     ebp, ebp
 
-loc_4310D4:                             ; CODE XREF: sub_4305C0+B44↓j
+loc_4310D4:                             ; CODE XREF: QGApp_GiveStartingKit+B44↓j
                 mov     ecx, [edi]
                 push    ecx
                 push    ebp
@@ -75263,7 +75270,7 @@ loc_4310D4:                             ; CODE XREF: sub_4305C0+B44↓j
                 jge     short loc_4310EF
                 mov     dword ptr [edi], 0C8h
 
-loc_4310EF:                             ; CODE XREF: sub_4305C0+B27↑j
+loc_4310EF:                             ; CODE XREF: QGApp_GiveStartingKit+B27↑j
                 mov     edx, [edi]
                 mov     eax, [esi]
                 push    edx
@@ -75271,7 +75278,7 @@ loc_4310EF:                             ; CODE XREF: sub_4305C0+B27↑j
                 mov     ecx, esi
                 call    dword ptr [eax+88h]
 
-loc_4310FD:                             ; CODE XREF: sub_4305C0+B20↑j
+loc_4310FD:                             ; CODE XREF: QGApp_GiveStartingKit+B20↑j
                 inc     ebp
                 add     edi, 4
                 cmp     ebp, 1Dh
@@ -75300,8 +75307,8 @@ loc_4310FD:                             ; CODE XREF: sub_4305C0+B20↑j
                 mov     ecx, g_talkMgr
                 mov     [ecx+0C88h], eax
 
-loc_431167:                             ; CODE XREF: sub_4305C0+AE5↑j
-                                        ; sub_4305C0+B4B↑j
+loc_431167:                             ; CODE XREF: QGApp_GiveStartingKit+AE5↑j
+                                        ; QGApp_GiveStartingKit+B4B↑j
                 mov     edi, [esi]
                 push    3FF00000h
                 push    0
@@ -75337,7 +75344,7 @@ loc_431167:                             ; CODE XREF: sub_4305C0+AE5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4311D3:                             ; CODE XREF: sub_4305C0+BE7↑j
+loc_4311D3:                             ; CODE XREF: QGApp_GiveStartingKit+BE7↑j
                 cmp     esi, 1
                 jnz     short loc_43120F
                 mov     ecx, g_worldMgr
@@ -75355,7 +75362,7 @@ loc_4311D3:                             ; CODE XREF: sub_4305C0+BE7↑j
                 jmp     short loc_43123D
 ; ---------------------------------------------------------------------------
 
-loc_43120F:                             ; CODE XREF: sub_4305C0+C16↑j
+loc_43120F:                             ; CODE XREF: QGApp_GiveStartingKit+C16↑j
                 push    88h
                 push    offset g_heap_QGPage
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -75369,12 +75376,12 @@ loc_43120F:                             ; CODE XREF: sub_4305C0+C16↑j
                 jmp     short loc_43123D
 ; ---------------------------------------------------------------------------
 
-loc_43123B:                             ; CODE XREF: sub_4305C0+C44↑j
-                                        ; sub_4305C0+C70↑j
+loc_43123B:                             ; CODE XREF: QGApp_GiveStartingKit+C44↑j
+                                        ; QGApp_GiveStartingKit+C70↑j
                 xor     eax, eax
 
-loc_43123D:                             ; CODE XREF: sub_4305C0+C4D↑j
-                                        ; sub_4305C0+C79↑j
+loc_43123D:                             ; CODE XREF: QGApp_GiveStartingKit+C4D↑j
+                                        ; QGApp_GiveStartingKit+C79↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -75389,16 +75396,16 @@ loc_43123D:                             ; CODE XREF: sub_4305C0+C4D↑j
                 add     esp, 1Ch
                 retn
 ; } // starts at 4305C0
-sub_4305C0      endp
+QGApp_GiveStartingKit endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_43061E      dd offset loc_430625    ; DATA XREF: sub_4305C0+5E↑r
+jpt_43061E      dd offset loc_430625    ; DATA XREF: QGApp_GiveStartingKit+5E↑r
                 dd offset loc_43062B    ; jump table for switch statement
                 dd offset loc_43063B
                 dd offset loc_430641
                 dd offset loc_430631
-jpt_4306B6      dd offset loc_4306BD    ; DATA XREF: sub_4305C0+F6↑r
+jpt_4306B6      dd offset loc_4306BD    ; DATA XREF: QGApp_GiveStartingKit+F6↑r
                 dd offset loc_430702    ; jump table for switch statement
                 dd offset loc_43085E
                 dd offset loc_4309C6
@@ -75425,7 +75432,7 @@ loc_43129F:                             ; CODE XREF: sub_431290+B↑j
                 cmp     dword ptr [eax+4C0h], 2
                 jnz     short locret_4312BD
                 mov     ecx, dword_566674
-                call    sub_4305C0
+                call    QGApp_GiveStartingKit
                 mov     dword_566674, 0
 
 locret_4312BD:                          ; CODE XREF: sub_431290+16↑j
@@ -75479,7 +75486,7 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jnz     short loc_431330
                 mov     ecx, ebx
-                call    sub_4305C0
+                call    QGApp_GiveStartingKit
                 jmp     loc_43172B
 ; ---------------------------------------------------------------------------
 
@@ -75613,11 +75620,11 @@ loc_43145E:                             ; CODE XREF: sub_4312C0+17C↑j
                 cmp     ecx, eax
                 jnz     short loc_4314D1
                 mov     edx, [ebx+120h]
-                mov     esi, offset dword_556698
+                mov     esi, offset g_startSpellsMage
                 and     edx, 2
                 cmp     dl, 1
                 jz      short loc_4314BF
-                mov     esi, offset dword_556710
+                mov     esi, offset g_startSpellsOther
 
 loc_4314BF:                             ; CODE XREF: sub_4312C0+1F8↑j
                 mov     ecx, 1Dh
@@ -86470,7 +86477,7 @@ QGAnimCtl_BindClass proc near           ; CODE XREF: QGCharacter_SetupAppearance
                 mov     eax, [ecx+18h]
                 mov     edx, [eax+1Ch]
                 movsx   eax, ds:g_objectClass[edx]
-                mov     edx, off_556AA0[eax*4]
+                mov     edx, g_animClassRecords[eax*4]
                 mov     [ecx+8Ch], edx
                 mov     eax, g_classSequences[eax*4]
                 mov     [ecx+48h], eax
@@ -86977,7 +86984,7 @@ sub_438590      endp
 
 
 sub_438600      proc near               ; CODE XREF: sub_41D750+646↑p
-                                        ; sub_428A20+90F↑p ...
+                                        ; QGMonster_TickCommand+90F↑p ...
                 mov     edx, [ecx+8Ch]
                 push    esi
                 xor     esi, esi
@@ -87016,8 +87023,8 @@ sub_438600      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_438650      proc near               ; CODE XREF: sub_428A20+91E↑p
-                                        ; sub_428A20+943↑p ...
+sub_438650      proc near               ; CODE XREF: QGMonster_TickCommand+91E↑p
+                                        ; QGMonster_TickCommand+943↑p ...
                 mov     edx, [ecx+8Ch]
                 push    esi
                 xor     esi, esi
@@ -119886,7 +119893,7 @@ sub_44D4B0      endp
 
 
 sub_44D4E0      proc near               ; CODE XREF: sub_44DA50+1777↓p
-                                        ; sub_4B0520+B0↓p
+                                        ; QGHero_OnStrike+B0↓p
 
 var_3C          = dword ptr -3Ch
 var_38          = dword ptr -38h
@@ -120166,7 +120173,7 @@ sub_44D690      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_44D7A0      proc near               ; CODE XREF: sub_4C2910+A6↓p
+sub_44D7A0      proc near               ; CODE XREF: QGStats_AddEffect+A6↓p
 
 arg_0           = dword ptr  4
 
@@ -153006,7 +153013,7 @@ loc_462090:                             ; DATA XREF: .rdata:off_50A408↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4620A0      proc near               ; CODE XREF: sub_4305C0+37↑p
+sub_4620A0      proc near               ; CODE XREF: QGApp_GiveStartingKit+37↑p
                                         ; sub_461200+14F↑p
 
 var_C0          = byte ptr -0C0h
@@ -180620,7 +180627,7 @@ sub_474490      endp
 ; QGInventoryItem(id, count, kind): list node (+0x14 id, +0x18 count, +0x1C kind), 0x24 bytes in g_heap_QGInventoryItem
 
 QGInventoryItem_ctor proc near          ; CODE XREF: sub_420A90+D2↑p
-                                        ; sub_4305C0+C8↑p ...
+                                        ; QGApp_GiveStartingKit+C8↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181377,8 +181384,8 @@ QGInventory_GetItemInfo endp
 
 ; (stack, flag): appends a new stack to the item list, or merges the count into an existing one with the same id and kind (count capped at 0xFFFF)
 
-QGInventory_InsertStack proc near       ; CODE XREF: sub_4305C0+DE↑p
-                                        ; sub_4305C0+18F↑p ...
+QGInventory_InsertStack proc near       ; CODE XREF: QGApp_GiveStartingKit+DE↑p
+                                        ; QGApp_GiveStartingKit+18F↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -236416,7 +236423,7 @@ sub_496810      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_496850      proc near               ; CODE XREF: sub_4305C0+C48↑p
+sub_496850      proc near               ; CODE XREF: QGApp_GiveStartingKit+C48↑p
 
 var_48          = dword ptr -48h
 var_44          = dword ptr -44h
@@ -238830,7 +238837,7 @@ sub_4982F0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_498350      proc near               ; CODE XREF: sub_4305C0+C74↑p
+sub_498350      proc near               ; CODE XREF: QGApp_GiveStartingKit+C74↑p
 
 var_48          = dword ptr -48h
 var_44          = dword ptr -44h
@@ -271629,7 +271636,7 @@ sub_4AFA10      endp
 
 ; QGPlayer: 0x5B0 bytes at g_app+0x144 (base sub_4AB280). +0x10 secondary vtable QGPlayer_sub_vtbl (slot +0xD8 returns [this+0x578+0x10] = the QGHeroChar), +0x58C/+0x590 input-lock counters, hero name copied to +0xC0, +0x588 QGHeroChar*
 
-QGPlayer_ctor   proc near               ; CODE XREF: sub_4305C0+90E↑p
+QGPlayer_ctor   proc near               ; CODE XREF: QGApp_GiveStartingKit+90E↑p
                                         ; sub_4616F0+E9↑p
 
 var_10          = dword ptr -10h
@@ -272315,14 +272322,14 @@ loc_4B00CD:                             ; CODE XREF: sub_4AFD80+2B8↑j
                                         ; DATA XREF: .text:jpt_4B0038↓o
                 push    ecx             ; jumptable 004B0038 case 11
                 lea     ecx, [esi-10h]
-                call    sub_4B0340
+                call    QGHero_ChooseAttack
                 test    eax, eax
                 jl      short loc_4B010D
                 mov     edx, 0Ch
                 mov     [esp+28h+var_C], eax
                 mov     [esp+28h+var_10], edx
                 mov     [esp+28h+var_8], 0
-                mov     [esp+28h+var_4], offset sub_4B0520
+                mov     [esp+28h+var_4], offset QGHero_OnStrike
                 jmp     short def_4B0038 ; jumptable 004B0038 default case, cases 5,6,9,10
 ; ---------------------------------------------------------------------------
 
@@ -272618,8 +272625,9 @@ sub_4B02D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the attack animation block by weapon, posture and the strong-attack modifier
 
-sub_4B0340      proc near               ; CODE XREF: QGCharacter_OnClickEvent+DC↑p
+QGHero_ChooseAttack proc near           ; CODE XREF: QGCharacter_OnClickEvent+DC↑p
                                         ; sub_42B580+490↑p ...
 
 arg_0           = dword ptr  4
@@ -272644,8 +272652,8 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B037B:                             ; CODE XREF: sub_4B0340+27↑j
-                                        ; sub_4B0340+2E↑j
+loc_4B037B:                             ; CODE XREF: QGHero_ChooseAttack+27↑j
+                                        ; QGHero_ChooseAttack+2E↑j
                 mov     eax, [esp+4+arg_0]
                 lea     esi, [eax+0Ch]
                 mov     eax, esi
@@ -272653,8 +272661,8 @@ loc_4B037B:                             ; CODE XREF: sub_4B0340+27↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B0388:                             ; CODE XREF: sub_4B0340+13↑j
-                                        ; sub_4B0340+18↑j
+loc_4B0388:                             ; CODE XREF: QGHero_ChooseAttack+13↑j
+                                        ; QGHero_ChooseAttack+18↑j
                 cmp     eax, 18AF9h
                 jg      short loc_4B03F6
                 cmp     eax, 18AF6h
@@ -272685,7 +272693,7 @@ loc_4B0388:                             ; CODE XREF: sub_4B0340+13↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B03E5:                             ; CODE XREF: sub_4B0340+54↑j
+loc_4B03E5:                             ; CODE XREF: QGHero_ChooseAttack+54↑j
                 mov     esi, [esp+4+arg_0]
                 neg     esi
                 sbb     esi, esi
@@ -272695,7 +272703,7 @@ loc_4B03E5:                             ; CODE XREF: sub_4B0340+54↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B03F6:                             ; CODE XREF: sub_4B0340+4D↑j
+loc_4B03F6:                             ; CODE XREF: QGHero_ChooseAttack+4D↑j
                 add     eax, 0FFFE7503h ; switch 121 cases
                 cmp     eax, 78h
                 ja      short def_4B0408 ; jumptable 004B0408 default case, cases 101129-101201,101203-101213,101215-101236
@@ -272704,7 +272712,7 @@ loc_4B03F6:                             ; CODE XREF: sub_4B0340+4D↑j
                 jmp     ds:jpt_4B0408[ecx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4B040F:                             ; CODE XREF: sub_4B0340+C8↑j
+loc_4B040F:                             ; CODE XREF: QGHero_ChooseAttack+C8↑j
                                         ; DATA XREF: .text:jpt_4B0408↓o
                 mov     esi, [esp+4+arg_0] ; jumptable 004B0408 cases 101117-101120,101126
                 neg     esi
@@ -272715,7 +272723,7 @@ loc_4B040F:                             ; CODE XREF: sub_4B0340+C8↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B0420:                             ; CODE XREF: sub_4B0340+C8↑j
+loc_4B0420:                             ; CODE XREF: QGHero_ChooseAttack+C8↑j
                                         ; DATA XREF: .text:jpt_4B0408↓o
                 mov     eax, [esp+4+arg_0] ; jumptable 004B0408 case 101237
                 xor     edx, edx
@@ -272727,7 +272735,7 @@ loc_4B0420:                             ; CODE XREF: sub_4B0340+C8↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B0433:                             ; CODE XREF: sub_4B0340+C8↑j
+loc_4B0433:                             ; CODE XREF: QGHero_ChooseAttack+C8↑j
                                         ; DATA XREF: .text:jpt_4B0408↓o
                 mov     ecx, g_app      ; jumptable 004B0408 case 101202
                 mov     eax, [ecx+0BCh]
@@ -272742,7 +272750,7 @@ loc_4B0433:                             ; CODE XREF: sub_4B0340+C8↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B0458:                             ; CODE XREF: sub_4B0340+C8↑j
+loc_4B0458:                             ; CODE XREF: QGHero_ChooseAttack+C8↑j
                                         ; DATA XREF: .text:jpt_4B0408↓o
                 mov     esi, [esp+4+arg_0] ; jumptable 004B0408 cases 101121-101125
                 neg     esi
@@ -272754,7 +272762,7 @@ loc_4B0458:                             ; CODE XREF: sub_4B0340+C8↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4B046C:                             ; CODE XREF: sub_4B0340+C8↑j
+loc_4B046C:                             ; CODE XREF: QGHero_ChooseAttack+C8↑j
                                         ; DATA XREF: .text:jpt_4B0408↓o
                 mov     eax, [esp+4+arg_0] ; jumptable 004B0408 cases 101127,101128,101214
                 lea     esi, [eax+7]
@@ -272763,20 +272771,20 @@ loc_4B046C:                             ; CODE XREF: sub_4B0340+C8↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-def_4B0408:                             ; CODE XREF: sub_4B0340+1C↑j
-                                        ; sub_4B0340+58↑j ...
+def_4B0408:                             ; CODE XREF: QGHero_ChooseAttack+1C↑j
+                                        ; QGHero_ChooseAttack+58↑j ...
                 or      esi, 0FFFFFFFFh ; jumptable 004B0408 default case, cases 101129-101201,101203-101213,101215-101236
 
-loc_4B047C:                             ; CODE XREF: sub_4B0340+67↑j
-                                        ; sub_4B0340+83↑j ...
+loc_4B047C:                             ; CODE XREF: QGHero_ChooseAttack+67↑j
+                                        ; QGHero_ChooseAttack+83↑j ...
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_4B0340      endp
+QGHero_ChooseAttack endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4B0408      dd offset loc_4B040F    ; DATA XREF: sub_4B0340+C8↑r
+jpt_4B0408      dd offset loc_4B040F    ; DATA XREF: QGHero_ChooseAttack+C8↑r
                 dd offset loc_4B0458    ; jump table for switch statement
                 dd offset loc_4B040F
                 dd offset loc_4B046C
@@ -272785,7 +272793,7 @@ jpt_4B0408      dd offset loc_4B040F    ; DATA XREF: sub_4B0340+C8↑r
                 dd offset loc_4B0420
                 dd offset def_4B0408
 byte_4B04A4     db      0,     0,     0,     0
-                                        ; DATA XREF: sub_4B0340+C2↑r
+                                        ; DATA XREF: QGHero_ChooseAttack+C2↑r
                 db      1,     1,     1,     1 ; indirect table for switch statement
                 db      1,     2,     3,     3
                 db      7,     7,     7,     7
@@ -272820,8 +272828,9 @@ byte_4B04A4     db      0,     0,     0,     0
 
 ; =============== S U B R O U T I N E =======================================
 
+; strike callback of the hero's attack animation
 
-sub_4B0520      proc near               ; DATA XREF: QGCharacter_OnClickEvent+100↑o
+QGHero_OnStrike proc near               ; DATA XREF: QGCharacter_OnClickEvent+100↑o
                                         ; sub_4AFD80+36F↑o
 
 var_34          = dword ptr -34h
@@ -272861,7 +272870,7 @@ arg_4           = dword ptr  8
                 jnz     short loc_4B0562
                 mov     eax, 18BB4h
 
-loc_4B0562:                             ; CODE XREF: sub_4B0520+3B↑j
+loc_4B0562:                             ; CODE XREF: QGHero_OnStrike+3B↑j
                 mov     ecx, [esp+3Ch+arg_4]
                 mov     [esp+3Ch+var_34], 1
                 mov     [esp+3Ch+var_30], ecx
@@ -272886,16 +272895,16 @@ loc_4B0562:                             ; CODE XREF: sub_4B0520+3B↑j
                 jmp     short loc_4B05C9
 ; ---------------------------------------------------------------------------
 
-loc_4B05C7:                             ; CODE XREF: sub_4B0520+A0↑j
+loc_4B05C7:                             ; CODE XREF: QGHero_OnStrike+A0↑j
                 xor     eax, eax
 
-loc_4B05C9:                             ; CODE XREF: sub_4B0520+A5↑j
+loc_4B05C9:                             ; CODE XREF: QGHero_OnStrike+A5↑j
                 mov     ecx, g_resMgr
                 push    eax
                 call    sub_44D4E0
 
-loc_4B05D5:                             ; CODE XREF: sub_4B0520+95↑j
-                                        ; sub_4B0520+9C↑j
+loc_4B05D5:                             ; CODE XREF: QGHero_OnStrike+95↑j
+                                        ; QGHero_OnStrike+9C↑j
                 mov     eax, [esi]
                 mov     ecx, esi
                 call    dword ptr [eax+0D8h]
@@ -272929,7 +272938,7 @@ loc_4B05D5:                             ; CODE XREF: sub_4B0520+95↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4B0634:                             ; CODE XREF: sub_4B0520+2D↑j
+loc_4B0634:                             ; CODE XREF: QGHero_OnStrike+2D↑j
                 mov     ecx, [esp+3Ch+arg_4]
                 mov     eax, 1
                 mov     [esp+3Ch+var_34], eax
@@ -272952,7 +272961,7 @@ loc_4B0634:                             ; CODE XREF: sub_4B0520+2D↑j
                 mov     ecx, eax
                 call    dword ptr [edx+40h]
 
-loc_4B0699:                             ; CODE XREF: sub_4B0520+EC↑j
+loc_4B0699:                             ; CODE XREF: QGHero_OnStrike+EC↑j
                 mov     ecx, [esp+3Ch+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -272960,7 +272969,7 @@ loc_4B0699:                             ; CODE XREF: sub_4B0520+EC↑j
                 add     esp, 34h
                 retn
 ; } // starts at 4B0520
-sub_4B0520      endp
+QGHero_OnStrike endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -304468,7 +304477,7 @@ loc_4C1DFD:                             ; CODE XREF: .text:004C1DF2↑j
 
 
 sub_4C1E10      proc near               ; CODE XREF: QGClick_Dispatch+E9B↑p
-                                        ; sub_4C2190+169↓p ...
+                                        ; QGStats_ReceiveBlow+169↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -304505,8 +304514,9 @@ sub_4C1E10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the condition object of a character (0x160 bytes, at +0x608): 16 stats from +8, limits and current health/stamina/mana from +0x48; all stats 300
 
-sub_4C1E40      proc near               ; CODE XREF: sub_42E0D0+49↑p
+QGStats_ctor    proc near               ; CODE XREF: sub_42E0D0+49↑p
                                         ; sub_42E0D0+55↑p ...
 
 arg_0           = dword ptr  4
@@ -304525,7 +304535,7 @@ arg_0           = dword ptr  4
                 lea     edx, [eax+44h]
                 mov     ecx, 10h
 
-loc_4C1E71:                             ; CODE XREF: sub_4C1E40+37↓j
+loc_4C1E71:                             ; CODE XREF: QGStats_ctor+37↓j
                 mov     [edx], esi
                 sub     edx, 4
                 dec     ecx
@@ -304533,7 +304543,7 @@ loc_4C1E71:                             ; CODE XREF: sub_4C1E40+37↓j
                 lea     ecx, [eax+58h]
                 mov     edx, 10h
 
-loc_4C1E81:                             ; CODE XREF: sub_4C1E40+6A↓j
+loc_4C1E81:                             ; CODE XREF: QGStats_ctor+6A↓j
                 mov     edi, ds:dword_50F500
                 mov     esi, ecx
                 add     ecx, 10h
@@ -304549,7 +304559,7 @@ loc_4C1E81:                             ; CODE XREF: sub_4C1E40+6A↓j
                 pop     edi
                 pop     esi
                 retn    4
-sub_4C1E40      endp
+QGStats_ctor    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -304570,17 +304580,17 @@ sub_4C1EC0      endp
 
 
 sub_4C1ED0      proc near               ; CODE XREF: sub_4C1F10+24↓p
-                                        ; sub_4C1F50+75↓p ...
+                                        ; QGStats_ComputeAttack+75↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
 
-                mov     ecx, ds:dword_5102E0
+                mov     ecx, ds:g_weaponTable
                 push    esi
                 push    edi
                 xor     eax, eax
                 xor     edi, edi
-                mov     edx, offset dword_5102E0
+                mov     edx, offset g_weaponTable
                 test    ecx, ecx
                 jz      short loc_4C1F01
                 mov     esi, [esp+8+arg_0]
@@ -304663,8 +304673,9 @@ sub_4C1F40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x40: Offense + (Int + 2 Str + 4 Agi)/7; damage += weapon power + Str/30; specials for the holy weapons
 
-sub_4C1F50      proc near               ; CODE XREF: sub_4C4100+2F↓p
+QGStats_ComputeAttack proc near         ; CODE XREF: QGHeroChar_ComputeAttack+2F↓p
                                         ; DATA XREF: .rdata:00510910↓o
 
 var_4           = dword ptr -4
@@ -304684,7 +304695,7 @@ arg_4           = dword ptr  8
                 sub     eax, 7Fh
                 jnz     loc_4C2145
 
-loc_4C1F69:                             ; CODE XREF: sub_4C1F50+E↑j
+loc_4C1F69:                             ; CODE XREF: QGStats_ComputeAttack+E↑j
                 mov     eax, [esi]
                 push    2
                 mov     ecx, esi
@@ -304737,7 +304748,7 @@ loc_4C1F69:                             ; CODE XREF: sub_4C1F50+E↑j
                 jmp     short loc_4C2028
 ; ---------------------------------------------------------------------------
 
-loc_4C1FEC:                             ; CODE XREF: sub_4C1F50+8E↑j
+loc_4C1FEC:                             ; CODE XREF: QGStats_ComputeAttack+8E↑j
                 cmp     ecx, 18B00h
                 jz      short loc_4C2014
                 cmp     ecx, 18B05h
@@ -304751,8 +304762,8 @@ loc_4C1FEC:                             ; CODE XREF: sub_4C1F50+8E↑j
                 jmp     short loc_4C202F
 ; ---------------------------------------------------------------------------
 
-loc_4C2014:                             ; CODE XREF: sub_4C1F50+A2↑j
-                                        ; sub_4C1F50+AA↑j
+loc_4C2014:                             ; CODE XREF: QGStats_ComputeAttack+A2↑j
+                                        ; QGStats_ComputeAttack+AA↑j
                 cmp     eax, 64h ; 'd'
                 jz      short loc_4C2028
                 cmp     eax, 72h ; 'r'
@@ -304762,16 +304773,16 @@ loc_4C2014:                             ; CODE XREF: sub_4C1F50+A2↑j
                 cmp     eax, 4Dh ; 'M'
                 jnz     short loc_4C2033
 
-loc_4C2028:                             ; CODE XREF: sub_4C1F50+93↑j
-                                        ; sub_4C1F50+9A↑j ...
+loc_4C2028:                             ; CODE XREF: QGStats_ComputeAttack+93↑j
+                                        ; QGStats_ComputeAttack+9A↑j ...
                 mov     eax, [esp+14h+arg_0]
                 add     eax, 0Ah
 
-loc_4C202F:                             ; CODE XREF: sub_4C1F50+C2↑j
+loc_4C202F:                             ; CODE XREF: QGStats_ComputeAttack+C2↑j
                 mov     [esp+14h+arg_0], eax
 
-loc_4C2033:                             ; CODE XREF: sub_4C1F50+80↑j
-                                        ; sub_4C1F50+98↑j ...
+loc_4C2033:                             ; CODE XREF: QGStats_ComputeAttack+80↑j
+                                        ; QGStats_ComputeAttack+98↑j ...
                 mov     edx, [esp+14h+arg_0]
                 mov     eax, [edi]
                 mov     ecx, [ebx+24h]
@@ -304787,10 +304798,10 @@ loc_4C2033:                             ; CODE XREF: sub_4C1F50+80↑j
                 jmp     short loc_4C2063
 ; ---------------------------------------------------------------------------
 
-loc_4C2061:                             ; CODE XREF: sub_4C1F50+10A↑j
+loc_4C2061:                             ; CODE XREF: QGStats_ComputeAttack+10A↑j
                 xor     ecx, ecx
 
-loc_4C2063:                             ; CODE XREF: sub_4C1F50+10F↑j
+loc_4C2063:                             ; CODE XREF: QGStats_ComputeAttack+10F↑j
                 cmp     [esi+158h], ecx
                 jnz     loc_4C2105
                 add     eax, 0B9h
@@ -304810,24 +304821,24 @@ loc_4C2063:                             ; CODE XREF: sub_4C1F50+10F↑j
                 jmp     short loc_4C20A5
 ; ---------------------------------------------------------------------------
 
-loc_4C20A3:                             ; CODE XREF: sub_4C1F50+141↑j
-                                        ; sub_4C1F50+14A↑j
+loc_4C20A3:                             ; CODE XREF: QGStats_ComputeAttack+141↑j
+                                        ; QGStats_ComputeAttack+14A↑j
                 xor     edi, edi
 
-loc_4C20A5:                             ; CODE XREF: sub_4C1F50+151↑j
+loc_4C20A5:                             ; CODE XREF: QGStats_ComputeAttack+151↑j
                 mov     eax, [esp+14h+arg_4]
                 test    eax, eax
                 jz      short loc_4C20B3
                 cmp     dword ptr [eax+1Ch], 64h ; 'd'
                 jz      short loc_4C20C4
 
-loc_4C20B3:                             ; CODE XREF: sub_4C1F50+15B↑j
+loc_4C20B3:                             ; CODE XREF: QGStats_ComputeAttack+15B↑j
                 mov     eax, [esp+14h+var_4]
                 push    0FFFFFC18h
                 mov     ecx, esi
                 call    dword ptr [eax+80h]
 
-loc_4C20C4:                             ; CODE XREF: sub_4C1F50+161↑j
+loc_4C20C4:                             ; CODE XREF: QGStats_ComputeAttack+161↑j
                 mov     eax, [esp+14h+arg_0]
                 test    eax, eax
                 jz      short loc_4C2105
@@ -304851,8 +304862,8 @@ loc_4C20C4:                             ; CODE XREF: sub_4C1F50+161↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx]
 
-loc_4C2105:                             ; CODE XREF: sub_4C1F50+61↑j
-                                        ; sub_4C1F50+F6↑j ...
+loc_4C2105:                             ; CODE XREF: QGStats_ComputeAttack+61↑j
+                                        ; QGStats_ComputeAttack+F6↑j ...
                 push    0
                 mov     ecx, esi
                 call    ebp
@@ -304879,23 +304890,24 @@ loc_4C2105:                             ; CODE XREF: sub_4C1F50+61↑j
                 sar     eax, 1
                 mov     [ebx+4], eax
 
-loc_4C2145:                             ; CODE XREF: sub_4C1F50+13↑j
-                                        ; sub_4C1F50+1E8↑j
+loc_4C2145:                             ; CODE XREF: QGStats_ComputeAttack+13↑j
+                                        ; QGStats_ComputeAttack+1E8↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 pop     ecx
                 retn    8
-sub_4C1F50      endp
+QGStats_ComputeAttack endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x44, monsters: (d + 20) * record armour >> 6
 
-sub_4C2150      proc near               ; DATA XREF: .rdata:00510914↓o
+QGStats_Armour  proc near               ; DATA XREF: .rdata:00510914↓o
                 mov     ecx, [ecx+158h]
                 push    0Ah
                 mov     eax, [ecx]
@@ -304910,20 +304922,21 @@ sub_4C2150      proc near               ; DATA XREF: .rdata:00510914↓o
                 sar     eax, 1
                 add     eax, 19h
 
-loc_4C217B:                             ; CODE XREF: sub_4C2150+21↑j
+loc_4C217B:                             ; CODE XREF: QGStats_Armour+21↑j
                 add     eax, 14h
                 imul    eax, ecx
                 sar     eax, 6
                 retn
-sub_4C2150      endp
+QGStats_Armour  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x48: kinds 1/0x80 against armour and defence, warded creatures, guard; kinds 2/4/0x10 against immunities
 
-sub_4C2190      proc near               ; CODE XREF: sub_4C4300+265↓p
+QGStats_ReceiveBlow proc near           ; CODE XREF: QGHeroChar_ReceiveBlow+265↓p
                                         ; DATA XREF: .rdata:00510918↓o
 
 var_20          = qword ptr -20h
@@ -304951,7 +304964,7 @@ arg_0           = dword ptr  4
                 jmp     ds:jpt_4C21C8[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C21CF:                             ; CODE XREF: sub_4C2190+38↑j
+loc_4C21CF:                             ; CODE XREF: QGStats_ReceiveBlow+38↑j
                                         ; DATA XREF: .text:jpt_4C21C8↓o
                 mov     ecx, [esi+4]    ; jumptable 004C21C8 cases 1,128
                 test    ecx, ecx
@@ -304972,7 +304985,7 @@ loc_4C21CF:                             ; CODE XREF: sub_4C2190+38↑j
                 add     eax, edx
                 sar     eax, 2
 
-loc_4C2206:                             ; CODE XREF: sub_4C2190+6B↑j
+loc_4C2206:                             ; CODE XREF: QGStats_ReceiveBlow+6B↑j
                 mov     ecx, [esi+4]
                 sub     ecx, eax
                 mov     eax, ecx
@@ -304981,8 +304994,8 @@ loc_4C2206:                             ; CODE XREF: sub_4C2190+6B↑j
                 jge     short loc_4C2217
                 mov     [esi+4], ebp
 
-loc_4C2217:                             ; CODE XREF: sub_4C2190+58↑j
-                                        ; sub_4C2190+82↑j
+loc_4C2217:                             ; CODE XREF: QGStats_ReceiveBlow+58↑j
+                                        ; QGStats_ReceiveBlow+82↑j
                 cmp     dword ptr [esi+8], 2710h
                 jge     short loc_4C2296
                 mov     ecx, [ebx]
@@ -305014,12 +305027,12 @@ loc_4C2217:                             ; CODE XREF: sub_4C2190+58↑j
                 jns     short loc_4C2266
                 xor     ecx, ecx
 
-loc_4C2266:                             ; CODE XREF: sub_4C2190+D2↑j
+loc_4C2266:                             ; CODE XREF: QGStats_ReceiveBlow+D2↑j
                 cmp     ecx, 226h
                 jle     short loc_4C2273
                 mov     ecx, 226h
 
-loc_4C2273:                             ; CODE XREF: sub_4C2190+DC↑j
+loc_4C2273:                             ; CODE XREF: QGStats_ReceiveBlow+DC↑j
                 lea     eax, [ecx+1AEh]
                 mov     ebp, 1
                 imul    eax, [esi+4]
@@ -305031,8 +305044,8 @@ loc_4C2273:                             ; CODE XREF: sub_4C2190+DC↑j
                 jnz     short loc_4C2296
                 mov     [esi+4], ebp
 
-loc_4C2296:                             ; CODE XREF: sub_4C2190+8E↑j
-                                        ; sub_4C2190+101↑j
+loc_4C2296:                             ; CODE XREF: QGStats_ReceiveBlow+8E↑j
+                                        ; QGStats_ReceiveBlow+101↑j
                 mov     eax, [esi+4]
                 push    ebp
                 shl     eax, 1
@@ -305061,8 +305074,8 @@ loc_4C2296:                             ; CODE XREF: sub_4C2190+8E↑j
                 cmp     eax, 55h ; 'U'
                 jnz     short loc_4C2344
 
-loc_4C22DD:                             ; CODE XREF: sub_4C2190+137↑j
-                                        ; sub_4C2190+13C↑j ...
+loc_4C22DD:                             ; CODE XREF: QGStats_ReceiveBlow+137↑j
+                                        ; QGStats_ReceiveBlow+13C↑j ...
                 mov     ecx, g_inventory
                 mov     eax, [esi+24h]
                 push    0
@@ -305070,7 +305083,7 @@ loc_4C22DD:                             ; CODE XREF: sub_4C2190+137↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
                 mov     ecx, [esi+24h]
-                push    offset dword_510548
+                push    offset g_wardBreakingWeapons
                 push    ecx
                 mov     edi, eax
                 call    sub_4C1E10
@@ -305083,7 +305096,7 @@ loc_4C22DD:                             ; CODE XREF: sub_4C2190+137↑j
                 test    eax, eax
                 jz      short loc_4C2344
 
-loc_4C2310:                             ; CODE XREF: sub_4C2190+173↑j
+loc_4C2310:                             ; CODE XREF: QGStats_ReceiveBlow+173↑j
                 push    0
                 push    0FFFFFFFFh
                 mov     dword ptr [esi+4], 0
@@ -305100,8 +305113,8 @@ loc_4C2310:                             ; CODE XREF: sub_4C2190+173↑j
                 push    eax
                 call    dword ptr [edi+134h]
 
-loc_4C2344:                             ; CODE XREF: sub_4C2190+14B↑j
-                                        ; sub_4C2190+177↑j ...
+loc_4C2344:                             ; CODE XREF: QGStats_ReceiveBlow+14B↑j
+                                        ; QGStats_ReceiveBlow+177↑j ...
                 mov     ebx, [ebx+158h]
                 mov     edx, [ebx+270h]
                 mov     eax, [edx+84h]
@@ -305135,7 +305148,7 @@ loc_4C2344:                             ; CODE XREF: sub_4C2190+14B↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C23A7:                             ; CODE XREF: sub_4C2190+38↑j
+loc_4C23A7:                             ; CODE XREF: QGStats_ReceiveBlow+38↑j
                                         ; DATA XREF: .text:jpt_4C21C8↓o
                 cmp     ecx, 43h ; 'C'  ; jumptable 004C21C8 cases 2,4,16
                 jz      short loc_4C2423
@@ -305146,7 +305159,7 @@ loc_4C23A7:                             ; CODE XREF: sub_4C2190+38↑j
                 cmp     dword ptr [esi+24h], 18D4Ah
                 jz      short loc_4C2423
 
-loc_4C23BF:                             ; CODE XREF: sub_4C2190+224↑j
+loc_4C23BF:                             ; CODE XREF: QGStats_ReceiveBlow+224↑j
                 cmp     ecx, 64h ; 'd'
                 jnz     short loc_4C2401
                 cmp     ebp, 2
@@ -305174,7 +305187,7 @@ loc_4C23BF:                             ; CODE XREF: sub_4C2190+224↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C2401:                             ; CODE XREF: sub_4C2190+232↑j
+loc_4C2401:                             ; CODE XREF: QGStats_ReceiveBlow+232↑j
                 cmp     ecx, 72h ; 'r'
                 jnz     short def_4C21C8 ; jumptable 004C21C8 default case, cases 3,5-15,17-127
                 cmp     ebp, 2
@@ -305187,12 +305200,12 @@ loc_4C2401:                             ; CODE XREF: sub_4C2190+232↑j
                 cmp     eax, 18C96h
                 jnz     short def_4C21C8 ; jumptable 004C21C8 default case, cases 3,5-15,17-127
 
-loc_4C2423:                             ; CODE XREF: sub_4C2190+44↑j
-                                        ; sub_4C2190+21A↑j ...
+loc_4C2423:                             ; CODE XREF: QGStats_ReceiveBlow+44↑j
+                                        ; QGStats_ReceiveBlow+21A↑j ...
                 mov     dword ptr [esi+4], 0
 
-def_4C21C8:                             ; CODE XREF: sub_4C2190+2A↑j
-                                        ; sub_4C2190+38↑j ...
+def_4C21C8:                             ; CODE XREF: QGStats_ReceiveBlow+2A↑j
+                                        ; QGStats_ReceiveBlow+38↑j ...
                 mov     eax, [esp+18h+var_8] ; jumptable 004C21C8 default case, cases 3,5-15,17-127
                 pop     edi
                 pop     esi
@@ -305200,17 +305213,17 @@ def_4C21C8:                             ; CODE XREF: sub_4C2190+2A↑j
                 pop     ebx
                 add     esp, 8
                 retn    4
-sub_4C2190      endp
+QGStats_ReceiveBlow endp
 
 ; ---------------------------------------------------------------------------
-jpt_4C21C8      dd offset loc_4C21CF    ; DATA XREF: sub_4C2190+38↑r
+jpt_4C21C8      dd offset loc_4C21CF    ; DATA XREF: QGStats_ReceiveBlow+38↑r
                 dd offset loc_4C23A7    ; jump table for switch statement
                 dd offset loc_4C23A7
                 dd offset loc_4C23A7
                 dd offset loc_4C21CF
                 dd offset def_4C21C8
 byte_4C2450     db      0,     1,     5,     2
-                                        ; DATA XREF: sub_4C2190+32↑r
+                                        ; DATA XREF: QGStats_ReceiveBlow+32↑r
                 db      5,     5,     5,     5 ; indirect table for switch statement
                 db      5,     5,     5,     5
                 db      5,     5,     5,     3
@@ -305719,8 +305732,9 @@ QGHeroChar_SetStat endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x1C: health -= blow damage
 
-sub_4C2810      proc near               ; DATA XREF: .rdata:005108EC↓o
+QGStats_Damage  proc near               ; DATA XREF: .rdata:005108EC↓o
 
 arg_0           = dword ptr  4
 
@@ -305739,7 +305753,7 @@ arg_0           = dword ptr  4
                 pop     edi
                 pop     esi
                 retn    4
-sub_4C2810      endp
+QGStats_Damage  endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -305769,8 +305783,9 @@ sub_4C2830      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18
 
-sub_4C2850      proc near               ; DATA XREF: .rdata:005108E8↓o
+QGStats_UseStamina proc near            ; DATA XREF: .rdata:005108E8↓o
 
 var_34          = dword ptr -34h
 var_30          = dword ptr -30h
@@ -305812,17 +305827,17 @@ arg_4           = dword ptr  8
                 jnz     short loc_4C288F
                 mov     eax, 4Ah ; 'J'
 
-loc_4C288F:                             ; CODE XREF: sub_4C2850+38↑j
+loc_4C288F:                             ; CODE XREF: QGStats_UseStamina+38↑j
                 cmp     esi, 0FFFFFFFBh
                 jge     short loc_4C289B
                 mov     esi, 5
                 jmp     short loc_4C289D
 ; ---------------------------------------------------------------------------
 
-loc_4C289B:                             ; CODE XREF: sub_4C2850+42↑j
+loc_4C289B:                             ; CODE XREF: QGStats_UseStamina+42↑j
                 neg     esi
 
-loc_4C289D:                             ; CODE XREF: sub_4C2850+49↑j
+loc_4C289D:                             ; CODE XREF: QGStats_UseStamina+49↑j
                 mov     [esp+3Ch+var_34], 20h ; ' '
                 mov     [esp+3Ch+var_30], esi
                 mov     [esp+3Ch+var_24], 0
@@ -305840,7 +305855,7 @@ loc_4C289D:                             ; CODE XREF: sub_4C2850+49↑j
                 push    eax
                 call    dword ptr [edx+0A8h]
 
-loc_4C28F1:                             ; CODE XREF: sub_4C2850+2F↑j
+loc_4C28F1:                             ; CODE XREF: QGStats_UseStamina+2F↑j
                 mov     eax, [edi+50h]
                 mov     ecx, [esp+3Ch+var_C]
                 pop     edi
@@ -305849,15 +305864,16 @@ loc_4C28F1:                             ; CODE XREF: sub_4C2850+2F↑j
                 add     esp, 34h
                 retn    8
 ; } // starts at 4C2850
-sub_4C2850      endp
+QGStats_UseStamina endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x4C(spell or item, ms): a timed effect
 
-sub_4C2910      proc near               ; DATA XREF: .rdata:0050A46C↓o
+QGStats_AddEffect proc near             ; DATA XREF: .rdata:0050A46C↓o
                                         ; .rdata:0051091C↓o
 
 var_10          = dword ptr -10h
@@ -305888,7 +305904,7 @@ arg_4           = dword ptr  8
                 xor     eax, eax
                 lea     ebx, [edi+58h]
 
-loc_4C2948:                             ; CODE XREF: sub_4C2910+50↓j
+loc_4C2948:                             ; CODE XREF: QGStats_AddEffect+50↓j
                 mov     esi, [ebx]
                 cmp     esi, ebp
                 jz      short loc_4C2964
@@ -305898,8 +305914,8 @@ loc_4C2948:                             ; CODE XREF: sub_4C2910+50↓j
                 jnz     short loc_4C2959
                 mov     ecx, eax
 
-loc_4C2959:                             ; CODE XREF: sub_4C2910+41↑j
-                                        ; sub_4C2910+45↑j
+loc_4C2959:                             ; CODE XREF: QGStats_AddEffect+41↑j
+                                        ; QGStats_AddEffect+45↑j
                 inc     eax
                 add     ebx, 10h
                 cmp     eax, 10h
@@ -305907,10 +305923,10 @@ loc_4C2959:                             ; CODE XREF: sub_4C2910+41↑j
                 jmp     short loc_4C2966
 ; ---------------------------------------------------------------------------
 
-loc_4C2964:                             ; CODE XREF: sub_4C2910+3C↑j
+loc_4C2964:                             ; CODE XREF: QGStats_AddEffect+3C↑j
                 mov     ecx, eax
 
-loc_4C2966:                             ; CODE XREF: sub_4C2910+52↑j
+loc_4C2966:                             ; CODE XREF: QGStats_AddEffect+52↑j
                 cmp     ecx, 0FFFFFFFFh
                 jz      loc_4C2AA4
                 xor     esi, esi
@@ -305940,7 +305956,7 @@ loc_4C2966:                             ; CODE XREF: sub_4C2910+52↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C29C5:                             ; CODE XREF: sub_4C2910+97↑j
+loc_4C29C5:                             ; CODE XREF: QGStats_AddEffect+97↑j
                 cmp     ebp, 18B0Ah
                 jz      loc_4C2AA4
                 mov     eax, ebp
@@ -305951,7 +305967,7 @@ loc_4C29C5:                             ; CODE XREF: sub_4C2910+97↑j
                 sub     eax, 0BBh
                 jnz     short loc_4C2A30
 
-loc_4C29E6:                             ; CODE XREF: sub_4C2910+CD↑j
+loc_4C29E6:                             ; CODE XREF: QGStats_AddEffect+CD↑j
                 mov     edx, [edi+158h]
                 push    esi
                 push    esi
@@ -305973,8 +305989,8 @@ loc_4C29E6:                             ; CODE XREF: sub_4C2910+CD↑j
                 mov     [esp+28h+var_10], 1Ch
                 call    dword ptr [edx+70h]
 
-loc_4C2A30:                             ; CODE XREF: sub_4C2910+C8↑j
-                                        ; sub_4C2910+D4↑j
+loc_4C2A30:                             ; CODE XREF: QGStats_AddEffect+C8↑j
+                                        ; QGStats_AddEffect+D4↑j
                 mov     ecx, [edi+158h]
                 push    0
                 push    ebp
@@ -305988,7 +306004,7 @@ loc_4C2A30:                             ; CODE XREF: sub_4C2910+C8↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C2A4B:                             ; CODE XREF: sub_4C2910+63↑j
+loc_4C2A4B:                             ; CODE XREF: QGStats_AddEffect+63↑j
                 mov     eax, ecx
                 add     ecx, 6
                 shl     eax, 4
@@ -306008,7 +306024,7 @@ loc_4C2A4B:                             ; CODE XREF: sub_4C2910+63↑j
                 test    ah, 1
                 jnz     short loc_4C2AA4
 
-loc_4C2A8A:                             ; CODE XREF: sub_4C2910+192↓j
+loc_4C2A8A:                             ; CODE XREF: QGStats_AddEffect+192↓j
                 inc     dword ptr [edx+5Ch]
                 fld     qword ptr [ecx]
                 fsub    ds:dbl_5107A8
@@ -306018,23 +306034,24 @@ loc_4C2A8A:                             ; CODE XREF: sub_4C2910+192↓j
                 test    ah, 1
                 jz      short loc_4C2A8A
 
-loc_4C2AA4:                             ; CODE XREF: sub_4C2910+59↑j
-                                        ; sub_4C2910+BB↑j ...
+loc_4C2AA4:                             ; CODE XREF: QGStats_AddEffect+59↑j
+                                        ; QGStats_AddEffect+BB↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 10h
                 retn    8
-sub_4C2910      endp
+QGStats_AddEffect endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x50(spell or item)
 
-sub_4C2AB0      proc near               ; DATA XREF: .rdata:0050A470↓o
+QGStats_HasEffect proc near             ; DATA XREF: .rdata:0050A470↓o
                                         ; .rdata:00510920↓o
 
 arg_0           = dword ptr  4
@@ -306043,7 +306060,7 @@ arg_0           = dword ptr  4
                 xor     eax, eax
                 add     ecx, 58h ; 'X'
 
-loc_4C2AB9:                             ; CODE XREF: sub_4C2AB0+14↓j
+loc_4C2AB9:                             ; CODE XREF: QGStats_HasEffect+14↓j
                 cmp     edx, [ecx]
                 jz      short loc_4C2ACB
                 inc     eax
@@ -306054,10 +306071,10 @@ loc_4C2AB9:                             ; CODE XREF: sub_4C2AB0+14↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C2ACB:                             ; CODE XREF: sub_4C2AB0+B↑j
+loc_4C2ACB:                             ; CODE XREF: QGStats_HasEffect+B↑j
                 mov     eax, 1
                 retn    4
-sub_4C2AB0      endp
+QGStats_HasEffect endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306290,8 +306307,8 @@ sub_4C2AE0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4C2D30      proc near               ; CODE XREF: sub_4C48F0+21↓p
-                                        ; sub_4C4B90+29↓p ...
+sub_4C2D30      proc near               ; CODE XREF: QGHeroChar_CanCast+21↓p
+                                        ; QGHeroChar_SpellStrength+29↓p ...
 
 arg_0           = dword ptr  4
 
@@ -306353,7 +306370,7 @@ arg_0           = dword ptr  4
                 push    edi
                 mov     esi, ecx
                 push    eax
-                call    sub_4C1E40
+                call    QGStats_ctor
                 xor     edx, edx
                 mov     dword ptr [esi+40Ch], 0FFFFFFFFh
                 mov     [esi+430h], edx
@@ -308427,8 +308444,9 @@ jpt_4C3CFC      dd offset loc_4C3D03    ; DATA XREF: QGHeroChar_ModifyStat+2C↑
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x40: luck, acrobatics, +Random(10), ring 0x18B3B
 
-sub_4C4100      proc near               ; DATA XREF: .rdata:0050A460↓o
+QGHeroChar_ComputeAttack proc near      ; DATA XREF: .rdata:0050A460↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -308445,10 +308463,10 @@ arg_4           = dword ptr  8
                 jmp     short loc_4C4115
 ; ---------------------------------------------------------------------------
 
-loc_4C4113:                             ; CODE XREF: sub_4C4100+C↑j
+loc_4C4113:                             ; CODE XREF: QGHeroChar_ComputeAttack+C↑j
                 xor     eax, eax
 
-loc_4C4115:                             ; CODE XREF: sub_4C4100+11↑j
+loc_4C4115:                             ; CODE XREF: QGHeroChar_ComputeAttack+11↑j
                 cmp     eax, 45h ; 'E'
                 jnz     short loc_4C4126
                 mov     eax, [esi]
@@ -308456,12 +308474,12 @@ loc_4C4115:                             ; CODE XREF: sub_4C4100+11↑j
                 mov     ecx, esi
                 call    dword ptr [eax+80h]
 
-loc_4C4126:                             ; CODE XREF: sub_4C4100+18↑j
+loc_4C4126:                             ; CODE XREF: QGHeroChar_ComputeAttack+18↑j
                 mov     edi, [esp+10h+arg_0]
                 push    0
                 push    edi
                 mov     ecx, esi
-                call    sub_4C1F50
+                call    QGStats_ComputeAttack
                 mov     ebx, [esi]
                 push    0
                 push    0
@@ -308482,7 +308500,7 @@ loc_4C4126:                             ; CODE XREF: sub_4C4100+18↑j
                 add     ecx, eax
                 mov     [edi+8], ecx
 
-loc_4C415F:                             ; CODE XREF: sub_4C4100+45↑j
+loc_4C415F:                             ; CODE XREF: QGHeroChar_ComputeAttack+45↑j
                 mov     eax, [edi]
                 dec     eax
                 jz      short loc_4C4174
@@ -308495,7 +308513,7 @@ loc_4C415F:                             ; CODE XREF: sub_4C4100+45↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C4174:                             ; CODE XREF: sub_4C4100+62↑j
+loc_4C4174:                             ; CODE XREF: QGHeroChar_ComputeAttack+62↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0
                 push    12Ch
@@ -308522,11 +308540,11 @@ loc_4C4174:                             ; CODE XREF: sub_4C4100+62↑j
                 jmp     short loc_4C41F2
 ; ---------------------------------------------------------------------------
 
-loc_4C41C8:                             ; CODE XREF: sub_4C4100+A4↑j
+loc_4C41C8:                             ; CODE XREF: QGHeroChar_ComputeAttack+A4↑j
                 test    eax, eax
                 jnz     short loc_4C41F5
 
-loc_4C41CC:                             ; CODE XREF: sub_4C4100+9D↑j
+loc_4C41CC:                             ; CODE XREF: QGHeroChar_ComputeAttack+9D↑j
                 mov     eax, [esi+30h]
                 test    eax, eax
                 jle     short loc_4C41F5
@@ -308539,17 +308557,17 @@ loc_4C41CC:                             ; CODE XREF: sub_4C4100+9D↑j
                 jz      short loc_4C41E5
                 add     dword ptr [edi+8], 19h
 
-loc_4C41E5:                             ; CODE XREF: sub_4C4100+DF↑j
+loc_4C41E5:                             ; CODE XREF: QGHeroChar_ComputeAttack+DF↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0Ah
                 mov     edx, [ecx]
                 call    dword ptr [edx+8]
 
-loc_4C41F2:                             ; CODE XREF: sub_4C4100+C6↑j
+loc_4C41F2:                             ; CODE XREF: QGHeroChar_ComputeAttack+C6↑j
                 add     [edi+4], eax
 
-loc_4C41F5:                             ; CODE XREF: sub_4C4100+67↑j
-                                        ; sub_4C4100+CA↑j ...
+loc_4C41F5:                             ; CODE XREF: QGHeroChar_ComputeAttack+67↑j
+                                        ; QGHeroChar_ComputeAttack+CA↑j ...
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+144h]
                 mov     eax, [ecx+580h]
@@ -308565,21 +308583,22 @@ loc_4C41F5:                             ; CODE XREF: sub_4C4100+67↑j
                 add     ecx, eax
                 mov     [edi+4], ecx
 
-loc_4C4226:                             ; CODE XREF: sub_4C4100+10B↑j
+loc_4C4226:                             ; CODE XREF: QGHeroChar_ComputeAttack+10B↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    8
-sub_4C4100      endp
+QGHeroChar_ComputeAttack endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x44: armour (5 without) + shield + helm + ring
 
-sub_4C4230      proc near               ; DATA XREF: .rdata:0050A464↓o
+QGHeroChar_Armour proc near             ; DATA XREF: .rdata:0050A464↓o
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -308599,7 +308618,7 @@ var_4           = dword ptr -4
                 jnz     short loc_4C425C
                 mov     [esp+0Ch+var_8], 5
 
-loc_4C425C:                             ; CODE XREF: sub_4C4230+22↑j
+loc_4C425C:                             ; CODE XREF: QGHeroChar_Armour+22↑j
                 mov     eax, g_inventory
                 mov     eax, [eax+14h]
                 test    eax, eax
@@ -308616,8 +308635,8 @@ loc_4C425C:                             ; CODE XREF: sub_4C4230+22↑j
                 cmp     eax, 18B74h
                 jnz     short loc_4C42A6
 
-loc_4C428B:                             ; CODE XREF: sub_4C4230+44↑j
-                                        ; sub_4C4230+4B↑j ...
+loc_4C428B:                             ; CODE XREF: QGHeroChar_Armour+44↑j
+                                        ; QGHeroChar_Armour+4B↑j ...
                 lea     ecx, [esp+0Ch+var_4]
                 push    ecx
                 push    eax
@@ -308628,8 +308647,8 @@ loc_4C428B:                             ; CODE XREF: sub_4C4230+44↑j
                 add     eax, edx
                 mov     [esp+0Ch+var_8], eax
 
-loc_4C42A6:                             ; CODE XREF: sub_4C4230+36↑j
-                                        ; sub_4C4230+3D↑j ...
+loc_4C42A6:                             ; CODE XREF: QGHeroChar_Armour+36↑j
+                                        ; QGHeroChar_Armour+3D↑j ...
                 mov     ecx, g_inventory
                 lea     eax, [esp+0Ch+var_4]
                 push    eax
@@ -308656,18 +308675,19 @@ loc_4C42A6:                             ; CODE XREF: sub_4C4230+36↑j
                 mov     ecx, [esp+0Ch+var_4]
                 add     eax, ecx
 
-loc_4C42FB:                             ; CODE XREF: sub_4C4230+A5↑j
-                                        ; sub_4C4230+AE↑j
+loc_4C42FB:                             ; CODE XREF: QGHeroChar_Armour+A5↑j
+                                        ; QGHeroChar_Armour+AE↑j
                 pop     esi
                 add     esp, 8
                 retn
-sub_4C4230      endp
+QGHeroChar_Armour endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x48: luck, parry, armour/2, protection, resistances, then the base rule
 
-sub_4C4300      proc near               ; DATA XREF: .rdata:0050A468↓o
+QGHeroChar_ReceiveBlow proc near        ; DATA XREF: .rdata:0050A468↓o
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -308705,15 +308725,15 @@ arg_0           = dword ptr  4
                 add     ecx, eax
                 mov     [ebx+8], ecx
 
-loc_4C4346:                             ; CODE XREF: sub_4C4300+16↑j
-                                        ; sub_4C4300+1B↑j ...
+loc_4C4346:                             ; CODE XREF: QGHeroChar_ReceiveBlow+16↑j
+                                        ; QGHeroChar_ReceiveBlow+1B↑j ...
                 mov     eax, [ebx]
                 cmp     eax, 1
                 jz      short loc_4C4354
                 cmp     eax, 80h
                 jnz     short loc_4C438D
 
-loc_4C4354:                             ; CODE XREF: sub_4C4300+4B↑j
+loc_4C4354:                             ; CODE XREF: QGHeroChar_ReceiveBlow+4B↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    64h ; 'd'
                 mov     eax, [ecx]
@@ -308739,8 +308759,8 @@ loc_4C4354:                             ; CODE XREF: sub_4C4300+4B↑j
                 add     ecx, eax
                 mov     [ebx+8], ecx
 
-loc_4C438D:                             ; CODE XREF: sub_4C4300+52↑j
-                                        ; sub_4C4300+64↑j ...
+loc_4C438D:                             ; CODE XREF: QGHeroChar_ReceiveBlow+52↑j
+                                        ; QGHeroChar_ReceiveBlow+64↑j ...
                 mov     eax, [ebx]
                 dec     eax             ; switch 128 cases
                 cmp     eax, 7Fh
@@ -308750,7 +308770,7 @@ loc_4C438D:                             ; CODE XREF: sub_4C4300+52↑j
                 jmp     ds:jpt_4C43A1[ecx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C43A8:                             ; CODE XREF: sub_4C4300+A1↑j
+loc_4C43A8:                             ; CODE XREF: QGHeroChar_ReceiveBlow+A1↑j
                                         ; DATA XREF: .text:jpt_4C43A1↓o
                 test    edi, edi        ; jumptable 004C43A1 cases 1,128
                 jle     def_4C43A1      ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
@@ -308768,7 +308788,7 @@ loc_4C43A8:                             ; CODE XREF: sub_4C4300+A1↑j
                 jge     short loc_4C43D3
                 mov     edi, 1
 
-loc_4C43D3:                             ; CODE XREF: sub_4C4300+CC↑j
+loc_4C43D3:                             ; CODE XREF: QGHeroChar_ReceiveBlow+CC↑j
                 mov     eax, [esi+158h]
                 test    eax, eax
                 jz      short loc_4C43E2
@@ -308776,10 +308796,10 @@ loc_4C43D3:                             ; CODE XREF: sub_4C4300+CC↑j
                 jmp     short loc_4C43E4
 ; ---------------------------------------------------------------------------
 
-loc_4C43E2:                             ; CODE XREF: sub_4C4300+DB↑j
+loc_4C43E2:                             ; CODE XREF: QGHeroChar_ReceiveBlow+DB↑j
                 xor     ecx, ecx
 
-loc_4C43E4:                             ; CODE XREF: sub_4C4300+E0↑j
+loc_4C43E4:                             ; CODE XREF: QGHeroChar_ReceiveBlow+E0↑j
                 mov     eax, [ecx]
                 push    18C8Ah
                 call    dword ptr [eax+8]
@@ -308792,17 +308812,17 @@ loc_4C43E4:                             ; CODE XREF: sub_4C4300+E0↑j
                 jmp     short loc_4C4403
 ; ---------------------------------------------------------------------------
 
-loc_4C4401:                             ; CODE XREF: sub_4C4300+FA↑j
+loc_4C4401:                             ; CODE XREF: QGHeroChar_ReceiveBlow+FA↑j
                 xor     ecx, ecx
 
-loc_4C4403:                             ; CODE XREF: sub_4C4300+FF↑j
+loc_4C4403:                             ; CODE XREF: QGHeroChar_ReceiveBlow+FF↑j
                 mov     edx, [ecx]
                 push    18CE1h
                 call    dword ptr [edx+8]
                 test    eax, eax
                 jz      def_4C43A1      ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
 
-loc_4C4415:                             ; CODE XREF: sub_4C4300+F0↑j
+loc_4C4415:                             ; CODE XREF: QGHeroChar_ReceiveBlow+F0↑j
                 mov     ecx, [ebx]
                 mov     eax, edi
                 sub     ecx, 80h
@@ -308816,7 +308836,7 @@ loc_4C4415:                             ; CODE XREF: sub_4C4300+F0↑j
                 jmp     def_4C43A1      ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
 ; ---------------------------------------------------------------------------
 
-loc_4C4433:                             ; CODE XREF: sub_4C4300+A1↑j
+loc_4C4433:                             ; CODE XREF: QGHeroChar_ReceiveBlow+A1↑j
                                         ; DATA XREF: .text:jpt_4C43A1↓o
                 mov     edx, [esi]      ; jumptable 004C43A1 case 2
                 push    18B10h
@@ -308840,14 +308860,14 @@ loc_4C444D:                             ; DATA XREF: .data:off_55DAF0↓o
                 jmp     short loc_4C4478
 ; ---------------------------------------------------------------------------
 
-loc_4C4463:                             ; CODE XREF: sub_4C4300+14B↑j
+loc_4C4463:                             ; CODE XREF: QGHeroChar_ReceiveBlow+14B↑j
                 test    eax, eax
                 jnz     short loc_4C446B
                 xor     edi, edi
                 jmp     short loc_4C4478
 ; ---------------------------------------------------------------------------
 
-loc_4C446B:                             ; CODE XREF: sub_4C4300+165↑j
+loc_4C446B:                             ; CODE XREF: QGHeroChar_ReceiveBlow+165↑j
                 mov     eax, edi
                 cdq
                 and     edx, 3
@@ -308855,12 +308875,12 @@ loc_4C446B:                             ; CODE XREF: sub_4C4300+165↑j
                 sar     eax, 2
                 mov     edi, eax
 
-loc_4C4478:                             ; CODE XREF: sub_4C4300+161↑j
-                                        ; sub_4C4300+169↑j
+loc_4C4478:                             ; CODE XREF: QGHeroChar_ReceiveBlow+161↑j
+                                        ; QGHeroChar_ReceiveBlow+169↑j
                 mov     [esp+14h+arg_0], edi
 
-loc_4C447C:                             ; CODE XREF: sub_4C4300+A1↑j
-                                        ; sub_4C4300+141↑j
+loc_4C447C:                             ; CODE XREF: QGHeroChar_ReceiveBlow+A1↑j
+                                        ; QGHeroChar_ReceiveBlow+141↑j
                                         ; DATA XREF: ...
                 mov     eax, [esi+158h] ; jumptable 004C43A1 cases 4,16
                 test    eax, eax
@@ -308869,10 +308889,10 @@ loc_4C447C:                             ; CODE XREF: sub_4C4300+A1↑j
                 jmp     short loc_4C448D
 ; ---------------------------------------------------------------------------
 
-loc_4C448B:                             ; CODE XREF: sub_4C4300+184↑j
+loc_4C448B:                             ; CODE XREF: QGHeroChar_ReceiveBlow+184↑j
                 xor     ecx, ecx
 
-loc_4C448D:                             ; CODE XREF: sub_4C4300+189↑j
+loc_4C448D:                             ; CODE XREF: QGHeroChar_ReceiveBlow+189↑j
                 mov     edx, [ecx]
                 push    18C8Bh
                 call    dword ptr [edx+8]
@@ -308898,8 +308918,8 @@ loc_4C448D:                             ; CODE XREF: sub_4C4300+189↑j
                 fstp    st
                 mov     edi, eax
 
-loc_4C44D6:                             ; CODE XREF: sub_4C4300+199↑j
-                                        ; sub_4C4300+1AE↑j
+loc_4C44D6:                             ; CODE XREF: QGHeroChar_ReceiveBlow+199↑j
+                                        ; QGHeroChar_ReceiveBlow+1AE↑j
                 mov     eax, [esi+158h]
                 test    eax, eax
                 jz      short loc_4C44E5
@@ -308907,10 +308927,10 @@ loc_4C44D6:                             ; CODE XREF: sub_4C4300+199↑j
                 jmp     short loc_4C44E7
 ; ---------------------------------------------------------------------------
 
-loc_4C44E5:                             ; CODE XREF: sub_4C4300+1DE↑j
+loc_4C44E5:                             ; CODE XREF: QGHeroChar_ReceiveBlow+1DE↑j
                 xor     ecx, ecx
 
-loc_4C44E7:                             ; CODE XREF: sub_4C4300+1E3↑j
+loc_4C44E7:                             ; CODE XREF: QGHeroChar_ReceiveBlow+1E3↑j
                 mov     eax, [ecx]
                 push    18CE2h
                 call    dword ptr [eax+8]
@@ -308930,7 +308950,7 @@ loc_4C44E7:                             ; CODE XREF: sub_4C4300+1E3↑j
                 jmp     short loc_4C453C
 ; ---------------------------------------------------------------------------
 
-loc_4C4511:                             ; CODE XREF: sub_4C4300+201↑j
+loc_4C4511:                             ; CODE XREF: QGHeroChar_ReceiveBlow+201↑j
                 mov     ebp, [esi]
                 push    0
                 mov     ecx, esi
@@ -308943,7 +308963,7 @@ loc_4C4511:                             ; CODE XREF: sub_4C4300+201↑j
                 jmp     short def_4C43A1 ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
 ; ---------------------------------------------------------------------------
 
-loc_4C452C:                             ; CODE XREF: sub_4C4300+A1↑j
+loc_4C452C:                             ; CODE XREF: QGHeroChar_ReceiveBlow+A1↑j
                                         ; DATA XREF: .text:jpt_4C43A1↓o
                 mov     eax, [esi]      ; jumptable 004C43A1 case 8
                 push    18B0Ah
@@ -308952,11 +308972,11 @@ loc_4C452C:                             ; CODE XREF: sub_4C4300+A1↑j
                 test    eax, eax
                 jz      short def_4C43A1 ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
 
-loc_4C453C:                             ; CODE XREF: sub_4C4300+20F↑j
+loc_4C453C:                             ; CODE XREF: QGHeroChar_ReceiveBlow+20F↑j
                 xor     edi, edi
 
-def_4C43A1:                             ; CODE XREF: sub_4C4300+93↑j
-                                        ; sub_4C4300+A1↑j ...
+def_4C43A1:                             ; CODE XREF: QGHeroChar_ReceiveBlow+93↑j
+                                        ; QGHeroChar_ReceiveBlow+A1↑j ...
                 mov     eax, [ebx+4]    ; jumptable 004C43A1 default case, cases 3,5-7,9-15,17-127
                 test    eax, eax
                 jle     short loc_4C454B
@@ -308964,8 +308984,8 @@ def_4C43A1:                             ; CODE XREF: sub_4C4300+93↑j
                 jge     short loc_4C454B
                 xor     edi, edi
 
-loc_4C454B:                             ; CODE XREF: sub_4C4300+243↑j
-                                        ; sub_4C4300+247↑j
+loc_4C454B:                             ; CODE XREF: QGHeroChar_ReceiveBlow+243↑j
+                                        ; QGHeroChar_ReceiveBlow+247↑j
                 mov     [ebx+4], edi
                 mov     ecx, g_game
                 test    byte ptr [ecx+0D4h], 80h
@@ -308973,21 +308993,21 @@ loc_4C454B:                             ; CODE XREF: sub_4C4300+243↑j
                 sar     edi, 1
                 mov     [ebx+4], edi
 
-loc_4C4562:                             ; CODE XREF: sub_4C4300+25B↑j
+loc_4C4562:                             ; CODE XREF: QGHeroChar_ReceiveBlow+25B↑j
                 push    ebx
                 mov     ecx, esi
-                call    sub_4C2190
+                call    QGStats_ReceiveBlow
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 pop     ecx
                 retn    4
-sub_4C4300      endp
+QGHeroChar_ReceiveBlow endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4C43A1      dd offset loc_4C43A8    ; DATA XREF: sub_4C4300+A1↑r
+jpt_4C43A1      dd offset loc_4C43A8    ; DATA XREF: QGHeroChar_ReceiveBlow+A1↑r
                 dd offset loc_4C4433    ; jump table for switch statement
                 dd offset loc_4C447C
                 dd offset loc_4C452C
@@ -308995,7 +309015,7 @@ jpt_4C43A1      dd offset loc_4C43A8    ; DATA XREF: sub_4C4300+A1↑r
                 dd offset loc_4C43A8
                 dd offset def_4C43A1
 byte_4C4590     db      0,     1,     6,     2
-                                        ; DATA XREF: sub_4C4300+9B↑r
+                                        ; DATA XREF: QGHeroChar_ReceiveBlow+9B↑r
                 db      6,     6,     6,     3 ; indirect table for switch statement
                 db      6,     6,     6,     6
                 db      6,     6,     6,     4
@@ -309356,8 +309376,9 @@ jpt_4C46F6      dd offset loc_4C46FD    ; DATA XREF: QGHeroChar_SkillCheck+C6↑
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xB4(spell): 32-byte record of g_spellRecords (cost, cost per level, levels, factor)
 
-sub_4C4870      proc near               ; DATA XREF: .rdata:0050A4D4↓o
+QGHeroChar_SpellRecord proc near        ; DATA XREF: .rdata:0050A4D4↓o
 
 arg_0           = dword ptr  4
 
@@ -309369,61 +309390,62 @@ arg_0           = dword ptr  4
                 cmp     eax, 28h ; '('
                 jle     short loc_4C4892
 
-loc_4C4882:                             ; CODE XREF: sub_4C4870+B↑j
+loc_4C4882:                             ; CODE XREF: QGHeroChar_SpellRecord+B↑j
                 lea     eax, [ecx-18C7Bh]
                 cmp     eax, 1
                 jl      short loc_4C48DD
                 cmp     eax, 28h ; '('
                 jg      short loc_4C48DD
 
-loc_4C4892:                             ; CODE XREF: sub_4C4870+10↑j
+loc_4C4892:                             ; CODE XREF: QGHeroChar_SpellRecord+10↑j
                 mov     ecx, eax
                 lea     esi, [eax+18C7Bh]
                 shl     ecx, 5
-                cmp     dword_55E778[ecx], esi
+                cmp     g_spellRecords[ecx], esi
                 jz      short loc_4C48D1
                 mov     edx, 1
                 xor     eax, eax
                 mov     ecx, edx
 
-loc_4C48AE:                             ; CODE XREF: sub_4C4870+50↓j
+loc_4C48AE:                             ; CODE XREF: QGHeroChar_SpellRecord+50↓j
                 shl     ecx, 5
-                cmp     dword_55E778[ecx], esi
+                cmp     g_spellRecords[ecx], esi
                 jz      short loc_4C48CE
                 inc     edx
                 movsx   ecx, dx
                 cmp     ecx, 28h ; '('
                 jl      short loc_4C48AE
                 shl     eax, 5
-                add     eax, offset dword_55E778
+                add     eax, offset g_spellRecords
                 pop     esi
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C48CE:                             ; CODE XREF: sub_4C4870+47↑j
+loc_4C48CE:                             ; CODE XREF: QGHeroChar_SpellRecord+47↑j
                 movsx   eax, dx
 
-loc_4C48D1:                             ; CODE XREF: sub_4C4870+33↑j
+loc_4C48D1:                             ; CODE XREF: QGHeroChar_SpellRecord+33↑j
                 shl     eax, 5
-                add     eax, offset dword_55E778
+                add     eax, offset g_spellRecords
                 pop     esi
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C48DD:                             ; CODE XREF: sub_4C4870+1B↑j
-                                        ; sub_4C4870+20↑j
-                mov     eax, offset dword_55E778
+loc_4C48DD:                             ; CODE XREF: QGHeroChar_SpellRecord+1B↑j
+                                        ; QGHeroChar_SpellRecord+20↑j
+                mov     eax, offset g_spellRecords
                 pop     esi
                 retn    4
-sub_4C4870      endp
+QGHeroChar_SpellRecord endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xA8(spell, level, cost*): known, and mana (or stamina for paladin abilities) enough
 
-sub_4C48F0      proc near               ; DATA XREF: .rdata:0050A4C8↓o
+QGHeroChar_CanCast proc near            ; DATA XREF: .rdata:0050A4C8↓o
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -309441,7 +309463,7 @@ arg_8           = dword ptr  0Ch
                 jnz     short loc_4C490A
                 lea     ebx, [esp+10h+var_4]
 
-loc_4C490A:                             ; CODE XREF: sub_4C48F0+14↑j
+loc_4C490A:                             ; CODE XREF: QGHeroChar_CanCast+14↑j
                 mov     edi, [esp+10h+arg_0]
                 mov     ecx, esi
                 push    edi
@@ -309477,7 +309499,7 @@ loc_4C490A:                             ; CODE XREF: sub_4C48F0+14↑j
                 jmp     ds:jpt_4C4982[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C4989:                             ; CODE XREF: sub_4C48F0+92↑j
+loc_4C4989:                             ; CODE XREF: QGHeroChar_CanCast+92↑j
                                         ; DATA XREF: .text:jpt_4C4982↓o
                 mov     eax, [esi+158h] ; jumptable 004C4982 case 101600
                 test    eax, eax
@@ -309486,7 +309508,7 @@ loc_4C4989:                             ; CODE XREF: sub_4C48F0+92↑j
                 test    ecx, ecx
                 jnz     short loc_4C49B7
 
-loc_4C499D:                             ; CODE XREF: sub_4C48F0+A1↑j
+loc_4C499D:                             ; CODE XREF: QGHeroChar_CanCast+A1↑j
                 mov     edx, [esi+14h]
                 mov     eax, [esi+8]
                 lea     ecx, [eax+edx*2]
@@ -309497,7 +309519,7 @@ loc_4C499D:                             ; CODE XREF: sub_4C48F0+A1↑j
                 add     edx, ecx
                 mov     [esi+48h], edx
 
-loc_4C49B7:                             ; CODE XREF: sub_4C48F0+AB↑j
+loc_4C49B7:                             ; CODE XREF: QGHeroChar_CanCast+AB↑j
                 mov     eax, [esi+48h]
                 mov     ecx, [esi+4Ch]
                 sub     eax, ecx
@@ -309521,7 +309543,7 @@ loc_4C49B7:                             ; CODE XREF: sub_4C48F0+AB↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C49E5:                             ; CODE XREF: sub_4C48F0+92↑j
+loc_4C49E5:                             ; CODE XREF: QGHeroChar_CanCast+92↑j
                                         ; DATA XREF: .text:jpt_4C4982↓o
                 mov     ecx, [esi+1Ch]  ; jumptable 004C4982 case 101601
                 mov     eax, 66666667h
@@ -309541,7 +309563,7 @@ loc_4C49E5:                             ; CODE XREF: sub_4C48F0+92↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4A09:                             ; CODE XREF: sub_4C48F0+92↑j
+loc_4C4A09:                             ; CODE XREF: QGHeroChar_CanCast+92↑j
                                         ; DATA XREF: .text:jpt_4C4982↓o
                 mov     eax, [esi+50h]  ; jumptable 004C4982 case 101603
                 and     ecx, 0FFFFh
@@ -309565,7 +309587,7 @@ loc_4C4A09:                             ; CODE XREF: sub_4C48F0+92↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4A37:                             ; CODE XREF: sub_4C48F0+92↑j
+loc_4C4A37:                             ; CODE XREF: QGHeroChar_CanCast+92↑j
                                         ; DATA XREF: .text:jpt_4C4982↓o
                 mov     eax, [esi+158h] ; jumptable 004C4982 case 101606
                 test    eax, eax
@@ -309574,10 +309596,10 @@ loc_4C4A37:                             ; CODE XREF: sub_4C48F0+92↑j
                 jmp     short loc_4C4A48
 ; ---------------------------------------------------------------------------
 
-loc_4C4A46:                             ; CODE XREF: sub_4C48F0+14F↑j
+loc_4C4A46:                             ; CODE XREF: QGHeroChar_CanCast+14F↑j
                 xor     ecx, ecx
 
-loc_4C4A48:                             ; CODE XREF: sub_4C48F0+154↑j
+loc_4C4A48:                             ; CODE XREF: QGHeroChar_CanCast+154↑j
                 mov     eax, [ecx]
                 push    18CE6h
                 call    dword ptr [eax+8]
@@ -309592,7 +309614,7 @@ loc_4C4A48:                             ; CODE XREF: sub_4C48F0+154↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4A64:                             ; CODE XREF: sub_4C48F0+164↑j
+loc_4C4A64:                             ; CODE XREF: QGHeroChar_CanCast+164↑j
                 mov     esi, [esi+50h]
                 mov     eax, 66666667h
                 imul    esi
@@ -309601,7 +309623,7 @@ loc_4C4A64:                             ; CODE XREF: sub_4C48F0+164↑j
                 shr     ecx, 1Fh
                 add     edx, ecx
 
-loc_4C4A78:                             ; CODE XREF: sub_4C48F0+10E↑j
+loc_4C4A78:                             ; CODE XREF: QGHeroChar_CanCast+10E↑j
                 mov     [ebx], dx
                 mov     eax, 1
                 pop     edi
@@ -309611,7 +309633,7 @@ loc_4C4A78:                             ; CODE XREF: sub_4C48F0+10E↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4A87:                             ; CODE XREF: sub_4C48F0+29↑j
+loc_4C4A87:                             ; CODE XREF: QGHeroChar_CanCast+29↑j
                 mov     ecx, g_inventory
                 push    0
                 push    18B75h
@@ -309629,8 +309651,8 @@ loc_4C4A87:                             ; CODE XREF: sub_4C48F0+29↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4AAB:                             ; CODE XREF: sub_4C48F0+1AC↑j
-                                        ; sub_4C48F0+1B0↑j
+loc_4C4AAB:                             ; CODE XREF: QGHeroChar_CanCast+1AC↑j
+                                        ; QGHeroChar_CanCast+1B0↑j
                 mov     eax, [esi]
                 push    edi
                 mov     ecx, esi
@@ -309644,7 +309666,7 @@ loc_4C4AAB:                             ; CODE XREF: sub_4C48F0+1AC↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4AC1:                             ; CODE XREF: sub_4C48F0+1C8↑j
+loc_4C4AC1:                             ; CODE XREF: QGHeroChar_CanCast+1C8↑j
                 mov     cx, [eax+4]
                 mov     [ebx], cx
                 mov     ecx, [esp+10h+arg_4]
@@ -309661,8 +309683,8 @@ loc_4C4AC1:                             ; CODE XREF: sub_4C48F0+1C8↑j
                 mov     ecx, 186A0h
                 mov     [ebx], dx
 
-loc_4C4AFB:                             ; CODE XREF: sub_4C48F0+1DE↑j
-                                        ; sub_4C48F0+1E3↑j
+loc_4C4AFB:                             ; CODE XREF: QGHeroChar_CanCast+1DE↑j
+                                        ; QGHeroChar_CanCast+1E3↑j
                 cmp     word ptr [ebx], 0
                 jnz     short loc_4C4B22
                 xor     edx, edx
@@ -309671,19 +309693,19 @@ loc_4C4AFB:                             ; CODE XREF: sub_4C48F0+1DE↑j
                 jge     short loc_4C4B0D
                 mov     ecx, edx
 
-loc_4C4B0D:                             ; CODE XREF: sub_4C48F0+219↑j
+loc_4C4B0D:                             ; CODE XREF: QGHeroChar_CanCast+219↑j
                 xor     edx, edx
                 mov     dx, [eax+0Ah]
                 cmp     ecx, edx
                 jle     short loc_4C4B19
                 mov     ecx, edx
 
-loc_4C4B19:                             ; CODE XREF: sub_4C48F0+225↑j
+loc_4C4B19:                             ; CODE XREF: QGHeroChar_CanCast+225↑j
                 inc     ecx
                 imul    cx, [eax+6]
                 mov     [ebx], cx
 
-loc_4C4B22:                             ; CODE XREF: sub_4C48F0+20F↑j
+loc_4C4B22:                             ; CODE XREF: QGHeroChar_CanCast+20F↑j
                 mov     ecx, g_game
                 mov     eax, [ecx]
                 call    dword ptr [eax+0ECh]
@@ -309702,15 +309724,15 @@ loc_4C4B22:                             ; CODE XREF: sub_4C48F0+20F↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4B4C:                             ; CODE XREF: sub_4C48F0+242↑j
+loc_4C4B4C:                             ; CODE XREF: QGHeroChar_CanCast+242↑j
                 mov     eax, [esi+54h]
                 xor     edx, edx
                 mov     dx, [ebx]
                 cmp     eax, edx
                 jge     short def_4C4982 ; jumptable 004C4982 default case, cases 101602,101604,101605
 
-loc_4C4B58:                             ; CODE XREF: sub_4C48F0+66↑j
-                                        ; sub_4C48F0+74↑j
+loc_4C4B58:                             ; CODE XREF: QGHeroChar_CanCast+66↑j
+                                        ; QGHeroChar_CanCast+74↑j
                 xor     eax, eax
                 pop     edi
                 pop     esi
@@ -309719,19 +309741,19 @@ loc_4C4B58:                             ; CODE XREF: sub_4C48F0+66↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-def_4C4982:                             ; CODE XREF: sub_4C48F0+8C↑j
-                                        ; sub_4C48F0+92↑j ...
+def_4C4982:                             ; CODE XREF: QGHeroChar_CanCast+8C↑j
+                                        ; QGHeroChar_CanCast+92↑j ...
                 pop     edi             ; jumptable 004C4982 default case, cases 101602,101604,101605
                 pop     esi
                 mov     eax, 1
                 pop     ebx
                 pop     ecx
                 retn    0Ch
-sub_4C48F0      endp
+QGHeroChar_CanCast endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
-jpt_4C4982      dd offset loc_4C4989    ; DATA XREF: sub_4C48F0+92↑r
+jpt_4C4982      dd offset loc_4C4989    ; DATA XREF: QGHeroChar_CanCast+92↑r
                 dd offset loc_4C49E5    ; jump table for switch statement
                 dd offset def_4C4982
                 dd offset loc_4C4A09
@@ -309742,8 +309764,9 @@ jpt_4C4982      dd offset loc_4C4989    ; DATA XREF: sub_4C48F0+92↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xBC(spell, duration*, level): damage and duration by spell
 
-sub_4C4B90      proc near               ; DATA XREF: .rdata:0050A4DC↓o
+QGHeroChar_SpellStrength proc near      ; DATA XREF: .rdata:0050A4DC↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -309761,7 +309784,7 @@ arg_8           = dword ptr  0Ch
                 sub     eax, 18C7Ch
                 mov     [esp+10h+arg_0], eax
 
-loc_4C4BAC:                             ; CODE XREF: sub_4C4B90+11↑j
+loc_4C4BAC:                             ; CODE XREF: QGHeroChar_SpellStrength+11↑j
                 mov     ebx, [esp+10h+arg_4]
                 push    eax
                 mov     ecx, ebp
@@ -309788,7 +309811,7 @@ loc_4C4BAC:                             ; CODE XREF: sub_4C4B90+11↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4BEC:                             ; CODE XREF: sub_4C4B90+53↑j
+loc_4C4BEC:                             ; CODE XREF: QGHeroChar_SpellStrength+53↑j
                 mov     eax, [ebp+1Ch]
                 lea     eax, [eax+eax*4]
                 lea     eax, [eax+eax*4]
@@ -309803,7 +309826,7 @@ loc_4C4BEC:                             ; CODE XREF: sub_4C4B90+53↑j
                 jmp     ds:jpt_4C4C14[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C4C1B:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C1B:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     esi, [esp+10h+arg_0] ; jumptable 004C4C14 case 101600
                 and     esi, 0FFFFh
@@ -309816,7 +309839,7 @@ loc_4C4C1B:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4C30:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C30:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     esi, [esp+10h+arg_0] ; jumptable 004C4C14 case 101601
                 and     esi, 0FFFFh
@@ -309829,7 +309852,7 @@ loc_4C4C30:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4C46:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C46:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     eax, [esp+10h+arg_0] ; jumptable 004C4C14 case 101603
                 and     eax, 0FFFFh
@@ -309843,7 +309866,7 @@ loc_4C4C46:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4C5E:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C5E:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     ebp, [ebp+1Ch]  ; jumptable 004C4C14 cases 101602,101605,101607
                 lea     eax, [ebp+ebp*2+0]
@@ -309859,7 +309882,7 @@ loc_4C4C5E:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4C78:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C78:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     ebp, [ebp+1Ch]  ; jumptable 004C4C14 case 101604
                 lea     eax, [ebp+ebp*4+0]
@@ -309874,7 +309897,7 @@ loc_4C4C78:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4C8F:                             ; CODE XREF: sub_4C4B90+84↑j
+loc_4C4C8F:                             ; CODE XREF: QGHeroChar_SpellStrength+84↑j
                                         ; DATA XREF: .text:jpt_4C4C14↓o
                 mov     ebp, [ebp+50h]  ; jumptable 004C4C14 case 101606
                 lea     eax, [ebp+ebp*4+0]
@@ -309888,7 +309911,7 @@ loc_4C4C8F:                             ; CODE XREF: sub_4C4B90+84↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-def_4C4C14:                             ; CODE XREF: sub_4C4B90+7E↑j
+def_4C4C14:                             ; CODE XREF: QGHeroChar_SpellStrength+7E↑j
                 mov     esi, [esp+10h+arg_0] ; jumptable 004C4C14 default case
                 and     esi, 0FFFFh
                 mov     eax, esi
@@ -309899,7 +309922,7 @@ def_4C4C14:                             ; CODE XREF: sub_4C4B90+7E↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4CB8:                             ; CODE XREF: sub_4C4B90+33↑j
+loc_4C4CB8:                             ; CODE XREF: QGHeroChar_SpellStrength+33↑j
                 mov     edi, [esp+10h+arg_0]
                 mov     edx, [ebp+0]
                 push    edi
@@ -309915,7 +309938,7 @@ loc_4C4CB8:                             ; CODE XREF: sub_4C4B90+33↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4CD7:                             ; CODE XREF: sub_4C4B90+13E↑j
+loc_4C4CD7:                             ; CODE XREF: QGHeroChar_SpellStrength+13E↑j
                 cmp     edi, 1Dh
                 mov     edi, [esp+10h+arg_8]
                 jge     short loc_4C4CF3
@@ -309924,25 +309947,25 @@ loc_4C4CD7:                             ; CODE XREF: sub_4C4B90+13E↑j
                 mov     ecx, [esp+10h+arg_0]
                 mov     edi, [ebp+ecx*4+1B4h]
 
-loc_4C4CEF:                             ; CODE XREF: sub_4C4B90+152↑j
+loc_4C4CEF:                             ; CODE XREF: QGHeroChar_SpellStrength+152↑j
                 mov     ebp, [eax]
                 jmp     short loc_4C4D00
 ; ---------------------------------------------------------------------------
 
-loc_4C4CF3:                             ; CODE XREF: sub_4C4B90+14E↑j
+loc_4C4CF3:                             ; CODE XREF: QGHeroChar_SpellStrength+14E↑j
                 test    edi, edi
                 jnz     short loc_4C4CFC
                 mov     edi, 12Ch
 
-loc_4C4CFC:                             ; CODE XREF: sub_4C4B90+165↑j
+loc_4C4CFC:                             ; CODE XREF: QGHeroChar_SpellStrength+165↑j
                 mov     ebp, [esp+10h+arg_0]
 
-loc_4C4D00:                             ; CODE XREF: sub_4C4B90+161↑j
+loc_4C4D00:                             ; CODE XREF: QGHeroChar_SpellStrength+161↑j
                 cmp     ebp, 18C7Ch
                 jge     short loc_4C4D0E
                 add     ebp, 18C7Ch
 
-loc_4C4D0E:                             ; CODE XREF: sub_4C4B90+176↑j
+loc_4C4D0E:                             ; CODE XREF: QGHeroChar_SpellStrength+176↑j
                 lea     ecx, [ebp-18C7Fh] ; switch 208 cases
                 cmp     ecx, 0CFh
                 ja      def_4C4D28      ; jumptable 004C4D28 default case, cases 101510,101511,101518,101522,101529-101598,101600-101699,101705
@@ -309951,14 +309974,14 @@ loc_4C4D0E:                             ; CODE XREF: sub_4C4B90+176↑j
                 jmp     ds:jpt_4C4D28[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C4D2F:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4D2F:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 lea     eax, [edi+edi*4] ; jumptable 004C4D28 case 101521
                 lea     eax, [eax+eax*4]
                 shl     eax, 2
                 mov     [ebx], eax
 
-loc_4C4D3A:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4D3A:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 mov     ecx, g_app      ; jumptable 004C4D28 case 101519
                 push    14h
@@ -309981,7 +310004,7 @@ loc_4C4D3A:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4D67:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4D67:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 mov     esi, 1388h      ; jumptable 004C4D28 cases 101526,101704
                 mov     dword ptr [ebx], 1388h
@@ -309993,13 +310016,13 @@ loc_4C4D67:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4D7B:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4D7B:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 lea     ecx, [edi+edi*4] ; jumptable 004C4D28 cases 101520,101707
                 shl     ecx, 2
                 mov     [ebx], ecx
 
-loc_4C4D83:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4D83:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 mov     ecx, g_app      ; jumptable 004C4D28 cases 101503,101504,101506,101599,101706
                 push    14h
@@ -310036,7 +310059,7 @@ loc_4C4D83:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4DE5:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4DE5:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 lea     edx, [edi+edi*4] ; jumptable 004C4D28 case 101703
                 shl     edx, 1
@@ -310055,7 +310078,7 @@ loc_4C4DE5:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4E0B:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4E0B:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 lea     ecx, [edi+edi*4] ; jumptable 004C4D28 cases 101700-101702,101708-101710
                 push    64h ; 'd'
@@ -310082,7 +310105,7 @@ loc_4C4E0B:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4E49:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4E49:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 lea     eax, [edi+64h]  ; jumptable 004C4D28 case 101505
                 push    64h ; 'd'
@@ -310109,7 +310132,7 @@ loc_4C4E49:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4E81:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4E81:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 xor     ecx, ecx        ; jumptable 004C4D28 case 101527
                 mov     dword ptr [ebx], 7D0h
@@ -310125,7 +310148,7 @@ loc_4C4E81:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4E9B:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4E9B:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 xor     esi, esi        ; jumptable 004C4D28 cases 101507-101509,101513-101517,101523,101524
                 mov     si, [eax+0Ch]
@@ -310154,7 +310177,7 @@ loc_4C4E9B:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4EDA:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4EDA:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 mov     esi, 4E20h      ; jumptable 004C4D28 case 101525
                 mov     eax, esi
@@ -310165,7 +310188,7 @@ loc_4C4EDA:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4EE8:                             ; CODE XREF: sub_4C4B90+198↑j
+loc_4C4EE8:                             ; CODE XREF: QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: .text:jpt_4C4D28↓o
                 mov     dword ptr [ebx], 0F4240h ; jumptable 004C4D28 cases 101512,101528
                 mov     eax, esi
@@ -310176,24 +310199,24 @@ loc_4C4EE8:                             ; CODE XREF: sub_4C4B90+198↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-def_4C4D28:                             ; CODE XREF: sub_4C4B90+18A↑j
-                                        ; sub_4C4B90+198↑j
+def_4C4D28:                             ; CODE XREF: QGHeroChar_SpellStrength+18A↑j
+                                        ; QGHeroChar_SpellStrength+198↑j
                                         ; DATA XREF: ...
                 mov     esi, 1          ; jumptable 004C4D28 default case, cases 101510,101511,101518,101522,101529-101598,101600-101699,101705
 
-loc_4C4EFC:                             ; CODE XREF: sub_4C4B90+231↑j
-                                        ; sub_4C4B90+244↑j ...
+loc_4C4EFC:                             ; CODE XREF: QGHeroChar_SpellStrength+231↑j
+                                        ; QGHeroChar_SpellStrength+244↑j ...
                 mov     eax, esi
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    0Ch
-sub_4C4B90      endp
+QGHeroChar_SpellStrength endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4C4C14      dd offset loc_4C4C1B    ; DATA XREF: sub_4C4B90+84↑r
+jpt_4C4C14      dd offset loc_4C4C1B    ; DATA XREF: QGHeroChar_SpellStrength+84↑r
                 dd offset loc_4C4C30    ; jump table for switch statement
                 dd offset loc_4C4C5E
                 dd offset loc_4C4C46
@@ -310201,7 +310224,7 @@ jpt_4C4C14      dd offset loc_4C4C1B    ; DATA XREF: sub_4C4B90+84↑r
                 dd offset loc_4C4C5E
                 dd offset loc_4C4C8F
                 dd offset loc_4C4C5E
-jpt_4C4D28      dd offset loc_4C4D83    ; DATA XREF: sub_4C4B90+198↑r
+jpt_4C4D28      dd offset loc_4C4D83    ; DATA XREF: QGHeroChar_SpellStrength+198↑r
                 dd offset loc_4C4E49    ; jump table for switch statement
                 dd offset loc_4C4D83
                 dd offset loc_4C4E9B
@@ -310224,7 +310247,7 @@ jpt_4C4D28      dd offset loc_4C4D83    ; DATA XREF: sub_4C4B90+198↑r
                 dd offset loc_4C4E0B
                 dd offset def_4C4D28
 byte_4C4F80     db 0, 0, 1, 2, 3, 3, 3, 15h, 15h, 4, 5, 5, 5, 5, 5, 15h
-                                        ; DATA XREF: sub_4C4B90+192↑r
+                                        ; DATA XREF: QGHeroChar_SpellStrength+192↑r
                 db 6, 7, 8, 15h, 9, 9, 0Ah, 0Bh, 0Ch, 0Dh, 15h, 15h, 15h ; indirect table for switch statement
                 db 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h
                 db 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h, 15h
@@ -322738,8 +322761,8 @@ sub_4CD230      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CD270      proc near               ; CODE XREF: sub_4305C0+9B6↑p
-                                        ; sub_4305C0+A23↑p ...
+sub_4CD270      proc near               ; CODE XREF: QGApp_GiveStartingKit+9B6↑p
+                                        ; QGApp_GiveStartingKit+A23↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -325364,7 +325387,7 @@ sub_4CEB00      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CEBF0      proc near               ; CODE XREF: sub_4305C0+BFB↑p
+sub_4CEBF0      proc near               ; CODE XREF: QGApp_GiveStartingKit+BFB↑p
                                         ; sub_43B320+56↑p ...
 
 var_C           = dword ptr -0Ch
@@ -342194,8 +342217,8 @@ loc_4D881D:                             ; CODE XREF: .text:004D8812↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D8830      proc near               ; CODE XREF: sub_4305C0+BEF↑p
-                                        ; sub_4305C0+C1E↑p
+sub_4D8830      proc near               ; CODE XREF: QGApp_GiveStartingKit+BEF↑p
+                                        ; QGApp_GiveStartingKit+C1E↑p
 
 var_BC          = dword ptr -0BCh
 var_B8          = dword ptr -0B8h
@@ -393509,7 +393532,7 @@ SEH_427340:                             ; DATA XREF: sub_427340+E↑o
 ; } // starts at 4F69C0
 ; END OF FUNCTION CHUNK FOR sub_427340
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_428A20
+; START OF FUNCTION CHUNK FOR QGMonster_TickCommand
 
 loc_4F69F0:                             ; DATA XREF: .rdata:stru_5139F8↓o
 ; __unwind { // SEH_428A20              ; void *
@@ -393522,11 +393545,11 @@ loc_4F69F8:                             ; DATA XREF: .rdata:00513A00↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_428A20:                             ; DATA XREF: sub_428A20+2↑o
+SEH_428A20:                             ; DATA XREF: QGMonster_TickCommand+2↑o
                 mov     eax, offset stru_5139D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F69F0
-; END OF FUNCTION CHUNK FOR sub_428A20
+; END OF FUNCTION CHUNK FOR QGMonster_TickCommand
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_42A5A0
@@ -393654,7 +393677,7 @@ SEH_42D0E0:                             ; DATA XREF: QGCharacter_TakeBlow+8↑o
 ; END OF FUNCTION CHUNK FOR QGCharacter_TakeBlow
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_42DB70
+; START OF FUNCTION CHUNK FOR QGMonster_OnStrike
 
 loc_4F6B00:                             ; DATA XREF: .rdata:stru_513B60↓o
 ; __unwind { // SEH_42DB70              ; void *
@@ -393667,11 +393690,11 @@ loc_4F6B08:                             ; DATA XREF: .rdata:00513B68↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_42DB70:                             ; DATA XREF: sub_42DB70+8↑o
+SEH_42DB70:                             ; DATA XREF: QGMonster_OnStrike+8↑o
                 mov     eax, offset stru_513B40
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F6B00
-; END OF FUNCTION CHUNK FOR sub_42DB70
+; END OF FUNCTION CHUNK FOR QGMonster_OnStrike
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGCharacter_ctor_id
@@ -394529,7 +394552,7 @@ SEH_4303A0:                             ; DATA XREF: sub_4303A0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4303A0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4305C0
+; START OF FUNCTION CHUNK FOR QGApp_GiveStartingKit
 
 unknown_libname_51:                     ; DATA XREF: .rdata:stru_513F20↓o
 ; __unwind { // SEH_4305C0              ; Microsoft VisualC 2-14/net runtime
@@ -394780,11 +394803,11 @@ unknown_libname_57:                     ; DATA XREF: .rdata:00514010↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4305C0:                             ; DATA XREF: sub_4305C0+2↑o
+SEH_4305C0:                             ; DATA XREF: QGApp_GiveStartingKit+2↑o
                 mov     eax, offset stru_513F00
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7240
-; END OF FUNCTION CHUNK FOR sub_4305C0
+; END OF FUNCTION CHUNK FOR QGApp_GiveStartingKit
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4312C0
@@ -421928,7 +421951,7 @@ SEH_4AFBB0:                             ; DATA XREF: sub_4AFBB0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4AFBB0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B0520
+; START OF FUNCTION CHUNK FOR QGHero_OnStrike
 
 loc_5037C0:                             ; DATA XREF: .rdata:stru_51E970↓o
 ; __unwind { // SEH_4B0520              ; void *
@@ -421941,11 +421964,11 @@ loc_5037C8:                             ; DATA XREF: .rdata:0051E978↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B0520:                             ; DATA XREF: sub_4B0520+8↑o
+SEH_4B0520:                             ; DATA XREF: QGHero_OnStrike+8↑o
                 mov     eax, offset stru_51E950
                 jmp     ___CxxFrameHandler
 ; } // starts at 5037C0
-; END OF FUNCTION CHUNK FOR sub_4B0520
+; END OF FUNCTION CHUNK FOR QGHero_OnStrike
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B06B0
@@ -424018,7 +424041,7 @@ SEH_4C1800:                             ; DATA XREF: sub_4C1800+E↑o
 ; END OF FUNCTION CHUNK FOR sub_4C1800
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4C2850
+; START OF FUNCTION CHUNK FOR QGStats_UseStamina
 
 loc_5046E0:                             ; DATA XREF: .rdata:stru_51FAF8↓o
 ; __unwind { // SEH_4C2850              ; void *
@@ -424026,11 +424049,11 @@ loc_5046E0:                             ; DATA XREF: .rdata:stru_51FAF8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4C2850:                             ; DATA XREF: sub_4C2850+8↑o
+SEH_4C2850:                             ; DATA XREF: QGStats_UseStamina+8↑o
                 mov     eax, offset stru_51FAD8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5046E0
-; END OF FUNCTION CHUNK FOR sub_4C2850
+; END OF FUNCTION CHUNK FOR QGStats_UseStamina
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C2AE0
@@ -430282,8 +430305,9 @@ byte_5083F0     db 28h                  ; DATA XREF: QGCharacter_SetAnimState:lo
                 dd 10041000h, 60C1001h, 0C100101h, 10100406h, 10101010h
                 dd 1101000h, 400h, 2 dup(0)
                 dd 100Ch, 10h, 0
-byte_508470     db 0                    ; DATA XREF: Monster_Number+2B↑r
+g_monsterOfModel db 0                   ; DATA XREF: Monster_Number+2B↑r
                                         ; QGCharacter_SetupAppearance+83↑r
+                                        ; byte per character model: monster number, 0 none
                 align 4
                 dd 0
                 dd 10000h, 2 dup(0)
@@ -430307,8 +430331,9 @@ aU              db 'u',0
                 dd 0D012Ch, 10012Dh, 3012Eh, 9012Fh, 0E0130h, 60131h, 0C0132h
                 dd 100133h, 0B02BCh, 0B02BDh, 0B02BEh, 702BFh, 802C4h
                 dd 702C5h, 2 dup(0)
-word_508570     dw 4Fh                  ; DATA XREF: QGCharacter_TakeBlow:loc_42D3A3↑r
+g_killSkills    dw 4Fh                  ; DATA XREF: QGCharacter_TakeBlow:loc_42D3A3↑r
                                         ; QGCharacter_TakeBlow+2CC↑o
+                                        ; (character, skill) words: what a kill teaches
                 dw 2CAh
                 dd 2B30050h, 2640051h, 2B90052h, 2760053h, 2760054h, 2760055h
                 dd 2790056h, 2790057h, 2790058h, 2580059h, 25D005Ah, 253005Bh
@@ -430328,7 +430353,7 @@ dbl_5085F0      dq -0.1                 ; DATA XREF: sub_421C30+282↑r
 dbl_5085F8      dq -1.5                 ; DATA XREF: sub_421C30+41A↑r
                                         ; sub_42A320+79↑r ...
 dbl_508600      dq 35.0                 ; DATA XREF: sub_421C30+473↑r
-                                        ; sub_428A20+5E9↑r
+                                        ; QGMonster_TickCommand+5E9↑r
 dbl_508608      dq 0.005                ; DATA XREF: sub_421C30+549↑r
                                         ; sub_421C30+558↑r ...
 dbl_508610      dq -0.005               ; DATA XREF: sub_421C30:loc_422190↑r
@@ -430342,7 +430367,7 @@ dbl_508628      dq -1.0                 ; DATA XREF: sub_421C30+6CB↑r
 dbl_508630      dq 4.0                  ; DATA XREF: QGCharacter_ExecuteCommand+28A↑r
                                         ; QGCharacter_ExecuteCommand+292↑r ...
 dbl_508638      dq 0.25                 ; DATA XREF: sub_423080+4C↑r
-                                        ; sub_428A20:loc_429459↑r ...
+                                        ; QGMonster_TickCommand:loc_429459↑r ...
 dbl_508640      dq 15.0                 ; DATA XREF: sub_423080+52↑r
                                         ; sub_423280+42↑r
 dbl_508648      dq 10.0                 ; DATA XREF: sub_423080+61↑r
@@ -430381,7 +430406,7 @@ dbl_5086E0      dq -2.0                 ; DATA XREF: sub_4250E0+255↑r
 dbl_5086E8      dq -4.0                 ; DATA XREF: sub_4250E0:loc_4253D1↑r
                                         ; sub_42A950+8FE↑r
                 dd 9999999Ah, 3FB99999h
-dbl_5086F8      dq 0.4                  ; DATA XREF: sub_428A20:loc_4295C5↑r
+dbl_5086F8      dq 0.4                  ; DATA XREF: QGMonster_TickCommand:loc_4295C5↑r
 dbl_508700      dq 11.0                 ; DATA XREF: sub_4255D0+6C↑r
 dbl_508708      dq 100.0                ; DATA XREF: sub_427020+9C↑r
 dbl_508710      dq 16.0                 ; DATA XREF: sub_427340+102↑r
@@ -430393,27 +430418,27 @@ dbl_508730      dq 40.0                 ; DATA XREF: sub_427340+580↑r
 dbl_508738      dq -25.0                ; DATA XREF: sub_427340:loc_427BD1↑r
                                         ; sub_42EA80+4↑r
 dbl_508740      dq 2.356                ; DATA XREF: sub_427340:loc_427C34↑r
-                                        ; sub_42C1A0+64A↑r
+                                        ; QGMonster_ThinkFight+64A↑r
 dbl_508748      dq 25.0                 ; DATA XREF: sub_427340+C15↑r
                                         ; sub_427340+11B1↑r ...
 dbl_508750      dq -8.0                 ; DATA XREF: sub_427340+F49↑r
                                         ; sub_42A950+915↑r
 dbl_508758      dq -22.0                ; DATA XREF: sub_427340+F92↑r
 dbl_508760      dq 8.0                  ; DATA XREF: sub_427340+100B↑r
-                                        ; sub_428A20+95B↑r ...
+                                        ; QGMonster_TickCommand+95B↑r ...
 dbl_508768      dq 30.0                 ; DATA XREF: sub_427340+103D↑r
 dbl_508770      dq 6.0                  ; DATA XREF: sub_427340+117B↑r
-                                        ; sub_428A20+320↑r ...
+                                        ; QGMonster_TickCommand+320↑r ...
 dbl_508778      dq -3.0001              ; DATA XREF: sub_427340+160B↑r
 dbl_508780      dq 0.0005999999999999999 ; DATA XREF: sub_427340+1692↑r
 dbl_508788      dq -0.0005999999999999999
                                         ; DATA XREF: sub_427340:loc_4289E0↑r
-dbl_508790      dq 0.833                ; DATA XREF: sub_428A20+6E2↑r
-dbl_508798      dq -0.25                ; DATA XREF: sub_428A20+A31↑r
+dbl_508790      dq 0.833                ; DATA XREF: QGMonster_TickCommand+6E2↑r
+dbl_508798      dq -0.25                ; DATA XREF: QGMonster_TickCommand+A31↑r
                                         ; sub_42A950+2A1↑r
-dbl_5087A0      dq -30.0                ; DATA XREF: sub_428A20+AC9↑r
-dbl_5087A8      dq -0.4                 ; DATA XREF: sub_428A20+B9D↑r
-dbl_5087B0      dq -100.0               ; DATA XREF: sub_428A20+D8D↑r
+dbl_5087A0      dq -30.0                ; DATA XREF: QGMonster_TickCommand+AC9↑r
+dbl_5087A8      dq -0.4                 ; DATA XREF: QGMonster_TickCommand+B9D↑r
+dbl_5087B0      dq -100.0               ; DATA XREF: QGMonster_TickCommand+D8D↑r
 dbl_5087B8      dq -0.5                 ; DATA XREF: sub_42A320+7F↑r
                 dd 0E4C2F344h, 4C63E9E4h
 dbl_5087C8      dq 0.01666666666666667  ; DATA XREF: sub_42A950+368↑r
@@ -430433,7 +430458,7 @@ dbl_508810      dq 150.0                ; DATA XREF: sub_42B580+35↑r
 dbl_508818      dq -2.35                ; DATA XREF: sub_42B580+269↑r
 dbl_508820      dq 2.35                 ; DATA XREF: sub_42B580+287↑r
 dbl_508828      dq 1.178                ; DATA XREF: sub_42B580+47C↑r
-                                        ; sub_42C1A0+61C↑r ...
+                                        ; QGMonster_ThinkFight+61C↑r ...
 dbl_508830      dq 0.589                ; DATA XREF: sub_42B580+510↑r
 dbl_508838      dq 0.05                 ; DATA XREF: sub_42B580+6A5↑r
 dbl_508840      dq -3.0                 ; DATA XREF: sub_42B580+931↑r
@@ -430553,7 +430578,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset QGCharacter_ForwardCommand
                 dd offset sub_424BA0
                 dd offset sub_424AD0
-                dd offset sub_428A20
+                dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
                 dd offset nullsub_7
                 dd offset sub_4AB8D0
@@ -430573,8 +430598,8 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset sub_424E20
-                dd offset sub_429860
-                dd offset sub_429AF0
+                dd offset QGMonster_StartFight
+                dd offset QGMonster_StopFight
                 dd offset QGCharacter_TakeBlow
                 dd offset sub_4250E0
                 dd offset sub_42A070
@@ -430660,7 +430685,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset QGCharacter_ForwardCommand
                 dd offset sub_424BA0
                 dd offset sub_424AD0
-                dd offset sub_428A20
+                dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
                 dd offset nullsub_7
                 dd offset sub_4AB8D0
@@ -430680,8 +430705,8 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset sub_424E20
-                dd offset sub_429860
-                dd offset sub_429AF0
+                dd offset QGMonster_StartFight
+                dd offset QGMonster_StopFight
                 dd offset sub_42E320
                 dd offset sub_4250E0
                 dd offset sub_42A070
@@ -430765,7 +430790,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset QGCharacter_ForwardCommand
                 dd offset sub_424BA0
                 dd offset sub_424AD0
-                dd offset sub_428A20
+                dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
                 dd offset nullsub_7
                 dd offset sub_4AB8D0
@@ -430785,8 +430810,8 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset sub_424E20
-                dd offset sub_429860
-                dd offset sub_429AF0
+                dd offset QGMonster_StartFight
+                dd offset QGMonster_StopFight
                 dd offset QGCharacter_TakeBlow
                 dd offset sub_4250E0
                 dd offset sub_42A070
@@ -430842,7 +430867,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset QGCharacter_Set_cmd0A
                 dd offset sub_426370
                 dd offset sub_426390
-dword_508E58    dd 0Ah                  ; DATA XREF: sub_4305C0+825↑r
+dword_508E58    dd 0Ah                  ; DATA XREF: QGApp_GiveStartingKit+825↑r
                                         ; sub_4312C0+42B↑r
                 dd 2 dup(0Ah), 14h, 19h, 0Ah, 0
                 dd 1, 2, 3 dup(0FFFFFFFFh), 0
@@ -432288,11 +432313,11 @@ QGHeroChar_vtbl dd offset QGHeroChar_ModifyStat
                 dd offset sub_4C2520
                 dd offset sub_4C2540
                 dd offset sub_4C34A0
-                dd offset sub_4C4100
-                dd offset sub_4C4230
-                dd offset sub_4C4300
-                dd offset sub_4C2910
-                dd offset sub_4C2AB0
+                dd offset QGHeroChar_ComputeAttack
+                dd offset QGHeroChar_Armour
+                dd offset QGHeroChar_ReceiveBlow
+                dd offset QGStats_AddEffect
+                dd offset QGStats_HasEffect
                 dd offset sub_461F70
                 dd offset QGHeroChar_GetClass
                 dd offset sub_4C5C20
@@ -432314,12 +432339,12 @@ QGHeroChar_vtbl dd offset QGHeroChar_ModifyStat
                 dd offset sub_4C4610
                 dd offset sub_461FE0
                 dd offset sub_4C31D0
-                dd offset sub_4C48F0
+                dd offset QGHeroChar_CanCast
                 dd offset sub_4CB4F0
                 dd offset sub_4C5FA0
-                dd offset sub_4C4870
+                dd offset QGHeroChar_SpellRecord
                 dd offset sub_461FC0
-                dd offset sub_4C4B90
+                dd offset QGHeroChar_SpellStrength
                 dd offset QGHeroChar_UseSkillNet
                 dd offset sub_4C6060
                 dd offset sub_4C5C80
@@ -434728,14 +434753,14 @@ off_50F4D8      dd offset loc_4C1690    ; DATA XREF: sub_4C1370+3C↑o
 off_50F4F8      dd offset loc_4C1DD0    ; DATA XREF: sub_4C1370+22↑o
                                         ; std::ios_base::~ios_base(void)+74↑o ...
                 align 10h
-dword_50F500    dd 0                    ; DATA XREF: sub_4C1E40:loc_4C1E81↑r
-                                        ; sub_4C2910+69↑r
-dword_50F504    dd 0                    ; DATA XREF: sub_4C1E40+4F↑r
-                                        ; sub_4C2910+7E↑r
-dword_50F508    dd 0                    ; DATA XREF: sub_4C1E40+58↑r
-                                        ; sub_4C2910+86↑r
-dword_50F50C    dd 0                    ; DATA XREF: sub_4C1E40+61↑r
-                                        ; sub_4C2910+8F↑r
+dword_50F500    dd 0                    ; DATA XREF: QGStats_ctor:loc_4C1E81↑r
+                                        ; QGStats_AddEffect+69↑r
+dword_50F504    dd 0                    ; DATA XREF: QGStats_ctor+4F↑r
+                                        ; QGStats_AddEffect+7E↑r
+dword_50F508    dd 0                    ; DATA XREF: QGStats_ctor+58↑r
+                                        ; QGStats_AddEffect+86↑r
+dword_50F50C    dd 0                    ; DATA XREF: QGStats_ctor+61↑r
+                                        ; QGStats_AddEffect+8F↑r
 g_skillTable    dd 186h                 ; DATA XREF: sub_4C3620+18↑o
                                         ; QGHeroChar_UseSkill+8↑r ...
                                         ; table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated
@@ -434829,8 +434854,9 @@ dword_510288    dd 18C81h, 18C83h, 18C94h, 18C95h, 18C96h, 18CE4h, 18CE7h
                 dd 18C93h, 18D44h, 18D45h, 18D46h, 18D47h, 18D48h, 18D4Ch
                 dd 18D4Dh, 18CDFh, 18C84h, 18CE4h, 18C90h, 18D4Eh, 18C85h
                 dd 0FFFFFFFFh
-dword_5102E0    dd 18AEDh               ; DATA XREF: sub_4C1ED0↑r
+g_weaponTable   dd 18AEDh               ; DATA XREF: sub_4C1ED0↑r
                                         ; sub_4C1ED0+C↑o
+                                        ; (item id, attack bonus s16, power s16), ends with 0
                 dd 5001Eh, 18AEEh, 0A0032h, 18AEFh, 0F0032h, 18AF0h, 140000h
                 dd 18AF1h, 190000h, 18AF2h, 0F0000h, 18AF3h, 140000h, 18AF4h
                 dd 50000h, 18AF5h, 0A0000h, 18AF6h, 0A0000h, 18AF7h, 0F001Eh
@@ -434859,11 +434885,11 @@ dword_510470    dd 145h                 ; DATA XREF: QGHeroChar_AwardPoints+53�
                 dd 190h, 14Ah, 160015h, 14h, 18CE5h, 1A9h, 14Bh, 180017h
                 dd 0Ah, 18CE6h, 1C2h, 147h, 1A0019h, 0Ah, 18CE7h, 1DBh
                 dd 143h, 1C001Bh, 64h, 6 dup(0)
-dword_510548    dd 18AF7h, 18AF8h, 18AF9h, 18AFFh, 18B00h, 18B02h, 18B03h
-                                        ; DATA XREF: sub_4C2190+161↑o
-                dd 18B04h, 18B05h, 18B07h, 18B75h, 0FFFFFFFFh
+g_wardBreakingWeapons dd 18AF7h, 18AF8h, 18AF9h, 18AFFh, 18B00h, 18B02h, 18B03h
+                                        ; DATA XREF: QGStats_ReceiveBlow+161↑o
+                dd 18B04h, 18B05h, 18B07h, 18B75h, 0FFFFFFFFh ; ids that hurt creatures 67, 77, 83-85; ends with -1
 dword_510578    dd 18C80h, 18C81h, 18C82h, 18C90h, 18C95h, 18C96h, 18CDFh
-                                        ; DATA XREF: sub_4C4300+19E↑o
+                                        ; DATA XREF: QGHeroChar_ReceiveBlow+19E↑o
                 dd 18D44h, 18D45h, 18D46h, 18D47h, 18D48h, 18D4Ch, 18D4Dh
                 dd 18D4Eh, 18D4Bh, 0FFFFFFFFh, 0
 word_5105C0     dw 2                    ; DATA XREF: sub_42EC50+4BE↑r
@@ -434896,7 +434922,7 @@ dword_5106E8    dd 3Ah, 4Dh, 4Eh, 53h, 54h, 55h, 64h, 0FFFFFFFFh
 dword_510708    dd 3Ah, 3Eh, 3Fh, 42h, 43h, 4Bh, 4Ch, 4Dh, 4Eh, 51h, 55h
                                         ; DATA XREF: QGCharacter_UseItemOn+4F5↑o
                 dd 64h, 0FFFFFFFFh, 0
-dbl_510740      dq 1.96                 ; DATA XREF: sub_4C2190+1E4↑r
+dbl_510740      dq 1.96                 ; DATA XREF: QGStats_ReceiveBlow+1E4↑r
 dbl_510748      dq 0.008                ; DATA XREF: sub_4C24D0+6↑r
 dbl_510750      dq -0.004               ; DATA XREF: sub_4C24D0+E↑r
 dbl_510758      dq 0.5                  ; DATA XREF: sub_4C24D0+16↑r
@@ -434912,15 +434938,15 @@ dbl_510790      dq -0.15                ; DATA XREF: sub_4C2560+E↑r
 dbl_510798      dq -8.0                 ; DATA XREF: QGHeroChar_Rest+20↑r
 dbl_5107A0      dq 0.0                  ; DATA XREF: sub_4C6000+A↑r
                                         ; sub_4C6080+9D↑r ...
-dbl_5107A8      dq 86400.0              ; DATA XREF: sub_4C2910+16D↑r
-                                        ; sub_4C2910+17F↑r ...
+dbl_5107A8      dq 86400.0              ; DATA XREF: QGStats_AddEffect+16D↑r
+                                        ; QGStats_AddEffect+17F↑r ...
 dbl_5107B0      dq 15.0                 ; DATA XREF: sub_4C2AE0+17B↑r
 dbl_5107B8      dq -250.0               ; DATA XREF: sub_4C2F20+160↑r
                                         ; sub_4C6080+75B↑r
 dbl_5107C0      dq 0.1333               ; DATA XREF: sub_4C34A0+24↑r
 dbl_5107C8      dq -0.0667              ; DATA XREF: sub_4C34A0+2C↑r
 dbl_5107D0      dq 1.0                  ; DATA XREF: sub_4C6080+724↑r
-dbl_5107D8      dq 0.0015               ; DATA XREF: sub_4C4300+1C1↑r
+dbl_5107D8      dq 0.0015               ; DATA XREF: QGHeroChar_ReceiveBlow+1C1↑r
 dbl_5107E0      dq -25.0                ; DATA XREF: sub_4C5C80+F0↑r
 dbl_5107E8      dq 0.08333333333333333  ; DATA XREF: sub_4C5C80+17D↑r
 dbl_5107F0      dq 10000.0              ; DATA XREF: sub_4C6000+17↑r
@@ -434947,15 +434973,15 @@ dbl_5108C0      dq 0.001                ; DATA XREF: sub_4CADF0+D6↑r
                                         ; sub_4CADF0+138↑r
 dbl_5108C8      dq 0.4                  ; DATA XREF: sub_4CB050+D6↑r
                                         ; sub_4CB050+ED↑r
-off_5108D0      dd offset sub_4C1F40    ; DATA XREF: sub_4C1E40+13↑o
+off_5108D0      dd offset sub_4C1F40    ; DATA XREF: QGStats_ctor+13↑o
                                         ; sub_4C1EC0↑o
                 dd offset QGHeroChar_SetHealth
                 dd offset QGHeroChar_GetMana
                 dd offset sub_4C2630
                 dd offset sub_4C2830
                 dd offset QGHeroChar_SetStamina
-                dd offset sub_4C2850
-                dd offset sub_4C2810
+                dd offset QGStats_UseStamina
+                dd offset QGStats_Damage
                 dd offset QGHeroChar_Rest
                 dd offset QGHeroChar_GetBaseStat
                 dd offset QGHeroChar_GetStat
@@ -434964,11 +434990,11 @@ off_5108D0      dd offset sub_4C1F40    ; DATA XREF: sub_4C1E40+13↑o
                 dd offset sub_4C2520
                 dd offset sub_4C2540
                 dd offset sub_4C2560
-                dd offset sub_4C1F50
-                dd offset sub_4C2150
-                dd offset sub_4C2190
-                dd offset sub_4C2910
-                dd offset sub_4C2AB0
+                dd offset QGStats_ComputeAttack
+                dd offset QGStats_Armour
+                dd offset QGStats_ReceiveBlow
+                dd offset QGStats_AddEffect
+                dd offset QGStats_HasEffect
                 dd offset nullsub_8
                 dd offset sub_4CBA10
                 dd offset nullsub_3
@@ -436793,7 +436819,7 @@ stru_5139B8     UnwindMapEntry <-1, offset loc_4F69C0>
                 UnwindMapEntry <0, offset loc_4F69D0>
                 UnwindMapEntry <-1, offset loc_4F69D8>
 stru_5139D8     FuncInfoV1 <19930520h, 2, offset stru_5139F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_428A20:SEH_428A20↑o
+                                        ; DATA XREF: QGMonster_TickCommand:SEH_428A20↑o
                 align 8
 stru_5139F8     UnwindMapEntry <-1, offset loc_4F69F0>
                                         ; DATA XREF: .rdata:stru_5139D8↑o
@@ -436838,7 +436864,7 @@ stru_513B18     FuncInfoV1 <19930520h, 1, offset stru_513B38, 0, 0, 0, 0>
 stru_513B38     UnwindMapEntry <-1, offset loc_4F6AE0>
                                         ; DATA XREF: .rdata:stru_513B18↑o
 stru_513B40     FuncInfoV1 <19930520h, 2, offset stru_513B60, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_42DB70:SEH_42DB70↑o
+                                        ; DATA XREF: QGMonster_OnStrike:SEH_42DB70↑o
                 align 10h
 stru_513B60     UnwindMapEntry <-1, offset loc_4F6B00>
                                         ; DATA XREF: .rdata:stru_513B40↑o
@@ -436959,7 +436985,7 @@ stru_513ED8     FuncInfoV1 <19930520h, 1, offset stru_513EF8, 0, 0, 0, 0>
 stru_513EF8     UnwindMapEntry <-1, offset loc_4F7220>
                                         ; DATA XREF: .rdata:stru_513ED8↑o
 stru_513F00     FuncInfoV1 <19930520h, 31, offset stru_513F20, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4305C0:SEH_4305C0↑o
+                                        ; DATA XREF: QGApp_GiveStartingKit:SEH_4305C0↑o
                 align 10h
 stru_513F20     UnwindMapEntry <-1, offset unknown_libname_51>
                                         ; DATA XREF: .rdata:stru_513F00↑o
@@ -442520,7 +442546,7 @@ stru_51E928     FuncInfoV1 <19930520h, 1, offset stru_51E948, 0, 0, 0, 0>
 stru_51E948     UnwindMapEntry <-1, offset loc_5037A0>
                                         ; DATA XREF: .rdata:stru_51E928↑o
 stru_51E950     FuncInfoV1 <19930520h, 2, offset stru_51E970, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B0520:SEH_4B0520↑o
+                                        ; DATA XREF: QGHero_OnStrike:SEH_4B0520↑o
                 align 10h
 stru_51E970     UnwindMapEntry <-1, offset loc_5037C0>
                                         ; DATA XREF: .rdata:stru_51E950↑o
@@ -443114,7 +443140,7 @@ stru_51FAC8     UnwindMapEntry <-1, offset loc_5046C0>
                                         ; DATA XREF: .rdata:stru_51FAA8↑o
                 UnwindMapEntry <0, offset loc_5046C8>
 stru_51FAD8     FuncInfoV1 <19930520h, 1, offset stru_51FAF8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4C2850:SEH_4C2850↑o
+                                        ; DATA XREF: QGStats_UseStamina:SEH_4C2850↑o
                 align 8
 stru_51FAF8     UnwindMapEntry <-1, offset loc_5046E0>
                                         ; DATA XREF: .rdata:stru_51FAD8↑o
@@ -455896,14 +455922,15 @@ dword_5564D0    dd 15Eh                 ; DATA XREF: sub_42EC50+EFE↑r
                 dd 12Ch, 0
                 dd 15Eh, 4 dup(0)
                 dd 150h, 136h, 14h dup(0)
-dword_556698    dd 0FAh, 2 dup(0C8h), 0FAh, 12Ch, 0C8h, 0FAh, 3 dup(0C8h)
-                                        ; DATA XREF: sub_4305C0+B0A↑o
+g_startSpellsMage dd 0FAh, 2 dup(0C8h), 0FAh, 12Ch, 0C8h, 0FAh, 3 dup(0C8h)
+                                        ; DATA XREF: QGApp_GiveStartingKit+B0A↑o
                                         ; sub_4312C0+1ED↑o
-                dd 0
+                dd 0                    ; 29 words: a new mage's spell levels
                 dd 12Ch, 6 dup(0C8h), 0
                 dd 12Ch, 0Ah dup(0)
-dword_556710    dd 3 dup(0)             ; DATA XREF: sub_4305C0+AEE↑o
+g_startSpellsOther dd 3 dup(0)          ; DATA XREF: QGApp_GiveStartingKit+AEE↑o
                                         ; sub_4312C0+1FA↑o
+                                        ; 29 words: spells of others with Magic
                 dd 2 dup(0C8h), 2 dup(96h), 0
                 dd 64h, 2 dup(0)
                 dd 0C8h, 2 dup(0)
@@ -455954,12 +455981,14 @@ aExit           db 'Exit',0             ; DATA XREF: sub_43DF60+1DC↑o
                 align 4
 asc_5569F8      db ')',0                ; DATA XREF: QGTalkMgr_Draw+4FF↑o
                 align 10h
-dword_556A00    dd 0                    ; DATA XREF: .data:off_556AA0↓o
+dword_556A00    dd 0                    ; DATA XREF: .data:g_animClassRecords↓o
                 dd 40180000h, 0
                 dd 3FF00000h, 0
                 dd 40000000h, 0
                 dd 40000000h, 20h dup(0)
-off_556AA0      dd offset dword_556A00  ; DATA XREF: QGAnimCtl_BindClass+D↑r
+g_animClassRecords dd offset dword_556A00
+                                        ; DATA XREF: QGAnimCtl_BindClass+D↑r
+                                        ; per animation class: approach, radius, reach (doubles at 0/8/0x10), run/walk ft per ms, attack counts, fighting type
                 dd offset dword_5220E0
                 dd offset dword_526514+4
                 dd offset dword_529104+4
@@ -458933,8 +458962,9 @@ aInternetMessag db 'Internet Messaging Error: ',0
                 align 10h
 aSound          db 'Sound',0            ; DATA XREF: sub_4BEB60+5↑o
                 align 4
-dword_55E778    dd 0                    ; DATA XREF: sub_4C4870+2D↑r
-                                        ; sub_4C4870+41↑r ...
+g_spellRecords  dd 0                    ; DATA XREF: QGHeroChar_SpellRecord+2D↑r
+                                        ; QGHeroChar_SpellRecord+41↑r ...
+                                        ; 40 records of 32 bytes
                 dd 0Ah, 10001h, 32h, 1, 3 dup(0)
                 dd 18C7Ch, 6, 6 dup(0)
                 dd 18C7Dh, 8, 6 dup(0)
@@ -460918,7 +460948,7 @@ dword_5665F8    dd ?                    ; DATA XREF: sub_4250E0+15D↑r
                                         ; sub_4250E0:loc_425255↑w
 dword_5665FC    dd ?                    ; DATA XREF: sub_4250E0+16B↑r
                                         ; sub_4250E0+189↑w
-dword_566600    dd 0Ah dup(?)           ; DATA XREF: sub_4305C0+AFC↑o
+dword_566600    dd 0Ah dup(?)           ; DATA XREF: QGApp_GiveStartingKit+AFC↑o
                                         ; sub_4312C0+204↑o ...
 dword_566628    dd ?                    ; DATA XREF: sub_4312C0+20B↑w
                                         ; sub_431830+1DC↑w
@@ -461611,7 +461641,7 @@ dword_5673A8    dd ?                    ; DATA XREF: sub_4672E0+4D↑r
                                         ; sub_4672E0+54↑w
                 align 10h
 g_heap_QGInventoryItem dd 0Ah dup(?)    ; DATA XREF: sub_420A90+A6↑o
-                                        ; sub_4305C0+9C↑o ...
+                                        ; QGApp_GiveStartingKit+9C↑o ...
                                         ; Class heap
 dword_5673D8    dd 31Eh dup(?)          ; DATA XREF: sub_475320+46↑o
                                         ; sub_475410+3B↑o
@@ -461832,7 +461862,7 @@ dword_568F54    dd ?                    ; DATA XREF: sub_4C3620+22↑w
 byte_568F58     db ?                    ; DATA XREF: sub_4C3620+1D↑w
                                         ; sub_4C3620:loc_4C365E↑r ...
                 align 4
-dword_568F5C    dd ?                    ; DATA XREF: sub_4C4100+8B↑w
+dword_568F5C    dd ?                    ; DATA XREF: QGHeroChar_ComputeAttack+8B↑w
 g_fontMgr       dd ?                    ; DATA XREF: sub_406830+61↑r
                                         ; sub_406830+6E↑r ...
                                         ; (?) 0x458 byte font/text-metrics object built by sub_4CCC80, QGGame+0x68; QGTalkMgr_ShowText sizes caption boxes with sub_4CCEE0/4CCDC0/4CCE90

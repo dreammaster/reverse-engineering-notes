@@ -83,7 +83,8 @@ struct GameActor {
 	double walkSpeed;          /* feet per second */
 	uint32_t walkAnim, walkStartMs;
 	ScriptAtom *walkDone;      /* script step finished on arrival */
-	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), seqOn(false), seqWaiting(nullptr), cycleNextMs(0), walking(false), yaw(0), pathPos(0), walkSpeed(0), walkAnim(0), walkStartMs(0), walkDone(nullptr) {
+	bool placed;               /* `pos` and `yaw` say where it is, not the entry point (fighters move freely) */
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), seqOn(false), seqWaiting(nullptr), cycleNextMs(0), walking(false), yaw(0), pathPos(0), walkSpeed(0), walkAnim(0), walkStartMs(0), walkDone(nullptr), placed(false) {
 		pos[0] = pos[1] = pos[2] = 0;
 	}
 };
@@ -165,9 +166,20 @@ public:
 	/* Starts the idle director for an actor (see GameActor). */
 	void setActorRest(int handle, uint32_t anim, uint32_t frame);   /* hold `frame` of `anim` */
 	void setActorIdleCycle(int handle, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim);
+	void endIdleCycle(int handle);
 	bool seqStart(int handle, int state, int block);
 	/// postSeq for one actor by handle (several may share a model).
 	bool postSeqActor(int handle, int state, int block, ScriptAtom *finish);
+	/// Where an actor is and which way it faces (radians). False if it has no place.
+	bool actorPlace(int handle, double pos[3], double *yaw) const;
+	/// Put an actor somewhere, facing `yaw`.
+	void placeActor(int handle, const double pos[3], double yaw);
+	/// Let an actor head for a point at `speed` feet per second, straight; call again to change the point. Without walkInfo it keeps its pose.
+	void approach(int handle, const double to[3], double speed);
+	void stopActor(int handle);
+	/// The strikes sequences have made since they were last taken: actor handle and the strength the animation gives the blow, -1 for the moment
+	/// a spell leaves the hand.
+	std::vector<std::pair<int, int> > strikes;
 	/// Put an actor at another entry point.
 	void moveActor(int handle, int entrySlot);
 	/// Let an actor walk to an entry point, finishing `finish` when it is there. False, with nothing changed, if there is no way to show it

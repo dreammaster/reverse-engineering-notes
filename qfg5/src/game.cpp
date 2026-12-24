@@ -76,6 +76,7 @@ void Game::moveActor(int h, int entrySlot) {
 	GameActor &a = _actors[h - 1];
 	a.entrySlot = entrySlot;
 	a.walking = false;
+	a.placed = false;
 	if (a.walkDone) {
 		a.walkDone->time = ST_DONE;
 		a.walkDone = nullptr;
@@ -93,7 +94,7 @@ bool Game::walkActor(int h, int entrySlot, ScriptAtom *finish) {
 	int region;
 	if (!walkInfo(a.objId, &anim, &speed) || speed <= 0 || !_nav.getEntryPoint(entrySlot, &to, &orient, &region))
 		return false;
-	if (a.walking) {
+	if (a.walking || a.placed) {
 		from.x = a.pos[0];
 		from.y = a.pos[1];
 		from.z = a.pos[2];
@@ -117,7 +118,69 @@ bool Game::walkActor(int h, int entrySlot, ScriptAtom *finish) {
 	a.walkStartMs = _clock;
 	a.walkDone = finish;
 	a.entrySlot = entrySlot;
+	a.placed = false;
 	return true;
+}
+
+bool Game::actorPlace(int h, double pos[3], double *yaw) const {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return false;
+	const GameActor &a = _actors[h - 1];
+	if (a.walking || a.placed) {
+		for (int i = 0; i < 3; i++)
+			pos[i] = a.pos[i];
+		*yaw = a.yaw;
+		return true;
+	}
+	NavPoint p;
+	double orient = 0;
+	if (!_nav.getEntryPoint(a.entrySlot, &p, &orient, 0))
+		return false;
+	pos[0] = p.x;
+	pos[1] = p.y;
+	pos[2] = p.z;
+	*yaw = orient;
+	return true;
+}
+
+void Game::placeActor(int h, const double pos[3], double yaw) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	GameActor &a = _actors[h - 1];
+	for (int i = 0; i < 3; i++)
+		a.pos[i] = pos[i];
+	a.yaw = yaw;
+	a.placed = true;
+	a.walking = false;
+}
+
+void Game::approach(int h, const double to[3], double speed) {
+	double from[3], yaw;
+	if (speed <= 0 || !actorPlace(h, from, &yaw))
+		return;
+	GameActor &a = _actors[h - 1];
+	uint32_t anim = a.anim;
+	double cycle = 0;
+	if (walkInfo)
+		walkInfo(a.objId, &anim, &cycle);
+	if (!a.walking)
+		a.walkStartMs = _clock;
+	for (int i = 0; i < 3; i++)
+		a.pos[i] = from[i];
+	NavPoint p;
+	p.x = to[0];
+	p.y = to[1];
+	p.z = to[2];
+	a.path.assign(1, p);
+	a.pathPos = 0;
+	a.walkSpeed = speed;
+	a.walkAnim = anim;
+	a.walking = a.placed = true;
+}
+
+void Game::stopActor(int h) {
+	if (h >= 1 && h <= (int)_actors.size())
+		_actors[h - 1].walking = false;
 }
 
 void Game::stepWalk(uint32_t dt) {
@@ -182,6 +245,11 @@ void Game::setActorIdleCycle(int h, uint32_t waitSpec, uint32_t activeSpec, uint
 	a.cycleNextMs = _clock + jitter(waitSpec);
 }
 
+void Game::endIdleCycle(int h) {
+	if (h >= 1 && h <= (int)_actors.size())
+		_actors[h - 1].cyclePhase = 0;
+}
+
 /* Idle timer of the character tick (sub_421210): wait -> command 6 (state 0x17) -> command 7 (state 0x18) -> wait. */
 void Game::stepIdle() {
 	for (size_t i = 0; i < _actors.size(); i++) {
@@ -214,11 +282,20 @@ int Game::killActor(int h) {
 		return 0;
 	GameActor a = _actors[h - 1];
 	_actors[h - 1].present = false;
-	NavPoint p;
-	double orient = 0;
-	if (!_nav.getEntryPoint(a.entrySlot, &p, &orient, 0))
-		return 0;
-	double at[3] = {p.x, p.y, p.z};
+	double at[3], orient = 0;
+	if (a.walking || a.placed) {
+		for (int i = 0; i < 3; i++)
+			at[i] = a.pos[i];
+		orient = a.yaw;
+	} else {
+		NavPoint entry;
+		if (!_nav.getEntryPoint(a.entrySlot, &entry, &orient, 0))
+			return 0;
+		at[0] = entry.x;
+		at[1] = entry.y;
+		at[2] = entry.z;
+	}
+	const NavPoint p = {at[0], at[1], at[2]};
 	if (effectHook)
 		effectHook(0xC8, at);
 	{

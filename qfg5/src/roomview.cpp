@@ -78,14 +78,12 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 			continue;
 		const MdlModel *m = cache.model(a.objId);
 		const AnmAnim *an = cache.anim(a.anim);
-		NavPoint p;
-		double orient = 0;
-		if (!m || !an || an->numFrames == 0 || !game.nav().getEntryPoint(a.entrySlot, &p, &orient, 0))
+		double pos[3], orient = 0;
+		if (!m || !an || an->numFrames == 0 || !game.actorPlace((int)i + 1, pos, &orient))
 			continue;
 		uint32_t frameMs = an->frameMs ? an->frameMs : 66;
 		uint32_t step = (game.now() - a.animStartMs) / frameMs;
 		uint32_t frame = a.seqOn ? (uint32_t)a.seq.frame : a.mode == GameActor::kLoop ? step % an->numFrames : a.mode == GameActor::kHold ? (a.restFrame < an->numFrames ? a.restFrame : an->numFrames - 1) : (step < an->numFrames ? step : an->numFrames - 1);
-		double pos[3] = {p.x, p.y, p.z};
 		renderer.drawModel(*m, *an, frame, pos, orient);
 	}
 }

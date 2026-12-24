@@ -6,11 +6,13 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: the hero's walking (the hero is simply there), combat and what worn equipment does. Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
+ * Fights are in roomcombat.cpp. What is not modelled: the hero's walking outside them (the hero is simply there) and most of what worn
+ * equipment does. Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H
 #define QFG5_ROOMENGINE_H
 
+#include "combat.h"
 #include "game.h"
 #include "hero.h"
 #include "inventory.h"
@@ -51,6 +53,19 @@ struct RoomPerson {
 	std::string name;      ///< what the room calls it, empty if nothing
 };
 
+/// A character that is a monster.
+struct Foe {
+	uint32_t obj;
+	int actor, model;
+	combat::Monster monster;
+	int health;
+	bool fighting, dead, calm, canAttack;
+	int action;            ///< the sequence state it is busy with, 0 standing
+	uint32_t actionUntilMs, nextAttackMs, nextChoiceMs;
+	double radius() const;
+	double reach() const;
+};
+
 struct RoomExitRequest {
 	int room, view, entry;
 };
@@ -75,6 +90,10 @@ public:
 	}
 	/// A stat's level; 16 health, 17 stamina and 18 mana are what the hero has of them now.
 	int heroStat(int stat) const;
+	/// The limit of Health (16), Stamina (17) or Mana (18).
+	int heroStatMax(int stat) const {
+		return maxStat(stat);
+	}
 	/// What the hero carries; rooms look in it, add to it and take payment from it.
 	Inventory &inventory() {
 		return _inventory;
@@ -118,6 +137,32 @@ public:
 	std::string itemName(int item);
 	/// The hero stepped into script spot `id`.
 	void trigger(int id);
+
+	/* fights */
+	/// The monster people()[index] is, or NULL.
+	const Foe *foe(size_t index) const;
+	bool fighting() const;
+	/// Strike people()[index] with one of the two attacks of the weapon; the hero walks up first. False if that cannot be done now.
+	bool heroAttack(size_t index, bool second);
+	/// Raise the guard, or step aside.
+	bool heroGuard();
+	bool heroDodge(bool left);
+	/// Does the hero know a spell (a mage, the few that are ported)?
+	int spellLevel(int spell) const;
+	/// Cast an attack spell at people()[index], or Protection on the hero (any index). False without the spell, the mana or a target.
+	bool heroCast(int spell, size_t index);
+	/// Swallow a pill or potion from the pack. False if it is not one, or would do nothing.
+	bool useOnSelf(int item);
+	bool heroDead() const {
+		return _health <= 0;
+	}
+	/// The hero's actor in the world while there is a fight (0 none), and its model.
+	int heroActor() const {
+		return _heroActor;
+	}
+	uint32_t heroModel() const;
+	/// What happened in the fight since the last call.
+	std::vector<std::string> takeCombatLog();
 
 	/* what the room has made */
 	const std::vector<RoomPerson> &people() const {
@@ -297,6 +342,33 @@ private:
 	void restHero(double part);
 	bool skillCheck(int stat, int difficulty, int bonus);
 	uint32_t heroCall(int slot, int offset, const uint32_t *a);
+
+	std::vector<Foe> _foes;
+	std::vector<std::string> _combatLog;
+	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
+	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
+	int _heroSpell;                              ///< the spell the hero is casting
+	uint32_t _protectedUntilMs;
+	void releaseSpell();
+	void damageFoe(Foe &f, combat::Blow blow, const char *message);
+	void addFoe(const RoomPerson &p);
+	Foe *foeOf(uint32_t obj);
+	void engage(Foe &f);
+	bool act(int actor, int state, int block, int *action, uint32_t *untilMs);
+	void settle(int actor, int *action, uint32_t *untilMs);
+	void showHero();
+	void heroPosition(double pos[3]) const;
+	int equipped(int type) const;
+	int heroArmour() const;
+	bool heroBusy() const;
+	void choose(Foe &f);
+	void strikeFoe(Foe &f, int strength);
+	void strikeHero(Foe &f, int strength);
+	void kill(Foe &f, int damage);
+	void writePosition(uint32_t obj, const double pos[3]);
+	void combatMessage(const Foe &f, const char *format, int a, int b);
+	void updateCombat();
+	void giveStartingKit();
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;
 	void setHeroPosition(const NavPoint &pos);

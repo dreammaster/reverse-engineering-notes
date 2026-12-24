@@ -1,0 +1,33 @@
+# Combat (docs/combat.md, src/combat.cpp).   addr	name	decl	comment
+4C1E40	QGStats_ctor	-	the condition object of a character (0x160 bytes, at +0x608): 16 stats from +8, limits and current health/stamina/mana from +0x48; all stats 300
+4C1F50	QGStats_ComputeAttack	-	slot +0x40: Offense + (Int + 2 Str + 4 Agi)/7; damage += weapon power + Str/30; specials for the holy weapons
+4C2150	QGStats_Armour	-	slot +0x44, monsters: (d + 20) * record armour >> 6
+4C2190	QGStats_ReceiveBlow	-	slot +0x48: kinds 1/0x80 against armour and defence, warded creatures, guard; kinds 2/4/0x10 against immunities
+4C2810	QGStats_Damage	-	slot +0x1C: health -= blow damage
+4C2850	QGStats_UseStamina	-	slot +0x18
+4C2910	QGStats_AddEffect	-	slot +0x4C(spell or item, ms): a timed effect
+4C2AB0	QGStats_HasEffect	-	slot +0x50(spell or item)
+4C4100	QGHeroChar_ComputeAttack	-	slot +0x40: luck, acrobatics, +Random(10), ring 0x18B3B
+4C4230	QGHeroChar_Armour	-	slot +0x44: armour (5 without) + shield + helm + ring
+4C4300	QGHeroChar_ReceiveBlow	-	slot +0x48: luck, parry, armour/2, protection, resistances, then the base rule
+4C4870	QGHeroChar_SpellRecord	-	slot +0xB4(spell): 32-byte record of g_spellRecords (cost, cost per level, levels, factor)
+4C48F0	QGHeroChar_CanCast	-	slot +0xA8(spell, level, cost*): known, and mana (or stamina for paladin abilities) enough
+4C4B90	QGHeroChar_SpellStrength	-	slot +0xBC(spell, duration*, level): damage and duration by spell
+429C30	QGMonster_SetupStats	-	statistics from the record g_monsterRecords[g_monsterOfModel[model]] and the difficulty
+42C1A0	QGMonster_ThinkFight	-	(distance, angle): in reach attack when due, else roll to guard/dodge/wait; else approach
+429860	QGMonster_StartFight	-	second base +0xA0(target or 0); room callback +0x320 may refuse
+429AF0	QGMonster_StopFight	-	second base +0xA4
+428A20	QGMonster_TickCommand	-	(?) per-tick handling of the fighting commands 0x108..0x11C
+42DB70	QGMonster_OnStrike	-	strike callback of the attack animation: strength scaled by difficulty, next attack time
+4B0340	QGHero_ChooseAttack	-	the attack animation block by weapon, posture and the strong-attack modifier
+4B0520	QGHero_OnStrike	-	strike callback of the hero's attack animation
+4305C0	QGApp_GiveStartingKit	-	new hero: 200 drachmas, arms by class, spells from g_startSpells*
+50779C	g_monsterRecords	-	17 words per monster number: side, strength, int, agi, vit, caution, ?, ?, offense, defense, armour, ?, ?, weapon, ?, ?, ?
+508470	g_monsterOfModel	-	byte per character model: monster number, 0 none
+508570	g_killSkills	-	(character, skill) words: what a kill teaches
+5102E0	g_weaponTable	-	(item id, attack bonus s16, power s16), ends with 0
+510548	g_wardBreakingWeapons	-	ids that hurt creatures 67, 77, 83-85; ends with -1
+55E778	g_spellRecords	-	40 records of 32 bytes
+556698	g_startSpellsMage	-	29 words: a new mage's spell levels
+556710	g_startSpellsOther	-	29 words: spells of others with Magic
+556AA0	g_animClassRecords	-	per animation class: approach, radius, reach (doubles at 0/8/0x10), run/walk ft per ms, attack counts, fighting type

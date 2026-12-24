@@ -99,19 +99,20 @@ void Game::seqEntries(GameActor &a, int *frame) {
 			case 0x3F6:
 				p.delay = e.args[0];
 				break;
+			case 0x3FE:   // the callback: in an attack, the blow lands here with this much behind it
+				strikes.push_back(std::make_pair((int)(&a - &_actors[0]) + 1, e.args[0]));
+				break;
+			case 0x402:   // the moment a casting animation lets the spell go
+				strikes.push_back(std::make_pair((int)(&a - &_actors[0]) + 1, -1));
+				break;
 			case 0x3FF: {
 				int n = e.args[0] > 0 ? e.args[0] : 1;
 				if (n > 2)
 					n = 2;
 				uint32_t id = (uint32_t)e.args[1 + (int)rnd((uint32_t)n)];
 				if (soundHook) {
-					NavPoint np;
 					double o = 0, pos[3] = {0, 0, 0};
-					if (nav().getEntryPoint(a.entrySlot, &np, &o, 0)) {
-						pos[0] = np.x;
-						pos[1] = np.y;
-						pos[2] = np.z;
-					}
+					actorPlace((int)(&a - &_actors[0]) + 1, pos, &o);
 					soundHook(id, pos);
 				}
 				break;

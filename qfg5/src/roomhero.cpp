@@ -5,11 +5,13 @@
  * sixteen stats each). ASSUMPTION: no code reading that table was found, so that the first row is what a new hero gets is inferred from it.
  * Health, Stamina and Mana are not in it; their limits follow from other stats (sub_4C2580, sub_4C25F0, sub_4C3420) and a new hero has all of
  * them. Skill checks, spending and resting are those of QGHeroChar (slots +0x04..+0x20 and +0x68). What worn equipment adds to a stat (slot 0)
- * is left out, as the port equips nothing.
+ * is left out.
  */
 #include "roomengine.h"
 #include <algorithm>
 #include <string.h>
+#include <utility>
+#include <vector>
 
 namespace {
 enum {
@@ -77,6 +79,24 @@ void RoomEngine::setHeroClass(uint32_t heroClass) {
 	_stamina = maxStat(kStatStamina);
 	_mana = maxStat(kStatMana);
 	write32(_hero + kHeroClass, heroClass);
+	giveStartingKit();
+}
+
+/* What a new hero carries (sub_4305C0): money, and arms by class. */
+void RoomEngine::giveStartingKit() {
+	_inventory = Inventory();
+	_inventory.add(Inventory::kDrachmas, 200);
+	std::vector<std::pair<int, int> > kit;
+	if (_heroClass & Hero::kMage)
+		kit = {{0x18AF6, 1}};                                              // dagger
+	else if (_heroClass & Hero::kThief)
+		kit = {{0x18AF6, 1}, {0x18AF2, 1}};                                // dagger, leather armour
+	else if (_heroClass & Hero::kPaladin)
+		kit = {{0x18B03, 1}, {0x18AEE, 1}, {0x18AF0, 1}};                  // sword, shield, armour
+	else
+		kit = {{0x18B01, 1}, {0x18AED, 1}, {0x18AF0, 1}};
+	for (const std::pair<int, int> &item : kit)
+		_inventory.add(item.first, item.second);
 }
 
 /// The skill bookkeeping lives in the story flags.
