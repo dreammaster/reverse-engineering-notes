@@ -30,6 +30,7 @@ public:
 	uint32_t reg[8];
 	uint32_t eip;
 	uintptr_t base;
+	uint32_t memLo, memSize;        ///< the guest addresses that exist; an access outside them is a fault. All of them unless set
 	uint32_t codeLo, codeHi;        ///< the guest addresses that are interpreted
 	uint32_t fsBase;                ///< guest address of 64 bytes for the thread block the exception frames are chained in; the host's to set
 
@@ -66,7 +67,7 @@ private:
 	};
 
 	Host *_host;
-	std::string _error;
+	mutable std::string _error;   // a bad read is a fault too
 	bool _cf, _pf, _zf, _sf, _of, _df;
 	double _st[8];
 	int _top;
@@ -76,7 +77,7 @@ private:
 	void step();
 	void stepTwoByte(int size);
 	void stepFpu(uint8_t op);
-	void fault(const char *what, uint32_t at);
+	void fault(const char *what, uint32_t at) const;
 
 	uint8_t fetch8();
 	uint16_t fetch16();
@@ -84,6 +85,7 @@ private:
 	uint32_t fetchImm(int size);
 	Operand modrm();
 
+	bool valid(uint32_t a, int size) const;
 	uint32_t load(uint32_t a, int size) const;
 	void store(uint32_t a, int size, uint32_t v);
 	uint32_t getReg(int r, int size) const;

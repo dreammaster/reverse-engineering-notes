@@ -1,39 +1,39 @@
 // roomwin <DATA dir> [panoId] [--script "commands"] [--quit-after ms]
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
-// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts are not run. Of the graphics laid over the
-// views, the looping patches (water, fires, torches, flags) are animated and water ripples; those that show a changed state of the room are not
-// drawn.
-// The characters a room places on a first visit stand where it puts them, posed and animated by their class sequences (C hides them); clicking
-// one speaks its look line (left) or what talking to it says first (right), or else names it. Talking can open a conversation menu: click a
-// choice; a click elsewhere or Escape drops the menu.
+// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Each room runs the code of its DLL (roomengine.h): what clicks
+// do, who is there, what they say and offer in conversation menus, which graphics show and where the room sends the hero. Story flags and the
+// inventory are kept from room to room. Of the graphics the views carry themselves, the looping patches (water, fires, torches, flags) are
+// animated and water ripples.
+// Click a character to look at or talk to them (C hides them). Talking can open a conversation menu: click a choice; a click elsewhere or
+// Escape drops the menu. While a room holds the input for a scene, clicks do nothing.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
 //
-// Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun; so
-// are the doors the room's script opens, where it is known which spot or noun does it. X outlines the polygons (green = another room, yellow =
-// another view, blue = a script spot that changes rooms, grey = any other script spot) and lists the ways out, including every room the
-// room's code can change to; the number keys take them, which also reaches the ones that cannot be clicked. Backspace returns to where you
-// came from.
+// Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun;
+// script spots run the room's code the same way. X outlines the polygons (green = another room, yellow = another view, blue = a script spot
+// known to change rooms, grey = any other script spot) and lists the ways out, including every room the room's code can change to; the number
+// keys take them, which also reaches the ones the hero cannot yet get to. Backspace returns to where you came from.
 //
 // Exits to the world map (and the M key) show it: left click looks at a landmark, right click (or left where there is nothing to look at) goes
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
 #include "../npcseq.h"
 #include "../render.h"
 #include "../roomassets.h"
-#include "../roomcast.h"
+#include "../roomengine.h"
 #include "../roomview.h"
 #include "../roomexits.h"
 #include "../rooms.h"
 #include "../spk.h"
 #include "../worldmap.h"
 #include "pngout.h"
+#include "spktrees.h"
 #include <algorithm>
 #include <math.h>
 #include <memory>
@@ -51,7 +51,8 @@ namespace {
 enum {
 	kWidth = 640,
 	kHeight = 416,
-	kMapSlack = 16        // map pixels around a location that still count
+	kMapSlack = 16,       // map pixels around a location that still count
+	kMaxStep = 200        // the most the clock advances in one go, ms
 };
 
 const size_t kOnMap = (size_t) -1;  // a history entry for the world map
@@ -67,9 +68,9 @@ struct Way {
 /// A character standing in the view.
 struct Person {
 	const MdlModel *model;
-	uint32_t objId;      // character id = model number
-	int actor;           // handle in the view's Game, which runs its animation sequences
-	const RoomCharacter *cast;   // what the room's tables say about it
+	uint32_t objId;      // model number
+	int actor;           // handle in the room's Game, which runs its animation sequences
+	size_t index;        // in RoomEngine::people()
 	double pos[3], yaw;
 	bool inSight;        // covered any pixel the last time it was drawn
 	std::string name;    // empty if the room gives none
@@ -87,7 +88,17 @@ struct Viewer {
 	size_t index;
 	std::unique_ptr<RoomAssets> assets;
 	std::unique_ptr<Renderer> renderer;   // points into assets
-	std::unique_ptr<Game> game;
+	std::unique_ptr<Game> game;           // the world of the room the engine is in
+	SpkArchive hdn;                       // the shared message trees, open for as long as `trees`
+	std::unique_ptr<SpkTrees> trees;
+	std::unique_ptr<RoomEngine> engine;   // runs the room's code; keeps the story from room to room
+	std::string dllDir;
+	int liveRoom;                         // the room whose code is running, -1 none
+	size_t heard;                         // lines of game->dialog() already shown
+	size_t faults;                        // lines of engine->log already reported
+	int said;                             // lines shown since the start
+	DialogLine lastLine;                  // the newest of them
+	bool echo;                            // print lines as they are said (script mode)
 	Caption caption;
 	uint32_t captionEnd;                  // game clock at which the caption goes away
 	double heading;
@@ -105,22 +116,28 @@ struct Viewer {
 	size_t nextRecorded;
 	SpkArchive hdnw;                     // models and animations, open for as long as `actors`
 	std::unique_ptr<ActorCache> actors;
-	QgmTree characterNames;              // tree 199; empty if missing
 	std::vector<Person> people;          // the characters of the view
 	std::vector<uint8_t> mask;           // per pixel: 1 + index into `people` of the character drawn there, 0 none
 	bool showPeople;
+	std::map<uint32_t, std::unique_ptr<GraImage> > graphics;   // the graphics rooms have shown, by resource id
+	size_t overlays;                     // overlay slots the renderer was last given
 	std::vector<GraImage> patches;       // the looping graphics of the view
 	std::vector<WaterRipple> ripples;    // its rippling water
 	uint32_t clock;                      // for the animations: runs on across rooms
-	const RoomMenu *menu;                // the conversation menu on screen, NULL none
-	Caption menuBox;                     // its choices
+	std::vector<std::string> menuItems;  // the choices of the conversation menu on screen, empty none
+	Caption menuBox;                     // their layout
 	int menuMarked;                      // the one under the pointer, -1 none
 
-	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0), menu(NULL), menuMarked(-1) {
+	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false),
+		recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1) {
 	}
 
 	~Viewer() {
 		silence();
+		if (engine) {
+			engine->leaveRoom();   // while the room's world is still there
+			spkClose(&hdn);
+		}
 		if (voices)
 			spkClose(&cda);
 		if (actors)
@@ -140,20 +157,18 @@ struct Viewer {
 		const bool ok = data && qgfParse(data, e->size, font.get(), &msg);
 		free(data);
 		actors.reset(new ActorCache(&hdnw));
-		SpkArchive hdn;
-		if (spkOpen(&hdn, (dataDir + "/HDN.SPK").c_str(), err, sizeof err) >= 0) {
-			world.reset(new WorldMap());
-			if (world->load(cdn, hdn, &msg))
-				mapPicture = world->render(kWidth, kHeight);
-			else
-				world.reset();
-			const SpkEntry *names = spkFindId(&hdn, 5, 199);
-			uint8_t *tree = names ? spkRead(&hdn, names) : NULL;
-			if (tree && !qgmParse(tree, names->size, &characterNames, &msg))
-				characterNames.nodes.clear();
-			free(tree);
-			spkClose(&hdn);
+		if (spkOpen(&hdn, (dataDir + "/HDN.SPK").c_str(), err, sizeof err) < 0) {
+			fprintf(stderr, "%s\n", err);
+			return false;
 		}
+		world.reset(new WorldMap());
+		if (world->load(cdn, hdn, &msg))
+			mapPicture = world->render(kWidth, kHeight);
+		else
+			world.reset();
+		trees.reset(new SpkTrees(&cdn, &hdn));
+		engine.reset(new RoomEngine(trees.get()));
+		dllDir = dataDir + "/../WData/Rooms";
 		if (spkOpen(&cda, (dataDir + "/CDA.SPK").c_str(), err, sizeof err) >= 0)
 			voices.reset(new VoiceBank(&cda));
 		if (!ok) {
@@ -174,21 +189,116 @@ struct Viewer {
 			fprintf(stderr, "%u: %s\n", panos[i], msg.c_str());
 			return false;
 		}
+		const bool sameRoom = !onMap && liveRoom == a->room;   // another view of it: the room's code keeps running
 		index = i;
 		onMap = false;
 		assets = std::move(a);
 		renderer.reset(new Renderer(kWidth, kHeight));
 		renderer->setRoom(&assets->nod, &assets->pano, assets->zzz.empty() ? NULL : &assets->zzz);
-		newGame();
-		game->addTree(assets->contextTree, assets->context);
+		overlays = 0;
+		setView();
+		if (sameRoom)
+			game->addTree(assets->contextTree, assets->context);
+		else
+			startRoom();
 		PanoCamera cam = assets->camera(0, kWidth, kHeight);
 		heading = cam.columnAzimuth(assets->pano.firstColumn + assets->pano.columns / 2.0);
 		turn(0);
 		loadPatches();
 		loadWater();
-		placePeople();
-		speak(game->enterRoom(assets->contextTree));   // the engine speaks this only when a game option is set
+		syncPeople();
+		hear();
 		return true;
+	}
+
+	/// Tell the room's code which view is shown.
+	void setView() {
+		const SpkEntry *e = spkFindId(&cdn, 4, panos[index]);
+		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+		if (data)
+			engine->setView(data, e->size);
+		free(data);
+	}
+
+	/// Load the code of the room of the view and let it set the room up.
+	void startRoom() {
+		newGame();
+		game->addTree(assets->contextTree, assets->context);
+		const SpkEntry *e = spkFindId(&cdn, 6, assets->room);
+		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+		if (data)
+			game->setNav(data, e->size);
+		free(data);
+		char name[32];
+		snprintf(name, sizeof name, "/Room%03d.dll", qgRoomDllNumber(assets->room));
+		std::vector<uint8_t> dll;
+		std::string msg;
+		if (!readFile(dllDir + name, &dll))
+			fprintf(stderr, "cannot read %s%s\n", dllDir.c_str(), name);
+		else if (!engine->enterRoom(assets->room, dll.data(), dll.size(), game.get(), false, &msg))
+			fprintf(stderr, "room %d: %s\n", assets->room, msg.c_str());
+		else
+			liveRoom = assets->room;
+		engine->update(0);
+		if (game->dialog().empty())
+			game->enterRoom(assets->contextTree);   // the engine speaks this only when a game option is set
+	}
+
+	/// Pick up what the room's code has said and offered. True if the screen changed.
+	bool hear() {
+		bool changed = false;
+		faults = std::min(faults, engine->log.size());   // cleared on entering a room
+		for (; faults < engine->log.size(); faults++)
+			if (faults < 5)
+				fprintf(stderr, "room %d: %s\n", liveRoom, engine->log[faults].c_str());
+		if (game->dialog().size() > heard) {
+			if (echo)
+				for (size_t i = heard; i + 1 < game->dialog().size(); i++)
+					printf("  said: %s\n", game->dialog()[i].text.c_str());
+			said += (int)(game->dialog().size() - heard);
+			heard = game->dialog().size();
+			lastLine = game->dialog().back();
+			speak(true);
+			changed = true;
+		}
+		std::vector<std::string> items;
+		for (size_t i = 0; i < engine->choices().size(); i++)
+			items.push_back(engine->choices()[i].label);
+		if (items != menuItems) {
+			menuItems = items;
+			menuMarked = -1;
+			if (!items.empty())
+				menuBox = menuLayout(*font, items, kHeight);
+			changed = true;
+		}
+		return changed;
+	}
+
+	/// hear(), and go where the room's code sends the hero.
+	bool sync() {
+		bool changed = hear();
+		RoomExitRequest exit;
+		if (engine->takeExit(&exit)) {
+			const Way w = {exit.room, exit.view, exit.entry, !onMap && exit.room == assets->room, true};
+			if (follow(w))
+				changed = true;
+			else
+				fprintf(stderr, "cannot go to room %d view %d\n", exit.room, exit.view);
+		}
+		engine->takeHeroEntry();   // there is no hero to move
+		if (changed)
+			mask.clear();
+		return changed;
+	}
+
+	/// Let `ms` pass. True if the screen changed for more than the animations.
+	bool advance(uint32_t ms) {
+		clock += ms;
+		if (engine->inRoom())
+			engine->update(ms);
+		else
+			game->update(ms);
+		return sync();
 	}
 
 	/// Face a world point, as far as the panorama allows.
@@ -207,6 +317,7 @@ struct Viewer {
 			return false;
 		onMap = true;
 		newGame();
+		people.clear();
 		game->addTree(WorldMap::kTree, world->names);
 		return true;
 	}
@@ -403,41 +514,65 @@ struct Viewer {
 		return false;
 	}
 
-	/// Stand the room's characters on their entry points.
-	void placePeople() {
-		people.clear();
-		mask.clear();
-		const std::vector<const RoomCharacter *> cast = qgRoomCast(assets->room);
-		for (size_t i = 0; i < cast.size(); i++) {
-			const int entry = cast[i]->entry;
-			if (!assets->hasRgd || entry < 0 || (size_t)entry >= assets->rgd.entries.size())
+	/// Take over who the room's code has put where.
+	void syncPeople() {
+		std::vector<Person> now;
+		for (size_t i = 0; !onMap && assets->hasRgd && i < engine->people().size(); i++) {
+			const RoomPerson &r = engine->people()[i];
+			const GameActor &a = game->actors()[r.actor - 1];
+			if (!a.present || a.entrySlot < 0 || (size_t)a.entrySlot >= assets->rgd.entries.size())
 				continue;
 			Person p;
-			p.cast = cast[i];
-			p.objId = cast[i]->model;
+			p.index = i;
+			p.objId = (uint32_t)r.model;
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
-			p.actor = game->spawnActor(p.objId, entry);
-			pose(p.actor, *cast[i]);
+			p.actor = r.actor;
 			for (int k = 0; k < 3; k++)
-				p.pos[k] = assets->rgd.entries[entry].pos[k];
-			p.yaw = assets->rgd.entries[entry].orientation;
-			const QgmNode *n = cast[i]->noun ? qgmFind(characterNames, cast[i]->noun, 4, 1, 1) : NULL;
-			p.name = n ? n->text : "";
+				p.pos[k] = assets->rgd.entries[a.entrySlot].pos[k];
+			p.yaw = assets->rgd.entries[a.entrySlot].orientation;
+			p.name = r.name;
 			p.inSight = false;
-			people.push_back(p);
+			for (size_t k = 0; k < people.size(); k++)
+				if (people[k].actor == p.actor)
+					p.inSight = people[k].inSight;
+			now.push_back(p);
 		}
+		people.swap(now);
 	}
 
-	/// Set a character going as the room does: the sequence it starts, or else the resting one, and the fidget timer.
-	void pose(int actor, const RoomCharacter &c) {
-		game->setActorPresent(actor, true);
-		game->setActorClass(actor, npcSeqClass(c.model));
-		if (!(c.state >= 0 && game->seqStart(actor, c.state, c.block)) && !game->seqStart(actor, 0, c.posture))
-			game->setActorRest(actor, c.model * 100, 0);
-		if (c.wait)
-			game->setActorIdleCycle(actor, c.wait, c.active, 0, 0);
+	/// A graphic the room's code has made, NULL if there is none of that number.
+	const GraImage *graphic(uint32_t id) {
+		std::map<uint32_t, std::unique_ptr<GraImage> >::iterator it = graphics.find(id);
+		if (it != graphics.end())
+			return it->second.get();
+		std::unique_ptr<GraImage> g(new GraImage());
+		const SpkEntry *e = spkFindId(&cdn, 2, id);
+		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+		if (!data || !graDecode(data, e->size, *g, true) || g->frames.empty() || g->frames[0].subs.empty())
+			g.reset();
+		free(data);
+		return (graphics[id] = std::move(g)).get();
+	}
+
+	/// The graphics the room has put into this view, besides the patches it carries: the changed states of the room.
+	std::vector<std::pair<const GraImage *, uint32_t> > shownGraphics() {
+		std::vector<std::pair<const GraImage *, uint32_t> > list;
+		const uint32_t id = panos[index], first = id / 10 * 1000 + 100 * (id % 10);
+		for (size_t i = 0; !onMap && i < game->graphics().size(); i++) {
+			const GameGraphic &g = game->graphics()[i];
+			if (!g.id || !g.attached || !g.shown || (g.id >= first && g.id < first + patches.size()))
+				continue;
+			if (g.id / 1000 == id / 10 && g.id % 1000 / 100 != id % 10)
+				continue;   // made for another view
+			const GraImage *gra = graphic(g.id);
+			if (!gra)
+				continue;
+			const uint32_t n = (uint32_t)gra->frames[0].subs.size(), delay = gra->frames[0].delay ? gra->frames[0].delay : 100;
+			list.push_back(std::make_pair(gra, g.animate ? (game->now() - g.startMs) / delay % n : std::min(g.sub, n - 1)));
+		}
+		return list;
 	}
 
 	/// The animation a character is in and the frame of it.
@@ -451,8 +586,13 @@ struct Viewer {
 	}
 
 	/// Changes whenever the picture of the characters or patches in sight does.
-	uint32_t poses() const {
+	uint32_t poses() {
 		uint32_t sum = 0;
+		syncPeople();
+		const std::vector<std::pair<const GraImage *, uint32_t> > states = shownGraphics();
+		for (size_t i = 0; i < states.size(); i++)
+			if (inSight(states[i].first->frames[0]))
+				sum = sum * 31 + states[i].second + (uint32_t)(i + 1) * 977;
 		if (!onMap)
 			for (size_t i = 0; i < patches.size(); i++)
 				if (inSight(patches[i].frames[0]))
@@ -464,12 +604,14 @@ struct Viewer {
 					break;
 				}
 		if (!onMap && showPeople)
-			for (size_t i = 0; i < people.size(); i++)
+			for (size_t i = 0; i < people.size(); i++) {
+				sum = sum * 31 + people[i].actor + game->actors()[people[i].actor - 1].entrySlot * 64;
 				if (people[i].inSight) {
 					uint32_t frame = 0;
 					if (poseOf(people[i], frame))
 						sum = sum * 31 + frame + game->actors()[people[i].actor - 1].anim * 4096;
 				}
+			}
 		return sum;
 	}
 
@@ -513,7 +655,11 @@ struct Viewer {
 	/// A fresh engine state for the view entered; whatever was being said stops.
 	void newGame() {
 		silence();
+		engine->leaveRoom();
+		liveRoom = -1;
 		closeMenu();
+		heard = 0;
+		faults = engine->log.size();
 		game.reset(new Game());
 		game->animFrames = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
@@ -599,7 +745,7 @@ struct Viewer {
 
 	/// For script output: the newest line's recording and its length.
 	std::string recording() const {
-		const DialogLine &d = game->dialog().back();
+		const DialogLine &d = lastLine;
 		PcmAudio pcm;
 		if (!d.hasVoice || !voices || !voices->decode(d.voice, &pcm))
 			return " [no recording]";
@@ -610,69 +756,39 @@ struct Viewer {
 
 	/// For script output.
 	void printMenu() const {
-		for (size_t i = 0; menu && i < menuBox.lines.size(); i++)
-			printf("  menu %zu: %s\n", i, menuBox.lines[i].c_str());
+		for (size_t i = 0; i < menuItems.size(); i++)
+			printf("  menu %zu: %s\n", i, menuItems[i].c_str());
+	}
+
+	bool menuOpen() const {
+		return !menuItems.empty();
 	}
 
 	void closeMenu() {
-		menu = NULL;
+		if (engine)
+			engine->closeMenu();
+		menuItems.clear();
 		menuMarked = -1;
-	}
-
-	bool loadTree(int id, QgmTree &tree) {
-		const SpkEntry *e = spkFindId(&cdn, 5, id);
-		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
-		std::string msg;
-		const bool ok = data && qgmParse(data, e->size, &tree, &msg);
-		free(data);
-		return ok;
-	}
-
-	/// Put a conversation menu on screen, or take it off (index -1).
-	void openMenu(int index) {
-		closeMenu();
-		const RoomMenu *m = qgRoomMenu(index);
-		QgmTree tree;
-		if (!m || !loadTree(m->tree, tree))
-			return;
-		std::vector<std::string> items;
-		for (int i = 0; i < m->count; i++) {
-			const RoomChoice &c = qgRoomChoice(m->first + i);
-			const QgmNode *n = qgmFind(tree, c.noun, c.verb, c.cond, 1);
-			items.push_back(n ? n->text : "...");
-		}
-		menu = m;
-		menuBox = menuLayout(*font, items, kHeight);
 	}
 
 	/// The choice under a screen pixel, -1 none.
 	int choiceAt(int x, int y) const {
-		if (!menu || x < menuBox.x0 || x >= menuBox.x1 || y < menuBox.y0)
+		if (!menuOpen() || x < menuBox.x0 || x >= menuBox.x1 || y < menuBox.y0)
 			return -1;
 		const int i = (y - menuBox.y0) / font->lineHeight();
-		return i < menu->count ? i : -1;
+		return i < (int)menuItems.size() ? i : -1;
 	}
 
 	void choose(int i) {
-		const RoomChoice &c = qgRoomChoice(menu->first + i);
-		if (say(c.say))
-			speak(true);
-		else
-			captionEnd = 0;
-		openMenu(c.next);
-	}
-
-	/// Speak a line about a character. False if it has none.
-	bool say(const RoomLine &line) {
-		QgmTree tree;
-		if (!line.tree || !loadTree(line.tree, tree))
-			return false;
-		game->addTree(line.tree, tree);
-		return game->say(line.tree, line.noun, line.verb, line.cond);
+		captionEnd = 0;
+		menuItems.clear();
+		engine->choose(i);
+		engine->update(0);
+		sync();
 	}
 
 	void click(int x, int y, int verb) {
-		if (menu) {   // a menu takes every click: on a choice, or elsewhere to drop it
+		if (menuOpen()) {   // a menu takes every click: on a choice, or elsewhere to drop it
 			const int choice = choiceAt(x, y);
 			if (choice >= 0)
 				choose(choice);
@@ -680,18 +796,19 @@ struct Viewer {
 				closeMenu();
 			return;
 		}
+		if (!onMap && engine->inRoom() && engine->locked())
+			return;   // a scene is playing
+		const int event = verb == kVerbLook ? 9 : 13;
 		const int person = personAt(x, y);
 		if (person >= 0) {   // in front of everything
-			const Person &p = people[person];
-			const bool spoke = say(verb == kVerbLook ? p.cast->look : p.cast->talk);
-			if (spoke)
-				speak(true);
-			else
-				captionEnd = 0;
-			if (verb == kVerbAct)
-				openMenu(p.cast->menu);
-			if (!spoke && !menu && !p.name.empty()) {   // nothing to say: just the name
-				caption = captionLayout(*font, p.name);
+			const std::string name = people[person].name;
+			const int before = said;
+			captionEnd = 0;
+			engine->clickPerson(people[person].index, event);
+			engine->update(0);
+			sync();
+			if (said == before && !menuOpen() && !name.empty()) {   // nothing to say: just the name
+				caption = captionLayout(*font, name);
 				captionEnd = game->now() + 2000;
 			}
 			return;
@@ -701,18 +818,42 @@ struct Viewer {
 			const MapLocation *l = locationAt(x, y);
 			if (l && (verb == kVerbAct || noun <= 0))
 				follow(mapWay(*l));
-			else if (noun > 0 && verb == kVerbLook)
-				speak(game->clickNoun(WorldMap::kTree, noun, verb));
+			else if (noun > 0 && verb == kVerbLook) {
+				captionEnd = 0;
+				game->clickNoun(WorldMap::kTree, noun, verb);
+				hear();
+			}
 			return;
 		}
 		const int trigger = triggerAt(x, y);
-		Way w;
-		if (trigger >= 0 && (verb == kVerbAct || noun <= 0) && triggerWay(assets->rgd.triggers[trigger], w) && follow(w))
+		if (trigger >= 0 && (verb == kVerbAct || noun <= 0)) {
+			const RgdTrigger &t = assets->rgd.triggers[trigger];
+			Way w;
+			if (t.type != RgdTrigger::kScript) {
+				if (triggerWay(t, w) && follow(w))
+					return;
+			} else if (engine->inRoom()) {
+				const bool door = qgRoomSpot(assets->room, kSpotTrigger, t.id) != NULL;
+				captionEnd = 0;
+				engine->trigger(t.id);
+				engine->update(0);
+				if (sync() || door)
+					return;
+			}
+		}
+		if (noun <= 0)
 			return;
-		if (noun > 0 && verb == kVerbAct && spotWay(kSpotNoun, noun, w) && follow(w))
-			return;
-		if (noun > 0)
-			speak(game->clickNoun(assets->contextTree, noun, verb));
+		captionEnd = 0;
+		if (!engine->inRoom() || !engine->click(noun, verb, event)) {
+			// the room leaves it: the scenery line of its context tree
+			const int tree = engine->contextTree();
+			const QgmTree *t = tree ? trees->tree(tree) : NULL;
+			if (t)
+				game->addTree(tree, *t);
+			game->clickNoun(t ? tree : assets->contextTree, noun, verb);
+		}
+		engine->update(0);
+		sync();
 	}
 
 	bool captionShown() const {
@@ -724,10 +865,17 @@ struct Viewer {
 		if (!onMap) {
 			for (size_t i = 0; i < patches.size(); i++)
 				renderer->setOverlay((int)i, &patches[i], subOf(patches[i]));
+			const std::vector<std::pair<const GraImage *, uint32_t> > states = shownGraphics();
+			for (size_t i = 0; i < states.size(); i++)
+				renderer->setOverlay((int)(patches.size() + i), states[i].first, states[i].second);
+			for (size_t i = patches.size() + states.size(); i < overlays; i++)
+				renderer->setOverlay((int)i, NULL, 0);
+			overlays = patches.size() + states.size();
 			renderer->setRipples(&ripples, clock);
 			renderer->beginFrame();
 			px = renderer->rgba();
 			mask.clear();
+			syncPeople();
 			if (showPeople && !people.empty())
 				drawPeople(px);
 		}
@@ -741,7 +889,7 @@ struct Viewer {
 			const uint8_t white[3] = {255, 255, 255};
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
 		}
-		if (menu) {
+		if (menuOpen()) {
 			const uint8_t white[3] = {255, 255, 255}, yellow[3] = {255, 220, 80};
 			captionDraw(*font, menuBox, px, kWidth, kHeight, white, menuMarked, yellow);
 		}
@@ -856,26 +1004,28 @@ bool runScript(Viewer &v, const std::string &script) {
 		if (sscanf(cmd.c_str(), "%15s", word) != 1)
 			continue;
 		if ((!strcmp(word, "look") || !strcmp(word, "act")) && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
-			const size_t said = v.game->dialog().size();
+			const int said = v.said;
 			const int noun = v.nounAt(x, y);
 			const int trigger = v.triggerAt(x, y);
 			const std::string spot = trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]) : "";
 			const std::pair<size_t, double> from = v.place();
 			const int person = v.personAt(x, y);
 			const std::string who = person < 0 ? "" : v.people[person].name.empty() ? "someone" : v.people[person].name;
+			const bool locked = !v.onMap && v.engine->locked();
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
+			const std::string line = v.said > said ? v.lastLine.text + v.recording() : std::string("(nothing)");
 			if (person >= 0) {
-				printf("%s %d %d: %s: %s%s\n", word, x, y, who.c_str(), v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
-				       v.game->dialog().size() > said ? v.recording().c_str() : "");
+				printf("%s %d %d: %s: %s\n", word, x, y, who.c_str(), line.c_str());
 				v.printMenu();
 			} else if (v.place().first != from.first && v.onMap)
 				printf("%s %d %d: went to the world map\n", word, x, y);
 			else if (v.place().first != from.first)
 				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
-			else
-				printf("%s %d %d: noun %d%s%s: %s%s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
-				       v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
-				       v.game->dialog().size() > said ? v.recording().c_str() : "");
+			else {
+				printf("%s %d %d: noun %d%s%s: %s%s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(), line.c_str(),
+				       locked ? " (input locked)" : "");
+				v.printMenu();
+			}
 		} else if (!strcmp(word, "exits")) {
 			const PanoCamera cam = v.assets->camera(v.heading, kWidth, kHeight);
 			for (size_t i = 0; i < v.assets->rgd.triggers.size(); i++) {
@@ -913,16 +1063,23 @@ bool runScript(Viewer &v, const std::string &script) {
 				return false;
 			printf("view %u\n", v.panos[v.index]);
 		} else if (!strcmp(word, "wait") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {
-			for (double ms = 0; ms < deg; ms += 50) {   // in the window's timer steps
-				v.game->update(50);
-				v.clock += 50;
-			}
-		} else if (!strcmp(word, "choose") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && v.menu && x >= 0 && x < v.menu->count) {
-			const std::string label = v.menuBox.lines[x];
-			const size_t said = v.game->dialog().size();
+			const std::pair<size_t, double> from = v.place();
+			const int said = v.said;
+			const bool menu = v.menuOpen();
+			for (double ms = 0; ms < deg; ms += 50)   // in the window's timer steps
+				v.advance(50);
+			if (v.said > said)
+				printf("wait: %s%s\n", v.lastLine.text.c_str(), v.recording().c_str());
+			if (!menu)
+				v.printMenu();
+			if (v.place().first != from.first)
+				printf("wait: now %s %u\n", v.onMap ? "on the world map, from view" : "in view", v.panos[v.index]);
+		} else if (!strcmp(word, "choose") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && x >= 0 && x < (int)v.menuItems.size()) {
+			const std::string label = v.menuItems[x];
+			const int said = v.said;
 			v.choose(x);
-			printf("choose %d (%s): %s%s\n", x, label.c_str(), v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
-			       v.game->dialog().size() > said ? v.recording().c_str() : "");
+			const std::string line = v.said > said ? v.lastLine.text + v.recording() : std::string("(nothing)");
+			printf("choose %d (%s): %s\n", x, label.c_str(), line.c_str());
 			v.printMenu();
 		} else if (!strcmp(word, "who")) {
 			v.compose();
@@ -1045,7 +1202,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		SetCapture(hwnd);
 		return 0;
 	case WM_MOUSEMOVE:
-		if (v.menu) {   // mark the choice under the pointer; the view stays put meanwhile
+		if (v.menuOpen()) {   // mark the choice under the pointer; the view stays put meanwhile
 			const int choice = v.choiceAt(x, y);
 			if (choice != v.menuMarked) {
 				v.menuMarked = choice;
@@ -1080,7 +1237,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
-			if (v.menu) {
+			if (v.menuOpen()) {
 				SetCursor(LoadCursor(NULL, v.choiceAt(p.x, p.y) >= 0 ? IDC_HAND : IDC_ARROW));
 				return TRUE;
 			}
@@ -1139,7 +1296,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		} else if (wparam == 'X') {
 			v.outlines = !v.outlines;
 			redraw(hwnd);
-		} else if (wparam == VK_ESCAPE && v.menu) {
+		} else if (wparam == VK_ESCAPE && v.menuOpen()) {
 			v.closeMenu();
 			redraw(hwnd);
 		} else if (wparam == VK_ESCAPE) {
@@ -1154,10 +1311,11 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		const DWORD now = GetTickCount();
 		const bool shown = v.captionShown();
 		const uint32_t posed = v.poses();
-		v.game->update(now - g_window.lastTick);
-		v.clock += now - g_window.lastTick;
+		const bool changed = v.advance(std::min<uint32_t>(now - g_window.lastTick, kMaxStep));
 		g_window.lastTick = now;
-		if (v.poses() != posed || (shown && !v.captionShown()))
+		if (changed)
+			redraw(hwnd);
+		else if (v.poses() != posed || (shown && !v.captionShown()))
 			repaint(hwnd);
 		return 0;
 	}
@@ -1222,6 +1380,7 @@ int main(int argc, char **argv) {
 	}
 	Viewer v;
 	v.audible = script.empty();
+	v.echo = !script.empty();
 	if (!v.open(dataDir))
 		return 1;
 	std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);

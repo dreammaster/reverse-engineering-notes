@@ -1,0 +1,59 @@
+/* The message trees of the game's archives, for hosting a RoomEngine: CDN.SPK holds the rooms' trees, HDN.SPK the shared ones. */
+#ifndef QFG5_TOOLS_SPKTREES_H
+#define QFG5_TOOLS_SPKTREES_H
+
+#include "../qgm.h"
+#include "../roomengine.h"
+#include "../spk.h"
+#include <map>
+#include <memory>
+#include <stdio.h>
+#include <stdlib.h>
+
+class SpkTrees : public RoomClient {
+public:
+	/// The archives must stay open while the trees are used.
+	SpkTrees(const SpkArchive *cdn, const SpkArchive *hdn) : _cdn(cdn), _hdn(hdn) {
+	}
+
+	const QgmTree *tree(int number) override {
+		std::map<int, std::unique_ptr<QgmTree> >::iterator it = _cache.find(number);
+		if (it != _cache.end())
+			return it->second.get();
+		std::unique_ptr<QgmTree> t;
+		const SpkArchive *ar = _cdn;
+		const SpkEntry *e = spkFindId(ar, 5, number);
+		if (!e) {
+			ar = _hdn;
+			e = spkFindId(ar, 5, number);
+		}
+		uint8_t *data = e ? spkRead(ar, e) : NULL;
+		if (data) {
+			std::unique_ptr<QgmTree> parsed(new QgmTree());
+			std::string err;
+			if (qgmParse(data, e->size, parsed.get(), &err))
+				t = std::move(parsed);
+		}
+		free(data);
+		return (_cache[number] = std::move(t)).get();
+	}
+
+private:
+	const SpkArchive *_cdn, *_hdn;
+	std::map<int, std::unique_ptr<QgmTree> > _cache;
+};
+
+/// The whole of a file, such as a room DLL. False if it cannot be read.
+inline bool readFile(const std::string &path, std::vector<uint8_t> *out) {
+	FILE *f = fopen(path.c_str(), "rb");
+	if (!f)
+		return false;
+	out->clear();
+	uint8_t block[16384];
+	for (size_t n; (n = fread(block, 1, sizeof(block), f)) > 0;)
+		out->insert(out->end(), block, block + n);
+	fclose(f);
+	return true;
+}
+
+#endif

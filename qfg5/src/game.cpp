@@ -50,22 +50,29 @@ uint32_t Game::jitter(uint32_t spec) {
 }
 
 bool Game::postSeq(uint32_t objId, int state, int block, ScriptAtom *finish) {
-	for (size_t i = 0; i < _actors.size(); i++) {
-		GameActor &a = _actors[i];
-		if (a.objId != objId || !a.present)
-			continue;
-		if (a.seqWaiting) {   // a new command replaces the running one
-			a.seqWaiting->time = ST_DONE;
-			a.seqWaiting = nullptr;
-		}
-		if (!seqStart((int)i + 1, state, block))
-			return false;
-		if (a.seq.speed == 0)
-			return false;
-		a.seqWaiting = finish;
-		return true;
-	}
+	for (size_t i = 0; i < _actors.size(); i++)
+		if (_actors[i].objId == objId && _actors[i].present)
+			return postSeqActor((int)i + 1, state, block, finish);
 	return false;
+}
+
+bool Game::postSeqActor(int h, int state, int block, ScriptAtom *finish) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].present)
+		return false;
+	GameActor &a = _actors[h - 1];
+	if (a.seqWaiting) {   // a new command replaces the running one
+		a.seqWaiting->time = ST_DONE;
+		a.seqWaiting = nullptr;
+	}
+	if (!seqStart(h, state, block) || a.seq.speed == 0)
+		return false;
+	a.seqWaiting = finish;
+	return true;
+}
+
+void Game::moveActor(int h, int entrySlot) {
+	if (h >= 1 && h <= (int)_actors.size() && _actors[h - 1].objId)
+		_actors[h - 1].entrySlot = entrySlot;
 }
 
 void Game::setActorClass(int h, int cls) {

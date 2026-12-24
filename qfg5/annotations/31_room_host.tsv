@@ -1,0 +1,9 @@
+# Names used by the engine side of the interpreted rooms (src/roomengine.cpp)
+49F4C0	QGRoom_SetView	-	(view) makes view the current QGPanorama (+0x24), then calls the room object's vtbl +0x18: the room puts up what belongs to the view
+49F840	QGRoom_Update	-	per frame, from QGApp_Run: ticks the room's timers (list at +0x60), then calls the room object's vtbl +0x1C
+50E348	QGPanorama_vtbl	-	QGPanorama (QGRoom+0x24): +0x1C AddGraphic. +0xB8 = the view's walk regions (vtbl +0x04 Region(number), record +0x2C set by rooms)
+510D60	QG2DObject_vtbl	-	what QGGame +0x00 (world lookup) returns for a picture: +0x38 takes 3 args
+510AA0	QGTimer_vtbl	-	QGTimer (QGGame +0x1C0 NewQGTimer(fn, arg)): +0x08 Start(ms), +0x0C tick
+4CFA40	QGTimer_ctor	-	(fn, arg): links the timer into g_app+0x14C; time left at +0x20 = -1
+4CFBB0	QGTimer_Start	-	(ms) sets the time left (+0x20)
+4CFB80	QGTimer_Tick	-	(ms) counts down; when it goes below zero calls fn(+0x10 subobject, arg)

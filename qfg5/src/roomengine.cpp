@@ -1,0 +1,1514 @@
+#include "roomengine.h"
+
+#include <algorithm>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+namespace {
+
+const uint32_t kDone = 0x80000000u;
+const uint32_t kPending = 0xB0000000u;
+const uint32_t kAtomSize = 0x78;
+const uint32_t kScriptAtoms = 128;   // the most steps a script can hold
+
+/// {slot of QGScript, step type, sources of p48 p50 p58 p68 p70}
+struct VmHelper {
+	int slot;
+	int type;
+	int source[5];        // argument index, -1 the constant, -2 computed
+	uint32_t constant[5];
+};
+const VmHelper kHelpers[] = {
+#include "roomvm_helpers.inc"
+};
+
+/* offsets in the QGGame object */
+enum {
+	kGameBusy = 0x04, kGameLock = 0x08, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
+	kGameParticles = 0x6C, kGameResMgr = 0x70, kGameHero = 0x80, kGameNavMgr = 0x84, kGameSys = 0x88, kGameFlags = 0x90,
+	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x100, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
+};
+/* offsets in g_app, the player and characters */
+enum {
+	kAppRoom = 0xBC, kAppPlayer = 0x144, kPlayerHero = 0x588,
+	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kCharName = 0xC0, kCharStruct = 0x280
+};
+
+bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
+	// 'a' + tree(3) + noun(2) + verb(2) + '.' + cond(2) + seq(1), base 36
+	if (s.size() < 12 || s[8] != '.')
+		return false;
+	const std::string fields[3] = {s.substr(4, 2), s.substr(6, 2), s.substr(9, 2)};
+	int v[3];
+	for (int i = 0; i < 3; i++)
+		v[i] = (int)strtol(fields[i].c_str(), 0, 36);
+	*noun = v[0];
+	*verb = v[1];
+	*cond = v[2];
+	return true;
+}
+
+} // End of anonymous namespace
+
+/// Whether the code at `a`, just after a call, tests the pointer it got. MSVC turns a pointer to a second base class back into one to the object
+/// with "test eax,eax; je; add eax,-16; jmp; xor eax,eax", which is not a test of anything: what follows it decides.
+bool RoomEngine::testsResult(uint32_t a) const {
+	const uint16_t kTest = 0xC085;   // test eax,eax
+	if (cpu.read16(a) != kTest)
+		return false;
+	// the middle instruction is "add eax,-16" or "lea reg,[eax-16]"
+	const bool cast = cpu.read8(a + 2) == 0x74 && cpu.read8(a + 3) == 0x05 && (cpu.read8(a + 4) == 0x83 || cpu.read8(a + 4) == 0x8D) &&
+	                  cpu.read8(a + 6) == 0xF0 && cpu.read16(a + 7) == 0x02EB && cpu.read8(a + 9) == 0x33;
+	return !cast || cpu.read8(a + 11) == (kTest & 0xFF);
+}
+
+RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0), _app(0), _config(0), _hero(0), _player(0), _talk(0), _currentRoom(0), _view(0), _scene(0),
+	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0) {
+	newGame();
+}
+
+/*------------------------------------------------------------------------ the story ------------------------------------------------------------*/
+
+/// The objects that exist before any room does.
+uint32_t RoomEngine::persist(uint32_t size) {
+	const uint32_t a = engineAlloc(size);
+	_persistent.push_back(a);
+	return a;
+}
+
+/// The objects that are there whatever room the hero is in.
+void RoomEngine::makePersistent() {
+	_game = persist(kGameSize);
+	write32(_game, vtable(kVmGame));
+	_app = persist(0x200);
+	write32(_app, vtable(kVmApp));
+	_player = persist(0x700);
+	write32(_player, vtable(kVmPlayer));
+	write32(_player + kObjSecondary, vtable(kVmPlayerSub));
+	_hero = persist(0x700);
+	write32(_hero, vtable(kVmHero));
+	write32(_hero + kObjSecondary, vtable(kVmCharSub));
+	_config = persist(0x400);
+	write32(_config + 0xD0, 50);   // difficulty, percent
+	_talk = persist(0x200);
+	write32(_talk, vtable(kVmTalk));
+	_currentRoom = persist(0x68);
+	write32(_currentRoom, vtable(kVmRoom));
+	_view = persist(0x200);   // the panorama view shown
+	write32(_view, vtable(kVmPanorama));
+	write32(_view + 0xB8, persist(0x40));
+	write32(read32(_view + 0xB8), vtable(kVmRegions));
+	_scene = persist(0x800);   // the view's NOD resource: room at +0x58, view number at +0x5C
+	write32(_view + 0x14, _scene);
+	write32(_currentRoom + 0x24, _view);
+
+	// everything else the game object points to: zeroed blocks that answer nothing
+	const uint32_t others[] = {kGameNet, 0x68, 0x74, 0x78, 0x7C};
+	for (size_t i = 0; i < sizeof(others) / sizeof(others[0]); i++) {
+		const uint32_t o = persist(0x2000);
+		write32(o, vtable(kVmNull));
+		write32(_game + others[i], o);
+	}
+	// the nav manager keeps a 72 byte record per region at +0x54; rooms read a height there
+	const struct {
+		uint32_t offset;
+		VmClassId cls;
+	} classed[] = {{kGameInventory, kVmInventory}, {kGameParticles, kVmParticles}, {kGameResMgr, kVmResMgr}, {kGameNavMgr, kVmNavMgr},
+		{kGameSys, kVmSys}
+	};
+	for (size_t i = 0; i < sizeof(classed) / sizeof(classed[0]); i++) {
+		const uint32_t o = persist(0x2000);
+		write32(o, vtable(classed[i].cls));
+		write32(_game + classed[i].offset, o);
+		if (classed[i].offset == kGameNavMgr) {
+			write32(o + 0x54, persist(72 * 256));
+		}
+	}
+	write32(_game + kGameApp, _app);
+	write32(_game + kGameConfig, _config);
+	write32(_game + kGameTalk, _talk);
+	write32(_game + kGameHero, _hero);
+	write32(_app + kAppRoom, _currentRoom);
+	write32(_app + kAppPlayer, _player);
+	write32(_player + kPlayerHero, _hero);
+	const uint32_t plain[2] = {_player, _hero};
+	for (int i = 0; i < 2; i++) {
+		const uint32_t model = persist(0x400), extra = persist(0x1000);
+		write32(model, vtable(kVmModel));
+		write32(extra, vtable(kVmNull));
+		write32(extra + 0x8C, persist(0x400));
+		write32(plain[i] + kObjModel, model);
+		write32(plain[i] + 0x51C, persist(0x200));   // rooms set the speed (?) of what this points to
+		write32(plain[i] + kCharStruct, extra);
+	}
+}
+
+void RoomEngine::setView(const uint8_t *nod, size_t size) {
+	clear(_scene, 0x800);
+	for (size_t i = 0; i < size && i < 0x800; i++)
+		cpu.write8(_scene + (uint32_t)i, nod[i]);
+	showView();
+}
+
+/// Vtable +0x18: the room puts up what belongs to the view, such as the graphics of what has changed there.
+void RoomEngine::showView() {
+	if (_room)
+		call(method(_room, 6), _room, 1, 0);
+}
+
+void RoomEngine::newGame() {
+	leaveRoom();
+	// made afresh: rooms write in them
+	for (size_t i = 0; i < _persistent.size(); i++)
+		engineFree(_persistent[i]);
+	_persistent.clear();
+	makePersistent();
+	writeDouble(_game + kGameTime, 12 * 3600.0);
+	_cursors.clear();
+	_inventory = Inventory();
+	_clock = 0;
+	_rng[0] = 0x2545F491;
+	_rng[1] = 1;
+	_rng[2] = _rng[3] = 0;
+}
+
+bool RoomEngine::flag(int n) const {
+	return n >= 0 && n < 32 * 24 && (read32(_game + kGameFlags + 4 * (n >> 5)) >> (n & 31) & 1);
+}
+
+void RoomEngine::setFlag(int n, bool on) {
+	if (n < 0 || n >= 32 * 24)
+		return;
+	const uint32_t a = _game + kGameFlags + 4 * (n >> 5);
+	write32(a, on ? read32(a) | 1u << (n & 31) : read32(a) & ~(1u << (n & 31)));
+}
+
+double RoomEngine::timeOfDay() const {
+	return readDouble(_game + kGameTime);
+}
+
+void RoomEngine::setTimeOfDay(double seconds) {
+	while (seconds < 0)
+		seconds += 86400.0;
+	while (seconds >= 86400.0)
+		seconds -= 86400.0;
+	writeDouble(_game + kGameTime, seconds);
+}
+
+/* "QG5S", version, the state words of the game object, the message cursors as tree, noun, verb, cond, next, the savings and the item stacks as
+   id, count, kind. All 32 bit little endian. */
+std::vector<uint8_t> RoomEngine::saveState() const {
+	std::vector<uint8_t> out;
+	auto put = [&out](uint32_t v) {
+		for (int i = 0; i < 4; i++)
+			out.push_back((uint8_t)(v >> (8 * i)));
+	};
+	put(0x53354751);
+	put(2);
+	for (uint32_t a = kGameFlags; a < kGameStateEnd; a += 4)
+		put(read32(_game + a));
+	std::map<std::vector<int>, int> cursors = _cursors;
+	if (_world)
+		for (const auto &c : _world->seqCursors())
+			cursors[c.first] = c.second;
+	put((uint32_t)cursors.size());
+	for (const auto &c : cursors) {
+		for (size_t i = 0; i < 4; i++)
+			put((uint32_t)c.first[i]);
+		put((uint32_t)c.second);
+	}
+	put((uint32_t)_inventory.savings);
+	put((uint32_t)_inventory.items().size());
+	for (const ItemStack &s : _inventory.items()) {
+		put((uint32_t)s.id);
+		put((uint32_t)s.count);
+		put((uint32_t)s.kind);
+	}
+	return out;
+}
+
+bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
+	size_t at = 0;
+	bool ok = true;
+	auto get = [&]() -> uint32_t {
+		if (at + 4 > data.size()) {
+		ok = false;
+		return 0;
+	}
+	uint32_t v = 0;
+	for (int i = 0; i < 4; i++)
+		v |= (uint32_t)data[at++] << (8 * i);
+		return v;
+	};
+if (get() != 0x53354751 || get() != 2)
+		return false;
+	uint32_t state[(kGameStateEnd - kGameFlags) / 4];
+	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
+		state[i] = get();
+	std::map<std::vector<int>, int> cursors;
+	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
+		std::vector<int> key(4);
+		for (int j = 0; j < 4; j++)
+			key[j] = (int)get();
+		cursors[key] = (int)get();
+	}
+	Inventory inventory;
+	inventory.savings = (int)get();
+	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
+		const int id = (int)get(), count = (int)get(), kind = (int)get();
+		ItemStack *s = inventory.add(id, count);
+		if (s)
+			s->kind = kind;
+	}
+	if (!ok)
+		return false;
+	newGame();
+	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
+		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
+	_cursors = cursors;
+	_inventory = inventory;
+	return true;
+}
+
+/*------------------------------------------------------------------------ a room ---------------------------------------------------------------*/
+
+bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *world, bool restoring, std::string *error) {
+	leaveRoom();
+	log.clear();
+	_world = world;
+	_world->seqCursors() = _cursors;
+	_number = number;
+	write32(_game + kGameRoomNumber, (uint32_t)number);
+	write32(_game + kGameBusy, 0);
+	write32(_game + kGameLock, 0);
+	write32(_currentRoom + 8, (uint32_t)number);
+	if (!load(dll, size, error))
+		return false;
+	_room = construct(_game);
+	if (!_room) {
+		if (error)
+			*error = "the room's constructor failed";
+		return false;
+	}
+	write32(_currentRoom + 0x14, _room);
+	call(method(_room, 2), _room, 1, restoring ? 1 : 0);
+	showView();
+	return true;
+}
+
+void RoomEngine::leaveRoom() {
+	if (_room)
+		call(method(_room, 3), _room, 0);
+	if (_world)
+		_cursors = _world->seqCursors();
+	_room = 0;
+	_world = 0;
+	_contextTree = 0;
+	_inputLocks = 0;
+	_heroEntry = -1;
+	_people.clear();
+	_unknownObjects.clear();
+	_pictures.clear();
+	_trees.clear();
+	_treeObjects.clear();
+	_strings.clear();
+	_scripts.clear();
+	_started.clear();
+	_graphics.clear();
+	_sounds.clear();
+	_nodeCallbacks.clear();
+	_timers.clear();
+	for (size_t i = 0; i < _dead.size(); i++)
+		engineFree(_dead[i].atoms);
+	_dead.clear();
+	for (const auto &s : _scripts)
+		engineFree(s.second.atoms);
+	_regions.clear();
+	_pageTrees.clear();
+	_later.clear();
+	_sequences.clear();
+	_choices.clear();
+	_exits.clear();
+	for (size_t i = 0; i < _objects.size(); i++)
+		engineFree(_objects[i]);
+	_objects.clear();
+	if (_game) {
+		write32(_game + kGameContextCallback, 0);
+		write32(_game + kGameContextTree, 0);
+	}
+	unload();
+}
+
+uint32_t RoomEngine::make(VmClassId cls, uint32_t size) {
+	const uint32_t a = engineAlloc(size);
+	if (a) {
+		write32(a, vtable(cls));
+		_objects.push_back(a);
+	}
+	return a;
+}
+
+/// An object with a 3-D model and the usual nested parts.
+uint32_t RoomEngine::makeActorLike(VmClassId cls, uint32_t size) {
+	const uint32_t o = make(cls, size), model = make(kVmModel, 0x400), extra = make(kVmNull, 0x1000);
+	write32(extra + 0x8C, make(kVmNull, 0x400));
+	write32(model + 0x100, 0);
+	write32(o + kObjModel, model);
+	write32(o + kCharStruct, extra);
+	return o;
+}
+
+RoomEngine::Later RoomEngine::later(uint32_t delayMs) const {
+	Later l = Later();
+	l.dueMs = _clock + delayMs;
+	return l;
+}
+
+void RoomEngine::update(uint32_t ms) {
+	if (!_room)
+		return;
+	_clock += ms;
+	setTimeOfDay(timeOfDay() + _world->timeScale * ms / 1000.0);
+	_world->update(ms);
+	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
+	while (!_dead.empty() && _dead.front().dueMs <= _clock) {
+		engineFree(_dead.front().atoms);
+		engineFree(_dead.front().script);
+		_objects.erase(std::remove(_objects.begin(), _objects.end(), _dead.front().script), _objects.end());
+		_dead.erase(_dead.begin());
+	}
+
+	for (size_t i = 0; i < _sequences.size();) {
+		if (_sequences[i].proxy->done()) {
+			const uint32_t atom = _sequences[i].atom, script = _sequences[i].script;
+			_sequences.erase(_sequences.begin() + i);
+			finishAtom(script, atom);
+		} else
+			i++;
+	}
+	// what has come due, in the order it was queued; running one may queue more
+	for (size_t i = 0; i < _later.size();) {
+		if (_later[i].dueMs <= _clock) {
+			const Later l = _later[i];
+			_later.erase(_later.begin() + i);
+			run(l);
+		} else
+			i++;
+	}
+	const std::vector<uint32_t> running = _started;
+	for (size_t i = 0; i < running.size(); i++) {
+		if (!_scripts.count(running[i]))
+			continue;
+		if (!updateScript(running[i], ms))
+			deleteScript(running[i]);
+	}
+}
+
+void RoomEngine::run(const Later &l) {
+	if (l.atom)
+		finishAtom(l.script, l.atom);
+	if (l.fn) {
+		if (l.fn == trap(kVmFunction, 0)) {   // QGScript_StepDone(x, atom)
+			for (const auto &s : _scripts)
+				if (l.b >= s.second.atoms && l.b < s.second.atoms + read32(s.first + 0x30) * kAtomSize) {
+					finishAtom(s.first, l.b);
+					break;
+				}
+		} else if (isCode(l.fn))
+			call(l.fn, 0, 2, l.a, l.b);
+	}
+	if (l.menuTree)
+		openMenu(l.menuTree, l.menuNoun, l.menuVerb, l.menuCond, l.menuFn);
+}
+
+bool RoomEngine::takeExit(RoomExitRequest *exit) {
+	if (_exits.empty())
+		return false;
+	*exit = _exits.front();
+	_exits.clear();
+	return true;
+}
+
+int RoomEngine::takeHeroEntry() {
+	const int e = _heroEntry;
+	_heroEntry = -1;
+	return e;
+}
+
+/*------------------------------------------------------------------------ input ----------------------------------------------------------------*/
+
+bool RoomEngine::click(int noun, int verb, int event) {
+	if (!_room)
+		return false;
+	const uint32_t msg = make(kVmNull, 0x40);
+	write32(msg, read32(_game + kGameContextTree));
+	cpu.write16(msg + 0xC, (uint16_t)noun);
+	cpu.write16(msg + 0xE, (uint16_t)verb);
+	write32(msg + 0x14, (uint32_t)event);
+	// OnEvent returns nonzero for "not mine"
+	return (call(method(_room, 8), _room, 2, (uint32_t)event, msg) & 0xFF) == 0;
+}
+
+bool RoomEngine::clickPerson(size_t index, int event) {
+	if (!_room || index >= _people.size())
+		return false;
+	const RoomPerson p = _people[index];
+	const int verb = event == 9 ? 1 : 4;
+	const uint32_t tree = p.tree ? _treeObjects[p.tree] : 0;
+	if (p.callback) {
+		const uint32_t msg = make(kVmNull, 0x40);
+		write32(msg, tree ? tree : read32(_game + kGameContextTree));
+		cpu.write16(msg + 0xC, (uint16_t)p.noun);
+		cpu.write16(msg + 0xE, (uint16_t)verb);
+		write32(msg + 0x14, (uint32_t)event);
+		if (!call(p.callback, 0, 3, p.obj + kObjSecondary, (uint32_t)(event - 8), msg))
+			return true;
+		if (!call(p.callback, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
+			return true;
+	}
+	if (tree)
+		speak(tree, p.noun, verb, 0, later(0));
+	return false;
+}
+
+void RoomEngine::trigger(int id) {
+	if (_room)
+		call(method(_room, 9), _room, 2, _hero + kObjSecondary, (uint32_t)id);
+}
+
+/*------------------------------------------------------------------------ people ---------------------------------------------------------------*/
+
+uint32_t RoomEngine::newPerson(uint32_t id, int model, uint32_t name, int entry, uint32_t callback) {
+	const uint32_t o = makeActorLike(kVmChar, 0x700);
+	write32(o + kObjSecondary, vtable(kVmCharSub));
+	const uint32_t nested = make(kVmChar, 0x400);
+	write32(nested + kObjSecondary, vtable(kVmCharSub));
+	write32(o + kObjNested, nested);
+	write32(o + kObjId, id);
+	if (name)
+		writeString(o + kCharName, readString(name).substr(0, 31));
+	RoomPerson p = RoomPerson();
+	p.obj = o;
+	p.id = id;
+	p.model = model;
+	p.entry = entry;
+	p.callback = isCode(callback) ? callback : 0;
+	p.actor = _world->spawnActor((uint32_t)model, entry);
+	_world->setActorClass(p.actor, npcSeqClass((uint32_t)model));
+	_world->setActorPresent(p.actor, true);
+	// resting, until the room says otherwise
+	if (!_world->seqStart(p.actor, 0, 0))
+		_world->setActorRest(p.actor, (uint32_t)model * 100, 0);
+	if (name)
+		p.name = readString(name);
+	_people.push_back(p);
+	moveTo(o, entry);
+	return o;
+}
+
+RoomPerson *RoomEngine::personAt(uint32_t address) {
+	for (size_t i = 0; i < _people.size(); i++)
+		if (address == _people[i].obj || address == _people[i].obj + kObjSecondary)
+			return &_people[i];
+	return 0;
+}
+
+bool RoomEngine::isHero(uint32_t a) const {
+	return a == _hero || a == _hero + kObjSecondary || a == _player || a == _player + kObjSecondary;
+}
+
+/// What FindObject returns: the address of the object's second base class.
+uint32_t RoomEngine::findObject(uint32_t id) {
+	for (size_t i = 0; i < _people.size(); i++)
+		if (_people[i].id == id)
+			return _people[i].obj + kObjSecondary;
+	// Rooms also look up numbers that none of their factories made: world objects of the running game, such as other players or pictures the
+	// engine placed. Where the room tests the result, there is none (some rooms count the ones they find into small tables). Where it uses the
+	// result without a test, the game must have one, so it gets a stand-in that does nothing.
+	if (testsResult(returnAddress()))
+		return 0;
+	std::map<uint32_t, uint32_t>::const_iterator it = _unknownObjects.find(id);
+	if (it != _unknownObjects.end())
+		return it->second + kObjSecondary;
+	// The slots such code calls are those of a character's first base class. Some code takes 0x10 off the pointer first, so that
+	// address has the same table.
+	const uint32_t o = makeActorLike(kVmChar, 0x700);
+	write32(o + kObjSecondary, vtable(kVmStandIn));
+	write32(o + kObjId, id);
+	_unknownObjects[id] = o;
+	return o + kObjSecondary;
+}
+
+/// Put a character (or the hero) at an entry point: there is no walking.
+void RoomEngine::moveTo(uint32_t target, int entry) {
+	NavPoint pos;
+	double orient = 0;
+	int region = 0;
+	const bool found = _world->nav().getEntryPoint(entry, &pos, &orient, &region);
+	if (isHero(target)) {
+		_heroEntry = entry;
+		if (found) {
+			writeDouble(_hero + kCharPos, pos.x);
+			writeDouble(_hero + kCharPos + 8, pos.y);
+			writeDouble(_hero + kCharPos + 16, pos.z);
+		}
+		return;
+	}
+	RoomPerson *p = personAt(target);
+	if (!p)
+		return;
+	p->entry = entry;
+	_world->moveActor(p->actor, entry);
+	if (found) {
+		writeDouble(p->obj + kCharPos, pos.x);
+		writeDouble(p->obj + kCharPos + 8, pos.y);
+		writeDouble(p->obj + kCharPos + 16, pos.z);
+	}
+}
+
+/*------------------------------------------------------------------------ speech and menus -----------------------------------------------------*/
+
+uint32_t RoomEngine::newMessageTree(int number) {
+	std::map<int, uint32_t>::const_iterator it = _treeObjects.find(number);
+	if (it != _treeObjects.end())
+		return it->second;
+	const uint32_t o = make(kVmTree, 0x40);
+	cpu.write16(o + 0xC, (uint16_t)number);
+	_treeObjects[number] = o;
+	_trees[o] = number;
+	const QgmTree *t = _client->tree(number);
+	if (t)
+		_world->addTree(number, *t);
+	return o;
+}
+
+int RoomEngine::treeNumber(uint32_t object) const {
+	std::map<uint32_t, int>::const_iterator it = _trees.find(object);
+	return it == _trees.end() ? -1 : it->second;
+}
+
+void RoomEngine::speak(uint32_t treeObject, int noun, int verb, int cond, const Later &done) {
+	const int number = treeNumber(treeObject);
+	std::shared_ptr<bool> said(new bool(false));
+	const bool started = number >= 0 && _world->say(number, noun, verb, cond, [this, done, said]() {
+		*said = true;
+		Later l = done;
+		l.dueMs = _clock;
+		_later.push_back(l);
+	});
+	if (!started && !*said) {
+		Later l = done;
+		l.dueMs = _clock;
+		_later.push_back(l);
+	}
+}
+
+/// The room function behind a menu: phase 1 asks whether a choice is offered, phase 2 says it was picked.
+uint32_t RoomEngine::askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase) {
+	if (!fn || !isCode(fn))
+		return 1;
+	const uint32_t msg = make(kVmNull, 0x40);
+	write32(msg, newMessageTree(tree));
+	cpu.write16(msg + 0xC, (uint16_t)noun);
+	cpu.write16(msg + 0xE, (uint16_t)verb);
+	cpu.write16(msg + 0x10, (uint16_t)cond);
+	return call(fn, 0, 2, msg, (uint32_t)phase);
+}
+
+void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
+	const QgmTree *t = _client->tree(tree);
+	const QgmNode *root = t ? qgmFind(*t, noun, verb, cond, 1) : 0;
+	if (!root)
+		return;
+	const std::vector<std::string> names = root->names;
+	std::vector<RoomDialogChoice> choices;
+	for (size_t i = 0; i < names.size(); i++) {
+		RoomDialogChoice c;
+		if (!parseVoiceName(names[i], &c.noun, &c.verb, &c.cond) || !askMenu(fn, tree, c.noun, c.verb, c.cond, 1))
+			continue;
+		const QgmTree *again = _client->tree(tree);
+		const QgmNode *line = again ? qgmFind(*again, c.noun, c.verb, c.cond, 1) : 0;
+		if (!line)
+			continue;
+		c.label = line->text;
+		choices.push_back(c);
+	}
+	_choices = choices;
+	_menuTree = tree;
+	_menuFn = fn;
+	_menuSerial++;
+}
+
+void RoomEngine::choose(size_t index) {
+	if (index >= _choices.size())
+		return;
+	const RoomDialogChoice c = _choices[index];
+	const int tree = _menuTree;
+	const uint32_t fn = _menuFn, serial = _menuSerial;
+	_choices.clear();
+	const uint32_t r = askMenu(fn, tree, c.noun, c.verb, c.cond, 2);
+	if (serial != _menuSerial || !r)
+		return;   // the room opened another menu, or did everything itself
+	const QgmTree *t = _client->tree(tree);
+	const QgmNode *line = t ? qgmFind(*t, c.noun, c.verb, c.cond, 1) : 0;
+	int noun, verb, cond;
+	if (!line || line->names.empty() || !parseVoiceName(line->names[0], &noun, &verb, &cond))
+		return;
+	Later l = later(0);
+	const QgmNode *reply = qgmFind(*t, noun, verb, cond, 1);
+	if (reply && !reply->names.empty() && !(reply->flags & 1)) {
+		l.menuTree = tree;
+		l.menuNoun = noun;
+		l.menuVerb = verb;
+		l.menuCond = cond;
+		l.menuFn = fn;
+	}
+	speak(newMessageTree(tree), noun, verb, cond, l);
+}
+
+/*------------------------------------------------------------------------ scripts --------------------------------------------------------------*/
+
+uint32_t RoomEngine::newScript(VmClassId cls, uint32_t steps) {
+	// the rooms say how many steps they are going to add; leave some slack
+	const uint32_t capacity = std::min(std::max<uint32_t>(steps, 8) + 8, kScriptAtoms);
+	const uint32_t s = make(cls, 0x400), atoms = engineAlloc(capacity * kAtomSize);
+	write32(s + kObjSecondary, vtable(kVmNodeSub));
+	write32(s + 0x28, atoms);
+	write32(s + 0x2C, atoms);
+	write32(s + 0x30, capacity);
+	ScriptObject o = ScriptObject();
+	o.atoms = atoms;
+	_scripts[s] = o;
+	return s;
+}
+
+uint32_t RoomEngine::addAtom(uint32_t script, uint32_t timeCode, uint32_t delay, uint32_t type, uint32_t p48, uint32_t p50, uint32_t p58,
+                             uint32_t p68, uint32_t p70) {
+	std::map<uint32_t, ScriptObject>::const_iterator s = _scripts.find(script);
+	if (s == _scripts.end())
+		return 0;
+	const uint32_t count = read32(script + 0x34);
+	const uint32_t capacity = read32(script + 0x30);
+	if (count >= capacity) {
+		note("script full");
+		return s->second.atoms + (capacity - 1) * kAtomSize;
+	}
+	const uint32_t a = s->second.atoms + count * kAtomSize;
+	clear(a, kAtomSize);
+	write32(a, vtable(kVmAtom));
+	write32(a + 8, timeCode ? timeCode : jitter(delay));
+	write32(a + 0xC, delay);
+	write32(a + 0x18, timeCode);
+	write32(a + 0x38, script);
+	write32(a + 0x3C, type);
+	write32(a + 0x48, p48);
+	write32(a + 0x50, p50);
+	write32(a + 0x58, p58);
+	write32(a + 0x68, p68);
+	write32(a + 0x70, p70);
+	write32(script + 0x34, count + 1);
+	write32(script + 0x2C, a + kAtomSize);
+	return a;
+}
+
+/// The typed AddAtom slots of QGScript. Most just put their arguments into an atom (roomvm_helpers.inc, read from the executable); the rest
+/// compute something first and are written out here.
+uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, int n, bool *known) {
+	*known = true;
+	const uint32_t time = n > 0 ? a[0] : 0, delay = n > 1 ? a[1] : 0;
+	switch (offset) {
+	case 0x44:   // walk to an entry point
+	case 0x54:
+		return addAtom(script, time, delay, 0x06, a[2], a[3]);
+	case 0x7C:
+		return addAtom(script, time, delay, 0x0A, a[2], a[3]);
+	case 0x84:
+		return addAtom(script, time, delay, 0x0C, a[2], a[3]);
+	case 0x88:
+		return addAtom(script, time, delay, 0x0D, a[2], a[3]);
+	case 0x8C:
+		return addAtom(script, time, delay, 0x06, a[2], a[3]);
+	case 0xA4:
+		if (a[3] >= 0x100)
+			return addAtom(script, time, delay, 0x06, a[2], a[4]);
+		return addAtom(script, time, delay, 0x11, a[2], a[4], a[3]);
+	case 0xE8:
+		return addAtom(script, time, delay, 0x25, a[2], a[3] ? a[3] | 0x20 : 0);
+	case 0xF4:   // Say(tree, noun, verb, cond, text, p68, p70)
+		return addAtom(script, time, delay, 0x28, a[2], (((uint32_t)(int16_t)a[3] << 12) + (uint32_t)(int16_t)a[4]) * 0x1000 + (uint32_t)(int16_t)a[5],
+		               a[6], a[7], a[8]);
+	case 0xF8:
+		return addAtom(script, time, delay, 0x29, a[3], (((a[4] & 0xFFFF) << 12) + (a[5] & 0xFFFF)) * 0x1000 + (a[6] & 0xFFFF), a[8], a[7] & 0xFFFF,
+		               a[2]);
+	case 0x10C:   // fade a sound
+		return addAtom(script, time, delay, 0x2D, a[4], a[3], a[2]);
+	case 0x2C4:   // (subclass of QGScript) throw something from a point: nothing to show yet
+		return addAtom(script, time, delay, 0x23, a[2], a[3], a[4]);
+	case 0x154:
+		return addAtom(script, time, delay, 0x15, a[2], a[5], a[3], 0, a[7]);
+	case 0x174:   // ShowDialogPage(tree, noun, verb, cond, function, 1)
+		return addAtom(script, time, delay, 0x47, a[2], (a[3] << 16) | (a[4] & 0xFFFF), a[7], a[5] & 0xFFFF, a[6]);
+	default:
+		break;
+	}
+	for (size_t i = 0; i < sizeof(kHelpers) / sizeof(kHelpers[0]); i++) {
+		const VmHelper &h = kHelpers[i];
+		if (h.slot != offset)
+			continue;
+		uint32_t p[5];
+		for (int j = 0; j < 5; j++)
+			p[j] = h.source[j] >= 0 && h.source[j] < n ? a[h.source[j]] : h.source[j] == -1 ? h.constant[j] : 0;
+		return addAtom(script, time, delay, (uint32_t)h.type, p[0], p[1], p[2], p[3], p[4]);
+	}
+	*known = false;
+	return 0;
+}
+
+void RoomEngine::setStatus(uint32_t atom, uint32_t status) {
+	write32(atom + 8, status);
+	if (status != kDone)
+		return;
+	const uint32_t repeat = read32(atom + 0x10);
+	if (repeat == 0x90000000u) {
+		write32(atom + 8, jitter(read32(atom + 0x14)));
+	} else if (repeat == kDone) {   // again at once, a number of times
+		write32(atom + 8, 0);
+		uint32_t left = read32(atom + 0x14);
+		if (!left)
+			return;
+		if (left & 0xFF000000u)
+			left = jitter(left);
+		write32(atom + 0x14, --left);
+		if (!left)
+			write32(atom + 8, kDone);
+	}
+}
+
+void RoomEngine::finishAtom(uint32_t script, uint32_t atom) {
+	if (_scripts.count(script))
+		setStatus(atom, kDone);
+}
+
+void RoomEngine::deleteScript(uint32_t script) {
+	const std::map<uint32_t, ScriptObject>::const_iterator s = _scripts.find(script);
+	if (s == _scripts.end())
+		return;
+	// nothing waiting on one of its steps may act on whatever the memory is used for next
+	const uint32_t first = s->second.atoms, last = first + read32(script + 0x30) * kAtomSize;
+	for (size_t i = 0; i < _sequences.size(); i++)
+		if (_sequences[i].script == script) {
+			_sequences[i].atom = 0;
+			_sequences[i].script = 0;
+		}
+	for (size_t i = 0; i < _later.size(); i++) {
+		if (_later[i].script == script)
+			_later[i].atom = _later[i].script = 0;
+		if (_later[i].fn == trap(kVmFunction, 0) && _later[i].b >= first && _later[i].b < last)
+			_later[i].fn = 0;
+	}
+	// freed later: the room may still be in one of the script's own functions
+	const Dead dead = {script, first, _clock + 5000};
+	_dead.push_back(dead);
+	_scripts.erase(script);
+	for (size_t i = 0; i < _started.size(); i++)
+		if (_started[i] == script) {
+			_started.erase(_started.begin() + i);
+			break;
+		}
+	_nodeCallbacks.erase(script);
+}
+
+/* Port of QGScript_Update (0x4B73C0), see Script::update in script.cpp. */
+bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
+	const std::map<uint32_t, ScriptObject>::const_iterator s = _scripts.find(script);
+	if (s == _scripts.end())
+		return false;
+	const uint32_t atoms = s->second.atoms;
+	for (uint32_t i = 0; _scripts.count(script) && i < read32(script + 0x34) && i < read32(script + 0x30); i++) {
+		const uint32_t a = atoms + i * kAtomSize;
+		const int32_t t = (int32_t)read32(a + 8);
+		int32_t newTime = t;
+		bool wait = false;
+		if (t < 0) {
+			switch ((uint32_t)t & 0xFBFFFFFFu) {
+			case 0x80000000u:
+				continue;
+			case 0x88000000u:   // wait for a sound or film position: there is none to wait for
+			case 0x98000000u:
+			case 0xA8000000u:
+				newTime = 0;
+				break;
+			case 0x90000000u:
+				wait = true;
+				break;
+			case 0xA0000000u: {
+				const uint32_t other = read32(a + 0xC);
+				wait = !(other >= atoms && other < atoms + read32(script + 0x30) * kAtomSize && read32(other + 8) == kDone);
+				newTime = 0;
+				break;
+			}
+			case 0xB0000000u:
+				continue;
+			case 0xC0000000u: {
+				uint32_t j = i ? i - 1 : 0;
+				if (read32(atoms + j * kAtomSize + 0x18) & 0x04000000)
+					while (j > 0 && (read32(atoms + (j - 1) * kAtomSize + 0x18) & 0x04000000))
+						j--;
+				wait = i > 0 && read32(atoms + j * kAtomSize + 8) != kDone;
+				if (!wait)
+					newTime = (int32_t)jitter(read32(a + 0xC));
+				break;
+			}
+			case 0xE0000000u:
+				newTime = (int32_t)jitter(read32(a + 0xC));
+				break;
+			default:
+				continue;
+			}
+		}
+		if (!wait && newTime >= 0 && newTime != 0x20000000) {
+			newTime -= (int32_t)ms;
+			if (newTime < 0)
+				newTime = 0;
+			write32(a + 8, (uint32_t)newTime);
+			wait = newTime > 0;
+		}
+		if (!wait) {
+			const uint32_t before = read32(a + 8), callback = _scripts[script].callback;
+			uint32_t status;
+			if (callback) {
+				status = call(callback, 0, 1, a);
+				if (status == 1)
+					status = kDone;
+			} else
+				status = execute(script, a);
+			if (!_scripts.count(script))
+				return false;
+			if (read32(a + 8) == before)
+				setStatus(a, status);
+		}
+		if (wait && !(read32(a + 0x18) & 0x04000000))
+			while (i + 1 < read32(script + 0x34) && (read32(atoms + (i + 1) * kAtomSize + 8) & 0x40000000))
+				i++;   // skip the atoms chained to this one
+	}
+	if (!_scripts.count(script))
+		return false;
+	const uint32_t count = read32(script + 0x34);
+	for (uint32_t i = 0; i < count && i < read32(script + 0x30); i++)
+		if (read32(atoms + i * kAtomSize + 8) != kDone)
+			return true;
+	if (!count)
+		return true;
+	const std::map<uint32_t, NodeCallback>::const_iterator done = _nodeCallbacks.find(script);
+	if (done != _nodeCallbacks.end()) {
+		Later l = later(0);
+		l.fn = done->second.fn;
+		l.a = script + kObjSecondary;
+		l.b = done->second.arg;
+		_later.push_back(l);
+	}
+	return false;
+}
+
+/* QGScriptAtom_Execute (0x4B9910): the step types, see docs/script_step_types.tsv. Returns the atom's new status. */
+uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
+	const uint32_t type = read32(atom + 0x3C), p48 = read32(atom + 0x48), p50 = read32(atom + 0x50), p58 = read32(atom + 0x58);
+	const uint32_t p68 = read32(atom + 0x68), p70 = read32(atom + 0x70);
+	switch (type) {
+	case 0x00: {   // play a sequence
+		RoomPerson *p = personAt(p48);
+		if (!p)
+			return kDone;
+		Sequence q;
+		q.proxy.reset(new ScriptAtom());
+		q.proxy->time = ST_PENDING;
+		q.atom = atom;
+		q.script = script;
+		if (!_world->postSeqActor(p->actor, (int)p50, (int)((int32_t)p58 < 0 ? 0 : p58), q.proxy.get()))
+			return kDone;
+		_sequences.push_back(std::move(q));
+		return kPending;
+	}
+	case 0x03:
+	case 0x06:
+		moveTo(p48, (int)p50);
+		return kDone;
+	case 0x12:
+		if (RoomPerson *p = personAt(p48))
+			_world->setActorPosture(p->actor, (int)p50);
+		return kDone;
+	case 0x28:     // say
+	case 0x29: {
+		Later l = later(0);
+		l.atom = atom;
+		l.script = script;
+		speak(p48, (int)(p50 >> 24), (int)((p50 >> 12) & 0xFFF), (int)(p50 & 0xFFF), l);
+		return kPending;
+	}
+	case 0x2B:
+	case 0x2C:     // a new sound, over at once
+		if (p58) {
+			const uint32_t sound = make(kVmSound, 0x40);
+			write32(sound + kObjSecondary, vtable(kVmNodeSub));
+			write32(sound + 0x1C, make(kVmNull, 0x400));
+			write32(p58, sound);
+		}
+		return kDone;
+	case 0x31:
+		_inputLocks++;
+		return kDone;
+	case 0x32:
+		if (_inputLocks > 0)
+			_inputLocks--;
+		return kDone;
+	case 0x33:
+		write32(_game + kGameLock, read32(_game + kGameLock) + (p48 ? 1 : -1));
+		return kDone;
+	case 0x37:
+	case 0x38: {
+		if (!isCode(p48))
+			return kDone;
+		// the function gets the step (and an argument); what it returns is the step's new status, 1 meaning done
+		const uint32_t r = type == 0x37 ? call(p48, 0, 1, atom) : call(p48, 0, 2, atom, p50);
+		return r == 1 ? kDone : r;
+	}
+	case 0x3A:     // drop what is left of the script
+		for (uint32_t i = 0; i < read32(script + 0x34) && i < read32(script + 0x30); i++)
+			write32(_scripts[script].atoms + i * kAtomSize + 8, kDone);
+		return kDone;
+	case 0x3D:
+		setFlag((int)p48, true);
+		return kDone;
+	case 0x3E:
+		setFlag((int)p48, false);
+		return kDone;
+	case 0x3F:
+		setFlag((int)p48, !flag((int)p48));
+		return kDone;
+	case 0x40:
+		if (p48)
+			cpu.write8(p48, (uint8_t)p58);
+		if (p50)
+			write32(p50, p58);
+		return kDone;
+	case 0x41: {   // go to another room
+		const RoomExitRequest exit = {(int)p48, (int)p50, (int)p58};
+		_exits.push_back(exit);
+		return kDone;
+	}
+	case 0x47: {
+		Later l = later(0);
+		l.menuTree = treeNumber(p48);
+		l.menuNoun = (int)(p50 >> 16);
+		l.menuVerb = (int)(p50 & 0xFFFF);
+		l.menuCond = (int)p68;
+		l.menuFn = p70;
+		if (l.menuTree > 0)
+			_later.push_back(l);
+		return kDone;
+	}
+	case 0x4C:
+	case 0x4D:
+	case 0x4E:
+		if (p48 && read32(p48)) {
+			const uint32_t object = read32(p48);
+			if (RoomPerson *p = personAt(object))
+				_world->setActorPresent(p->actor, false);
+			write32(p48, 0);
+		}
+		return kDone;
+	case 0x5E:
+		_world->setRegionState((int)p48, (int)p50);
+		return kDone;
+	default:
+		return kDone;   // the other step types change nothing that is modelled
+	}
+}
+
+/*------------------------------------------------------------------------ calls from the room --------------------------------------------------*/
+
+uint32_t RoomEngine::ignore(VmClassId cls, int slot, uint32_t result) {
+	char text[96];
+	snprintf(text, sizeof(text), "%s+0x%X %s", className(cls), slot * 4, slotName(cls, slot));
+	_ignored[text]++;
+	return result;
+}
+
+uint32_t RoomEngine::random(uint32_t n) {
+	_rng[0] = _rng[0] * 0x16DA7C95u + 1;
+	_rng[1] = 1 - _rng[1] * 0x7058C113u;
+	_rng[2] = _rng[2] * 0x562EF535u + 1;
+	_rng[3] = 1 - _rng[3] * 0x44BF19D3u;
+	const uint32_t r = (_rng[0] + _rng[1] + _rng[2] + _rng[3]) >> 16;
+	return (uint32_t)(((uint64_t)r * n) >> 16);
+}
+
+/// Time_ApplyJitter: a time in milliseconds, with how much it may vary (of 256) in the top byte.
+uint32_t RoomEngine::jitter(uint32_t spec) {
+	const uint32_t base = spec & 0xFFFFFF, range = (uint32_t)(((uint64_t)(spec >> 24) * base) >> 8);
+	if (!range)
+		return base;
+	const uint32_t r = random(range);
+	return random(2) ? base - r : base + r;
+}
+
+uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32_t *args, int n) {
+	const int offset = slot * 4;
+	uint32_t a[16] = {0};
+	for (int i = 0; i < n && i < 16; i++)
+		a[i] = args[i];
+
+	switch (cls) {
+	case kVmGame:
+		return gameCall(offset, self, a, n);
+	case kVmScript:
+	case kVmScript2:
+	case kVmScript3:
+		return scriptCall(offset, self, a, n);
+	case kVmChar:
+	case kVmCharSub:
+		return charCall(cls, offset, self, a, n);
+	case kVmApp:
+		if (offset == 0x08)
+			return random(a[0]);
+		if (offset == 0x0C)
+			return random(a[0] + 1);
+		break;
+	case kVmAtom:
+		if (offset == 0x00)
+			return execute(read32(self + 0x38), self);
+		if (offset == 0x04) {   // fire: the script's Execute
+			return execute(read32(self + 0x38), self);
+		}
+		if (offset == 0x08) {
+			setStatus(self, a[0]);
+			return 0;
+		}
+		if (offset == 0x0C) {
+			write32(self + 0x10, a[0]);
+			write32(self + 0x14, a[1]);
+			write32(self + 0x1C, a[1]);
+			return 0;
+		}
+		if (offset == 0x10)
+			return trap(kVmFunction, 0);
+		break;
+	case kVmNodeSub:
+		if (offset == 0x04) {   // SetCallback(function, argument)
+			const uint32_t object = self - kObjSecondary;
+			const NodeCallback c = {a[0], a[1]};
+			_nodeCallbacks[object] = c;
+			if (!_scripts.count(object) && isCode(a[0])) {   // a sound or an animation: it is soon over
+				Later l = later(1000);
+				l.fn = a[0];
+				l.a = self;
+				l.b = a[1];
+				_later.push_back(l);
+			}
+			return 0;
+		}
+		break;
+	case kVmTree:
+		if (offset == 0x08) {   // NextIndex(noun, verb, cond, type): which of the line's sub messages comes next
+			const int number = treeNumber(self);
+			const int next = _world->nextSeq(number, (int)(a[0] & 0xFFFF), (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF));
+			const QgmTree *t = _client->tree(number);
+			const QgmNode *first = t ? qgmFind(*t, (int)(a[0] & 0xFFFF), (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), 1) : 0;
+			if (a[3] && first)
+				cpu.write16(a[3], (uint16_t)first->mode);
+			return next < 0 ? 0 : (uint32_t)next;
+		}
+		if (offset == 0x04) {   // GetValue(noun, verb, cond, seq): the text
+			const int number = treeNumber(self);
+			std::vector<int> key(5);
+			key[0] = number;
+			for (int i = 0; i < 4; i++)
+				key[i + 1] = (int)(a[i] & 0xFFFF);
+			std::map<std::vector<int>, uint32_t>::const_iterator it = _strings.find(key);
+			if (it != _strings.end())
+				return it->second;
+			const QgmTree *t = _client->tree(number);
+			const QgmNode *line = t ? qgmFind(*t, key[1], key[2], key[3], key[4]) : 0;
+			const uint32_t s = newString(line ? line->text : std::string());
+			_objects.push_back(s);
+			_strings[key] = s;
+			return s;
+		}
+		break;
+	case kVmTimer: {
+		const std::map<uint32_t, NodeCallback>::const_iterator t = _timers.find(self);
+		if (t == _timers.end())
+			return 0;
+		// Start(ms) calls the function once, when the time is up; anything else forgets the timer
+		for (size_t i = 0; i < _later.size(); i++)
+			if (_later[i].fn && _later[i].a == self + kObjSecondary)
+				_later.erase(_later.begin() + i--);
+		if (offset == 0x08 && isCode(t->second.fn)) {
+			Later l = later(a[0]);
+			l.fn = t->second.fn;
+			l.a = self + kObjSecondary;
+			l.b = t->second.arg;
+			_later.push_back(l);
+		}
+		return 0;
+	}
+	case kVmRegions:
+		if (offset == 0x04) {   // the record of walk region a[0]; rooms switch regions off and on in it
+			std::map<uint32_t, uint32_t>::const_iterator it = _regions.find(a[0]);
+			if (it != _regions.end())
+				return it->second;
+			return _regions[a[0]] = make(kVmNull, 0x80);
+		}
+		return 0;
+	case kVmPanorama:
+		if (offset == 0x1C) {   // AddGraphic(graphic)
+			const std::map<uint32_t, int>::const_iterator g = _graphics.find(a[0]);
+			if (g != _graphics.end())
+				_world->viewAddGraphic(g->second);
+			return 0;
+		}
+		break;
+	case kVmGraphic:
+		if (offset == 0x14) {   // Draw(on)
+			const std::map<uint32_t, int>::const_iterator g = _graphics.find(self);
+			if (g != _graphics.end())
+				_world->graphicDraw(g->second, a[0] != 0);
+			return 0;
+		}
+		break;
+	case kVmModel:
+		if (offset == 0x18)   // a pointer into the model's data
+			return make(kVmNull, 0x400);
+		break;
+	case kVmStandIn:
+		if (offset == 0xD8)
+			return make(kVmVoice, 0x100);
+		break;
+	case kVmInventory:
+		if (offset == 0x10 || offset == 0x14) {   // AddItem(id, count, kind), with or without its sound
+			ItemStack *s = _inventory.add((int)a[0], (int)a[1]);
+			if (s)
+				s->kind = (int)a[2];
+			return 0;
+		}
+		if (offset == 0x18) {   // FindItem(id, kind)
+			const ItemStack *s = _inventory.find((int)a[0], (int)a[1]);
+			if (!s)
+				return 0;
+			const uint32_t item = make(kVmNull, 0x40);
+			write32(item + 0x14, (uint32_t)s->id);
+			write32(item + 0x18, (uint32_t)s->count);
+			write32(item + 0x1C, (uint32_t)s->kind);
+			return item;
+		}
+		break;
+	case kVmHero:
+		// as for a fighter in good health who has nothing yet to tell the room
+		return ignore(cls, slot, 1);
+	case kVmPlayerSub:
+		if (offset == 0xD8)
+			return _hero;
+		if (offset == 0xE4 || offset == 0xEC || offset == 0xF0 || offset == 0xF4)
+			return ignore(cls, slot, 0);
+		break;
+	default:
+		break;
+	}
+	return ignore(cls, slot, 0);
+}
+
+uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n) {
+	RoomPerson *p = personAt(self);
+	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point
+		moveTo(self, (int)a[1]);
+		return 0;
+	}
+	if (cls == kVmCharSub) {
+		switch (offset) {
+		case 0x38:   // SetMessageTree(tree, noun)
+			if (p) {
+				p->tree = treeNumber(a[0]) < 0 ? 0 : treeNumber(a[0]);
+				p->noun = (int)(a[1] & 0xFFFF);
+			}
+			return 0;
+		case 0xD8: {   // the character's voice
+			const uint32_t v = make(kVmVoice, 0x100);
+			return v;
+		}
+		case 0xE4:     // posture: the block of the resting sequence
+			if (p)
+				_world->setActorPosture(p->actor, (int)a[0]);
+			return 0;
+		case 0x108:    // fidget timer: wait and active times
+			if (p)
+				_world->setActorIdleCycle(p->actor, a[0], a[1], 0, 0);
+			return 0;
+		default:
+			break;
+		}
+	}
+	return ignore(cls, offset / 4, 0);
+}
+
+uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int n) {
+	switch (offset) {
+	case 0x00: { // WorldLookup(room, id): the objects the engine itself makes for a room, which are pictures
+		std::map<uint32_t, uint32_t>::const_iterator it = _pictures.find(a[1]);
+		if (it != _pictures.end())
+			return it->second;
+		const uint32_t o = makeActorLike(kVmObject2D, 0x400);
+		write32(o + kObjId, a[1]);
+		_pictures[a[1]] = o;
+		return o;
+	}
+	case 0x04:   // FindObject(id)
+		return findObject(a[0]);
+	case 0x14: { // NewQGGraphic(id)
+		const uint32_t o = make(kVmGraphic, 0x60);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		_graphics[o] = _world->newGraphic(a[0]);
+		return o;
+	}
+	case 0x1D8:   // Pay(amount)
+		return _inventory.pay((int)a[0]) ? 1 : 0;
+	case 0x1DC:   // GetMoney
+		return (uint32_t)_inventory.money();
+	case 0x1C0: { // NewQGTimer(function, argument)
+		const uint32_t o = make(kVmTimer, 0x40);
+		const NodeCallback c = {a[0], a[1]};
+		_timers[o] = c;
+		return o;
+	}
+	case 0x1C: { // GetEntryPoint(entry, position, orientation, region)
+		NavPoint pos;
+		double orient = 0;
+		int region = 0;
+		pos.x = pos.y = pos.z = 0;
+		const bool found = _world->nav().getEntryPoint((int)a[0], &pos, &orient, &region);
+		if (a[1]) {
+			writeDouble(a[1], pos.x);
+			writeDouble(a[1] + 8, pos.y);
+			writeDouble(a[1] + 16, pos.z);
+		}
+		if (a[2])
+			writeDouble(a[2], orient);
+		if (a[3])
+			write32(a[3], (uint32_t)region);
+		return found ? 1 : 0;
+	}
+	case 0x20:
+		_world->setRegionState((int)a[0], 1);
+		return 0;
+	case 0x24:
+		_world->setRegionState((int)a[0], 0);
+		return 0;
+	case 0x28:
+		_world->setRegionState((int)a[0], -1);
+		return 0;
+	case 0x2C:   // NewScript, and two subclasses of QGScript with further helpers
+		return newScript(kVmScript, a[0]);
+	case 0x30:
+		return newScript(kVmScript2, a[0]);
+	case 0x34:
+		return newScript(kVmScript3, a[0]);
+	case 0x38:   // ChangeRoom(destination {room, view, entry}, mode)
+		if (a[0]) {
+			const RoomExitRequest exit = {(int)read32(a[0]), (int)read32(a[0] + 4), (int)read32(a[0] + 8)};
+			_exits.push_back(exit);
+		}
+		return 0;
+	case 0xB4: { // NewSound(resource, flag)
+		const uint32_t o = make(kVmSound, 0x40);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		write32(o + 0x1C, make(kVmNull, 0x400));
+		_sounds[a[0]] = o;
+		return o;
+	}
+	case 0xB8:   // how long the sounds are
+		return 1000;
+	case 0xBC: { // GetSound(resource)
+		std::map<uint32_t, uint32_t>::const_iterator s = _sounds.find(a[0]);
+		if (s != _sounds.end())
+			return s->second;
+		return gameCall(0xB4, self, a, n);
+	}
+	case 0xD4:   // NewCharacterD4(id, name, entry, callback)
+		return newPerson(a[0], (int)a[0], a[1], (int)a[2], a[3]);
+	case 0xD8: { // NewCharacterD8(id, model, name, entry, callback)
+		for (size_t i = 0; i < _people.size(); i++)
+			if (_people[i].id == a[0]) {
+				_people[i].callback = isCode(a[4]) ? a[4] : 0;
+				return _people[i].obj;
+			}
+		return newPerson(a[0], (int)a[1], a[2], (int)a[3], a[4]);
+	}
+	case 0xDC:   // NewCharacter(model, name, entry, callback)
+		return newPerson(_nextId++, (int)a[0], a[1], (int)a[2], a[3]);
+	case 0x11C:  // NewMessageTree(number)
+		return newMessageTree((int)a[0]);
+	case 0x120:
+		return newMessageTree(0);
+	case 0x124: { // FindMessageNode(tree, noun, verb, cond, seq)
+		const QgmTree *t = _client->tree(treeNumber(a[0]));
+		if (!t || !qgmFind(*t, (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), (int)(a[4] & 0xFFFF)))
+			return 0;
+		return make(kVmNull, 0x40);
+	}
+	case 0x128:  // Say(tree, noun, verb, cond, x)
+	case 0x12C:
+		speak(a[0], (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), later(0));
+		return 0;
+	case 0x134: { // Say(tree, noun, verb, cond, onDone, context, text, ...)
+		Later l = later(0);
+		l.fn = a[4];
+		l.a = a[5];
+		l.b = a[5];
+		speak(a[0], (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), l);
+		return 0;
+	}
+	case 0x138:  // NewQGPage(tree, ...)
+	case 0x150: {
+		const uint32_t o = makeActorLike(kVmPage, 0x400);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		write32(o + 0x40, vtable(kVmNodeSub));
+		_pageTrees[o] = offset == 0x138 ? treeNumber(a[0]) : 0;
+		return o;
+	}
+	case 0x13C: { // RunDialogPage(page, noun, verb, cond)
+		const std::map<uint32_t, int>::const_iterator page = _pageTrees.find(a[0]);
+		if (page != _pageTrees.end())
+			openMenu(page->second, (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), read32(a[0] + 0x54));
+		return 0;
+	}
+	case 0x184:  // SetRoomContext(tree, ?, function, quiet)
+		write32(_game + kGameContextTree, a[0]);
+		write32(_game + 0x28, a[1]);
+		write32(_game + kGameContextCallback, a[2]);
+		_contextTree = treeNumber(a[0]) < 0 ? 0 : treeNumber(a[0]);
+		return 0;
+	case 0x0C:   // particle, water and light effects: the viewer has the water from tables
+	case 0x10:
+	case 0x1FC:
+	case 0x200:
+	case 0x208:
+	case 0x20C:
+	case 0x210:
+	case 0x214:
+	case 0x218:
+	case 0x21C:
+	case 0x220:
+	case 0x224:
+	case 0x228: {
+		const uint32_t o = makeActorLike(kVmEffect, 0x400);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		write32(o + 0x20, vtable(kVmEmitter));
+		return o;
+	}
+	case 0x22C:  // world objects: rooms hold the address of their second base class
+	case 0x230: {
+		const uint32_t o = makeActorLike(kVmWorldObject, 0x700);
+		write32(o + kObjNested, read32(o + kObjModel));
+		return o;
+	}
+	case 0x10C: {
+		const uint32_t o = makeActorLike(kVmFreeModel, 0x700);
+		write32(o + kObjNested, read32(o + kObjModel));
+		return o;
+	}
+	// further factories: pages, interface elements and other objects nothing is done with yet
+	case 0x80:    // NewMenuDlg(mode, owner): an item list, not modelled
+		return make(kVmMenuDlg, 0x100);
+	case 0x54:
+	case 0x68:
+	case 0x6C:
+	case 0x70:
+	case 0x74:
+	case 0x78:
+	case 0x7C:
+	case 0x84:
+	case 0x88:
+	case 0x8C:
+	case 0x90:
+	case 0x94:
+	case 0x98:
+	case 0x9C:
+	case 0xA0:
+	case 0xA4:
+	case 0xA8:
+	case 0xAC:
+	case 0x154:
+	case 0x1C4:
+	case 0x1F4:
+	case 0x234:
+	case 0x248:
+	case 0x250:
+	case 0x284:
+	case 0xB0:
+	case 0x110:
+	case 0x114:
+	case 0x118:
+	case 0x144: {
+		const uint32_t o = makeActorLike(kVmPage, 0x400);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		write32(o + 0x40, vtable(kVmNodeSub));
+		return o;
+	}
+	default:
+		return ignore(kVmGame, offset / 4, 0);
+	}
+}
+
+uint32_t RoomEngine::scriptCall(int offset, uint32_t self, const uint32_t *a, int n) {
+	if (!_scripts.count(self))
+		return ignore(kVmScript, offset / 4, 0);
+	switch (offset) {
+	case 0x00:   // destructor
+	case 0x04:
+	case 0x10:   // Cancel
+		deleteScript(self);
+		return 0;
+	case 0x08:   // Start
+		if (!_scripts[self].started) {
+			_scripts[self].started = true;
+			_started.push_back(self);
+			if (!updateScript(self, 0))
+				deleteScript(self);
+		}
+		return 0;
+	case 0x0C:   // the steps that cancel and rewind
+		return addAtom(self, a[0], a[1], 0x3A, 0x11);
+	case 0x14:
+		return addAtom(self, a[0], a[1], 0x3B, a[2]);
+	case 0x18:
+		return addAtom(self, a[0], a[1], 0x3B, 0, a[2]);
+	case 0x24:
+		updateScript(self, 0);
+		return 0;
+	case 0x28:
+		_scripts[self].callback = isCode(a[0]) ? a[0] : 0;
+		return 0;
+	case 0x2C:
+		setStatus(a[0], a[1]);
+		return 0;
+	case 0x30:
+		return execute(self, a[0]);
+	case 0x38: { // change the timing of the last step
+		const uint32_t count = read32(self + 0x34);
+		if (count && count <= read32(self + 0x30)) {
+			const uint32_t last = _scripts[self].atoms + (count - 1) * kAtomSize;
+			write32(last + 0x10, a[0]);
+			write32(last + 0x14, a[1]);
+			write32(last + 0x1C, a[1]);
+		}
+		return 0;
+	}
+	case 0x3C:   // AddAtom
+		return addAtom(self, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+	default: {
+		bool known;
+		const uint32_t atom = helperAtom(self, offset, a, n, &known);
+		return known ? atom : ignore(kVmScript, offset / 4, 0);
+	}
+	}
+}

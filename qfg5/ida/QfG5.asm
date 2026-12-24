@@ -119429,7 +119429,7 @@ arg_C           = dword ptr  10h
                 mov     ecx, [esp+8+arg_8]
                 push    ecx
                 mov     ecx, esi
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 mov     edx, [esp+4+arg_0]
                 mov     eax, [esp+4+arg_4]
                 mov     dword ptr [esi], offset off_509E90
@@ -119508,7 +119508,7 @@ arg_8           = dword ptr  0Ch
                 mov     ecx, [esp+8+arg_4]
                 push    ecx
                 mov     ecx, esi
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 mov     edx, [esp+4+arg_0]
                 mov     dword ptr [esi], offset off_509EA8
                 mov     dword ptr [esi+10h], offset off_509EA0
@@ -125198,7 +125198,7 @@ loc_451441:                             ; CODE XREF: sub_451360+D9↑j
                 push    esi
                 push    offset sub_451200
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_451472
 ; ---------------------------------------------------------------------------
 
@@ -125406,7 +125406,7 @@ loc_451607:                             ; CODE XREF: sub_4514E0+123↑j
                 push    ebp
                 push    offset sub_4514A0
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_45166B
 ; ---------------------------------------------------------------------------
 
@@ -135476,7 +135476,7 @@ loc_45720A:                             ; CODE XREF: QGHeroChar_OnClickEvent+179
                 push    0
                 push    offset sub_456600
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_457349
 ; ---------------------------------------------------------------------------
 
@@ -135907,7 +135907,7 @@ loc_457792:                             ; CODE XREF: QGHeroChar_OnClickEvent+70B
                 push    0
                 push    offset sub_458340
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_4577F6
 ; ---------------------------------------------------------------------------
 
@@ -138472,7 +138472,7 @@ loc_45949C:                             ; CODE XREF: QGClick_Dispatch+E90↑j
                 push    0
                 push    offset sub_456600
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_4594CE
 ; ---------------------------------------------------------------------------
 
@@ -148660,7 +148660,7 @@ loc_45F097:                             ; CODE XREF: QG_DrawDebugInfo+93↓j
 loc_45F0A3:                             ; CODE XREF: QG_DrawDebugInfo+7C↑j
                 mov     edx, [esi+114h]
                 push    edx
-                call    sub_4CFB80
+                call    QGTimer_Tick
 
 loc_45F0AF:                             ; CODE XREF: QG_DrawDebugInfo+81↑j
                 cmp     edi, ebp
@@ -148812,7 +148812,7 @@ loc_45F261:                             ; CODE XREF: QG_DrawDebugInfo+188↑j
                 mov     eax, [esi+0D4h]
                 mov     ecx, [esi+0BCh]
                 push    eax
-                call    sub_49F4C0
+                call    QGRoom_SetView
                 mov     [esi+0C8h], ebp
 
 loc_45F281:                             ; CODE XREF: QG_DrawDebugInfo+1BE↑j
@@ -149343,7 +149343,7 @@ loc_45F877:                             ; CODE XREF: QG_DrawDebugInfo+831↑j
 loc_45F8B8:                             ; CODE XREF: QG_DrawDebugInfo+7C2↑j
                                         ; QG_DrawDebugInfo+85C↑j ...
                 mov     ecx, [esi+0BCh]
-                call    sub_49F840
+                call    QGRoom_Update
                 mov     ecx, g_sys_566540
                 call    sub_41D750
 
@@ -152405,7 +152405,7 @@ loc_461B39:                             ; CODE XREF: sub_4616F0+3D1↑j
                 call    sub_460FF0
                 mov     ecx, [edi+0BCh]
                 push    ebp
-                call    sub_49F4C0
+                call    QGRoom_SetView
 
 loc_461BD8:                             ; CODE XREF: sub_4616F0+44B↑j
                 mov     edi, [esp+534h+var_51C]
@@ -197220,7 +197220,7 @@ arg_4           = dword ptr  8
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
@@ -245251,7 +245251,7 @@ arg_4           = dword ptr  0Ch
                 mov     [esi+144h], edi
                 mov     [esi+148h], edi
                 mov     [esi+150h], edi
-                mov     dword ptr [esi], offset off_50E348
+                mov     dword ptr [esi], offset QGPanorama_vtbl
                 mov     cl, byte_5686C8
                 mov     al, 1
 ;   } // starts at 49C5CA
@@ -245833,7 +245833,7 @@ nullsub_4       endp
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_49CBA0:                             ; DATA XREF: .rdata:off_50E348↓o
+loc_49CBA0:                             ; DATA XREF: .rdata:QGPanorama_vtbl↓o
                 push    esi
                 mov     esi, ecx
                 call    sub_49CBC0
@@ -245877,7 +245877,7 @@ var_4           = dword ptr -4
                 mov     esi, ecx
                 push    edi
                 mov     [esp+1Ch+var_10], esi
-                mov     dword ptr [esi], offset off_50E348
+                mov     dword ptr [esi], offset QGPanorama_vtbl
                 mov     eax, [esi+150h]
                 mov     [esp+1Ch+var_4], 11h
                 push    eax
@@ -247989,7 +247989,7 @@ sub_49DD00      endp
 
 
 sub_49E130      proc near               ; CODE XREF: sub_461D60+D0↑p
-                                        ; sub_49F4C0+56↓p
+                                        ; QGRoom_SetView+56↓p
 
 var_14          = qword ptr -14h
 var_4           = dword ptr -4
@@ -248084,7 +248084,7 @@ sub_49E130      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49E240      proc near               ; CODE XREF: sub_49F4C0+4C↓p
+sub_49E240      proc near               ; CODE XREF: QGRoom_SetView+4C↓p
                 mov     dword ptr [ecx+130h], 0
                 retn
 sub_49E240      endp
@@ -249799,7 +249799,7 @@ loc_49F23A:                             ; CODE XREF: QGRoom_ctor+50E↑j
                 mov     ecx, [eax+690h]
                 push    ecx
                 mov     ecx, edi
-                call    sub_49F4C0
+                call    QGRoom_SetView
 
 loc_49F296:                             ; CODE XREF: QGRoom_ctor+541↑j
                 mov     ecx, [esp+50h+var_C]
@@ -250071,8 +250071,9 @@ QGRoom_dtor     endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (view) makes view the current QGPanorama (+0x24), then calls the room object's vtbl +0x18: the room puts up what belongs to the view
 
-sub_49F4C0      proc near               ; CODE XREF: QG_DrawDebugInfo+256↑p
+QGRoom_SetView  proc near               ; CODE XREF: QG_DrawDebugInfo+256↑p
                                         ; sub_4616F0+4E3↑p ...
 
 var_3C          = dword ptr -3Ch
@@ -250106,7 +250107,7 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jz      short loc_49F4FB
 
-loc_49F4EB:                             ; CODE XREF: sub_49F4C0+39↓j
+loc_49F4EB:                             ; CODE XREF: QGRoom_SetView+39↓j
                 cmp     ecx, ebp
                 jz      loc_49F5CC
                 mov     eax, [eax+8]
@@ -250114,10 +250115,10 @@ loc_49F4EB:                             ; CODE XREF: sub_49F4C0+39↓j
                 test    eax, eax
                 jnz     short loc_49F4EB
 
-loc_49F4FB:                             ; CODE XREF: sub_49F4C0+29↑j
+loc_49F4FB:                             ; CODE XREF: QGRoom_SetView+29↑j
                 xor     edi, edi
 
-loc_49F4FD:                             ; CODE XREF: sub_49F4C0+10E↓j
+loc_49F4FD:                             ; CODE XREF: QGRoom_SetView+10E↓j
                 mov     ecx, [ebx+24h]
                 cmp     ecx, edi
                 jz      loc_49F5B7
@@ -250125,7 +250126,7 @@ loc_49F4FD:                             ; CODE XREF: sub_49F4C0+10E↓j
                 jz      short loc_49F511
                 call    sub_49E240
 
-loc_49F511:                             ; CODE XREF: sub_49F4C0+4A↑j
+loc_49F511:                             ; CODE XREF: QGRoom_SetView+4A↑j
                 mov     ecx, edi
                 mov     [ebx+24h], edi
                 call    sub_49E130
@@ -250134,7 +250135,7 @@ loc_49F511:                             ; CODE XREF: sub_49F4C0+4A↑j
                 test    ecx, ecx
                 jz      short loc_49F534
 
-loc_49F525:                             ; CODE XREF: sub_49F4C0+72↓j
+loc_49F525:                             ; CODE XREF: QGRoom_SetView+72↓j
                 mov     edx, [ecx]
                 mov     esi, [ecx+8]
                 push    edi
@@ -250143,7 +250144,7 @@ loc_49F525:                             ; CODE XREF: sub_49F4C0+72↓j
                 mov     ecx, esi
                 jnz     short loc_49F525
 
-loc_49F534:                             ; CODE XREF: sub_49F4C0+63↑j
+loc_49F534:                             ; CODE XREF: QGRoom_SetView+63↑j
                 mov     eax, [ebx+24h]
                 mov     [esp+4Ch+var_3C], 0
                 mov     [esp+4Ch+var_38], 0
@@ -250174,7 +250175,7 @@ loc_49F534:                             ; CODE XREF: sub_49F4C0+63↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
 
-loc_49F5B7:                             ; CODE XREF: sub_49F4C0+42↑j
+loc_49F5B7:                             ; CODE XREF: QGRoom_SetView+42↑j
                 mov     ecx, [esp+4Ch+var_C]
                 pop     edi
                 pop     esi
@@ -250185,11 +250186,11 @@ loc_49F5B7:                             ; CODE XREF: sub_49F4C0+42↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_49F5CC:                             ; CODE XREF: sub_49F4C0+2D↑j
+loc_49F5CC:                             ; CODE XREF: QGRoom_SetView+2D↑j
                 mov     edi, eax
                 jmp     loc_49F4FD
 ; } // starts at 49F4C0
-sub_49F4C0      endp
+QGRoom_SetView  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -250520,8 +250521,9 @@ sub_49F7B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; per frame, from QGApp_Run: ticks the room's timers (list at +0x60), then calls the room object's vtbl +0x1C
 
-sub_49F840      proc near               ; CODE XREF: QG_DrawDebugInfo+89E↑p
+QGRoom_Update   proc near               ; CODE XREF: QG_DrawDebugInfo+89E↑p
                 push    esi
                 push    edi
                 mov     edi, ecx
@@ -250529,21 +250531,21 @@ sub_49F840      proc near               ; CODE XREF: QG_DrawDebugInfo+89E↑p
                 test    esi, esi
                 jz      short loc_49F859
 
-loc_49F84B:                             ; CODE XREF: sub_49F840+17↓j
+loc_49F84B:                             ; CODE XREF: QGRoom_Update+17↓j
                 mov     ecx, esi
                 call    sub_4CFCA0
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_49F84B
 
-loc_49F859:                             ; CODE XREF: sub_49F840+9↑j
+loc_49F859:                             ; CODE XREF: QGRoom_Update+9↑j
                 mov     ecx, [edi+14h]
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
                 pop     edi
                 pop     esi
                 retn
-sub_49F840      endp
+QGRoom_Update   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -250721,7 +250723,7 @@ loc_49FA19:                             ; CODE XREF: QGRoom_Create+195↑j
                 jz      loc_49FADF
                 push    eax
                 mov     ecx, esi
-                call    sub_49F4C0
+                call    QGRoom_SetView
                 jmp     loc_49FADF
 ; ---------------------------------------------------------------------------
 
@@ -303396,7 +303398,7 @@ sub_4C1610      endp
 
 
 sub_4C1650      proc near               ; CODE XREF: QGRoom_ctor+531↑p
-                                        ; sub_49F4C0+E1↑p
+                                        ; QGRoom_SetView+E1↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -318108,7 +318110,7 @@ loc_4CA8DB:                             ; CODE XREF: QGCharacter_UseItemOn+CE↑
                 push    esi
                 push    offset sub_4CADF0
                 mov     ecx, eax
-                call    sub_4CFA40
+                call    QGTimer_ctor
                 jmp     short loc_4CA93C
 ; ---------------------------------------------------------------------------
 
@@ -326733,8 +326735,9 @@ sub_4CF900      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (fn, arg): links the timer into g_app+0x14C; time left at +0x20 = -1
 
-sub_4CFA40      proc near               ; CODE XREF: sub_44D100+F↑p
+QGTimer_ctor    proc near               ; CODE XREF: sub_44D100+F↑p
                                         ; sub_44D1B0+F↑p ...
 
 arg_0           = dword ptr  4
@@ -326751,7 +326754,7 @@ arg_4           = dword ptr  8
                 mov     dword ptr [eax+10h], offset off_5071A8
                 mov     [eax+18h], esi
                 mov     dword ptr [eax+1Ch], offset off_510AAC
-                mov     dword ptr [eax], offset off_510AA0
+                mov     dword ptr [eax], offset QGTimer_vtbl
                 mov     dword ptr [eax+10h], offset off_510A98
                 mov     dword ptr [eax+1Ch], offset off_510A90
                 mov     [eax+14h], ecx
@@ -326768,17 +326771,17 @@ arg_4           = dword ptr  8
                 jmp     short loc_4CFAA8
 ; ---------------------------------------------------------------------------
 
-loc_4CFAA2:                             ; CODE XREF: sub_4CFA40+52↑j
+loc_4CFAA2:                             ; CODE XREF: QGTimer_ctor+52↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
 
-loc_4CFAA8:                             ; CODE XREF: sub_4CFA40+60↑j
+loc_4CFAA8:                             ; CODE XREF: QGTimer_ctor+60↑j
                 mov     [eax+0Ch], ecx
                 mov     dword ptr [eax+20h], 0FFFFFFFFh
                 mov     dword ptr [eax+24h], 1
                 pop     esi
                 retn    8
-sub_4CFA40      endp
+QGTimer_ctor    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -326817,7 +326820,7 @@ sub_4CFAF0      proc near               ; CODE XREF: sub_44D190+14↑j
                 lea     esi, [ecx+1Ch]
                 lea     edx, [ecx+10h]
                 sbb     eax, eax
-                mov     dword ptr [ecx], offset off_510AA0
+                mov     dword ptr [ecx], offset QGTimer_vtbl
                 and     eax, esi
                 mov     dword ptr [edx], offset off_510A98
                 mov     dword ptr [esi], offset off_510A90
@@ -326874,8 +326877,9 @@ sub_4CFAF0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (ms) counts down; when it goes below zero calls fn(+0x10 subobject, arg)
 
-sub_4CFB80      proc near               ; CODE XREF: QG_DrawDebugInfo+8A↑p
+QGTimer_Tick    proc near               ; CODE XREF: QG_DrawDebugInfo+8A↑p
 
 arg_0           = dword ptr  4
 
@@ -326895,18 +326899,19 @@ arg_0           = dword ptr  4
                 call    ecx
                 add     esp, 8
 
-locret_4CFBA4:                          ; CODE XREF: sub_4CFB80+5↑j
-                                        ; sub_4CFB80+E↑j ...
+locret_4CFBA4:                          ; CODE XREF: QGTimer_Tick+5↑j
+                                        ; QGTimer_Tick+E↑j ...
                 retn    4
-sub_4CFB80      endp
+QGTimer_Tick    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (ms) sets the time left (+0x20)
 
-sub_4CFBB0      proc near               ; DATA XREF: .rdata:00509E98↓o
+QGTimer_Start   proc near               ; DATA XREF: .rdata:00509E98↓o
                                         ; .rdata:00509EB0↓o ...
 
 arg_0           = dword ptr  4
@@ -326914,7 +326919,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     [ecx+20h], eax
                 retn    4
-sub_4CFBB0      endp
+QGTimer_Start   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -327033,7 +327038,7 @@ sub_4CFC40      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CFCA0      proc near               ; CODE XREF: sub_49F840+D↑p
+sub_4CFCA0      proc near               ; CODE XREF: QGRoom_Update+D↑p
 
 var_18          = qword ptr -18h
 var_10          = qword ptr -10h
@@ -338444,7 +338449,7 @@ arg_0           = dword ptr  4
                 mov     byte ptr [esp+28h+var_4], 3
                 call    ??_L@YGXPAXIHP6EX0@Z1@Z ; `eh vector constructor iterator'(void *,uint,int,void (*)(void *),void (*)(void *))
                 mov     ecx, [esp+14h+var_C]
-                mov     dword ptr [esi], offset off_510D60
+                mov     dword ptr [esi], offset QG2DObject_vtbl
                 mov     dword ptr [esi+1Ch], offset off_510D58
                 mov     dword ptr [esi+28h], offset off_510D50
                 mov     dword ptr [esi+54h], 0
@@ -338530,7 +338535,7 @@ arg_10          = dword ptr  14h
                 mov     byte ptr [esp+2Ch+var_4], 3
                 call    ??_L@YGXPAXIHP6EX0@Z1@Z ; `eh vector constructor iterator'(void *,uint,int,void (*)(void *),void (*)(void *))
                 mov     eax, [esp+18h+arg_10]
-                mov     dword ptr [esi], offset off_510D60
+                mov     dword ptr [esi], offset QG2DObject_vtbl
                 mov     dword ptr [esi+1Ch], offset off_510D58
                 mov     dword ptr [esi+28h], offset off_510D50
                 cmp     eax, 0FFFFFFFFh
@@ -338594,7 +338599,7 @@ var_4           = dword ptr -4
                 push    edi
                 lea     edi, [esi+1Ch]
                 lea     ebx, [esi+28h]
-                mov     dword ptr [esi], offset off_510D60
+                mov     dword ptr [esi], offset QG2DObject_vtbl
                 mov     dword ptr [edi], offset off_510D58
                 mov     dword ptr [ebx], offset off_510D50
                 push    offset ??1?$_AutoDeleter@U_TaskProcHandle@details@Concurrency@@@details@Concurrency@@QAE@XZ ; void (__thiscall *)(void *)
@@ -419051,7 +419056,7 @@ SEH_49F2B0:                             ; DATA XREF: QGRoom_dtor+2↑o
 ; END OF FUNCTION CHUNK FOR QGRoom_dtor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_49F4C0
+; START OF FUNCTION CHUNK FOR QGRoom_SetView
 
 loc_502240:                             ; DATA XREF: .rdata:stru_51D658↓o
 ; __unwind { // SEH_49F4C0              ; void *
@@ -419064,11 +419069,11 @@ loc_502248:                             ; DATA XREF: .rdata:0051D660↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_49F4C0:                             ; DATA XREF: sub_49F4C0+8↑o
+SEH_49F4C0:                             ; DATA XREF: QGRoom_SetView+8↑o
                 mov     eax, offset stru_51D638
                 jmp     ___CxxFrameHandler
 ; } // starts at 502240
-; END OF FUNCTION CHUNK FOR sub_49F4C0
+; END OF FUNCTION CHUNK FOR QGRoom_SetView
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_49F6A0
@@ -431881,7 +431886,7 @@ off_509E88      dd offset loc_452090    ; DATA XREF: sub_44D100+22↑o
 off_509E90      dd offset loc_44D160    ; DATA XREF: sub_44D100+1C↑o
                                         ; sub_44D190↑o
                 dd offset G2Node_Unlink
-                dd offset sub_4CFBB0
+                dd offset QGTimer_Start
 off_509E9C      dd offset loc_451D50    ; DATA XREF: sub_44D1B0+25↑o
                                         ; sub_44D220+D↑o
 off_509EA0      dd offset loc_451D40    ; DATA XREF: sub_44D1B0+1E↑o
@@ -431890,7 +431895,7 @@ off_509EA0      dd offset loc_451D40    ; DATA XREF: sub_44D1B0+1E↑o
 off_509EA8      dd offset loc_44D1F0    ; DATA XREF: sub_44D1B0+18↑o
                                         ; sub_44D220↑o
                 dd offset G2Node_Unlink
-                dd offset sub_4CFBB0
+                dd offset QGTimer_Start
                 align 8
 off_509EB8      dd offset loc_44D420    ; DATA XREF: sub_44D240+4E↑o
                                         ; sub_44D380+1D↑o
@@ -433661,8 +433666,9 @@ dbl_50E328      dq 1.5                  ; DATA XREF: sub_49E250+1D3↑r
 dbl_50E330      dq 32767.0              ; DATA XREF: sub_49E250+2E4↑r
                 align 10h
                 dd 33333333h, 3FE33333h
-off_50E348      dd offset loc_49CBA0    ; DATA XREF: QGPanorama_ctor+A1↑o
+QGPanorama_vtbl dd offset loc_49CBA0    ; DATA XREF: QGPanorama_ctor+A1↑o
                                         ; sub_49CBC0+1F↑o
+                                        ; QGPanorama (QGRoom+0x24): +0x1C AddGraphic. +0xB8 = the view's walk regions (vtbl +0x04 Region(number), record +0x2C set by rooms)
                 dd offset G2Node_Unlink
                 dd offset sub_49CE90
                 dd offset sub_49CF60
@@ -435031,17 +435037,18 @@ off_510A80      dd offset loc_4CF840    ; DATA XREF: sub_4CF820+7↑o
                 dd offset sub_407D10
                 dd offset sub_4CF8D0
                 dd offset sub_4CF900
-off_510A90      dd offset loc_4CFDB0    ; DATA XREF: sub_4CFA40+34↑o
+off_510A90      dd offset loc_4CFDB0    ; DATA XREF: QGTimer_ctor+34↑o
                                         ; sub_4CFAF0+1B↑o
                 align 8
-off_510A98      dd offset loc_4CFDA0    ; DATA XREF: sub_4CFA40+2D↑o
+off_510A98      dd offset loc_4CFDA0    ; DATA XREF: QGTimer_ctor+2D↑o
                                         ; sub_4CFAF0+15↑o
                 dd offset sub_407D10
-off_510AA0      dd offset loc_4CFAC0    ; DATA XREF: sub_4CFA40+27↑o
+QGTimer_vtbl    dd offset loc_4CFAC0    ; DATA XREF: QGTimer_ctor+27↑o
                                         ; sub_4CFAF0+D↑o
+                                        ; QGTimer (QGGame +0x1C0 NewQGTimer(fn, arg)): +0x08 Start(ms), +0x0C tick
                 dd offset G2Node_Unlink
-                dd offset sub_4CFBB0
-off_510AAC      dd offset loc_4CFE30    ; DATA XREF: sub_4CFA40+20↑o
+                dd offset QGTimer_Start
+off_510AAC      dd offset loc_4CFE30    ; DATA XREF: QGTimer_ctor+20↑o
                                         ; sub_4CFAF0+21↑o ...
 off_510AB0      dd offset loc_4CFDC0    ; DATA XREF: sub_4CFAF0+3C↑o
                                         ; .text:004CFDC9↑o
@@ -435166,8 +435173,9 @@ off_510D50      dd offset loc_4D86C0    ; DATA XREF: QG2DObject_ctor+73↑o
 off_510D58      dd offset loc_4D86B0    ; DATA XREF: QG2DObject_ctor+6C↑o
                                         ; sub_4D6B20+67↑o ...
                 dd offset sub_407D10
-off_510D60      dd offset loc_4D6AF0    ; DATA XREF: QG2DObject_ctor+66↑o
+QG2DObject_vtbl dd offset loc_4D6AF0    ; DATA XREF: QG2DObject_ctor+66↑o
                                         ; sub_4D6B20+61↑o ...
+                                        ; what QGGame +0x00 (world lookup) returns for a picture: +0x38 takes 3 args
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
                 dd offset sub_4D6D40
@@ -441878,7 +441886,7 @@ stru_51D618     UnwindMapEntry <-1, offset loc_502200>
                 UnwindMapEntry <1, offset loc_502216>
                 UnwindMapEntry <2, offset loc_502221>
 stru_51D638     FuncInfoV1 <19930520h, 2, offset stru_51D658, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_49F4C0:SEH_49F4C0↑o
+                                        ; DATA XREF: QGRoom_SetView:SEH_49F4C0↑o
                 align 8
 stru_51D658     UnwindMapEntry <-1, offset loc_502240>
                                         ; DATA XREF: .rdata:stru_51D638↑o

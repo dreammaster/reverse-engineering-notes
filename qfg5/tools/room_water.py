@@ -5,17 +5,18 @@ Runs every room DLL's Init() in the trace host (build/roomtrace.exe) and records
 also names the view: set * 1000 + 100 * index + k), the direction of the waves (radians), their height (pixels), length (panorama columns) and speed
 (cycles per millisecond). Effects a room only creates later, or after the point where its Init() stops in the host, are missing.
 """
-import glob, os, re, struct, subprocess, sys
+import os, re, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qgm
-from probe_clicks import GAME, HOST, ROOT
+from probe_clicks import GAME, HOST, ROOT, dll_of
 
 
-def trace(path):
+def trace(job):
+    room, path = job
     try:
         # QFG5_CLICK makes the host recover from a crash in Init(), so that the calls before it are still logged
-        out = subprocess.run([HOST, path, "1"], env=dict(os.environ, QFG5_CLICK="0,0,0"), capture_output=True, timeout=30).stdout.decode("latin1")
+        out = subprocess.run([HOST, path, "1"], env=dict(os.environ, QFG5_CLICK="0,0,0", QFG5_ROOM=str(room)), capture_output=True, timeout=30).stdout.decode("latin1")
     except subprocess.TimeoutExpired:
         return []
     found = []
@@ -26,9 +27,16 @@ def trace(path):
 
 
 def main():
-    graphics = {i for (t, i) in qgm.spk_resources(os.path.join(GAME, "DATA", "CDN.SPK")) if t == 2}
+    resources = qgm.spk_resources(os.path.join(GAME, "DATA", "CDN.SPK"))
+    graphics = {i for (t, i) in resources if t == 2}
+    # every room with a view: several of them can share a DLL, which then tells them apart by number
+    jobs = []
+    for room in sorted({i // 10 for (t, i) in resources if t == 3}):
+        path = os.path.join(GAME, "WData", "Rooms", "Room%03d.dll" % dll_of(room))
+        if os.path.exists(path):
+            jobs.append((room, path))
     with ThreadPoolExecutor(8) as ex:
-        rooms = list(ex.map(trace, sorted(glob.glob(os.path.join(GAME, "WData", "Rooms", "Room*.dll")))))
+        rooms = list(ex.map(trace, jobs))
     rows = sorted({row for found in rooms for row in found if row[0] in graphics})
     with open(os.path.join(ROOT, "docs", "room_water.tsv"), "w", newline="\n") as f:
         f.write("mask\tpanorama\tangle\theight\tlength\tspeed\n")

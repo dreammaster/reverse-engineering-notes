@@ -134,10 +134,28 @@ so that a port can run the rooms as they are, on any host, and need not translat
 
 `QFG5_EMU=1` makes the trace host run the room this way, and `python tools/emu_check.py` compares the two logs of engine calls for room
 setup, every probed panorama click and trigger, and a look and a talk on every character. Of 5564 runs 5559 log exactly the same calls; in the
-other 5 (rooms 290 and 250) the only difference is above bit 15 of a 16-bit argument, which MSVC pushes as a whole register and which so
+other 5 the only difference is above bit 15 of a 16-bit argument, which MSVC pushes as a whole register and which so
 holds whatever was there before. This covers the paths of a first visit with all story flags zero; an instruction that only other paths use
 would be reported as unsupported.
 
-The interpreter is the groundwork, not yet part of the viewer: that needs the engine slots the rooms call implemented on guest memory, with
-the number of arguments of each (the trace stubs have them).
+The host gives each room its number from the DLL's name (`QFG5_ROOM` selects another room the same DLL serves).
 
+### The engine on guest memory
+
+The port runs the rooms the same way, with an engine behind the calls:
+
+* `src/roomvm.cpp` loads a DLL into a guest arena, provides the Windows imports, and gives every engine class a vtable of traps. The number
+  of arguments of each slot comes from the exe (`tools/gen_trace_stubs.py` -> `src/roomvm_slots.inc`); a wrong number unbalances the room's
+  stack, so an unknown slot is an error.
+* `src/roomengine.cpp` answers the calls with objects in the layouts the room code reads, and drives the port's `Game`: characters and their
+  sequences, speech, walk regions, graphics, timers, scripts (the script objects and their steps live in guest memory, because rooms write
+  in them), conversation menus, the inventory and room changes. `src/tools/helpermap.cpp` finds what each of the many script helper slots
+  puts in a step, by running it (`src/roomvm_helpers.inc`).
+* The `QGGame` object, the hero and the other singletons live as long as the story, so the flags rooms keep in them persist;
+  `saveState` / `restoreState` write and read them.
+
+`build/vmcheck <DATA dir> [-v] [-k] [room ...]` runs all 109 rooms through this and tries what a player can do on a first visit. One room
+faults (629, which indexes past the end of one of its own tables). `-v` lists the engine calls that did nothing.
+
+What is not modelled: sound, characters walking (they are moved), combat, trading and the hero's statistics (every test of the hero answers
+as for a fighter).

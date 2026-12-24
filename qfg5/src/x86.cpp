@@ -22,7 +22,7 @@ inline int32_t signExtend(uint32_t v, int size) {
 
 } // End of anonymous namespace
 
-X86::X86(Host *host) : eip(0), base(0), codeLo(0), codeHi(0), fsBase(0), maxSteps(50000000), _host(host), _cf(false), _pf(false), _zf(false), _sf(false),
+X86::X86(Host *host) : eip(0), base(0), memLo(0), memSize(0xFFFFFFFF), codeLo(0), codeHi(0), fsBase(0), maxSteps(50000000), _host(host), _cf(false), _pf(false), _zf(false), _sf(false),
 	_of(false), _df(false), _top(0), _status(0), _control(0x027F), _fsOverride(false) {
 	memset(reg, 0, sizeof(reg));
 	emptyFpu();
@@ -34,32 +34,44 @@ void X86::emptyFpu() {
 		_st[i] = NAN;
 }
 
+bool X86::valid(uint32_t a, int size) const {
+	if (a - memLo < memSize && memSize - (a - memLo) >= (uint32_t)size)
+		return true;
+	fault("access outside guest memory", a);
+	return false;
+}
+
 uint8_t X86::read8(uint32_t a) const {
-	return *(const uint8_t *)(base + a);
+	return valid(a, 1) ? *(const uint8_t *)(base + a) : 0;
 }
 
 uint16_t X86::read16(uint32_t a) const {
-	uint16_t v;
-	memcpy(&v, (const void *)(base + a), 2);
+	uint16_t v = 0;
+	if (valid(a, 2))
+		memcpy(&v, (const void *)(base + a), 2);
 	return v;
 }
 
 uint32_t X86::read32(uint32_t a) const {
-	uint32_t v;
-	memcpy(&v, (const void *)(base + a), 4);
+	uint32_t v = 0;
+	if (valid(a, 4))
+		memcpy(&v, (const void *)(base + a), 4);
 	return v;
 }
 
 void X86::write8(uint32_t a, uint8_t v) {
-	*(uint8_t *)(base + a) = v;
+	if (valid(a, 1))
+		*(uint8_t *)(base + a) = v;
 }
 
 void X86::write16(uint32_t a, uint16_t v) {
-	memcpy((void *)(base + a), &v, 2);
+	if (valid(a, 2))
+		memcpy((void *)(base + a), &v, 2);
 }
 
 void X86::write32(uint32_t a, uint32_t v) {
-	memcpy((void *)(base + a), &v, 4);
+	if (valid(a, 4))
+		memcpy((void *)(base + a), &v, 4);
 }
 
 uint32_t X86::load(uint32_t a, int size) const {
@@ -86,7 +98,7 @@ uint32_t X86::pop() {
 	return v;
 }
 
-void X86::fault(const char *what, uint32_t at) {
+void X86::fault(const char *what, uint32_t at) const {
 	if (_error.empty()) {
 		char text[96];
 		snprintf(text, sizeof(text), "%s at %08X", what, (unsigned)at);
@@ -101,13 +113,20 @@ uint32_t X86::call(uint32_t fn, const uint32_t *args, int numArgs, uint32_t this
 	push(kReturn);
 	reg[kEcx] = thisPtr;
 	eip = fn;
+	uint32_t last = 0;   // the latest instruction of the room, for faults
 	for (uint64_t steps = 0; eip != kReturn && ok(); steps++) {
 		if (steps >= maxSteps)
 			fault("step limit", eip);
-		else if (eip >= codeLo && eip < codeHi)
+		else if (eip >= codeLo && eip < codeHi) {
+			last = eip;
 			step();
-		else if (!_host || !_host->external(*this))
+		} else if (!_host || !_host->external(*this))
 			fault("jump outside the code", eip);
+		if (!ok() && _error.find(" by ") == std::string::npos) {
+			char text[48];
+			snprintf(text, sizeof(text), " by the instruction at %08X", (unsigned)last);
+			_error += text;
+		}
 	}
 	reg[kEsp] = oldEsp;
 	eip = oldEip;

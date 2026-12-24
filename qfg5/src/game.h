@@ -155,6 +155,14 @@ public:
 	void setActorRest(int handle, uint32_t anim, uint32_t frame);   /* hold `frame` of `anim` */
 	void setActorIdleCycle(int handle, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim);
 	bool seqStart(int handle, int state, int block);
+	/// postSeq for one actor by handle (several may share a model).
+	bool postSeqActor(int handle, int state, int block, ScriptAtom *finish);
+	/// Put an actor at another entry point.
+	void moveActor(int handle, int entrySlot);
+	/// The message sequence cursors (nextSeq), so that a later room can carry them on.
+	std::map<std::vector<int>, int> &seqCursors() {
+		return _seqCursor;
+	}
 	bool postSeq(uint32_t objId, int state, int block, ScriptAtom *finish);   /* script step PostCmd1B: command 0x1B, state | block << 16 */   /* start block of a controller state of the actor's class sequences */
 	void setActorClass(int handle, int cls);
 	void setActorPosture(int handle, int posture);   /* net message 6 (SetState): the posture is the block of the state-0 chain */

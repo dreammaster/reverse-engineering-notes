@@ -17,7 +17,7 @@
 #include "../x86.h"
 
 static uint32_t gHeroClass = 1, gHeroStat13 = 1, gHeroOther = 1;   // probe: hero class word and stat 13 as seen by the room
-enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, CLS_MODEL, CLS_WOBJ, CLS_FREE, CLS_SYS, CLS_RESMGR, CLS_PARTICLES, CLS_NAVMGR, CLS_G2SUB, CLS_SCRIPT2, CLS_SCRIPT3, CLS_QGROOM, CLS_VOICE, NCLS };
+enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, CLS_MODEL, CLS_WOBJ, CLS_FREE, CLS_SYS, CLS_RESMGR, CLS_PARTICLES, CLS_NAVMGR, CLS_G2SUB, CLS_SCRIPT2, CLS_SCRIPT3, CLS_QGROOM, CLS_VOICE, CLS_GRAPHIC, CLS_OBJECT2D, CLS_PANORAMA, CLS_MENUDLG, NCLS };
 struct StubInfo {
 	const char *name;
 	int nargs;
@@ -281,6 +281,8 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	}
 	if (cls == CLS_GAME && slot * 4 == 0x184 && n > 0)
 		g_contextTree = v[0];
+	if (cls == CLS_GAME && slot * 4 == 0x1C8 && n == 2 && v[1] <= 0x100)   // fills (buffer, bytes): rooms read it at once, so leave no garbage
+		memset((void *)(uintptr_t)v[0], 0, v[1]);
 	if (cls == CLS_CSUB && slot * 4 == 0x38 && n == 2)   // SetMessageTree(tree, noun): the lines about a character
 		for (size_t i = 0; i < g_characters.size(); i++)
 			if (g_characters[i].obj + 0x10 == self) {
@@ -634,7 +636,21 @@ int main(int argc, char **argv) {
 	*(void **)(g_game + 0x58) = config;
 	// time of day in seconds (noon; QFG5_HOUR overrides): stalls are only set up in daylight (Room200: 06:30 to 18:00)
 	*(double *)(g_game + 0xF8) = (getenv("QFG5_HOUR") ? atof(getenv("QFG5_HOUR")) : 12.0) * 3600.0;
-	*(uint32_t *)(g_game + 0x690) = (uint32_t)atoi(strpbrk(argv[1], "0123456789") ? strpbrk(argv[1], "0123456789") : "0");
+	{
+		// the room number, from the DLL's name (the path has digits of its own)
+		const char *name = argv[1];
+		for (const char *s = argv[1]; *s; s++)
+			if (*s == '/' || *s == '\\')
+				name = s + 1;
+		*(uint32_t *)(g_game + 0x690) = (uint32_t)atoi(strpbrk(name, "0123456789") ? strpbrk(name, "0123456789") : "0");
+		if (getenv("QFG5_ROOM"))   // one of the other rooms the DLL serves
+			*(uint32_t *)(g_game + 0x690) = (uint32_t)atoi(getenv("QFG5_ROOM"));
+	}
+	{
+		// the room object holds the number too (some rooms index the game object with it)
+		uint8_t *room = (uint8_t *) * (void **)((uint8_t *) * (void **)(g_game + 0x54) + 0xBC);
+		*(uint32_t *)(room + 8) = *(uint32_t *)(g_game + 0x690);
+	}
 
 	HMODULE h = LoadLibraryA(argv[1]);
 	if (!h) {

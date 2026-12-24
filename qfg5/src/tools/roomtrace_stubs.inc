@@ -776,7 +776,7 @@ static const StubInfo tbl_CHAR[] = {
 	{"sub_4AB8D0", 0, 0, (void *)s_CHAR_55},
 	{"sub_42D020", 0, 0, (void *)s_CHAR_56},
 	{"sub_42D040", 0, 0, (void *)s_CHAR_57},
-	{"QGCharacter_Tick", 2, 0, (void *)s_CHAR_58},
+	{"QGCharacter_OnClickEvent", 2, 0, (void *)s_CHAR_58},
 	{"sub_422FA0", 1, 0, (void *)s_CHAR_59},
 	{"sub_42A950", 2, 0, (void *)s_CHAR_60},
 	{"sub_422F10", 1, 0, (void *)s_CHAR_61},
@@ -805,7 +805,7 @@ static const StubInfo tbl_PAGE[] = {
 	{"sub_43B910", 0, 0, (void *)s_PAGE_5},
 	{"sub_43B950", 0, 0, (void *)s_PAGE_6},
 	{"sub_43BAD0", 1, 0, (void *)s_PAGE_7},
-	{"sub_43BCB0", 1, 0, (void *)s_PAGE_8},
+	{"QGDialogPage_Choose", 1, 0, (void *)s_PAGE_8},
 	{"sub_43CAD0", 2, 0, (void *)s_PAGE_9},
 	{"loc_43E940", 0, 1, (void *)s_PAGE_10},
 	{"sub_407D10", 2, 0, (void *)s_PAGE_11},
@@ -820,7 +820,7 @@ static const StubInfo tbl_EFFECT[] = {
 	{"loc_4411F0", 1, 1, (void *)s_EFFECT_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_EFFECT_1},
 	{"nullsub_1", 1, 0, (void *)s_EFFECT_2},
-	{"sub_441290", 1, 0, (void *)s_EFFECT_3},
+	{"QGWaterEffect_Draw", 1, 0, (void *)s_EFFECT_3},
 	{"loc_452050", 0, 1, (void *)s_EFFECT_4},
 };
 static uint32_t __attribute__((thiscall)) s_APP_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_APP, 0, self, v, 1); }
@@ -1098,7 +1098,7 @@ static const StubInfo tbl_PLAYER[] = {
 	{"sub_4AB8D0", 0, 0, (void *)s_PLAYER_29},
 	{"sub_42C190", 0, 0, (void *)s_PLAYER_30},
 	{"sub_4CBA10", 0, 0, (void *)s_PLAYER_31},
-	{"QGCharacter_Tick", 2, 0, (void *)s_PLAYER_32},
+	{"QGCharacter_OnClickEvent", 2, 0, (void *)s_PLAYER_32},
 	{"sub_422FA0", 1, 0, (void *)s_PLAYER_33},
 	{"QGCharacter_ExecuteCommand", 2, 0, (void *)s_PLAYER_34},
 	{"sub_422F10", 1, 0, (void *)s_PLAYER_35},
@@ -1225,7 +1225,7 @@ static const StubInfo tbl_CSUB[] = {
 	{"sub_4AB8D0", 0, 0, (void *)s_CSUB_23},
 	{"sub_42D020", 0, 0, (void *)s_CSUB_24},
 	{"sub_42D040", 0, 0, (void *)s_CSUB_25},
-	{"QGCharacter_Tick", 2, 0, (void *)s_CSUB_26},
+	{"QGCharacter_OnClickEvent", 2, 0, (void *)s_CSUB_26},
 	{"sub_422FA0", 1, 0, (void *)s_CSUB_27},
 	{"sub_42A950", 2, 0, (void *)s_CSUB_28},
 	{"sub_422F10", 1, 0, (void *)s_CSUB_29},
@@ -1361,7 +1361,7 @@ static const StubInfo tbl_PSUB[] = {
 	{"sub_4AB8D0", 0, 0, (void *)s_PSUB_23},
 	{"sub_42C190", 0, 0, (void *)s_PSUB_24},
 	{"sub_4CBA10", 0, 0, (void *)s_PSUB_25},
-	{"QGCharacter_Tick", 2, 0, (void *)s_PSUB_26},
+	{"QGCharacter_OnClickEvent", 2, 0, (void *)s_PSUB_26},
 	{"sub_4AFD30", 1, 0, (void *)s_PSUB_27},
 	{"QGCharacter_ExecuteCommand", 2, 0, (void *)s_PSUB_28},
 	{"sub_422F10", 1, 0, (void *)s_PSUB_29},
@@ -2593,6 +2593,118 @@ static const StubInfo tbl_VOICE[] = {
 	{"sub_4CBA70", 0, 0, (void *)s_VOICE_39},
 	{"sub_4CBA10", 0, 0, (void *)s_VOICE_40},
 };
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 0, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_1(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 1, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_2(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 2, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_3(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 3, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_4(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 4, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_5(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 5, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_6(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 6, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_7(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 7, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_8(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 8, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_GRAPHIC_9(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_GRAPHIC, 9, self, v, 0); }
+static const StubInfo tbl_GRAPHIC[] = {
+	{"loc_4624E0", 1, 1, (void *)s_GRAPHIC_0},
+	{"G2Node_Unlink", 0, 0, (void *)s_GRAPHIC_1},
+	{"sub_4625F0", 2, 0, (void *)s_GRAPHIC_2},
+	{"sub_462640", 0, 0, (void *)s_GRAPHIC_3},
+	{"sub_4626D0", 0, 0, (void *)s_GRAPHIC_4},
+	{"QGGraphic_Draw", 1, 0, (void *)s_GRAPHIC_5},
+	{"sub_462CA0", 2, 0, (void *)s_GRAPHIC_6},
+	{"loc_464220", 0, 1, (void *)s_GRAPHIC_7},
+	{"loc_4641B0", 0, 1, (void *)s_GRAPHIC_8},
+	{"G2Node_Unlink", 0, 0, (void *)s_GRAPHIC_9},
+};
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 0, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_1(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 1, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_2(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 2, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_3(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 3, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_4(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 4, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_5(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 5, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_6(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 6, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_7(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 7, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_8(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 8, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_9(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 9, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_10(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 10, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_11(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 11, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_12(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 12, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_13(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 13, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_14(void *self, uint32_t a1, uint32_t a2, uint32_t a3) { uint32_t v[] = {a1, a2, a3}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 14, self, v, 3); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_15(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 15, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_OBJECT2D_16(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_OBJECT2D, 16, self, v, 0); }
+static const StubInfo tbl_OBJECT2D[] = {
+	{"loc_4D6AF0", 1, 1, (void *)s_OBJECT2D_0},
+	{"G2Node_Unlink", 0, 0, (void *)s_OBJECT2D_1},
+	{"?do_always_noconv@codecvt_base@std@@MBE_NXZ", 0, 0, (void *)s_OBJECT2D_2},
+	{"sub_4D6D40", 0, 0, (void *)s_OBJECT2D_3},
+	{"sub_4D6D50", 1, 0, (void *)s_OBJECT2D_4},
+	{"sub_4D6DB0", 1, 0, (void *)s_OBJECT2D_5},
+	{"sub_4D6E20", 2, 0, (void *)s_OBJECT2D_6},
+	{"sub_4D6EE0", 2, 0, (void *)s_OBJECT2D_7},
+	{"sub_4D6FB0", 2, 0, (void *)s_OBJECT2D_8},
+	{"sub_4D7090", 1, 0, (void *)s_OBJECT2D_9},
+	{"sub_4D7170", 0, 0, (void *)s_OBJECT2D_10},
+	{"j_nullsub_2", 0, 0, (void *)s_OBJECT2D_11},
+	{"j_nullsub_2", 0, 0, (void *)s_OBJECT2D_12},
+	{"sub_4D6CA0", 0, 0, (void *)s_OBJECT2D_13},
+	{"sub_4D6CF0", 3, 0, (void *)s_OBJECT2D_14},
+	{"sub_4D6CC0", 1, 0, (void *)s_OBJECT2D_15},
+	{"loc_4D8770", 0, 1, (void *)s_OBJECT2D_16},
+};
+static uint32_t __attribute__((thiscall)) s_PANORAMA_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 0, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_1(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 1, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_2(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 2, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_3(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 3, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_4(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 4, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_5(void *self, uint32_t a1, uint32_t a2, uint32_t a3) { uint32_t v[] = {a1, a2, a3}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 5, self, v, 3); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_6(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 6, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_7(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 7, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_8(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 8, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_9(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 9, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_10(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 10, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_11(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { uint32_t v[] = {a1, a2, a3, a4, a5}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 11, self, v, 5); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_12(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 12, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_PANORAMA_13(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_PANORAMA, 13, self, v, 0); }
+static const StubInfo tbl_PANORAMA[] = {
+	{"loc_49CBA0", 1, 1, (void *)s_PANORAMA_0},
+	{"G2Node_Unlink", 0, 0, (void *)s_PANORAMA_1},
+	{"sub_49CE90", 2, 0, (void *)s_PANORAMA_2},
+	{"sub_49CF60", 2, 0, (void *)s_PANORAMA_3},
+	{"sub_49D060", 1, 0, (void *)s_PANORAMA_4},
+	{"sub_49D320", 3, 0, (void *)s_PANORAMA_5},
+	{"sub_49D380", 1, 0, (void *)s_PANORAMA_6},
+	{"QGPanorama_AddGraphic", 1, 0, (void *)s_PANORAMA_7},
+	{"loc_49FC00", 0, 1, (void *)s_PANORAMA_8},
+	{"G2Node_Unlink", 0, 0, (void *)s_PANORAMA_9},
+	{"sub_49F6A0", 2, 0, (void *)s_PANORAMA_10},
+	{"sub_49F7B0", 5, 0, (void *)s_PANORAMA_11},
+	{"sub_49FCB0", 1, 0, (void *)s_PANORAMA_12},
+	{"loc_49FC70", 0, 1, (void *)s_PANORAMA_13},
+};
+static uint32_t __attribute__((thiscall)) s_MENUDLG_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 0, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_1(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 1, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_2(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 2, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_3(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 3, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_4(void *self, uint32_t a1, uint32_t a2, uint32_t a3) { uint32_t v[] = {a1, a2, a3}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 4, self, v, 3); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_5(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { uint32_t v[] = {a1, a2, a3, a4, a5}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 5, self, v, 5); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_6(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { uint32_t v[] = {a1, a2, a3, a4}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 6, self, v, 4); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_7(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { uint32_t v[] = {a1, a2, a3, a4}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 7, self, v, 4); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_8(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { uint32_t v[] = {a1, a2, a3, a4}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 8, self, v, 4); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_9(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 9, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_MENUDLG_10(void *self) { uint32_t v[] = {0}; gFrame = __builtin_frame_address(0); return onCall(CLS_MENUDLG, 10, self, v, 0); }
+static const StubInfo tbl_MENUDLG[] = {
+	{"loc_433050", 1, 1, (void *)s_MENUDLG_0},
+	{"sub_407D10", 2, 0, (void *)s_MENUDLG_1},
+	{"QGMenuDlg_SetPos", 2, 0, (void *)s_MENUDLG_2},
+	{"sub_433110", 1, 0, (void *)s_MENUDLG_3},
+	{"sub_433120", 3, 0, (void *)s_MENUDLG_4},
+	{"sub_433140", 5, 0, (void *)s_MENUDLG_5},
+	{"sub_433170", 4, 0, (void *)s_MENUDLG_6},
+	{"sub_433210", 4, 0, (void *)s_MENUDLG_7},
+	{"QGMenuDlg_AddEntry", 4, 0, (void *)s_MENUDLG_8},
+	{"QGMenuDlg_Show", 0, 0, (void *)s_MENUDLG_9},
+	{"loc_437DD0", 0, 1, (void *)s_MENUDLG_10},
+};
 static_assert(CLS_GAME == 0, "keep the enum in roomtrace.cpp in step with CLASSES");
 static_assert(CLS_SCRIPT == 1, "keep the enum in roomtrace.cpp in step with CLASSES");
 static_assert(CLS_SOUND == 2, "keep the enum in roomtrace.cpp in step with CLASSES");
@@ -2619,6 +2731,10 @@ static_assert(CLS_SCRIPT2 == 22, "keep the enum in roomtrace.cpp in step with CL
 static_assert(CLS_SCRIPT3 == 23, "keep the enum in roomtrace.cpp in step with CLASSES");
 static_assert(CLS_QGROOM == 24, "keep the enum in roomtrace.cpp in step with CLASSES");
 static_assert(CLS_VOICE == 25, "keep the enum in roomtrace.cpp in step with CLASSES");
+static_assert(CLS_GRAPHIC == 26, "keep the enum in roomtrace.cpp in step with CLASSES");
+static_assert(CLS_OBJECT2D == 27, "keep the enum in roomtrace.cpp in step with CLASSES");
+static_assert(CLS_PANORAMA == 28, "keep the enum in roomtrace.cpp in step with CLASSES");
+static_assert(CLS_MENUDLG == 29, "keep the enum in roomtrace.cpp in step with CLASSES");
 static const ClassInfo classes[] = {
 	{"QGGame", tbl_GAME, 162},
 	{"QGScript", tbl_SCRIPT, 135},
@@ -2646,4 +2762,8 @@ static const ClassInfo classes[] = {
 	{"QGScript", tbl_SCRIPT3, 214},
 	{"QGRoom", tbl_QGROOM, 4},
 	{"QGCharacter_voice", tbl_VOICE, 41},
+	{"QGGraphic", tbl_GRAPHIC, 10},
+	{"QG2DObject", tbl_OBJECT2D, 17},
+	{"QGPanorama", tbl_PANORAMA, 14},
+	{"QGMenuDlg", tbl_MENUDLG, 11},
 };

@@ -26,7 +26,9 @@ is at `g_app+0xBC`.
 | +0x04 | `GetObjectIds(int **table, int *bytes)`: returns `this+8` and `0xA0` – a 40-entry array of object ids | all (22-byte stub, identical) |
 | +0x08 | `Init(restoring)` – builds the room (message trees, characters, scripts, regions). `QGRoom_ctor` passes 0, the saved-game loader (0x4616F0) 1; `retn 4` | all |
 | +0x0C | `Cleanup()` – `~QGRoom` calls it; destroys the 40 tracked objects via `game->FindObject(id)` | all |
-| +0x10, +0x14, +0x18, +0x1C | optional hooks (empty stubs in most rooms) | partly |
+| +0x10, +0x14 | optional hooks (empty stubs in most rooms) | partly |
+| +0x18 | view shown, 1 arg: `QGRoom_SetView` (0x49F4C0) calls it after switching views; the room puts up the graphics of what has changed there | partly |
+| +0x1C | every frame (`QGRoom_Update`, 0x49F840) | partly |
 | +0x20 | `OnEvent(type, data)` – engine caller `sub_4CB810` passes type `0x0F` | all |
 | +0x24 | optional hook, 2 args (called from `sub_460FB0`) | partly |
 | +0x28 … +0x34 | always empty | none |
@@ -92,10 +94,9 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
 ## What this means for the port
 
 * The engine object and ~64 slots (plus the objects those slots return) must be implemented to run *any* room.
-* Because rooms are native code, they cannot be loaded as-is into ScummVM; the realistic plan is to translate each
-  room DLL to C++ against the same `QGGame` API (the natural shape is an abstract `QGGame` class with these virtuals
-  and a `Room` base class with the 14-slot interface above) (which can be stubbed first and checked against the DLLs with a
-  trace harness).
+* Rooms are native code, but they need not be translated: the port interprets their x86 and answers their calls
+  (`src/x86.cpp`, `src/roomvm.cpp`, `src/roomengine.cpp`; see room_trace.md "Running the room code without an x86
+  processor").
 * The classes behind the top factory slots (`QGScript`, `QGMessageTree`, `QGSound`, `QGCharacter`) are described in
   [`classes.md`](classes.md) (vtables named, step types in `script_step_types.tsv`).
 * The next effort should be: (1) decode the target-object command codes (`PostCmd*` step types, `target->vtbl[0x70]`) and the

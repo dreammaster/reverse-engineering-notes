@@ -1,0 +1,234 @@
+/*
+ * The engine the room DLLs run on: it answers the calls they make (roomvm.h) with objects in their own layout and drives the port's Game (game.h)
+ * with what they ask for - characters, their sequences, speech, walk regions, scripts, conversation menus and room changes.
+ *
+ * One RoomEngine lives as long as the story: the QGGame object, the hero and the other singletons stay in guest memory from room to room, so the
+ * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
+ * room's world); what it creates is released by leaveRoom().
+ *
+ * What is not modelled: sound (a sound is over as soon as it starts), characters walking (they are moved), combat, trading, and the hero's
+ * statistics (every test of the hero answers as for a fighter).
+ */
+#ifndef QFG5_ROOMENGINE_H
+#define QFG5_ROOMENGINE_H
+
+#include "game.h"
+#include "inventory.h"
+#include "roomvm.h"
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+/// What the engine needs from whoever hosts it.
+class RoomClient {
+public:
+	virtual ~RoomClient() {
+	}
+	/// Message tree `number`, or NULL. It must stay valid until the next call of enterRoom().
+	virtual const QgmTree *tree(int number) = 0;
+};
+
+struct RoomPerson {
+	uint32_t obj;          ///< QGCharacter (the address the factory returned)
+	uint32_t id;           ///< what FindObject knows it by
+	int model;             ///< model number: its animations are model * 100 + n
+	int actor;             ///< handle in the world
+	int entry;             ///< entry point it stands at
+	uint32_t callback;     ///< gets clicks first, 0 none
+	int tree, noun;        ///< its lines (SetMessageTree), tree 0 none
+	std::string name;      ///< what the room calls it, empty if nothing
+};
+
+struct RoomExitRequest {
+	int room, view, entry;
+};
+
+/// The open conversation menu.
+struct RoomDialogChoice {
+	int noun, verb, cond;
+	std::string label;
+};
+
+class RoomEngine : public RoomVm {
+public:
+	explicit RoomEngine(RoomClient *client);
+
+	/* the story */
+	/// Forget everything: flags, time, inventory, message cursors.
+	void newGame();
+	/// What the hero carries; rooms look in it, add to it and take payment from it.
+	Inventory &inventory() {
+		return _inventory;
+	}
+	bool flag(int n) const;
+	void setFlag(int n, bool on);
+	double timeOfDay() const;
+	void setTimeOfDay(double seconds);
+	/// The story state as bytes, and back. Restore before entering a room.
+	std::vector<uint8_t> saveState() const;
+	bool restoreState(const std::vector<uint8_t> &data);
+
+	/* a room */
+	/// Leave the current room, load `dll` as room `room` and run its Init() on `world`. False with `error` if the DLL cannot be loaded; a fault in
+	/// the room's code is not an error (see log).
+	bool enterRoom(int room, const uint8_t *dll, size_t size, Game *world, bool restoring, std::string *error);
+	/// Run the room's Cleanup() and release what it made.
+	void leaveRoom();
+	bool inRoom() const {
+		return _room != 0;
+	}
+	int room() const {
+		return _number;
+	}
+	/// The panorama view shown, as the bytes of its NOD resource (rooms read the view number there). The room is told when it changes.
+	void setView(const uint8_t *nod, size_t size);
+	/// Advance scripts, speech and everything waiting on them. The world's update() is run too.
+	void update(uint32_t ms);
+
+	/* input */
+	/// A click on panorama noun `noun` (event 9 look, 13 act, 14 item). True if the room took it.
+	bool click(int noun, int verb, int event);
+	/// A click on people()[index] (event 9 look, 13 talk). Speaks the character's line if its callback leaves the click alone.
+	bool clickPerson(size_t index, int event);
+	/// The hero stepped into script spot `id`.
+	void trigger(int id);
+
+	/* what the room has made */
+	const std::vector<RoomPerson> &people() const {
+		return _people;
+	}
+	/// Number of the room's context tree (scenery lines), 0 none.
+	int contextTree() const {
+		return _contextTree;
+	}
+	bool locked() const {
+		return _inputLocks > 0;
+	}
+	bool menuOpen() const {
+		return !_choices.empty();
+	}
+	int menuTree() const {
+		return _menuTree;
+	}
+	const std::vector<RoomDialogChoice> &choices() const {
+		return _choices;
+	}
+	void choose(size_t index);
+	void closeMenu() {
+		_choices.clear();
+	}
+	/// The room change asked for since the last call, if any.
+	bool takeExit(RoomExitRequest *exit);
+	/// Entry point the hero was last sent to by the room, -1 none since the last call.
+	int takeHeroEntry();
+
+	/// Engine calls that did nothing, as "Class+0xNN name" (for finding what is left to model).
+	const std::map<std::string, int> &ignored() const {
+		return _ignored;
+	}
+	uint32_t hero() const {
+		return _hero;
+	}
+
+private:
+	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.
+	struct Later {
+		uint32_t dueMs;
+		uint32_t atom, script;               ///< finish this step of this script
+		uint32_t fn, a, b;                   ///< call fn(a, b)
+		int menuTree, menuNoun, menuVerb, menuCond;
+		uint32_t menuFn;
+	};
+	struct Sequence {                        ///< a step waiting for a character's sequence to end
+		std::unique_ptr<ScriptAtom> proxy;
+		uint32_t atom, script;
+	};
+	struct ScriptObject {
+		uint32_t atoms;
+		uint32_t callback;
+		bool started;
+	};
+	struct NodeCallback {
+		uint32_t fn, arg;
+	};
+
+	RoomClient *_client;
+	Game *_world;
+	struct Dead {                            ///< a finished script whose memory can be used again soon
+		uint32_t script, atoms, dueMs;
+	};
+	std::vector<Dead> _dead;
+	uint32_t _game, _app, _config, _hero, _player, _talk, _currentRoom, _view, _scene;   // persistent objects
+	uint32_t _room;                          ///< the room object
+	int _number, _contextTree, _inputLocks, _heroEntry, _menuTree;
+	uint32_t _clock, _nextId, _menuFn, _menuSerial;
+	uint32_t _rng[4];
+	std::vector<uint32_t> _objects;          ///< engine allocations of this room
+	std::map<uint32_t, uint32_t> _unknownObjects;   ///< stand-ins for ids nothing here was made with
+	std::map<uint32_t, uint32_t> _pictures;         ///< stand-ins for what WorldLookup finds
+	std::vector<RoomPerson> _people;
+	std::map<uint32_t, int> _trees;          ///< tree object to number
+	std::map<int, uint32_t> _treeObjects;
+	std::map<std::vector<int>, uint32_t> _strings;
+	std::map<uint32_t, ScriptObject> _scripts;
+	std::vector<uint32_t> _started;          ///< scripts in the order they were started
+	std::map<uint32_t, int> _graphics;       ///< graphic object to world handle
+	std::map<uint32_t, uint32_t> _sounds;    ///< resource id to sound object
+	std::map<uint32_t, NodeCallback> _nodeCallbacks;
+	std::map<uint32_t, NodeCallback> _timers;
+	std::map<uint32_t, uint32_t> _regions;          ///< region number to the record rooms write in
+	std::map<uint32_t, int> _pageTrees;
+	std::vector<Later> _later;
+	std::vector<Sequence> _sequences;
+	std::vector<RoomDialogChoice> _choices;
+	std::vector<RoomExitRequest> _exits;
+	std::map<std::vector<int>, int> _cursors;   ///< message sequence cursors, kept from world to world
+	Inventory _inventory;
+	std::map<std::string, int> _ignored;
+
+	uint32_t engine(VmClassId cls, int slot, uint32_t self, const uint32_t *args, int numArgs) override;
+	uint32_t gameCall(int offset, uint32_t self, const uint32_t *a, int n);
+	uint32_t scriptCall(int offset, uint32_t self, const uint32_t *a, int n);
+	uint32_t charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n);
+	uint32_t ignore(VmClassId cls, int slot, uint32_t result);
+
+	std::vector<uint32_t> _persistent;
+
+	uint32_t persist(uint32_t size);
+	void makePersistent();
+	uint32_t make(VmClassId cls, uint32_t size);         ///< an object that lives as long as the room
+	uint32_t makeActorLike(VmClassId cls, uint32_t size);
+	uint32_t newMessageTree(int number);
+	int treeNumber(uint32_t treeObject) const;
+	uint32_t newScript(VmClassId cls, uint32_t steps);
+	uint32_t addAtom(uint32_t script, uint32_t timeCode, uint32_t delay, uint32_t type, uint32_t p48 = 0, uint32_t p50 = 0, uint32_t p58 = 0,
+	                 uint32_t p68 = 0, uint32_t p70 = 0);
+	uint32_t helperAtom(uint32_t script, int offset, const uint32_t *a, int n, bool *known);
+	bool updateScript(uint32_t script, uint32_t ms);     ///< false once it is finished
+	uint32_t execute(uint32_t script, uint32_t atom);
+	void setStatus(uint32_t atom, uint32_t status);
+	void finishAtom(uint32_t script, uint32_t atom);
+	void deleteScript(uint32_t script);
+
+	uint32_t newPerson(uint32_t id, int model, uint32_t name, int entry, uint32_t callback);
+	RoomPerson *personAt(uint32_t address);
+	bool isHero(uint32_t address) const;
+	uint32_t findObject(uint32_t id);
+	void showView();
+	bool testsResult(uint32_t afterCall) const;
+	void moveTo(uint32_t target, int entry);
+
+	/// Speak a line; `done` runs when it is over, or soon if there is nothing to say.
+	void speak(uint32_t treeObject, int noun, int verb, int cond, const Later &done);
+	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);
+	uint32_t askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase);
+	void run(const Later &l);
+	Later later(uint32_t delayMs) const;
+
+	uint32_t random(uint32_t n);
+	uint32_t jitter(uint32_t spec);
+};
+
+#endif

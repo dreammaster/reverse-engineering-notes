@@ -14,7 +14,7 @@ for what has been learned so far.
 | `ida/QfG5.asm`, `ida/QfG5.idc` | IDA 8.3 disassembly / name script of `QfG5.exe`, regenerated from the idb (committed). `ida/QfG5.idb` is local only. |
 | `annotations/*.tsv` | **Source of truth for names/types/comments** (`addr<TAB>name<TAB>decl<TAB>comment`). Applied to the idb by `tools/ida.py apply`. |
 | `tools/` | `ida.py` driver, `ida_apply.py`, helper IDAPython scripts, `gen_tables.py`, `fn.sh` (print one function from the asm). |
-| `src/` | The C++ code: `spk.cpp` (archive reader), `rooms.cpp` (room->DLL), `x86.cpp` (interpreter for the room DLLs' code, see [docs/room_trace.md](docs/room_trace.md)), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
+| `src/` | The C++ code: `spk.cpp` (archive reader), `rooms.cpp` (room->DLL), `x86.cpp` (interpreter for the room DLLs' code), `roomvm.cpp` / `roomengine.cpp` (the engine the rooms run on, see [docs/room_trace.md](docs/room_trace.md)), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck, roomwin, vmcheck and more). |
 | `docs/` | Findings. |
 
 ## Workflow
@@ -44,12 +44,13 @@ python tools/gen_tables.py      # regenerate src/qfg5_flags.h and src/qfg5_rooms
 build\roomwin "D:\GOG Games\Quest for Glory 5\DATA" 2100
 ```
 
-Left click looks, right click acts, the arrow keys or dragging turn, Page Up / Page Down change the view, Esc quits. Exits are followed by right
-clicking them, as are those doors whose room script is understood; X outlines the walk-in spots and lists every way out with a number, the number
-keys take them, Backspace goes back. Exits to the world map (or the M key) show it: click a location to go there, or a landmark to read about
-it. The characters a room places on a first visit by day stand, sit and move as it sets them up (left click looks at one, right click talks, with their conversation menus; C hides them); those of rooms
-whose setup the trace host cannot finish may be missing. Water, fires, torches and flags that the views animate by themselves move, and
-the sea, rivers and lava the rooms set rippling ripple; graphics rooms use to show a change are not drawn. The story state is not modelled, so doors that depend on
-the story are open here (by number key) although the game would keep them shut. T plays the next
-recorded line of the room (character dialogue, with its caption; V turns the sound off). The game has no recordings for almost all look
-and act descriptions.
+Each room runs the code of its DLL, so what a click does, who is there, what they say and offer in conversation menus, which graphics show
+and where doors lead are the game's own. Story flags and the inventory are kept from room to room. Left click looks and right click acts or
+talks, the arrow keys or dragging turn, Page Up / Page Down change the view, C hides the characters, Esc quits. X outlines the walk-in spots
+and lists every way out with a number, the number keys take them (also those the hero cannot yet get to), Backspace goes back. Exits to the
+world map (or the M key) show it: click a location to go there, or a landmark to read about it. T plays the next recorded line of the room
+(character dialogue, with its caption; V turns the sound off). The game has no recordings for almost all look and act descriptions.
+
+```powershell
+build\vmcheck "D:\GOG Games\Quest for Glory 5\DATA"    # run every room and report faults
+```
