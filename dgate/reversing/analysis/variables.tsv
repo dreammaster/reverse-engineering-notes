@@ -2,11 +2,6 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x83e28	dword_83E28	4			objh_133; objh_339; objh_447; objh_448; objh_465; sub_5922D; sub_5A502	main_; run_animation_or_wait?; sub_1265D; sub_12B9B
 0x83e38	dword_83E38	4			event_05; event_17; sub_294E5	describe_room; main_; redraw_screen?; run_animation_or_wait?; sub_10816; sub_11109; sub_1247B; sub_12B9B; sub_12FB4; sub_12FFF
 0x83e5c	dword_83E5C	4		objh_180=1		party_add?; party_remove?; redraw_screen?; sub_1265D; sub_12A25; sub_12B9B; verb_offered?
-0x84058	word_84058	2		objname_259=../0	objname_259	sub_14592; sub_147E6
-0x8405a	word_8405A	2			objname_259	sub_1424C; sub_1454D; sub_147E6
-0x8405c	word_8405C	2		objname_259=19	objname_259	sub_147E6
-0x84062	word_84062	2		objname_259=..	objname_259	sub_147E6
-0x84064	word_84064	2		objname_259=..	objname_259	sub_14592; sub_147E6
 0x84156	current_room	2	yes	exit_fn_48=437:Cave Entrance/previous_room; objh_054=66:Ship Deck/previous_room; objh_080=../66:Ship Deck; objh_109=105:Trian's Room/previous_room; objh_194=418:Vortex Entrance/previous_room; objh_347=368:Dungeon/previous_room	event_01; event_02; event_03; event_04; event_05; event_07; event_08; event_11; event_12; event_13; event_14; event_15; event_17; event_18; event_19; event_20; event_21; event_22; event_25; event_26; event_27; event_28; event_29; event_32; event_33; event_37; event_39; event_40; exit_fn_48; exit_fn_56; objh_001; objh_009; objh_018; objh_034; objh_035; objh_036; objh_044; objh_045; objh_054; objh_057; objh_065; objh_080; objh_081; objh_088; objh_093; objh_094; objh_095; objh_108; objh_109; objh_110; objh_113; objh_114; objh_133; objh_142; objh_154; objh_159; objh_168; objh_173; objh_175; objh_180; objh_189; objh_193; objh_194; objh_197; objh_198; objh_199; objh_200; objh_201; objh_202; objh_205; objh_212; objh_213; objh_220; objh_229; objh_233; objh_249; objh_259; objh_260; objh_275; objh_281; objh_283; objh_292; objh_296; objh_298; objh_299; objh_300; objh_301; objh_304; objh_305; objh_308; objh_311; objh_313; objh_319; objh_320; objh_339; objh_347; objh_354; objh_355; objh_359; objh_360; objh_362; objh_363; objh_366; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_384; objh_387; objh_389; objh_390; objh_396; objh_401; objh_402; objh_424; objh_428; objh_433; objh_434; objh_436; objh_437; objh_438; objh_441; objh_451; objh_454; objh_459; objh_463; objh_464; objh_466; objh_467; objh_469; room_music_466; sub_5034E; verbdef_01_Take; verbdef_03_Look_at; verbdef_04_Open; verbdef_16_Wait; verbdef_47_Use_Magic_on; verbdef_78_Shoot	describe_contents?; go_direction; go_to_room; load_game?; move_to_player; object_contents_reachable; run_command; sub_121DF; sub_12360; sub_1737D; sub_174E5; sub_17835; sub_1B3BC; sub_1D421; sub_3CB75; sub_3CB9F; sub_3CBC9; sub_3CC05; sub_3CC22; sub_3CC3F; sub_42CE8
 0x84167	dword_84167	4		run_verb_prehandler=0; verbdef_16_Wait=0		advance_time?; process_command
 0x8416b	score	4	yes	add_score=..	add_score	sub_1BF75
@@ -36,7 +31,7 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x846c5	scored_tentacle_cut	1	yes	objh_418=1	objh_418	
 0x846c6	scored_xar_talk	1	yes	objh_461=1	objh_461	
 0x846c7	byte_846C7	1		event_15=1; event_17=1; event_29=1; objh_054=1; objh_080=1; objh_109=1; objh_147=1; objh_162=1; objh_200=1; objh_265=1; objh_347=1; objh_453=1; objh_455=1	objh_107	__full_io_exit; go_to_room
-0x91718	byte_91718	1		objh_080=0; objh_109=0; objh_194=0; play_scene?=../1	play_scene?	sub_1F01E
+0x91718	dialog_redraw_room	1		objh_080=0; objh_109=0; objh_194=0; play_scene?=../1	play_scene?	dlgfn_025
 0x937cc	chosen_spell	4	yes	run_verb_prehandler=..; verbdef_30_Use_Magic_on=0	run_verb_prehandler	sub_549D3; sub_54F2B; sub_5527E; sub_552D4; sub_55540
 0x937d0	bread_marmalade	4	yes	objh_016=0; objh_050=0; objh_051=../3	objh_016; objh_048; objh_050; objh_051	
 0x937d4	pipe_fixed	1	yes	objh_027=..	objh_020; objh_022; objh_024; objh_027; objh_028; objh_029; objname_030; sub_294E5; sub_58AD4	sub_293FC; sub_29424; sub_2944C; sub_29454; sub_2946C
@@ -44,14 +39,14 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x937d6	alarm_active	1	yes	event_01=0; objh_036=1; objh_038=0/1	exit_fn_01; exit_fn_02; objh_036; objh_038	sub_27435; sub_27450; sub_2A289; sub_2A291; sub_2A29D; sub_2A2BD
 0x937d7	dwarf_got_parchment	1	yes	objh_014=1	objh_014; objh_024	
 0x937d8	digger_tunnel_open	1	yes	objh_026=1	exit_fn_00	sub_27473
-0x937db	dwarf_gives_elbow_pipe	1	yes		objh_024	sub_1EE4D
+0x937db	dwarf_gives_elbow_pipe	1	yes		objh_024	dlgfn_019
 0x937dc	dword_937DC	4		objh_022=0/1; objh_027=0; objh_029=0	objh_022	
 0x937e0	byte_937E0	1		objh_022=0; objh_027=1; sub_294E5=1	sub_294E5	sub_29460
 0x937e1	byte_937E1	1		sub_294E5=1	sub_294E5	sub_2946C
 0x937e2	byte_937E2	1		objh_022=0/1; objh_027=0; objh_029=0	objh_022	
 0x93a03	counter_frozen	1	yes	objh_050=0/1	objh_047; objh_050; objh_051	
 0x93a04	byte_93A04	1		event_01=0; objh_032=0/1; objh_038=0/1	objh_032	
-0x93a05	jarre_talk_postponed	1	yes		objh_046	sub_1E767
+0x93a05	jarre_talk_postponed	1	yes		objh_046	dlgfn_010
 0x93a12	dword_93A12	4		objh_041=0/1	objh_041	
 0x93b36	dword_93B36	4		objh_003=0/1	objh_003	
 0x93bca	dword_93BCA	4		objh_010=0/1	objh_010	
@@ -59,16 +54,16 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x93ddd	elves_defeated	1	yes	objh_080=1	event_01; exit_fn_03; exit_fn_06; objh_004; objh_005; objh_006; objh_007; objh_032; objh_046; objh_072; objh_080; objh_084; room_music_066	sub_2AEEB
 0x93dde	ship_at_city	1	yes	objh_080=1; objh_147=0	exit_fn_02; exit_fn_04; objh_063; objh_064; objh_467	get_room_pic_id; sub_2B316; sub_2B322
 0x93ddf	jewels_sold	1	yes	objh_082=1; objh_167=1	objh_168; objh_175	
-0x93de0	duke_gives_ring	1	yes		objh_070	sub_1F01E
+0x93de0	duke_gives_ring	1	yes		objh_070	dlgfn_025
 0x93de1	figurines_darkened	1	yes	objh_054=1	objh_016; objh_036; objh_038; room_music_066	sub_27425; sub_27435; sub_27450; sub_2746B; sub_2AEEB; sub_2AF16; sub_2AF36; sub_2D04A; sub_2D056
-0x93de2	duke_talk_begun	1	yes		objh_070	sub_1EFDE; sub_1F00A
+0x93de2	duke_talk_begun	1	yes		objh_070	dlgfn_022; dlgfn_024
 0x93e4f	dword_93E4F	4		objh_068=0/1	objh_068	
 0x94004	wizard_drank_wine	1	yes	objh_109=1	objh_109	sub_2ED29; sub_2ED39
 0x94005	king_met	1	yes	objh_092=1	exit_fn_08; objh_070; objh_092	
 0x94006	shutter_bar_lifted	1	yes	objh_100=1	exit_fn_09; objh_099	
 0x94007	tapestry_open	1	yes	event_02=0; objh_103=1; objh_107=0; objh_109=0	exit_fn_10; objh_103	sub_2E79A; sub_2E7B5; sub_2E7D0
 0x94008	reality_pocket_learned	1	yes	objh_099=1	objh_099	
-0x94009	wizard_taught_shroud	1	yes		objh_103; objh_109	sub_1F1D9; sub_2E79A; sub_2E7B5; sub_2E7D0
+0x94009	wizard_taught_shroud	1	yes		objh_103; objh_109	dlgfn_028; sub_2E79A; sub_2E7B5; sub_2E7D0
 0x9400a	byte_9400A	1		objh_107=0/1; objh_109=0	objh_107	
 0x9416c	hand_hall_wall_open	1	yes	sub_31DEB=1	exit_fn_11; objh_112; objh_113; objname_117; sub_31DEB	sub_2F5D3; sub_2F5FB; sub_2F623
 0x9416d	hand_hall_door_unlocked	1	yes	objh_180=1	exit_fn_13; objh_127; objh_180	sub_2F633; sub_2F63B
@@ -88,15 +83,15 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x944c3	street_rat_report_due	1	yes	event_07=1; objh_176=0	objh_176	
 0x944c4	house_lock_step	4	yes	objh_180=../0	objh_180	
 0x944c8	house_door_unlocked	1	yes	objh_180=1	exit_fn_15; objh_154; objh_155; objh_180	
-0x944ca	portrait_amulet_taken	1	yes		objh_161	sub_1F3AE; sub_334F2; sub_3351A; sub_33542
+0x944ca	portrait_amulet_taken	1	yes		objh_161	dlgfn_036; sub_334F2; sub_3351A; sub_33542
 0x944cb	tower_lock_step	4	yes	objh_180=../0	objh_180	
 0x944cf	player_wounded	1	yes	objh_114=insect_stings	objh_114	
 0x944d0	house_lock_examined	1	yes	objh_180=1		
 0x944d1	ship_departed	1	yes	objh_147=1	exit_fn_01	sub_2AF06
-0x944d2	street_rat_deal_made	1	yes	objh_170=1	objh_175	sub_1F21B
+0x944d2	street_rat_deal_made	1	yes	objh_170=1	objh_175	dlgfn_029
 0x944d3	street_rat_met	1	yes	objh_175=1	objh_175	
-0x944d4	bartender_drink_bought	1	yes		objh_167	sub_1F490
-0x944d5	hugh_offered_amulet	1	yes		objh_168	sub_1F619
+0x944d4	bartender_drink_bought	1	yes		objh_167	dlgfn_040
+0x944d5	hugh_offered_amulet	1	yes		objh_168	dlgfn_046
 0x944d6	dword_944D6	4		event_05=0; objh_147=0/1	objh_147	
 0x94636	dword_94636	4		objh_165=0/1	objh_165	
 0x94708	clearing_path_shown	1	yes	objh_196=1	exit_fn_21	
@@ -108,26 +103,26 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x94717	insect_attack_turns	4	yes	event_14=..; objh_215=0	event_14	
 0x9471b	prince_joined	1	yes	event_17=0; objh_213=1	exit_fn_19; exit_fn_20; objh_196; objh_200; objh_213; objh_229; objh_233; objh_264	__full_io_exit
 0x9471c	princess_herbs_eaten	4	yes	objh_229=..	objh_229	
-0x94720	kitchen_work_refused	1	yes	objh_202=0	objh_202	sub_1F6C7; sub_1F6D4
-0x94721	prince_distrusts_you	1	yes	objh_213=0/prince_joined/prince_offer_declined	objh_213	sub_1F7BC; sub_1F7F5
-0x94722	prince_offer_declined	1	yes	objh_213=0/prince_joined	objh_213	sub_1F779
-0x94725	princess_joined	1	yes	event_17=0	exit_fn_19; exit_fn_20; objh_196; objh_200; objh_213; objh_229; objh_233	__full_io_exit; sub_202B2
+0x94720	kitchen_work_refused	1	yes	objh_202=0	objh_202	dlgfn_050; dlgfn_052
+0x94721	prince_distrusts_you	1	yes	objh_213=0/prince_joined/prince_offer_declined	objh_213	dlgfn_056; dlgfn_060
+0x94722	prince_offer_declined	1	yes	objh_213=0/prince_joined	objh_213	dlgfn_055
+0x94725	princess_joined	1	yes	event_17=0	exit_fn_19; exit_fn_20; objh_196; objh_200; objh_213; objh_229; objh_233	__full_io_exit; dlgfn_079
 0x94726	insect_stings	1	yes	event_14=1; objh_114=0; objh_206=1	objh_114	
 0x94727	byte_94727	1		event_10=0/1		sub_37651
 0x94728	toadstools_taken	1	yes	objh_219=1	objh_219	
 0x9480d	dword_9480D	4		objh_202=0/1	objh_202	
 0x949d9	dword_949D9	4		objh_227=0/1	objh_227	
-0x94b9c	zifnab_insulted	1	yes		objh_192; objh_194	sub_20887
+0x94b9c	zifnab_insulted	1	yes		objh_192; objh_194	dlgfn_069
 0x94b9d	zifnab_met_at_vortex	1	yes	objh_194=1	objh_194	
 0x94b9e	scored_white_disk	1	yes	objh_232=1	objh_232	
 0x94b9f	scored_petals_crushed	1	yes	objh_189=1	objh_189	
-0x94c54	princess_playing	1	yes	event_15=0; objh_256=0; objh_265=0	exit_fn_25; objh_229; objh_260; objh_265; objh_272; room_music_466	sub_202B2; sub_20381; sub_203A6
-0x94c55	princess_cured	1	yes	objh_229=1	objh_114; objh_229	sub_202B2; sub_203A6
+0x94c54	princess_playing	1	yes	event_15=0; objh_256=0; objh_265=0	exit_fn_25; objh_229; objh_260; objh_265; objh_272; room_music_466	dlgfn_077; dlgfn_078; dlgfn_079
+0x94c55	princess_cured	1	yes	objh_229=1	objh_114; objh_229	dlgfn_078; dlgfn_079
 0x94c56	dwarf_girl_freed	1	yes	objh_265=1	objh_257; objh_261; objh_265; objh_266	sub_3CBC9; sub_3CC05; sub_3CC22
 0x94c57	citadel_open	1	yes	event_17=1	exit_fn_22; objh_256; objh_259; objh_272	sub_3B583; sub_3B593; sub_3CB75; sub_3CB9F
-0x94c58	dwarf_girl_returned	1	yes	event_18=1		sub_20A17
+0x94c58	dwarf_girl_returned	1	yes	event_18=1		dlgfn_083
 0x94c59	animal_fed_hive_whole	1	yes	objh_250=1		
-0x94c5a	prince_fetches_crystal	1	yes	objh_213=0	objh_213	sub_20120
+0x94c5a	prince_fetches_crystal	1	yes	objh_213=0	objh_213	dlgfn_064
 0x94c5b	animal_fed	1	yes	objh_250=1	objh_251	
 0x94c5d	tytans_attacking	1	yes	objh_262=0; objh_265=0/1/dwarf_girl_freed		sub_3CBC9
 0x94cfa	dword_94CFA	4		objh_247=0/1	objh_247	
@@ -135,21 +130,21 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x95070	study_unlocked	1	yes	event_20=0; objh_325=1	exit_fn_29; objh_316; objh_317	
 0x95071	nanny_following	1	yes	objh_296=0; objh_319=0/1; objh_320=0	exit_fn_26; objh_283; objh_296; objh_298; objh_305; objh_320; objh_359; objh_360	go_to_room
 0x95072	nanny_reading	1	yes	objh_320=0/1	objh_298; objh_305; objh_319	go_to_room; sub_3E58F
-0x95073	nanny_book_demanded	1	yes	objh_319=0	objh_319	sub_20D35
-0x95074	nanny_asked_to_follow	1	yes	objh_319=0	objh_319	sub_20D6C
-0x95075	nanny_offered_book	1	yes	objh_319=nanny_asked_to_follow	objh_319	sub_20D6C
-0x95076	nanny_told_to_stay	1	yes	objh_319=nanny_asked_to_follow	objh_319	sub_20D6C
+0x95073	nanny_book_demanded	1	yes	objh_319=0	objh_319	dlgfn_088
+0x95074	nanny_asked_to_follow	1	yes	objh_319=0	objh_319	dlgfn_089
+0x95075	nanny_offered_book	1	yes	objh_319=nanny_asked_to_follow	objh_319	dlgfn_089
+0x95076	nanny_told_to_stay	1	yes	objh_319=nanny_asked_to_follow	objh_319	dlgfn_089
 0x95077	butler_heated	1	yes	objh_313=1	objh_313	
 0x95078	byte_95078	1		objh_318=0/1; objh_319=0; objh_320=0	objh_318	
 0x95079	possession_learned	1	yes	objh_328=1	objh_328	
 0x9507a	ward_learned	1	yes	objh_328=1	objh_328	
 0x951d0	cave_door_open	1	yes	exit_fn_28=1	exit_fn_28; objh_306	sub_404A0; sub_404A8
-0x951d1	worker_holds_snake	1	yes	event_21=0; exit_fn_28=0; objh_298=0/1; objh_305=1; objh_320=1	exit_fn_28; objh_298; objh_305; objh_306; objh_307; objh_320	sub_20D20; sub_20DA1; sub_4040C; sub_40414; sub_404DD; sub_40513
+0x951d1	worker_holds_snake	1	yes	event_21=0; exit_fn_28=0; objh_298=0/1; objh_305=1; objh_320=1	exit_fn_28; objh_298; objh_305; objh_306; objh_307; objh_320	dlgtext_39; dlgtext_40; sub_4040C; sub_40414; sub_404DD; sub_40513
 0x951d2	worker_forgetting	1	yes	event_21=0; event_22=0/1; exit_fn_26=0; exit_fn_28=0; objh_296=0; objh_298=0; objh_305=0; objh_320=0	event_22	go_to_room
-0x951d3	worker_following	1	yes	event_21=0; event_22=0; exit_fn_26=0; objh_296=0; objh_298=0/1; objh_305=0; objh_320=0	event_21; exit_fn_26; objh_296; objh_298; objh_305; objh_320	go_to_room; sub_20D0B
-0x951d4	worker_asked_to_follow	1	yes	objh_298=0	objh_298	sub_20CCC
-0x951d5	worker_told_to_grab_snake	1	yes	objh_298=worker_asked_to_follow	objh_298	sub_20CCC
-0x951d6	dead_dwarf_following	1	yes	exit_fn_33=playing_as_dog	exit_fn_26; exit_fn_33; objh_298; objh_310; objh_320; objh_345; objh_348; objh_359; objh_360	sub_219F0
+0x951d3	worker_following	1	yes	event_21=0; event_22=0; exit_fn_26=0; objh_296=0; objh_298=0/1; objh_305=0; objh_320=0	event_21; exit_fn_26; objh_296; objh_298; objh_305; objh_320	dlgtext_38; go_to_room
+0x951d4	worker_asked_to_follow	1	yes	objh_298=0	objh_298	dlgfn_087
+0x951d5	worker_told_to_grab_snake	1	yes	objh_298=worker_asked_to_follow	objh_298	dlgfn_087
+0x951d6	dead_dwarf_following	1	yes	exit_fn_33=playing_as_dog	exit_fn_26; exit_fn_33; objh_298; objh_310; objh_320; objh_345; objh_348; objh_359; objh_360	dlgfn_110
 0x951d7	dword_951D7	4		objh_297=0/1; objh_298=0; objh_299=0	objh_297	
 0x951db	dword_951DB	4		objh_298=0; objh_305=0/1; objh_320=0	objh_305	
 0x95a7d	clock_mark	4	yes	event_19=../1; objh_288=../1	event_19; objh_288	sub_411EB; sub_41218; sub_41245; sub_41272; sub_4129F; sub_412CC; sub_412F9; sub_41326; sub_41353; sub_41380; sub_413AD; sub_413DA; sub_41407; sub_41434; sub_41461; sub_4148E; sub_414AB; sub_414C6; sub_414E1; sub_414FC; sub_41517; sub_41532; sub_4154D; sub_41568; sub_41583; sub_4159E; sub_415B9; sub_415D4; sub_415EF; sub_4160A; sub_41625; sub_41640; sub_4165B; sub_41678; sub_41693; sub_416AE; sub_416C9; sub_416E4; sub_416FF; sub_4171A; sub_41735; sub_41750; sub_4176B; sub_41786; sub_417A1; sub_417BC; sub_417D7
@@ -160,28 +155,28 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x95a85	headpiece_loose	1	yes	objh_355=1	objh_295; objh_355	sub_4215D; sub_42185
 0x95a86	butler_prints_new	1	yes	event_19=1; objh_312=0	objh_312	
 0x9607b	dword_9607B	4		event_19=clock_mark		sub_42CE8
-0x96080	cave_illusion_told	1	yes		event_26; exit_fn_30; objh_331; objh_333; objh_337; objh_359	sub_214B1
+0x96080	cave_illusion_told	1	yes		event_26; exit_fn_30; objh_331; objh_333; objh_337; objh_359	dlgfn_099
 0x96081	dog_growl_step	4	yes	event_26=..; objh_331=0	event_26	
 0x96085	robe_visions_seen	1	yes	objh_345=1	objh_345	
-0x96086	balthazar_told_labyrinth	1	yes		objh_333	sub_21613
+0x96086	balthazar_told_labyrinth	1	yes		objh_333	dlgfn_103
 0x96088	balthazar_told_visions	1	yes	objh_331=1	objh_331	
 0x961c8	player_chained	1	yes	objh_347=1; objh_363=0; objh_373=0	objh_355; objh_359; objh_361; objh_363; objh_364; objh_372; objh_373	go_to_room
 0x961c9	poison_step	4	yes	event_23=..; objh_347=0	event_23	
-0x961cd	playing_as_dog	1	yes	objh_359=1; objh_360=0; objh_399=0	event_22; event_23; event_26; event_27; event_28; exit_fn_26; exit_fn_28; exit_fn_29; exit_fn_30; exit_fn_33; exit_fn_35; exit_fn_38; exit_fn_39; exit_fn_56; objh_307; objh_311; objh_314; objh_331; objh_337; objh_348; objh_351; objh_355; objh_358; objh_359; objh_360; objh_361; objh_363; objh_364; objh_365; objh_372; objh_373; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_424; objh_453; objh_455; objh_457; objh_468; objname_387; objname_388; objname_389; objname_390; objname_391; objname_392; run_verb_prehandler; sub_1751E	get_room_pic_id; go_to_room; load_display?; main_; sub_10872; sub_10B43; sub_42F86; sub_44E10; sub_44E38; sub_44EEE; sub_44EF6; sub_44F1E; sub_44F46; sub_44F6E; sub_44FAC; sub_44FD4; sub_44FFC; sub_45024; sub_4504C; sub_4505C; sub_45097; sub_496B8; sub_496E0
+0x961cd	playing_as_dog	1	yes	objh_359=1; objh_360=0; objh_399=0	event_22; event_23; event_26; event_27; event_28; exit_fn_26; exit_fn_28; exit_fn_29; exit_fn_30; exit_fn_33; exit_fn_35; exit_fn_38; exit_fn_39; exit_fn_56; objh_307; objh_311; objh_314; objh_331; objh_337; objh_348; objh_351; objh_355; objh_358; objh_359; objh_360; objh_361; objh_363; objh_364; objh_365; objh_372; objh_373; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_424; objh_453; objh_455; objh_457; objh_468; objname_387; objname_388; objname_389; objname_390; objname_391; objname_392; run_verb_prehandler; sub_1751E	dlgtext_46; get_room_pic_id; go_to_room; main_; sub_10872; sub_10B43; sub_42F86; sub_44E10; sub_44E38; sub_44EEE; sub_44EF6; sub_44F1E; sub_44F46; sub_44F6E; sub_44FAC; sub_44FD4; sub_44FFC; sub_45024; sub_4504C; sub_4505C; sub_45097; sub_496B8; sub_496E0
 0x961ce	dog_fed	1	yes	objh_356=1; objh_359=1	objh_359	sub_44E73; sub_44E9C; sub_44EC5
 0x961cf	dog_hungry	1	yes	objh_359=1	objh_356; objh_359	sub_44E9C; sub_44EC5
 0x961d0	dog_meal_step	4	yes	event_24=..	event_24	sub_44E73; sub_450BF
 0x961e0	dock_passage_open	1	yes	objh_348=1	exit_fn_31; exit_fn_32; exit_fn_34; objh_348; objh_371	
 0x961e1	edmund_dead	1	yes	event_25=1; objh_365=1	objh_364; objh_365; objh_372	
 0x961e2	edmund_poison_step	4	yes	event_25=..	event_25	
-0x961e6	edmund_cured	1	yes	objh_364=1	objh_114; objh_363; objh_364; objh_372; objh_377	sub_213F1
+0x961e6	edmund_cured	1	yes	objh_364=1	objh_114; objh_363; objh_364; objh_372; objh_377	dlgtext_43
 0x961e7	bottle_empty	1	yes	objh_364=1; objh_377=1; objh_386=0	objh_377; objh_386	
 0x961e8	dog_joined	1	yes	objh_360=1; objh_399=0	exit_fn_26; exit_fn_56; objh_359; objh_360; objh_383; objh_468	
-0x961e9	edmund_joined	1	yes	objh_295=0; objh_331=0; objh_348=1	event_25; objh_331; objh_347; objh_348; objh_359; objh_360; objh_453; objh_455	sub_210B0
+0x961e9	edmund_joined	1	yes	objh_295=0; objh_331=0; objh_348=1	event_25; objh_331; objh_347; objh_348; objh_359; objh_360; objh_453; objh_455	dlgfn_094
 0x961ea	colossus_rune_fixed	1	yes	objh_295=1	exit_fn_33; exit_fn_35; objh_331; objh_333; objh_354; objh_359	
 0x961eb	scored_possession	1	yes	objh_359=1	objh_359	
 0x961ec	banquet_seen_by_dog	1	yes	exit_fn_35=1	exit_fn_35	
-0x961ed	landing_seen_with_edmund	1	yes	objh_347=1		sub_2129B; sub_21424
+0x961ed	landing_seen_with_edmund	1	yes	objh_347=1		dlgfn_096; dlgtext_44
 0x961ee	edmund_rejoined	1	yes	objh_348=1	objh_331; objh_453; objh_455	
 0x961ef	stashed_worn_items	2	yes	objh_359=..	objh_359; objh_360; objh_399	
 0x961f1	bottle_heated	1	yes	objh_377=0/1	objh_364	
@@ -210,11 +205,11 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x96a45	byte_96A45	1		run_verb_prehandler=0/1	objh_414	
 0x96a46	dword_96A46	4		run_verb_prehandler=chosen_spell	objh_414; run_verb_prehandler	
 0x96b8e	word_96B8E	2		objh_411=2570; objh_412=2571; objh_413=2572; objh_419=2569; objh_420=2569/2570/2571/2572	objh_420	
-0x96d08	tracker_joined	1	yes	exit_fn_48=0	exit_fn_48; objh_432	sub_22241
-0x96d09	tracker_healed	1	yes	objh_114=1	objh_431; objh_432	sub_221E8
+0x96d08	tracker_joined	1	yes	exit_fn_48=0	exit_fn_48; objh_432	dlgfn_124
+0x96d09	tracker_healed	1	yes	objh_114=1	objh_431; objh_432	dlgfn_122
 0x96d0a	chaodin_dead	1	yes	objh_220=1	exit_fn_46; objh_220; objh_426	sub_4D668; sub_4D670
 0x96d0b	dragon_cave_step	4	yes	event_36=..	event_36	
-0x96d0f	headman_trusts_you	1	yes		objh_431	sub_221C7
+0x96d0f	headman_trusts_you	1	yes		objh_431	dlgfn_121
 0x96d10	byte_96D10	1		objh_389=0; objh_423=0/1	objh_423	
 0x96e1c	vines_frozen	1	yes	objh_451=0/1	exit_fn_51; exit_fn_52; objh_080; objh_220; objh_447; objh_448; objh_449; objh_450; objh_451; objh_452; objh_466	sub_4EEE0; sub_4EEE8; sub_4EF30; sub_4EF6B; sub_4EFA6; sub_4EFE1; sub_4F029; sub_4F064; sub_4F09F; sub_4F0DA; sub_4F0FA
 0x96e1d	byte_96E1D	1		objh_447=0/1; objh_451=vines_frozen	objh_447; objh_451	
@@ -250,14 +245,6 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x99f10	dword_99F10	4		sub_5922D=../0; sub_59FC2=../0; sub_5A31B=../0	sub_59FC2	sub_62C74; write_window_cr
 0x9bf38	byte_9BF38	1			sub_5CCAD	sub_105CE; sub_107BD; sub_541F2; sub_5C8A3
 0x9bf90	dword_9BF90	4		sub_5034E=..		describe_room; redraw_screen?; setup_pic_regions?; sub_11109
-0x9c8c8	dword_9C8C8	4			objname_259	sub_1424C; sub_1454D; sub_147E6
-0x9c8d4	dword_9C8D4	4			objname_259	sub_1424C; sub_1454D; sub_147E6
-0x9c8d8	dword_9C8D8	4			objname_259	sub_1424C; sub_1454D; sub_147E6
-0x9c8e0	dword_9C8E0	4			objname_259	sub_1424C; sub_1454D; sub_14592; sub_147E6
-0x9c8e6	word_9C8E6	2			objname_259	sub_1424C
-0x9c8e8	word_9C8E8	2			objname_259	sub_1424C; sub_147E6
-0x9c8ea	word_9C8EA	2			objname_259	sub_1424C; sub_147E6
-0x9c8ec	word_9C8EC	2		objname_259=..	objname_259	sub_1424C; sub_14592; sub_147E6
 0x9c8f4	dobj_type	4			verbdef_03_Look_at; verbdef_04_Open; verbdef_06_Talk_to; verbdef_42_Cast_Hunger_on; verbdef_44_Cast_Resurrection_on	process_command; run_command
 0x9ce98	party_list	4	yes	objh_377=0		party_remove?; sub_10872; sub_10B43
 0x9ce9c	party_list_object	4	yes	objh_377=0		sub_10872; sub_10B43
@@ -276,7 +263,7 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x9e7c8	dword_9E7C8	4		play_scene?=../0	play_scene?; sub_22318	
 0x9e7cc	word_9E7CC	2		play_scene?=../0/1; sub_22318=0/1	play_scene?; sub_22318	options_dialog?; sub_2242B
 0x9e7ce	word_9E7CE	2			play_scene?	init_graphics?; options_dialog?; sub_1B90E
-0x9e7d0	word_9E7D0	2		play_scene?=-1/..	play_scene?	sub_1EC08; sub_20148; sub_21036; sub_21073; sub_213F1; sub_21424; sub_21AC2
+0x9e7d0	dialog_voice	2		play_scene?=-1/..	play_scene?	dlgtext_00; dlgtext_06; dlgtext_41; dlgtext_42; dlgtext_43; dlgtext_44; dlgtext_45
 0x9e7d2	word_9E7D2	2			play_scene?	init_graphics?
 0x9e7e4	dword_9E7E4	4		sub_28080=../0/1	sub_27F47	sub_28002
 0x9e7e8	dword_9E7E8	4		objh_010=0; sub_28080=0	sub_27F47	sub_28002
@@ -287,7 +274,7 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x9e7fc	dword_9E7FC	4		objh_022=..; sub_294E5=-1	sub_294E5	sub_2946C
 0x9e804	dword_9E804	4		objh_068=..		sub_2B32A; sub_2B384
 0x9e808	dword_9E808	4		event_05=-1; objh_147=-1/..		sub_32134
-0x9e80c	byte_9E80C	1		objh_161=portrait_amulet_taken	objh_161	sub_1F2BF
+0x9e80c	byte_9E80C	1		objh_161=portrait_amulet_taken	objh_161	dlgfn_033
 0x9e80d	byte_9E80D	1		event_05=0/1	event_05	sub_35B14
 0x9e80e	byte_9E80E	1		event_05=1; objh_147=0	event_05	sub_32134
 0x9e810	dword_9E810	4		objh_202=..		
@@ -318,7 +305,7 @@ address	name	bytes	saved	set_by	tested_by	used_by_undigested
 0x9f35c	dword_9F35C	4		sub_569B5=../dword_9F35C; sub_57B19=..	sub_569B5; sub_56E8E; sub_5714F; sub_5729E; sub_57B19	
 0x9f360	dword_9F360	4		sub_57411=0/1/2/3/4; sub_5773A=../0/1; sub_580A2=../dword_9F360; sub_588B1=../0/5; sub_58AD4=../0	sub_56E8E; sub_5714F; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_588B1; sub_58AD4	sub_56779
 0x9f364	dword_9F364	4		sub_569B5=../0/dword_9F364; sub_56DAC=..; sub_5729E=..; sub_57411=..; sub_5773A=../0/1; sub_57B19=../dword_9F238; sub_583FE=../0/1; sub_5898C=../266; sub_58AD4=..	sub_569B5; sub_56DAC; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_583FE; sub_5898C; sub_58AD4	sub_56779; sub_575E6
-0x9f368	dword_9F368	4		sub_569B5=../0/dword_9F368; sub_56DAC=..; sub_5729E=..; sub_57411=..; sub_5773A=../0/10; sub_57B19=../dword_9F23C; sub_583FE=../0/5/dword_9F364; sub_5898C=95; sub_58AD4=..	sub_569B5; sub_56DAC; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_583FE; sub_58AD4	sub_56779; sub_575E6
+0x9f368	dword_9F368	4		sub_569B5=../0/dword_9F368; sub_56DAC=..; sub_5729E=..; sub_57411=..; sub_5773A=../0/10; sub_57B19=../dword_9F23C; sub_583FE=../0/1/2/3/4/5/dword_9F364; sub_5898C=95; sub_58AD4=..	sub_569B5; sub_56DAC; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_583FE; sub_58AD4	sub_56779; sub_575E6
 0x9f36c	dword_9F36C	4		sub_5729E=..; sub_57411=..; sub_5773A=0; sub_58AD4=../0	sub_5729E; sub_57411; sub_58AD4	
 0x9f370	dword_9F370	4		sub_58AD4=../256/dword_9F374	sub_57411; sub_58AD4	
 0x9f374	dword_9F374	4		sub_58AD4=..	sub_5729E; sub_58AD4	

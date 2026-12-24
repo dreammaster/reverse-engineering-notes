@@ -342,3 +342,5 @@ address	name	comment
 0x8c234	dialog_node_flags	one byte per piece of conversation, 1147
 0x8ea8b	dialog_item_flags	one byte per line the player can say, 919
 0x90d02	dialog_menu_flags	one byte per conversation (ids from 0x8000), 160
+0x9e7d0	dialog_voice	voice line of the text shown next, -1 = none; the functions of a conversation may change it
+0x91718	dialog_redraw_room	0 = no redraw of the room after this conversation; set to 1 again

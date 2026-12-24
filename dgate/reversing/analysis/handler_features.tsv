@@ -78,7 +78,7 @@ objh_076	79:supplies	04,06	1,3-5,33	2		13:54-60				82:box.15
 objh_077	80:strongbox	04,06	1,3-5,32-33,52	2		13:61-75				80:strongbox.15, 81:lock.6	+80:strongbox.15, -80:strongbox.15	describe_contents? object_set_default_verb run_command sub_1B4B6
 objh_078	81:lock	06	1,3,32-33,52,59			13:76-87				81:lock.6	+81:lock.6	add_score run_command
 objh_079	82:box	04,06	1,3-5	2		13:88-97				82:box.15	+82:box.15	object_move
-objh_080	83:zinger	04,06	1-3,31-32,49,68,82	2		13:100-133		current_room elves_defeated scored_zinger_thrown storeroom_revealed vines_frozen	byte_846C7 byte_91718 current_room elves_defeated scored_zinger_thrown ship_at_city word_97628	83:zinger.6	+83:zinger.6, -83:zinger.6	add_score event_remove event_set go_to_room move_to_player object_move object_set_default_verb object_set_icon play_scene? run_command sub_53B55 sub_5CCAD sub_5F878 verb_menu_remove
+objh_080	83:zinger	04,06	1-3,31-32,49,68,82	2		13:100-133		current_room elves_defeated scored_zinger_thrown storeroom_revealed vines_frozen	byte_846C7 current_room dialog_redraw_room elves_defeated scored_zinger_thrown ship_at_city word_97628	83:zinger.6	+83:zinger.6, -83:zinger.6	add_score event_remove event_set go_to_room move_to_player object_move object_set_default_verb object_set_icon play_scene? run_command sub_53B55 sub_5CCAD sub_5F878 verb_menu_remove
 objh_081	84:door	04,06	1,3-5,9	2		4:11-18		current_room				go_direction
 objh_082	85:jewel sack	04,06	1-5,10,32	2		13:134-142			jewels_sold	80:strongbox.15		add_score dialog_set_flag move_to_player object_move play_scene? run_command
 objh_083	86:T pipe	06	1-3,32-33			13:136-138,143-146				80:strongbox.15		move_to_player object_move
@@ -107,7 +107,7 @@ objh_105	108:books	04,06	1,3-4,31	2		14:88-93						move_to_player object_move ru
 objh_106	109:book, 110:book	06	3-5,14,31			14:94-98						sub_5A502
 objh_107	111:Cell	08,09,0A,0B,0F,16,17,18				14:99-100		byte_846C7 byte_9400A	byte_9400A tapestry_open			sub_2ED29
 objh_108	112:bench	04,06	1,3,21,32-33	2		14:101-106	1498	current_room				
-objh_109	113:wizard	04,06	3,6,31-33	10		14:107-118	1499-1502	wizard_drank_wine wizard_taught_shroud	byte_846C7 byte_91718 byte_9400A current_room previous_room tapestry_open wizard_drank_wine			add_score go_to_room learn_spell object_move play_scene?
+objh_109	113:wizard	04,06	3,6,31-33	10		14:107-118	1499-1502	wizard_drank_wine wizard_taught_shroud	byte_846C7 byte_9400A current_room dialog_redraw_room previous_room tapestry_open wizard_drank_wine			add_score go_to_room learn_spell object_move play_scene?
 objh_110	114:glowlamp	04,06	1,3,31-33	2		14:119-128	1503-1504	current_room				
 objh_111	115:bars	06	1,3,31-33			14:129-132						
 objh_112	116:Hand Hall	08,09,0A,0B,16,17				15:0-1		hand_hall_wall_open				
@@ -192,7 +192,7 @@ objh_190	196:yellow petals	06	2-3,32-33,67			17:56-60					+260:nut.6	object_move
 objh_191	197:flowers	04,06	1,3,32-33	2		17:35-36,61-64						object_move
 objh_192	198:Dragon Lair	08,09,0A,0B,0E,16,17				17:0-1		zifnab_insulted		198:Dragon Lair.6	+198:Dragon Lair.6	game_over play_scene?
 objh_193	199:dragon	04,06	3,6,31-33,37,40,64	10		17:2-11		current_room				
-objh_194	200:Zifnab	04,06	3,6,31-33,37	10		17:12-17	1553-1556	current_room zifnab_insulted zifnab_met_at_vortex	byte_91718 current_room previous_room zifnab_met_at_vortex			game_over go_to_room object_move play_scene?
+objh_194	200:Zifnab	04,06	3,6,31-33,37	10		17:12-17	1553-1556	current_room zifnab_insulted zifnab_met_at_vortex	current_room dialog_redraw_room previous_room zifnab_met_at_vortex			game_over go_to_room object_move play_scene?
 objh_195	201:Elf Landing	08,09,0A,0B,16,17				18:0						
 objh_196	202:Clearing	08,09,0A,0B,0E,16,17				18:1-4	1271	prince_joined princess_joined	clearing_path_shown			object_move party_add?
 objh_197	203:far tree	04,06	1,3	2		18:5-9		current_room		206:clothes line.6		
@@ -651,7 +651,7 @@ objname_030	computed name of object 30:broken pipe	10						pipe_fixed
 objname_036	computed name of object 36:sleeping dwarf	10										
 objname_117	computed name of object 117:	10						hand_hall_wall_open				
 objname_181	computed name of object 181:street rat	10										
-objname_259	computed name of object 259:	10				19:188		dword_9C8C8 dword_9C8D4 dword_9C8D8 dword_9C8E0 word_84058 word_8405A word_8405C word_9C8E6 word_9C8E8 word_9C8EA word_9C8EC	word_84058 word_8405C word_84062 word_84064 word_9C8EC	259:.6		decode_string? kill_pointer? printf_ read_array? sub_14592 sub_6AE58 sub_6B45C
+objname_259	computed name of object 259:	10				19:188				259:.6		sub_147E6
 objname_306	computed name of object 306:bucket	10								306:bucket.6		
 objname_387	computed name of object 387:bottle	10						playing_as_dog				
 objname_388	computed name of object 388:bottle	10						playing_as_dog				
@@ -669,7 +669,7 @@ add_score	(points, leading space, new line)					4:31			score
 update_room_light								start_room? word_9E148	dword_9E144 start_room? word_9E148			walk_object_tree?
 sub_1E3A0									byte_9E768			
 sub_22318								dword_9E7C0 dword_9E7C4 dword_9E7C8 word_9E7CC	dword_9E7C0 dword_9E7C4 word_9E7CC			display_pic? sub_619AC update_animation
-play_scene?	(scene id)							byte_91718 dword_9E7C8 dword_A46EC dword_A46F0 dword_A46F8 dword_A4A3C word_9E7B0 word_9E7CC word_9E7CE word_9E7D0 word_9E7D2	byte_91718 dword_9E7C0 dword_9E7C4 dword_9E7C8 word_9E7CC word_9E7D0			call_object_handler dialog_get_flag_ptr display_palette display_pic? draw_background draw_bevel enable_window_buffer get_current_xy get_event get_id_string_or_function? get_mouse get_string_width get_window_y2 indirect load_pic? make_voice? make_xwindow put_pic_in? remove_window remove_windows save_display select_window set_font? set_font_color? set_window_font set_window_xy sub_147E6 sub_1751E sub_199DC sub_22318 sub_5F464 sub_5F6B0 sub_608E4 sub_60B64 sub_61220 sub_612F8 sub_619AC sub_63C58 sub_660EC sub_66480 sub_68A30 sub_68A64 sub_68A98 sub_68FF4 sub_69004 unknown_libname_2 unload_pic update_animation update_sound?
+play_scene?	(scene id)							dialog_redraw_room dialog_voice dword_9E7C8 dword_A46EC dword_A46F0 dword_A46F8 dword_A4A3C word_9E7B0 word_9E7CC word_9E7CE word_9E7D2	dialog_redraw_room dialog_voice dword_9E7C0 dword_9E7C4 dword_9E7C8 word_9E7CC			call_object_handler dialog_get_flag_ptr display_palette display_pic? draw_background draw_bevel enable_window_buffer get_current_xy get_event get_id_string_or_function? get_mouse get_string_width get_window_y2 indirect load_pic? make_voice? make_xwindow put_pic_in? remove_window remove_windows save_display select_window set_font? set_font_color? set_window_font set_window_xy sub_147E6 sub_1751E sub_199DC sub_22318 sub_5F464 sub_5F6B0 sub_608E4 sub_60B64 sub_61220 sub_612F8 sub_619AC sub_63C58 sub_660EC sub_66480 sub_68A30 sub_68A64 sub_68A98 sub_68FF4 sub_69004 unknown_libname_2 unload_pic update_animation update_sound?
 sub_27F47								dword_9E7E4 dword_9E7E8	dword_9E7F4			_AIL_API_load_sample_buffer?
 sub_28080									dword_9E7E4 dword_9E7E8 dword_9E7EC dword_9E7F4 dword_9E7F8			sub_27F47
 sub_294E5								byte_937E0 byte_937E1 dword_83E38 dword_9E7F0 dword_9E7FC pipe_fixed	byte_937E0 byte_937E1 dword_9E7F0 dword_9E7FC			sub_61500 sub_61C80 sub_68A30 sub_68A64 update_animation
@@ -712,5 +712,5 @@ sub_5BEDD								byte_9FB34 dword_9FA98 dword_9FA9C dword_9FB20 dword_9FB24 dwor
 sub_5C6D1						47:6		dword_9FB38 dword_9FB40	dword_9FB3C dword_9FB40			sub_5C8A3
 sub_5CCAD						47:7-10	1240-1241	byte_9BF38 dword_9FB3C	dword_9FB38 dword_9FB3C dword_9FB44 map_place0_shown map_place2_shown map_place3_shown map_place4_shown map_place5_shown map_place7_shown			call_object_handler display_palette fade_in_palette? get_event get_region_? make_xwindow msleep remove_windows select_window set_offsets? sub_147E6 sub_199DC sub_5C35B sub_5C518 sub_5C6D1 sub_5CA87 sub_608E4 sub_60B70 sub_615DC sub_68A30 sub_68A64 toupper__4
 sub_5D235								dword_99184 dword_9FE4C	dword_99184 dword_9FE4C			memset_ set_palette
-sub_5D3CB								byte_B3964 dword_99184 dword_B394C	byte_B3964 dword_99184 dword_9FE4C			__FiniRtns black_palette freemem_block freemem_min get_file_name gxClearDisplay? load_music msleep music_on? off_9A338 off_9A33C off_9A340 printf_ purge_memory sub_5D13F sub_5D190 sub_5D1EC sub_5D235 sub_5D316 sub_5F45C sub_5F608 sub_5F6B0 sub_5F878 sub_5F8E4 sub_5FA18 sub_67848 sub_68B40 sub_6C988 sub_6CA44 sub_6CB68 sub_6CB90 update_music_volume
-sub_5DD82								dword_99EBC dword_9FE50 dword_A46F8 dword_A4A3C	dword_9FE50			__FiniRtns _hide_mouse display_pic? fade_in_palette? get_string_width gxClearDisplay? load_pic? msleep off_9A338 off_9A33C off_9A340 print_font printf_ set_font? set_font_color? set_font_position? set_offsets? sub_5DD1F sub_5DD5F sub_5F878 sub_608E4 sub_67848 sub_68B40 unload_pic
+sub_5D3CB								byte_B3964 dword_99184 dword_B394C	byte_B3964 dword_99184 dword_9FE4C			black_palette freemem_block freemem_min get_file_name gxClearDisplay? load_music msleep music_on? printf_ purge_memory sub_5D13F sub_5D190 sub_5D1EC sub_5D235 sub_5D316 sub_5F45C sub_5F608 sub_5F6B0 sub_5F878 sub_5F8E4 sub_5FA18 sub_67848 sub_68B40 sub_6B4F5 sub_6C988 sub_6CA44 sub_6CB68 sub_6CB90 update_music_volume
+sub_5DD82								dword_99EBC dword_9FE50 dword_A46F8 dword_A4A3C	dword_9FE50			_hide_mouse display_pic? fade_in_palette? get_string_width gxClearDisplay? load_pic? msleep print_font printf_ set_font? set_font_color? set_font_position? set_offsets? sub_5DD1F sub_5DD5F sub_5F878 sub_608E4 sub_67848 sub_68B40 sub_6B4F5 unload_pic

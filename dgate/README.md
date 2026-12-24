@@ -13,6 +13,7 @@ Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`gam
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/object_model.md` | **objects, handlers, verbs, exits**: the tables, the attributes, and how a command runs |
 | `reversing/analysis/handler_digest.md` | **what the handlers do**: how to read `handler_digest.txt`, `handler_features.tsv` and `variables.tsv` |
+| `reversing/analysis/dialog_digest.md` | **the conversations**: how they run, and how to read `dialog_digest.txt` and `dialog_*.tsv` |
 | `reversing/analysis/*.tsv` | the extracted tables, listed in `object_model.md` |
 | `reversing/analysis/names_*.tsv` | function names carried over with BinDiff, with similarity and source address |
 | `game/` | contents of the CD; git-ignored |
@@ -82,7 +83,8 @@ likely but not confirmed by reading the code. `survey_code.py` lists suspicious 
 2,475 functions in `Dgate.idb`, all code belongs to a function. Named are most engine and library functions, and the game layer's
 470 object handlers (`objh_NNN`), 57 computed exits, default verb actions (`verbdef_NN_Name`), 40 timed events, object accessors and command
 processing. What the handlers do is tabulated in `handler_digest.txt`, checked against the machine code with an emulator. The 202 saved variables
-among the 380 they use have names; the other 173 without one are mostly state of the interface and of animations.
+among the 367 they use have names; the other 158 without one are mostly state of the interface and of animations.
+The 160 menus and 919 lines of the conversations are tabulated and checked in the same way.
 
 The text in `DGATESTR.DAT` has Shannara's format; `../shannara/reversing/scripts/shanstr.py` reads it unchanged (48 blocks, 5,450 strings).
 A message id is 0xF0BBIIII, block and index; the blocks correspond to the game's source files.

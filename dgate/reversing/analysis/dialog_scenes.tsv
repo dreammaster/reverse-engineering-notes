@@ -1,0 +1,137 @@
+scene	picture	texts	leads_to	function	of	where	conditions
+0	pic(80:109)	0	0x8000	objh_010	11:Limbeck's Study	phase 0E	not object_has_attr(17:Limbeck, attr6)
+1	pic(80:109)	1	0x8003	objh_016	17:Limbeck	phase 06 verb 6:Talk to	figurines_darkened == 0
+37	pic(80:109)	37	0x8007	objh_016	17:Limbeck	phase 06 verb 6:Talk to	figurines_darkened != 0
+38	pic(80:68)	38	0x8008	objh_041	44:Jarre's Room	phase 0E	not object_has_attr(49:Jarre, attr6)
+39	pic(80:68)	39	0x800c	objh_046	49:Jarre	phase 06 verb 6:Talk to	jarre_talk_postponed == 0 and elves_defeated == 0
+48	pic(80:68)	48	0x800a	objh_046	49:Jarre	phase 06 verb 6:Talk to	jarre_talk_postponed != 0
+72	pic(80:68)	72	0x800f	objh_046	49:Jarre	phase 06 verb 6:Talk to	jarre_talk_postponed == 0 and elves_defeated != 0
+79	pic(80:156)	79	0x8010	objh_024	27:old dwarf	phase 06 verb 6:Talk to	object_parent_is(28:elbow pipe, 27:old dwarf) and not object_has_attr(26:stool, attr6)
+80	pic(80:156)	80	0x8010	objh_024	27:old dwarf	phase 06 verb 6:Talk to	object_parent_is(28:elbow pipe, 27:old dwarf) and object_has_attr(26:stool, attr6)
+109	pic(80:193)	109	end	objh_024	27:old dwarf	phase 06 verb 6:Talk to	not object_parent_is(28:elbow pipe, 27:old dwarf) and pipe_fixed == 0 and valve_opened == 0
+110	pic(80:193)	110	end	objh_024	27:old dwarf	phase 06 verb 6:Talk to	not object_parent_is(28:elbow pipe, 27:old dwarf) and pipe_fixed != 0 and valve_opened == 0 and not object_parent_is(23:cork, 86:T pipe)
+111	pic(80:193)	111	end	objh_024	27:old dwarf	phase 06 verb 6:Talk to	not object_parent_is(28:elbow pipe, 27:old dwarf) and pipe_fixed != 0 and valve_opened == 0 and object_parent_is(23:cork, 86:T pipe)
+112	pic(80:194)	112	0x8014	objh_024	27:old dwarf	phase 06 verb 6:Talk to	not object_parent_is(28:elbow pipe, 27:old dwarf) and valve_opened != 0 and dwarf_got_parchment == 0
+126	pic(80:194)	126,127	end	objh_014	15:parchment	phase 06 verb 10:Give, 61:Show	current_iobj == 27:old dwarf and valve_opened != 0 and dwarf_got_parchment == 0
+128	pic(81:0)	128	0x8016	objh_070	73:Duke	phase 06 verb 6:Talk to	not event_pending(4) and duke_talk_begun == 0 and not object_parent_is(74:ring, 1:you) and not object_has_attr(73:Duke, attr6)
+129	pic(81:0)	129	0x8016	objh_070	73:Duke	phase 06 verb 6:Talk to	not event_pending(4) and duke_talk_begun == 0 and not object_parent_is(74:ring, 1:you) and object_has_attr(73:Duke, attr6)
+130	pic(81:0)	130	0x8019	objh_070	73:Duke	phase 06 verb 6:Talk to	not event_pending(4) and duke_talk_begun == 0 and object_parent_is(74:ring, 1:you)
+130	pic(81:0)	130	0x8019	objh_070	73:Duke	phase 06 verb 6:Talk to	not event_pending(4) and duke_talk_begun != 0
+148	pic(81:0)	148	end	objh_070	73:Duke	phase 06 verb 6:Talk to	event_pending(4)
+149	pic(81:210)	149	0x801a	objh_109	113:wizard	phase 06 verb 6:Talk to	wizard_drank_wine == 0
+156	pic(81:147)	156	0x801b	objh_109	113:wizard	phase 06 verb 6:Talk to	wizard_drank_wine != 0
+177	pic(82:49)	177	0x801d	event_05	timed event 5		current_room == 152:Plaza and not get_event(3072, esp)
+182	pic(82:49)	182	end	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room == 152:Plaza and not object_parent_is(179:doll, 152:Plaza)
+183	pic(82:118)	183	end	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room == 178:Alley and not object_parent_is(1:you, 180:net)
+184	pic(82:118)	184	0x801e	objh_175	181:street rat	phase 06 verb 37:Cast Swap on	current_room == 178:Alley and object_parent_is(1:you, 180:net)
+195	pic(82:0)	195	0x8020	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room != 152:Plaza and current_room != 178:Alley and jewels_sold == 0 and street_rat_met == 0
+210	pic(82:0)	210	0x8022	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room != 152:Plaza and current_room != 178:Alley and jewels_sold == 0 and street_rat_met != 0 and street_rat_deal_made == 0
+211	pic(82:0)	211	0x8023	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room != 152:Plaza and current_room != 178:Alley and jewels_sold == 0 and street_rat_met != 0 and street_rat_deal_made != 0
+219	pic(82:0)	219	end	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room != 152:Plaza and current_room != 178:Alley and jewels_sold != 0 and object_parent_is(176:money, 1:you)
+220	pic(82:0)	220	0x8024	event_07	timed event 7		current_room == 182:Rat Lair
+221	pic(82:0)	221	0x8024	objh_176	182:Rat Lair	phase 0E	street_rat_report_due != 0
+222	pic(82:0)	222	0x8024	objh_175	181:street rat	phase 06 verb 6:Talk to	current_room != 152:Plaza and current_room != 178:Alley and jewels_sold != 0 and not object_parent_is(176:money, 1:you)
+230	pic(82:0)	230	end	objh_170	176:money	phase 06 verb 10:Give	current_iobj == 181:street rat and street_rat_deal_made == 0
+231	pic(82:0)	231	end	objh_170	176:money	phase 06 verb 10:Give	current_iobj == 181:street rat and street_rat_deal_made != 0
+232	pic(82:221)	232	0x8025	objh_161	166:portrait	phase 06 verb 9:Enter	portrait_amulet_taken == 0
+259	pic(82:175)	259	0x802c	objh_167	173:bartender	phase 06 verb 6:Talk to	
+287	pic(83:0)	287	end	objh_168	174:Hugh	phase 06 verb 6:Talk to	not event_pending(9) and jewels_sold == 0 and not object_has_attr(174:Hugh, attr6)
+288	pic(83:0)	288	end	objh_168	174:Hugh	phase 06 verb 6:Talk to	not event_pending(9) and jewels_sold == 0 and object_has_attr(174:Hugh, attr6)
+289	pic(83:0)	289	0x8034	objh_082	85:jewel sack	phase 06 verb 10:Give	current_iobj == 173:bartender
+289	pic(83:0)	289	0x8034	objh_167	173:bartender	phase 06 verb 6:Talk to	bartender_drink_bought == 0 and object_has_attr(171:Tavern, attr6)
+304	pic(83:0)	304	0x8037	objh_168	174:Hugh	phase 06 verb 6:Talk to	not event_pending(9) and jewels_sold != 0
+315	pic(83:72)	315	0x8039	objh_202	208:Kitchen	phase 0E	kitchen_work_refused == 0 and not object_has_attr(208:Kitchen, attr6)
+332	pic(83:72)	332,333	0x803c	event_10	timed event 10		
+339	pic(83:72)	339	0x803d	objh_202	208:Kitchen	phase 0E	kitchen_work_refused != 0
+343	pic(83:72)	343	end	objh_202	208:Kitchen	phase 0E	kitchen_work_refused == 0 and object_has_attr(208:Kitchen, attr6) and not object_parent_is(211:elf child, current_room)
+343	pic(83:72)	343	end	objh_203	209:cook	phase 06 verb 6:Talk to	not event_pending(10)
+344	pic(83:173)	344	0x803e	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	not object_has_attr(219:elf prince, attr6)
+353	pic(83:173)	353	0x8040	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room == 217:Ledge and prince_joined == 0 and prince_distrusts_you == 0 and prince_offer_declined == 0
+353	pic(83:173)	353	0x8040	objh_213	219:elf prince	phase 04 verb 10:Give	not object_has_attr(219:elf prince, attr6) and current_dobj == 206:clothes line
+387	pic(83:173)	387	0x8040	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room == 217:Ledge and prince_joined == 0 and prince_distrusts_you == 0 and prince_offer_declined != 0
+388	pic(83:173)	388	0x8047	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room == 217:Ledge and prince_joined == 0 and prince_distrusts_you != 0
+395	pic(83:173)	395	0x8049	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room == 233:Campsite and prince_joined == 0
+418	pic(83:173)	418	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and not object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(192:blue flowers, 219:elf prince)
+419	pic(83:173)	419	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers and not object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+420	pic(83:173)	420	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers and not object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+421	pic(83:173)	421	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and not object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(192:blue flowers, 219:elf prince)
+422	pic(83:173)	422,423	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff and object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+424	pic(83:173)	424	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers and object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+425	pic(83:173)	425,426	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff and not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+427	pic(83:173)	427	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(192:blue flowers, 219:elf prince)
+428	pic(83:173)	428,429	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff and not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+430	pic(83:173)	430	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj <= 164:clock and prince_joined == 0
+430	pic(83:173)	430	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined == 0 and current_dobj >= 166:portrait and current_dobj <= 205:bushes and current_dobj != 192:blue flowers
+430	pic(83:173)	430	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined == 0 and current_dobj >= 207:branch and current_dobj <= 231:hive
+430	pic(83:173)	430	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined == 0 and current_dobj == 278:crystal fragment and not event_pending(16)
+430	pic(83:173)	430	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined == 0 and current_dobj >= 233:Campsite and current_dobj != 278:crystal fragment
+431	pic(83:173)	431	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj <= 164:clock and prince_joined != 0
+431	pic(83:173)	431	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined != 0 and current_dobj >= 166:portrait and current_dobj <= 205:bushes and current_dobj != 192:blue flowers
+431	pic(83:173)	431	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined != 0 and current_dobj >= 207:branch and current_dobj <= 231:hive
+431	pic(83:173)	431	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined != 0 and current_dobj == 278:crystal fragment and not event_pending(16)
+431	pic(83:173)	431	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and prince_joined != 0 and current_dobj >= 233:Campsite and current_dobj != 278:crystal fragment
+450	pic(83:173)	450	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+450	pic(83:173)	450	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and current_dobj == 192:blue flowers
+450	pic(83:173)	450	end	objh_213	219:elf prince	phase 04 verb 10:Give	object_has_attr(219:elf prince, attr6) and object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and current_dobj == 232:gold staff
+451	pic(83:173)	451	0x804d	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room == 217:Ledge and prince_joined != 0
+451	pic(83:173)	451	0x804d	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and prince_joined != 0 and current_room == 233:Campsite
+451	pic(83:173)	451	0x804d	objh_213	219:elf prince	phase 04,06 verb 6:Talk to	object_has_attr(219:elf prince, attr6) and current_room != 217:Ledge and current_room != 233:Campsite
+459	pic(84:0)	459,460,461	0x804e	objh_192	198:Dragon Lair	phase 0E	not object_has_attr(198:Dragon Lair, attr6)
+462	pic(84:0)	462	0x804e	objh_194	200:Zifnab	phase 06 verb 6:Talk to	current_room == 198:Dragon Lair
+519	pic(84:0)	519	end	objh_233	239:black disk	phase 06 verb 1:Take	not object_has_attr(239:black disk, attr6)
+520	pic(84:0)	520,521,522,523,524,525	0x8056	event_17	timed event 17		current_room == 246:Outside Citadel
+529	pic(84:0)	529	0x8057	objh_194	200:Zifnab	phase 06 verb 6:Talk to	current_room == 435:Dragon Cave
+540	pic(84:0)	540	0x8058	objh_194	200:Zifnab	phase 06 verb 6:Talk to	current_room == 418:Vortex Entrance and zifnab_met_at_vortex == 0
+541	pic(84:0)	541	0x8058	objh_194	200:Zifnab	phase 06 verb 6:Talk to	current_room == 418:Vortex Entrance and zifnab_met_at_vortex != 0
+553	pic(83:121)	553	0x8059	objh_205	211:elf child	phase 06 verb 6:Talk to	current_room == 208:Kitchen
+566	pic(83:208)	566	end	objh_229	235:human princess	phase 06 verb 6:Talk to	prince_joined == 0
+567	pic(83:208)	567	0x805a	objh_229	235:human princess	phase 06 verb 6:Talk to	prince_joined != 0 and princess_playing == 0 and not object_has_attr(235:human princess, attr6)
+568	pic(83:208)	568	0x805a	objh_229	235:human princess	phase 06 verb 6:Talk to	prince_joined != 0 and princess_playing == 0 and object_has_attr(235:human princess, attr6)
+569	pic(83:208)	569	0x805c	objh_229	235:human princess	phase 04 verb 10:Give	princess_playing == 0 and current_dobj == 146:book of Pryan and prince_joined != 0
+587	pic(84:125)	587	0x805e	objh_265	271:vines	phase 06 verb 70:Cut	dwarf_girl_freed == 0 and princess_playing != 0
+633	pic(84:125)	633	0x8064	event_18	timed event 18		current_room == 262:Clearing
+638	pic(84:125)	638,639	end	event_17	timed event 17		current_room == 246:Outside Citadel
+640	pic(84:171)	640	0x8066	objh_298	305:dead worker	phase 06 verb 6:Talk to	nanny_reading == 0
+640	pic(84:171)	640	0x8066	objh_298	305:dead worker	phase 06 verb 6:Talk to	nanny_reading != 0 and nanny_following == 0 and not object_parent_is(326:dead nanny, current_room)
+648	pic(85:0)	648	0x8067	objh_319	326:dead nanny	phase 06 verb 6:Talk to	nanny_reading != 0 and current_room != 325:Nursery
+648	pic(85:39)	648	0x8067	objh_319	326:dead nanny	phase 06 verb 6:Talk to	nanny_reading != 0 and current_room == 325:Nursery
+652	pic(85:0)	652	0x8068	objh_319	326:dead nanny	phase 06 verb 6:Talk to	nanny_reading == 0 and current_room != 325:Nursery
+652	pic(85:39)	652	0x8068	objh_319	326:dead nanny	phase 06 verb 6:Talk to	nanny_reading == 0 and current_room == 325:Nursery
+660	pic(84:210)	660	0x8069	objh_313	320:dead butler	phase 06 verb 6:Talk to	current_room != 332:Study
+661	pic(84:210)	661	end	objh_313	320:dead butler	phase 06 verb 6:Talk to	current_room == 332:Study
+695	pic(85:183)	695	0x806d	objh_364	374:Edmund	phase 06 verb 6:Talk to	edmund_dead == 0 and not event_pending(28) and not event_pending(27) and edmund_cured == 0
+696	pic(85:183)	696	0x806d	objh_364	374:Edmund	phase 06 verb 6:Talk to	edmund_dead == 0 and not event_pending(28) and not event_pending(27) and edmund_cured != 0
+746	pic(86:36)	746	0x8071	objh_333	341:Balthazar	phase 06 verb 6:Talk to	colossus_rune_fixed == 0 and not object_has_attr(341:Balthazar, attr6)
+747	pic(86:36)	747	0x8071	objh_333	341:Balthazar	phase 06 verb 6:Talk to	colossus_rune_fixed == 0 and object_has_attr(341:Balthazar, attr6)
+839	pic(86:36)	839	end	objh_333	341:Balthazar	phase 06 verb 6:Talk to	colossus_rune_fixed != 0
+840	pic(85:76)	840	end	objh_310	317:dead dwarf	phase 06 verb 6:Talk to	not object_parent_slot_is(354:robe, 1:you, 1) and dead_dwarf_following == 0 and not object_has_attr(316:Dwarf Lair, attr6)
+841	pic(85:76)	841	end	objh_310	317:dead dwarf	phase 06 verb 6:Talk to	not object_parent_slot_is(354:robe, 1:you, 1) and dead_dwarf_following == 0 and object_has_attr(316:Dwarf Lair, attr6)
+842	pic(85:76)	842	0x8080	objh_310	317:dead dwarf	phase 06 verb 6:Talk to	object_parent_slot_is(354:robe, 1:you, 1) and dead_dwarf_following == 0
+851	pic(85:76)	851	0x8081	objh_310	317:dead dwarf	phase 06 verb 6:Talk to	dead_dwarf_following != 0
+858	pic(85:129)	858	0x8082	objh_347	357:Palace Landing	phase 0F	not object_has_attr(357:Palace Landing, attr6) and exit_direction == 2
+889	pic(86:0)	889,891	0x8087	objh_332	340:gamblers	phase 06 verb 6:Talk to	not object_parent_is(348:rune bone, 1:you)
+890	pic(86:0)	890,891	0x8087	objh_331	339:Secret Cave	phase 0F	not object_parent_is(348:rune bone, 1:you) and playing_as_dog == 0 and exit_direction == 7
+898	pic(86:84)	898,899,900,901,902,903,904	end	objh_339	348:rune bone	phase 06 verb 77:Transfer	current_iobj == 409:city gate and city_ward_dispelled == 0
+898	pic(86:84)	898,899,900,901,902,903,904	end	objh_339	348:rune bone	phase 06 verb 77:Transfer	city_ward_dispelled == 0 and current_iobj == 410:spell
+905	pic(86:136)	905,906,907,908,909,910,911,912,913,914,915,916	0x8088	objh_399	411:Council Chamber	phase 0E	not object_has_attr(411:Council Chamber, attr6)
+937	pic(86:136)	937	0x808b	objh_403	415:Samah	phase 06 verb 6:Talk to	
+971	pic(86:171)	971	0x808f	objh_431	443:headman	phase 06 verb 6:Talk to	headman_trusts_you == 0 and not object_has_attr(443:headman, attr6)
+972	pic(86:171)	972	0x808f	objh_431	443:headman	phase 06 verb 6:Talk to	headman_trusts_you == 0 and object_has_attr(443:headman, attr6)
+973	pic(86:171)	973	0x8091	objh_431	443:headman	phase 06 verb 6:Talk to	headman_trusts_you != 0
+991	pic(86:209)	991	0x8092	objh_432	444:tracker	phase 06 verb 6:Talk to	tracker_joined == 0 and tracker_healed != 0
+1001	pic(86:209)	1001	end	objh_432	444:tracker	phase 06 verb 6:Talk to	tracker_joined != 0
+1002	pic(86:209)	1002,1003,1004,1005	end	exit_fn_48	440:Village n	mode 0F	not object_parent_is(446:tiger men, 440:Village) and tracker_joined != 0 and not object_has_attr(437:Cave Entrance, attr6)
+1006	pic(80:0)	1006,1009,1010,1011,1012,1013,1014,1015,1016	0x8094	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and not object_parent_is(363:Stone Seal Piece, 1:you) and arianus_done == 0 and not object_has_attr(472:Xar's Room, attr6)
+1007	pic(80:0)	1007	0x8094	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and not object_parent_is(363:Stone Seal Piece, 1:you) and arianus_done == 0 and object_has_attr(472:Xar's Room, attr6)
+1008	pic(80:0)	1008	0x8095	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and not object_parent_is(363:Stone Seal Piece, 1:you) and arianus_done != 0
+1084	pic(80:0)	1084,1085,1086	0x8095	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+1087	pic(80:0)	1087,1088,1089	0x8095	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+1090	pic(80:0)	1090,1091,1092	0x8095	objh_461	474:Xar	phase 06 verb 6:Talk to	xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+1103	pic(81:106)	1103	0x809a	objh_092	95:guards	phase 04 verb 10:Give	current_dobj == 74:ring
+1115	pic(81:106)	1115	0x809c	objh_080	83:zinger	phase 06 verb 49:Activate	object_parent_is(83:zinger, 1:you) and not object_has_attr(83:zinger, attr6) and current_room == 77:Storage Room and storeroom_revealed != 0 and elves_defeated == 0
+1132	pic(81:67)	1132	0x809f	objh_092	95:guards	phase 06 verb 6:Talk to	king_met == 0 and not object_has_attr(95:guards, attr6)
+1133	pic(81:67)	1133	0x809f	objh_092	95:guards	phase 06 verb 6:Talk to	king_met == 0 and object_has_attr(95:guards, attr6)
+1146	pic(81:67)	1146	end	objh_092	95:guards	phase 06 verb 6:Talk to	king_met != 0
+0x802d	pic(82:175)		0x802d	objh_082	85:jewel sack	phase 06 verb 10:Give	current_iobj == 173:bartender
+0x805b	pic(83:208)		0x805b	objh_229	235:human princess	phase 06 verb 6:Talk to	prince_joined != 0 and princess_playing != 0
+0x807a	pic(86:36)		0x807a	objh_331	339:Secret Cave	phase 0E	playing_as_dog == 0 and object_parent_is(354:robe, 1:you) and balthazar_told_visions == 0

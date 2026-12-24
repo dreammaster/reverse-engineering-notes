@@ -1,0 +1,5098 @@
+== 0x8000    ; dlgfn_001
+in     objh_010 (11:Limbeck's Study); pic(80:109)
+from   scene 0
+line 0
+    says   msg(0:2) voice 2035
+    then   3 msg(0:6), 0x8001
+line 1
+    says   msg(0:3) voice 2036
+    does   0x8001.1 off
+    then   2 msg(0:5), 0x8001
+line 2
+    says   msg(0:4) voice 2037
+    does   0x8000.2 off
+    then   4 msg(0:7), 0x8000
+
+== 0x8001    ; dlgfn_002
+in     objh_010 (11:Limbeck's Study); pic(80:109)
+from   0x8000.0, 0x8000.1
+line 0
+    says   msg(0:8) voice 2038
+    then   12 msg(0:24), 0x8003
+line 1
+    says   msg(0:9) voice 2039
+    does   0x8001.1 off
+    then   13 msg(0:25), 0x8003
+    off by 0x8000.1
+line 2
+    says   msg(0:10) voice 2040
+    does   0x8001.2 off
+    then   12 msg(0:24), 0x8003
+line 3
+    says   msg(0:11) voice 2041
+    then   5 msg(0:12), end
+
+== 0x8002    ; dlgfn_003
+in     objh_010 (11:Limbeck's Study), objh_016 (17:Limbeck); pic(80:109)
+from   0x8003.4
+line 0
+    says   msg(0:14) voice 2042
+    does   0x8002.0 off
+    then   7 msg(0:19), 0x8002
+line 1
+    says   msg(0:15) voice 2043
+    does   0x8002.1 off
+           0x8002.2 on
+           0x8002.3 on
+    then   8 msg(0:20), 0x8002
+line 2  (off at first)
+    says   msg(0:16) voice 2044
+    does   0x8002.2 off
+    then   9 msg(0:21), 0x8002
+    on by  0x8002.1
+line 3  (off at first)
+    says   msg(0:17) voice 2045
+    does   0x8002.3 off
+    then   10 msg(0:22), 0x8002
+    on by  0x8002.1
+line 4
+    says   msg(0:18) voice 2046
+    does   if 0x8002.0 is off and 0x8002.1 is off and 0x8002.2 is off and 0x8002.3 is off:
+             0x8003.4 off
+    then   36 msg(0:72), 0x8003
+
+== 0x8003    ; dlgfn_004
+in     objh_010 (11:Limbeck's Study), objh_016 (17:Limbeck); pic(80:109)
+from   scene 1, 0x8001.0, 0x8001.1, 0x8001.2, 0x8002.4, 0x8004.5, 0x8006.6
+line 0
+    says   msg(0:26) voice 2047
+    does   0x8003.0 off
+    then   28 msg(0:57), 0x8003
+line 1
+    says   msg(0:27) voice 2048
+    does   0x8010.1 off
+           0x8010.0 on
+    then   29 msg(0:58), 0x8006
+    off by 0x8006.6 if 0x8006.0 is off and 0x8006.1 is off and 0x8006.2 is off and 0x8006.3 is off and 0x8006.4 is off and 0x8006.5 is off
+line 2
+    says   msg(0:28) voice 2049
+    then   16 msg(0:36), 0x8004
+    off by 0x8004.5 if 0x8004.0 is off and 0x8004.1 is off and 0x8004.2 is off and 0x8004.3 is off and 0x8004.4 is off
+line 3
+    says   msg(0:29) voice 2050
+    does   0x8003.3 off
+    then   11 msg(0:23), 0x8003
+line 4
+    says   msg(0:30) voice 2051
+    then   6 msg(0:13), 0x8002
+    off by 0x8002.4 if 0x8002.0 is off and 0x8002.1 is off and 0x8002.2 is off and 0x8002.3 is off
+line 5
+    says   msg(0:31) voice 2052
+    does   0x8003.5 off
+    then   14 msg(0:34), 0x8003
+line 6
+    says   msg(0:32) voice 2053
+    does   0x8003.6 off
+    then   15 msg(0:35), 0x8003
+line 7
+    says   msg(0:33) voice 2054
+    then   5 msg(0:12), end
+
+== 0x8004    ; dlgfn_005
+in     objh_010 (11:Limbeck's Study), objh_016 (17:Limbeck); pic(80:109)
+from   0x8003.2, 0x8005.5
+line 0
+    says   msg(0:37) voice 2055
+    does   0x8004.0 off
+    then   19 msg(0:45), 0x8004
+line 1
+    says   msg(0:38) voice 2056
+    does   0x8004.1 off
+    then   20 msg(0:46), 0x8004
+line 2
+    says   msg(0:39) voice 2057
+    does   0x8004.2 off
+    then   18 msg(0:44), 0x8004
+line 3
+    says   msg(0:40) voice 2058
+    does   0x8004.3 off
+    then   17 msg(0:43), 0x8004
+line 4
+    says   msg(0:41) voice 2059
+    then   21 msg(0:47), 0x8005
+    off by 0x8005.5 if 0x8005.0 is off and 0x8005.1 is off and 0x8005.2 is off and 0x8005.3 is off and 0x8005.4 is off
+line 5
+    says   msg(0:42) voice 2060
+    does   if 0x8004.0 is off and 0x8004.1 is off and 0x8004.2 is off and 0x8004.3 is off and 0x8004.4 is off:
+             0x8003.2 off
+    then   36 msg(0:72), 0x8003
+
+== 0x8005    ; dlgfn_006
+in     objh_010 (11:Limbeck's Study), objh_016 (17:Limbeck); pic(80:109)
+from   0x8004.4
+line 0
+    says   msg(0:48) voice 2061
+    does   0x8005.0 off
+    then   25 msg(0:54), 0x8005
+line 1
+    says   msg(0:49) voice 2062
+    does   0x8005.1 off
+           0x8005.2 on
+           0x8005.3 on
+    then   27 msg(0:56), 0x8005
+line 2  (off at first)
+    says   literal(0x80a30) voice 2063
+    does   0x8005.2 off
+    then   23 msg(0:52), 0x8005
+    on by  0x8005.1
+line 3  (off at first)
+    says   msg(0:50) voice 2064
+    does   0x8005.3 off
+    then   24 msg(0:53), 0x8005
+    on by  0x8005.1
+line 4
+    says   msg(0:51) voice 2065
+    does   0x8005.4 off
+    then   26 msg(0:55), 0x8005
+line 5
+    says   msg(0:18) voice 2066
+    does   if 0x8005.0 is off and 0x8005.1 is off and 0x8005.2 is off and 0x8005.3 is off and 0x8005.4 is off:
+             0x8004.4 off
+    then   22 literal(0x80a3f), 0x8004
+
+== 0x8006    ; dlgfn_007
+in     objh_010 (11:Limbeck's Study), objh_016 (17:Limbeck); pic(80:109)
+from   0x8003.1
+line 0
+    says   msg(0:59) voice 2067
+    does   0x8006.0 off
+           0x8006.1 on
+           0x8006.2 on
+           0x8006.3 on
+    then   30 msg(0:66), 0x8006
+line 1  (off at first)
+    says   msg(0:60) voice 2068
+    does   0x8006.1 off
+    then   31 msg(0:67), 0x8006
+    on by  0x8006.0
+line 2  (off at first)
+    says   msg(0:61) voice 2069
+    does   0x8006.2 off
+    then   32 msg(0:68), 0x8006
+    on by  0x8006.0
+line 3  (off at first)
+    says   msg(0:62) voice 2070
+    does   0x8006.3 off
+    then   33 msg(0:69), 0x8006
+    on by  0x8006.0
+line 4
+    says   msg(0:63) voice 2071
+    does   0x8006.4 off
+    then   34 msg(0:70), 0x8006
+line 5
+    says   msg(0:64) voice 2072
+    does   0x8006.5 off
+    then   35 msg(0:71), 0x8006
+line 6
+    says   msg(0:65) voice 2073
+    does   if 0x8006.0 is off and 0x8006.1 is off and 0x8006.2 is off and 0x8006.3 is off and 0x8006.4 is off and 0x8006.5 is off:
+             0x8003.1 off
+    then   36 msg(0:72), 0x8003
+
+== 0x8007
+in     objh_016 (17:Limbeck); pic(80:109)
+from   scene 37
+line 0
+    says   msg(0:74) voice 2074
+    then   end
+
+== 0x8008    ; dlgfn_008
+in     objh_041 (44:Jarre's Room); pic(80:68)
+from   scene 38
+line 0
+    says   msg(0:77) voice 1940
+    does   0x8008.0 off
+    then   43 msg(0:85), 0x8009
+line 1
+    says   msg(0:78) voice 1941
+    does   0x8008.1 off
+    then   42 msg(0:84), 0x8008
+line 2
+    says   msg(0:79) voice 1942
+    does   0x8008.2 off
+    then   40 msg(0:82), 0x8008
+line 3
+    says   msg(0:80) voice 1943
+    does   0x8008.3 off
+    then   41 msg(0:83), 0x8008
+line 4
+    says   msg(0:81) voice 1944
+    then   47 msg(0:93), 0x800a
+
+== 0x8009    ; dlgfn_009
+in     objh_041 (44:Jarre's Room); pic(80:68)
+from   0x8008.0
+line 0
+    says   msg(0:86) voice 1945
+    does   0x8009.0 off
+    then   44 msg(0:90), 0x8009
+line 1
+    says   msg(0:87) voice 1946
+    does   0x8009.1 off
+    then   45 msg(0:91), 0x8009
+line 2
+    says   msg(0:88) voice 1947
+    does   0x8009.2 off
+    then   46 msg(0:92), 0x8009
+line 3
+    says   msg(0:89) voice 1948
+    then   47 msg(0:93), 0x800a
+
+== 0x800a    ; dlgfn_010
+in     objh_041 (44:Jarre's Room), objh_046 (49:Jarre); pic(80:68)
+from   scene 48, 0x8008.4, 0x8009.3
+line 0
+    says   msg(0:95) voice 1949
+    does   0x800a.0 off
+    then   51 msg(0:101), 0x800a
+line 1
+    says   msg(0:96) voice 1950
+    does   0x800a.1 off
+    then   50 msg(0:100), 0x800a
+line 2
+    says   msg(0:97) voice 1951
+    does   jarre_talk_postponed = 0
+    then   52 msg(0:102), 0x800b
+line 3
+    says   msg(0:98) voice 1952
+    does   jarre_talk_postponed = 1
+    then   49 msg(0:99), end
+
+== 0x800b    ; dlgfn_011
+in     objh_041 (44:Jarre's Room), objh_046 (49:Jarre); pic(80:68)
+from   0x800a.2
+line 0
+    says   msg(0:103) voice 1953
+    does   0x800b.0 off
+           0x800b.2 on
+    then   53 msg(0:107), 0x800b
+line 1
+    says   msg(0:104) voice 1954
+    does   0x800b.1 off
+    then   55 msg(0:109), 0x800b
+line 2  (off at first)
+    says   msg(0:105) voice 1955
+    does   0x800b.2 off
+    then   54 msg(0:108), 0x800b
+    on by  0x800b.0
+line 3
+    says   msg(0:106) voice 1956
+    then   56 msg(0:110), 0x800c
+
+== 0x800c    ; dlgfn_012
+in     objh_041 (44:Jarre's Room), objh_046 (49:Jarre); pic(80:68)
+from   scene 39, 0x800b.3, 0x800d.6, 0x800e.3
+line 0
+    says   msg(0:111) voice 1957
+    does   0x800c.0 off
+    then   58 msg(0:118), 0x800c
+line 1
+    says   msg(0:112) voice 1958
+    does   0x800c.1 off
+    then   59 msg(0:119), 0x800c
+line 2
+    says   msg(0:113) voice 1959
+    does   0x800c.2 off
+    then   60 msg(0:120), 0x800c
+line 3
+    says   msg(0:114) voice 1960
+    does   0x800c.3 off
+    then   61 msg(0:121), 0x800c
+line 4
+    says   msg(0:115) voice 1961
+    then   62 msg(0:122), 0x800d
+    off by 0x800d.6 if 0x800d.0 is off and 0x800d.1 is off and 0x800d.2 is off and 0x800d.3 is off and 0x800d.4 is off and 0x800d.5 is off
+line 5
+    says   msg(0:116) voice 1962
+    then   57 msg(0:117), end
+
+== 0x800d    ; dlgfn_013
+in     objh_041 (44:Jarre's Room), objh_046 (49:Jarre); pic(80:68)
+from   0x800c.4
+line 0
+    says   msg(0:123) voice 1963
+    does   0x800d.0 off
+    then   63 msg(0:130), 0x800d
+line 1
+    says   msg(0:124) voice 1964
+    does   0x800d.1 off
+    then   65 msg(0:131), 0x800d
+    off by objh_053 (56:white shirt) phase 06 verb 1:Take if 0x800d.1 is on
+line 2  (off at first)
+    says   msg(0:125) voice 1965
+    does   0x800d.2 off
+    then   65 msg(0:131), 0x800d
+    on by  objh_053 (56:white shirt) phase 06 verb 1:Take if 0x800d.1 is on
+line 3
+    says   msg(0:126) voice 1966
+    does   0x800d.3 off
+    then   66 msg(0:132), 0x800d
+line 4
+    says   msg(0:127) voice 1967
+    does   0x800d.4 off
+    then   67 msg(0:133), 0x800d
+line 5
+    says   msg(0:128) voice 1968
+    then   68 msg(0:134), 0x800e
+    off by 0x800e.3 if 0x800e.0 is off and 0x800e.1 is off and 0x800e.2 is off
+    off by 0x800e.4 if 0x800e.0 is off and 0x800e.1 is off and 0x800e.2 is off
+line 6
+    says   msg(0:129) voice 1969
+    does   if 0x800d.0 is off and 0x800d.1 is off and 0x800d.2 is off and 0x800d.3 is off and 0x800d.4 is off and 0x800d.5 is off:
+             0x800c.4 off
+    then   64 literal(0x80a4c), 0x800c
+
+== 0x800e    ; dlgfn_014
+in     objh_041 (44:Jarre's Room), objh_046 (49:Jarre); pic(80:68)
+from   0x800d.5
+line 0
+    says   msg(0:135) voice 1970
+    does   0x800e.0 off
+    then   69 msg(0:140), 0x800e
+line 1
+    says   msg(0:136) voice 1971
+    does   0x800e.1 off
+    then   70 msg(0:141), 0x800e
+line 2
+    says   msg(0:137) voice 1972
+    does   0x800e.2 off
+    then   71 msg(0:142), 0x800e
+line 3
+    says   msg(0:138) voice 1973
+    does   if 0x800e.0 is off and 0x800e.1 is off and 0x800e.2 is off:
+             0x800d.5 off
+    then   64 literal(0x80a4c), 0x800c
+line 4
+    says   msg(0:139) voice 1974
+    does   if 0x800e.0 is off and 0x800e.1 is off and 0x800e.2 is off:
+             0x800d.5 off
+    then   57 msg(0:117), end
+
+== 0x800f    ; dlgfn_015
+in     objh_046 (49:Jarre); pic(80:68)
+from   scene 72
+line 0
+    says   msg(0:144) voice 1975
+    does   0x800f.0 off
+           0x800f.1 on
+           0x8014.3 on
+    then   77 msg(0:154), 0x800f
+line 1  (off at first)
+    says   msg(0:145) voice 1976
+    does   0x800f.1 off
+    then   78 msg(0:155), 0x800f
+    on by  0x800f.0
+line 2
+    says   msg(0:146) voice 1977
+    does   0x800f.2 off
+           0x800f.3 on
+    then   74 msg(0:151), 0x800f
+    off by objh_016 (17:Limbeck) phase 04 verb 10:Give if current_dobj == 51:bread slice and bread_marmalade == 3
+line 3  (off at first)
+    says   msg(0:147) voice 1978
+    does   0x800f.3 off
+    then   75 msg(0:152), 0x800f
+    on by  0x800f.2
+line 4
+    says   msg(0:148) voice 1979
+    does   0x800f.4 off
+    then   73 msg(0:150), 0x800f
+    off by objh_016 (17:Limbeck) phase 04 verb 10:Give if current_dobj == 51:bread slice and bread_marmalade == 3
+line 5
+    says   msg(0:149) voice 1980
+    then   76 msg(0:153), end
+
+== 0x8010    ; dlgfn_016
+in     objh_024 (27:old dwarf); pic(80:156)
+from   scene 79, scene 80, 0x8011.6, 0x8012.7
+line 0  (off at first)
+    says   msg(0:158) voice 1845
+    does   0x8010.0 off
+    then   87 msg(0:170), 0x8011
+    on by  0x8003.1
+line 1
+    says   literal(0x80a59) voice 1846
+    does   0x8010.1 off
+           0x8011.0 on
+           0x8011.1 off
+    then   86 msg(0:169), 0x8011
+    off by 0x8003.1
+line 2
+    says   msg(0:159) voice 1847
+    does   0x8010.2 off
+    then   82 msg(0:165), 0x8010
+line 3
+    says   literal(0x80a66) voice 1848
+    does   0x8010.3 off
+           0x8010.4 on
+    then   83 msg(0:166), 0x8010
+line 4  (off at first)
+    says   msg(0:160) voice 1849
+    does   0x8010.4 off
+    then   84 msg(0:167), 0x8010
+    on by  0x8010.3
+line 5
+    says   msg(0:161) voice 1850
+    then   94 msg(0:184), 0x8012
+    off by 0x8012.7 if 0x8012.0 is off and 0x8012.1 is off and 0x8012.2 is off and 0x8012.3 is off and 0x8012.4 is off and 0x8012.5 is off and 0x8012.6 is off
+    off by 0x8012.8 if 0x8012.0 is off and 0x8012.1 is off and 0x8012.2 is off and 0x8012.3 is off and 0x8012.4 is off and 0x8012.5 is off and 0x8012.6 is off
+line 6
+    says   msg(0:162) voice 1851
+    then   85 msg(0:168), end
+line 7
+    says   msg(0:163) voice 1852
+    then   81 msg(0:164), end
+
+== 0x8011    ; dlgfn_017
+in     objh_024 (27:old dwarf); pic(80:156)
+from   0x8010.0, 0x8010.1
+line 0  (off at first)
+    says   msg(0:171) voice 1853
+    does   0x8011.0 off
+           0x8011.1 on
+    then   87 msg(0:170), 0x8011
+    on by  0x8010.1
+line 1
+    says   msg(0:172) voice 1854
+    does   0x8011.1 off
+           0x8011.2 on
+    then   92 msg(0:182), 0x8011
+    on by  0x8011.0
+    off by 0x8010.1
+line 2  (off at first)
+    says   msg(0:173) voice 1855
+    does   0x8011.2 off
+    then   93 msg(0:183), 0x8011
+    on by  0x8011.1
+line 3
+    says   msg(0:174) voice 1856
+    does   0x8011.3 off
+           0x8011.4 on
+    then   89 msg(0:179), 0x8011
+line 4  (off at first)
+    says   msg(0:175) voice 1857
+    does   0x8011.4 off
+    then   90 msg(0:180), 0x8011
+    on by  0x8011.3
+line 5
+    says   msg(0:176) voice 1858
+    does   0x8011.5 off
+    then   91 msg(0:181), end
+line 6
+    says   msg(0:177) voice 1859
+    then   88 msg(0:178), 0x8010
+
+== 0x8012    ; dlgfn_018
+in     objh_024 (27:old dwarf); pic(80:156)
+from   0x8010.5, 0x8013.4
+line 0
+    says   msg(0:185) voice 1860
+    does   0x8012.0 off
+    then   95 msg(0:194), 0x8012
+line 1
+    says   msg(0:186) voice 1861
+    does   0x8012.1 off
+    then   99 msg(0:197), 0x8012
+line 2
+    says   msg(0:187) voice 1862
+    does   0x8012.2 off
+           0x8012.3 on
+    then   101 msg(0:199), 0x8012
+line 3  (off at first)
+    says   msg(0:188) voice 1863
+    then   102 msg(7:0) voice 1213 if not object_parent_is(34:elbow pipe, 1:you) / msg(7:1) voice 1214 if object_parent_is(34:elbow pipe, 1:you), 0x8013
+    on by  0x8012.2
+    off by 0x8013.4 if 0x8013.0 is off and 0x8013.1 is off and 0x8013.2 is off and 0x8013.3 is off
+    off by 0x8013.5 if 0x8013.0 is off and 0x8013.1 is off and 0x8013.2 is off and 0x8013.3 is off
+line 4
+    says   msg(0:189) voice 1864
+    does   0x8012.4 off
+           0x8012.5 on
+    then   98 msg(0:196), 0x8012
+line 5  (off at first)
+    says   msg(0:190) voice 1865
+    does   0x8012.5 off
+    then   97 msg(0:195), 0x8012
+    on by  0x8012.4
+line 6
+    says   msg(0:191) voice 1866
+    does   0x8012.6 off
+    then   100 msg(0:198), 0x8012
+line 7
+    says   msg(0:192) voice 1867
+    does   if 0x8012.0 is off and 0x8012.1 is off and 0x8012.2 is off and 0x8012.3 is off and 0x8012.4 is off and 0x8012.5 is off and 0x8012.6 is off:
+             0x8010.5 off
+    then   96 literal(0x80a72), 0x8010
+line 8
+    says   msg(0:193) voice 1868
+    does   if 0x8012.0 is off and 0x8012.1 is off and 0x8012.2 is off and 0x8012.3 is off and 0x8012.4 is off and 0x8012.5 is off and 0x8012.6 is off:
+             0x8010.5 off
+    then   81 msg(0:164), end
+
+== 0x8013    ; dlgfn_019
+in     objh_024 (27:old dwarf); pic(80:156)
+from   0x8012.3
+line 0
+    says   msg(0:200) voice 1869
+    does   0x8013.0 off
+    then   104 msg(0:207), 0x8013
+line 1
+    says   msg(0:201) voice 1870
+    does   0x8013.1 off
+           dwarf_asked_about_ear = 1
+           if dwarf_offered_repair != 0:
+             0x8013.2 on
+    then   105 msg(0:208), 0x8013
+line 2  (off at first)
+    says   msg(0:202) voice 1871
+    does   dwarf_gives_elbow_pipe = 1
+           0x8013.2 off
+    then   106 msg(0:209), 0x8013
+    on by  0x8013.1 if dwarf_offered_repair != 0
+    on by  0x8013.3 if dwarf_asked_about_ear != 0
+line 3
+    says   msg(0:203) voice 1872
+    does   0x8013.3 off
+           dwarf_offered_repair = 1
+           if dwarf_asked_about_ear != 0:
+             0x8013.2 on
+    then   107 msg(0:210), 0x8013
+line 4
+    says   msg(0:204) voice 1873
+    does   if 0x8013.0 is off and 0x8013.1 is off and 0x8013.2 is off and 0x8013.3 is off:
+             0x8012.3 off
+    then   103 msg(0:206), 0x8012
+line 5
+    says   msg(0:205) voice 1874
+    does   if 0x8013.0 is off and 0x8013.1 is off and 0x8013.2 is off and 0x8013.3 is off:
+             0x8012.3 off
+    then   108 msg(0:211), end
+
+== 0x8014    ; dlgfn_020
+in     objh_024 (27:old dwarf); pic(80:194)
+from   scene 112
+line 0
+    says   msg(0:216) voice 1875
+    does   0x8014.0 off
+    then   118 msg(0:227), 0x8014
+line 1
+    says   msg(0:217) voice 1876
+    then   116 msg(0:225), 0x8015
+    off by 0x8015.6 if 0x8015.0 is off and 0x8015.1 is off and 0x8015.2 is off and 0x8015.3 is off and 0x8015.5 is off
+line 2
+    says   msg(0:218) voice 1877
+    does   0x8014.2 off
+    then   115 msg(0:224), 0x8014
+line 3  (off at first)
+    says   msg(0:219) voice 1878
+    does   0x8014.3 off
+    then   113 msg(0:222), 0x8014
+    on by  0x800f.0
+line 4
+    says   msg(0:220) voice 1879
+    does   0x8014.4 off
+    then   117 msg(0:226), 0x8014
+line 5
+    says   msg(0:221) voice 1880
+    then   114 msg(0:223), end
+
+== 0x8015    ; dlgfn_021
+in     objh_024 (27:old dwarf); pic(80:194)
+from   0x8014.1
+line 0
+    says   msg(0:228) voice 1881
+    does   0x8015.0 off
+           0x8015.1 on
+    then   120 msg(0:235), 0x8015
+line 1  (off at first)
+    says   msg(0:229) voice 1882
+    does   0x8015.1 off
+           0x8015.2 on
+    then   121 msg(0:236), 0x8015
+    on by  0x8015.0
+line 2  (off at first)
+    says   msg(0:230) voice 1883
+    does   0x8015.2 off
+    then   122 msg(0:237), 0x8015
+    on by  0x8015.1
+line 3
+    says   msg(0:231) voice 1884
+    does   0x8015.3 off
+    then   123 msg(0:238), 0x8015
+line 4
+    says   msg(0:232) voice 1885
+    does   0x8015.4 off
+    then   124 msg(0:239), 0x8015
+line 5
+    says   msg(0:233) voice 1886
+    does   0x8015.5 off
+    then   125 msg(0:240), 0x8015
+line 6
+    says   msg(0:234) voice 1887
+    does   if 0x8015.0 is off and 0x8015.1 is off and 0x8015.2 is off and 0x8015.3 is off and 0x8015.5 is off:
+             0x8014.1 off
+    then   119 literal(0x80a80), end
+
+== 0x8016    ; dlgfn_022
+in     objh_070 (73:Duke); pic(81:0)
+from   scene 128, scene 129
+line 0
+    says   msg(0:245) voice 1727
+    does   0x8016.0 off
+           duke_talk_begun = 1
+    then   134 msg(0:256), 0x8019
+line 1
+    says   msg(0:246) voice 1728
+    does   0x8016.1 off
+    then   135 msg(0:257), 0x8018
+line 2
+    says   msg(0:247) voice 1729
+    does   0x8016.2 off
+           duke_talk_begun = 1
+    then   139 msg(0:264), 0x8019
+line 3
+    says   msg(0:248) voice 1730
+    does   0x8016.3 off
+    then   131 msg(0:250), 0x8017
+line 4
+    says   msg(0:249) voice 1731
+    then   138 msg(0:263), end
+
+== 0x8017    ; dlgfn_023
+in     objh_070 (73:Duke); pic(81:0)
+from   0x8016.3
+line 0
+    says   msg(0:251) voice 1732
+    does   0x8017.0 off
+    then   132 msg(0:254), end
+line 1
+    says   msg(0:252) voice 1733
+    does   0x8017.1 off
+    then   133 msg(0:255), 0x8017
+line 2
+    says   msg(0:253) voice 1734
+    does   0x8017.2 off
+    then   135 msg(0:257), 0x8018
+
+== 0x8018    ; dlgfn_024
+in     objh_070 (73:Duke); pic(81:0)
+from   0x8016.1, 0x8017.2
+line 0
+    says   msg(0:258) voice 1735
+    does   duke_talk_begun = 1
+    then   139 msg(0:264), 0x8019
+line 1
+    says   msg(0:259) voice 1736
+    then   136 msg(0:261), end
+line 2
+    says   msg(0:260) voice 1737
+    does   duke_talk_begun = 1
+    then   137 msg(0:262), 0x8019
+
+== 0x8019    ; dlgfn_025
+in     objh_070 (73:Duke); pic(81:0)
+from   scene 130, 0x8016.0, 0x8016.2, 0x8018.0, 0x8018.2
+line 0
+    says   msg(0:265) voice 1738
+    does   0x8019.0 off
+    then   141 msg(0:273), 0x8019
+line 1
+    says   msg(0:266) voice 1739
+    does   0x8019.1 off
+           0x8019.2 on
+    then   142 msg(0:274), 0x8019
+line 2  (off at first)
+    says   msg(0:267) voice 1740
+    does   0x8019.2 off
+           duke_gives_ring = 1
+           dialog_redraw_room = 0
+    then   146 msg(0:278), 147 msg(0:279), 0x8019
+    on by  0x8019.1
+line 3
+    says   msg(0:268) voice 1741
+    does   0x8019.3 off
+    then   143 msg(0:275), 0x8019
+line 4
+    says   msg(0:269) voice 1742
+    does   0x8019.4 off
+    then   144 msg(0:276), 145 msg(0:277), 0x8019
+line 5  (off at first)
+    says   msg(0:270) voice 1743
+    does   0x8019.5 off
+    then   140 msg(0:272), 0x8019
+    on by  objh_070 (73:Duke) phase 06 verb 6:Talk to if not event_pending(4) and object_parent_is(74:ring, 1:you)
+line 6
+    says   msg(0:271) voice 1744
+    then   138 msg(0:263), end
+
+== 0x801a    ; dlgfn_026
+in     objh_109 (113:wizard); pic(81:210)
+from   scene 149
+line 0
+    says   msg(0:282) voice 2319
+    does   0x801a.0 off
+           0x801a.1 on
+    then   150 msg(0:287), 0x801a
+line 1  (off at first)
+    says   msg(0:283) voice 2320
+    does   0x801a.1 off
+    then   151 msg(0:288), end
+    on by  0x801a.0
+line 2
+    says   msg(0:265) voice 2321
+    does   0x801a.2 off
+    then   152 msg(0:289), 0x801a
+line 3
+    says   msg(0:284) voice 2322
+    does   0x801a.3 off
+    then   153 msg(0:290), 0x801a
+line 4
+    says   msg(0:285) voice 2323
+    does   0x801a.4 off
+    then   154 msg(0:291), 0x801a
+line 5
+    says   msg(0:286) voice 2324
+    then   155 msg(0:292), end
+
+== 0x801b    ; dlgfn_027
+in     objh_109 (113:wizard); pic(81:147)
+from   scene 156, 0x801c.7
+line 0
+    says   msg(0:294) voice 2325
+    does   0x801b.0 off
+    then   161 msg(0:304), 0x801b
+line 1
+    says   msg(0:295) voice 2326
+    then   162 msg(0:305), 0x801c
+line 2
+    says   msg(0:296) voice 2327
+    does   0x801b.2 off
+    then   158 msg(0:301), 0x801b
+line 3
+    says   msg(0:297) voice 2328
+    does   0x801b.3 off
+    then   159 msg(0:302), 0x801b
+line 4
+    says   msg(0:298) voice 2329
+    does   0x801b.4 off
+    then   160 msg(0:303), 0x801b
+line 5
+    says   msg(0:299) voice 2330
+    then   157 msg(0:300), end
+
+== 0x801c    ; dlgfn_028
+in     objh_109 (113:wizard); pic(81:147)
+from   0x801b.1
+line 0
+    says   msg(0:306) voice 2331
+    does   0x801c.0 off
+    then   167 msg(0:317), 0x801c
+line 1
+    says   msg(0:307) voice 2332
+    does   0x801c.1 off
+    then   168 msg(0:318), 0x801c
+line 2
+    says   msg(0:308) voice 2333
+    does   0x801c.2 off
+           0x801c.3 on
+    then   169 msg(0:319), 0x801c
+line 3  (off at first)
+    says   msg(0:309) voice 2334
+    does   wizard_taught_shroud = 1
+    then   170 msg(0:320), 171 msg(0:321), 172 msg(0:322), 173 msg(0:323), 174 msg(0:324), 175 msg(0:325), end
+    on by  0x801c.2
+line 4
+    says   msg(0:310) voice 2335
+    does   0x801c.4 off
+    then   165 msg(0:315), 0x801c
+line 5
+    says   msg(0:311) voice 2336
+    does   0x801c.5 off
+    then   166 msg(0:316), 0x801c
+line 6
+    says   msg(0:312) voice 2337
+    does   0x801c.6 off
+    then   164 msg(0:314), 0x801c
+line 7
+    says   msg(0:18) voice 2338
+    then   163 msg(0:313), 0x801b
+
+== 0x801d
+in     event_05 (timed event 5); pic(82:49)
+from   scene 177
+line 0
+    says   msg(0:328) voice 2234
+    then   178 msg(0:333), end
+line 1
+    says   msg(0:329) voice 2235
+    then   179 msg(0:334), end
+line 2
+    says   msg(0:330) voice 2236
+    then   180 msg(0:335), end
+line 3
+    says   msg(0:331) voice 2237
+    then   181 msg(0:336), end
+line 4
+    says   msg(0:332) voice 2238
+    then   180 msg(0:335), end
+
+== 0x801e
+in     objh_175 (181:street rat); pic(82:118)
+from   scene 184
+line 0
+    says   msg(0:340) voice 2239
+    then   185 msg(0:345), 0x801f
+line 1
+    says   msg(0:341) voice 2240
+    then   186 msg(0:346), 0x801f
+line 2
+    says   msg(0:342) voice 2241
+    then   187 msg(0:347), 0x801f
+line 3
+    says   msg(0:343) voice 2242
+    then   188 msg(0:348), 0x801f
+line 4
+    says   msg(0:344) voice 2243
+    then   189 msg(0:349), 0x801f
+
+== 0x801f
+in     objh_175 (181:street rat); pic(82:118)
+from   0x801e.0, 0x801e.1, 0x801e.2, 0x801e.3, 0x801e.4
+line 0
+    says   msg(0:350) voice 2244
+    then   190 msg(0:355), end
+line 1
+    says   msg(0:351) voice 2245
+    then   191 msg(0:356), end
+line 2  (off at first)
+    says   msg(0:352) voice 2246
+    then   192 msg(0:357), end
+    on by  event_06 (timed event 6) if street_rat_robbed_you == 0 and new stashed_inventory == 0
+    on by  event_06 (timed event 6) if street_rat_robbed_you == 0 and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+line 3
+    says   msg(0:353) voice 2247
+    then   193 msg(0:358), end
+line 4
+    says   msg(0:354) voice 2248
+    then   194 msg(0:359), end
+
+== 0x8020
+in     objh_175 (181:street rat); pic(82:0)
+from   scene 195
+line 0
+    says   msg(0:361) voice 2249
+    then   196 msg(0:365), 0x8021
+line 1
+    says   msg(0:362) voice 2250
+    then   197 msg(0:366), 0x8021
+line 2
+    says   msg(0:363) voice 2251
+    then   198 msg(0:367), 0x8021
+line 3
+    says   msg(0:364) voice 2252
+    then   199 msg(0:368), 0x8021
+
+== 0x8021    ; dlgfn_029
+in     objh_175 (181:street rat); pic(82:0)
+from   0x8020.0, 0x8020.1, 0x8020.2, 0x8020.3
+line 0
+    says   msg(0:369) voice 2253
+    does   0x8021.0 off
+    then   201 msg(0:377), 202 msg(0:378), 203 msg(0:379), 204 msg(0:380), 0x8021
+line 1
+    says   msg(0:370) voice 2254
+    does   0x8021.1 off
+    then   205 msg(0:381), 0x8021
+line 2
+    says   msg(0:371) voice 2255
+    does   0x8021.2 off
+    then   206 msg(0:382), 0x8021
+line 3
+    says   msg(0:372) voice 2256
+    does   0x8021.3 off
+           0x8021.4 on
+    then   207 msg(0:383), 0x8021
+line 4  (off at first)
+    says   msg(0:373) voice 2257
+    does   0x8021.4 off
+    then   200 msg(0:376), 0x8021
+    on by  0x8021.3
+line 5
+    says   msg(0:374) voice 2258
+    does   street_rat_deal_made = 1
+    then   209 msg(0:385), 0x8023
+line 6
+    says   msg(0:375) voice 2259
+    does   0x8021.6 off
+    then   208 msg(0:384), end
+
+== 0x8022
+in     objh_175 (181:street rat); pic(82:0)
+from   scene 210
+line 0
+    says   msg(0:387) voice 2260
+    then   209 msg(0:385), 0x8023
+line 1
+    says   msg(0:388) voice 2261
+    then   208 msg(0:384), end
+
+== 0x8023    ; dlgfn_030
+in     objh_175 (181:street rat); pic(82:0)
+from   scene 211, 0x8021.5, 0x8022.0
+line 0
+    says   msg(0:390) voice 2262
+    does   0x8023.0 off
+    then   212 msg(0:396), 0x8023
+line 1
+    says   msg(0:391) voice 2263
+    does   0x8023.1 off
+           0x8023.2 on
+           0x8023.3 on
+    then   213 msg(0:397), 214 msg(0:398), 0x8023
+line 2  (off at first)
+    says   msg(0:392) voice 2264
+    does   0x8023.2 off
+    then   215 msg(0:399), 0x8023
+    on by  0x8023.1
+line 3  (off at first)
+    says   msg(0:393) voice 2265
+    does   0x8023.3 off
+    then   216 msg(0:400), 0x8023
+    on by  0x8023.1
+line 4
+    says   msg(0:394) voice 2266
+    does   0x8023.4 off
+    then   217 msg(0:401), 0x8023
+line 5
+    says   msg(0:395) voice 2267
+    then   218 msg(0:402), end
+
+== 0x8024    ; dlgfn_031
+in     event_07 (timed event 7), objh_175 (181:street rat), objh_176 (182:Rat Lair); pic(82:0)
+from   scene 220, scene 221, scene 222
+line 0
+    says   msg(0:407) voice 2268
+    does   0x8024.0 off
+    then   223 msg(0:412), 224 msg(0:413), 0x8024
+line 1
+    says   msg(0:408) voice 2269
+    does   0x8024.1 off
+    then   225 msg(0:414), 0x8024
+line 2
+    says   msg(0:409) voice 2270
+    does   0x8024.2 off
+    then   226 msg(0:415), 0x8024
+line 3
+    says   msg(0:410) voice 2271
+    does   0x8024.3 off
+    then   228 msg(0:417), 0x8024
+line 4
+    says   msg(0:411) voice 2272
+    then   227 msg(0:416), end
+    off by objh_176 (182:Rat Lair) phase 0E if street_rat_report_due != 0
+    off by event_07 (timed event 7) if current_room == 182:Rat Lair
+line 5  (off at first)
+    says   msg(0:271) voice 2273
+    then   229 msg(0:418), end
+    on by  objh_176 (182:Rat Lair) phase 0E if street_rat_report_due != 0
+    on by  event_07 (timed event 7) if current_room == 182:Rat Lair
+
+== 0x8025    ; dlgfn_032
+in     objh_161 (166:portrait); pic(82:221)
+from   scene 232
+line 0
+    says   msg(0:422) voice 2075
+    then   234 msg(0:428), 0x8026
+line 1
+    says   msg(0:423) voice 2076
+    then   235 msg(0:429), 0x8026
+line 2
+    says   msg(0:424) voice 2077
+    then   236 msg(0:430), end
+line 3
+    says   msg(0:425) voice 2078
+    then   237 msg(0:431), 0x8026
+line 4  (off at first)
+    says   msg(0:426) voice 2079
+    does   0x8025.4 off
+    then   233 msg(0:427), 0x8025
+    on by  objh_161 (166:portrait) phase 06 verb 9:Enter if portrait_amulet_taken == 0
+
+== 0x8026    ; dlgfn_033
+in     objh_161 (166:portrait); pic(82:221)
+from   0x8025.0, 0x8025.1, 0x8025.3
+line 0
+    says   msg(0:432) voice 2080
+    then   239 msg(0:440), end
+line 1
+    says   msg(0:433) voice 2081
+    then   238 msg(0:439), end
+line 2
+    says   msg(0:434) voice 2082
+    then   240 msg(0:441), end
+line 3
+    says   msg(0:435) voice 2083
+    then   241 msg(0:442), end
+line 4  (off at first)
+    says   msg(0:436) voice 2084
+    does   0x802b.4 on
+           0x802b.5 off
+    then   245 msg(0:446), 0x8027
+    on by  0x8026.5
+    on by  objh_164 (169:journal, 170:journal) phase 06 verb 4:Open, 14:Read if object_parent_is(current_dobj, 1:you)
+line 5
+    says   msg(0:437) voice 2085
+    does   0x8026.5 off
+           0x8026.4 on
+    then   243 msg(0:444), 244 msg(0:445), 0x8026
+line 6
+    says   msg(0:438) voice 2086
+    does   byte_9E80C = 1
+    then   242 msg(0:443), end
+
+== 0x8027
+in     objh_161 (166:portrait); pic(82:221)
+from   0x8026.4
+line 0
+    says   msg(0:447) voice 2087
+    then   246 msg(0:451), 0x8028
+line 1
+    says   msg(0:448) voice 2088
+    then   247 msg(0:452), end
+line 2
+    says   msg(0:449) voice 2089
+    then   248 msg(0:453), end
+line 3
+    says   msg(0:450) voice 2090
+    then   249 msg(0:454), end
+
+== 0x8028
+in     objh_161 (166:portrait); pic(82:221)
+from   0x8027.0
+line 0
+    says   msg(0:455) voice 2091
+    then   251 msg(0:460), 0x8029
+line 1
+    says   msg(0:456) voice 2092
+    then   251 msg(0:460), 0x8029
+line 2
+    says   msg(0:457) voice 2093
+    then   250 msg(0:459), 0x8029
+line 3
+    says   msg(0:458) voice 2094
+    then   249 msg(0:454), end
+
+== 0x8029    ; dlgfn_034
+in     objh_161 (166:portrait); pic(82:221)
+from   0x8028.0, 0x8028.1, 0x8028.2
+line 0
+    says   msg(0:461) voice 2095
+    does   0x802b.4 off
+           0x802b.5 on
+    then   254 msg(0:468), 0x802a
+line 1
+    says   msg(0:462) voice 2096
+    does   0x802b.4 off
+           0x802b.5 on
+    then   254 msg(0:468), 0x802a
+line 2
+    says   msg(0:463) voice 2097
+    then   254 msg(0:468), 0x802a
+line 3
+    says   literal(0x80a8e) voice 2098
+    does   0x802b.4 off
+           0x802b.5 on
+    then   254 msg(0:468), 0x802a
+line 4
+    says   msg(0:464) voice 2099
+    does   0x802b.4 off
+           0x802b.5 on
+    then   254 msg(0:468), 0x802a
+line 5
+    says   msg(0:465) voice 2100
+    then   253 msg(0:467), end
+
+== 0x802a    ; dlgfn_035
+in     objh_161 (166:portrait); pic(82:221)
+from   0x8029.0, 0x8029.1, 0x8029.2, 0x8029.3, 0x8029.4
+line 0
+    says   literal(0x80a9d) voice 2101
+    does   0x802b.4 off
+           0x802b.5 on
+    then   256 msg(0:471), 0x802b
+line 1
+    says   literal(0x80aa7) voice 2102
+    then   256 msg(0:471), 0x802b
+line 2
+    says   literal(0x80ab1) voice 2103
+    does   0x802b.4 off
+           0x802b.5 on
+    then   256 msg(0:471), 0x802b
+line 3
+    says   literal(0x80abc) voice 2104
+    does   0x802b.4 off
+           0x802b.5 on
+    then   256 msg(0:471), 0x802b
+line 4
+    says   literal(0x80aca) voice 2105
+    does   0x802b.4 off
+           0x802b.5 on
+    then   256 msg(0:471), 0x802b
+line 5
+    says   msg(0:469) voice 2106
+    then   255 msg(0:470), end
+
+== 0x802b    ; dlgfn_036
+in     objh_161 (166:portrait); pic(82:221)
+from   0x802a.0, 0x802a.1, 0x802a.2, 0x802a.3, 0x802a.4
+line 0
+    says   msg(0:472) voice 2107
+    then   252 msg(0:466), end
+line 1
+    says   msg(0:473) voice 2108
+    then   252 msg(0:466), end
+line 2
+    says   msg(0:474) voice 2109
+    then   252 msg(0:466), end
+line 3
+    says   msg(0:475) voice 2110
+    then   252 msg(0:466), end
+line 4
+    says   literal(0x80ad5) voice 2111
+    does   portrait_amulet_taken = 1
+    then   258 msg(0:479), end
+    on by  0x8026.4
+    off by 0x8029.0
+    off by 0x8029.1
+    off by 0x8029.3
+    off by 0x8029.4
+    off by 0x802a.0
+    off by 0x802a.2
+    off by 0x802a.3
+    off by 0x802a.4
+line 5  (off at first)
+    says   literal(0x80ad5) voice 2111
+    then   252 msg(0:466), end
+    on by  0x8029.0
+    on by  0x8029.1
+    on by  0x8029.3
+    on by  0x8029.4
+    on by  0x802a.0
+    on by  0x802a.2
+    on by  0x802a.3
+    on by  0x802a.4
+    off by 0x8026.4
+line 6
+    says   msg(0:476) voice 2112
+    then   252 msg(0:466), end
+line 7
+    says   msg(0:477) voice 2113
+    then   257 msg(0:478), end
+
+== 0x802c    ; dlgfn_037
+in     objh_167 (173:bartender); pic(82:175)
+from   scene 259, 0x802e.0, 0x802e.1, 0x802e.3, 0x802f.0, 0x802f.1, 0x802f.2, 0x802f.3, 0x8030.0, 0x8030.3, 0x8031.0, 0x8031.1, 0x8031.3, 0x8032.0, 0x8032.1, 0x8032.2, 0x8032.3, 0x8033.3, 0x8033.4
+line 0
+    says   msg(0:481) voice 1638
+    then   275 msg(0:515), 0x8031
+    on by  objh_167 (173:bartender) phase 06 verb 6:Talk to
+    off by 0x802e.0
+    off by 0x802e.1
+    off by 0x802e.3
+    off by 0x802f.0
+    off by 0x802f.1
+    off by 0x802f.2
+    off by 0x802f.3
+    off by 0x8031.0
+    off by 0x8031.1
+    off by 0x8031.3
+    off by 0x8032.0
+    off by 0x8032.1
+    off by 0x8032.2
+    off by 0x8032.3
+line 1  (off at first)
+    says   msg(0:481) voice 1638
+    then   260 msg(0:486), 0x802c
+    on by  0x802e.0
+    on by  0x802e.1
+    on by  0x802e.3
+    on by  0x802f.0
+    on by  0x802f.1
+    on by  0x802f.2
+    on by  0x802f.3
+    on by  0x8031.0
+    on by  0x8031.1
+    on by  0x8031.3
+    on by  0x8032.0
+    on by  0x8032.1
+    on by  0x8032.2
+    on by  0x8032.3
+    off by objh_167 (173:bartender) phase 06 verb 6:Talk to
+line 2
+    says   msg(0:482) voice 1639
+    then   267 msg(0:493), 0x802e
+    on by  objh_167 (173:bartender) phase 06 verb 6:Talk to
+    off by 0x802e.0
+    off by 0x802e.1
+    off by 0x802e.3
+    off by 0x802f.0
+    off by 0x802f.1
+    off by 0x802f.2
+    off by 0x802f.3
+    off by 0x8031.0
+    off by 0x8031.1
+    off by 0x8031.3
+    off by 0x8032.0
+    off by 0x8032.1
+    off by 0x8032.2
+    off by 0x8032.3
+line 3  (off at first)
+    says   msg(0:482) voice 1639
+    then   260 msg(0:486), 0x802c
+    on by  0x802e.0
+    on by  0x802e.1
+    on by  0x802e.3
+    on by  0x802f.0
+    on by  0x802f.1
+    on by  0x802f.2
+    on by  0x802f.3
+    on by  0x8031.0
+    on by  0x8031.1
+    on by  0x8031.3
+    on by  0x8032.0
+    on by  0x8032.1
+    on by  0x8032.2
+    on by  0x8032.3
+    off by objh_167 (173:bartender) phase 06 verb 6:Talk to
+line 4
+    says   msg(0:115) voice 1640
+    does   0x802c.4 off
+    then   261 msg(0:487), 0x802c
+line 5
+    says   msg(0:483) voice 1641
+    does   0x802c.5 off
+    then   262 msg(0:488), 0x802c
+line 6  (off at first)
+    says   msg(0:484) voice 1642
+    does   object_set_attr(171:Tavern, attr6)
+           0x802c.6 off
+    then   264 msg(0:490), 265 msg(0:491), 266 msg(0:492), end
+    on by  objh_167 (173:bartender) phase 06 verb 6:Talk to if object_parent_is(85:jewel sack, 1:you)
+line 7
+    says   msg(0:485) voice 1643
+    then   263 msg(0:489), end
+
+== 0x802d
+in     objh_082 (85:jewel sack); pic(82:175)
+from   scene 0x802d
+line 0
+    says   msg(0:484) voice 1642
+    then   264 msg(0:490), 265 msg(0:491), 266 msg(0:492), end
+
+== 0x802e    ; dlgfn_038
+in     objh_167 (173:bartender); pic(82:175)
+from   0x802c.2
+line 0
+    says   msg(0:494) voice 1644
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   274 msg(0:514), 0x802c
+line 1
+    says   msg(0:495) voice 1645
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   277 msg(0:517), 0x802c
+line 2
+    says   msg(0:496) voice 1646
+    then   268 msg(0:498), 0x802f
+line 3
+    says   msg(0:497) voice 1647
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+
+== 0x802f    ; dlgfn_039
+in     objh_167 (173:bartender); pic(82:175)
+from   0x802e.2
+line 0
+    says   msg(0:499) voice 1648
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   280 msg(0:520), 0x802c
+line 1
+    says   msg(0:500) voice 1649
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   281 msg(0:521), 0x802c
+line 2
+    says   msg(0:501) voice 1650
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+line 3
+    says   msg(0:502) voice 1651
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+line 4  (off at first)
+    says   msg(0:503) voice 1652
+    then   269 msg(0:504), 0x8030
+    on by  objh_082 (85:jewel sack) phase 06 verb 10:Give if current_iobj == 173:bartender
+    on by  objh_167 (173:bartender) phase 06 verb 6:Talk to if bartender_drink_bought == 0 and object_has_attr(171:Tavern, attr6)
+    off by objh_170 (176:money) phase 06 verb 10:Give if current_iobj == 181:street rat
+    off by objh_175 (181:street rat) phase 06 verb 6:Talk to if current_room != 152:Plaza and current_room != 178:Alley and jewels_sold != 0 and object_parent_is(176:money, 1:you)
+
+== 0x8030    ; dlgfn_040
+in     objh_167 (173:bartender); pic(82:175)
+from   0x802f.4
+line 0
+    says   msg(0:505) voice 1653
+    does   0x8030.0 off
+    then   270 msg(0:510), 0x802c
+line 1
+    says   msg(0:506) voice 1654
+    does   0x8030.1 off
+    then   271 msg(0:511), 0x8030
+line 2
+    says   msg(0:507) voice 1655
+    does   0x8030.2 off
+    then   272 msg(0:512), 0x8030
+line 3
+    says   msg(0:508) voice 1656
+    then   270 msg(0:510), 0x802c
+line 4
+    says   msg(0:509) voice 1657
+    does   bartender_drink_bought = 1
+           object_move(176:money, 0, 0)
+    then   273 msg(0:513), end
+
+== 0x8031    ; dlgfn_041
+in     objh_167 (173:bartender); pic(82:175)
+from   0x802c.0
+line 0
+    says   msg(0:494) voice 1644
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   276 msg(0:516), 0x802c
+line 1
+    says   msg(0:495) voice 1645
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   277 msg(0:517), 0x802c
+line 2
+    says   msg(0:496) voice 1646
+    then   278 msg(0:498), 0x8032
+line 3
+    says   msg(0:497) voice 1647
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+
+== 0x8032    ; dlgfn_042
+in     objh_167 (173:bartender); pic(82:175)
+from   0x8031.2
+line 0
+    says   msg(0:499) voice 1648
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   280 msg(0:520), 0x802c
+line 1
+    says   msg(0:500) voice 1649
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   281 msg(0:521), 0x802c
+line 2
+    says   msg(0:519) voice 1650
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+line 3
+    says   msg(0:502) voice 1651
+    does   0x802c.0 off
+           0x802c.2 off
+           0x802c.1 on
+           0x802c.3 on
+    then   279 msg(0:518), 0x802c
+line 4  (off at first)
+    says   msg(0:503) voice 1652
+    then   282 msg(0:522), 0x8033
+    on by  objh_082 (85:jewel sack) phase 06 verb 10:Give if current_iobj == 173:bartender
+    on by  objh_167 (173:bartender) phase 06 verb 6:Talk to if bartender_drink_bought == 0 and object_has_attr(171:Tavern, attr6)
+    off by objh_170 (176:money) phase 06 verb 10:Give if current_iobj == 181:street rat
+    off by objh_175 (181:street rat) phase 06 verb 6:Talk to if current_room != 152:Plaza and current_room != 178:Alley and jewels_sold != 0 and object_parent_is(176:money, 1:you)
+
+== 0x8033    ; dlgfn_043
+in     objh_167 (173:bartender); pic(82:175)
+from   0x8032.4
+line 0
+    says   msg(0:523) voice 1658
+    does   0x8033.0 off
+           0x8033.1 off
+           0x8033.2 off
+           0x8033.3 on
+    then   286 msg(0:531), 0x8033
+    off by 0x8033.1
+    off by 0x8033.2
+line 1
+    says   msg(0:524) voice 1659
+    does   0x8033.0 off
+           0x8033.1 off
+           0x8033.2 off
+           0x8033.3 on
+    then   285 msg(0:530), 0x8033
+    off by 0x8033.0
+    off by 0x8033.2
+line 2
+    says   msg(0:525) voice 1660
+    does   0x8033.0 off
+           0x8033.1 off
+           0x8033.2 off
+           0x8033.3 on
+    then   284 msg(0:529), 0x8033
+    off by 0x8033.0
+    off by 0x8033.1
+line 3  (off at first)
+    says   msg(0:526) voice 1661
+    then   283 msg(0:528), 0x802c
+    on by  0x8033.0
+    on by  0x8033.1
+    on by  0x8033.2
+line 4
+    says   msg(0:527) voice 1662
+    then   283 msg(0:528), 0x802c
+
+== 0x8034
+in     objh_082 (85:jewel sack), objh_167 (173:bartender); pic(83:0)
+from   scene 289
+line 0
+    says   msg(0:535) voice 1915
+    then   290 msg(0:539), 0x8035
+line 1
+    says   msg(0:536) voice 1916
+    then   291 msg(0:540), 0x8035
+line 2
+    says   msg(0:537) voice 1917
+    then   290 msg(0:539), 0x8035
+line 3
+    says   msg(0:538) voice 1918
+    then   292 msg(0:541), 0x8035
+
+== 0x8035    ; dlgfn_044
+in     objh_082 (85:jewel sack), objh_167 (173:bartender); pic(83:0)
+from   0x8034.0, 0x8034.1, 0x8034.2, 0x8034.3
+line 0
+    says   msg(0:542) voice 1919
+    does   0x8035.0 off
+           0x8035.1 on
+    then   293 msg(0:550), 0x8035
+line 1  (off at first)
+    says   msg(0:543) voice 1920
+    does   0x8035.1 off
+    then   294 msg(0:551), 0x8035
+    on by  0x8035.0
+line 2
+    says   msg(0:544) voice 1921
+    does   0x8035.2 off
+    then   295 msg(0:552), 0x8035
+line 3
+    says   msg(0:545) voice 1922
+    does   0x8035.3 off
+    then   296 msg(0:553), 0x8035
+line 4
+    says   msg(0:546) voice 1923
+    does   0x8035.4 off
+    then   297 msg(0:554), 298 msg(0:555), 0x8035
+line 5
+    says   msg(0:547) voice 1924
+    does   0x8035.5 off
+           0x8035.6 off
+           0x8035.7 on
+    then   299 msg(0:556), 0x8035
+line 6
+    says   msg(0:548) voice 1925
+    does   0x8035.6 off
+    then   300 msg(0:557), 0x8036
+    off by 0x8035.5
+line 7  (off at first)
+    says   msg(0:549) voice 1926
+    does   0x8035.7 off
+    then   300 msg(0:557), 0x8036
+    on by  0x8035.5
+
+== 0x8036    ; dlgfn_045
+in     objh_082 (85:jewel sack), objh_167 (173:bartender); pic(83:0)
+from   0x8035.6, 0x8035.7
+line 0
+    says   msg(0:558) voice 1927
+    does   0x8036.0 off
+    then   301 msg(0:561), 0x8036
+line 1
+    says   msg(0:559) voice 1928
+    does   0x8036.1 off
+    then   302 msg(0:562), 0x8036
+line 2
+    says   msg(0:560) voice 1929
+    does   0x8036.2 off
+    then   303 msg(0:563), 0x8037
+
+== 0x8037    ; dlgfn_046
+in     objh_082 (85:jewel sack), objh_167 (173:bartender), objh_168 (174:Hugh); pic(83:0)
+from   scene 304, 0x8036.2, 0x8038.3
+line 0
+    says   msg(0:565) voice 1930
+    does   0x8037.0 off
+           0x8037.1 on
+    then   309 msg(0:575), 0x8038
+    off by 0x8038.3 if 0x8038.0 is off and 0x8038.1 is off and 0x8038.2 is off
+line 1  (off at first)
+    says   msg(0:565) voice 1930
+    then   305 msg(0:571), 0x8038
+    on by  0x8037.0
+    off by 0x8038.3 if 0x8038.0 is off and 0x8038.1 is off and 0x8038.2 is off
+line 2
+    says   msg(0:566) voice 1931
+    does   0x8037.2 off
+    then   306 msg(0:572), 0x8037
+line 3
+    says   msg(0:567) voice 1932
+    does   0x8037.3 off
+    then   307 msg(0:573), 0x8037
+line 4
+    says   msg(0:568) voice 1933
+    does   0x8037.4 off
+    then   308 msg(0:574), 0x8037
+line 5  (off at first)
+    says   msg(0:569) voice 1934
+    does   hugh_offered_amulet = 1
+    then   end
+    on by  objh_161 (166:portrait) phase 06 verb 9:Enter if portrait_amulet_taken == 0
+line 6
+    says   msg(0:570) voice 1935
+    then   314 msg(0:584), end
+
+== 0x8038    ; dlgfn_047
+in     objh_082 (85:jewel sack), objh_167 (173:bartender), objh_168 (174:Hugh); pic(83:0)
+from   0x8037.0, 0x8037.1
+line 0
+    says   msg(0:576) voice 1936
+    does   0x8038.0 off
+    then   310 msg(0:580), 0x8038
+line 1
+    says   msg(0:577) voice 1937
+    does   0x8038.1 off
+    then   311 msg(0:581), 0x8038
+line 2
+    says   msg(0:578) voice 1938
+    does   0x8038.2 off
+    then   312 msg(0:582), 0x8038
+line 3
+    says   msg(0:579) voice 1939
+    does   if 0x8038.0 is off and 0x8038.1 is off and 0x8038.2 is off:
+             0x8037.0 off
+             0x8037.1 off
+    then   313 msg(0:583), 0x8037
+
+== 0x8039    ; dlgfn_048
+in     objh_202 (208:Kitchen); pic(83:72)
+from   scene 315
+line 0
+    says   msg(0:586) voice 1696
+    does   0x8039.0 off
+    then   320 msg(0:594), 0x803a
+line 1
+    says   msg(0:432) voice 1697
+    does   0x8039.1 off
+    then   316 msg(0:590), 0x803a
+line 2
+    says   msg(0:587) voice 1698
+    does   0x8039.2 off
+    then   317 msg(0:591), 0x803a
+line 3
+    says   msg(0:588) voice 1699
+    does   0x8039.3 off
+    then   318 msg(0:592), 0x803a
+line 4
+    says   msg(0:589) voice 1700
+    does   0x8039.4 off
+    then   319 msg(0:593), 0x8039
+
+== 0x803a    ; dlgfn_048
+in     objh_202 (208:Kitchen); pic(83:72)
+from   0x8039.0, 0x8039.1, 0x8039.2, 0x8039.3
+line 0
+    says   msg(0:595) voice 1701
+    does   0x803a.0 off
+    then   321 msg(0:598), 0x803a
+line 1
+    says   msg(0:596) voice 1702
+    does   0x803a.1 off
+    then   322 msg(0:599), 0x803b
+line 2
+    says   msg(0:597) voice 1703
+    does   0x803a.2 off
+    then   324 msg(0:603), 325 msg(0:604), 326 msg(0:605), 327 msg(0:606), 328 msg(0:607), 329 msg(0:608), 330 msg(0:609), 331 msg(0:610), end
+
+== 0x803b    ; dlgfn_050
+in     objh_202 (208:Kitchen); pic(83:72)
+from   0x803a.1
+line 0
+    says   msg(0:600) voice 1704
+    then   324 msg(0:603), 325 msg(0:604), 326 msg(0:605), 327 msg(0:606), 328 msg(0:607), 329 msg(0:608), 330 msg(0:609), 331 msg(0:610), end
+line 1
+    says   msg(0:601) voice 1705
+    does   kitchen_work_refused = 1
+    then   323 msg(0:602), end
+
+== 0x803c    ; dlgfn_051
+in     event_10 (timed event 10); pic(83:72)
+from   scene 332
+line 0
+    says   msg(0:613) voice 1706
+    does   0x803c.0 off
+    then   334 msg(0:618), 0x803c
+line 1
+    says   msg(0:614) voice 1707
+    does   0x803c.1 off
+    then   335 msg(0:619), 0x803c
+line 2
+    says   msg(0:615) voice 1708
+    does   0x803c.2 off
+    then   336 msg(0:620), 0x803c
+line 3
+    says   msg(0:616) voice 1709
+    does   0x803c.3 off
+    then   337 msg(0:621), 0x803c
+line 4
+    says   msg(0:617) voice 1710
+    then   338 msg(0:622), end
+
+== 0x803d    ; dlgfn_052
+in     objh_202 (208:Kitchen); pic(83:72)
+from   scene 339
+line 0
+    says   literal(0x80ae1) voice 1711
+    does   0x803d.0 off
+    then   340 msg(0:627), 0x803d
+line 1
+    says   msg(0:624) voice 1712
+    does   0x803d.1 off
+    then   324 msg(0:603), 325 msg(0:604), 326 msg(0:605), 327 msg(0:606), 328 msg(0:607), 329 msg(0:608), 330 msg(0:609), 331 msg(0:610), end
+line 2
+    says   msg(0:625) voice 1713
+    does   kitchen_work_refused = 1
+    then   341 msg(0:628), end
+line 3
+    says   msg(0:626) voice 1714
+    does   kitchen_work_refused = 1
+    then   342 msg(0:629), end
+
+== 0x803e    ; dlgfn_053
+in     objh_213 (219:elf prince); pic(83:173)
+from   scene 344, 0x803f.0
+line 0
+    says   msg(0:632) voice 2127
+    does   0x803e.0 off
+    then   345 msg(0:637), 0x803f
+line 1
+    says   msg(0:633) voice 2128
+    does   0x803e.1 off
+    then   349 msg(0:644), 0x803e
+line 2
+    says   msg(0:634) voice 2129
+    does   0x803e.2 off
+    then   350 msg(0:645), 0x803e
+line 3
+    says   msg(0:635) voice 2130
+    does   0x803e.3 off
+    then   351 msg(0:646), 0x803e
+line 4
+    says   msg(0:636) voice 2131
+    then   352 msg(0:647), end
+
+== 0x803f    ; dlgfn_054
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x803e.0
+line 0
+    says   msg(0:638) voice 2132
+    does   0x803f.0 off
+    then   347 msg(0:642), 0x803e
+line 1
+    says   msg(0:639) voice 2133
+    does   0x803f.1 off
+    then   348 msg(0:643), 0x803f
+line 2
+    says   msg(0:640) voice 2134
+    does   0x803f.2 off
+    then   346 msg(0:641), 0x803f
+
+== 0x8040    ; dlgfn_055
+in     objh_213 (219:elf prince); pic(83:173)
+from   scene 353, scene 387, 0x8043.1, 0x8044.3
+line 0
+    says   msg(0:649) voice 2135
+    does   0x8040.0 off
+           0x8040.1 on
+    then   368 msg(0:678), 0x8044
+    off by 0x8044.3 if 0x8044.0 is off and 0x8044.1 is off and 0x8044.2 is off
+line 1  (off at first)
+    says   msg(0:650) voice 2136
+    then   368 msg(0:678), 0x8044
+    on by  0x8040.0
+    off by 0x8044.3 if 0x8044.0 is off and 0x8044.1 is off and 0x8044.2 is off
+line 2
+    says   msg(0:29) voice 2137
+    does   0x8040.2 off
+    then   356 msg(0:659), 0x8040
+line 3
+    says   msg(0:651) voice 2138
+    does   0x8040.3 off
+    then   355 msg(0:658), 0x8040
+line 4
+    says   msg(0:652) voice 2139
+    does   0x8040.4 off
+    then   357 msg(0:660), 0x8040
+line 5
+    says   msg(0:653) voice 2140
+    does   0x8040.5 off
+    then   358 msg(0:661), 0x8040
+line 6
+    says   msg(0:654) voice 2141
+    does   0x8040.6 off
+    then   359 msg(0:662), 0x8041
+line 7
+    says   msg(0:655) voice 2142
+    does   prince_offer_declined = 1
+    then   354 msg(0:657), end
+    off by 0x8043.1
+line 8  (off at first)
+    says   msg(0:656) voice 2143
+    then   367 msg(0:677), end
+    on by  0x8043.1
+
+== 0x8041
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8040.6
+line 0
+    says   msg(0:663) voice 2144
+    then   360 msg(0:666), 0x8042
+line 1
+    says   msg(0:664) voice 2145
+    then   361 msg(0:667), 0x8042
+line 2
+    says   msg(0:665) voice 2146
+    then   362 msg(0:668), 0x8042
+
+== 0x8042    ; dlgfn_056
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8041.0, 0x8041.1, 0x8041.2
+line 0
+    says   msg(0:669) voice 2147
+    does   0x8042.0 off
+    then   363 msg(0:672), 0x8042
+line 1
+    says   msg(0:670) voice 2148
+    does   0x8042.1 off
+    then   365 msg(0:674), 0x8043
+line 2
+    says   msg(0:671) voice 2149
+    does   prince_distrusts_you = 1
+    then   364 msg(0:673), end
+
+== 0x8043    ; dlgfn_057
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8042.1, 0x8047.0
+line 0
+    says   msg(0:675) voice 2150
+    does   0x8043.0 off
+    then   367 msg(0:677), end
+line 1
+    says   msg(0:676) voice 2151
+    does   0x8040.7 off
+           0x8040.8 on
+    then   366 literal(0x80ae6), 0x8040
+
+== 0x8044    ; dlgfn_058
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8040.0, 0x8040.1, 0x8046.6
+line 0
+    says   msg(0:679) voice 2152
+    does   0x8044.0 off
+    then   369 msg(0:682), 0x8044
+line 1
+    says   msg(0:680) voice 2153
+    does   0x8044.1 off
+           0x8044.2 on
+           0x8049.4 off
+           0x8049.5 on
+           prince_staff_asked = 1
+    then   370 msg(8:1) voice 370, 371 msg(8:11) voice 371, 372 msg(8:12) voice 372, 373 msg(8:13) voice 373, 374 msg(8:14) voice 374, 0x8044
+line 2  (off at first)
+    says   msg(0:681) voice 2154
+    does   0x8044.2 off
+           0x8049.2 on
+           0x8049.5 off
+           prince_staff_reason_asked = 1
+    then   375 msg(8:0) voice 375, 0x8045
+    on by  0x8044.1
+line 3
+    says   msg(0:18) voice 2155
+    does   if 0x8044.0 is off and 0x8044.1 is off and 0x8044.2 is off:
+             0x8040.0 off
+             0x8040.1 off
+    then   366 literal(0x80ae6), 0x8040
+
+== 0x8045
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8044.2
+line 0
+    says   msg(0:683) voice 2156
+    then   376 msg(8:2) voice 376, 377 msg(8:15) voice 377, 0x8046
+line 1
+    says   msg(0:684) voice 2157
+    then   378 msg(8:3) voice 378, 0x8046
+line 2
+    says   msg(0:685) voice 2158
+    then   378 msg(8:3) voice 378, 0x8046
+
+== 0x8046    ; dlgfn_059
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8045.0, 0x8045.1, 0x8045.2
+line 0
+    says   msg(0:686) voice 2159
+    does   0x8046.0 off
+           0x804c.0 off
+           0x8046.3 on
+           0x804c.3 on
+    then   380 msg(8:4) voice 380, 0x8046
+line 1
+    says   msg(0:687) voice 2160
+    does   0x8046.1 off
+    then   381 msg(8:5) voice 381, 0x8046
+line 2
+    says   msg(0:688) voice 2161
+    does   0x8046.2 off
+           0x804c.2 off
+           0x8046.4 on
+           0x804c.4 on
+           0x8049.7 on
+    then   382 msg(8:6) voice 382, 383 msg(8:16) voice 383, 0x8046
+line 3  (off at first)
+    says   msg(0:689) voice 2162
+    does   0x8046.3 off
+           0x8049.3 on
+           0x804c.3 off
+    then   384 msg(8:7) voice 384, 0x8046
+    on by  0x8046.0
+line 4  (off at first)
+    says   msg(0:690) voice 2163
+    does   0x8046.4 off
+           0x804c.4 off
+           0x8046.5 on
+           0x804c.5 on
+           if not object_parent_is(232:gold staff, 219:elf prince):
+             0x8049.16 on
+           if not object_parent_is(192:blue flowers, 219:elf prince):
+             0x8049.17 on
+             if not object_parent_is(165:poetry book, 219:elf prince):
+               0x8049.18 on
+               if not object_parent_is(165:poetry book, 219:elf prince):
+                 if not object_parent_is(192:blue flowers, 219:elf prince):
+                   if not object_parent_is(232:gold staff, 219:elf prince):
+                     0x8049.9 on
+                   else:
+                     0x8049.15 on
+                 elif not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.13 on
+                 else:
+                   0x8049.11 on
+               elif not object_parent_is(192:blue flowers, 219:elf prince):
+                 if not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.14 on
+                 else:
+                   0x8049.12 on
+               else:
+                 0x8049.10 on
+             elif not object_parent_is(192:blue flowers, 219:elf prince):
+               if not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.14 on
+               else:
+                 0x8049.12 on
+             else:
+               0x8049.10 on
+           elif not object_parent_is(165:poetry book, 219:elf prince):
+             0x8049.18 on
+             if not object_parent_is(165:poetry book, 219:elf prince):
+               if not object_parent_is(192:blue flowers, 219:elf prince):
+                 if not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.9 on
+                 else:
+                   0x8049.15 on
+               elif not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.13 on
+               else:
+                 0x8049.11 on
+             elif not object_parent_is(192:blue flowers, 219:elf prince):
+               if not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.14 on
+               else:
+                 0x8049.12 on
+             else:
+               0x8049.10 on
+           else:
+             0x8049.10 on
+    then   385 msg(8:8) voice 385, 0x8046
+    on by  0x8046.2
+line 5  (off at first)
+    says   msg(0:691) voice 2164
+    does   0x8046.5 off
+    then   386 msg(8:9) voice 386, 0x8046
+    on by  0x8046.4
+line 6
+    says   msg(0:692) voice 2165
+    does   if 0x8046.0 is off and 0x8046.1 is off and 0x8046.2 is off and 0x8046.3 is off and 0x8046.4 is off and 0x8046.5 is off:
+             0x8049.2 off
+             0x8049.5 off
+    then   379 literal(0x810fc) voice 379, 0x8044
+
+== 0x8047    ; dlgfn_060
+in     objh_213 (219:elf prince); pic(83:173)
+from   scene 388
+line 0
+    says   msg(0:695) voice 2166
+    does   prince_distrusts_you = 0
+    then   390 msg(0:700), 0x8043
+line 1
+    says   msg(0:696) voice 2167
+    does   prince_distrusts_you = 1
+           0x8047.1 off
+    then   391 msg(0:701), 0x8047
+line 2
+    says   msg(0:697) voice 2168
+    does   prince_distrusts_you = 1
+           0x8047.2 off
+    then   392 msg(0:702), 0x8048
+line 3
+    says   msg(0:698) voice 2169
+    does   prince_distrusts_you = 1
+    then   389 msg(0:699), end
+
+== 0x8048
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8047.2
+line 0
+    says   msg(0:703) voice 2170
+    then   393 msg(0:705), end
+line 1
+    says   msg(0:704) voice 2171
+    then   394 msg(0:706), end
+line 2
+    says   literal(0x80af3) voice 2172
+    then   389 msg(0:699), end
+
+== 0x8049    ; dlgfn_061
+in     objh_213 (219:elf prince); pic(83:173)
+from   scene 395, 0x804c.6
+line 0  (off at first)
+    says   msg(0:708) voice 2173
+    does   0x8049.0 off
+           0x8049.1 on
+    then   407 msg(0:737), 0x8049
+    on by  event_13 (timed event 13) if current_room == 233:Campsite
+line 1  (off at first)
+    says   msg(0:709) voice 2174
+    does   0x8049.1 off
+    then   408 msg(0:738), 0x8049
+    on by  0x8049.0
+line 2  (off at first)
+    says   msg(0:710) voice 2175
+    then   396 msg(0:726), 0x804c
+    on by  0x8044.2
+    on by  0x8049.5
+    on by  0x804a.1
+    off by 0x8046.6 if 0x8046.0 is off and 0x8046.1 is off and 0x8046.2 is off and 0x8046.3 is off and 0x8046.4 is off and 0x8046.5 is off
+    off by 0x804c.5
+    off by 0x804c.6 if 0x804c.0 is off and 0x804c.1 is off and 0x804c.2 is off and 0x804c.3 is off and 0x804c.4 is off and 0x804c.5 is off
+line 3  (off at first)
+    says   msg(0:711) voice 2176
+    does   0x8049.3 off
+    then   409 msg(0:739), 0x8049
+    on by  0x8046.3
+    on by  0x804c.3
+    off by event_12 (timed event 12) if current_room == 233:Campsite
+line 4
+    says   msg(0:712) voice 2177
+    does   0x8049.4 off
+    then   432 msg(0:759), 0x804a
+    off by 0x8044.1
+    off by 0x804a.1
+line 5  (off at first)
+    says   msg(0:713) voice 2178
+    does   0x8049.5 off
+           0x8049.2 on
+           prince_staff_reason_asked = 1
+    then   438 msg(8:0) voice 375, 0x804b
+    on by  0x8044.1
+    off by 0x8044.2
+    off by 0x8046.6 if 0x8046.0 is off and 0x8046.1 is off and 0x8046.2 is off and 0x8046.3 is off and 0x8046.4 is off and 0x8046.5 is off
+    off by 0x804c.6 if 0x804c.0 is off and 0x804c.1 is off and 0x804c.2 is off and 0x804c.3 is off and 0x804c.4 is off and 0x804c.5 is off
+line 6  (off at first)
+    says   msg(0:714) voice 2179
+    does   0x8049.6 off
+    then   410 msg(0:740), 0x8049
+    on by  event_12 (timed event 12) if current_room == 233:Campsite
+line 7  (off at first)
+    says   msg(0:715) voice 2180
+    does   0x8049.7 off
+           0x8049.8 on
+    then   405 msg(0:735), 0x8049
+    on by  0x8046.2
+    on by  0x804c.2
+line 8  (off at first)
+    says   msg(0:716) voice 2181
+    does   0x8049.8 off
+    then   406 msg(0:736), 0x8049
+    on by  0x8049.7
+line 9  (off at first)
+    says   msg(0:717) voice 2182
+    then   411 msg(0:741), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 10  (off at first)
+    says   msg(0:717) voice 2182
+    then   414 msg(0:744), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and not object_parent_is(232:gold staff, 219:elf prince) and object_parent_is(192:blue flowers, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and not object_parent_is(232:gold staff, 219:elf prince) and current_dobj == 192:blue flowers and object_parent_is(165:poetry book, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers and object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 11  (off at first)
+    says   msg(0:717) voice 2182
+    then   415 msg(0:745), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff and object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 12  (off at first)
+    says   msg(0:717) voice 2182
+    then   416 msg(0:746), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(192:blue flowers, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and not object_parent_is(192:blue flowers, 219:elf prince) and current_dobj == 232:gold staff and object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 13  (off at first)
+    says   msg(0:717) voice 2182
+    then   413 msg(0:743), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers and not object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 14  (off at first)
+    says   msg(0:717) voice 2182
+    then   412 msg(0:742), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and not object_parent_is(232:gold staff, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book and not object_parent_is(232:gold staff, 219:elf prince) and not object_parent_is(192:blue flowers, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 15  (off at first)
+    says   msg(0:717) voice 2182
+    then   417 msg(0:747), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince) and object_parent_is(232:gold staff, 219:elf prince)
+    on by  objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff and not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 16  (off at first)
+    says   msg(0:718) voice 2189
+    does   0x8049.16 off
+    then   402 msg(0:732), 0x8049
+    on by  0x8046.4 if not object_parent_is(232:gold staff, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(232:gold staff, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 232:gold staff
+line 17  (off at first)
+    says   msg(0:719) voice 2190
+    does   0x8049.17 off
+    then   403 msg(0:733), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 192:blue flowers
+line 18  (off at first)
+    says   msg(0:720) voice 2191
+    does   0x8049.18 off
+           0x8049.19 on
+    then   404 msg(0:734), 0x8049
+    on by  0x8046.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x8046.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if not object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    on by  0x804c.4 if object_parent_is(192:blue flowers, 219:elf prince) and not object_parent_is(165:poetry book, 219:elf prince)
+    off by objh_213 (219:elf prince) phase 04 verb 10:Give if object_has_attr(219:elf prince, attr6) and current_dobj == 165:poetry book
+line 19  (off at first)
+    says   msg(0:721) voice 2192
+    does   0x8049.19 off
+    then   401 msg(0:731), 0x8049
+    on by  0x8049.18
+line 20
+    says   msg(0:722) voice 2193
+    does   0x8049.20 off
+    then   398 msg(0:728), 0x8049
+line 21
+    says   msg(0:723) voice 2194
+    does   0x8049.21 off
+    then   397 msg(0:727), 0x8049
+    off by event_13 (timed event 13) if current_room == 233:Campsite
+line 22  (off at first)
+    says   msg(0:724) voice 2195
+    does   0x8049.22 off
+    then   399 msg(0:729), 0x8049
+    on by  event_11 (timed event 11) if campfire_step == 0 and current_room == 233:Campsite and old campfire_step <= 4 and old campfire_step in (0)
+    on by  event_11 (timed event 11) if old campfire_step <= 4 and old campfire_step in (0) and campfire_step != 0
+line 23
+    says   msg(0:725) voice 2196
+    then   400 msg(0:730), end
+
+== 0x804a    ; dlgfn_062
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8049.4
+line 0
+    says   msg(0:680) voice 2197
+    does   0x804a.0 off
+           0x804a.1 on
+           prince_staff_asked = 1
+    then   433 msg(8:1) voice 370, 434 msg(8:11) voice 371, 435 msg(8:12) voice 372, 436 msg(8:13) voice 373, 437 msg(8:14) voice 374, 0x804a
+line 1  (off at first)
+    says   msg(0:681) voice 2154
+    does   0x804a.1 off
+           0x8049.4 off
+           0x8049.2 on
+           prince_staff_reason_asked = 1
+    then   438 msg(8:0) voice 375, 0x804b
+    on by  0x804a.0
+
+== 0x804b
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8049.5, 0x804a.1
+line 0
+    says   msg(0:683) voice 2156
+    then   439 msg(8:2) voice 376, 440 msg(8:15) voice 377, 0x804c
+line 1
+    says   msg(0:684) voice 2157
+    then   441 msg(8:3) voice 378, 0x804c
+line 2
+    says   msg(0:685) voice 2158
+    then   441 msg(8:3) voice 378, 0x804c
+
+== 0x804c    ; dlgfn_063
+in     objh_213 (219:elf prince); pic(83:173)
+from   0x8049.2, 0x804b.0, 0x804b.1, 0x804b.2
+line 0
+    says   msg(0:686) voice 2159
+    does   0x804c.0 off
+           0x804c.3 on
+    then   443 msg(8:4) voice 380, 0x804c
+    off by 0x8046.0
+line 1
+    says   msg(0:687) voice 2160
+    does   0x804c.1 off
+    then   444 msg(8:5) voice 381, 0x804c
+line 2
+    says   msg(0:688) voice 2161
+    does   0x804c.2 off
+           0x804c.4 on
+           0x8049.7 on
+    then   445 msg(8:6) voice 382, 446 msg(8:16) voice 383, 0x804c
+    off by 0x8046.2
+line 3  (off at first)
+    says   msg(0:689) voice 2162
+    does   0x804c.3 off
+           0x8049.3 on
+    then   447 msg(8:7) voice 384, 0x804c
+    on by  0x8046.0
+    on by  0x804c.0
+    off by 0x8046.3
+line 4  (off at first)
+    says   msg(0:690) voice 2163
+    does   0x804c.4 off
+           0x804c.5 on
+           if not object_parent_is(232:gold staff, 219:elf prince):
+             0x8049.16 on
+           if not object_parent_is(192:blue flowers, 219:elf prince):
+             0x8049.17 on
+             if not object_parent_is(165:poetry book, 219:elf prince):
+               0x8049.18 on
+               if not object_parent_is(165:poetry book, 219:elf prince):
+                 if not object_parent_is(192:blue flowers, 219:elf prince):
+                   if not object_parent_is(232:gold staff, 219:elf prince):
+                     0x8049.9 on
+                   else:
+                     0x8049.15 on
+                 elif not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.13 on
+                 else:
+                   0x8049.11 on
+               elif not object_parent_is(192:blue flowers, 219:elf prince):
+                 if not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.14 on
+                 else:
+                   0x8049.12 on
+               else:
+                 0x8049.10 on
+             elif not object_parent_is(192:blue flowers, 219:elf prince):
+               if not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.14 on
+               else:
+                 0x8049.12 on
+             else:
+               0x8049.10 on
+           elif not object_parent_is(165:poetry book, 219:elf prince):
+             0x8049.18 on
+             if not object_parent_is(165:poetry book, 219:elf prince):
+               if not object_parent_is(192:blue flowers, 219:elf prince):
+                 if not object_parent_is(232:gold staff, 219:elf prince):
+                   0x8049.9 on
+                 else:
+                   0x8049.15 on
+               elif not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.13 on
+               else:
+                 0x8049.11 on
+             elif not object_parent_is(192:blue flowers, 219:elf prince):
+               if not object_parent_is(232:gold staff, 219:elf prince):
+                 0x8049.14 on
+               else:
+                 0x8049.12 on
+             else:
+               0x8049.10 on
+           else:
+             0x8049.10 on
+    then   448 msg(8:8) voice 385, 0x804c
+    on by  0x8046.2
+    on by  0x804c.2
+    off by 0x8046.4
+line 5  (off at first)
+    says   msg(0:691) voice 2164
+    does   0x8049.2 off
+           0x804c.5 off
+    then   449 msg(8:9) voice 386, 0x804c
+    on by  0x8046.4
+    on by  0x804c.4
+line 6
+    says   msg(0:692) voice 2165
+    does   if 0x804c.0 is off and 0x804c.1 is off and 0x804c.2 is off and 0x804c.3 is off and 0x804c.4 is off and 0x804c.5 is off:
+             0x8049.2 off
+             0x8049.5 off
+    then   442 literal(0x810fc) voice 379, 0x8049
+
+== 0x804d    ; dlgfn_064
+in     objh_213 (219:elf prince); pic(83:173)
+from   scene 451
+line 0
+    says   msg(0:762) voice 2209
+    does   0x804d.0 off
+    then   454 msg(0:769), 0x804d
+    off by 0x805d.0
+line 1
+    says   msg(0:763) voice 2210
+    does   0x804d.1 off
+    then   455 msg(0:770), 0x804d
+    off by objh_265 (271:vines) phase 06 verb 70:Cut if dwarf_girl_freed == 0 and princess_playing != 0
+line 2  (off at first)
+    says   msg(0:763) voice 2210
+    does   0x804d.2 off
+    then   456 msg(0:771), 0x804d
+    on by  objh_265 (271:vines) phase 06 verb 70:Cut if dwarf_girl_freed == 0 and princess_playing != 0 and 0x804d.1 is on
+line 3
+    says   msg(0:764) voice 2212
+    does   0x804d.3 off
+    then   457 msg(0:772), 0x804d
+line 4  (off at first)
+    says   msg(0:765) voice 2213
+    does   0x804d.4 off
+           prince_fetches_crystal = 1
+    then   458 msg(0:773), end
+    on by  objh_268 (274:Tytan's Lair) phase 0D,19 if object_parent_is(278:crystal fragment, 275:tree)
+    off by objh_268 (274:Tytan's Lair) phase 0F
+line 5
+    says   msg(0:766) voice 2214
+    does   0x804d.5 off
+    then   452 msg(0:768), 0x804d
+line 6
+    says   msg(0:767) voice 2215
+    then   453 literal(0x80aff), end
+
+== 0x804e    ; dlgfn_065
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   scene 459, scene 462, 0x804f.5, 0x8050.4, 0x8051.5, 0x8054.9
+line 0
+    says   literal(0x80a59) voice 2385
+    does   0x804e.0 off
+           0x804e.1 on
+    then   467 msg(0:791), 0x804f
+    off by 0x804f.5 if 0x804f.0 is off and 0x804f.1 is off and 0x804f.2 is off and 0x804f.3 is off and 0x804f.4 is off
+line 1  (off at first)
+    says   literal(0x80a59) voice 2386
+    then   468 msg(0:792), 0x804f
+    on by  0x804e.0
+    off by 0x804f.5 if 0x804f.0 is off and 0x804f.1 is off and 0x804f.2 is off and 0x804f.3 is off and 0x804f.4 is off
+line 2
+    says   msg(0:778) voice 2387
+    does   0x804e.2 off
+           0x804e.3 on
+    then   518 msg(0:877), 0x804e
+line 3  (off at first)
+    says   msg(0:779) voice 2388
+    does   0x804e.3 off
+           0x804e.4 on
+    then   488 msg(0:830), 489 msg(0:831), 0x804e
+    on by  0x804e.2
+line 4  (off at first)
+    says   msg(0:780) voice 2389
+    does   0x804e.4 off
+    then   463 msg(0:787), 0x804e
+    on by  0x804e.3
+line 5
+    says   msg(0:781) voice 2390
+    then   475 msg(0:804), 0x8050
+    off by 0x8050.4 if 0x8050.0 is off and 0x8050.1 is off and 0x8050.2 is off and 0x8050.3 is off
+line 6
+    says   msg(0:782) voice 2391
+    then   481 msg(0:815), 0x8051
+    off by 0x8051.5 if 0x8051.0 is off and 0x8051.1 is off and 0x8051.2 is off and 0x8051.3 is off and 0x8051.4 is off
+line 7
+    says   msg(0:783) voice 2392
+    then   492 msg(0:834), 0x8053
+    off by 0x8054.9 if 0x8054.0 is off and 0x8053.0 is off and 0x8053.1 is off and 0x8053.2 is off and 0x8053.3 is off and 0x8054.2 is off and 0x8054.3 is off and 0x8054.4 is off and 0x8054.5 is off and 0x8054.6 is off and 0x8054.7 is off and 0x8054.8 is off
+line 8
+    says   msg(0:784) voice 2393
+    does   0x804e.8 off
+    then   465 msg(0:789), 0x804e
+line 9
+    says   msg(0:785) voice 2394
+    does   0x804e.9 off
+    then   466 msg(0:790), 0x804e
+line 10
+    says   msg(0:786) voice 2395
+    then   464 msg(0:788), end
+
+== 0x804f    ; dlgfn_066
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x804e.0, 0x804e.1
+line 0
+    says   literal(0x80b07) voice 2396
+    does   0x804f.0 off
+    then   470 msg(0:799), 0x804f
+line 1
+    says   msg(0:793) voice 2397
+    does   0x804f.1 off
+           0x804f.2 on
+    then   471 msg(0:800), 0x804f
+line 2  (off at first)
+    says   msg(0:794) voice 2398
+    does   0x804f.2 off
+           0x804f.3 on
+    then   472 msg(0:801), 0x804f
+    on by  0x804f.1
+line 3  (off at first)
+    says   msg(0:795) voice 2399
+    does   0x804f.3 off
+           0x804f.4 on
+    then   473 msg(0:802), 0x804f
+    on by  0x804f.2
+line 4  (off at first)
+    says   msg(0:796) voice 2400
+    does   0x804f.4 off
+    then   474 msg(0:803), 0x804f
+    on by  0x804f.3
+line 5
+    says   msg(0:797) voice 2401
+    does   if 0x804f.0 is off and 0x804f.1 is off and 0x804f.2 is off and 0x804f.3 is off and 0x804f.4 is off:
+             0x804e.0 off
+             0x804e.1 off
+    then   469 msg(0:798), 0x804e
+
+== 0x8050    ; dlgfn_067
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x804e.5
+line 0
+    says   msg(0:805) voice 2402
+    does   0x8050.0 off
+           0x8050.1 on
+    then   477 msg(0:811), 0x8050
+line 1  (off at first)
+    says   msg(0:806) voice 2403
+    does   0x8050.1 off
+    then   478 msg(0:812), 0x8050
+    on by  0x8050.0
+line 2
+    says   msg(0:807) voice 2404
+    does   0x8050.2 off
+           0x8050.3 on
+    then   479 msg(0:813), 0x8050
+line 3  (off at first)
+    says   msg(0:808) voice 2405
+    does   0x8050.3 off
+    then   480 msg(0:814), 0x8050
+    on by  0x8050.2
+line 4
+    says   msg(0:809) voice 2406
+    does   if 0x8050.0 is off and 0x8050.1 is off and 0x8050.2 is off and 0x8050.3 is off:
+             0x804e.5 off
+    then   476 msg(0:810), 0x804e
+
+== 0x8051    ; dlgfn_068
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x804e.6, 0x8052.0, 0x8052.2
+line 0
+    says   msg(0:816) voice 2407
+    does   0x8051.0 off
+    then   483 msg(0:822), 0x8051
+line 1
+    says   msg(0:817) voice 2408
+    does   0x8051.1 off
+           0x8051.2 on
+    then   484 msg(0:823), 0x8051
+line 2  (off at first)
+    says   msg(0:818) voice 2409
+    does   0x8051.2 off
+    then   485 msg(0:824), 0x8052
+    on by  0x8051.1
+line 3
+    says   msg(0:265) voice 2410
+    does   0x8051.3 off
+    then   490 msg(0:832), 0x8051
+line 4
+    says   msg(0:819) voice 2411
+    does   0x8051.4 off
+    then   491 msg(0:833), 0x8051
+line 5
+    says   msg(0:820) voice 2412
+    does   if 0x8051.0 is off and 0x8051.1 is off and 0x8051.2 is off and 0x8051.3 is off and 0x8051.4 is off:
+             0x804e.6 off
+    then   482 msg(0:821), 0x804e
+
+== 0x8052    ; dlgfn_069
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x8051.2
+line 0
+    says   msg(0:825) voice 2413
+    then   487 msg(0:829), 0x8051
+line 1
+    says   msg(0:826) voice 2414
+    does   zifnab_insulted = 1
+    then   486 msg(0:828), end
+line 2
+    says   msg(0:827) voice 2415
+    then   487 msg(0:829), 0x8051
+
+== 0x8053    ; dlgfn_070
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x804e.7
+line 0
+    says   msg(0:835) voice 2416
+    does   0x8053.0 off
+    then   493 msg(0:839), 0x8053
+line 1
+    says   msg(0:836) voice 2417
+    does   0x8053.1 off
+    then   494 msg(0:840), 0x8053
+line 2
+    says   literal(0x80b0d) voice 2418
+    does   0x8053.2 off
+           0x8053.3 on
+    then   495 msg(0:841), 0x8053
+line 3  (off at first)
+    says   msg(0:837) voice 2419
+    does   0x8053.3 off
+    then   496 literal(0x80b18), 0x8053
+    on by  0x8053.2
+line 4
+    says   msg(0:838) voice 2420
+    then   497 msg(0:842), 0x8054
+
+== 0x8054    ; dlgfn_071
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x8053.4, 0x8055.4
+line 0
+    says   msg(0:843) voice 2421
+    does   0x8054.0 off
+           0x8054.3 on
+           0x8054.7 on
+           0x8054.8 on
+    then   500 msg(0:855), 0x8054
+line 1
+    says   msg(0:844) voice 2422
+    does   0x8054.1 off
+    then   499 msg(0:854), 0x8054
+line 2
+    says   msg(0:845) voice 2423
+    then   501 msg(0:856), 0x8055
+    off by 0x8055.4 if 0x8055.0 is off and 0x8055.1 is off and 0x8055.2 is off and 0x8055.3 is off
+line 3  (off at first)
+    says   msg(0:846) voice 2424
+    does   0x8054.3 off
+           0x8054.4 on
+    then   510 msg(0:869), 0x8054
+    on by  0x8054.0
+line 4  (off at first)
+    says   msg(0:847) voice 2425
+    does   0x8054.4 off
+           0x8054.5 on
+           0x8054.6 on
+    then   511 msg(0:870), 512 msg(0:871), 513 msg(0:872), 514 msg(0:873), 515 msg(0:874), 0x8054
+    on by  0x8054.3
+line 5  (off at first)
+    says   msg(0:848) voice 2426
+    does   0x8054.5 off
+    then   516 msg(0:875), 517 msg(0:876), 0x8054
+    on by  0x8054.4
+line 6  (off at first)
+    says   msg(0:849) voice 2427
+    does   0x8054.6 off
+    then   498 msg(0:853), 0x8054
+    on by  0x8054.4
+line 7  (off at first)
+    says   msg(0:850) voice 2428
+    does   0x8054.7 off
+    then   508 msg(0:867), 0x8054
+    on by  0x8054.0
+line 8  (off at first)
+    says   msg(0:851) voice 2429
+    does   0x8054.8 off
+    then   509 msg(0:868), 0x8054
+    on by  0x8054.0
+line 9
+    says   msg(0:852) voice 2430
+    does   if 0x8054.0 is off and 0x8053.0 is off and 0x8053.1 is off and 0x8053.2 is off and 0x8053.3 is off and 0x8054.2 is off and 0x8054.3 is off and 0x8054.4 is off and 0x8054.5 is off and 0x8054.6 is off and 0x8054.7 is off and 0x8054.8 is off:
+             0x804e.7 off
+    then   482 msg(0:821), 0x804e
+
+== 0x8055    ; dlgfn_072
+in     objh_192 (198:Dragon Lair), objh_194 (200:Zifnab); pic(84:0)
+from   0x8054.2
+line 0
+    says   msg(0:857) voice 2431
+    does   0x8055.0 off
+           0x8055.1 on
+    then   505 msg(0:864), 0x8055
+line 1  (off at first)
+    says   msg(0:858) voice 2432
+    does   0x8055.1 off
+    then   506 msg(0:865), 507 msg(0:866), 0x8055
+    on by  0x8055.0
+line 2
+    says   msg(0:859) voice 2433
+    does   0x8055.2 off
+    then   504 msg(0:863), 0x8055
+line 3
+    says   msg(0:860) voice 2434
+    does   0x8055.3 off
+    then   503 msg(0:862), 0x8055
+line 4
+    says   msg(0:861) voice 2435
+    does   if 0x8055.0 is off and 0x8055.1 is off and 0x8055.2 is off and 0x8055.3 is off:
+             0x8054.2 off
+    then   502 literal(0x80a4c), 0x8054
+
+== 0x8056
+in     event_17 (timed event 17); pic(84:0)
+from   scene 520
+line 0
+    says   msg(0:885) voice 2436
+    then   526 msg(0:886), 527 msg(0:887), 528 msg(0:888), end
+
+== 0x8057    ; dlgfn_073
+in     objh_194 (200:Zifnab); pic(84:0)
+from   scene 529
+line 0
+    says   msg(0:890) voice 2437
+    does   0x8057.0 off
+           0x8057.1 on
+           0x8057.2 on
+    then   530 msg(0:898), 0x8057
+line 1  (off at first)
+    says   msg(0:891) voice 2438
+    does   0x8057.1 off
+    then   531 msg(0:899), 0x8057
+    on by  0x8057.0
+line 2  (off at first)
+    says   msg(0:892) voice 2439
+    does   0x8057.2 off
+    then   532 msg(0:900), 0x8057
+    on by  0x8057.0
+line 3
+    says   msg(0:893) voice 2440
+    does   0x8057.3 off
+    then   533 msg(0:901), 0x8057
+line 4
+    says   msg(0:894) voice 2441
+    does   0x8057.4 off
+    then   534 msg(0:902), 535 msg(0:903), 0x8057
+line 5
+    says   msg(0:895) voice 2442
+    does   0x8057.5 off
+    then   536 msg(0:904), 0x8057
+line 6
+    says   msg(0:896) voice 2443
+    does   0x8057.6 off
+           0x8057.7 on
+    then   537 msg(0:905), 0x8057
+line 7  (off at first)
+    says   msg(0:897) voice 2444
+    does   0x8057.7 off
+    then   538 msg(0:906), 539 msg(0:907), end
+    on by  0x8057.6
+
+== 0x8058    ; dlgfn_074
+in     objh_194 (200:Zifnab); pic(84:0)
+from   scene 540, scene 541
+line 0
+    says   msg(0:910) voice 2445
+    does   0x8058.0 off
+    then   544 msg(0:919), 0x8058
+line 1
+    says   msg(0:911) voice 2446
+    does   0x8058.1 off
+           0x8058.2 on
+    then   545 msg(0:920), 0x8058
+line 2  (off at first)
+    says   msg(0:912) voice 2447
+    does   0x8058.3 on
+           0x8058.4 on
+           0x8058.2 off
+    then   546 msg(0:921), 0x8058
+    on by  0x8058.1
+line 3  (off at first)
+    says   msg(0:913) voice 2448
+    does   0x8058.3 off
+    then   547 msg(0:922), 0x8058
+    on by  0x8058.2
+line 4  (off at first)
+    says   msg(0:914) voice 2449
+    does   0x8058.5 on
+           0x8058.4 off
+    then   548 msg(0:923), 549 msg(0:924), 550 msg(0:925), 0x8058
+    on by  0x8058.2
+line 5  (off at first)
+    says   msg(0:915) voice 2450
+    does   0x8058.5 off
+    then   551 msg(0:926), 552 msg(0:927), 0x8058
+    on by  0x8058.4
+line 6
+    says   msg(0:916) voice 2451
+    does   0x8058.7 on
+           0x8058.6 off
+    then   543 msg(0:918), end
+line 7  (off at first)
+    says   literal(0x80b26) voice 2452
+    then   542 msg(0:917), end
+    on by  0x8058.6
+
+== 0x8059    ; dlgfn_075
+in     objh_205 (211:elf child); pic(83:121)
+from   scene 553
+line 0
+    says   msg(0:929) voice 1826
+    does   0x8059.0 off
+    then   554 msg(0:942), 0x8059
+line 1
+    says   msg(0:930) voice 1827
+    does   0x8059.1 off
+           0x8059.2 on
+    then   555 msg(0:943), 0x8059
+line 2  (off at first)
+    says   msg(0:931) voice 1828
+    does   0x8059.2 off
+    then   558 msg(0:946), 0x8059
+    on by  0x8059.1
+line 3
+    says   msg(0:932) voice 1829
+    does   0x8059.3 off
+    then   556 msg(0:944), 0x8059
+line 4
+    says   msg(0:933) voice 1830
+    does   0x8059.4 off
+    then   557 msg(0:945), 0x8059
+line 5
+    says   msg(0:934) voice 1831
+    does   0x8059.5 off
+           0x8059.6 on
+    then   559 msg(0:947), 0x8059
+line 6  (off at first)
+    says   msg(0:935) voice 1832
+    does   0x8059.6 off
+    then   560 msg(0:948), 0x8059
+    on by  0x8059.5
+line 7
+    says   msg(0:936) voice 1833
+    does   0x8059.7 off
+    then   561 msg(0:949), end
+line 8
+    says   msg(0:937) voice 1834
+    does   0x8059.8 off
+           0x8059.9 on
+    then   562 msg(0:950), 0x8059
+line 9  (off at first)
+    says   msg(0:938) voice 1835
+    then   562 msg(0:950), 0x8059
+    on by  0x8059.8
+line 10
+    says   msg(0:939) voice 1836
+    does   0x8059.10 off
+           0x8059.11 on
+    then   563 msg(0:951), 0x8059
+line 11  (off at first)
+    says   msg(0:940) voice 1837
+    does   0x8059.11 off
+    then   564 msg(0:952), 0x8059
+    on by  0x8059.10
+line 12
+    says   msg(0:941) voice 1838
+    then   565 msg(0:953), end
+
+== 0x805a    ; dlgfn_076
+in     objh_229 (235:human princess); pic(83:208)
+from   scene 567, scene 568, 0x805c.1, 0x805d.1, 0x805d.4, 0x805d.5
+line 0
+    says   msg(0:957) voice 2216
+    does   0x805a.0 off
+    then   573 msg(0:972), 0x805a
+line 1
+    says   msg(0:958) voice 2217
+    does   0x805a.1 off
+    then   574 msg(0:973), 0x805a
+line 2
+    says   msg(0:959) voice 2218
+    then   575 msg(0:974), 0x805d
+line 3
+    says   msg(0:960) voice 2219
+    does   0x805a.3 off
+    then   581 msg(0:985), 0x805a
+line 4
+    says   msg(0:961) voice 2220
+    does   0x805a.4 off
+           if not object_parent_is(146:book of Pryan, 235:human princess):
+             0x805d.3 on
+    then   580 msg(0:984), 0x805a
+line 5
+    says   msg(0:962) voice 2221
+    does   0x805a.5 off
+    then   582 msg(0:986), 583 msg(0:987), 0x805a
+line 6
+    says   msg(0:963) voice 2222
+    does   0x805a.6 off
+    then   584 msg(0:988), 0x805a
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and current_dobj == 224:toadstools and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 252:pink plant
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 261:nut meat
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 273:herbs
+line 7
+    says   msg(0:964) voice 2223
+    then   585 literal(0x80b35), end
+
+== 0x805b    ; dlgfn_077
+in     objh_229 (235:human princess); pic(83:208)
+from   scene 0x805b
+line 0
+    says   msg(0:966) voice 2224
+    does   princess_playing = 0
+           verb_menu_remove(235:human princess, 20:Listen)
+           event_remove(15)
+    then   570 msg(0:968), end
+line 1
+    says   msg(0:967) voice 2225
+    then   end
+
+== 0x805c    ; dlgfn_078
+in     objh_229 (235:human princess); pic(83:208)
+from   scene 569, 0x805d.3
+line 0
+    says   msg(0:969) voice 2226
+    does   princess_playing = 1
+           verb_menu_add(235:human princess, 20:Listen)
+           if princess_cured == 0:
+             event_set(15, 2)
+    then   571 msg(0:971), end
+line 1
+    says   msg(0:970) voice 2227
+    then   572 literal(0x80a4c), 0x805a
+
+== 0x805d    ; dlgfn_079
+in     objh_229 (235:human princess); pic(83:208)
+from   0x805a.2
+line 0
+    says   msg(0:975) voice 2228
+    does   0x805d.0 off
+           party_add?(235:human princess)
+           object_move(235:human princess, 0, 0)
+           princess_joined = 1
+           0x804d.0 off
+    then   577 msg(0:981), end
+line 1
+    says   msg(0:976) voice 2229
+    does   0x805d.1 off
+    then   578 msg(0:982), 0x805a
+    off by 0x805d.3
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and current_dobj == 146:book of Pryan and prince_joined != 0
+line 2  (off at first)
+    says   msg(0:977) voice 2230
+    does   princess_playing = 1
+           verb_menu_add(235:human princess, 20:Listen)
+           if princess_cured == 0:
+             event_set(15, 2)
+    then   571 msg(0:971), end
+    on by  0x805d.3
+    on by  objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and current_dobj == 146:book of Pryan and prince_joined != 0
+line 3  (off at first)
+    says   msg(0:978) voice 2231
+    does   0x805d.3 off
+           object_move(146:book of Pryan, 235:human princess, 0)
+           0x805d.2 on
+           0x805d.1 off
+           0x805d.3 off
+    then   569 msg(0:965), 0x805c
+    on by  0x805a.4 if not object_parent_is(146:book of Pryan, 235:human princess)
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and current_dobj == 146:book of Pryan and prince_joined != 0
+line 4
+    says   msg(0:979) voice 2232
+    does   0x805d.4 off
+    then   579 msg(0:983), 0x805a
+line 5
+    says   msg(0:980) voice 2233
+    then   576 literal(0x80a4c), 0x805a
+
+== 0x805e    ; dlgfn_080
+in     objh_265 (271:vines); pic(84:125)
+from   scene 587
+line 0
+    says   msg(0:991) voice 1745
+    does   0x805e.0 off
+    then   588 msg(0:997), 0x805e
+line 1
+    says   msg(0:992) voice 1746
+    does   0x805e.1 off
+    then   589 msg(0:998), 0x805e
+line 2
+    says   msg(0:993) voice 1747
+    then   590 msg(0:999), 594 msg(0:1003), 0x805f
+line 3
+    says   msg(0:994) voice 1748
+    does   0x805e.3 off
+    then   591 msg(0:1000), 0x805e
+line 4
+    says   msg(0:995) voice 1749
+    does   0x805e.4 off
+    then   592 msg(0:1001), 0x805e
+line 5
+    says   msg(0:996) voice 1750
+    then   593 msg(0:1002), 594 msg(0:1003), 0x805f
+
+== 0x805f    ; dlgfn_081
+in     objh_265 (271:vines); pic(84:125)
+from   0x805e.2, 0x805e.5
+line 0
+    says   msg(0:1004) voice 1751
+    then   595 msg(0:1007), 0x8060
+line 1
+    says   msg(0:1005) voice 1752
+    does   0x805f.1 off
+    then   596 msg(0:1008), 0x805f
+line 2
+    says   msg(0:1006) voice 1753
+    does   0x805f.2 off
+    then   597 msg(0:1009), 0x805f
+
+== 0x8060    ; dlgfn_082
+in     event_18 (timed event 18), objh_265 (271:vines); pic(84:125)
+from   0x805f.0, 0x8061.6, 0x8062.5, 0x8063.7, 0x8064.0
+line 0
+    says   msg(0:1010) voice 1754
+    does   0x8060.0 off
+    then   616 msg(0:1047), 0x8060
+line 1
+    says   msg(0:1011) voice 1755
+    does   0x8060.1 off
+           0x8060.2 on
+    then   617 msg(0:1048), 0x8063
+    off by 0x8063.7 if 0x8063.0 is off and 0x8063.1 is off and 0x8063.2 is off and 0x8063.3 is off and 0x8063.4 is off and 0x8063.5 is off and 0x8063.6 is off
+line 2  (off at first)
+    says   msg(0:1012) voice 1756
+    then   618 msg(0:1049), 0x8063
+    on by  0x8060.1
+    off by 0x8063.7 if 0x8063.0 is off and 0x8063.1 is off and 0x8063.2 is off and 0x8063.3 is off and 0x8063.4 is off and 0x8063.5 is off and 0x8063.6 is off
+line 3
+    says   msg(0:1013) voice 1757
+    does   0x8060.3 off
+           0x8060.4 on
+    then   608 msg(0:1035), 609 msg(0:1036), 0x8062
+    off by 0x8062.5 if 0x8062.0 is off and 0x8062.1 is off and 0x8062.2 is off and 0x8062.3 is off and 0x8062.4 is off
+line 4  (off at first)
+    says   msg(0:1014) voice 1758
+    then   610 msg(0:1037), 0x8062
+    on by  0x8060.3
+line 5
+    says   msg(0:1015) voice 1759
+    does   0x8060.5 off
+    then   598 msg(0:1018), 0x8060
+line 6
+    says   msg(0:1016) voice 1760
+    does   0x8060.6 off
+           0x8060.7 on
+    then   599 msg(0:1019), 600 msg(0:1020), 0x8061
+    off by 0x8061.6 if 0x8061.0 is off and 0x8061.1 is off and 0x8061.2 is off and 0x8061.3 is off and 0x8061.4 is off and 0x8061.5 is off
+line 7  (off at first)
+    says   msg(0:1017) voice 1761
+    then   601 msg(0:1021), 0x8061
+    on by  0x8060.6
+    off by 0x8061.6 if 0x8061.0 is off and 0x8061.1 is off and 0x8061.2 is off and 0x8061.3 is off and 0x8061.4 is off and 0x8061.5 is off
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and current_dobj == 224:toadstools and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 252:pink plant
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 261:nut meat
+    off by objh_229 (235:human princess) phase 04 verb 10:Give if princess_playing == 0 and prince_joined != 0 and object_has_attr(273:herbs, attr6) and new princess_herbs_eaten == 4 and current_dobj == 273:herbs
+
+== 0x8061    ; dlgfn_083
+in     event_18 (timed event 18), objh_265 (271:vines); pic(84:125)
+from   0x8060.6, 0x8060.7
+line 0
+    says   msg(0:1022) voice 1762
+    does   0x8061.0 off
+    then   602 msg(0:1029), 0x8061
+line 1
+    says   msg(0:1023) voice 1763
+    does   0x8061.1 off
+    then   603 msg(0:1030), 0x8061
+line 2
+    says   msg(0:1024) voice 1764
+    does   0x8061.2 off
+    then   604 msg(0:1031), 0x8061
+line 3
+    says   msg(0:1025) voice 1765
+    does   0x8061.3 off
+           if dwarf_girl_returned != 0:
+             0x8062.4 on
+           move_to_player(273:herbs)
+           herbs_given = 1
+           object_set_attr(273:herbs, attr6)
+    then   605 msg(0:1032), 0x8061
+line 4
+    says   msg(0:1026) voice 1766
+    does   0x8061.4 off
+    then   606 msg(0:1033), 0x8061
+line 5
+    says   msg(0:1027) voice 1767
+    does   0x8061.5 off
+    then   607 msg(0:1034), 0x8061
+line 6
+    says   msg(0:1028) voice 1768
+    does   if 0x8061.0 is off and 0x8061.1 is off and 0x8061.2 is off and 0x8061.3 is off and 0x8061.4 is off and 0x8061.5 is off:
+             0x8060.7 off
+             0x8060.6 off
+    then   611 literal(0x80b35), 0x8060
+
+== 0x8062    ; dlgfn_084
+in     event_18 (timed event 18), objh_265 (271:vines); pic(84:125)
+from   0x8060.3, 0x8060.4
+line 0
+    says   msg(0:1038) voice 1769
+    does   0x8062.0 off
+           0x8062.3 on
+    then   613 msg(0:1044), 0x8062
+line 1
+    says   msg(0:1039) voice 1770
+    does   0x8062.1 off
+    then   614 msg(0:1045), 0x8062
+line 2
+    says   msg(0:1040) voice 1771
+    does   0x8062.2 off
+    then   615 msg(0:1046), 0x8062
+line 3  (off at first)
+    says   msg(0:1041) voice 1772
+    does   0x8062.3 off
+    then   612 msg(0:1043), end
+    on by  0x8062.0
+line 4  (off at first)
+    says   msg(0:1042) voice 1773
+    does   0x8062.4 off
+    then   637 msg(0:1078), 0x8065
+    on by  0x8061.3 if dwarf_girl_returned != 0
+    on by  0x8064.0 if herbs_given != 0
+line 5
+    says   msg(0:18) voice 1774
+    does   if 0x8062.0 is off and 0x8062.1 is off and 0x8062.2 is off and 0x8062.3 is off and 0x8062.4 is off:
+             0x8060.3 off
+    then   611 literal(0x80b35), 0x8060
+
+== 0x8063    ; dlgfn_085
+in     event_18 (timed event 18), objh_265 (271:vines); pic(84:125)
+from   0x8060.1, 0x8060.2
+line 0
+    says   msg(0:1050) voice 1775
+    does   0x8063.0 off
+           0x8063.1 on
+           0x8063.2 on
+           0x8063.3 on
+           0x8063.4 on
+    then   622 msg(0:1061), 623 msg(0:1062), 0x8063
+line 1  (off at first)
+    says   msg(0:1051) voice 1776
+    does   0x8063.1 off
+    then   624 msg(0:1063), 625 msg(0:1064), 626 msg(0:1065), 627 msg(0:1066), 628 msg(0:1067), 0x8063
+    on by  0x8063.0
+line 2  (off at first)
+    says   msg(0:1052) voice 1777
+    does   0x8063.2 off
+    then   631 msg(0:1070), 0x8063
+    on by  0x8063.0
+line 3  (off at first)
+    says   msg(0:1053) voice 1778
+    does   0x8063.3 off
+    then   629 msg(0:1068), 630 msg(0:1069), 0x8063
+    on by  0x8063.0
+line 4  (off at first)
+    says   msg(0:1054) voice 1779
+    does   0x8063.4 off
+    then   632 msg(0:1071), 0x8063
+    on by  0x8063.0
+line 5
+    says   msg(0:1055) voice 1780
+    does   0x8063.5 off
+    then   621 msg(0:1060), 0x8063
+line 6
+    says   msg(0:1056) voice 1781
+    does   0x8063.6 off
+    then   620 msg(0:1059), 0x8063
+line 7
+    says   msg(0:1057) voice 1782
+    does   if 0x8063.0 is off and 0x8063.1 is off and 0x8063.2 is off and 0x8063.3 is off and 0x8063.4 is off and 0x8063.5 is off and 0x8063.6 is off:
+             0x8060.1 off
+             0x8060.2 off
+    then   619 msg(0:1058), 0x8060
+
+== 0x8064    ; dlgfn_086
+in     event_18 (timed event 18); pic(84:125)
+from   scene 633
+line 0
+    says   msg(0:1073) voice 1783
+    does   if herbs_given != 0:
+             0x8062.4 on
+    then   636 literal(0x80b3d), 0x8060
+line 1
+    says   msg(0:1074) voice 1784
+    does   0x8064.1 off
+    then   635 msg(0:1077), 0x8064
+line 2
+    says   msg(0:1075) voice 1785
+    does   0x8064.2 off
+    then   634 msg(0:1076), 0x8064
+
+== 0x8065
+in     event_18 (timed event 18), objh_265 (271:vines); pic(84:125)
+from   0x8062.4
+line 0
+    says   msg(0:1079) voice 1786
+    then   end
+
+== 0x8066    ; dlgfn_087
+in     objh_298 (305:dead worker); pic(84:171)
+from   scene 640
+line 0
+    says   msg(0:1083) voice 1981
+    does   0x8066.0 off
+    then   641 msg(0:1089), 0x8066
+line 1
+    says   msg(0:29) voice 1982
+    does   0x8066.1 off
+    then   642 msg(0:1090), 0x8066
+line 2
+    says   msg(0:1084) voice 1983
+    does   0x8066.2 off
+    then   643 msg(0:1091), 0x8066
+line 3
+    says   msg(0:1085) voice 1984
+    does   worker_asked_to_follow = 1
+    then   644 msg(9:1) if worker_following == 0 / msg(9:0) if worker_following != 0, end
+line 4
+    says   msg(0:1086) voice 1985
+    does   0x8066.4 off
+           move_to_player(306:bucket)
+    then   647 msg(0:1093), end
+    off by objh_299 (306:bucket) phase 06 verb 1:Take if object_parent_is(306:bucket, 305:dead worker)
+line 5  (off at first)
+    says   msg(0:1087) voice 1986
+    does   worker_told_to_grab_snake = 1
+    then   646 msg(9:3) if worker_holds_snake == 0 / msg(9:2) if worker_holds_snake != 0, end
+    on by  objh_305 (312:Cave) phase 0D,19
+    off by objh_305 (312:Cave) phase 0F
+line 6
+    says   msg(0:1088) voice 1987
+    then   645 msg(0:1092), end
+
+== 0x8067    ; dlgfn_088
+in     objh_319 (326:dead nanny); pic(85:0), pic(85:39)
+from   scene 648
+line 0
+    says   msg(0:1095) voice 2114
+    does   0x8067.0 off
+    then   649 msg(0:1100), 0x8067
+line 1
+    says   msg(0:1096) voice 2115
+    does   nanny_book_demanded = 1
+    then   650 msg(0:1101), end
+line 2
+    says   msg(0:1097) voice 2116
+    does   0x8067.2 off
+    then   651 msg(0:1102), 0x8067
+line 3
+    says   msg(0:1098) voice 2117
+    does   0x8067.3 off
+    then   649 msg(0:1100), 0x8067
+line 4
+    says   msg(0:1099) voice 2118
+    then   end
+
+== 0x8068    ; dlgfn_089
+in     objh_319 (326:dead nanny); pic(85:0), pic(85:39)
+from   scene 652
+line 0
+    says   literal(0x80a59) voice 2119
+    does   0x8068.0 off
+    then   654 msg(0:1111), 0x8068
+line 1
+    says   msg(0:1104) voice 2120
+    does   0x8068.1 off
+    then   655 msg(0:1112), 0x8068
+line 2
+    says   msg(0:1105) voice 2121
+    does   0x8068.2 off
+    then   656 msg(0:1113), 0x8068
+line 3
+    says   msg(0:1106) voice 2122
+    does   nanny_asked_to_follow = 1
+    then   657 msg(0:1114), end
+    on by  objh_296 (303:City Landing) phase 0F if exit_direction == 6 and nanny_following != 0
+    on by  objh_319 (326:dead nanny) phase 06 verb 6:Talk to if nanny_reading == 0 and nanny_asked_to_follow == 0 and nanny_offered_book == 0 and nanny_told_to_stay != 0
+    on by  objh_320 (327:children's book) phase 06 verb 10:Give if current_iobj == 326:dead nanny and nanny_following != 0
+    off by objh_319 (326:dead nanny) phase 06 verb 6:Talk to if nanny_reading == 0 and nanny_asked_to_follow != 0
+line 4  (off at first)
+    says   msg(0:1107) voice 2123
+    does   nanny_told_to_stay = 1
+    then   659 msg(0:1116), end
+    on by  objh_319 (326:dead nanny) phase 06 verb 6:Talk to if nanny_reading == 0 and nanny_asked_to_follow != 0
+    off by objh_296 (303:City Landing) phase 0F if exit_direction == 6 and nanny_following != 0
+    off by objh_319 (326:dead nanny) phase 06 verb 6:Talk to if nanny_reading == 0 and nanny_asked_to_follow == 0 and nanny_offered_book == 0 and nanny_told_to_stay != 0
+    off by objh_320 (327:children's book) phase 06 verb 10:Give if current_iobj == 326:dead nanny and nanny_following != 0
+line 5
+    says   msg(0:1108) voice 2124
+    does   nanny_offered_book = 1
+    then   end
+line 6  (off at first)
+    says   msg(0:1109) voice 2125
+    does   0x8068.6 off
+    then   653 msg(9:5) if worker_holds_snake == 0 / msg(9:4) if worker_holds_snake != 0, end
+    on by  objh_305 (312:Cave) phase 0D,19
+    off by objh_305 (312:Cave) phase 0F
+line 7
+    says   msg(0:1110) voice 2126
+    then   658 msg(0:1115), end
+
+== 0x8069    ; dlgfn_090
+in     objh_313 (320:dead butler); pic(84:210)
+from   scene 660, 0x806a.8, 0x806b.6, 0x806c.6
+line 0  (off at first)
+    says   msg(0:1119) voice 1663
+    does   0x8069.0 off
+           0x8069.1 on
+    then   665 msg(0:1129), 0x8069
+    on by  objh_323 (330:tea set) phase 06 verb 10:Give if current_iobj == 320:dead butler and not object_parent_is(330:tea set, 320:dead butler)
+line 1  (off at first)
+    says   msg(0:1120) voice 1664
+    does   0x8069.1 off
+    then   666 msg(0:1130), 0x8069
+    on by  0x8069.0
+line 2
+    says   literal(0x80a59) voice 1665
+    then   667 msg(0:1131), 0x806a
+    off by 0x806a.8 if 0x806a.0 is off and 0x806a.1 is off and 0x806a.2 is off and 0x806a.3 is off and 0x806a.4 is off and 0x806a.5 is off and 0x806a.6 is off and 0x806a.7 is off
+line 3
+    says   msg(0:1121) voice 1666
+    does   0x8069.3 off
+    then   677 msg(0:1148), 0x8069
+line 4
+    says   msg(0:1122) voice 1667
+    then   678 msg(9:8) voice 1200 if not object_parent_is(330:tea set, 320:dead butler) / msg(9:9) voice 1201 if object_parent_is(330:tea set, 320:dead butler), 0x806b
+    off by 0x806b.6 if 0x806b.0 is off and 0x806b.1 is off and 0x806b.2 is off and 0x806b.3 is off and 0x806b.4 is off and 0x806b.5 is off
+line 5
+    says   msg(0:1123) voice 1668
+    does   0x8069.5 off
+    then   664 msg(0:1128), 0x8069
+line 6
+    says   msg(0:1124) voice 1669
+    does   0x8069.6 off
+    then   679 msg(0:1149), 0x8069
+line 7
+    says   msg(0:1125) voice 1670
+    does   0x8069.7 off
+    then   662 msg(0:1127), 0x8069
+line 8
+    says   msg(0:29) voice 1671
+    then   680 msg(0:1150), 681 msg(0:1151), 0x806c
+    off by 0x806c.6 if 0x806c.0 is off and 0x806c.1 is off and 0x806c.2 is off and 0x806c.3 is off and 0x806c.4 is off and 0x806c.5 is off
+line 9
+    says   msg(0:1126) voice 1672
+    then   663 literal(0x80b4d), end
+
+== 0x806a    ; dlgfn_091
+in     objh_313 (320:dead butler); pic(84:210)
+from   0x8069.2
+line 0
+    says   msg(0:1132) voice 1673
+    does   0x806a.0 off
+           0x806a.1 on
+    then   671 msg(0:1143), 0x806a
+line 1  (off at first)
+    says   msg(0:1133) voice 1674
+    does   0x806a.1 off
+    then   672 msg(0:1144), 0x806a
+    on by  0x806a.0
+line 2
+    says   msg(0:1134) voice 1675
+    does   0x806a.2 off
+    then   673 msg(0:1145), 0x806a
+line 3
+    says   msg(0:1135) voice 1676
+    does   0x806a.3 off
+           0x806a.4 on
+    then   674 msg(0:1146), 0x806a
+line 4  (off at first)
+    says   msg(0:1136) voice 1677
+    does   0x806a.4 off
+           0x806a.5 on
+    then   669 msg(0:1142), 0x806a
+    on by  0x806a.3
+line 5  (off at first)
+    says   msg(0:1137) voice 1678
+    does   0x806a.5 off
+    then   668 msg(0:1141), 0x806a
+    on by  0x806a.4
+line 6
+    says   msg(0:1138) voice 1679
+    does   0x806a.6 off
+           0x806a.7 on
+    then   675 msg(0:1147), 0x806a
+line 7  (off at first)
+    says   msg(0:1139) voice 1680
+    does   0x806a.7 off
+    then   676 msg(9:6) voice 1202 if not object_parent_is(330:tea set, 320:dead butler) / msg(9:7) voice 1203 if object_parent_is(330:tea set, 320:dead butler), 0x806a
+    on by  0x806a.6
+line 8
+    says   msg(0:1140) voice 1681
+    does   if 0x806a.0 is off and 0x806a.1 is off and 0x806a.2 is off and 0x806a.3 is off and 0x806a.4 is off and 0x806a.5 is off and 0x806a.6 is off and 0x806a.7 is off:
+             0x8069.2 off
+    then   670 literal(0x80b4d), 0x8069
+
+== 0x806b    ; dlgfn_092
+in     objh_313 (320:dead butler); pic(84:210)
+from   0x8069.4
+line 0
+    says   msg(0:1152) voice 1682
+    does   0x806b.0 off
+    then   682 msg(0:1159), 0x806b
+line 1
+    says   msg(0:1153) voice 1683
+    does   0x806b.1 off
+    then   683 msg(0:1160), 0x806b
+line 2
+    says   msg(0:1154) voice 1684
+    does   0x806b.2 off
+    then   684 msg(0:1161), 0x806b
+    off by objh_323 (330:tea set) phase 06 verb 10:Give if current_iobj == 320:dead butler and not object_parent_is(330:tea set, 320:dead butler)
+line 3
+    says   msg(0:1155) voice 1685
+    does   0x806b.3 off
+           0x806b.4 on
+    then   685 msg(0:1162), 0x806b
+line 4  (off at first)
+    says   msg(0:1156) voice 1686
+    does   0x806b.4 off
+    then   686 msg(0:1163), 0x806b
+    on by  0x806b.3
+line 5
+    says   msg(0:1157) voice 1687
+    does   0x806b.5 off
+    then   687 msg(0:1164), 0x806b
+line 6
+    says   msg(0:1158) voice 1688
+    does   if 0x806b.0 is off and 0x806b.1 is off and 0x806b.2 is off and 0x806b.3 is off and 0x806b.4 is off and 0x806b.5 is off:
+             0x8069.4 off
+    then   670 literal(0x80b4d), 0x8069
+
+== 0x806c    ; dlgfn_093
+in     objh_313 (320:dead butler); pic(84:210)
+from   0x8069.8
+line 0
+    says   msg(0:1165) voice 1689
+    does   0x806c.0 off
+    then   688 msg(0:1172), 0x806c
+line 1
+    says   msg(0:1166) voice 1690
+    does   0x806c.1 off
+    then   689 msg(0:1173), 0x806c
+line 2
+    says   msg(0:1167) voice 1691
+    does   0x806c.2 off
+    then   690 msg(0:1174), 0x806c
+line 3
+    says   msg(0:1168) voice 1692
+    does   0x806c.3 off
+    then   691 msg(0:1175), 0x806c
+line 4
+    says   msg(0:1169) voice 1693
+    does   0x806c.4 off
+    then   692 msg(0:1176), 0x806c
+line 5
+    says   msg(0:1170) voice 1694
+    does   0x806c.5 off
+    then   693 msg(0:1177), 694 msg(0:1178), 0x806c
+line 6
+    says   msg(0:1171) voice 1695
+    does   if 0x806c.0 is off and 0x806c.1 is off and 0x806c.2 is off and 0x806c.3 is off and 0x806c.4 is off and 0x806c.5 is off:
+             0x8069.8 off
+    then   670 literal(0x80b4d), 0x8069
+
+== 0x806d    ; dlgfn_094
+in     objh_364 (374:Edmund); pic(85:183)
+from   scene 695, scene 696, 0x806e.4, 0x8070.7
+line 0  (off at first)
+    says   msg(0:1181) voice 1787
+    does   0x806d.0 off
+    then   704 msg(0:1205), 0x806d
+    on by  objh_363 (373:key ring) phase 06 verb 10:Give if current_iobj == 374:Edmund and edmund_cured == 0
+    on by  objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 373:key ring and not object_has_attr(383:manacles, attr6) and playing_as_dog != 0 and edmund_cured == 0
+    on by  objh_372 (383:manacles) phase 06 verb 59:Unlock if playing_as_dog == 0 and current_iobj == 373:key ring and object_parent_is(373:key ring, 1:you) and not object_has_attr(383:manacles, attr6) and edmund_cured == 0
+    off by 0x806d.2
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0
+line 1  (off at first)
+    says   msg(0:1182) voice 1788
+    then   702 msg(0:1203), 0x806d
+    on by  objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0 and not object_has_attr(383:manacles, attr6)
+    off by 0x806d.2
+    off by objh_363 (373:key ring) phase 06 verb 10:Give if current_iobj == 374:Edmund and edmund_cured != 0
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 373:key ring and not object_has_attr(383:manacles, attr6) and playing_as_dog != 0 and edmund_cured != 0
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0 and object_has_attr(383:manacles, attr6)
+    off by objh_372 (383:manacles) phase 06 verb 59:Unlock if playing_as_dog == 0 and current_iobj == 373:key ring and object_parent_is(373:key ring, 1:you) and not object_has_attr(383:manacles, attr6) and edmund_cured != 0
+line 2  (off at first)
+    says   msg(0:1182) voice 1788
+    does   0x806d.2 off
+           party_add?(374:Edmund)
+           object_move(374:Edmund, 0, 0)
+           edmund_joined = 1
+           0x806d.0 off
+           0x806d.1 off
+           0x806d.2 off
+           0x806d.5 off
+           0x806d.6 off
+           0x806d.7 off
+           0x806d.8 off
+           0x806d.12 off
+           0x806d.14 off
+           if 0x806d.9 is on:
+             0x806d.9 off
+             0x806d.10 on
+           if 0x806d.3 is on:
+             0x806d.3 off
+             0x806d.4 on
+           0x806d.15 on
+           0x806d.19 on
+    then   703 msg(0:1204), end
+    on by  objh_363 (373:key ring) phase 06 verb 10:Give if current_iobj == 374:Edmund and edmund_cured != 0
+    on by  objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 373:key ring and not object_has_attr(383:manacles, attr6) and playing_as_dog != 0 and edmund_cured != 0
+    on by  objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0 and object_has_attr(383:manacles, attr6)
+    on by  objh_372 (383:manacles) phase 06 verb 59:Unlock if playing_as_dog == 0 and current_iobj == 373:key ring and object_parent_is(373:key ring, 1:you) and not object_has_attr(383:manacles, attr6) and edmund_cured != 0
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0 and not object_has_attr(383:manacles, attr6)
+line 3
+    says   literal(0x80a59) voice 1789
+    then   707 msg(0:1208), 0x806e
+    off by 0x806d.2 if 0x806d.3 is on
+    off by 0x806e.4 if 0x806e.0 is off and 0x806e.1 is off and 0x806e.2 is off
+line 4  (off at first)
+    says   literal(0x80a59) voice 1789
+    does   0x806d.4 off
+    then   744 msg(0:1260), 0x806e
+    on by  0x806d.2 if 0x806d.3 is on
+line 5
+    says   msg(0:1183) voice 1790
+    does   0x806d.5 off
+           0x806d.6 on
+    then   725 msg(0:1233), 0x806d
+    off by 0x806d.2
+    off by objh_377 (388:bottle) phase 06 verb 74:Drink if playing_as_dog == 0 and object_parent_is(388:bottle, 1:you) and event_pending(23)
+line 6  (off at first)
+    says   msg(0:1184) voice 1791
+    does   0x806d.6 off
+    then   726 msg(0:1234), 0x806d
+    on by  0x806d.5
+    off by 0x806d.2
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0
+line 7
+    says   msg(0:1185) voice 1792
+    does   0x806d.7 off
+           0x806d.8 on
+    then   727 msg(0:1235), 0x806d
+    off by 0x806d.2
+    off by objh_377 (388:bottle) phase 06 verb 74:Drink if playing_as_dog == 0 and object_parent_is(388:bottle, 1:you) and event_pending(23)
+line 8  (off at first)
+    says   msg(0:1186) voice 1793
+    does   0x806d.8 off
+    then   706 msg(0:1207), 0x806d
+    on by  0x806d.7
+    off by 0x806d.2
+line 9
+    says   msg(0:1187) voice 1794
+    does   0x806d.9 off
+    then   728 msg(0:1236), 0x806d
+    off by 0x806d.2 if 0x806d.9 is on
+line 10  (off at first)
+    says   msg(0:1188) voice 1795
+    does   0x806d.10 off
+    then   700 msg(0:1201), 0x806d
+    on by  0x806d.2 if 0x806d.9 is on
+    off by objh_348 (358:Outside Catacombs) phase 0E if edmund_joined != 0 and dock_passage_open == 0 and playing_as_dog == 0
+line 11
+    says   msg(0:1189) voice 1796
+    then   729 msg(0:1237), 730 msg(0:1238), 731 msg(0:1239), 732 msg(0:1240), 733 msg(0:1241), 734 msg(0:1242), 0x8070
+    off by 0x8070.7 if 0x8070.0 is off and 0x8070.1 is off and 0x8070.2 is off and 0x8070.3 is off and 0x8070.4 is off and 0x8070.5 is off and 0x8070.6 is off
+line 12
+    says   msg(0:1190) voice 1797
+    does   0x806d.12 off
+    then   742 msg(0:1258), 0x806d
+    off by 0x806d.2
+line 13
+    says   msg(0:1191) voice 1798
+    does   0x806d.13 off
+    then   743 msg(0:1259), 0x806d
+line 14
+    says   msg(0:1192) voice 1799
+    then   705 msg(0:1206), end
+    off by 0x806d.2
+    off by objh_377 (388:bottle) phase 06 verb 74:Drink if playing_as_dog == 0 and object_parent_is(388:bottle, 1:you) and event_pending(23)
+line 15  (off at first)
+    says   msg(0:1193) voice 1800
+    does   0x806d.15 off
+    then   701 msg(0:1202), 0x806d
+    on by  0x806d.2
+    off by objh_330 (338:Cave Landing) phase 0D,19
+    off by objh_453 (466:Your Ship) phase 0E if edmund_joined != 0 and edmund_rejoined == 0 and playing_as_dog == 0 and ship_place != 338:Cave Landing
+line 16  (off at first)
+    says   msg(0:1194) voice 1801
+    does   0x806d.16 off
+    then   697 msg(0:1198), 0x806d
+    on by  objh_348 (358:Outside Catacombs) phase 0E if edmund_joined == 0 and not event_pending(27) and dead_dwarf_following != 0
+line 17  (off at first)
+    says   msg(0:1195) voice 1802
+    does   0x806d.17 off
+    then   698 msg(0:1199), 0x806d
+    on by  objh_348 (358:Outside Catacombs) phase 0E if edmund_joined == 0 and not event_pending(27) and dead_dwarf_following != 0
+line 18  (off at first)
+    says   msg(0:1196) voice 1803
+    does   0x806d.18 off
+    then   699 msg(0:1200), 0x806d
+    on by  objh_348 (358:Outside Catacombs) phase 0E if edmund_joined == 0 and not event_pending(27) and dead_dwarf_following != 0
+line 19  (off at first)
+    says   msg(0:1197) voice 1804
+    then   745 msg(0:1261), end
+    on by  0x806d.2
+    on by  objh_377 (388:bottle) phase 06 verb 74:Drink if playing_as_dog == 0 and object_parent_is(388:bottle, 1:you) and event_pending(23)
+
+== 0x806e    ; dlgfn_095
+in     objh_364 (374:Edmund); pic(85:183)
+from   0x806d.3, 0x806d.4, 0x806f.7
+line 0
+    says   msg(0:1209) voice 1805
+    then   710 msg(0:1213), 711 msg(0:1214), 712 msg(0:1215), 713 msg(0:1216), 714 msg(9:10) voice 1211 if edmund_cured == 0 / msg(9:11) voice 1212 if edmund_cured != 0, 0x806f
+    off by 0x806f.7 if 0x806f.0 is off and 0x806f.1 is off and 0x806f.2 is off and 0x806f.3 is off and 0x806f.4 is off and 0x806f.5 is off and 0x806f.6 is off
+line 1
+    says   msg(0:1210) voice 1806
+    does   0x806e.1 off
+    then   723 msg(0:1231), 0x806e
+line 2
+    says   msg(0:1211) voice 1807
+    does   0x806e.2 off
+    then   724 msg(0:1232), 0x806e
+    off by objh_363 (373:key ring) phase 06 verb 10:Give if current_iobj == 374:Edmund
+    off by objh_373 (384:manacles) phase 06 verb 59:Unlock if playing_as_dog == 0 and current_iobj == 373:key ring and object_parent_is(373:key ring, 1:you) and not object_has_attr(384:manacles, attr6)
+line 3  (off at first)
+    says   msg(0:174) voice 1808
+    does   0x806e.3 off
+    then   724 msg(0:1232), 0x806e
+    on by  objh_363 (373:key ring) phase 06 verb 10:Give if current_iobj == 374:Edmund and 0x806e.2 is on
+    on by  objh_373 (384:manacles) phase 06 verb 59:Unlock if playing_as_dog == 0 and current_iobj == 373:key ring and object_parent_is(373:key ring, 1:you) and not object_has_attr(384:manacles, attr6) and 0x806e.2 is on
+line 4
+    says   msg(0:18) voice 1809
+    does   if 0x806e.0 is off and 0x806e.1 is off and 0x806e.2 is off:
+             0x806d.3 off
+    then   708 msg(0:1212), 0x806d
+
+== 0x806f    ; dlgfn_096
+in     objh_364 (374:Edmund); pic(85:183)
+from   0x806e.0
+line 0
+    says   msg(0:1217) voice 1810
+    does   0x806f.0 off
+    then   720 msg(0:1228), 721 msg(0:1229), 0x806f
+line 1
+    says   msg(0:1218) voice 1811
+    does   0x806f.1 off
+    then   722 msg(0:1230), 0x806f
+line 2
+    says   msg(0:1219) voice 1812
+    does   0x806f.2 off
+           if landing_seen_with_edmund == 0:
+             0x806f.3 on
+    then   715 msg(9:12) voice 1209 if landing_seen_with_edmund == 0 / msg(9:13) voice 1210 if landing_seen_with_edmund != 0, 0x806f
+line 3  (off at first)
+    says   msg(0:1220) voice 1813
+    does   0x806f.3 off
+    then   716 msg(0:1224), 0x806f
+    on by  0x806f.2 if landing_seen_with_edmund == 0
+line 4
+    says   msg(0:298) voice 1814
+    does   0x806f.4 off
+    then   717 msg(0:1225), 0x806f
+    off by objh_364 (374:Edmund) phase 04 verb 10:Give if edmund_dead == 0 and current_dobj == 388:bottle and edmund_cured == 0
+line 5
+    says   msg(0:1221) voice 1815
+    does   0x806f.5 off
+    then   718 msg(0:1226), 0x806f
+line 6
+    says   msg(0:1222) voice 1816
+    does   0x806f.6 off
+    then   719 msg(0:1227), 0x806f
+line 7
+    says   msg(0:1223) voice 1817
+    does   if 0x806f.0 is off and 0x806f.1 is off and 0x806f.2 is off and 0x806f.3 is off and 0x806f.4 is off and 0x806f.5 is off and 0x806f.6 is off:
+             0x806e.0 off
+    then   709 msg(0:821), 0x806e
+
+== 0x8070    ; dlgfn_097
+in     objh_364 (374:Edmund); pic(85:183)
+from   0x806d.11
+line 0
+    says   msg(0:1243) voice 1818
+    does   0x8070.0 off
+    then   735 msg(0:1251), 0x8070
+line 1
+    says   msg(0:1244) voice 1819
+    does   0x8070.1 off
+    then   736 msg(0:1252), 0x8070
+line 2
+    says   msg(0:1245) voice 1820
+    does   0x8070.2 off
+    then   737 msg(0:1253), 0x8070
+line 3
+    says   msg(0:1246) voice 1821
+    does   0x8070.3 off
+    then   738 msg(0:1254), 0x8070
+line 4
+    says   msg(0:1247) voice 1822
+    does   0x8070.4 off
+    then   739 msg(0:1255), 0x8070
+line 5
+    says   msg(0:1248) voice 1823
+    does   0x8070.5 off
+    then   740 msg(0:1256), 0x8070
+line 6
+    says   msg(0:1249) voice 1824
+    does   0x8070.6 off
+    then   741 msg(0:1257), 0x8070
+line 7
+    says   msg(0:1250) voice 1825
+    does   if 0x8070.0 is off and 0x8070.1 is off and 0x8070.2 is off and 0x8070.3 is off and 0x8070.4 is off and 0x8070.5 is off and 0x8070.6 is off:
+             0x806d.11 off
+    then   708 msg(0:1212), 0x806d
+
+== 0x8071    ; dlgfn_098
+in     objh_333 (341:Balthazar); pic(86:36)
+from   scene 746, scene 747, 0x8073.6, 0x8074.6, 0x8079.5
+line 0
+    says   msg(0:1264) voice 1557
+    does   0x8071.0 off
+           0x8071.1 on
+    then   773 msg(0:1312), 0x8075
+    off by 0x8079.5 if 0x8079.0 is off and 0x8079.1 is off and 0x8079.2 is off and 0x8079.3 is off and 0x8079.4 is off
+line 1  (off at first)
+    says   msg(0:1264) voice 1557
+    then   774 msg(0:1313), 0x8079
+    on by  0x8071.0
+    off by 0x8079.5 if 0x8079.0 is off and 0x8079.1 is off and 0x8079.2 is off and 0x8079.3 is off and 0x8079.4 is off
+line 2
+    says   msg(0:1265) voice 1558
+    then   758 msg(0:1285), 0x8073
+    off by 0x8073.6 if 0x8073.0 is off and 0x8073.1 is off and 0x8073.2 is off and 0x8073.3 is off and 0x8073.4 is off and 0x8073.5 is off
+line 3
+    says   msg(0:1266) voice 1559
+    does   0x8071.3 off
+    then   757 msg(0:1284), 0x8071
+line 4
+    says   msg(0:1267) voice 1560
+    does   0x8071.4 off
+    then   754 msg(0:1281), 0x8071
+line 5
+    says   msg(0:1268) voice 1561
+    does   0x8071.5 off
+           0x8071.6 on
+    then   755 msg(0:1282), 756 msg(0:1283), 0x8071
+line 6  (off at first)
+    says   msg(0:1269) voice 1562
+    does   0x8071.6 off
+    then   748 msg(0:1273), 0x8071
+    on by  0x8071.5
+line 7  (off at first)
+    says   msg(0:1270) voice 1563
+    then   749 msg(0:1274), 0x8072
+    on by  objh_331 (339:Secret Cave) phase 0E if playing_as_dog != 0 and cave_illusion_told == 0
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_inventory == 0 and new stashed_worn_items == 0 and current_room == 368:Dungeon and scored_possession != 0 and cave_illusion_told == 0
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_inventory == 0 and new stashed_worn_items == 0 and scored_possession != 0 and cave_illusion_told == 0 and current_room == 401:Outside City
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if dog_fed == 0 and event_pending(30) and new stashed_inventory == 0 and new stashed_worn_items == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_inventory == 0 and current_room == 368:Dungeon and scored_possession != 0 and cave_illusion_told == 0 and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_inventory == 0 and scored_possession != 0 and cave_illusion_told == 0 and current_room == 401:Outside City and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if dog_fed == 0 and event_pending(30) and new stashed_inventory == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_worn_items == 0 and current_room == 368:Dungeon and scored_possession != 0 and cave_illusion_told == 0 and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and new stashed_worn_items == 0 and scored_possession != 0 and cave_illusion_told == 0 and current_room == 401:Outside City and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if dog_fed == 0 and event_pending(30) and new stashed_worn_items == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and current_room == 368:Dungeon and scored_possession != 0 and cave_illusion_told == 0 and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items) and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if event_pending(30) and scored_possession != 0 and cave_illusion_told == 0 and current_room == 401:Outside City and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items) and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if dog_fed == 0 and event_pending(30) and cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items) and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory)
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if new stashed_inventory == 0 and new stashed_worn_items == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave and dog_fed != 0
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if new stashed_inventory == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items) and dog_fed != 0
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if new stashed_worn_items == 0 and cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory) and dog_fed != 0
+    on by  objh_359 (369:dog) phase 06 verb 40:Cast Possession on if cave_illusion_told == 0 and current_room == 339:Secret Cave and new stashed_worn_items != 0 and not object_get_next_sibling(old stashed_worn_items) and new stashed_inventory != 0 and not object_get_next_sibling(old stashed_inventory) and dog_fed != 0
+    off by 0x8072.1
+line 8  (off at first)
+    says   msg(0:1271) voice 1564
+    then   801 msg(0:1361), 0x807b
+    on by  objh_331 (339:Secret Cave) phase 0E if playing_as_dog == 0 and object_parent_is(354:robe, 1:you) and balthazar_told_visions == 0
+    off by 0x807b.8 if 0x807b.0 is off and 0x807b.1 is off and 0x807b.2 is off and 0x807b.3 is off and 0x807b.4 is off and 0x807b.5 is off and 0x807b.6 is off and 0x807b.7 is off
+line 9
+    says   msg(0:1272) voice 1565
+    then   753 literal(0x80b4d), end
+
+== 0x8072    ; dlgfn_099
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8071.7
+line 0
+    says   msg(0:1275) voice 1566
+    does   0x8072.0 off
+           0x8072.1 on
+    then   751 msg(0:1279), 0x8072
+line 1  (off at first)
+    says   msg(0:1276) voice 1567
+    does   0x8071.7 off
+           cave_illusion_told = 1
+    then   752 msg(0:1280), end
+    on by  0x8072.0
+line 2
+    says   msg(0:1277) voice 1568
+    then   750 msg(0:1278), end
+
+== 0x8073    ; dlgfn_100
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8071.2
+line 0
+    says   msg(0:1286) voice 1569
+    then   764 msg(0:1297), 0x8074
+    off by 0x8074.6 if 0x8074.0 is off and 0x8074.1 is off and 0x8074.2 is off and 0x8074.3 is off and 0x8074.4 is off
+line 1
+    says   msg(0:1287) voice 1570
+    does   0x8073.1 off
+    then   760 msg(0:1293), 0x8073
+line 2
+    says   msg(0:1288) voice 1571
+    does   0x8073.2 off
+    then   761 msg(0:1294), 0x8073
+line 3
+    says   msg(0:1289) voice 1572
+    does   0x8073.3 off
+    then   762 msg(0:1295), 0x8073
+line 4
+    says   msg(0:1290) voice 1573
+    does   0x8073.4 off
+    then   763 msg(0:1296), 0x8073
+line 5
+    says   msg(0:307) voice 1574
+    does   0x8073.5 off
+    then   759 msg(0:1292), 0x8073
+line 6
+    says   msg(0:1291) voice 1575
+    does   if 0x8073.0 is off and 0x8073.1 is off and 0x8073.2 is off and 0x8073.3 is off and 0x8073.4 is off and 0x8073.5 is off:
+             0x8071.2 off
+    then   792 literal(0x80ae6), 0x8071
+
+== 0x8074    ; dlgfn_101
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8073.0
+line 0
+    says   msg(0:1298) voice 1576
+    does   0x8074.0 off
+           0x8074.1 on
+    then   765 msg(0:1304), 0x8074
+line 1  (off at first)
+    says   msg(0:1299) voice 1577
+    does   0x8074.1 off
+    then   766 msg(0:1305), 0x8074
+    on by  0x8074.0
+line 2
+    says   msg(0:1300) voice 1578
+    does   0x8074.2 off
+    then   767 msg(0:1306), 768 msg(0:1307), 769 msg(0:1308), 0x8074
+line 3
+    says   msg(0:1301) voice 1579
+    does   0x8074.3 off
+    then   770 msg(0:1309), end
+line 4
+    says   msg(0:1302) voice 1580
+    does   0x8074.4 off
+    then   771 msg(0:1310), 0x8074
+    off by objh_333 (341:Balthazar) phase 06 verb 6:Talk to if balthazar_told_labyrinth == 0 and cave_illusion_told != 0 and not object_has_attr(339:Secret Cave, attr6) and 0x8074.4 is on
+line 5  (off at first)
+    says   msg(0:1302) voice 1580
+    does   0x8074.5 off
+    then   772 msg(0:1311), 0x8074
+    on by  objh_333 (341:Balthazar) phase 06 verb 6:Talk to if balthazar_told_labyrinth == 0 and cave_illusion_told != 0 and not object_has_attr(339:Secret Cave, attr6) and 0x8074.4 is on
+line 6
+    says   msg(0:1303) voice 1581
+    does   if 0x8074.0 is off and 0x8074.1 is off and 0x8074.2 is off and 0x8074.3 is off and 0x8074.4 is off:
+             0x8073.0 off
+    then   792 literal(0x80ae6), 0x8071
+
+== 0x8075    ; dlgfn_102
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8071.0
+line 0
+    says   literal(0x80b5c) voice 1582
+    does   0x8075.0 off
+    then   777 msg(0:1318), 0x8075
+line 1
+    says   msg(0:174) voice 1583
+    then   778 msg(0:1319), 0x8076
+line 2
+    says   msg(0:1314) voice 1584
+    then   775 msg(0:1316), 0x8079
+line 3
+    says   msg(0:1315) voice 1585
+    does   0x8075.3 off
+    then   776 msg(0:1317), 0x8075
+
+== 0x8076    ; dlgfn_103
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8075.1
+line 0
+    says   msg(0:1320) voice 1586
+    does   balthazar_told_labyrinth = 1
+    then   785 msg(0:1334), end
+line 1
+    says   msg(0:1321) voice 1587
+    then   786 msg(0:1335), 0x8078
+line 2
+    says   msg(0:1322) voice 1588
+    then   780 msg(0:1325), 0x8077
+line 3
+    says   msg(0:1323) voice 1589
+    then   779 msg(0:1324), 0x8079
+
+== 0x8077
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8076.2
+line 0
+    says   msg(0:1326) voice 1590
+    then   781 msg(0:1330), 0x8079
+line 1
+    says   msg(0:1327) voice 1591
+    then   782 msg(0:1331), 0x8079
+line 2
+    says   msg(0:1328) voice 1592
+    then   783 msg(0:1332), 0x8079
+line 3
+    says   msg(0:1329) voice 1593
+    then   784 msg(0:1333), 0x8079
+
+== 0x8078
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8076.1
+line 0
+    says   msg(0:1336) voice 1594
+    then   787 msg(0:1341), 0x8079
+line 1
+    says   msg(0:1337) voice 1595
+    then   788 msg(0:1342), 0x8079
+line 2
+    says   msg(0:1338) voice 1596
+    then   789 msg(0:1343), 0x8079
+line 3
+    says   msg(0:1339) voice 1597
+    then   790 msg(0:1344), 0x8079
+line 4
+    says   msg(0:1340) voice 1598
+    then   791 msg(0:1345), 0x8079
+
+== 0x8079    ; dlgfn_104
+in     objh_333 (341:Balthazar); pic(86:36)
+from   0x8071.1, 0x8075.2, 0x8076.3, 0x8077.0, 0x8077.1, 0x8077.2, 0x8077.3, 0x8078.0, 0x8078.1, 0x8078.2, 0x8078.3, 0x8078.4
+line 0
+    says   msg(0:1346) voice 1599
+    does   0x8079.0 off
+           if balthazar_role_raised == 0:
+             0x8079.1 on
+             balthazar_role_raised = 1
+    then   794 msg(0:1353), 0x8079
+line 1  (off at first)
+    says   msg(0:1347) voice 1600
+    does   0x8079.1 off
+           0x8079.2 on
+    then   795 msg(0:1354), 0x8079
+    on by  0x8079.0 if balthazar_role_raised == 0
+    on by  0x8079.4 if balthazar_role_raised == 0
+line 2  (off at first)
+    says   msg(0:1348) voice 1601
+    does   0x8079.2 off
+    then   796 msg(0:1355), 797 msg(0:1356), 0x8079
+    on by  0x8079.1
+line 3
+    says   msg(0:1349) voice 1602
+    does   0x8079.3 off
+    then   793 msg(0:1352), 0x8079
+line 4
+    says   msg(0:1350) voice 1603
+    does   0x8079.4 off
+           if balthazar_role_raised == 0:
+             0x8079.1 on
+             balthazar_role_raised = 1
+    then   798 msg(0:1357), 0x8079
+line 5
+    says   msg(0:1351) voice 1604
+    does   if 0x8079.0 is off and 0x8079.1 is off and 0x8079.2 is off and 0x8079.3 is off and 0x8079.4 is off:
+             0x8071.0 off
+             0x8071.1 off
+    then   792 literal(0x80ae6), 0x8071
+
+== 0x807a
+in     objh_331 (339:Secret Cave); pic(86:36)
+from   scene 0x807a
+line 0
+    says   msg(0:1358) voice 1605
+    then   799 msg(0:1359), 800 msg(0:1360), 0x807b
+
+== 0x807b    ; dlgfn_105
+in     objh_331 (339:Secret Cave), objh_333 (341:Balthazar); pic(86:36)
+from   0x8071.8, 0x807a.0, 0x807c.5, 0x807d.5, 0x807e.3, 0x807f.6
+line 0
+    says   msg(0:1362) voice 1606
+    does   0x807b.0 off
+    then   802 msg(0:1371), 0x807b
+line 1
+    says   msg(0:1363) voice 1607
+    then   825 msg(0:1405), 0x807e
+    off by 0x807e.3 if 0x807e.0 is off and 0x807e.1 is off and 0x807e.2 is off
+line 2
+    says   msg(0:1364) voice 1608
+    then   830 msg(0:1413), 0x807f
+    off by 0x807f.6 if 0x807f.0 is off and 0x807f.1 is off and 0x807f.2 is off and 0x807f.3 is off and 0x807f.4 is off and 0x807f.5 is off
+line 3
+    says   msg(0:1365) voice 1609
+    then   818 msg(0:1392), 0x807d
+    off by 0x807d.5 if 0x807d.0 is off and 0x807d.1 is off and 0x807d.2 is off and 0x807d.3 is off and 0x807d.4 is off
+line 4
+    says   msg(0:1366) voice 1610
+    then   810 msg(0:1379), 0x807c
+    off by 0x807c.5 if 0x807c.0 is off and 0x807c.1 is off and 0x807c.2 is off and 0x807c.3 is off and 0x807c.4 is off
+line 5
+    says   msg(0:1367) voice 1611
+    does   0x807b.5 off
+           if object_has_attr(355:spell book, attr6):
+             0x807b.6 on
+    then   806 msg(0:1375), 807 msg(0:1376), 808 msg(0:1377), 809 msg(0:1378), 0x807b
+line 6  (off at first)
+    says   msg(0:1368) voice 1612
+    does   0x807b.6 off
+    then   804 msg(0:1373), 805 msg(0:1374), 0x807b
+    on by  0x807b.5 if object_has_attr(355:spell book, attr6)
+line 7
+    says   msg(0:1369) voice 1613
+    does   0x807b.7 off
+    then   803 msg(0:1372), 0x807b
+line 8
+    says   msg(0:1370) voice 1614
+    does   if 0x807b.0 is off and 0x807b.1 is off and 0x807b.2 is off and 0x807b.3 is off and 0x807b.4 is off and 0x807b.5 is off and 0x807b.6 is off and 0x807b.7 is off:
+             0x8071.8 off
+    then   753 literal(0x80b4d), end
+
+== 0x807c    ; dlgfn_106
+in     objh_331 (339:Secret Cave), objh_333 (341:Balthazar); pic(86:36)
+from   0x807b.4
+line 0
+    says   msg(0:1380) voice 1615
+    does   0x807c.0 off
+    then   814 msg(0:1388), 0x807c
+line 1
+    says   msg(0:1381) voice 1616
+    does   0x807c.1 off
+    then   816 msg(0:1390), 0x807c
+line 2
+    says   msg(0:1382) voice 1617
+    does   0x807c.2 off
+    then   815 msg(0:1389), 0x807c
+line 3
+    says   msg(0:1383) voice 1618
+    does   0x807c.3 off
+    then   811 msg(0:1385), 812 msg(0:1386), 813 msg(0:1387), 0x807c
+line 4
+    says   msg(0:1384) voice 1619
+    does   0x807c.4 off
+    then   817 msg(0:1391), 0x807c
+line 5
+    says   msg(0:18) voice 1620
+    does   if 0x807c.0 is off and 0x807c.1 is off and 0x807c.2 is off and 0x807c.3 is off and 0x807c.4 is off:
+             0x807b.4 off
+    then   826 literal(0x80a3f), 0x807b
+
+== 0x807d    ; dlgfn_107
+in     objh_331 (339:Secret Cave), objh_333 (341:Balthazar); pic(86:36)
+from   0x807b.3
+line 0
+    says   msg(0:1393) voice 1621
+    does   0x807d.0 off
+    then   821 msg(0:1401), 0x807d
+line 1
+    says   msg(0:1394) voice 1622
+    does   0x807d.1 off
+    then   824 msg(0:1404), 0x807d
+line 2
+    says   msg(0:1395) voice 1623
+    does   0x807d.2 off
+           0x807d.3 on
+    then   822 msg(0:1402), 823 msg(0:1403), 0x807d
+line 3  (off at first)
+    says   msg(0:1396) voice 1624
+    does   0x807d.3 off
+    then   819 msg(0:1399), 0x807d
+    on by  0x807d.2
+line 4
+    says   msg(0:1397) voice 1625
+    does   0x807d.4 off
+    then   820 msg(0:1400), 0x807d
+line 5
+    says   msg(0:1398) voice 1626
+    does   if 0x807d.0 is off and 0x807d.1 is off and 0x807d.2 is off and 0x807d.3 is off and 0x807d.4 is off:
+             0x807b.3 off
+    then   826 literal(0x80a3f), 0x807b
+
+== 0x807e    ; dlgfn_108
+in     objh_331 (339:Secret Cave), objh_333 (341:Balthazar); pic(86:36)
+from   0x807b.1
+line 0
+    says   msg(0:1406) voice 1627
+    does   0x807e.0 off
+    then   827 msg(0:1410), 0x807e
+line 1
+    says   msg(0:1407) voice 1628
+    does   0x807e.1 off
+    then   828 msg(0:1411), 0x807e
+line 2
+    says   msg(0:1408) voice 1629
+    does   0x807e.2 off
+    then   829 msg(0:1412), 0x807e
+line 3
+    says   msg(0:1409) voice 1630
+    does   if 0x807e.0 is off and 0x807e.1 is off and 0x807e.2 is off:
+             0x807b.1 off
+    then   826 literal(0x80a3f), 0x807b
+
+== 0x807f    ; dlgfn_109
+in     objh_331 (339:Secret Cave), objh_333 (341:Balthazar); pic(86:36)
+from   0x807b.2
+line 0
+    says   msg(0:1414) voice 1631
+    does   0x807f.0 off
+    then   831 msg(0:1421), 0x807f
+line 1
+    says   msg(0:1415) voice 1632
+    does   0x807f.1 off
+    then   833 msg(0:1423), 0x807f
+line 2
+    says   msg(0:1416) voice 1633
+    does   0x807f.2 off
+    then   832 msg(0:1422), 0x807f
+line 3
+    says   msg(0:1417) voice 1634
+    does   0x807f.3 off
+    then   834 msg(0:1424), 835 msg(0:1425), 0x807f
+line 4
+    says   msg(0:1418) voice 1635
+    does   0x807f.4 off
+    then   836 msg(0:1426), 0x807f
+line 5
+    says   msg(0:1419) voice 1636
+    does   0x807f.5 off
+    then   837 msg(0:1427), 838 msg(0:1428), 0x807f
+line 6
+    says   msg(0:1420) voice 1637
+    does   if 0x807f.0 is off and 0x807f.1 is off and 0x807f.2 is off and 0x807f.3 is off and 0x807f.4 is off and 0x807f.5 is off:
+             0x807b.2 off
+    then   826 literal(0x80a3f), 0x807b
+
+== 0x8080    ; dlgfn_110
+in     objh_310 (317:dead dwarf); pic(85:76)
+from   scene 842
+line 0
+    says   msg(0:1433) voice 1715
+    does   0x8080.0 off
+           0x8080.1 on
+    then   843 msg(0:1441), 0x8080
+line 1  (off at first)
+    says   msg(0:1434) voice 1716
+    does   0x8080.1 off
+    then   844 msg(0:1442), 0x8080
+    on by  0x8080.0
+line 2
+    says   msg(0:1435) voice 1717
+    does   0x8080.2 off
+    then   845 msg(0:1443), 0x8080
+line 3
+    says   msg(0:1436) voice 1718
+    does   0x8080.3 off
+    then   846 msg(0:1444), 0x8080
+line 4
+    says   msg(0:1437) voice 1719
+    does   0x8080.4 off
+           0x8081.1 off
+           0x8080.5 on
+           0x8081.2 on
+    then   847 msg(0:1445), 0x8080
+line 5  (off at first)
+    says   msg(0:1438) voice 1720
+    does   0x8080.5 off
+           0x8081.2 off
+    then   848 msg(0:1446), 0x8080
+    on by  0x8080.4
+line 6
+    says   msg(0:1439) voice 1721
+    does   dead_dwarf_following = 1
+    then   849 msg(0:1447), end
+line 7
+    says   msg(0:1440) voice 1722
+    then   850 msg(0:1448), end
+
+== 0x8081    ; dlgfn_111
+in     objh_310 (317:dead dwarf); pic(85:76)
+from   scene 851
+line 0  (off at first, never switched on)
+    says   msg(0:1450) voice 1723
+    does   0x8081.0 off
+    then   852 msg(0:1454), 0x8081
+line 1
+    says   msg(0:1437) voice 1719
+    does   0x8081.1 off
+           0x8081.2 on
+    then   856 msg(0:1445), 0x8081
+    off by 0x8080.4
+line 2  (off at first)
+    says   msg(0:1438) voice 1720
+    does   0x8081.2 off
+    then   857 msg(0:1446), 0x8081
+    on by  0x8080.4
+    on by  0x8081.1
+    off by 0x8080.5
+line 3
+    says   msg(0:1451) voice 1724
+    then   853 at random msg(9:14) voice 1204 / msg(9:15) voice 1205 / msg(9:16) voice 1206 / msg(9:17) voice 1207 / msg(9:18) voice 1208, 0x8081
+line 4
+    says   msg(0:1452) voice 1725
+    does   0x8081.4 off
+    then   855 msg(0:1456), 0x8081
+line 5
+    says   msg(0:1453) voice 1726
+    then   854 msg(0:1455), end
+
+== 0x8082    ; dlgfn_112
+in     objh_347 (357:Palace Landing); pic(85:129)
+from   scene 858
+line 0
+    says   msg(0:1458) voice 2008
+    does   0x8082.0 off
+    then   867 msg(0:1474), 0x8083
+line 1
+    says   msg(0:1459) voice 2009
+    does   0x8082.1 off
+           0x8082.2 on
+    then   864 msg(0:1471), 0x8082
+line 2  (off at first)
+    says   literal(0x80b6a) voice 2010
+    does   0x8082.2 off
+    then   865 msg(0:1472), 0x8082
+    on by  0x8082.1
+line 3
+    says   msg(0:1460) voice 2011
+    does   0x8082.3 off
+    then   866 msg(0:1473), 0x8083
+line 4
+    says   msg(0:1461) voice 2012
+    does   0x8082.4 off
+    then   863 msg(0:1470), 0x8085
+line 5
+    says   msg(0:1462) voice 2013
+    does   0x8082.5 off
+    then   860 msg(0:1467), 0x8082
+line 6
+    says   msg(0:1463) voice 2014
+    does   0x8082.6 off
+    then   861 msg(0:1468), 0x8082
+line 7
+    says   msg(0:1464) voice 2015
+    does   0x8082.7 off
+           0x8082.8 on
+    then   862 msg(0:1469), 0x8082
+line 8  (off at first)
+    says   msg(0:1465) voice 2016
+    does   0x8082.8 off
+    then   859 msg(0:1466), 0x8085
+    on by  0x8082.7
+
+== 0x8083
+in     objh_347 (357:Palace Landing); pic(85:129)
+from   0x8082.0, 0x8082.3
+line 0
+    says   literal(0x80b77) voice 2017
+    then   872 msg(0:1485), 0x8085
+line 1
+    says   literal(0x80b82) voice 2018
+    then   872 msg(0:1485), 0x8085
+line 2
+    says   msg(0:1475) voice 2019
+    then   873 msg(0:1486), 0x8085
+line 3
+    says   msg(0:1476) voice 2020
+    then   868 msg(0:1477), 0x8084
+
+== 0x8084    ; dlgfn_113
+in     objh_347 (357:Palace Landing); pic(85:129)
+from   0x8083.3
+line 0
+    says   msg(0:1478) voice 2021
+    does   0x8084.0 off
+    then   869 msg(0:1482), 0x8084
+line 1
+    says   msg(0:1479) voice 2022
+    does   0x8084.1 off
+    then   870 msg(0:1483), 0x8084
+line 2
+    says   msg(0:1480) voice 2023
+    does   0x8084.2 off
+    then   871 msg(0:1484), 0x8085
+line 3
+    says   msg(0:1481) voice 2024
+    does   0x8084.3 off
+    then   871 msg(0:1484), 0x8085
+
+== 0x8085
+in     objh_347 (357:Palace Landing); pic(85:129)
+from   0x8082.4, 0x8082.8, 0x8083.0, 0x8083.1, 0x8083.2, 0x8084.2, 0x8084.3
+line 0
+    says   msg(0:1487) voice 2025
+    then   875 msg(0:1493), 0x8086
+line 1
+    says   msg(0:1488) voice 2026
+    then   876 msg(0:1494), 0x8086
+line 2
+    says   msg(0:1489) voice 2027
+    then   875 msg(0:1493), 0x8086
+line 3
+    says   msg(0:1490) voice 2028
+    then   875 msg(0:1493), 0x8086
+line 4
+    says   msg(0:1491) voice 2029
+    then   874 msg(0:1492), 0x8086
+
+== 0x8086    ; dlgfn_114
+in     objh_347 (357:Palace Landing); pic(85:129)
+from   0x8085.0, 0x8085.1, 0x8085.2, 0x8085.3, 0x8085.4
+line 0
+    says   msg(0:1495) voice 2030
+    does   load_pic_in(&9E7A8, 21890, 1)
+           display_pic?(&9E7A8)
+    then   877 msg(0:1500), 882 msg(0:1505), 883 msg(0:1506), 884 msg(0:1507), 885 msg(0:1508), 886 msg(0:1509), 887 msg(0:1510), 888 msg(0:1511), end
+line 1
+    says   msg(0:1496) voice 2031
+    does   load_pic_in(&9E7A8, 21890, 1)
+           display_pic?(&9E7A8)
+    then   880 msg(0:1503), 882 msg(0:1505), 883 msg(0:1506), 884 msg(0:1507), 885 msg(0:1508), 886 msg(0:1509), 887 msg(0:1510), 888 msg(0:1511), end
+line 2
+    says   msg(0:1497) voice 2032
+    does   load_pic_in(&9E7A8, 21890, 1)
+           display_pic?(&9E7A8)
+    then   881 msg(0:1504), 882 msg(0:1505), 883 msg(0:1506), 884 msg(0:1507), 885 msg(0:1508), 886 msg(0:1509), 887 msg(0:1510), 888 msg(0:1511), end
+line 3
+    says   msg(0:1498) voice 2033
+    does   load_pic_in(&9E7A8, 21890, 1)
+           display_pic?(&9E7A8)
+    then   878 msg(0:1501), 882 msg(0:1505), 883 msg(0:1506), 884 msg(0:1507), 885 msg(0:1508), 886 msg(0:1509), 887 msg(0:1510), 888 msg(0:1511), end
+line 4
+    says   msg(0:1499) voice 2034
+    does   load_pic_in(&9E7A8, 21890, 1)
+           display_pic?(&9E7A8)
+    then   879 msg(0:1502), 882 msg(0:1505), 883 msg(0:1506), 884 msg(0:1507), 885 msg(0:1508), 886 msg(0:1509), 887 msg(0:1510), 888 msg(0:1511), end
+
+== 0x8087    ; dlgfn_115
+in     objh_331 (339:Secret Cave), objh_332 (340:gamblers); pic(86:0)
+from   scene 889, scene 890
+line 0
+    says   msg(0:1084) voice 1839
+    does   0x8087.0 off
+    then   893 msg(0:1521), 0x8087
+line 1
+    says   msg(0:1515) voice 1840
+    does   0x8087.1 off
+           0x8087.2 on
+    then   894 msg(0:1522), 0x8087
+line 2  (off at first)
+    says   msg(0:1516) voice 1841
+    does   0x8087.2 off
+    then   895 msg(0:1523), 0x8087
+    on by  0x8087.1
+line 3
+    says   msg(0:1517) voice 1842
+    does   0x8087.3 off
+           0x8087.5 on
+    then   896 msg(0:1524), 0x8087
+line 4
+    says   msg(0:1518) voice 1843
+    does   0x8087.4 off
+    then   892 msg(0:1520), 0x8087
+line 5  (off at first)
+    says   msg(0:1519) voice 1844
+    does   0x8087.5 off
+    then   897 msg(0:1525), end
+    on by  0x8087.3
+
+== 0x8088    ; dlgfn_116
+in     objh_399 (411:Council Chamber); pic(86:136)
+from   scene 905, 0x8089.0
+line 0
+    says   msg(0:1544) voice 2274
+    does   0x8088.0 off
+           0x8088.1 on
+    then   920 msg(0:1555), 0x8088
+line 1  (off at first)
+    says   msg(0:1545) voice 2275
+    does   0x8088.1 off
+    then   921 msg(0:1556), 0x8088
+    on by  0x8088.0
+line 2
+    says   msg(0:1546) voice 2276
+    does   0x8088.2 off
+    then   922 msg(0:1557), 0x8088
+line 3
+    says   msg(0:1547) voice 2277
+    does   0x8088.3 off
+           0x8088.4 on
+    then   923 msg(0:1558), 0x8088
+line 4  (off at first)
+    says   msg(0:1548) voice 2278
+    does   0x8088.4 off
+    then   917 msg(0:1551), 0x8088
+    on by  0x8088.3
+line 5
+    says   msg(0:1549) voice 2279
+    does   0x8088.5 off
+    then   918 msg(0:1552), 0x8089
+line 6
+    says   msg(0:1550) voice 2280
+    does   0x8088.6 off
+    then   924 msg(0:1559), 925 msg(0:1560), 926 msg(0:1561), 927 msg(0:1562), 928 msg(0:1563), 929 msg(0:1564), 930 msg(0:1565), 0x808a
+
+== 0x8089
+in     objh_399 (411:Council Chamber); pic(86:136)
+from   0x8088.5
+line 0
+    says   msg(0:1553) voice 2281
+    then   919 msg(0:1554), 0x8088
+
+== 0x808a
+in     objh_399 (411:Council Chamber); pic(86:136)
+from   0x8088.6
+line 0
+    says   msg(0:1566) voice 2282
+    then   931 msg(0:1567), 932 sub_5F878(23, 0) / msg(10:1), 933 msg(0:1568), 934 msg(0:1569), 935 msg(0:1570), 936 set_room_music(current_room) / msg(10:2), 0x808b
+
+== 0x808b    ; dlgfn_117
+in     objh_399 (411:Council Chamber), objh_403 (415:Samah); pic(86:136)
+from   scene 937, 0x808a.0, 0x808c.5, 0x808d.3, 0x808e.0, 0x808e.1, 0x808e.2
+line 0
+    says   msg(0:1572) voice 2283
+    does   0x808b.0 off
+           0x808b.1 on
+    then   963 msg(0:1615), 964 msg(0:1616), 965 msg(0:1617), 966 msg(0:1618), 0x808b
+line 1  (off at first)
+    says   msg(0:1573) voice 2284
+    does   0x808b.1 off
+    then   967 msg(0:1619), 0x808e
+    on by  0x808b.0
+line 2
+    says   msg(0:1574) voice 2285
+    does   0x808b.2 off
+           0x808b.3 on
+    then   961 msg(0:1613), 0x808b
+line 3  (off at first)
+    says   msg(0:1575) voice 2286
+    does   0x808b.3 off
+    then   962 msg(0:1614), 0x808b
+    on by  0x808b.2
+line 4
+    says   msg(0:1576) voice 2287
+    does   0x808b.4 off
+    then   947 msg(0:1591), 0x808b
+line 5
+    says   msg(0:1577) voice 2288
+    then   948 msg(0:1592), 0x808c
+    off by 0x808c.5 if 0x808c.0 is off and 0x808c.1 is off and 0x808c.2 is off and 0x808c.3 is off and 0x808c.4 is off
+line 6
+    says   msg(0:1578) voice 2289
+    does   0x808b.6 off
+           0x808b.10 on
+    then   939 msg(0:1584), 0x808b
+    off by objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.6 is on
+    off by objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.6 is on
+    off by objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and 0x808b.6 is off and 0x808b.7 is on and object_is_inside(413:globe, 411:Council Chamber)
+    off by objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and object_is_inside(413:globe, 411:Council Chamber) and 0x808b.6 is on
+line 7  (off at first)
+    says   msg(0:1578) voice 2289
+    does   0x808b.7 off
+    then   940 msg(0:1585), 0x808b
+    on by  objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.6 is on
+    on by  objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.6 is on
+    off by objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and 0x808b.6 is off and 0x808b.7 is on and not object_is_inside(413:globe, 411:Council Chamber)
+    off by objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and not object_is_inside(413:globe, 411:Council Chamber) and 0x808b.6 is on
+line 8  (off at first)
+    says   msg(0:1579) voice 2291
+    does   0x808b.8 off
+           0x808b.10 on
+    then   941 msg(0:1586), 942 msg(0:1587), 0x808b
+    on by  objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and 0x808b.6 is off and 0x808b.7 is on and object_is_inside(413:globe, 411:Council Chamber)
+    on by  objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and object_is_inside(413:globe, 411:Council Chamber) and 0x808b.6 is on
+    off by objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.8 is on
+    off by objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.8 is on
+line 9  (off at first)
+    says   msg(0:1579) voice 2291
+    does   0x808b.9 off
+    then   943 msg(0:1586), 944 msg(0:1588), 0x808b
+    on by  objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.8 is on
+    on by  objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.8 is on
+    on by  objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and 0x808b.6 is off and 0x808b.7 is on and not object_is_inside(413:globe, 411:Council Chamber)
+    on by  objh_453 (466:Your Ship) phase 0E if city_ward_dispelled != 0 and not object_is_inside(413:globe, 411:Council Chamber) and 0x808b.6 is on
+line 10  (off at first)
+    says   msg(0:1580) voice 2293
+    does   0x808b.10 off
+    then   945 msg(0:1589), 0x808b
+    on by  0x808b.6
+    on by  0x808b.8
+    off by objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.10 is on
+    off by objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.10 is on
+line 11  (off at first)
+    says   msg(0:1580) voice 2293
+    does   0x808b.11 off
+    then   946 msg(0:1590), 0x808b
+    on by  objh_401 (413:globe) phase 06 verb 23:Push if current_room == 411:Council Chamber and object_parent_is(414:rug, 411:Council Chamber) and not object_parent_is(413:globe, 414:rug) and object_has_attr(414:rug, attr6) and 0x808b.10 is on
+    on by  objh_402 (414:rug) phase 06 verb 35:Cast Create Reality Pocket on if not object_parent_is(414:rug, 1:you) and not object_has_attr(414:rug, attr6) and object_parent_is(413:globe, 414:rug) and 0x808b.10 is on
+line 12
+    says   msg(0:1581) voice 2295
+    then   960 msg(0:1612), 0x808d
+    off by 0x808d.3 if 0x808d.0 is off and 0x808d.1 is off and 0x808d.2 is off
+line 13
+    says   msg(0:1582) voice 2296
+    then   938 msg(0:1583), end
+
+== 0x808c    ; dlgfn_118
+in     objh_399 (411:Council Chamber), objh_403 (415:Samah); pic(86:136)
+from   0x808b.5
+line 0
+    says   msg(0:1593) voice 2297
+    does   0x808c.0 off
+    then   949 msg(0:1598), 0x808c
+line 1
+    says   msg(0:1594) voice 2298
+    does   0x808c.1 off
+    then   950 msg(0:1599), 951 msg(0:1600), 0x808c
+line 2
+    says   msg(0:1595) voice 2299
+    does   0x808c.2 off
+           0x808c.3 on
+           0x808c.4 on
+    then   952 msg(0:1601), 0x808c
+line 3  (off at first)
+    says   msg(0:1596) voice 2300
+    does   0x808c.3 off
+    then   953 msg(0:1602), 954 msg(0:1603), 0x808c
+    on by  0x808c.2
+line 4  (off at first)
+    says   msg(0:1597) voice 2301
+    does   0x808c.4 off
+    then   955 msg(0:1604), 0x808c
+    on by  0x808c.2
+line 5
+    says   msg(0:1223) voice 2302
+    does   if 0x808c.0 is off and 0x808c.1 is off and 0x808c.2 is off and 0x808c.3 is off and 0x808c.4 is off:
+             0x808b.5 off
+    then   959 literal(0x80ae6), 0x808b
+
+== 0x808d    ; dlgfn_119
+in     objh_399 (411:Council Chamber), objh_403 (415:Samah); pic(86:136)
+from   0x808b.12
+line 0
+    says   msg(0:1605) voice 2303
+    does   0x808d.0 off
+    then   956 msg(0:1609), 0x808d
+line 1
+    says   msg(0:1606) voice 2304
+    does   0x808d.1 off
+           0x808d.2 on
+    then   957 msg(0:1610), 0x808d
+line 2  (off at first)
+    says   msg(0:1607) voice 2305
+    does   0x808d.2 off
+    then   958 msg(0:1611), 0x808d
+    on by  0x808d.1
+line 3
+    says   msg(0:1608) voice 2306
+    does   if 0x808d.0 is off and 0x808d.1 is off and 0x808d.2 is off:
+             0x808b.12 off
+    then   959 literal(0x80ae6), 0x808b
+
+== 0x808e
+in     objh_399 (411:Council Chamber), objh_403 (415:Samah); pic(86:136)
+from   0x808b.1
+line 0
+    says   msg(0:1620) voice 2307
+    then   968 msg(0:1623), 0x808b
+line 1
+    says   msg(0:1621) voice 2308
+    then   969 msg(0:1624), 0x808b
+line 2
+    says   msg(0:1622) voice 2309
+    then   970 msg(0:1625), 0x808b
+
+== 0x808f    ; dlgfn_120
+in     objh_431 (443:headman); pic(86:171)
+from   scene 971, scene 972
+line 0
+    says   msg(0:1629) voice 1900
+    then   978 msg(0:1638), 979 msg(0:1639), 0x8090
+line 1
+    says   msg(0:1630) voice 1901
+    does   0x808f.1 off
+    then   975 msg(0:1635), 0x808f
+line 2
+    says   msg(0:1631) voice 1902
+    does   0x808f.2 off
+    then   976 msg(0:1636), 0x808f
+line 3
+    says   msg(0:1632) voice 1903
+    does   0x808f.3 off
+    then   977 msg(0:1637), 0x808f
+line 4
+    says   msg(0:1633) voice 1904
+    then   974 msg(0:1634), end
+
+== 0x8090    ; dlgfn_121
+in     objh_431 (443:headman); pic(86:171)
+from   0x808f.0
+line 0
+    says   msg(0:1640) voice 1905
+    does   0x8090.0 off
+    then   981 msg(0:1645), end
+line 1
+    says   msg(0:1641) voice 1906
+    does   headman_trusts_you = 1
+    then   982 msg(0:1646), 0x8091
+line 2
+    says   msg(0:1642) voice 1907
+    does   0x8090.2 off
+    then   980 msg(0:1644), 0x8090
+line 3
+    says   msg(0:1643) voice 1908
+    then   974 msg(0:1634), end
+
+== 0x8091    ; dlgfn_122
+in     objh_431 (443:headman); pic(86:171)
+from   scene 973, 0x8090.1
+line 0
+    says   msg(0:1647) voice 1909
+    does   0x8091.0 off
+    then   983 msg(0:1653), 0x8091
+line 1
+    says   msg(0:1648) voice 1910
+    does   0x8091.1 off
+           if tracker_healed == 0:
+             0x8091.2 on
+           else:
+             0x8091.3 on
+    then   984 msg(0:1654), 0x8091
+line 2  (off at first)
+    says   msg(0:1649) voice 1911
+    does   0x8091.2 off
+    then   985 msg(0:1655), 0x8091
+    on by  0x8091.1 if tracker_healed == 0
+    off by objh_114 (118:salve) phase 06 verb 2:Put, 58:Apply if current_iobj == 444:tracker and 0x8091.2 is on
+line 3  (off at first)
+    says   msg(0:1649) voice 1911
+    does   0x8091.3 off
+    then   986 msg(0:1656), 0x8091
+    on by  0x8091.1 if tracker_healed != 0
+    on by  objh_114 (118:salve) phase 06 verb 2:Put, 58:Apply if current_iobj == 444:tracker and 0x8091.2 is on
+line 4
+    says   msg(0:1650) voice 1912
+    does   0x8091.4 off
+    then   987 msg(0:1657), 988 msg(0:1658), 0x8091
+line 5
+    says   msg(0:1651) voice 1913
+    does   0x8091.5 off
+    then   989 msg(0:1659), 0x8091
+    off by objh_114 (118:salve) phase 06 verb 2:Put, 58:Apply if current_iobj == 444:tracker
+line 6
+    says   msg(0:1652) voice 1914
+    then   990 msg(0:1660), end
+
+== 0x8092    ; dlgfn_123
+in     objh_432 (444:tracker); pic(86:209)
+from   scene 991
+line 0
+    says   literal(0x80b92) voice 2310
+    does   0x8092.0 off
+    then   992 msg(0:1667), 0x8092
+line 1
+    says   msg(0:1662) voice 2311
+    does   0x8092.1 off
+    then   993 msg(0:1668), 0x8092
+line 2
+    says   msg(0:1663) voice 2312
+    does   0x8092.2 off
+    then   994 msg(0:1669), 0x8092
+line 3
+    says   msg(0:1664) voice 2313
+    does   0x8092.3 off
+    then   995 msg(0:1670), 0x8092
+line 4
+    says   msg(0:1665) voice 2314
+    then   996 msg(0:1671), 0x8093
+line 5
+    says   msg(0:1666) voice 2315
+    then   997 msg(0:1672), end
+
+== 0x8093    ; dlgfn_124
+in     objh_432 (444:tracker); pic(86:209)
+from   0x8092.4
+line 0
+    says   msg(0:1673) voice 2316
+    does   tracker_joined = 1
+           party_add?(444:tracker)
+           object_move(444:tracker, 0, 0)
+    then   1000 msg(0:1678), end
+line 1
+    says   msg(0:1674) voice 2317
+    does   0x8093.1 off
+    then   999 msg(0:1677), 0x8093
+line 2
+    says   msg(0:1675) voice 2318
+    then   998 msg(0:1676), end
+
+== 0x8094    ; dlgfn_125
+in     objh_461 (474:Xar); pic(80:0)
+from   scene 1006, scene 1007, 0x8095.9, 0x8097.6, 0x8098.7
+line 0
+    says   msg(0:1694) voice 2339
+    does   0x8094.0 off
+    then   1068 msg(0:1783), 0x8094
+line 1
+    says   msg(0:1695) voice 2340
+    then   1066 msg(0:1774), 0x8098
+    off by 0x8098.7 if 0x8098.0 is off and 0x8098.1 is off and 0x8098.2 is off and 0x8098.3 is off and 0x8098.4 is off and 0x8098.5 is off and 0x8098.6 is off
+line 2
+    says   msg(0:1696) voice 2341
+    does   0x8094.2 off
+    then   1059 msg(0:1767), 1060 msg(0:1768), 1061 msg(0:1769), 0x8094
+line 3
+    says   msg(0:1697) voice 2342
+    does   0x8094.3 off
+    then   1019 msg(0:1715), 1020 msg(0:1716), 0x8094
+line 4
+    says   msg(0:1698) voice 2343
+    does   0x8094.4 off
+    then   1062 msg(0:1770), 1063 msg(0:1771), 1064 msg(0:1772), 0x8094
+line 5
+    says   msg(0:1699) voice 2344
+    then   1045 msg(0:1747), 1046 msg(0:1748), 0x8097
+    off by 0x8097.6 if 0x8097.0 is off and 0x8097.1 is off and 0x8097.2 is off and 0x8097.3 is off and 0x8097.4 is off and 0x8097.5 is off
+line 6
+    says   msg(0:1700) voice 2345
+    does   0x8094.6 off
+    then   1043 msg(0:1745), 1044 msg(0:1746), 0x8094
+line 7
+    says   msg(0:1701) voice 2346
+    does   0x8094.7 off
+           0x8097.4 off
+           0x8097.5 on
+           object_set_attr(475:marker, attr6)
+    then   1021 msg(0:1717), 1022 msg(0:1718), 1023 msg(0:1719), 1024 msg(0:1720), 1025 msg(0:1721), 1026 msg(0:1722), 1027 msg(0:1723), 1028 msg(0:1724), 1029 msg(0:1725), 1030 msg(0:1726), 1031 msg(0:1727), end
+line 8  (off at first)
+    says   msg(0:1702) voice 2365
+    does   if 0x8094.0 is off and 0x8094.1 is off and 0x8094.2 is off and 0x8094.3 is off and 0x8094.4 is off and 0x8094.5 is off and 0x8094.6 is off and 0x8094.7 is off:
+             0x8095.9 off
+    then   1017 msg(0:1021), 0x8095
+    on by  0x8095.9
+line 9
+    says   msg(0:1703) voice 2357
+    then   1032 msg(0:1728), end
+    on by  0x8096.7 if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off and 0x8096.6 is off
+    on by  0x8096.7 if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off and 0x8096.6 is on
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+
+== 0x8095    ; dlgfn_126
+in     objh_461 (474:Xar); pic(80:0)
+from   scene 1008, scene 1084, scene 1087, scene 1090, 0x8094.8, 0x8096.7
+line 0  (off at first)
+    says   msg(0:1705) voice 2347
+    does   0x8095.0 off
+    then   1093 msg(0:1809), 1094 msg(0:1810), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+line 1  (off at first)
+    says   msg(0:1706) voice 2348
+    does   0x8095.1 off
+    then   1095 msg(0:1811), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+line 2  (off at first)
+    says   msg(0:1707) voice 2349
+    then   1033 msg(0:1729), 1034 msg(0:1730), 1035 msg(0:1731), 0x8096
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+    off by 0x8096.7 if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off and 0x8096.6 is off
+line 3  (off at first)
+    says   msg(0:1708) voice 2350
+    does   0x8095.3 off
+    then   1096 msg(0:1812), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+line 4  (off at first)
+    says   msg(0:1709) voice 2351
+    does   0x8095.4 off
+    then   1097 msg(0:1813), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+line 5  (off at first)
+    says   msg(0:1710) voice 2352
+    does   0x8095.5 off
+    then   1098 msg(0:1814), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and object_parent_is(245:Fire Seal Piece, 1:you)
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+line 6  (off at first)
+    says   msg(0:1711) voice 2353
+    does   0x8095.6 off
+    then   1099 msg(0:1815), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+line 7  (off at first)
+    says   msg(0:1712) voice 2354
+    does   0x8095.7 off
+    then   1100 msg(0:1816), 1101 msg(0:1817), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you)
+line 8  (off at first)
+    says   msg(0:1713) voice 2355
+    does   0x8095.8 off
+    then   1102 msg(0:1818), 0x8095
+    on by  objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and not object_parent_is(61:Air Seal Piece, 1:you) and not object_parent_is(245:Fire Seal Piece, 1:you) and object_parent_is(363:Stone Seal Piece, 1:you) and 0x8095.2 is off
+line 9
+    says   msg(0:1714) voice 2356
+    does   0x8094.8 on
+    then   1069 msg(0:1021), 0x8094
+    off by 0x8094.8 if 0x8094.0 is off and 0x8094.1 is off and 0x8094.2 is off and 0x8094.3 is off and 0x8094.4 is off and 0x8094.5 is off and 0x8094.6 is off and 0x8094.7 is off
+line 10
+    says   msg(0:1703) voice 2357
+    then   1032 msg(0:1728), end
+    on by  0x8096.7 if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off and 0x8096.6 is off
+    on by  0x8096.7 if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off and 0x8096.6 is on
+    off by objh_461 (474:Xar) phase 06 verb 6:Talk to if xar_resurrected == 0 and xar_killed == 0 and object_parent_is(61:Air Seal Piece, 1:you)
+
+== 0x8096    ; dlgfn_127
+in     objh_461 (474:Xar); pic(80:0)
+from   0x8095.2
+line 0
+    says   msg(0:1732) voice 2358
+    does   0x8096.0 off
+    then   1037 msg(0:1739), 0x8096
+line 1
+    says   msg(0:1733) voice 2359
+    does   0x8096.1 off
+    then   1038 msg(0:1740), 0x8096
+line 2
+    says   literal(0x80ba2) voice 2360
+    does   0x8096.2 off
+    then   1039 msg(0:1741), 0x8096
+line 3
+    says   msg(0:1734) voice 2361
+    does   0x8096.3 off
+    then   1040 msg(0:1742), 0x8096
+line 4
+    says   msg(0:1735) voice 2362
+    does   0x8096.4 off
+    then   1041 msg(0:1743), 0x8096
+line 5
+    says   msg(0:1736) voice 2363
+    does   0x8096.5 off
+    then   1042 msg(0:1744), 0x8096
+line 6
+    says   msg(0:1737) voice 2364
+    does   0x8096.6 off
+    then   1036 msg(0:1738), 0x8096
+line 7
+    says   msg(0:1702) voice 2365
+    does   if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off:
+             if 0x8096.6 is off:
+               0x8095.2 off
+               if 0x8096.0 is off and 0x8096.1 is off and 0x8096.2 is off and 0x8096.3 is off and 0x8096.4 is off and 0x8096.5 is off:
+                 0x8095.10 on
+                 0x8094.9 on
+             else:
+               0x8095.10 on
+               0x8094.9 on
+    then   1017 msg(0:1021), 0x8095
+
+== 0x8097    ; dlgfn_128
+in     objh_461 (474:Xar); pic(80:0)
+from   0x8094.5
+line 0
+    says   msg(0:1749) voice 2366
+    does   0x8097.0 off
+    then   1048 msg(0:1756), 0x8097
+line 1
+    says   msg(0:1750) voice 2367
+    does   0x8097.1 off
+    then   1049 msg(0:1757), 0x8097
+line 2
+    says   msg(0:1751) voice 2368
+    does   0x8097.2 off
+    then   1050 msg(0:1758), 1051 msg(0:1759), 1052 msg(0:1760), 0x8097
+line 3
+    says   msg(0:1752) voice 2369
+    does   0x8097.3 off
+    then   1053 msg(0:1761), 0x8097
+line 4
+    says   msg(0:1753) voice 2370
+    does   0x8097.4 off
+    then   1054 msg(0:1762), 1055 msg(0:1763), 1056 msg(0:1764), 1057 msg(0:1765), 1058 msg(0:1766), 0x8097
+    off by 0x8094.7
+line 5  (off at first)
+    says   msg(0:1754) voice 2371
+    does   0x8097.5 off
+    then   1047 msg(0:1755), 0x8097
+    on by  0x8094.7
+line 6
+    says   msg(0:138) voice 2372
+    does   if 0x8097.0 is off and 0x8097.1 is off and 0x8097.2 is off and 0x8097.3 is off and 0x8097.4 is off and 0x8097.5 is off:
+             0x8094.5 off
+    then   1069 msg(0:1021), 0x8094
+
+== 0x8098    ; dlgfn_129
+in     objh_461 (474:Xar); pic(80:0)
+from   0x8094.1, 0x8099.3
+line 0
+    says   msg(0:1775) voice 2373
+    does   0x8098.0 off
+    then   1070 msg(0:1784), 1071 msg(0:1785), 0x8098
+line 1
+    says   msg(0:1776) voice 2374
+    does   0x8098.1 off
+    then   1072 msg(0:1786), 0x8098
+line 2
+    says   msg(0:1777) voice 2375
+    does   0x8098.2 off
+    then   1073 msg(0:1787), 0x8098
+line 3
+    says   msg(0:1778) voice 2376
+    does   0x8098.3 off
+    then   1074 msg(0:1788), 0x8098
+line 4
+    says   msg(0:1779) voice 2377
+    does   0x8098.4 off
+    then   1075 msg(0:1789), 1076 msg(0:1790), 0x8098
+line 5
+    says   msg(0:1780) voice 2378
+    does   0x8098.5 off
+    then   1067 msg(0:1782), 0x8098
+line 6
+    says   msg(0:1781) voice 2379
+    then   1077 msg(0:1791), 0x8099
+    off by 0x8099.3 if 0x8099.0 is off and 0x8099.1 is off and 0x8099.2 is off
+line 7
+    says   msg(0:138) voice 2380
+    does   if 0x8098.0 is off and 0x8098.1 is off and 0x8098.2 is off and 0x8098.3 is off and 0x8098.4 is off and 0x8098.5 is off and 0x8098.6 is off:
+             0x8094.1 off
+    then   1069 msg(0:1021), 0x8094
+
+== 0x8099    ; dlgfn_130
+in     objh_461 (474:Xar); pic(80:0)
+from   0x8098.6
+line 0
+    says   msg(0:1792) voice 2381
+    does   0x8099.0 off
+    then   1079 msg(0:1795), 0x8099
+line 1
+    says   msg(0:1793) voice 2382
+    does   0x8099.1 off
+    then   1080 msg(0:1796), 1081 msg(0:1797), 1082 msg(0:1798), 0x8099
+line 2
+    says   msg(0:1794) voice 2383
+    does   0x8099.2 off
+    then   1083 msg(0:1799), 0x8099
+line 3
+    says   msg(0:1608) voice 2384
+    does   if 0x8099.0 is off and 0x8099.1 is off and 0x8099.2 is off:
+             0x8098.6 off
+    then   1078 literal(0x80ae6), 0x8098
+
+== 0x809a    ; dlgfn_023
+in     objh_092 (95:guards); pic(81:106)
+from   scene 1103
+line 0
+    says   msg(0:1820) voice 1988
+    does   0x809a.0 off
+    then   1104 msg(0:1824), 0x809a
+line 1
+    says   msg(0:1821) voice 1989
+    does   0x809a.1 off
+    then   1105 msg(0:1825), 0x809a
+line 2
+    says   msg(0:1822) voice 1990
+    does   0x809a.2 off
+    then   1107 msg(0:1827), 0x809b
+line 3
+    says   msg(0:1823) voice 1991
+    does   0x809a.3 off
+    then   1106 msg(0:1826), 0x809a
+
+== 0x809b    ; dlgfn_023
+in     objh_092 (95:guards); pic(81:106)
+from   0x809a.2
+line 0
+    says   msg(0:1828) voice 1992
+    does   0x809b.0 off
+    then   1108 msg(0:1831), 0x809b
+line 1
+    says   msg(0:1829) voice 1993
+    does   0x809b.1 off
+    then   1109 msg(0:1832), 0x809b
+line 2
+    says   msg(0:1830) voice 1994
+    does   0x809b.2 off
+    then   1110 msg(0:1833), 1111 msg(0:1834), 1112 msg(0:1835), 1113 msg(0:1836), 1114 msg(0:1837), end
+
+== 0x809c    ; dlgfn_023
+in     objh_080 (83:zinger); pic(81:106)
+from   scene 1115
+line 0
+    says   msg(0:1839) voice 1995
+    does   0x809c.0 off
+    then   1116 msg(0:1843), 0x809c
+line 1
+    says   msg(0:1840) voice 1996
+    does   0x809c.1 off
+    then   1117 msg(0:1844), 0x809d
+line 2
+    says   msg(0:1841) voice 1997
+    does   0x809c.2 off
+    then   1118 msg(0:1845), 0x809c
+line 3
+    says   msg(0:1842) voice 1998
+    does   0x809c.3 off
+    then   1119 msg(0:1846), 0x809d
+
+== 0x809d    ; dlgfn_023
+in     objh_080 (83:zinger); pic(81:106)
+from   0x809c.1, 0x809c.3
+line 0
+    says   msg(0:1847) voice 1999
+    does   0x809d.0 off
+    then   1120 msg(0:1851), 0x809d
+line 1
+    says   msg(0:1848) voice 2000
+    does   0x809d.1 off
+    then   1121 msg(0:1852), 0x809d
+line 2
+    says   msg(0:1849) voice 2001
+    does   0x809d.2 off
+    then   1123 msg(0:1854), 1124 msg(0:1855), 1125 msg(0:1856), 0x809e
+line 3
+    says   msg(0:1850) voice 2002
+    does   0x809d.3 off
+    then   1122 msg(0:1853), 0x809d
+
+== 0x809e    ; dlgfn_135
+in     objh_080 (83:zinger); pic(81:106)
+from   0x809d.2
+line 0
+    says   msg(0:1857) voice 2003
+    does   0x809e.0 off
+    then   1126 msg(0:1862), 0x809e
+line 1
+    says   msg(0:1858) voice 2004
+    does   0x809e.1 off
+    then   1127 msg(0:1863), 0x809e
+line 2
+    says   msg(0:1859) voice 2005
+    does   0x809e.2 off
+           0x809e.3 on
+    then   1128 msg(0:1864), 1129 msg(0:1865), 0x809e
+line 3  (off at first)
+    says   msg(0:1860) voice 2006
+    does   0x809e.3 off
+           0x809e.4 on
+    then   1130 msg(0:1866), 0x809e
+    on by  0x809e.2
+line 4  (off at first)
+    says   msg(0:1861) voice 2007
+    does   0x809e.4 off
+    then   1131 msg(0:1867), end
+    on by  0x809e.3
+
+== 0x809f    ; dlgfn_136
+in     objh_092 (95:guards); pic(81:67)
+from   scene 1132, scene 1133
+line 0
+    says   msg(0:1870) voice 1888
+    does   0x809f.0 off
+           0x809f.1 on
+    then   1139 msg(0:1887), 0x809f
+line 1  (off at first)
+    says   msg(0:1871) voice 1889
+    does   0x809f.1 off
+           0x809f.2 on
+    then   1140 msg(0:1888), 0x809f
+    on by  0x809f.0
+line 2  (off at first)
+    says   msg(0:1872) voice 1890
+    does   0x809f.2 off
+           0x809f.3 on
+    then   1141 msg(0:1889), 0x809f
+    on by  0x809f.1
+line 3  (off at first)
+    says   msg(0:1873) voice 1891
+    does   0x809f.3 off
+           0x809f.4 on
+    then   1142 msg(0:1890), 0x809f
+    on by  0x809f.2
+line 4  (off at first)
+    says   msg(0:1874) voice 1892
+    does   0x809f.4 off
+           0x809f.5 on
+    then   1143 msg(0:1891), 0x809f
+    on by  0x809f.3
+line 5  (off at first)
+    says   msg(0:1875) voice 1893
+    does   0x809f.5 off
+           0x809f.6 on
+    then   1144 msg(0:1892), 0x809f
+    on by  0x809f.4
+line 6  (off at first)
+    says   msg(0:1876) voice 1894
+    does   0x809f.6 off
+    then   1145 msg(0:1893), 0x809f
+    on by  0x809f.5
+line 7
+    says   msg(0:1877) voice 1895
+    does   0x809f.7 off
+    then   1137 msg(0:1885), end
+line 8
+    says   msg(0:1878) voice 1896
+    does   0x809f.8 off
+           0x809f.9 on
+    then   1138 msg(0:1886), 0x809f
+line 9  (off at first)
+    says   msg(0:1879) voice 1897
+    does   0x809f.9 off
+           0x809f.10 on
+    then   1136 msg(0:1884), 0x809f
+    on by  0x809f.8
+line 10  (off at first)
+    says   msg(0:1880) voice 1898
+    does   0x809f.10 off
+    then   1135 msg(0:1883), end
+    on by  0x809f.9
+line 11
+    says   msg(0:1881) voice 1899
+    then   1134 msg(0:1882), end

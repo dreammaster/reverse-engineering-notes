@@ -84,7 +84,17 @@ class Machine:
         if self.log is None:
             return
         code = uc.mem_read(address, size)
-        if code[0] == 0xE8:
+        esp = uc.reg_read(UC_X86_REG_ESP)
+        if code[0] in (0xE9, 0xEB):
+            # a jump to the start of another function is a call followed by a return
+            target = address + size + int.from_bytes(code[1:size], "little", signed=True)
+            if self.name.get(target) not in self.g.listing.funcs or self.g.listing.funcs[self.name[target]] == self.start:
+                return
+            size = struct.unpack("<I", uc.mem_read(esp, 4))[0] - address
+            esp += 4
+            if self.name[target] not in REAL:
+                uc.reg_write(UC_X86_REG_ESP, esp)
+        elif code[0] == 0xE8:
             target = address + size + struct.unpack("<i", code[1:5])[0]
         elif code[0] == 0xFF and code[1] >> 3 & 7 == 2:
             target = None
@@ -96,7 +106,6 @@ class Machine:
             self.inside = after
             return
         label = next((f for f in (name, "sub_%X" % (target or 0), (name or "") + "?") if f in self.g.listing.funcs), None)
-        esp = uc.reg_read(UC_X86_REG_ESP)
         self.log.append((name, {r: uc.reg_read(REG[r]) for r in ("eax", "edx", "ebx", "ecx")}, struct.unpack("<12I", uc.mem_read(esp, 48))))
         n = self.g.ev.popped(label) if label else 0
         uc.reg_write(UC_X86_REG_ESP, esp + 4 * n)
@@ -105,6 +114,7 @@ class Machine:
 
     def run(self, address, regs, log):
         self.log, self.inside, self.written = log, 0, {}
+        self.start = self.g.listing.funcs.get(self.name.get(address))
         self.uc.mem_write(STACK + 0x80000, struct.pack("<I", STOP))
         self.uc.reg_write(UC_X86_REG_ESP, STACK + 0x80000)
         for r in REG:
@@ -228,12 +238,10 @@ def compare(name, regs, verb, patches):
     return None
 
 
-def verify(job):
-    name, rounds = job
+def states(name, rounds, wanted=None):
+    """(registers, verb, patches) to try a function with; wanted: other cases than one of each kind"""
     g = D.GAME
     rnd = random.Random(name)
-    out = collections.Counter()
-    bad = []
     m = re.search(r"; (\d+):", g.comment.get(name, ""))
     owner = int(m.group(1)) if m else 1
     rooms = [i for i in g.objects if i in ROOMS(g)]
@@ -251,7 +259,7 @@ def verify(job):
         cases = [({}, v) for v in g.verb_default[g.symbols[name]]]
     else:
         cases = [({}, 3)]
-    for regs, verb in cases:
+    for regs, verb in wanted or cases:
         ip = g.listing.funcs[name]
         _, _, compared = g.ev.reach(ip, g.state(regs, verb))
         vs = {v[1]: v[2] for c in compared for v in D.walk(c) if v[0] == "m" and len(v) == 3 and isinstance(v[1], int) and v[1] >= D.DATA}
@@ -278,20 +286,28 @@ def verify(job):
                         bit = g.img.u8(sym["attribute_defs"] + 5 * (at - 1))
                         old = dict(patches).get(rec + 8 + bit // 8, bytes([g.img.u8(rec + 8 + bit // 8)]))[0]
                         patches.append((rec + 8 + bit // 8, bytes([old ^ 1 << bit % 8])))
-            try:
-                r = compare(name, regs, verb, patches)
-            except Skip as e:
-                out["skipped: %s" % e] += 1
-                continue
-            except TooBig:
-                out["skipped: too big"] += 1
-                continue
-            except UcError as e:
-                out["skipped: emulator " + str(e)] += 1
-                continue
-            out["agree" if r is None else "DIFFER"] += 1
-            if r:
-                bad.append((name, regs, verb, r))
+            yield regs, verb, patches
+
+
+def verify(job):
+    name, rounds = job
+    out = collections.Counter()
+    bad = []
+    for regs, verb, patches in states(name, rounds):
+        try:
+            r = compare(name, regs, verb, patches)
+        except Skip as e:
+            out["skipped: %s" % e] += 1
+            continue
+        except TooBig:
+            out["skipped: too big"] += 1
+            continue
+        except UcError as e:
+            out["skipped: emulator " + str(e)] += 1
+            continue
+        out["agree" if r is None else "DIFFER"] += 1
+        if r:
+            bad.append((name, regs, verb, r))
     return out, bad
 
 

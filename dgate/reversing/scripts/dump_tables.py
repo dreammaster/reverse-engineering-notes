@@ -22,10 +22,12 @@ T = dict(
     type_info=0x1A30F, attrs=0x1A31D, objects=0x1A38B, object_count=0x1AD0E, exits=0x1AD12, room_music=0x84800, verb_menu_pool=0x84ADC,
     exit_handlers=0x85280, computed_names=0x85368, object_handlers=0x853BC,
     timed_events=0x846E0,
+    dialog_strings=0x8A1E4, dialog_text_functions=0x8C16C, dialog_texts=0x8C6AF, dialog_text_count=0x8EA87, dialog_lines=0x8EE22,
+    dialog_line_count=0x90ADA, dialog_functions=0x90ADE, dialog_menus=0x90DA2, dialog_menu_count=0x91342, dialog_line_voices=0x91719,
 )
 # Table sizes are constants in the code that walks the tables
-N_ROOM_PICS, N_DIRECTIONS, N_VERBS, N_VERB_DEFAULTS, N_MUSIC, N_EXIT_HANDLERS, N_COMPUTED_NAMES, N_HANDLERS, N_EVENTS = \
-    84, 10, 84, 86, 0x53, 57, 14, 0x1D6, 40
+N_ROOM_PICS, N_DIRECTIONS, N_VERBS, N_VERB_DEFAULTS, N_MUSIC, N_EXIT_HANDLERS, N_COMPUTED_NAMES, N_HANDLERS, N_EVENTS, N_DIALOG_FUNCTIONS, N_DIALOG_TEXT_FUNCTIONS = \
+    84, 10, 84, 86, 0x53, 57, 14, 0x1D6, 40, 136, 49
 
 TABLE_NAME = dict(objects="object_table", attrs="attribute_defs", exits="exit_table", verbs="verb_table", type_info="object_type_info")
 TYPE_NAME = {1: "room", 2: "item", 3: "container", 4: "scenery", 5: "character"}
@@ -156,6 +158,10 @@ def main():
     # these are referenced at a field inside, or an entry before, the first record
     for k, delta in dict(objects=1, attrs=1, timed_events=-4).items():
         tv[k] = tv[k] or (img.map_address(vga, T[k] + delta) or delta) - delta
+    # the conversation tables are one block, partly reached through biased addresses only
+    for k in T:
+        if k.startswith("dialog_"):
+            tv[k] = tv[k] or T[k] + tv["dialog_menu_count"] - T["dialog_menu_count"]
     missing = [k for k, a in tv.items() if not a]
     if missing:
         sys.exit("not found in the VGA build: %s" % missing)
@@ -163,6 +169,11 @@ def main():
     check(objs_vga, vga, tv)
     diff = [i for i in objs if any(objs[i][k] != objs_vga[i][k] for k in objs[i] if k != "rec")]
     print("objects that differ in the VGA build:", diff or "none")
+
+    size = dict(dialog_texts=8 * img.u32(T["dialog_text_count"]), dialog_lines=8 * img.u32(T["dialog_line_count"]),
+                dialog_menus=9 * img.u32(T["dialog_menu_count"]), dialog_line_voices=6 * img.u32(T["dialog_line_count"]))
+    diff = [k for k, n in size.items() if img.bytes(T[k], n) != vga.bytes(tv[k], n)]
+    print("conversation tables that differ in the VGA build:", diff or "none")
 
     verbs = {}
     for i in range(N_VERBS):
@@ -225,6 +236,18 @@ def main():
         if a not in events[:i]:
             symbols.append((a, "event_%02d" % (i + 1), "timed event " + ", ".join(str(j + 1) for j, b in enumerate(events) if b == a)))
 
+    menus = collections.defaultdict(list)
+    for i in range(img.u32(T["dialog_menu_count"])):
+        menus[img.u32(T["dialog_menus"] + 9 * i + 5)].append("%#x" % (0x8000 + i))
+    # conversations; a function may stand in several slots
+    for table, name, count, comment in (("dialog_functions", "dlgfn_%03d", N_DIALOG_FUNCTIONS, "(menu, line): effects of the lines of menu "),
+                                        ("dialog_text_functions", "dlgtext_%02d", N_DIALOG_TEXT_FUNCTIONS, "chooses a text of a conversation")):
+        slots = [img.u32(T[table] + 4 * i) for i in range(count)]
+        for i, a in enumerate(slots):
+            if a not in slots[:i]:
+                same = [m for j, b in enumerate(slots) if a == b for m in menus[j + 1]]
+                symbols.append((a, name % (i + (count == N_DIALOG_FUNCTIONS)), comment + (", ".join(same) if count == N_DIALOG_FUNCTIONS else "")))
+
     asm_name = {}
     if msgs is not None:
         # the listing may have been exported before or after the names were applied
@@ -286,7 +309,8 @@ def main():
     # the same table slots give the VGA build's handlers directly; the rest goes by code matching
     slot = {}
     for k, stride, off, count in (("object_handlers", 4, 0, N_HANDLERS), ("exit_handlers", 4, 0, N_EXIT_HANDLERS), ("verb_defaults", 8, 4, N_VERB_DEFAULTS),
-                                  ("computed_names", 6, 2, N_COMPUTED_NAMES), ("timed_events", 4, 0, N_EVENTS), ("room_music", 8, 4, N_MUSIC)):
+                                  ("computed_names", 6, 2, N_COMPUTED_NAMES), ("timed_events", 4, 0, N_EVENTS), ("room_music", 8, 4, N_MUSIC),
+                                  ("dialog_functions", 4, 0, N_DIALOG_FUNCTIONS), ("dialog_text_functions", 4, 0, N_DIALOG_TEXT_FUNCTIONS)):
         for i in range(count):
             slot[img.u32(T[k] + stride * i + off)] = vga.u32(tv[k] + stride * i + off)
     slot.update((T[k], tv[k]) for k in T)

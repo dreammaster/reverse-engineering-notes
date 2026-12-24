@@ -159,15 +159,17 @@ is `current_room` at 0x84156, and `dword ptr current_iobj` followed by the shift
 ## Conversations
 
 `play_scene?(id, picture)` runs a conversation. Ids below 0x8000 are pieces of text, those from 0x8000 on are menus of lines to choose from.
-SVGA addresses; read from the code and used to name the saved variables, not covered by `verify_digest.py`.
+What each line does, and when it is offered, is tabulated in `dialog_digest.txt`; `dialog_digest.md` says how a conversation runs. SVGA addresses:
 
 | Table | Entries | Content |
 |---|---|---|
-| 0x8C6AF | 1,147 x 8 | piece of text: u32 string id, u32 next piece or menu |
-| 0x90DA2 | 160 x 9 | menu: u8 number of lines, u32 first line, u32 index of its function, 0 = none |
-| 0x8EE22 | 919 x 8 | line to choose: u32 string id, u32 next |
-| 0x90ADA | x 4 | functions of the menus, called with (menu id, line); they set variables and switch lines on and off |
-| 0x8A1E4 | x 4 | string id to message id; ids from 0x8000 on are functions that return the text, table 0x6C16C |
+| 0x8C6AF `dialog_texts` | 1,147 x 8 | piece of text: u32 string id, u32 next piece or menu |
+| 0x90DA2 `dialog_menus` | 160 x 9 | menu: u8 number of lines, u32 first line, u32 number of its function, 0 = none |
+| 0x8EE22 `dialog_lines` | 919 x 8 | line to choose: u32 string id, u32 next |
+| 0x90ADE `dialog_functions` | 136 x 4 | functions of the menus (`dlgfn_NNN`, counted from 1), called with (menu id, line); they set variables and switch lines on and off |
+| 0x8A1E4 `dialog_strings` | 2,017 x 4 | string id to message id, or to a text in the program |
+| 0x8C16C `dialog_text_functions` | 49 x 4 | for string ids from 0x8000 on: functions that return the message id (`dlgtext_NN`, counted from 0) |
+| 0x91719 `dialog_line_voices` | 919 x 6 | u16 menu, u16 line, u16 voice line; not in the order of the menus |
 
 What is still available is in the savegame: `dialog_node_flags`, `dialog_menu_flags` and `dialog_item_flags`, a byte per entry, changed with
 `dialog_set_flag(menu, line, on)`.

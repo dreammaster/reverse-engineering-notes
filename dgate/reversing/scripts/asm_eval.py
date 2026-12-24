@@ -486,7 +486,7 @@ class Evaluator:
             return ("ret", self.known(st, st.regs.get("eax", ("arg", "eax")))), None
         if mn == "jmp":
             t = self.targets(ops[0], st)
-            if not t:
+            if not t or ops[0] in self.l.funcs and ops[0] != self.l.func_of[ip]:
                 # a jump to another function is a call followed by a return
                 e = self.call(st, ops[0], ip)
                 return e, ("ret",)
@@ -530,7 +530,16 @@ class Evaluator:
         if mn in ("mov", "movsx", "movzx"):
             return self.write(st, ops[0], self.read(st, ops[1], ip, ops[0]), ip), nxt
         if mn == "lea":
-            return self.write(st, ops[0], ("lea", self.normal(st, ops[1])), ip), nxt
+            v = self.normal(st, ops[1])
+            if len(v) > 1 and all(isinstance(x, int) for x in v[1:]):
+                text = v[0]
+                for x in v[1:]:
+                    text = text.replace("{}", str(x), 1)
+                m = re.fullmatch(r"\[(\d+(?:[+*-](?:[0-9A-F]+h|\d+))*)\]", text)
+                if m:           # all known
+                    v = eval(re.sub(r"([0-9A-F]+)h", lambda k: str(int(k[1], 16)), m[1])) & 0xFFFFFFFF
+                    return self.write(st, ops[0], v, ip), nxt
+            return self.write(st, ops[0], ("lea", v), ip), nxt
         if mn in ("cwde", "cbw"):
             return None, nxt
         if mn == "cdq":

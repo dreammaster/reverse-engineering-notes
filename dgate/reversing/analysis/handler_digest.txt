@@ -62,13 +62,13 @@ phase 16
     elif dword_937EB[((rand_(sub_27425(0), 11) % 13) << 4)] == 0:
       dword_937EB[((rand_(sub_27425(0), 11) % 13) << 4)] = 1
       load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0)
-      dword_9E7D0[4] = load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0)
+      dialog_voice[4] = load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0)
       dword_9E7D8[4] = (rand_(sub_27425(0), 11) % 13)
       set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)])
       if dword_937EB[((rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13) << 4)] == 0:
         dword_937EB[((rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13) << 4)] = 1
         load_pic_sequence?(dword_937E3[((rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13) << 4)], dword_937E7[((rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13) << 4)], 0, 0)
-        dword_9E7D0[8] = ?
+        dialog_voice[8] = ?
         dword_9E7D8[8] = (rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13)
         set_animation_callback?(?, off_937EF[((rand_(set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_(sub_27425(0), 11) % 13) << 4)], dword_937E7[((rand_(sub_27425(0), 11) % 13) << 4)], 0, 0), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]), off_937EF[((rand_(sub_27425(0), 11) % 13) << 4)]) % 13) << 4)])
         dword_93B36 = 1
@@ -80,7 +80,7 @@ phase 16
       if dword_937EB[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)] == 0:
         dword_937EB[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)] = 1
         load_pic_sequence?(dword_937E3[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], dword_937E7[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], 0, 0)
-        dword_9E7D0[4] = load_pic_sequence?(dword_937E3[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], dword_937E7[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], 0, 0)
+        dialog_voice[4] = load_pic_sequence?(dword_937E3[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], dword_937E7[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], 0, 0)
         dword_9E7D8[4] = (rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13)
         set_animation_callback?(load_pic_sequence?(dword_937E3[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], dword_937E7[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)], 0, 0), off_937EF[((rand_((rand_(sub_27425(0), 11) / 13), (rand_(sub_27425(0), 11) % 13)) % 13) << 4)])
       loop
@@ -3190,7 +3190,7 @@ phase 06
           sub_53B55(&93F73, 2, &2C29F)
           stop_sound(-1)
           sub_5F878(29, 0)
-          byte_91718 = 0
+          dialog_redraw_room = 0
           play_scene?(1115, 20842)
           current_room = 66:Ship Deck
           object_move(1:you, 66:Ship Deck, 0)
@@ -4392,7 +4392,7 @@ phase 06
     if wizard_drank_wine == 0:
       play_scene?(149, 20946)
     else:
-      byte_91718 = 0
+      dialog_redraw_room = 0
       play_scene?(156, 20883)
       if wizard_taught_shroud == 0:
         redraw_screen?(16)
@@ -7450,7 +7450,7 @@ phase 06
       object_move(373:key ring, 0, 0)
       object_move(414:rug, 0, 0)
       object_move(187:paper, 0, 0)
-      byte_91718 = 0
+      dialog_redraw_room = 0
       play_scene?(529, 21504)
       make_sound(2549, 1, 0)
       previous_room = current_room
@@ -23427,47 +23427,9 @@ what 10
 what 10
   if not object_has_attr(259:, attr6):
     -> &aShell
-  elif word_84058 <= 0:
-    if word_8405A <= 19:
-      -> 0
-    elif word_9BFC8[57*2] <= 1245372:
-      -> 0
-    else:
-      loop
-  elif dword_9C7C8[0*8] == 1245372:
-    if word_84058 <= 1:
-      word_9C7CE[0*8] = 0
-      -> (dword_9C8E0 + word_9C7CC[0*8])
-    else:
-      word_9C7CE[1*8] = (word_9C7CE[1*8] + 1)
-      if word_84058 <= 2:
-        word_9C7CE[0*8] = 0
-        -> (dword_9C8E0 + word_9C7CC[0*8])
-      else:
-        word_9C7CE[2*8] = (word_9C7CE[2*8] + 1)
-        loop
-  elif word_84058 <= 1:
-    if word_8405A <= 19:
-      -> 0
-    elif word_9BFC8[57*2] <= 1245372:
-      -> 0
-    else:
-      loop
-  elif dword_9C7C8[1*8] == 1245372:
-    word_9C7CE[0*8] = (word_9C7CE[0*8] + 1)
-    if word_84058 <= 2:
-      word_9C7CE[1*8] = 0
-      -> (dword_9C8E0 + word_9C7CC[1*8])
-    else:
-      word_9C7CE[2*8] = (word_9C7CE[2*8] + 1)
-      if word_84058 <= 3:
-        word_9C7CE[1*8] = 0
-        -> (dword_9C8E0 + word_9C7CC[1*8])
-      else:
-        word_9C7CE[3*8] = (word_9C7CE[3*8] + 1)
-        loop
   else:
-    loop
+    sub_147E6(msg(19:188))
+    -> sub_147E6(msg(19:188))
 
 == objname_306    ; computed name of object 306:bucket
 what 10
@@ -23863,11 +23825,11 @@ else:
 [esp+0+234h+var_130] = 0
 [esp+0+234h+var_230] = 0
 [esp+0+234h+var_230] = ?
-[esp+0+234h+var_230] = [((sub_147E6(get_id_string_or_function?([((? << 3) + &8C6AF)+0])) + 1) + 1)]
-[esp+0+234h+var_230] = [(sub_147E6(get_id_string_or_function?([((? << 3) + &8C6AF)+0])) + 1)]
+[esp+0+234h+var_230] = [((sub_147E6(get_id_string_or_function?([((? << 3) + &dialog_texts)+0])) + 1) + 1)]
+[esp+0+234h+var_230] = [(sub_147E6(get_id_string_or_function?([((? << 3) + &dialog_texts)+0])) + 1)]
 [esp+0+234h+var_230] = [?]
-[esp+0+234h+var_230] = [sub_147E6(get_id_string_or_function?([((? << 3) + &8C6AF)+0]))]
-[esp+0+234h+var_230] = [sub_147E6(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]))]
+[esp+0+234h+var_230] = [sub_147E6(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]))]
+[esp+0+234h+var_230] = [sub_147E6(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]))]
 [esp+1+234h+var_230] = 0
 [esp+?*8+234h+var_12C] = (? + dword_A46F0)
 [esp+?*8+234h+var_12C] = ?
@@ -23875,8 +23837,6 @@ else:
 [esp+?+234h+var_230] = 0
 [esp+?+234h+var_230] = ?
 [esp+?+234h+var_230] = [?]
-byte_91718 = 1
-byte_91718 = ?
 call_object_handler(current_room, 24)
 clear_pic(&9BF4C)
 clear_pic(&9E790)
@@ -23885,10 +23845,15 @@ clear_pic(&[esp+234h+var_B0])
 clear_pic(?)
 dialog_get_flag_ptr(?, 0)
 dialog_get_flag_ptr(?, ?)
-dialog_get_flag_ptr([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4], 0)
+dialog_get_flag_ptr([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4], 0)
 dialog_get_flag_ptr([(([esp+0*8+234h+var_130] << 3) + ?)+4], 0)
 dialog_get_flag_ptr([(([esp+?*8+234h+var_130] << 3) + ?)+4], 0)
 dialog_get_flag_ptr([(([esp+?*8+234h+var_130] << 3) + ?)+4], ?)
+dialog_redraw_room = 1
+dialog_redraw_room = ?
+dialog_voice = (dword_9171B+2)[0]
+dialog_voice = -1
+dialog_voice = ?
 display_palette()
 display_pic?(&9E7A8)
 display_pic?(?)
@@ -23897,27 +23862,27 @@ draw_background(0, &[?-1], ?, ?)
 draw_background(0, &[?-1], dword_A4A3C, ?)
 draw_background(0, &[?-1], dword_A4A3C, dword_A4A40)
 draw_background(0, ((((word_9378F[0] - dword_93787[0]) + 1) + 11) - 1), dword_A4A3C, dword_A4A40)
-draw_background(0, (((8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 15) - 1), dword_A4A3C, dword_A4A40)
-draw_background(0, (((8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 15) - 1), dword_A4A3C, dword_A4A40)
+draw_background(0, (((8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 15) - 1), dword_A4A3C, dword_A4A40)
+draw_background(0, (((8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 15) - 1), dword_A4A3C, dword_A4A40)
 draw_background(0, (? - 1), ?, ?)
 draw_background(0, (? - 1), dword_A4A3C, ?)
 draw_background(0, (? - 1), dword_A4A3C, dword_A4A40)
 draw_background(0, 0, dword_A4A3C, dword_A4A40)
 draw_background(?, ?, ?, ?)
-draw_bevel(&[(? + 16)-1], ((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8), (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
-draw_bevel(&[(? + 16)-1], 8, (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
-draw_bevel(&[(? + 16)-1], 8, (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
+draw_bevel(&[(? + 16)-1], ((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8), (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
+draw_bevel(&[(? + 16)-1], 8, (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
+draw_bevel(&[(? + 16)-1], 8, (&[(? + 16)+((old dword_A4A3C - ?) - 24)] + 1), ((8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) + 1), 16)
 draw_bevel(&[(? + 16)-1], ?, ?, ?, 16)
-draw_bevel(&[8-1], (((word_9378F[0] - dword_93787[0]) + 1) + 11), &[8+1], ((old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11)) + 1), 16)
 draw_bevel(&[?-1], ?, &[(0 + ?)+1], ((old dword_A46EC + ?) + 1), 16)
 draw_bevel(&[?-1], ?, ?, ?, 16)
+draw_bevel(7, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 9, ((old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11)) + 1), 16)
 draw_bevel(7, 7, (((word_9378B[0] - dword_93783[0]) + 1) + 8), (((word_9378F[0] - dword_93787[0]) + 1) + 8), 16)
 draw_bevel(7, 7, (old word_9E7B2 + 8), (old word_9E7B4 + 8), 16)
 draw_bevel(?, ?, ?, ?, 16)
 draw_bevel(?, ?, ?, ?, ?)
-draw_rect(2, (? + 16), (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + 1), &[(? + 16)+((old dword_A4A3C - ?) - 24)], (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
-draw_rect(2, (? + 16), 9, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
-draw_rect(2, (? + 16), 9, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+draw_rect(2, (? + 16), (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + 1), &[(? + 16)+((old dword_A4A3C - ?) - 24)], (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+draw_rect(2, (? + 16), 9, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+draw_rect(2, (? + 16), 9, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
 draw_rect(2, (? + 16), ?, ?, ?)
 draw_rect(2, 8, &[(((word_9378F[0] - dword_93787[0]) + 1) + 11)+1], 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11)))
 draw_rect(2, ?, &[?+1], (0 + ?), (old dword_A46EC + ?))
@@ -23948,42 +23913,42 @@ get_event(15, &[esp+234h+var_98])
 get_event(5, &[esp+234h+var_98])
 get_event(?, ?)
 get_id_string_or_function?(?)
-get_id_string_or_function?([((? << 3) + &8C6AF)+0])
-get_id_string_or_function?([((? << 3) + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
-get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0])
-get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
+get_id_string_or_function?([((? << 3) + &dialog_texts)+0])
+get_id_string_or_function?([((? << 3) + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
+get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0])
+get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
 get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + ?)])
 get_id_string_or_function?([(([esp+?*8+234h+var_130] << 3) + ?)])
-get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))])
-get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
-get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
+get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))])
+get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
+get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))])
 get_mouse(&[esp+234h+var_80], &[esp+234h+var_84])
 get_mouse(?, ?)
 get_string_width(?)
-get_string_width(get_id_string_or_function?([((? << 3) + &8C6AF)+0]))
-get_string_width(get_id_string_or_function?([((? << 3) + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
-get_string_width(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]))
-get_string_width(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))]))
-get_string_width(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
-get_string_width(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
-get_window_y2(?, &[old word_9E7D0+10h], 0, (dword_A4A3C - 8))
+get_string_width(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]))
+get_string_width(get_id_string_or_function?([((? << 3) + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
+get_string_width(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]))
+get_string_width(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))]))
+get_string_width(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
+get_string_width(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
+get_window_y2(?, &[old dialog_voice+10h], 0, (dword_A4A3C - 8))
 get_window_y2(?, 8, 0, (dword_A4A3C - 8))
 get_window_y2(?, ?, ?, ?)
-get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[old word_9E7D0+10h], 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([((? << 3) + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
-get_window_y2(get_id_string_or_function?([(0 + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
-indirect(dword_90ADA[?*4])
-indirect(dword_90ADA[[(&90DA2 + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+5]*4])
-indirect(dword_90ADA[[?+5]*4])
+get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[old dialog_voice+10h], 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([((? << 3) + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+1] << 3)))+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+0*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
+get_window_y2(get_id_string_or_function?([(0 + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]), 8, 0, (dword_A4A3C - 8))
+indirect(dialog_line_count[?*4])
+indirect(dialog_line_count[[(&dialog_menus + &[(local_DCC + -32768)+(local_DCC + -32768)*8])+5]*4])
+indirect(dialog_line_count[[?+5]*4])
 load_pic?(&9E7A8, edx, 0)
 load_pic?(&[esp+234h+var_B0], edx, 0)
 load_pic_sequence?(([dword_9E7C8+48h] & ?), ([dword_9E7C8+4Ah] & ?), (([dword_9E7C8+4Ah] >> 8) & ?), 0)
-load_pic_sequence?(([dword_9E7C8+48h] & [((? << 3) + &8C6AF)+4]), ([dword_9E7C8+4Ah] & [((? << 3) + &8C6AF)+4]), (([dword_9E7C8+4Ah] >> 8) & [((? << 3) + &8C6AF)+4]), 0)
-load_pic_sequence?(([dword_9E7C8+48h] & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+4]), ([dword_9E7C8+4Ah] & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+4]), (([dword_9E7C8+4Ah] >> 8) & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+4]), 0)
+load_pic_sequence?(([dword_9E7C8+48h] & [((? << 3) + &dialog_texts)+4]), ([dword_9E7C8+4Ah] & [((? << 3) + &dialog_texts)+4]), (([dword_9E7C8+4Ah] >> 8) & [((? << 3) + &dialog_texts)+4]), 0)
+load_pic_sequence?(([dword_9E7C8+48h] & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+4]), ([dword_9E7C8+4Ah] & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+4]), (([dword_9E7C8+4Ah] >> 8) & [(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+4]), 0)
 load_pic_sequence?(?, ?, ?, 0)
 load_pic_sequence?(?, ?, ?, ?)
 load_pic_sequence?([&[(dword_9E7C8 + 20)+(word_93755[0] * 12)]+4], [&[(dword_9E7C8 + 20)+(word_93755[0] * 12)]+6], ([&[(dword_9E7C8 + 20)+(word_93755[0] * 12)]+6] >> 8), 0)
@@ -24000,11 +23965,11 @@ load_pic_sequence?([?], [?+2], ([?+2] >> 8), 0)
 load_pic_sequence?([dword_9E7C8+44h], [dword_9E7C8+46h], ([dword_9E7C8+46h] >> 8), 0)
 load_pic_sequence?([dword_9E7C8+48h], [dword_9E7C8+4Ah], ([dword_9E7C8+4Ah] >> 8), 0)
 make_voice?(?, ?)
-make_voice?(word_9E7D0, &22318)
-make_voice?(word_9E7D0, &2242B)
-make_xwindow((? + 16), ((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8), &[(? + 16)+((dword_A4A3C - ?) - 24)], (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
-make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
-make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+make_voice?(dialog_voice, &22318)
+make_voice?(dialog_voice, &2242B)
+make_xwindow((? + 16), ((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8), &[(? + 16)+((dword_A4A3C - ?) - 24)], (((((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) - ((? - get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))) >> 31)) >> 1) + 8) + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
+make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8))))
 make_xwindow((? + 16), ?, ?, ?)
 make_xwindow(0, 0, dword_A4A3C, dword_A4A40)
 make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11)))
@@ -24019,8 +23984,8 @@ put_pic_in?(&9E7A8, &[esp+234h+var_B0])
 redraw_screen?(16)
 redraw_screen?(?)
 remove_window(?)
-remove_window(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
-remove_window(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
+remove_window(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
+remove_window(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
 remove_window(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))))
 remove_windows(1)
 save_display(&9E7A8, 0, 0, (((word_9378B[0] - dword_93783[0]) + 1) - 1), (((word_9378F[0] - dword_93787[0]) + 1) - 1))
@@ -24030,8 +23995,8 @@ save_display(?, ?, ?, ?, ?)
 select_pic_window(make_xwindow(8, 8, (((word_9378B[0] - dword_93783[0]) + 1) + 8), (((word_9378F[0] - dword_93787[0]) + 1) + 8)))
 select_pic_window(make_xwindow(8, 8, (old word_9E7B2 + 8), (old word_9E7B4 + 8)))
 select_window(?)
-select_window(make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
-select_window(make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
+select_window(make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
+select_window(make_xwindow((? + 16), 8, &[(? + 16)+((dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))))
 select_window(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))))
 select_window(make_xwindow(8, 8, (((word_9378B[0] - dword_93783[0]) + 1) + 8), (((word_9378F[0] - dword_93787[0]) + 1) + 8)))
 select_window(make_xwindow(8, 8, (word_9E7B2 + 8), (word_9E7B4 + 8)))
@@ -24046,25 +24011,25 @@ set_window_font(?, 10, ?, -1)
 set_window_font(?, 10, ?, ?)
 set_window_font(?, ?, ?, -1)
 set_window_font(?, ?, ?, ?)
-set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 15, -1)
-set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 31, -1)
-set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 31, -1)
+set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 15, -1)
+set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 31, -1)
+set_window_font(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), 10, 31, -1)
 set_window_font(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))), 10, 15, -1)
 set_window_font(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))), 10, 16, -1)
 set_window_font(make_xwindow(?, ?, (0 + ?), (old dword_A46EC + ?)), 10, 15, -1)
 set_window_xy(?, ?, ?)
 set_window_xy(?, dword_A46F4, [esp+?*8+234h+var_12C])
 set_window_xy(?, dword_A46F4, dword_A46EC)
-set_window_xy(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), dword_A46F4, dword_A46EC)
-set_window_xy(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), dword_A46F4, dword_A46EC)
+set_window_xy(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), dword_A46F4, dword_A46EC)
+set_window_xy(make_xwindow((? + 16), 8, &[(? + 16)+((old dword_A4A3C - ?) - 24)], (8 + get_window_y2(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]), &[?+10h], 0, (old dword_A4A3C - 8)))), dword_A46F4, dword_A46EC)
 set_window_xy(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))), dword_A46F4, [esp+0*8+234h+var_12C])
 set_window_xy(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))), dword_A46F4, [esp+?*8+234h+var_12C])
 set_window_xy(make_xwindow(8, (((word_9378F[0] - dword_93787[0]) + 1) + 11), 8, (old dword_A46EC + (((word_9378F[0] - dword_93787[0]) + 1) + 11))), dword_A46F4, dword_A46EC)
 set_window_xy(make_xwindow(?, ?, (0 + ?), (old dword_A46EC + ?)), dword_A46F4, dword_A46EC)
 stop_animation()
 sub_147E6(?)
-sub_147E6(get_id_string_or_function?([((? << 3) + &8C6AF)+0]))
-sub_147E6(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &8C6AF)+0]))
+sub_147E6(get_id_string_or_function?([((? << 3) + &dialog_texts)+0]))
+sub_147E6(get_id_string_or_function?([(([(([esp+?*8+234h+var_130] << 3) + ?)+4] << 3) + &dialog_texts)+0]))
 sub_1751E(48, 7)
 sub_199DC(5, 5)
 sub_199DC(?, ?)
@@ -24111,12 +24076,9 @@ update_sound?()
 word_9E7CC = 0
 word_9E7CC = 1
 word_9E7CC = ?
-word_9E7D0 = (dword_9171B+2)[0]
-word_9E7D0 = -1
-word_9E7D0 = ?
 wprintf(&[esp+234h+var_230])
 wprintf(?)
-wprintf(get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + (&8EE22 + ([(&90DA2 + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
+wprintf(get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + (&dialog_lines + ([(&dialog_menus + &[([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)+([(([esp+?*8+234h+var_130] << 3) + ?)+4] + -32768)*8])+1] << 3)))]))
 wprintf(get_id_string_or_function?([(([esp+0*8+234h+var_130] << 3) + ?)]))
 wprintf(get_id_string_or_function?([(([esp+?*8+234h+var_130] << 3) + ?)]))
 wputchar(10)
@@ -25216,12 +25178,12 @@ elif local_FCC <= 1:
       loop
     elif toupper__4(local_FD8) <= 67:
       sub_63C58()
-      sub_55B62(&[7-5], dword_9F228)
-      if not sub_55B62(&[7-5], dword_9F228):
+      sub_55B62(2, dword_9F228)
+      if not sub_55B62(2, dword_9F228):
         get_event(4095, &[esp+4Ch+var_34])
         toupper__4(local_FD8)
         sub_63C58()
-        sub_55B62(&[7-5], dword_9F228)
+        sub_55B62(2, dword_9F228)
         loop
       else:
         dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25263,12 +25225,12 @@ elif local_FCC <= 1:
             get_event(4095, &[esp+4Ch+var_34])
             toupper__4(local_FD8)
             sub_63C58()
-            sub_55B62(&[7-5], dword_9F228)
-            if not sub_55B62(&[7-5], dword_9F228):
+            sub_55B62(2, dword_9F228)
+            if not sub_55B62(2, dword_9F228):
               get_event(4095, &[esp+4Ch+var_34])
               toupper__4(local_FD8)
               sub_63C58()
-              sub_55B62(&[7-5], dword_9F228)
+              sub_55B62(2, dword_9F228)
               loop
             else:
               dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25344,12 +25306,12 @@ elif local_FCC <= 1:
             loop
     else:
       sub_63C58()
-      sub_55B62(&[9-5], dword_9F228)
-      if not sub_55B62(&[9-5], dword_9F228):
+      sub_55B62(4, dword_9F228)
+      if not sub_55B62(4, dword_9F228):
         get_event(4095, &[esp+4Ch+var_34])
         toupper__4(local_FD8)
         sub_63C58()
-        sub_55B62(&[9-5], dword_9F228)
+        sub_55B62(4, dword_9F228)
         loop
       else:
         dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25391,12 +25353,12 @@ elif local_FCC <= 1:
             get_event(4095, &[esp+4Ch+var_34])
             toupper__4(local_FD8)
             sub_63C58()
-            sub_55B62(&[9-5], dword_9F228)
-            if not sub_55B62(&[9-5], dword_9F228):
+            sub_55B62(4, dword_9F228)
+            if not sub_55B62(4, dword_9F228):
               get_event(4095, &[esp+4Ch+var_34])
               toupper__4(local_FD8)
               sub_63C58()
-              sub_55B62(&[9-5], dword_9F228)
+              sub_55B62(4, dword_9F228)
               loop
             else:
               dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25514,12 +25476,12 @@ elif local_FCC <= 1:
       loop
     elif toupper__4(local_FD8) == 77:
       sub_63C58()
-      sub_55B62(&[5-5], dword_9F228)
-      if not sub_55B62(&[5-5], dword_9F228):
+      sub_55B62(0, dword_9F228)
+      if not sub_55B62(0, dword_9F228):
         get_event(4095, &[esp+4Ch+var_34])
         toupper__4(local_FD8)
         sub_63C58()
-        sub_55B62(&[5-5], dword_9F228)
+        sub_55B62(0, dword_9F228)
         loop
       else:
         dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25561,12 +25523,12 @@ elif local_FCC <= 1:
             get_event(4095, &[esp+4Ch+var_34])
             toupper__4(local_FD8)
             sub_63C58()
-            sub_55B62(&[5-5], dword_9F228)
-            if not sub_55B62(&[5-5], dword_9F228):
+            sub_55B62(0, dword_9F228)
+            if not sub_55B62(0, dword_9F228):
               get_event(4095, &[esp+4Ch+var_34])
               toupper__4(local_FD8)
               sub_63C58()
-              sub_55B62(&[5-5], dword_9F228)
+              sub_55B62(0, dword_9F228)
               loop
             else:
               dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25663,12 +25625,12 @@ elif local_FCC <= 1:
   elif toupper__4(local_FD8) < 85:
     if toupper__4(local_FD8) == 84:
       sub_63C58()
-      sub_55B62(&[6-5], dword_9F228)
-      if not sub_55B62(&[6-5], dword_9F228):
+      sub_55B62(1, dword_9F228)
+      if not sub_55B62(1, dword_9F228):
         get_event(4095, &[esp+4Ch+var_34])
         toupper__4(local_FD8)
         sub_63C58()
-        sub_55B62(&[6-5], dword_9F228)
+        sub_55B62(1, dword_9F228)
         loop
       else:
         dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25710,12 +25672,12 @@ elif local_FCC <= 1:
             get_event(4095, &[esp+4Ch+var_34])
             toupper__4(local_FD8)
             sub_63C58()
-            sub_55B62(&[6-5], dword_9F228)
-            if not sub_55B62(&[6-5], dword_9F228):
+            sub_55B62(1, dword_9F228)
+            if not sub_55B62(1, dword_9F228):
               get_event(4095, &[esp+4Ch+var_34])
               toupper__4(local_FD8)
               sub_63C58()
-              sub_55B62(&[6-5], dword_9F228)
+              sub_55B62(1, dword_9F228)
               loop
             else:
               dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25846,12 +25808,12 @@ elif local_FCC <= 1:
     loop
   elif toupper__4(local_FD8) == 87:
     sub_63C58()
-    sub_55B62(&[8-5], dword_9F228)
-    if not sub_55B62(&[8-5], dword_9F228):
+    sub_55B62(3, dword_9F228)
+    if not sub_55B62(3, dword_9F228):
       get_event(4095, &[esp+4Ch+var_34])
       toupper__4(local_FD8)
       sub_63C58()
-      sub_55B62(&[8-5], dword_9F228)
+      sub_55B62(3, dword_9F228)
       loop
     else:
       dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -25893,12 +25855,12 @@ elif local_FCC <= 1:
           get_event(4095, &[esp+4Ch+var_34])
           toupper__4(local_FD8)
           sub_63C58()
-          sub_55B62(&[8-5], dword_9F228)
-          if not sub_55B62(&[8-5], dword_9F228):
+          sub_55B62(3, dword_9F228)
+          if not sub_55B62(3, dword_9F228):
             get_event(4095, &[esp+4Ch+var_34])
             toupper__4(local_FD8)
             sub_63C58()
-            sub_55B62(&[8-5], dword_9F228)
+            sub_55B62(3, dword_9F228)
             loop
           else:
             dword_9E894[(dword_9F224 + 1)*4] = dword_9F220
@@ -27028,206 +26990,10 @@ else:
 dword_9F364 = 0
 dword_9F368 = 0
 [esp+0+0F0h+var_F0] = 0
-dword_9F368 = &[0+1]
-if dword_9F368 < 10:
-  [esp+(dword_9F368 * 14)+0F0h+var_F0] = 0
-  dword_9F368 = &[dword_9F368+1]
-  if dword_9F368 < 10:
-    loop
-  else:
-    dword_9F364 = &[0+1]
-    if dword_9F364 < 14:
-      dword_9F368 = 0
-      loop
-    elif ss:dword_9F260[0] < 0:
-      -> 0
-    else:
-      dword_9F358 = [ss:dword_9F25C[0]+ss:dword_9F254[0]*4]
-      dword_9F364 = ss:dword_9F24C[0]
-      if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-        dword_9F368 = ss:dword_9F250[0]
-        if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-          [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-          dword_9F368 = (dword_9F368 + 1)
-          if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-            [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-            dword_9F368 = (dword_9F368 + 1)
-            loop
-          else:
-            dword_9F364 = (dword_9F364 + 1)
-            if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-              dword_9F368 = old dword_9F368
-              loop
-            elif ss:dword_9F260[48] < 0:
-              -> 0
-            else:
-              dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-              dword_9F364 = ss:dword_9F24C[48]
-              loop
-        else:
-          dword_9F364 = (dword_9F364 + 1)
-          if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-            dword_9F368 = dword_9F368
-            if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-              [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - old dword_9F364)]]
-              dword_9F368 = (dword_9F368 + 1)
-            else:
-              dword_9F364 = (dword_9F364 + 1)
-            loop
-          elif ss:dword_9F260[48] < 0:
-            -> 0
-          else:
-            dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-            dword_9F364 = ss:dword_9F24C[48]
-            loop
-      elif ss:dword_9F260[48] < 0:
-        -> 0
-      else:
-        dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-        dword_9F364 = ss:dword_9F24C[48]
-        if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[48]):
-          dword_9F368 = ss:dword_9F250[48]
-          if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-            [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-            dword_9F368 = (dword_9F368 + 1)
-            if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-              [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-              dword_9F368 = (dword_9F368 + 1)
-            else:
-              dword_9F364 = (dword_9F364 + 1)
-          else:
-            dword_9F364 = (dword_9F364 + 1)
-        loop
-else:
-  dword_9F364 = &[0+1]
-  if dword_9F364 < 14:
-    dword_9F368 = 0
-    [esp+(0 + dword_9F364)+0F0h+var_F0] = 0
-    dword_9F368 = &[0+1]
-    if dword_9F368 < 10:
-      loop
-    else:
-      dword_9F364 = &[dword_9F364+1]
-      if dword_9F364 < 14:
-        loop
-      elif ss:dword_9F260[0] < 0:
-        -> 0
-      else:
-        dword_9F358 = [ss:dword_9F25C[0]+ss:dword_9F254[0]*4]
-        dword_9F364 = ss:dword_9F24C[0]
-        if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-          dword_9F368 = ss:dword_9F250[0]
-          if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-            [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-            dword_9F368 = (dword_9F368 + 1)
-            if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-              [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-              dword_9F368 = (dword_9F368 + 1)
-              loop
-            else:
-              dword_9F364 = (dword_9F364 + 1)
-              if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-                dword_9F368 = old dword_9F368
-                loop
-              elif ss:dword_9F260[48] < 0:
-                -> 0
-              else:
-                dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-                dword_9F364 = ss:dword_9F24C[48]
-                loop
-          else:
-            dword_9F364 = (dword_9F364 + 1)
-            if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-              dword_9F368 = dword_9F368
-              if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-                [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - old dword_9F364)]]
-                dword_9F368 = (dword_9F368 + 1)
-              else:
-                dword_9F364 = (dword_9F364 + 1)
-              loop
-            elif ss:dword_9F260[48] < 0:
-              -> 0
-            else:
-              dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-              dword_9F364 = ss:dword_9F24C[48]
-              loop
-        elif ss:dword_9F260[48] < 0:
-          -> 0
-        else:
-          dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-          dword_9F364 = ss:dword_9F24C[48]
-          if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[48]):
-            dword_9F368 = ss:dword_9F250[48]
-            if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-              [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-              dword_9F368 = (dword_9F368 + 1)
-              if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-                [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-                dword_9F368 = (dword_9F368 + 1)
-              else:
-                dword_9F364 = (dword_9F364 + 1)
-            else:
-              dword_9F364 = (dword_9F364 + 1)
-          loop
-  elif ss:dword_9F260[0] < 0:
-    -> 0
-  else:
-    dword_9F358 = [ss:dword_9F25C[0]+ss:dword_9F254[0]*4]
-    dword_9F364 = ss:dword_9F24C[0]
-    if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-      dword_9F368 = ss:dword_9F250[0]
-      if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-        [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-        dword_9F368 = (dword_9F368 + 1)
-        if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-          [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-          dword_9F368 = (dword_9F368 + 1)
-          loop
-        else:
-          dword_9F364 = (dword_9F364 + 1)
-          if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-            dword_9F368 = old dword_9F368
-            loop
-          elif ss:dword_9F260[48] < 0:
-            -> 0
-          else:
-            dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-            dword_9F364 = ss:dword_9F24C[48]
-            loop
-      else:
-        dword_9F364 = (dword_9F364 + 1)
-        if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[0]):
-          dword_9F368 = dword_9F368
-          if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[0]):
-            [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - old dword_9F364)]]
-            dword_9F368 = (dword_9F368 + 1)
-          else:
-            dword_9F364 = (dword_9F364 + 1)
-          loop
-        elif ss:dword_9F260[48] < 0:
-          -> 0
-        else:
-          dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-          dword_9F364 = ss:dword_9F24C[48]
-          loop
-    elif ss:dword_9F260[48] < 0:
-      -> 0
-    else:
-      dword_9F358 = [ss:dword_9F25C[48]+ss:dword_9F254[48]*4]
-      dword_9F364 = ss:dword_9F24C[48]
-      if dword_9F364 < (dword_97B58[(dword_9F358 * 140)] + ss:dword_9F24C[48]):
-        dword_9F368 = ss:dword_9F250[48]
-        if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-          [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-          dword_9F368 = (dword_9F368 + 1)
-          if dword_9F368 < (dword_97B5C[(dword_9F358 * 140)] + ss:dword_9F250[48]):
-            [esp+(dword_9F364 + ((dword_9F368 - 1) * 14))+0F0h+var_F1] = byte_97B60[&[(((dword_9F368 - old dword_9F368) << 2) + (dword_9F358 * 140))+(dword_9F364 - dword_9F364)]]
-            dword_9F368 = (dword_9F368 + 1)
-          else:
-            dword_9F364 = (dword_9F364 + 1)
-        else:
-          dword_9F364 = (dword_9F364 + 1)
-      loop
+dword_9F368 = 1
+[esp+14+0F0h+var_F0] = 0
+dword_9F368 = 2
+loop
 
 == sub_588B1
 dword_9F360 = 0
@@ -27643,6 +27409,7 @@ sub_147E6([((dword_9F58C - edx) << 2)+dword_9F578])
 sub_147E6([((old dword_9F58C + edx) << 2)+dword_9F578+4])
 sub_147E6([((old dword_9F58C - edx) << 2)+dword_9F578+4])
 sub_591E9(?, ?)
+sub_591E9(dword_9F57C, ?)
 sub_591E9(dword_9F57C, dword_9F58C)
 sub_5FA18(-1)
 sub_60B70(17171, 1)
@@ -28066,13 +27833,13 @@ else:
       if [sub_147E6([0+off_98734[(dword_9F57C * 28)]])] == 0:
         [0+dword_9F574] = [0+off_98734[(old dword_9F57C * 28)]]
         sub_678E8()
-        sub_6AE58(&[0+4])
-        if not sub_6AE58(&[0+4]):
+        sub_6AE58(4)
+        if not sub_6AE58(4):
           -> 0
         else:
-          [sub_6AE58(&[0+4])] = [dword_9F578+0*4]
+          [sub_6AE58(4)] = [dword_9F578+0*4]
           kill_pointer?(dword_9F578)
-          dword_9F578 = sub_6AE58(&[0+4])
+          dword_9F578 = sub_6AE58(4)
           sub_6AE58(4)
           if not sub_6AE58(4):
             -> 0
@@ -28090,20 +27857,20 @@ else:
               dword_99F10 = 0
               -> 1
       else:
-        sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+        sub_147E6([4+off_98734[(dword_9F57C * 28)]])
         if [0+off_98734[(old dword_9F57C * 28)]] == 0:
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-              if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                [0+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+              if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                [0+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                 sub_678E8()
-                sub_6AE58(&[0+4])
-                if not sub_6AE58(&[0+4]):
+                sub_6AE58(4)
+                if not sub_6AE58(4):
                   -> 0
                 else:
-                  [sub_6AE58(&[0+4])] = [dword_9F578+0*4]
+                  [sub_6AE58(4)] = [dword_9F578+0*4]
                   kill_pointer?(dword_9F578)
-                  dword_9F578 = sub_6AE58(&[0+4])
+                  dword_9F578 = sub_6AE58(4)
                   sub_6AE58(4)
                   if not sub_6AE58(4):
                     -> 0
@@ -28123,44 +27890,44 @@ else:
               else:
                 loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+0] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+0] = [4+off_98734[(old dword_9F57C * 28)]]
               [0+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               if get_window_y2(dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 dword_99F10 = (old dword_99F10 + (? - 1))
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [4+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[4+4])
-                    if not sub_6AE58(&[4+4]):
+                    sub_6AE58(8)
+                    if not sub_6AE58(8):
                       -> 0
                     else:
-                      [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(8)] = [dword_9F578+0*4]
+                      [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   [dword_9F574+4] = dword_99F10
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                   set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                   get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                   dword_99F10 = (old dword_99F10 + (? - 1))
                   if [dword_99F10] == 0:
-                    if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                    if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                       [8+dword_9F574] = 0
                       sub_678E8()
-                      sub_6AE58(&[8+4])
-                      if not sub_6AE58(&[8+4]):
+                      sub_6AE58(12)
+                      if not sub_6AE58(12):
                         -> 0
                       else:
-                        [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                        [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                        [sub_6AE58(12)] = [dword_9F578+0*4]
+                        [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                         loop
                     else:
                       loop
@@ -28169,79 +27936,79 @@ else:
               else:
                 write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [4+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[4+4])
-                    if not sub_6AE58(&[4+4]):
+                    sub_6AE58(8)
+                    if not sub_6AE58(8):
                       -> 0
                     else:
-                      [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(8)] = [dword_9F578+0*4]
+                      [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   [dword_9F574+4] = dword_99F10
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                   set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                   get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                   write_window(dword_9F588, dword_99F10)
                   if [dword_99F10] == 0:
-                    if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                    if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                       [8+dword_9F574] = 0
                       sub_678E8()
-                      sub_6AE58(&[8+4])
-                      if not sub_6AE58(&[8+4]):
+                      sub_6AE58(12)
+                      if not sub_6AE58(12):
                         -> 0
                       else:
-                        [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                        [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                        [sub_6AE58(12)] = [dword_9F578+0*4]
+                        [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                         loop
                     else:
                       loop
                   else:
                     loop
           else:
-            dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            [dword_9F574+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-            [dword_9F578+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            [dword_9F574+0] = [4+off_98734[(old dword_9F57C * 28)]]
+            [dword_9F578+0] = [4+off_98734[(old dword_9F57C * 28)]]
             [0+dword_9F560] = (dword_99F10 - dword_99F10)
             set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
             get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
             if get_window_y2(dword_99F10, 106, old dword_A46EC, 271) <= 199:
               dword_99F10 = (old dword_99F10 + (? - 1))
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [4+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 [dword_9F574+4] = dword_99F10
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 dword_99F10 = (old dword_99F10 + (? - 1))
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28250,52 +28017,52 @@ else:
             else:
               write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [4+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 [dword_9F574+4] = dword_99F10
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   loop
-        elif (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-            if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
+        elif (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+            if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
               [0+dword_9F574] = [0+off_98734[(old dword_9F57C * 28)]]
               sub_678E8()
-              sub_6AE58(&[0+4])
-              if not sub_6AE58(&[0+4]):
+              sub_6AE58(4)
+              if not sub_6AE58(4):
                 -> 0
               else:
-                [sub_6AE58(&[0+4])] = [dword_9F578+0*4]
+                [sub_6AE58(4)] = [dword_9F578+0*4]
                 kill_pointer?(dword_9F578)
-                dword_9F578 = sub_6AE58(&[0+4])
+                dword_9F578 = sub_6AE58(4)
                 sub_6AE58(4)
                 if not sub_6AE58(4):
                   -> 0
@@ -28315,44 +28082,44 @@ else:
             else:
               loop
           else:
-            dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+            dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
             [dword_9F574+0] = [0+off_98734[(old dword_9F57C * 28)]]
-            [dword_9F578+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            [dword_9F578+0] = [4+off_98734[(old dword_9F57C * 28)]]
             [0+dword_9F560] = (dword_99F10 - dword_99F10)
             set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
             get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
             if get_window_y2(dword_99F10, 106, old dword_A46EC, 271) <= 199:
               dword_99F10 = (old dword_99F10 + (? - 1))
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [4+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 [dword_9F574+4] = dword_99F10
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 dword_99F10 = (old dword_99F10 + (? - 1))
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28361,79 +28128,79 @@ else:
             else:
               write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [4+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 [dword_9F574+4] = dword_99F10
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - old dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   loop
         else:
-          dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+          dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
           [dword_9F574+0] = [0+off_98734[(old dword_9F57C * 28)]]
-          [dword_9F578+0] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          [dword_9F578+0] = [4+off_98734[(old dword_9F57C * 28)]]
           [0+dword_9F560] = (dword_99F10 - dword_99F10)
           set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
           get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
           if get_window_y2(dword_99F10, 106, old dword_A46EC, 271) <= 199:
             dword_99F10 = (old dword_99F10 + (? - 1))
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [4+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
               [dword_9F574+4] = dword_99F10
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - old dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               dword_99F10 = (old dword_99F10 + (? - 1))
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28442,35 +28209,35 @@ else:
           else:
             write_window(dword_9F588, dword_99F10)
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [4+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
               [dword_9F574+4] = dword_99F10
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - old dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28489,26 +28256,26 @@ else:
           if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
             [4+dword_9F574] = 0
             sub_678E8()
-            sub_6AE58(&[4+4])
-            if not sub_6AE58(&[4+4]):
+            sub_6AE58(8)
+            if not sub_6AE58(8):
               -> 0
             else:
-              [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-              [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+              [sub_6AE58(8)] = [dword_9F578+0*4]
+              [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
               loop
           elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28516,9 +28283,9 @@ else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                  [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                  [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - dword_99F10)
                   set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                   get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -28527,9 +28294,9 @@ else:
                   else:
                     write_window(dword_9F588, dword_99F10)
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                  [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                  [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - dword_99F10)
                   set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                   get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -28538,15 +28305,15 @@ else:
                   else:
                     write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28556,9 +28323,9 @@ else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                 get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -28567,9 +28334,9 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                 get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -28578,77 +28345,77 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 loop
           else:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 dword_99F10 = (old dword_99F10 + (? - 1))
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               dword_99F10 = (old dword_99F10 + (? - 1))
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28665,26 +28432,26 @@ else:
             if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
               [8+dword_9F574] = 0
               sub_678E8()
-              sub_6AE58(&[8+4])
-              if not sub_6AE58(&[8+4]):
+              sub_6AE58(12)
+              if not sub_6AE58(12):
                 -> 0
               else:
-                [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                [sub_6AE58(12)] = [dword_9F578+0*4]
+                [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                 loop
             elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-              sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-                if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                    [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+                if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                  if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                    [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28692,39 +28459,39 @@ else:
                   if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                     write_window(dword_9F588, old dword_99F10)
                     get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                    dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                    dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                   else:
-                    dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                    dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                   loop
               else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
-              sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-                if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                    [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+                if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                  if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                    [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
           else:
             loop
@@ -28734,26 +28501,26 @@ else:
           if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
             [4+dword_9F574] = 0
             sub_678E8()
-            sub_6AE58(&[4+4])
-            if not sub_6AE58(&[4+4]):
+            sub_6AE58(8)
+            if not sub_6AE58(8):
               -> 0
             else:
-              [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-              [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+              [sub_6AE58(8)] = [dword_9F578+0*4]
+              [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
               loop
           elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28761,9 +28528,9 @@ else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                  [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                  [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - dword_99F10)
                   set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                   get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -28772,9 +28539,9 @@ else:
                   else:
                     write_window(dword_9F588, dword_99F10)
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                  [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                  [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                  [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                  [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                   [4+dword_9F560] = (dword_99F10 - dword_99F10)
                   set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                   get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -28783,15 +28550,15 @@ else:
                   else:
                     write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28801,9 +28568,9 @@ else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                 get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -28812,9 +28579,9 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                 get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -28823,77 +28590,77 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 loop
           else:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[4+4])
-                  if not sub_6AE58(&[4+4]):
+                  sub_6AE58(8)
+                  if not sub_6AE58(8):
                     -> 0
                   else:
-                    [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(8)] = [dword_9F578+0*4]
+                    [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
                 get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
                 write_window(dword_9F588, dword_99F10)
                 if [dword_99F10] == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                  if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                     [8+dword_9F574] = 0
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
                   loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -28910,26 +28677,26 @@ else:
             if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
               [8+dword_9F574] = 0
               sub_678E8()
-              sub_6AE58(&[8+4])
-              if not sub_6AE58(&[8+4]):
+              sub_6AE58(12)
+              if not sub_6AE58(12):
                 -> 0
               else:
-                [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                [sub_6AE58(12)] = [dword_9F578+0*4]
+                [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                 loop
             elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-              sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-                if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                    [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+                if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                  if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                    [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
@@ -28937,39 +28704,39 @@ else:
                   if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                     write_window(dword_9F588, old dword_99F10)
                     get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                    dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                    dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                   else:
-                    dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                    dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                   loop
               else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
-              sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-                if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                  if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                    [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+                if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                  if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                    [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                     sub_678E8()
-                    sub_6AE58(&[8+4])
-                    if not sub_6AE58(&[8+4]):
+                    sub_6AE58(12)
+                    if not sub_6AE58(12):
                       -> 0
                     else:
-                      [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                      [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                      [sub_6AE58(12)] = [dword_9F578+0*4]
+                      [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                       loop
                   else:
                     loop
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
           else:
             loop
@@ -28986,26 +28753,26 @@ else:
         if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
           [4+dword_9F574] = 0
           sub_678E8()
-          sub_6AE58(&[4+4])
-          if not sub_6AE58(&[4+4]):
+          sub_6AE58(8)
+          if not sub_6AE58(8):
             -> 0
           else:
-            [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-            [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+            [sub_6AE58(8)] = [dword_9F578+0*4]
+            [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
             loop
         elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-          sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-              if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+              if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
@@ -29013,9 +28780,9 @@ else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                 get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -29024,9 +28791,9 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                 get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -29035,15 +28802,15 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -29053,9 +28820,9 @@ else:
             if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
               write_window(dword_9F588, old dword_99F10)
               get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
               get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -29064,9 +28831,9 @@ else:
               else:
                 write_window(dword_9F588, dword_99F10)
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
               get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -29075,77 +28842,77 @@ else:
               else:
                 write_window(dword_9F588, dword_99F10)
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [8+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[8+4])
-                if not sub_6AE58(&[8+4]):
+                sub_6AE58(12)
+                if not sub_6AE58(12):
                   -> 0
                 else:
-                  [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(12)] = [dword_9F578+0*4]
+                  [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
               loop
         else:
-          sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-              if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+              if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               dword_99F10 = (old dword_99F10 + (? - 1))
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 loop
           else:
-            dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-            [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+            [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
             [4+dword_9F560] = (dword_99F10 - dword_99F10)
             set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
             get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
             dword_99F10 = (old dword_99F10 + (? - 1))
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [8+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[8+4])
-                if not sub_6AE58(&[8+4]):
+                sub_6AE58(12)
+                if not sub_6AE58(12):
                   -> 0
                 else:
-                  [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(12)] = [dword_9F578+0*4]
+                  [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
@@ -29162,26 +28929,26 @@ else:
           if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
             [8+dword_9F574] = 0
             sub_678E8()
-            sub_6AE58(&[8+4])
-            if not sub_6AE58(&[8+4]):
+            sub_6AE58(12)
+            if not sub_6AE58(12):
               -> 0
             else:
-              [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-              [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+              [sub_6AE58(12)] = [dword_9F578+0*4]
+              [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
               loop
           elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -29189,39 +28956,39 @@ else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
               loop
           else:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
               loop
         else:
           loop
@@ -29231,26 +28998,26 @@ else:
         if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
           [4+dword_9F574] = 0
           sub_678E8()
-          sub_6AE58(&[4+4])
-          if not sub_6AE58(&[4+4]):
+          sub_6AE58(8)
+          if not sub_6AE58(8):
             -> 0
           else:
-            [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-            [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+            [sub_6AE58(8)] = [dword_9F578+0*4]
+            [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
             loop
         elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-          sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-              if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+              if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
@@ -29258,9 +29025,9 @@ else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
                 get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -29269,9 +29036,9 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-                [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-                [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+                [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+                [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
                 [4+dword_9F560] = (dword_99F10 - dword_99F10)
                 set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
                 get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -29280,15 +29047,15 @@ else:
                 else:
                   write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -29298,9 +29065,9 @@ else:
             if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
               write_window(dword_9F588, old dword_99F10)
               get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, old dword_A46F4, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - dword_A46F0))
               get_window_y2(dword_99F10, 106, (get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) - old dword_A46F0), 271)
@@ -29309,9 +29076,9 @@ else:
               else:
                 write_window(dword_9F588, dword_99F10)
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, old dword_A46F4, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271))
               get_window_y2(dword_99F10, 106, get_window_y2(old dword_99F10, 106, old dword_A46EC, 271), 271)
@@ -29320,77 +29087,77 @@ else:
               else:
                 write_window(dword_9F588, dword_99F10)
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [8+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[8+4])
-                if not sub_6AE58(&[8+4]):
+                sub_6AE58(12)
+                if not sub_6AE58(12):
                   -> 0
                 else:
-                  [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(12)] = [dword_9F578+0*4]
+                  [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
               loop
         else:
-          sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-          if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-              if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                [4+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+          sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+          if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+              if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                [4+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                 sub_678E8()
-                sub_6AE58(&[4+4])
-                if not sub_6AE58(&[4+4]):
+                sub_6AE58(8)
+                if not sub_6AE58(8):
                   -> 0
                 else:
-                  [sub_6AE58(&[4+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[4+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(8)] = [dword_9F578+0*4]
+                  [(sub_6AE58(8) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-              [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-              [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+              [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+              [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
               [4+dword_9F560] = (dword_99F10 - dword_99F10)
               set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
               get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
               write_window(dword_9F588, dword_99F10)
               if [dword_99F10] == 0:
-                if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+                if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                   [8+dword_9F574] = 0
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
                 loop
           else:
-            dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            [dword_9F574+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
-            [dword_9F578+4] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            [dword_9F574+4] = [4+off_98734[(old dword_9F57C * 28)]]
+            [dword_9F578+4] = [4+off_98734[(old dword_9F57C * 28)]]
             [4+dword_9F560] = (dword_99F10 - dword_99F10)
             set_window_xy(dword_9F588, dword_A46F4, dword_A46EC)
             get_window_y2(dword_99F10, 106, old dword_A46EC, 271)
             write_window(dword_9F588, dword_99F10)
             if [dword_99F10] == 0:
-              if [sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])] == 0:
+              if [sub_147E6([4+off_98734[(old dword_9F57C * 28)]])] == 0:
                 [8+dword_9F574] = 0
                 sub_678E8()
-                sub_6AE58(&[8+4])
-                if not sub_6AE58(&[8+4]):
+                sub_6AE58(12)
+                if not sub_6AE58(12):
                   -> 0
                 else:
-                  [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                  [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                  [sub_6AE58(12)] = [dword_9F578+0*4]
+                  [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                   loop
               else:
                 loop
@@ -29407,26 +29174,26 @@ else:
           if [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 0:
             [8+dword_9F574] = 0
             sub_678E8()
-            sub_6AE58(&[8+4])
-            if not sub_6AE58(&[8+4]):
+            sub_6AE58(12)
+            if not sub_6AE58(12):
               -> 0
             else:
-              [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-              [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+              [sub_6AE58(12)] = [dword_9F578+0*4]
+              [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
               loop
           elif [sub_147E6([0+off_98734[(old dword_9F57C * 28)]])] == 252:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
@@ -29434,39 +29201,39 @@ else:
                 if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                   write_window(dword_9F588, old dword_99F10)
                   get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
                 else:
-                  dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                  dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
               if get_window_y2(old dword_99F10, 106, old dword_A46EC, 271) <= 199:
                 write_window(dword_9F588, old dword_99F10)
                 get_current_xy(dword_9F588, esp, &[esp+40h+var_3C])
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(old dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(old dword_9F57C * 28)]])
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
               loop
           else:
-            sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
-            if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
-              if (_IsTable[([sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
-                if [sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])] == 0:
-                  [8+dword_9F574] = [&[0+4]+off_98734[(old dword_9F57C * 28)]]
+            sub_147E6([4+off_98734[(dword_9F57C * 28)]])
+            if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 8) == 0:
+              if (_IsTable[([sub_147E6([4+off_98734[(dword_9F57C * 28)]])] + 1)] & 2) == 0:
+                if [sub_147E6([4+off_98734[(dword_9F57C * 28)]])] == 0:
+                  [8+dword_9F574] = [4+off_98734[(old dword_9F57C * 28)]]
                   sub_678E8()
-                  sub_6AE58(&[8+4])
-                  if not sub_6AE58(&[8+4]):
+                  sub_6AE58(12)
+                  if not sub_6AE58(12):
                     -> 0
                   else:
-                    [sub_6AE58(&[8+4])] = [dword_9F578+0*4]
-                    [(sub_6AE58(&[8+4]) + 4)] = [dword_9F578+1*4]
+                    [sub_6AE58(12)] = [dword_9F578+0*4]
+                    [(sub_6AE58(12) + 4)] = [dword_9F578+1*4]
                     loop
                 else:
                   loop
               else:
-                dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+                dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
                 loop
             else:
-              dword_99F10 = sub_147E6([&[0+4]+off_98734[(dword_9F57C * 28)]])
+              dword_99F10 = sub_147E6([4+off_98734[(dword_9F57C * 28)]])
               loop
         else:
           loop
@@ -30515,7 +30282,6 @@ else:
 (too many paths to write out; in no particular order)
 -> 0
 -> 1
--> 19
 -> ?
 [((((local_FC8 + 16) + 16) + 16) + 16)+0Bh] = 0
 [((((local_FC8 + 16) + 16) + 16) + 16)+0Ch] = 0
@@ -30536,13 +30302,9 @@ else:
 [?+0Ch] = sub_5F6B0(([?+2] >> 16), 0)
 [local_FC8+0Bh] = 0
 [local_FC8+0Ch] = 0
-__FiniRtns(19, 19, ([(0 + local_FC8)+2] >> 16))
-__FiniRtns(19, 19, ([?+2] >> 16))
-__FiniRtns(19, 19, ?)
 black_palette()
 byte_B3964 = 10
 byte_B3964 = ?
-ds = word_63E64
 dword_99184 = -1
 dword_99184 = 0
 dword_99184 = 1
@@ -30566,9 +30328,6 @@ msleep(([?+2] >> 16))
 msleep(50)
 msleep(?)
 music_on?()
-off_9A338()
-off_9A33C()
-off_9A340()
 printf_()
 purge_memory(((((0 + [local_FC8+0Ch]) + [(local_FC8 + 16)+0Ch]) + [((local_FC8 + 16) + 16)+0Ch]) + [(((local_FC8 + 16) + 16) + 16)+0Ch]))
 purge_memory((((0 + [local_FC8+0Ch]) + [(local_FC8 + 16)+0Ch]) + [((local_FC8 + 16) + 16)+0Ch]))
@@ -30600,6 +30359,7 @@ sub_5FA18(([?+2] >> 16))
 sub_5FA18(?)
 sub_67848()
 sub_68B40()
+sub_6B4F5(19)
 sub_6C988(?, 0)
 sub_6C988(get_file_name(7, sub_5D316(([?+0] >> 16), ([?+2] >> 16))), 0)
 sub_6CA44()
@@ -30614,19 +30374,16 @@ update_music_volume(?, ?)
 
 == sub_5DD82
 (too many paths to write out; in no particular order)
--> 19
 -> ?
 -> msleep(3000)
 -> sub_68B40()
 [(&[?+1] - 1)] = 58
 [?] = 0
-__FiniRtns(19, 19, 0)
 _hide_mouse()
 clear_pic(&[esp+48h+var_44])
 clear_pic(?)
 display_pic?(&[esp+48h+var_44])
 display_pic?(?)
-ds = word_63E64
 dword_9FE50 = local_FB8
 fade_in_palette?()
 get_string_width(&[?+1])
@@ -30639,9 +30396,6 @@ load_pic?(&[esp+48h+var_44], (dword_999C4[?] >> 16), 0)
 msleep(2000)
 msleep(3000)
 msleep(?)
-off_9A338()
-off_9A33C()
-off_9A340()
 print_font(&[?+1])
 print_font((dword_999C4+2)[?])
 print_font(?)
@@ -30673,4 +30427,5 @@ sub_5F878(46, 0)
 sub_608E4()
 sub_67848()
 sub_68B40()
+sub_6B4F5(19)
 unload_pic(&[esp+48h+var_44])

@@ -6,7 +6,7 @@ What the game's own code does, extracted from the listing by `scripts/digest_han
 |---|---|
 | `handler_digest.txt` | per function, by phase and verb: conditions, actions, results |
 | `handler_features.tsv` | one line per function: phases, verbs, messages, voice lines, variables and attributes tested and set, functions called |
-| `variables.tsv` | 380 variables: who sets them to what, who tests them, whether they are in the savegame, and which functions outside the digest use them |
+| `variables.tsv` | 367 variables: who sets them to what, who tests them, whether they are in the savegame, and which functions outside the digest use them |
 
 Covered are the 470 object handlers, the default actions of the verbs, 57 exits, 40 timed events, the computed names and room music, and 50 other
 functions of the game layer that these call and that print text or change variables.
@@ -57,4 +57,4 @@ Run it again after naming things in `manual_symbols.tsv`, and `verify_digest.py`
 - The catacombs (room 482) are a maze of 10 x 10 cells, `maze_map`; bits 1, 2, 4, 8 of a cell are the ways west, east, south and north.
 - `playing_as_dog` (0x961CD) is the one tested by most functions, 50. In that part of the game many handlers have a second set of answers.
 - `learn_spell` takes the id of the spell's verb; `spells_known` has a byte for each of the 17 spells (31-47).
-- `dialog_set_flag(dialogue, item, on)`: conversations keep their state per line; ids from 0x8000 on.
+- `dialog_set_flag(dialogue, item, on)`: conversations keep their state per line; ids from 0x8000 on. See `dialog_digest.md`.

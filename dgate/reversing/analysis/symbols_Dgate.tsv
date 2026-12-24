@@ -98,6 +98,167 @@ address	name	comment
 0x1e165	verb_menu_remove	(obj, verb)
 0x1e190	verb_menu_clear	
 0x1e1a6	verb_menu_add	(obj, verb)
+0x1e749	dlgfn_008	(menu, line): effects of the lines of menu 0x8008
+0x1e758	dlgfn_009	(menu, line): effects of the lines of menu 0x8009
+0x1e767	dlgfn_010	(menu, line): effects of the lines of menu 0x800a
+0x1e790	dlgfn_011	(menu, line): effects of the lines of menu 0x800b
+0x1e7c0	dlgfn_012	(menu, line): effects of the lines of menu 0x800c
+0x1e7d6	dlgfn_013	(menu, line): effects of the lines of menu 0x800d
+0x1e863	dlgfn_014	(menu, line): effects of the lines of menu 0x800e
+0x1e8b4	dlgfn_015	(menu, line): effects of the lines of menu 0x800f
+0x1e911	dlgfn_001	(menu, line): effects of the lines of menu 0x8000
+0x1e945	dlgfn_004	(menu, line): effects of the lines of menu 0x8003
+0x1e97e	dlgfn_003	(menu, line): effects of the lines of menu 0x8002
+0x1ea12	dlgfn_005	(menu, line): effects of the lines of menu 0x8004
+0x1ea87	dlgfn_002	(menu, line): effects of the lines of menu 0x8001
+0x1ea9a	dlgfn_006	(menu, line): effects of the lines of menu 0x8005
+0x1eb3e	dlgfn_007	(menu, line): effects of the lines of menu 0x8006
+0x1ec08	dlgtext_00	chooses a text of a conversation
+0x1ec61	dlgfn_016	(menu, line): effects of the lines of menu 0x8010
+0x1ece5	dlgfn_017	(menu, line): effects of the lines of menu 0x8011
+0x1ed61	dlgfn_018	(menu, line): effects of the lines of menu 0x8012
+0x1ee4d	dlgfn_019	(menu, line): effects of the lines of menu 0x8013
+0x1ef12	dlgfn_020	(menu, line): effects of the lines of menu 0x8014
+0x1ef28	dlgfn_021	(menu, line): effects of the lines of menu 0x8015
+0x1efde	dlgfn_022	(menu, line): effects of the lines of menu 0x8016
+0x1f00a	dlgfn_024	(menu, line): effects of the lines of menu 0x8018
+0x1f01b	dlgfn_023	(menu, line): effects of the lines of menu 0x8017, 0x809a, 0x809b, 0x809c, 0x809d
+0x1f01e	dlgfn_025	(menu, line): effects of the lines of menu 0x8019
+0x1f0a1	dlgfn_136	(menu, line): effects of the lines of menu 0x809f
+0x1f155	dlgfn_135	(menu, line): effects of the lines of menu 0x809e
+0x1f196	dlgfn_026	(menu, line): effects of the lines of menu 0x801a
+0x1f1c3	dlgfn_027	(menu, line): effects of the lines of menu 0x801b
+0x1f1d9	dlgfn_028	(menu, line): effects of the lines of menu 0x801c
+0x1f21b	dlgfn_029	(menu, line): effects of the lines of menu 0x8021
+0x1f258	dlgfn_030	(menu, line): effects of the lines of menu 0x8023
+0x1f29c	dlgfn_031	(menu, line): effects of the lines of menu 0x8024
+0x1f2b0	dlgfn_032	(menu, line): effects of the lines of menu 0x8025
+0x1f2bf	dlgfn_033	(menu, line): effects of the lines of menu 0x8026
+0x1f32d	dlgfn_034	(menu, line): effects of the lines of menu 0x8029
+0x1f379	dlgfn_035	(menu, line): effects of the lines of menu 0x802a
+0x1f3ae	dlgfn_036	(menu, line): effects of the lines of menu 0x802b
+0x1f3bb	dlgfn_037	(menu, line): effects of the lines of menu 0x802c
+0x1f3f3	dlgfn_038	(menu, line): effects of the lines of menu 0x802e
+0x1f444	dlgfn_039	(menu, line): effects of the lines of menu 0x802f
+0x1f490	dlgfn_040	(menu, line): effects of the lines of menu 0x8030
+0x1f4be	dlgfn_041	(menu, line): effects of the lines of menu 0x8031
+0x1f50f	dlgfn_042	(menu, line): effects of the lines of menu 0x8032
+0x1f55b	dlgfn_043	(menu, line): effects of the lines of menu 0x8033
+0x1f5a7	dlgfn_044	(menu, line): effects of the lines of menu 0x8035
+0x1f5f7	dlgfn_045	(menu, line): effects of the lines of menu 0x8036
+0x1f619	dlgfn_046	(menu, line): effects of the lines of menu 0x8037
+0x1f656	dlgfn_047	(menu, line): effects of the lines of menu 0x8038
+0x1f6ae	dlgfn_048	(menu, line): effects of the lines of menu 0x8039, 0x803a
+0x1f6b8	dlgfn_051	(menu, line): effects of the lines of menu 0x803c
+0x1f6c7	dlgfn_050	(menu, line): effects of the lines of menu 0x803b
+0x1f6d4	dlgfn_052	(menu, line): effects of the lines of menu 0x803d
+0x1f6f1	dlgfn_075	(menu, line): effects of the lines of menu 0x8059
+0x1f767	dlgfn_053	(menu, line): effects of the lines of menu 0x803e
+0x1f776	dlgfn_054	(menu, line): effects of the lines of menu 0x803f
+0x1f779	dlgfn_055	(menu, line): effects of the lines of menu 0x8040
+0x1f7bc	dlgfn_060	(menu, line): effects of the lines of menu 0x8047
+0x1f7f5	dlgfn_056	(menu, line): effects of the lines of menu 0x8042
+0x1f80d	dlgfn_057	(menu, line): effects of the lines of menu 0x8043
+0x1f83e	dlgfn_058	(menu, line): effects of the lines of menu 0x8044
+0x1f95a	dlgfn_059	(menu, line): effects of the lines of menu 0x8046
+0x1fccb	dlgfn_061	(menu, line): effects of the lines of menu 0x8049
+0x1fd80	dlgfn_062	(menu, line): effects of the lines of menu 0x804a
+0x1fe0a	dlgfn_063	(menu, line): effects of the lines of menu 0x804c
+0x20120	dlgfn_064	(menu, line): effects of the lines of menu 0x804d
+0x20148	dlgtext_06	chooses a text of a conversation
+0x2015c	dlgtext_01	chooses a text of a conversation
+0x20169	dlgtext_07	chooses a text of a conversation
+0x20176	dlgtext_09	chooses a text of a conversation
+0x20183	dlgtext_11	chooses a text of a conversation
+0x20190	dlgtext_12	chooses a text of a conversation
+0x2019d	dlgtext_13	chooses a text of a conversation
+0x201aa	dlgtext_15	chooses a text of a conversation
+0x201b7	dlgtext_16	chooses a text of a conversation
+0x201c4	dlgtext_17	chooses a text of a conversation
+0x201d1	dlgtext_10	chooses a text of a conversation
+0x201e1	dlgtext_18	chooses a text of a conversation
+0x201f1	dlgtext_02	chooses a text of a conversation
+0x20201	dlgtext_03	chooses a text of a conversation
+0x20211	dlgtext_04	chooses a text of a conversation
+0x20221	dlgtext_05	chooses a text of a conversation
+0x20231	dlgtext_08	chooses a text of a conversation
+0x20241	dlgtext_14	chooses a text of a conversation
+0x20251	dlgfn_076	(menu, line): effects of the lines of menu 0x805a
+0x202b2	dlgfn_079	(menu, line): effects of the lines of menu 0x805d
+0x20381	dlgfn_077	(menu, line): effects of the lines of menu 0x805b
+0x203a6	dlgfn_078	(menu, line): effects of the lines of menu 0x805c
+0x203d9	dlgfn_065	(menu, line): effects of the lines of menu 0x804e
+0x2045a	dlgfn_066	(menu, line): effects of the lines of menu 0x804f
+0x20521	dlgfn_067	(menu, line): effects of the lines of menu 0x8050
+0x205ba	dlgfn_068	(menu, line): effects of the lines of menu 0x8051
+0x2064d	dlgfn_070	(menu, line): effects of the lines of menu 0x8053
+0x20680	dlgfn_071	(menu, line): effects of the lines of menu 0x8054
+0x20811	dlgfn_072	(menu, line): effects of the lines of menu 0x8055
+0x20887	dlgfn_069	(menu, line): effects of the lines of menu 0x8052
+0x20894	dlgfn_073	(menu, line): effects of the lines of menu 0x8057
+0x208fe	dlgfn_074	(menu, line): effects of the lines of menu 0x8058
+0x2097a	dlgfn_080	(menu, line): effects of the lines of menu 0x805e
+0x20990	dlgfn_081	(menu, line): effects of the lines of menu 0x805f
+0x209ba	dlgfn_082	(menu, line): effects of the lines of menu 0x8060
+0x20a17	dlgfn_083	(menu, line): effects of the lines of menu 0x8061
+0x20b10	dlgfn_084	(menu, line): effects of the lines of menu 0x8062
+0x20b9c	dlgfn_085	(menu, line): effects of the lines of menu 0x8063
+0x20c94	dlgfn_086	(menu, line): effects of the lines of menu 0x8064
+0x20ccc	dlgfn_087	(menu, line): effects of the lines of menu 0x8066
+0x20d0b	dlgtext_38	chooses a text of a conversation
+0x20d20	dlgtext_39	chooses a text of a conversation
+0x20d35	dlgfn_088	(menu, line): effects of the lines of menu 0x8067
+0x20d6c	dlgfn_089	(menu, line): effects of the lines of menu 0x8068
+0x20da1	dlgtext_40	chooses a text of a conversation
+0x20db6	dlgfn_090	(menu, line): effects of the lines of menu 0x8069
+0x20df6	dlgfn_091	(menu, line): effects of the lines of menu 0x806a
+0x20f0e	dlgfn_092	(menu, line): effects of the lines of menu 0x806b
+0x20fb8	dlgfn_093	(menu, line): effects of the lines of menu 0x806c
+0x21036	dlgtext_41	chooses a text of a conversation
+0x21073	dlgtext_42	chooses a text of a conversation
+0x210b0	dlgfn_094	(menu, line): effects of the lines of menu 0x806d
+0x2124d	dlgfn_095	(menu, line): effects of the lines of menu 0x806e
+0x2129b	dlgfn_096	(menu, line): effects of the lines of menu 0x806f
+0x2135f	dlgfn_097	(menu, line): effects of the lines of menu 0x8070
+0x213f1	dlgtext_43	chooses a text of a conversation
+0x21424	dlgtext_44	chooses a text of a conversation
+0x21457	dlgfn_098	(menu, line): effects of the lines of menu 0x8071
+0x214b1	dlgfn_099	(menu, line): effects of the lines of menu 0x8072
+0x214f4	dlgfn_100	(menu, line): effects of the lines of menu 0x8073
+0x2157a	dlgfn_101	(menu, line): effects of the lines of menu 0x8074
+0x215ff	dlgfn_102	(menu, line): effects of the lines of menu 0x8075
+0x21613	dlgfn_103	(menu, line): effects of the lines of menu 0x8076
+0x21638	dlgfn_104	(menu, line): effects of the lines of menu 0x8079
+0x21715	dlgfn_105	(menu, line): effects of the lines of menu 0x807b
+0x2180b	dlgfn_106	(menu, line): effects of the lines of menu 0x807c
+0x21875	dlgfn_107	(menu, line): effects of the lines of menu 0x807d
+0x21908	dlgfn_108	(menu, line): effects of the lines of menu 0x807e
+0x21952	dlgfn_109	(menu, line): effects of the lines of menu 0x807f
+0x219f0	dlgfn_110	(menu, line): effects of the lines of menu 0x8080
+0x21a8a	dlgfn_111	(menu, line): effects of the lines of menu 0x8081
+0x21ac2	dlgtext_45	chooses a text of a conversation
+0x21aea	dlgfn_112	(menu, line): effects of the lines of menu 0x8082
+0x21b29	dlgfn_113	(menu, line): effects of the lines of menu 0x8084
+0x21b2f	dlgfn_114	(menu, line): effects of the lines of menu 0x8086
+0x21b50	dlgfn_115	(menu, line): effects of the lines of menu 0x8087
+0x21b91	dlgfn_116	(menu, line): effects of the lines of menu 0x8088
+0x21bd3	dlgfn_117	(menu, line): effects of the lines of menu 0x808b
+0x21c48	dlgfn_118	(menu, line): effects of the lines of menu 0x808c
+0x21d00	dlgfn_119	(menu, line): effects of the lines of menu 0x808d
+0x21d6c	dlgtext_46	chooses a text of a conversation
+0x21db9	dlgtext_47	chooses a text of a conversation
+0x21dcd	dlgtext_48	chooses a text of a conversation
+0x21de0	dlgfn_125	(menu, line): effects of the lines of menu 0x8094
+0x21efc	dlgfn_126	(menu, line): effects of the lines of menu 0x8095
+0x21f2a	dlgfn_127	(menu, line): effects of the lines of menu 0x8096
+0x2204b	dlgfn_128	(menu, line): effects of the lines of menu 0x8097
+0x220c9	dlgfn_129	(menu, line): effects of the lines of menu 0x8098
+0x2216a	dlgfn_130	(menu, line): effects of the lines of menu 0x8099
+0x221b4	dlgfn_120	(menu, line): effects of the lines of menu 0x808f
+0x221c7	dlgfn_121	(menu, line): effects of the lines of menu 0x8090
+0x221e8	dlgfn_122	(menu, line): effects of the lines of menu 0x8091
+0x2222b	dlgfn_123	(menu, line): effects of the lines of menu 0x8092
+0x22241	dlgfn_124	(menu, line): effects of the lines of menu 0x8093
 0x22278	get_id_string_or_function?	
 0x22295	dialog_get_flag_ptr	(dialogue, item); item < 0 = the dialogue itself
 0x222f2	dialog_flag_is_set	(dialogue, item)
@@ -818,9 +979,20 @@ address	name	comment
 0x85280	exit_handlers	see object_model.md
 0x85368	computed_names	see object_model.md
 0x853bc	object_handlers	see object_model.md
+0x8a1e4	dialog_strings	see object_model.md
+0x8c16c	dialog_text_functions	see object_model.md
 0x8c234	dialog_node_flags	one byte per piece of conversation, 1147
+0x8c6af	dialog_texts	see object_model.md
+0x8ea87	dialog_text_count	see object_model.md
 0x8ea8b	dialog_item_flags	one byte per line the player can say, 919
+0x8ee22	dialog_lines	see object_model.md
+0x90ada	dialog_line_count	see object_model.md
+0x90ade	dialog_functions	see object_model.md
 0x90d02	dialog_menu_flags	one byte per conversation (ids from 0x8000), 160
+0x90da2	dialog_menus	see object_model.md
+0x91342	dialog_menu_count	see object_model.md
+0x91718	dialog_redraw_room	0 = no redraw of the room after this conversation; set to 1 again
+0x91719	dialog_line_voices	see object_model.md
 0x937cc	chosen_spell	verb id from the spell panel; 0 none, < 0 cancelled
 0x937d0	bread_marmalade	0-3
 0x937d4	pipe_fixed	
@@ -1021,5 +1193,6 @@ address	name	comment
 0x9cedc	current_dobj	
 0x9cede	exit_direction	
 0x9d080	object_name_pool?	
+0x9e7d0	dialog_voice	voice line of the text shown next, -1 = none; the functions of a conversation may change it
 0x9e81c	maze_column	
 0x9e820	maze_row	
