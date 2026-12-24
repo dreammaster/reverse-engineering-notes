@@ -40,7 +40,8 @@ public:
 	/* Uses the skill when `id` is one, and returns whether it was. */
 	bool useSkillId(int id);
 
-	/* Slot +0x80 (n): puzzle points. Awards 5 * n experience (doubled when negative) to stat 5. (The milestone table that follows is not ported.) */
+	/* Slot +0x80 (n): puzzle points. Awards 5 * n experience (doubled when negative) to stat 5, Honor. (What a paladin gets for its Honor is
+	   RoomEngine::paladinGifts.) */
 	void awardPoints(int n);
 
 private:

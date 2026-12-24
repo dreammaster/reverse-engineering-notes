@@ -1508,6 +1508,14 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "give") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
 			v.engine->inventory().add(x, 1);
 			printf("give: item %X\n", x);
+		} else if (!strcmp(word, "points") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
+			v.engine->awardPoints(x);
+			v.sync();
+			printf("points: %d\n", x);
+		} else if (!strcmp(word, "poison") && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
+			v.engine->poison(x, y);
+			v.sync();
+			printf("poison: %d by %d\n", x, y);
 		} else if (!strcmp(word, "flag") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
 			v.engine->setFlag(x, true);
 			printf("flag: %X set\n", x);

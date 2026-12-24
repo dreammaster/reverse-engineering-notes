@@ -7,6 +7,7 @@
  * them. Skill checks, spending and resting are those of QGHeroChar (slots +0x04..+0x20 and +0x68). What worn equipment adds to a stat (slot 0)
  * is left out.
  */
+#include "combat.h"
 #include "roomengine.h"
 #include <algorithm>
 #include <string.h>
@@ -15,12 +16,14 @@
 
 namespace {
 enum {
-	kHeroClass = 0x160,                                   // in the QGHeroChar object, which rooms also read directly
+	// in the QGHeroChar object, which rooms also read directly
+	kHeroClass = 0x160, kHeroMaxHealth = 0x48, kHeroHealth = 0x4C, kHeroStamina = 0x50, kHeroMana = 0x54,
 	kGameFlags = 0x90,
 	kStatStrength = 0, kStatIntelligence = 1, kStatAgility = 2, kStatVitality = 3, kStatLuck = 4, kStatOffense = 6, kStatDefense = 7,
-	kStatMagic = 8, kStatLockPicking = 13, kStatPickpocket = 14, kStats = 16,
+	kStatHonor = 5, kStatMagic = 8, kStatLockPicking = 13, kStatPickpocket = 14, kStats = 16,
 	kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
-	kFlagWords = 24
+	kFlagWords = 24,
+	kPoisonedFlag = 0x172, kDesertFlag = 0x227, kPoisonedLine = 0x38
 };
 
 // Strength, Intelligence, Agility, Vitality, Luck, Honor, Offense, Defense, Magic, Climbing, Acrobatics, Throwing, Stealth, Lock Picking,
@@ -78,8 +81,104 @@ void RoomEngine::setHeroClass(uint32_t heroClass) {
 	_health = maxStat(kStatHealth);
 	_stamina = maxStat(kStatStamina);
 	_mana = maxStat(kStatMana);
+	syncHeroStats();
 	write32(_hero + kHeroClass, heroClass);
 	giveStartingKit();
+	paladinGifts(false);   // the port's choice: a new paladin has at once what its Honor entitles it to
+}
+
+void RoomEngine::awardPoints(int points) {
+	_stats.awardPoints(points);
+	paladinGifts(true);
+}
+
+/* The part of QGHeroChar_AwardPoints after the Honor: what a paladin is given at each step of Honor, and forfeits on falling below it (the
+ * table at 0x510468). The abilities are items. The first step is the sword. */
+void RoomEngine::paladinGifts(bool announce) {
+	struct Gift {
+		int item, honor, flag, earned, forfeited;   // the last two: which line says so
+	};
+	static const Gift kGifts[] = {
+		{0, 250, 0x145, 10, 12}, {0x18CE0, 275, 0x146, 13, 14}, {0, 300, 0x14C, 29, 30}, {0x18CE1, 325, 0x148, 15, 16},
+		{0x18CE2, 350, 0x149, 17, 18}, {0x18CE3, 375, 0x144, 19, 20}, {0x18CE4, 400, 0x14A, 21, 22}, {0x18CE5, 425, 0x14B, 23, 24},
+		{0x18CE6, 450, 0x147, 25, 26}, {0x18CE7, 475, 0x143, 27, 28}
+	};
+	enum { kSwordFlag = 0x145, kSword = 0x18B01, kPaladinSword = 0x18B03 };
+	if (!(_stats.classFlags & Hero::kPaladin))
+		return;
+	auto has = [this](int item) {
+		for (const ItemStack &s : _inventory.items())
+			if (s.id == item)
+				return true;
+		return false;
+	};
+	for (const Gift &g : kGifts) {
+		const bool due = _stats.value[kStatHonor] >= g.honor;
+		if (due == flag(g.flag))
+			continue;
+		setFlag(g.flag, due);
+		if (g.item && due != has(g.item)) {
+			if (due)
+				_inventory.add(g.item, 1);
+			else
+				_inventory.remove(g.item);      // abilities do not stack, and AddItem would not take them away
+		}
+		if (g.flag == kSwordFlag) {        // the paladin's sword takes the plain one's place, and back
+			const int from = due ? kSword : kPaladinSword, to = due ? kPaladinSword : kSword;
+			if (has(from))
+				_inventory.add(from, -1);
+			if (!has(to))
+				_inventory.add(to, 1);
+		}
+		if (announce)
+			systemLine(due ? g.earned : g.forfeited);
+	}
+}
+
+/// One of the engine's own lines about the hero (tree 0, noun 1, verb 8).
+void RoomEngine::systemLine(int cond) {
+	const QgmTree *t = _client->tree(0);
+	const QgmNode *line = t ? qgmFind(*t, 1, 8, cond, 1) : 0;
+	if (line)
+		_combatLog.push_back(line->text);
+}
+
+/* sub_4C5F00: `amount` of poison, coming out `dose` at a time. Poison Cure taken beforehand is used up instead. */
+bool RoomEngine::poisonHero(int amount, int dose) {
+	if (amount > 0) {
+		if (heroHas(combat::kPoisonCure)) {
+			_effects.erase(combat::kPoisonCure);
+		} else {
+			setFlag(kPoisonedFlag, true);
+			_poison += amount;
+			_poisonDose = std::max(_poisonDose, dose);
+			systemLine(kPoisonedLine);
+		}
+	}
+	return flag(kPoisonedFlag);
+}
+
+/* The hero's own tick, every third second (sub_4C6080): stamina comes back, poison does its work. Not ported: the drain of carrying too much,
+ * sneaking practice and the heat of the desert. */
+void RoomEngine::heroTick() {
+	if (heroDead())
+		return;
+	if (!flag(kDesertFlag) && _stamina < maxStat(kStatStamina))
+		useStamina(-2);
+	if (!flag(kPoisonedFlag))
+		return;
+	if (_poison <= 0) {
+		_poison = _poisonDose = 0;
+		setFlag(kPoisonedFlag, false);
+		return;
+	}
+	const int dose = std::max(1, std::min(_poisonDose, _poison));
+	_poison -= dose;
+	const combat::Blow blow = {combat::kPoison, dose, combat::kNoRoll, 0};
+	const int damage = wardOff(blow);
+	heroHurtBy(damage, false);
+	if (!heroDead() && damage >= maxStat(kStatHealth) / 5)
+		systemLine(kPoisonedLine);
 }
 
 /* What a new hero carries (sub_4305C0): money, and arms by class. */
@@ -143,6 +242,13 @@ int RoomEngine::heroStat(int stat) const {
 	}
 }
 
+void RoomEngine::syncHeroStats() {
+	write32(_hero + kHeroMaxHealth, maxStat(kStatHealth));
+	write32(_hero + kHeroHealth, _health);
+	write32(_hero + kHeroStamina, _stamina);
+	write32(_hero + kHeroMana, _mana);
+}
+
 void RoomEngine::setHeroStat(int stat, int value) {
 	switch (stat) {
 	case kStatHealth:
@@ -159,6 +265,7 @@ void RoomEngine::setHeroStat(int stat, int value) {
 			_stats.value[stat] = value;
 		break;
 	}
+	syncHeroStats();
 }
 
 /// Effort: it builds Vitality, and what the stamina cannot pay, up to 5 points, comes out of the health.
@@ -260,13 +367,15 @@ uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 	case 0x78:   // AwardStat(stat, amount)
 		return _stats.awardStat((int)a[0], (int)a[1]) ? 1 : 0;
 	case 0x80:   // AwardPoints(n): puzzle points
-		_stats.awardPoints((int)a[0]);
+		awardPoints((int)a[0]);
 		return 0;
 	case 0x90:   // is the hero a paladin
 		return (_stats.classFlags >> 3) & 1;
 	case 0x98:   // UseSkill(id): true the first time
 	case 0xC0:
 		return useSkill((int)a[0]) ? 1 : 0;
+	case 0xDC:     // be poisoned(amount, dose)
+		return poisonHero((int)a[0], (int)a[1]) ? 1 : 0;
 	default:     // in good health, and nothing yet to tell the room
 		return ignore(kVmHero, slot, 1);
 	}

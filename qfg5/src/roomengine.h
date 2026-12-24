@@ -159,6 +159,12 @@ public:
 	bool heroThrow(size_t index);
 	/// Is a spell's (or potion's) effect on the hero?
 	bool heroHas(int spell) const;
+	/// Poison the hero, as rooms do.
+	void poison(int amount, int dose) {
+		poisonHero(amount, dose);
+	}
+	/// Puzzle points, which raise Honor.
+	void awardPoints(int points);
 	/// Wear or wield a weapon, shield, armour or helm from the pack. False if `item` is none of those or not carried.
 	bool wear(int item);
 	/// Is it what the hero has on or in hand?
@@ -365,6 +371,8 @@ private:
 	int _heroSpell;                              ///< the spell the hero is casting
 	int _heroSpellCost;                          ///< what the ability being used took
 	int _heroThrown;                             ///< the item in the air
+	int _poison, _poisonDose;                    ///< what is still to come out of the poison, and how much at a time
+	uint32_t _heroTickMs;
 	int _worn[4];                                ///< what was chosen of each kind of gear (types 2 to 5), 0 the best carried
 	int _heroCharge, _augment;                   ///< what Zap adds to the next blow, Augment to the next spell
 	std::map<int, uint32_t> _effects;            ///< spells on the hero, by when they wear off
@@ -398,6 +406,11 @@ private:
 	void combatMessage(const Foe &f, const char *format, int a, int b);
 	void updateCombat();
 	void giveStartingKit();
+	void syncHeroStats();
+	void paladinGifts(bool announce);
+	void systemLine(int cond);
+	bool poisonHero(int amount, int dose);
+	void heroTick();
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;
 	void setHeroPosition(const NavPoint &pos);

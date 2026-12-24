@@ -17,7 +17,7 @@
 4D6800	QG_ThrowFatal	-	throw QG::Fatal(const char *msg, const char *arg)
 4B5D60	QGConfig_ctor	-	Reads 4 byte QFG5.CFG from install dir; throws 'Config file missing.' / 'Error reading config file.'; then calls QGPrefs_Load
 4B6660	QGPrefs_Load	-	Loads WDATA\QFG5.PRF (version dword must be 0x12) else resets to defaults
-4B6750	QGPrefs_SetDefaults	-	Default preferences (called before/after reading QFG5.PRF)
+4B6750	QGPrefs_SetDefaults	-	Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100)
 4B6040	QGDisk_VWin32Access	-	Opens \\.\vwin32 (Win9x raw disk access) (?purpose unverified)
 4BBCE0	QGSigs_Validate	-	Loads SNWValid.dll, calls SNWValidate with product QFG5_FINAL
 4BBDD0	QGSigs_Init	-	Loads SierraNW.DLL (SIGS network) and resolves its Send/Receive exports

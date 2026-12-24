@@ -52,6 +52,15 @@ ItemStack *Inventory::add(int id, int count) {
 	return s;
 }
 
+void Inventory::remove(int id) {
+	for (size_t i = 0; i < _items.size(); i++) {
+		if (_items[i].id == id) {
+			_items.erase(_items.begin() + i);
+			return;
+		}
+	}
+}
+
 bool Inventory::pay(int amount) {
 	if (amount > money())
 		return false;

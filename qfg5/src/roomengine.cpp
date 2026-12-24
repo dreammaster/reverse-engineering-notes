@@ -161,6 +161,8 @@ void RoomEngine::showView() {
 void RoomEngine::newGame() {
 	leaveRoom();
 	_effects.clear();
+	_poison = _poisonDose = 0;
+	_heroTickMs = 0;
 	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
@@ -219,7 +221,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(6);
+	put(7);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -253,6 +255,8 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	}
 	for (int item : _worn)
 		put((uint32_t)item);
+	put((uint32_t)_poison);
+	put((uint32_t)_poisonDose);
 	return out;
 }
 
@@ -270,7 +274,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || (version != 5 && version != 6))
+	if (magic != 0x53354751 || version < 5 || version > 7)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -304,16 +308,19 @@ const uint32_t magic = get(), version = get();
 	int worn[4] = {};
 	for (int i = 0; i < 4 && version >= 6; i++)
 		worn[i] = (int)get();
+	const int poison = version >= 7 ? (int)get() : 0, poisonDose = version >= 7 ? (int)get() : 0;
 	if (!ok)
 		return false;
 	newGame();
+	setHeroClass(heroClass);      // first: the saved state overrides what a new hero would be given
 	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
 	write32(_game + kGameDay, day);
 	_cursors = cursors;
-	setHeroClass(heroClass);
 	_inventory = inventory;
 	memcpy(_worn, worn, sizeof _worn);
+	_poison = poison;
+	_poisonDose = poisonDose;
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		_stats.value[i] = stats.value[i];
 		_stats.experience[i] = stats.experience[i];
@@ -324,6 +331,7 @@ const uint32_t magic = get(), version = get();
 	_health = health;
 	_stamina = stamina;
 	_mana = mana;
+	syncHeroStats();
 	return true;
 }
 
@@ -446,6 +454,8 @@ void RoomEngine::update(uint32_t ms) {
 	if (!_room)
 		return;
 	_clock += ms;
+	for (_heroTickMs += ms; _heroTickMs >= 3000; _heroTickMs -= 3000)
+		heroTick();
 	const double now = timeOfDay() + _world->timeScale * ms / 1000.0;
 	if (now >= 86400.0)
 		write32(_game + kGameDay, read32(_game + kGameDay) + 1);

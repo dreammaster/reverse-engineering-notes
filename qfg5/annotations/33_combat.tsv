@@ -40,3 +40,6 @@
 4C2AE0	QGStats_Tick	-	once a second: whirlwind damage, the undead draining the hero
 42E5C0	QGMonster_CastSpell	-	record word 14: count, reversal, (spell, level); level * (difficulty + 221) >> 8
 423530	QGMonster_TimeToImpact	-	(?) when an approaching projectile arrives
+510468	g_paladinGifts	-	10 x {item, honour needed, story flag, u16 line earned, u16 line forfeited, stamina}; walked by QGHeroChar_AwardPoints
+4C5F00	QGHeroChar_Poison	-	slot +0xDC(amount, dose): +0x3E0 += amount, +0x3E4 = max dose, flag 0x172; Poison Cure (18B0A) is used up instead
+4C6080	QGHeroChar_Tick	-	every third second: stamina recovery or overweight drain, desert heat, poison dose

@@ -11,7 +11,7 @@
 namespace combat {
 
 enum {
-	kDefaultDifficulty = 50,       ///< QGGame+0x100, percent. ASSUMPTION: the setting's default was not traced
+	kDefaultDifficulty = 35,       ///< QGGame+0x100, percent: the preferences' default (QGPrefs_SetDefaults)
 	kNoRoll = 10000,               ///< an attack roll that defence does not reduce
 	kBareWeapon = 0x18BB4,         ///< what a monster without a weapon hits with
 	// spells (the names are the game's own item names)

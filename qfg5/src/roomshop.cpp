@@ -43,9 +43,10 @@ uint32_t RoomEngine::shopCall(int offset, uint32_t self, const uint32_t *a) {
 std::string RoomEngine::itemName(int item) {
 	const ItemInfo *info = Inventory::info(item);
 	// spells and abilities are items too, but their texts are filed apart; the abilities' are past the item table, nouns 169 on
-	const int noun = info ? info->name : combat::ability(item) ? 169 + item - combat::kHeal : 0;
+	const bool gift = item >= combat::kHeal && item <= combat::kAwe;
+	const int noun = info ? info->name : gift ? 169 + item - combat::kHeal : 0;
 	const QgmTree *t = noun ? _client->tree(kItemTree) : 0;
-	const QgmNode *name = t ? qgmFind(*t, combat::spellData(item) || combat::ability(item) ? 2 : 1, noun, 1, 1) : 0;
+	const QgmNode *name = t ? qgmFind(*t, combat::spellData(item) || gift ? 2 : 1, noun, 1, 1) : 0;
 	if (name)
 		return name->text;
 	char text[24];

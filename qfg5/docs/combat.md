@@ -2,8 +2,8 @@
 
 Ported: the figures (monsters, weapons, attack spells), the damage rules, the animations' strike timing, deaths, the rooms' say in them,
 and playing it in the viewer (`src/combat.cpp` the rules, `src/roomcombat.cpp` the fights, `tools/gen_combat.py` the tables).
-Not ported: the original's behaviour state machine, throwing, most spells, the paladin's abilities, poison and timed effects, fire and
-drains from monsters. Items marked (?) are inferences.
+Also the spells, the paladin's gifts, throwing and the monsters' magic, shots and drains.
+Poison, too. Not ported: the original's behaviour state machine. Items marked (?) are inferences.
 
 ## The blow
 
@@ -104,9 +104,28 @@ abilities. `sub_44DA50` carries a cast out, `sub_4CB860` hands the spell to one 
 Not ported: the spells with no part in fighting (Open, Fetch, Trigger, Glide, Detect Magic, Levitate, Juggling Lights, Summon Staff,
 RIP, Sense Aura) beyond what rooms do with them.
 
-In the port a mage knows the spells the original gives a new one; any spell item carried counts as learned (?). A paladin always has
-Heal and gets each other ability when its story flag is set: Honor Shield 0x148, Magic Ward 0x149, Destroy Undead 0x144, Peace 0x14A,
-Holy Strength 0x147, Awe 0x143. What sets those flags was not found.
+In the port a mage knows the spells the original gives a new one; any spell item carried counts as learned (?).
+
+## The paladin's gifts
+
+Puzzle points raise Honor, and `QGHeroChar_AwardPoints` then walks a table (0x510468, 20 bytes: item, Honor needed, story flag, two
+words naming the lines that announce it (tree 0, noun 1, verb 8), stamina): what is reached is given, what is no longer reached is
+taken back, the ability item deleted.
+
+| Honor | Gift | Flag |
+|---|---|---|
+| 250 | the paladin's sword in place of the plain one | 0x145 |
+| 275 | Heal | 0x146 |
+| 300 | a sense of danger (a flag only) | 0x14C |
+| 325 | Honor Shield | 0x148 |
+| 350 | Magic Ward | 0x149 |
+| 375 | Destroy Undead | 0x144 |
+| 400 | Peace | 0x14A |
+| 425 | Sense Aura | 0x14B |
+| 450 | Holy Strength | 0x147 |
+| 475 | Awe | 0x143 |
+
+The port also walks it when a new paladin is made (?), who with 300 Honor starts with the sword, Heal and the sense of danger.
 
 ## Monsters' magic, shots and drains
 
@@ -115,11 +134,19 @@ scaled by (difficulty + 221) / 256 (`sub_42E5C0`) and its strength follows the h
 spells of their own list. Word 15 is what it throws or shoots. When it casts or shoots is the port's choice: whenever out of reach
 and due, and one time in three up close.
 
-The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fire, Resistance, Magic Ward, Poison Cure against poison
-(monsters poisoning was not traced, so nothing poisons yet).
+The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fire, Resistance, Magic Ward, Poison Cure against poison.
 
 Once a second (`sub_4C2AE0`) the whirlwind batters what it holds, and models 83 and 85 within 15 ft of a hero without Aura drain
 stamina (8 and 4).
+
+## Poison and the hero's tick
+
+Poisoning is the hero's method +0xDC (0x4C5F00): an amount and a dose, adding up in the hero with story flag 0x172; a Poison Cure
+effect is used up instead. No monster's blow was found to do it, but the room scripts call it: with 0 to ask whether the hero is
+poisoned, and room 230 once with all of the hero's health. Rooms read health (+0x4C) and stamina (+0x50) straight from the hero object. The hero's own tick (`sub_4C6080`,
+every third second) takes the dose off as a poison blow until the amount is used up. Taking the Poison Cure pill clears the flag and
+guards for a while. The same tick gives back 2 stamina (?: 1 in a state not identified) outside the desert (flag 0x227). Not ported
+from it: the drain of carrying too much, practice of Stealth while sneaking, and the desert's heat.
 
 ## Throwing
 
@@ -136,7 +163,8 @@ scene. Saved games keep the choice (save version 6).
 
 ## Choices the port makes (?)
 
-* The difficulty is 50; the setting's default was not traced.
+* The difficulty is 35, the default of the game's preferences (config +0xC0, read from WDATA\QFG5.PRF when there is one; the port has
+  no setting for it yet).
 * Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room calms them.
 * The hero is drawn only during a fight, and walks only to reach a foe.
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.

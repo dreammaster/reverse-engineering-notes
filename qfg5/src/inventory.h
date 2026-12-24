@@ -41,6 +41,8 @@ public:
 		return count(kDrachmas);
 	}
 	int savings = 0;   /* QGGame+0x560: the bank account */
+	/* Deletes an entry whatever it is (the item objects' destructor). */
+	void remove(int id);
 	/* QGGame+0x1D8 Pay(amount): fails (false) when the purse holds less; a negative amount adds money. */
 	bool pay(int amount);
 	/* The trade dialog's payment (sub_434380): fails when purse + savings < total; otherwise takes what the purse holds above 50 drachmas first,

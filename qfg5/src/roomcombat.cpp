@@ -318,8 +318,8 @@ bool RoomEngine::heroDodge(bool left) {
 int RoomEngine::spellLevel(int spell) const {
 	const combat::Ability *a = combat::ability(spell);
 	if (a) {
-		// ASSUMPTION: every paladin can heal; the others come with their story flags
-		return (_stats.classFlags & Hero::kPaladin) && (spell == combat::kHeal || flag(a->flag)) ? 1 : 0;
+		// each comes with its story flag, set by Honor (paladinGifts)
+		return (_stats.classFlags & Hero::kPaladin) && flag(a->flag) ? 1 : 0;
 	}
 	const combat::SpellData *d = combat::spellData(spell);
 	if (!d || std::find(std::begin(kCombatSpells), std::end(kCombatSpells), spell) == std::end(kCombatSpells))
@@ -651,6 +651,11 @@ bool RoomEngine::useOnSelf(int item) {
 		setHeroStat(18, _mana + (item == kManaPotion ? 1000 : 100));
 		break;
 	case combat::kPoisonCure:
+		if (flag(0x172)) {          // it cures what is already there
+			setFlag(0x172, false);
+			_poison = _poisonDose = 0;
+		}
+	// fall through: and guards against more for a while
 	case combat::kFireProofing:
 		if (heroHas(item))
 			return false;
