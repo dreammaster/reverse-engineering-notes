@@ -3,3 +3,4 @@ game_out*
 *.LE
 /*.asm
 reversing/backups/
+__pycache__/
