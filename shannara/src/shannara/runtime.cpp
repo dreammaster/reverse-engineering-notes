@@ -147,7 +147,7 @@ uint32_t Game::show_dialog_(uint32_t eax, uint32_t edx, uint32_t) {
 		runConversation(d.id, d.flags);
 		return 0;
 	}
-	_dialogs.push_back(d);
+	queueDialog(d);
 	if (getenv("SHANNARA_TRACE_DIALOG"))
 		fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
 	return 0;
@@ -172,8 +172,8 @@ void Game::runConversation(uint32_t id, uint32_t speaker) {
 				d.id = id;
 				d.flags = speaker;
 				d.single = true;
-				lines.push_back(d);
-				_dialogs.push_back(d);
+				queueDialog(d);
+				lines.push_back(_dialogs.back());
 				if (getenv("SHANNARA_TRACE_DIALOG"))
 					fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
 			}
@@ -204,6 +204,7 @@ void Game::runConversation(uint32_t id, uint32_t speaker) {
 		for (size_t i = 0; i < lines.size() && !_dialogs.empty(); i++)
 			_dialogs.pop_back();                       // (the front end has shown them)
 		lines.clear();
+		conversed = true;
 		if (k < 0 || k >= (int)topics.size())
 			k = (int)topics.size() - 1;
 		const uint32_t i = entries[(size_t)k];

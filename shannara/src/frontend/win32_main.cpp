@@ -149,7 +149,7 @@ static int converseOnWindow(HWND hwnd, const std::vector<Shannara::Game::Dialog>
 		Shannara::Screen s;
 		if (!g_session.ui().renderDialogLine(s, lines[i]))
 			continue;
-		if (g_session.game().sound)
+		if (g_session.game().sound && !lines[i].narration)
 			g_session.game().sound->playVoice((int)lines[i].voice);
 		show(hwnd, s);
 		UpdateWindow(hwnd);

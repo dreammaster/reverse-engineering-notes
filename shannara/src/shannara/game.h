@@ -89,7 +89,15 @@ public:
 	/** The player-visible text a command produced (wprintf calls), in order; the oracle comparison reads this. */
 	void say(const std::string &text) { _output.push_back(text); }
 	const std::vector<std::string> &output() const { return _output; }
-	void clearOutput() { _output.clear(); }
+	void clearOutput() { _output.clear(); _dialogMark = 0; conversed = false; }
+	/** What was printed after the last conversation was queued. */
+	std::string textAfterDialogs() const {
+		std::string s;
+		for (size_t i = _dialogMark; i < _output.size(); i++)
+			s += _output[i];
+		return s;
+	}
+	bool conversed = false;       // a conversation has been shown (with its text) while the command ran
 
 	/** A byte of the original's saved data. */
 	int byteAt(uint32 addr) const { const byte *p = _gs.at(addr); return p ? p[0] : 0; }
@@ -347,6 +355,7 @@ public:
 	struct Dialog {
 		uint32_t id, flags;
 		bool single = false;          // the chain of lines after it has been walked already
+		std::string before;           // what was printed between the conversation queued before and this one
 	};
 	struct CombatHost {
 		virtual ~CombatHost() {}
@@ -541,6 +550,12 @@ private:
 	std::map<std::string, int> _stubCalls;
 	PictureRegions _picRegions;
 	std::vector<Dialog> _dialogs;
+	size_t _dialogMark = 0;       // how much of the output the queued conversations account for
+	void queueDialog(Dialog d) {  // the printed text keeps its place among the spoken lines
+		d.before = textAfterDialogs();
+		_dialogMark = _output.size();
+		_dialogs.push_back(d);
+	}
 	std::vector<PicSequence> _sequences;
 	bool _animRunning = false;
 	unsigned _animGeneration = 0;

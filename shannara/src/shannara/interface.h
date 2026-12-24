@@ -114,6 +114,7 @@ public:
 	bool dialogActive() const { return _dialogPos < _dialog.size(); }
 	struct DialogLine {
 		unsigned speaker;        // the descriptor's layout/speaker word
+		bool narration = false;  // printed text between spoken lines: shown in the message window
 		std::string text;
 		uint32_t portrait;       // the portrait picture (SHANxxx.PIC id)
 		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
@@ -123,7 +124,7 @@ public:
 	void startCutscene();
 	/** The line on show is spoken. */
 	void speakLine() {
-		if (_game.sound && dialogActive() && !_dialogWait)
+		if (_game.sound && dialogActive() && !_dialogWait && !_dialog[_dialogPos].narration)
 			_game.sound->playVoice((int)_dialog[_dialogPos].voice);
 	}
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
@@ -143,6 +144,8 @@ public:
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 
 private:
+	std::string _afterDialog;        // what was printed after the conversation: the message when it ends
+	void setMessage(const std::string &text);
 	Game &_game;
 	int _menuObj;
 	int _selVerb;                           // a verb picked from the menu that waits for its second object (0: none)

@@ -273,9 +273,26 @@ bool Interface::begin() {
 
 void Interface::collectDialogs() {
 	const std::vector<Game::Dialog> &d = _game.dialogs();
-	if (d.empty())
+	if (d.empty()) {
+		if (_game.conversed)
+			setMessage(_game.textAfterDialogs());       // (the lines and the text between them have been shown)
+		_game.conversed = false;
 		return;
-	_dialog = linesFor(d);
+	}
+	// text printed between and after the conversations: the message is only what came first
+	std::vector<Game::Dialog> queued = d;
+	bool between = _game.conversed;
+	for (size_t i = 1; i < queued.size(); i++)
+		between = between || !queued[i].before.empty();
+	const std::string after = _game.textAfterDialogs();
+	_afterDialog.clear();
+	if (between || !after.empty()) {
+		setMessage(queued[0].before);
+		_afterDialog = after;
+	}
+	queued[0].before.clear();
+	_game.conversed = false;
+	_dialog = linesFor(queued);
 	_dialogPos = 0;
 	_dialogWait = !_message.empty();
 	_game.clearDialogs();
@@ -286,6 +303,15 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 	std::vector<DialogLine> lines;
 	for (size_t i = 0; i < d.size(); i++) {
 		uint32_t id = d[i].id;
+		if (!d[i].before.empty()) {
+			DialogLine told;
+			told.speaker = 0;
+			told.narration = true;
+			told.text = d[i].before;
+			told.portrait = 0;
+			told.voice = 0;
+			lines.push_back(told);
+		}
 		for (int guard = 0; id < 3403 && guard < (d[i].single ? 1 : 64); guard++) {         // the chain of descriptors: layout/speaker, text, next
 			uint32_t rec = 0xBBA0Eu + id * 6;
 			DialogLine line;
@@ -311,7 +337,21 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 	return lines;
 }
 
+void Interface::setMessage(const std::string &text) {
+	_message = text;
+	Screen scratch;
+	scratch.showMessage(_font110, _message);
+	_tail = scratch.tail();
+	_fullRow = !_message.empty() && scratch.messageLines() < 2;
+}
+
 bool Interface::renderDialogLine(Screen &screen, const DialogLine &line) {
+	if (line.narration) {
+		if (!drawScreen(screen, _font101))
+			return false;
+		screen.showMessage(_font110, line.text);
+		return true;
+	}
 	const Legend::PicImage *p = _pics.get(line.portrait);
 	Common::Bytes pic0;
 	if (!p || !_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
@@ -375,12 +415,10 @@ void Interface::pointerClicked(int x, int y) {
 		} else {
 			_dialogPos++;
 			speakLine();
-			if (!dialogActive())
-				{
-					_message.clear();      // the conversation's end redraws the whole main screen: no message, no leftover strip
-					_tail = 0;
-					_fullRow = false;
-				}
+			if (!dialogActive()) {
+				setMessage(_afterDialog);   // the conversation's end redraws the whole main screen: no leftover strip, only what was printed after it
+				_afterDialog.clear();
+			}
 		}
 		return;
 	}
@@ -573,6 +611,8 @@ bool Interface::render(Screen &screen) {
 		screen.showJournalPage(_journalArt, _font102, entries, _journalPage, haveOpening ? &opening : NULL);
 		return true;
 	}
+	if (dialogActive() && !_dialogWait && _dialog[_dialogPos].narration)
+		return renderDialogLine(screen, _dialog[_dialogPos]);
 	if (dialogActive() && !_dialogWait) {
 		const DialogLine &line = _dialog[_dialogPos];
 		const Legend::PicImage *p = _pics.get(line.portrait);
@@ -622,6 +662,7 @@ uint32_t object_get_prop_a_(Game &g, uint32_t eax, uint32_t);
 
 void Interface::stateReplaced() {
 	_message.clear();
+	_afterDialog.clear();
 	_dialog.clear();
 	_dialogPos = 0;
 	_dialogWait = false;
