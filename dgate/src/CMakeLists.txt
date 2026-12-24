@@ -35,22 +35,38 @@ add_library(legend STATIC
 
 add_library(dgate_engine STATIC
 	dgate/datafiles.cpp
+	dgate/gamestate.cpp
+	dgate/programtext.cpp
+	dgate/tables/initial_state.cpp
+	dgate/text.cpp
+	dgate/world.cpp
 )
 target_link_libraries(dgate_engine legend)
 
 add_executable(export tools/export.cpp)
 target_link_libraries(export dgate_engine)
+add_executable(state_ops tools/state_ops.cpp)
+target_link_libraries(state_ops dgate_engine)
 
 # Tests; those that need the game's files are skipped (exit code 77) without them
 enable_testing()
 set(DGATE_GAME "${CMAKE_CURRENT_SOURCE_DIR}/../game" CACHE PATH "folder with the CD's DGATE and DGATEVGA")
 set(DGATE_ANALYSIS "${CMAKE_CURRENT_SOURCE_DIR}/../reversing/analysis")
-foreach(test test_formats test_references)
+foreach(test test_formats test_references test_state)
 	add_executable(${test} tests/${test}.cpp)
 	target_link_libraries(${test} dgate_engine)
 endforeach()
+add_test(NAME state COMMAND test_state)
 add_test(NAME formats_svga COMMAND test_formats ${DGATE_GAME}/DGATE svga)
 add_test(NAME formats_vga COMMAND test_formats ${DGATE_GAME}/DGATEVGA vga)
 add_test(NAME references_svga COMMAND test_references ${DGATE_GAME}/DGATE ${DGATE_ANALYSIS} svga)
 add_test(NAME references_vga COMMAND test_references ${DGATE_GAME}/DGATEVGA ${DGATE_ANALYSIS} vga)
+
+# Comparisons with the original in the CPU emulator: need Python with the module unicorn, and Dgate.LE (reversing/scripts/extract_le.py)
+find_program(PYTHON NAMES python3 python)
+if(PYTHON)
+	add_test(NAME compare_state COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_state.py $<TARGET_FILE:state_ops>)
+	set_tests_properties(compare_state PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
 set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)

@@ -1,9 +1,9 @@
 """
 Runs the original game from scripts in the patched DOSBox (oracle/README.md), without a window, several at a time.
 
-    python oracle/run.py [--vga] [--window] SCRIPT.ts ...
+    python oracle/run.py [--vga] [--window] [--save DGATE000.SAV] SCRIPT.ts ...
 
-Each script gets a folder of its own, temp/dgate/oracle/<name> (<name>_vga), that holds its screenshots, states, log and savegames. The game folder is mounted as a CD,
+Each script gets a folder of its own, temp/dgate/oracle/<name> (<name>_vga), that holds its screenshots, states, log and savegames (c1, c2 ..., one for each run). The game folder is mounted as a CD,
 so nothing is ever written there. The scripts are those of the DOSBox patch (dosbox/timed_script.inc), with these additions:
 
     include FILE             the lines of another script
@@ -15,6 +15,7 @@ import concurrent.futures
 import csv
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -82,16 +83,20 @@ def read_script(path, version, names):
     return out
 
 
-def run(path, version, window, timeout):
+def run(path, version, window, timeout, saves):
     name = os.path.splitext(os.path.basename(path))[0]
     out = os.path.join(TEMP, "dgate", "oracle", name + ("_vga" if version == "DgateVGA" else ""))
     game = os.path.join(ROOT, "game", "DGATE" + ("VGA" if version == "DgateVGA" else ""))
-    os.makedirs(os.path.join(out, "c", "DGATE"), exist_ok=True)
+    # drive C is a new folder every time, because savegames that are there already change the dialogs
+    drive = next(d for d in ("c%d" % i for i in range(1, 10000)) if not os.path.exists(os.path.join(out, d)))
+    os.makedirs(os.path.join(out, drive, "DGATE"))
+    for f in saves:
+        shutil.copy(f, os.path.join(out, drive, "DGATE"))
     def write(file, text, newline="\r\n"):
         with open(os.path.join(out, file), "w", encoding="ascii", newline=newline) as f:
             f.write(text)
-    write("c/DGATE/LEGEND.INI", INI)
-    write("dosbox.conf", CONF % (os.path.join(out, "c"), game))
+    write(drive + "/DGATE/LEGEND.INI", INI)
+    write("dosbox.conf", CONF % (os.path.join(out, drive), game))
     write("script.ts", "\n".join(read_script(path, version, symbols(version))) + "\n", "\n")
     write("log.txt", "")
     env = dict(os.environ, DOSBOX_TSCRIPT=os.path.join(out, "script.ts"), DOSBOX_TSDIR=out, DOSBOX_TSLOG=os.path.join(out, "log.txt"),
@@ -104,7 +109,7 @@ def run(path, version, window, timeout):
         code = "timeout"
     last = open(os.path.join(out, "log.txt")).read().strip().split("\n")[-1]
     ok = code == 0 and last.endswith("exit")
-    return ok, "%s: %s   %s" % (name, "ok" if ok else "FAILED (%s, %s)" % (code, last), out)
+    return ok, "%s: %s   %s" % (name, "ok" if ok else "FAILED (%s, %s)" % (code, last), os.path.join(out, drive))
 
 
 def main():
@@ -112,13 +117,14 @@ def main():
     p.add_argument("scripts", nargs="+")
     p.add_argument("--vga", action="store_true", help="the VGA version")
     p.add_argument("--window", action="store_true", help="show the window and run at normal speed")
+    p.add_argument("--save", action="append", default=[], metavar="FILE", help="a savegame (DGATE000.SAV ...) that the game finds")
     p.add_argument("--timeout", type=int, default=300, help="seconds")
     a = p.parse_args()
     if not os.path.exists(DOSBOX):
         sys.exit("no %s: see oracle/README.md" % DOSBOX)
     failed = 0
     with concurrent.futures.ThreadPoolExecutor(min(4, len(a.scripts))) as pool:
-        for ok, text in pool.map(lambda s: run(s, "DgateVGA" if a.vga else "Dgate", a.window, a.timeout), a.scripts):
+        for ok, text in pool.map(lambda s: run(s, "DgateVGA" if a.vga else "Dgate", a.window, a.timeout, a.save), a.scripts):
             print(text)
             failed += not ok
     sys.exit(bool(failed))

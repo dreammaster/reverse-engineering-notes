@@ -10,7 +10,8 @@ python oracle/state.py diff room.state answer.state           # what the command
 python oracle/shot.py png answer.dgs                          # or cmp A B [rectangles to leave out], or sheet OUT.png A B C ...
 ```
 
-The results of a script are in `temp/dgate/oracle/<name of the script>`, savegames in `c/DGATE` below it. Several scripts run at the same time. From the start of
+The results of a script are in `temp/dgate/oracle/<name of the script>`. Savegames are in `c1/DGATE` below it, with a new number for every run, because savegames that are already
+there change what the game does. `--save FILE` gives the game a savegame to find. Several scripts run at the same time. From the start of
 the program to the first command takes about five seconds.
 
 ## Pieces
@@ -21,7 +22,7 @@ the program to the first command takes about five seconds.
 | `dosbox/make.sh` | builds that DOSBox in `temp/dosbox-dgate` from a copy of `c:/dev/dosbox-0.74-3`, which already has Gateway's patches and stays as it is |
 | `run.py` | runs scripts; adds `include`, `state` and symbol names (`@current_room`) to the script language |
 | `state.py`, `shot.py` | show and compare states and screenshots |
-| `scripts/` | `first_room.ts` is the way from the title to the first room, to be included; `look_at_xar.ts` an example of a command |
+| `scripts/` | `first_room.ts` is the way from the title to the first room, to be included; `look_at_xar.ts` an example of a command; `save.ts` and `restore.ts` save and restore |
 
 ## Good to know
 
@@ -31,5 +32,8 @@ the program to the first command takes about five seconds.
 - Screenshots have the palette index of every pixel and the 6 bit palette, not a converted picture. The mouse pointer is in them; move it out of the way.
 - Mouse positions are given for a 640x480 screen in both versions.
 - The program lies at fixed addresses in memory: `CODE` and `DATA` in `run.py`. `state.py` checks the data with every state it reads and stops if it moved.
+- `current_room` has its value before the game begins; wait for `start_room?` instead.
+- F2 opens the menu with Save (`s`) and Restore (`r`). With a savegame in its folder the game asks "Restore?" before the first room.
+- `state.py` also takes savegames: `diff A.state DGATE000.SAV`.
 - Esc in the first room asks whether to quit, so a script must not send one too many.
 - Not tried yet: sound and voices switched on (`MUSIC`, `SOUND` in `run.py`), which will change the timing of conversations.
