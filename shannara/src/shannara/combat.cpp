@@ -208,7 +208,9 @@ uint32_t Game::gameOver(uint32_t eax) {
 	if (hostRequest != kNoRequest)        // (the fight's own question already settled it: the original never gets here then)
 		return eax;
 	const uint32_t save = sp;
+	gameOverShown = true;
 	const uint32_t k = Shannara::sub_1F554(*this, 0, 0);       // its question
+	gameOverShown = false;
 	sp = save;
 	if (k >= 1 && k <= 4)
 		hostRequest = what[k - 1];

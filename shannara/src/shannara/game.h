@@ -386,6 +386,7 @@ public:
 	uint32_t save_game_(uint32_t eax, uint32_t ecx, uint32_t);
 	uint32_t sub_254F4(uint32_t);                       // quit
 	uint32_t gameOver(uint32_t eax);                    // game_over_screen?: new game, restore, undo or quit
+	bool gameOverShown = false;                         // (while its question is up: the screen is the game-over picture)
 	uint32_t choose(uint32_t title, uint32_t list);     // choice_dialog?(title, a list of string pointers ended by an empty one)
 	uint32_t showHelp(uint32_t id);                     // show_help_page?(string id): the page's text in a box
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)

@@ -558,6 +558,12 @@ bool Interface::render(Screen &screen) {
 		cutDraw(screen);
 		return true;
 	}
+	if (_game.gameOverShown) {
+		if (const Legend::PicImage *p = _pics.get(0x3200)) {      // game_over_screen?: SHAN050's picture fills the screen
+			screen.showFullPicture(*p);
+			return true;
+		}
+	}
 	if (journalOpen()) {
 		if (!openJournalArt())
 			return false;

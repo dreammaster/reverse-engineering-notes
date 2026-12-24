@@ -305,6 +305,14 @@ void Screen::drawJournalFind(const Legend::PicImage &box) {
 		_s.put(150, y, 251);
 }
 
+void Screen::showFullPicture(const Legend::PicImage &pic) {
+	if (pic.hasPalette) {
+		_s.setPalette(pic.palette);
+		keepInterfaceColors(_s.palette);
+	}
+	drawPicture(pic, 0, 0);
+}
+
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	if (pic.pixels.empty())              // an entry with no picture
 		return;

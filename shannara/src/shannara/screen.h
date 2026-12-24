@@ -59,6 +59,8 @@ public:
 	/** The panels around the picture: undo button, compass (arrows 0..7 = N, NE, E, SE, S, SW, W, NW lit when set in `exits`), the inventory panel with the first party member's portrait and the
 	 *  bag, and the panel at the bottom right. Draws over the text window's lower edge like the original. */
 	/** `party`: the other members' portraits (SHAN000.PIC entries), three a row after the first one. */
+	/** A picture that has the whole screen, with its own colours (the interface colours stay). */
+	void showFullPicture(const Legend::PicImage &pic);
 	void drawInterface(const InterfaceArt &art, unsigned exits, const std::vector<int> &party = std::vector<int>(), int lit = 0);
 	/** The place of the portrait of the member in panel slot `i` (0 = the first). */
 	static Common::Rect portraitSlot(int i) { int x = 18 + 55 * (i % 3), y = 368 + 52 * (i / 3); return Common::Rect(x, y, x + 48, y + 48); }
