@@ -152817,11 +152817,12 @@ sub_461F70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x58: the class word at +0x160 (fighter 1, magic user 2, thief 4, paladin 8)
 
-sub_461F80      proc near               ; DATA XREF: .rdata:0050A478↓o
+QGHeroChar_GetClass proc near           ; DATA XREF: .rdata:0050A478↓o
                 mov     eax, [ecx+160h]
                 retn
-sub_461F80      endp
+QGHeroChar_GetClass endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -305621,8 +305622,9 @@ sub_4C2750      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x28 GetStat(n): stats 0..15 are read from +8+4*n and passed through slot 0 (n, level), others come from slot +0x24
 
-sub_4C2790      proc near               ; DATA XREF: .rdata:0050A448↓o
+QGHeroChar_GetStat proc near            ; DATA XREF: .rdata:0050A448↓o
                                         ; .rdata:005108F8↓o
 
 arg_0           = dword ptr  4
@@ -305642,14 +305644,14 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C27AC:                             ; CODE XREF: sub_4C2790+7↑j
-                                        ; sub_4C2790+C↑j
+loc_4C27AC:                             ; CODE XREF: QGHeroChar_GetStat+7↑j
+                                        ; QGHeroChar_GetStat+C↑j
                 mov     edx, [ecx]
                 push    eax
                 call    dword ptr [edx+24h]
                 pop     esi
                 retn    4
-sub_4C2790      endp
+QGHeroChar_GetStat endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -432263,7 +432265,7 @@ QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C3170
                 dd offset sub_4C2680
                 dd offset sub_4C2750
-                dd offset sub_4C2790
+                dd offset QGHeroChar_GetStat
                 dd offset sub_4C27C0
                 dd offset sub_4C24D0
                 dd offset sub_4C2520
@@ -432275,7 +432277,7 @@ QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C2910
                 dd offset sub_4C2AB0
                 dd offset sub_461F70
-                dd offset sub_461F80
+                dd offset QGHeroChar_GetClass
                 dd offset sub_4C5C20
                 dd offset sub_461F90
                 dd offset sub_461FA0
@@ -434940,7 +434942,7 @@ off_5108D0      dd offset sub_4C1F40    ; DATA XREF: sub_4C1E40+13↑o
                 dd offset sub_4C2810
                 dd offset sub_4C2680
                 dd offset sub_4C2750
-                dd offset sub_4C2790
+                dd offset QGHeroChar_GetStat
                 dd offset sub_4C27C0
                 dd offset sub_4C24D0
                 dd offset sub_4C2520
