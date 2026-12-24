@@ -246,6 +246,7 @@ struct Viewer {
 			fprintf(stderr, "room %d: %s\n", assets->room, msg.c_str());
 		else
 			liveRoom = assets->room;
+		engine->placeHero(0);   // follow() knows better when there is a way in
 		engine->update(0);
 		if (game->dialog().empty())
 			game->enterRoom(assets->contextTree);   // the engine speaks this only when a game option is set
@@ -437,6 +438,8 @@ struct Viewer {
 		if (!enter(it - panos.begin()))
 			return false;
 		history.push_back(from);
+		if (w.entry >= 0)
+			engine->placeHero(w.entry);
 		if (w.sameRoom) {
 			heading = before;
 			turn(0);

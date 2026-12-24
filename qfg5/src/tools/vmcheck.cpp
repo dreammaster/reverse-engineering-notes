@@ -109,6 +109,7 @@ int main(int argc, char **argv) {
 			continue;
 		}
 		t.loaded++;
+		engine.placeHero(0);
 		settle(engine, t, 5000);
 		std::vector<std::string> log = engine.log;
 		const size_t people = engine.people().size();

@@ -27,7 +27,7 @@ const VmHelper kHelpers[] = {
 enum {
 	kGameBusy = 0x04, kGameLock = 0x08, kGameTrack = 0x0C, kGameMusic = 0x24, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
 	kGameParticles = 0x6C, kGameResMgr = 0x70, kGameHero = 0x80, kGameNavMgr = 0x84, kGameSys = 0x88, kGameFlags = 0x90,
-	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x100, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
+	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x100, kGameDay = 0x104, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
 };
 /* offsets in g_app, the player and characters */
 enum {
@@ -216,7 +216,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(3);
+	put(4);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -227,6 +227,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	put((uint32_t)_stats.specialUses);
 	for (uint32_t a = kGameFlags; a < kGameStateEnd; a += 4)
 		put(read32(_game + a));
+	put(read32(_game + kGameDay));
 	std::map<std::vector<int>, int> cursors = _cursors;
 	if (_world)
 		for (const auto &c : _world->seqCursors())
@@ -260,7 +261,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		v |= (uint32_t)data[at++] << (8 * i);
 		return v;
 	};
-if (get() != 0x53354751 || get() != 3)
+if (get() != 0x53354751 || get() != 4)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -274,6 +275,7 @@ if (get() != 0x53354751 || get() != 3)
 	uint32_t state[(kGameStateEnd - kGameFlags) / 4];
 	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
 		state[i] = get();
+	const uint32_t day = get();
 	std::map<std::vector<int>, int> cursors;
 	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
 		std::vector<int> key(4);
@@ -294,6 +296,7 @@ if (get() != 0x53354751 || get() != 3)
 	newGame();
 	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
+	write32(_game + kGameDay, day);
 	_cursors = cursors;
 	_inventory = inventory;
 	setHeroClass(heroClass);
@@ -417,7 +420,10 @@ void RoomEngine::update(uint32_t ms) {
 	if (!_room)
 		return;
 	_clock += ms;
-	setTimeOfDay(timeOfDay() + _world->timeScale * ms / 1000.0);
+	const double now = timeOfDay() + _world->timeScale * ms / 1000.0;
+	if (now >= 86400.0)
+		write32(_game + kGameDay, read32(_game + kGameDay) + 1);
+	setTimeOfDay(now);
 	_world->update(ms);
 	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
 	updateSounds();
@@ -597,11 +603,8 @@ void RoomEngine::moveTo(uint32_t target, int entry) {
 	const bool found = _world->nav().getEntryPoint(entry, &pos, &orient, &region);
 	if (isHero(target)) {
 		_heroEntry = entry;
-		if (found) {
-			writeDouble(_hero + kCharPos, pos.x);
-			writeDouble(_hero + kCharPos + 8, pos.y);
-			writeDouble(_hero + kCharPos + 16, pos.z);
-		}
+		if (found)
+			setHeroPosition(pos);
 		return;
 	}
 	RoomPerson *p = personAt(target);
@@ -1319,6 +1322,8 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmHero:
 		return heroCall(slot, offset, a);
 	case kVmPlayerSub:
+		if (characterQuery(offset, self, a))
+			return 0;
 		if (offset == 0xD8)
 			return _hero;
 		if (offset == 0xE4 || offset == 0xEC || offset == 0xF0 || offset == 0xF4)
@@ -1336,6 +1341,8 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 		moveTo(self, (int)a[1]);
 		return 0;
 	}
+	if (cls == kVmCharSub && characterQuery(offset, self, a))
+		return 0;
 	if (cls == kVmCharSub) {
 		switch (offset) {
 		case 0x38:   // SetMessageTree(tree, noun)
@@ -1364,6 +1371,8 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 }
 
 uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int n) {
+	if (spaceQuery(offset, a))
+		return 0;
 	switch (offset) {
 	case 0x00: { // WorldLookup(room, id): the objects the engine itself makes for a room, which are pictures
 		std::map<uint32_t, uint32_t>::const_iterator it = _pictures.find(a[1]);

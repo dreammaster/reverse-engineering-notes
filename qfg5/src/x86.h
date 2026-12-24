@@ -58,6 +58,11 @@ public:
 	void push(uint32_t v);
 	uint32_t pop();
 
+	/// For a function of the host that returns a double: leaves `v` where the caller expects it.
+	void returnDouble(double v) {
+		fpush(v);
+	}
+
 private:
 	struct Operand {
 		bool isReg;

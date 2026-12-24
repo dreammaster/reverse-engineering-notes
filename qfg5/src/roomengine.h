@@ -136,6 +136,8 @@ public:
 	void closeMenu();
 	/// The room change asked for since the last call, if any.
 	bool takeExit(RoomExitRequest *exit);
+	/// Stand the hero at an entry point of the room entered (rooms measure distances from there).
+	void placeHero(int entry);
 	/// Entry point the hero was last sent to by the room, -1 none since the last call.
 	int takeHeroEntry();
 
@@ -280,6 +282,11 @@ private:
 	bool useSkill(int id);
 	int heroStat(int stat) const;
 	uint32_t heroCall(int slot, int offset, const uint32_t *a);
+
+	double distance(uint32_t from, uint32_t to, int axes, double lift) const;
+	void setHeroPosition(const NavPoint &pos);
+	bool characterQuery(int offset, uint32_t self, const uint32_t *a);
+	bool spaceQuery(int offset, const uint32_t *a);
 
 	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);
 	std::string itemName(int item);

@@ -131,3 +131,8 @@
 4262C0	QGCharacter_Set_cmd1A	-	QGCharacter slot +0x60: posts network message 0x1A for object [this+0x24] (a setter whose change is replicated to the other players)
 426340	QGCharacter_Set_cmd0A	-	QGCharacter slot +0x64: posts network message 0x0A for object [this+0x24] (a setter whose change is replicated to the other players)
 4AFA30	QGPlayer_ctor	-	constructor of the 0x5B0 byte QGPlayer stored at g_app+0x144 (base sub_4AB280): input-lock counters +0x58C/+0x590, hero name at +0xC0, owns the QGHeroChar at +0x588
+4256A0	QGCharacter_EdgeDistance	-	second base slot +0xC8(other): ground distance less both radii (+0x90), at least 0
+425680	QGCharacter_DistanceTo	-	second base slot +0xCC(point): ground distance
+416840	Vec3_Add	-	thiscall: out = this + arg
+416880	Vec3_Sub	-	thiscall: out = this - arg
+42EA10	Vec2_Distance	-	distance of two points over x and y

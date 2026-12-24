@@ -29283,7 +29283,7 @@ arg_0           = qword ptr  4
                 push    eax
                 push    ecx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esi+30h]
                 lea     eax, [esp+0E0h+var_84]
                 push    edx
@@ -29356,7 +29356,7 @@ arg_0           = qword ptr  4
                 push    edx
                 lea     ecx, [esp+0E8h+var_9C]
                 mov     byte ptr [esp+0E8h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 push    edi
                 lea     ecx, [esp+0E4h+var_24]
                 push    ebx             ; double
@@ -29503,7 +29503,7 @@ loc_414765:                             ; CODE XREF: sub_4146F0+40↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+0B4h+var_4], 4
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax]
                 fadd    qword ptr [esp+0ACh+var_A4]
                 fstp    qword ptr [esp+0ACh+var_A4]
@@ -32433,8 +32433,9 @@ sub_416810      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; thiscall: out = this + arg
 
-sub_416840      proc near               ; CODE XREF: sub_414530+134↑p
+Vec3_Add        proc near               ; CODE XREF: sub_414530+134↑p
                                         ; sub_427340+B6E↓p ...
 
 var_8           = qword ptr -8
@@ -32460,15 +32461,16 @@ arg_4           = dword ptr  8
                 fstp    qword ptr [eax+10h]
                 add     esp, 8
                 retn    8
-sub_416840      endp
+Vec3_Add        endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; thiscall: out = this - arg
 
-sub_416880      proc near               ; CODE XREF: sub_414530+2B↑p
+Vec3_Sub        proc near               ; CODE XREF: sub_414530+2B↑p
                                         ; sub_4146F0+12F↑p ...
 
 var_8           = qword ptr -8
@@ -32494,7 +32496,7 @@ arg_4           = dword ptr  8
                 fstp    qword ptr [eax+10h]
                 add     esp, 8
                 retn    8
-sub_416880      endp
+Vec3_Sub        endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -35865,7 +35867,7 @@ loc_418B5B:                             ; CODE XREF: sub_4183C0+714↑j
                 push    ecx
                 push    edx
                 lea     ecx, [esp+23Ch+var_1D0]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -35920,7 +35922,7 @@ loc_418B5B:                             ; CODE XREF: sub_4183C0+714↑j
                 push    ecx
                 lea     ecx, [esp+23Ch+var_1B8]
                 mov     byte ptr [esp+23Ch+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -50677,7 +50679,7 @@ loc_421415:                             ; CODE XREF: QGCharacter_IdleTick+201↑
                 lea     eax, [esi+4B0h]
                 push    edx
                 push    eax
-                call    sub_42EA10
+                call    Vec2_Distance
                 fsub    qword ptr [esi+90h]
                 mov     ecx, [esi+450h]
                 add     esp, 8
@@ -57480,8 +57482,9 @@ sub_4255D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; second base slot +0xCC(point): ground distance
 
-sub_425680      proc near               ; DATA XREF: .rdata:0050895C↓o
+QGCharacter_DistanceTo proc near        ; DATA XREF: .rdata:0050895C↓o
                                         ; .rdata:00508A7C↓o ...
 
 arg_0           = dword ptr  4
@@ -57490,18 +57493,19 @@ arg_0           = dword ptr  4
                 add     ecx, 30h ; '0'
                 push    eax
                 push    ecx
-                call    sub_42EA10
+                call    Vec2_Distance
                 add     esp, 8
                 retn    4
-sub_425680      endp
+QGCharacter_DistanceTo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; second base slot +0xC8(other): ground distance less both radii (+0x90), at least 0
 
-sub_4256A0      proc near               ; DATA XREF: .rdata:00508958↓o
+QGCharacter_EdgeDistance proc near      ; DATA XREF: .rdata:00508958↓o
                                         ; .rdata:00508A78↓o ...
 
 arg_0           = dword ptr  4
@@ -57514,7 +57518,7 @@ arg_0           = dword ptr  4
                 lea     ecx, [esi+30h]
                 push    eax
                 push    ecx
-                call    sub_42EA10
+                call    Vec2_Distance
                 fsub    qword ptr [esi+90h]
                 add     esp, 8
                 fsub    qword ptr [edi+90h]
@@ -57525,11 +57529,11 @@ arg_0           = dword ptr  4
                 fstp    st
                 fld     ds:dbl_5085C8
 
-loc_4256D9:                             ; CODE XREF: sub_4256A0+2F↑j
+loc_4256D9:                             ; CODE XREF: QGCharacter_EdgeDistance+2F↑j
                 pop     edi
                 pop     esi
                 retn    4
-sub_4256A0      endp
+QGCharacter_EdgeDistance endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -61235,7 +61239,7 @@ loc_427D6D:                             ; CODE XREF: sub_427340+901↑j
                 lea     eax, [esi+30h]
                 push    eax
                 push    ebp
-                call    sub_42EA10
+                call    Vec2_Distance
                 fsub    qword ptr [esi+90h]
                 add     esp, 8
                 fsub    qword ptr [edi+90h]
@@ -61316,7 +61320,7 @@ loc_427E21:                             ; CODE XREF: sub_427340+A7F↑j
                 mov     ecx, ebx
                 mov     [esp+0B4h+var_4], 1
                 mov     [esp+0B4h+var_44], eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     [esp+0ACh+var_3C], ecx
@@ -62763,7 +62767,7 @@ loc_428E82:                             ; CODE XREF: sub_428A20+449↑j
                 lea     ecx, [esi+4B0h]
                 push    eax
                 push    ecx
-                call    sub_42EA10
+                call    Vec2_Distance
                 fsub    qword ptr [esi+90h]
                 mov     edx, [esi+450h]
                 add     esp, 8
@@ -65069,7 +65073,7 @@ loc_42A6B2:                             ; CODE XREF: sub_42A5A0+F0↑j
                 lea     edx, [ebx+40h]
                 push    ecx
                 push    edx
-                call    sub_42EA10
+                call    Vec2_Distance
 
 loc_42A6BF:                             ; CODE XREF: sub_42A5A0+110↑j
                 fcom    qword ptr [esp+4Ch+var_30]
@@ -67126,7 +67130,7 @@ loc_42BB8C:                             ; CODE XREF: sub_42B580+5E7↑j
                 push    ecx
                 push    edx
                 mov     [esp+7Ch+var_4], 0
-                call    sub_42EA10
+                call    Vec2_Distance
                 mov     eax, [esi+280h]
                 add     esp, 8
                 fild    dword ptr [esp+74h+var_60]
@@ -71873,9 +71877,10 @@ sub_42E9B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; distance of two points over x and y
 
-sub_42EA10      proc near               ; CODE XREF: QGCharacter_IdleTick+253↑p
-                                        ; sub_425680+9↑p ...
+Vec2_Distance   proc near               ; CODE XREF: QGCharacter_IdleTick+253↑p
+                                        ; QGCharacter_DistanceTo+9↑p ...
 
 var_8           = qword ptr -8
 arg_0           = dword ptr  4
@@ -71901,7 +71906,7 @@ arg_4           = dword ptr  8
                 fstp    st(1)
                 add     esp, 8
                 retn
-sub_42EA10      endp
+Vec2_Distance   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -88327,7 +88332,7 @@ loc_439412:                             ; CODE XREF: Anim_Advance+8BC↑j
                 add     ecx, 30h ; '0'
                 push    eax
                 mov     byte ptr [esp+0F4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, [esi+18h]
                 mov     ecx, g_sys_5687A0
                 add     eax, 78h ; 'x'
@@ -99410,7 +99415,7 @@ arg_0           = dword ptr  4
                 lea     ecx, [esi+58h]
                 mov     [esp+68h+var_50], ebp
                 sar     ebx, 1
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+60h+var_24]
                 push    eax
                 push    edx
@@ -100322,7 +100327,7 @@ loc_440763:                             ; CODE XREF: sub_440680+54↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+88h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     byte ptr [esp+80h+var_4], 5
                 jmp     short loc_44081A
 ; ---------------------------------------------------------------------------
@@ -100340,7 +100345,7 @@ loc_4407E6:                             ; CODE XREF: sub_440680+FD↑j
                 push    edx
                 lea     ecx, [esi+70h]
                 mov     [esp+88h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     byte ptr [esp+80h+var_4], 7
 
 loc_44081A:                             ; CODE XREF: sub_440680+164↑j
@@ -100777,7 +100782,7 @@ arg_0           = dword ptr  4
                 push    ecx
                 push    edx
                 lea     ecx, [esi+58h]
-                call    sub_416880
+                call    Vec3_Sub
                 push    eax
                 lea     eax, [esp+84h+var_24]
                 push    eax
@@ -103045,7 +103050,7 @@ loc_4423A1:                             ; CODE XREF: sub_4422F0+AD↑j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1E4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi-130h]
                 mov     edx, [eax]
                 add     ecx, 140h
@@ -103806,7 +103811,7 @@ loc_442DC5:                             ; CODE XREF: sub_442CE0+E1↑j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1E4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi-130h]
                 mov     edx, [eax]
                 add     ecx, 140h
@@ -104145,7 +104150,7 @@ arg_24          = dword ptr  28h
                 push    edx
                 mov     ecx, ebp
                 mov     byte ptr [esp+40h+var_4], 4
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -104617,7 +104622,7 @@ var_4           = dword ptr -4
                 push    ecx
                 lea     ecx, [esp+1ACh+var_148]
                 mov     byte ptr [esp+1ACh+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+1A4h+var_180]
                 fld     qword ptr [esp+1A4h+var_188]
                 fld     [esp+1A4h+var_178]
@@ -104762,7 +104767,7 @@ loc_44380F:                             ; CODE XREF: sub_4435D0+3CB↓j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+1ACh+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, dword ptr [esp+1A4h+var_168+4]
                 mov     ecx, dword ptr [esp+1A4h+var_168]
                 push    edx
@@ -104799,13 +104804,13 @@ loc_44380F:                             ; CODE XREF: sub_4435D0+3CB↓j
                 push    eax
                 lea     ecx, [esp+1ACh+var_FC]
                 mov     byte ptr [esp+1ACh+var_4], 0Ch
-                call    sub_416840
+                call    Vec3_Add
                 mov     byte ptr [esp+1A4h+var_4], 0Dh
                 push    ebp
                 lea     ecx, [esp+1A8h+var_24]
                 push    ecx
                 mov     ecx, eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 inc     edi
                 fld     [esp+1A4h+var_190]
@@ -105062,7 +105067,7 @@ loc_443B73:                             ; CODE XREF: sub_443A90+1B2↓j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+80h+var_24]
                 push    eax
                 push    ecx
@@ -108575,7 +108580,7 @@ arg_10          = dword ptr  14h
                 fld     [esp+0A4h+var_78]
                 fsub    ds:dbl_509810
                 fstp    [esp+0A4h+var_78]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [eax]
                 lea     esi, [edi+20h]
                 mov     [esi], edx
@@ -108987,7 +108992,7 @@ arg_C           = dword ptr  10h
                 fxch    st(1)
                 fstp    [esp+0B4h+var_90]
                 fstp    [esp+0B4h+var_98]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [eax]
                 lea     esi, [edi+20h]
                 mov     [esi], edx
@@ -109471,7 +109476,7 @@ loc_446753:                             ; CODE XREF: sub_446710+35↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+6Ch+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     eax, [esi+24h]
                 mov     ecx, g_sys_5687A0
                 sar     edi, 1
@@ -109712,7 +109717,7 @@ loc_446973:                             ; CODE XREF: sub_446930+35↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+6Ch+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esi+20h]
                 mov     ecx, g_sys_5687A0
                 sar     ebx, 1
@@ -109883,7 +109888,7 @@ loc_446AE3:                             ; CODE XREF: sub_446AA0+35↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+6Ch+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esi+20h]
                 mov     ecx, g_sys_5687A0
                 sar     ebx, 1
@@ -110053,7 +110058,7 @@ loc_446C63:                             ; CODE XREF: sub_446C20+35↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+6Ch+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esi+20h]
                 mov     ecx, g_sys_5687A0
                 sar     ebx, 1
@@ -110460,7 +110465,7 @@ loc_447056:                             ; CODE XREF: sub_446F70+DF↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+64h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esi+68h]
                 mov     ecx, g_sys_5687A0
                 sar     edi, 1
@@ -110933,7 +110938,7 @@ loc_447526:                             ; CODE XREF: sub_447440+DF↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+64h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esi+68h]
                 mov     ecx, g_sys_5687A0
                 sar     edi, 1
@@ -111858,7 +111863,7 @@ loc_447E7F:                             ; CODE XREF: sub_447DA0+56↑j
                 push    edi
                 push    edx
                 lea     ecx, [esi+78h]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, dword ptr [esp+7Ch+var_74+4]
                 mov     edx, dword ptr [esp+7Ch+var_74]
                 push    ecx
@@ -111873,7 +111878,7 @@ loc_447E7F:                             ; CODE XREF: sub_447DA0+56↑j
                 push    edx
                 mov     ecx, edi
                 mov     byte ptr [esp+84h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     esi, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, g_sys_5687A0
                 mov     byte ptr [esp+7Ch+var_4], 4
@@ -113031,7 +113036,7 @@ loc_448A1E:                             ; CODE XREF: sub_4488B0+1DA↓j
                 push    edx
                 lea     ecx, [eax+30h]
                 push    ebp
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -114369,7 +114374,7 @@ loc_449754:                             ; CODE XREF: sub_449680+B5↑j
                 lea     edx, [esp+58h+var_24]
                 push    eax
                 push    edx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+58h+var_1C]
                 fld     [esp+58h+var_24]
                 fpatan
@@ -114707,7 +114712,7 @@ loc_449A57:                             ; CODE XREF: sub_449A00+50↑j
                 lea     eax, [esp+338h+var_2BC+4]
                 push    eax
                 mov     ecx, ebx
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 xor     esi, esi
                 mov     [esp+334h+var_4], esi
@@ -114894,7 +114899,7 @@ loc_449CB5:                             ; CODE XREF: sub_449A00+2B1↑j
                 push    eax
                 lea     ecx, [edi+20h]
                 mov     byte ptr [esp+33Ch+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+334h+var_32C+4]
                 fmul    [esp+334h+var_32C+4]
                 lea     ecx, [esp+334h+var_2D0]
@@ -114906,7 +114911,7 @@ loc_449CB5:                             ; CODE XREF: sub_449A00+2B1↑j
                 mov     byte ptr [esp+33Ch+var_4], 5
                 fsubr   [esp+33Ch+var_2C4+4]
                 fstp    [esp+33Ch+var_2C4+4]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+334h+var_310+4], ecx
@@ -114924,7 +114929,7 @@ loc_449CB5:                             ; CODE XREF: sub_449A00+2B1↑j
                 push    eax
                 lea     ecx, [esp+33Ch+var_2D0]
                 mov     [esp+33Ch+var_2F8], edx
-                call    sub_416880
+                call    Vec3_Sub
                 push    40280000h
                 lea     ecx, [esp+338h+var_1BC]
                 push    esi             ; double
@@ -115073,7 +115078,7 @@ loc_449F76:                             ; CODE XREF: sub_449A00+50↑j
                 push    ecx
                 push    edx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+334h+var_308+4]
                 fld     [esp+334h+var_310+4]
                 fmul    [esp+334h+var_310+4]
@@ -115397,7 +115402,7 @@ loc_44A393:                             ; CODE XREF: sub_449A00+50↑j
                 push    ecx
                 mov     ecx, ebx
                 mov     [esp+33Ch+var_4], 10h
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+334h+var_32C+4]
                 fmul    [esp+334h+var_32C+4]
                 fld     [esp+334h+var_32C+4]
@@ -115556,7 +115561,7 @@ loc_44A552:                             ; CODE XREF: sub_449A00+B42↑j
                 push    eax
                 lea     eax, [esp+338h+var_18C]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+334h+var_2F4], ecx
@@ -115628,7 +115633,7 @@ loc_44A681:                             ; CODE XREF: sub_449A00+ED9↓j
                 push    eax
                 lea     ecx, [edi+20h]
                 mov     byte ptr [esp+33Ch+var_4], 16h
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+334h+var_32C+4]
                 fmul    [esp+334h+var_32C+4]
                 lea     ecx, [esp+334h+var_2BC+4]
@@ -115640,7 +115645,7 @@ loc_44A681:                             ; CODE XREF: sub_449A00+ED9↓j
                 mov     byte ptr [esp+33Ch+var_4], 18h
                 fsubr   [esp+33Ch+var_2A8]
                 fstp    [esp+33Ch+var_2A8]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+334h+var_2F4], ecx
@@ -115658,7 +115663,7 @@ loc_44A681:                             ; CODE XREF: sub_449A00+ED9↓j
                 push    ecx
                 lea     ecx, [esp+33Ch+var_2BC+4]
                 mov     dword ptr [esp+33Ch+var_2E4+4], edx
-                call    sub_416880
+                call    Vec3_Sub
                 push    40280000h
                 lea     edx, [esp+338h+var_1A4]
                 push    0               ; double
@@ -116665,7 +116670,7 @@ loc_44B289:                             ; CODE XREF: sub_44AF20+42↑j
                 push    edx
                 lea     ecx, [esi+28h]
                 mov     [esp+0A4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+9Ch+arg_0]
                 push    eax
                 mov     byte ptr [esp+0A0h+var_4], 5
@@ -117084,7 +117089,7 @@ loc_44B73C:                             ; CODE XREF: sub_44B520+D3↑j
                 push    eax
                 lea     ecx, [ebx+30h]
                 push    edx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+94h+var_54]
                 fld     [esp+94h+var_5C]
                 fmul    [esp+94h+var_5C]
@@ -117543,7 +117548,7 @@ loc_44BC67:                             ; CODE XREF: sub_44BA60+BE↑j
                 push    eax
                 lea     ecx, [ebx+30h]
                 push    edx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+94h+var_54]
                 fld     [esp+94h+var_5C]
                 fmul    [esp+94h+var_5C]
@@ -117966,7 +117971,7 @@ loc_44C032:                             ; CODE XREF: sub_44BFA0+7B↑j
                 push    edx
                 mov     [esp+0B4h+var_4], 0Ch
                 fstp    [esp+0B4h+var_14]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+0ACh+var_84]
                 fld     [esp+0ACh+var_8C]
                 fmul    [esp+0ACh+var_8C]
@@ -118541,7 +118546,7 @@ var_4           = dword ptr -4
                 push    edx
                 mov     [esp+98h+var_4], 1
                 fstp    [esp+98h+var_3C]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+90h+var_54]
                 fld     [esp+90h+var_5C]
                 fmul    [esp+90h+var_5C]
@@ -118983,7 +118988,7 @@ loc_44CC8E:                             ; CODE XREF: sub_44CAB0+82↑j
                 push    eax
                 push    ecx
                 lea     ecx, [ebp+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+0A4h+var_80]
                 fsub    ds:dbl_509758
                 mov     eax, [ebp+20h]
@@ -120899,7 +120904,7 @@ loc_44DB15:                             ; CODE XREF: sub_44DA50+4D↑j
                 push    ecx
                 lea     ecx, [esi+30h]
                 mov     byte ptr [esp+5FCh+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     ebx, 3
                 mov     [esp+5F4h+var_5D8], ebx
                 lea     edx, [esi+3A8h]
@@ -121226,7 +121231,7 @@ loc_44DEF4:                             ; CODE XREF: sub_44DA50+4D↑j
                 push    ecx
                 mov     ecx, edi
                 mov     byte ptr [esp+5FCh+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, g_sys_5687A0
                 lea     eax, [esp+5F4h+var_5D8+4]
                 mov     bl, 0Fh
@@ -123126,7 +123131,7 @@ loc_44F7E5:                             ; CODE XREF: sub_44DA50+1D7A↑j
                 push    ecx
                 mov     ecx, edi
                 mov     byte ptr [esp+5FCh+var_4], 3Ah ; ':'
-                call    sub_416840
+                call    Vec3_Add
                 mov     [esp+5F4h+var_5D8], 60h ; '`'
                 fld     [esp+5F4h+var_5D0+4]
                 fld     qword ptr [esp+5F4h+var_5D8+4]
@@ -124180,7 +124185,7 @@ loc_450702:                             ; CODE XREF: sub_44DA50+4D↑j
                 push    ecx
                 mov     ecx, edi
                 mov     byte ptr [esp+5FCh+var_4], 5Ch ; '\'
-                call    sub_416840
+                call    Vec3_Add
                 mov     [esp+5F4h+var_5D8], 300h
                 fld     [esp+5F4h+var_5D0+4]
                 fld     qword ptr [esp+5F4h+var_5D8+4]
@@ -124732,7 +124737,7 @@ arg_10          = dword ptr  14h
                 push    eax
                 push    ecx
                 mov     ecx, [esp+0BCh+arg_8]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+0B4h+var_74]
                 fsub    ds:dbl_509758
                 mov     ebp, [esp+0B4h+arg_4]
@@ -133097,7 +133102,7 @@ loc_455E15:                             ; CODE XREF: sub_455DA0+101↓j
                 push    ecx
                 lea     ecx, [ebp+158h]
                 mov     [esp+12Ch+var_4], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [ebp+54h]
                 lea     edx, [ebp+170h]
                 push    ebx
@@ -133145,7 +133150,7 @@ loc_455EA7:                             ; CODE XREF: sub_455DA0+6F↑j
                 push    eax
                 lea     ecx, [ebp+158h]
                 mov     [esp+12Ch+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [ebp+170h]
                 push    edi
                 push    ecx
@@ -133189,7 +133194,7 @@ loc_455F48:                             ; CODE XREF: sub_455DA0+10F↑j
                 push    edx
                 lea     ecx, [ebp+158h]
                 mov     [esp+12Ch+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [ebp+170h]
                 push    edi
                 push    ecx
@@ -133254,14 +133259,14 @@ loc_456032:                             ; CODE XREF: sub_455DA0+375↓j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+12Ch+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+124h+var_110]
                 lea     edx, [esp+124h+var_CC]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+12Ch+var_4], 9
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     byte ptr [esp+124h+var_4], 6
                 mov     [esi], ecx
@@ -133350,14 +133355,14 @@ loc_45617A:                             ; CODE XREF: sub_455DA0+4BD↓j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+12Ch+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+124h+var_104]
                 lea     edx, [esp+124h+var_FC]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+12Ch+var_4], 0Eh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     byte ptr [esp+124h+var_4], 0Bh
                 mov     [esi], ecx
@@ -135432,7 +135437,7 @@ loc_45720A:                             ; CODE XREF: QGHeroChar_OnClickEvent+179
                 push    edx
                 lea     ecx, [esi+40h]
                 mov     dword ptr [esp+230h], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     dword ptr [esp+228h], 0FFFFFFFFh
                 mov     [esi+3B8h], ecx
@@ -137592,7 +137597,7 @@ loc_4589FA:                             ; CODE XREF: QGClick_Dispatch+406↑j
                 push    ecx
                 push    eax             ; double
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -137648,7 +137653,7 @@ loc_4589FA:                             ; CODE XREF: QGClick_Dispatch+406↑j
                 push    eax
                 lea     ecx, [esp+1A4h+var_80+4]
                 mov     [esp+1A4h+var_100], edx
-                call    sub_416880
+                call    Vec3_Sub
                 call    sub_459930
                 fstp    [esp+19Ch+var_E0]
                 add     esp, 18h
@@ -137783,7 +137788,7 @@ loc_458C31:                             ; CODE XREF: QGClick_Dispatch+5C5↑j
                 push    ecx
                 push    eax
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -137976,7 +137981,7 @@ loc_458EA9:                             ; CODE XREF: QGClick_Dispatch+8B5↑j
                 push    edx
                 lea     ecx, [esi+30h]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -138091,7 +138096,7 @@ loc_459012:                             ; CODE XREF: QGClick_Dispatch+32F↑j
                 push    ecx
                 lea     ecx, [esp+1A4h+var_170]
                 mov     [esp+1A4h+var_E4], eax
-                call    sub_416880
+                call    Vec3_Sub
                 call    sub_459930
                 mov     esi, dword ptr [esp+19Ch+var_15C+4]
                 add     esp, 18h
@@ -138630,7 +138635,7 @@ loc_45962D:                             ; CODE XREF: QGClick_Dispatch+1016↑j
                 push    eax
                 lea     eax, [esp+188h+var_CC+4]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+184h+var_C0]
                 fld     [esp+184h+var_CC+4]
                 fpatan
@@ -139011,7 +139016,7 @@ loc_459A24:                             ; CODE XREF: QGClick_Deliver+8F↑j
                 push    ecx
                 push    edx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 call    sub_459930
                 fstp    qword ptr [esi+38h]
                 add     esp, 18h
@@ -139042,7 +139047,7 @@ loc_459A3B:                             ; CODE XREF: QGClick_Deliver+96↑j
                 push    edx
                 mov     ecx, eax
                 mov     [esp+6Ch+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 call    sub_459930
                 fstp    qword ptr [esi+38h]
                 add     esp, 18h
@@ -139653,7 +139658,7 @@ loc_45A009:                             ; CODE XREF: QGClick_Deliver+5BC↑j
                 push    ebx
                 push    ecx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+4Ch+var_14]
                 fsub    ds:dbl_50A2F8
                 mov     edx, g_game
@@ -140171,7 +140176,7 @@ loc_45A57F:                             ; CODE XREF: QGClick_Deliver+BFB↑j
                 push    edx
                 push    ecx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+4Ch+var_14]
                 fabs
                 fcomp   ds:dbl_50A2A0
@@ -140349,7 +140354,7 @@ loc_45A763:                             ; CODE XREF: QGClick_Deliver+9F7↑j
                 push    ebx
                 push    ecx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+4Ch+var_14]
                 fsub    ds:dbl_50A2F8
                 mov     edx, g_game
@@ -140393,7 +140398,7 @@ loc_45A763:                             ; CODE XREF: QGClick_Deliver+9F7↑j
 loc_45A82E:                             ; CODE XREF: QGClick_Deliver+759↑j
                 push    edx
                 mov     ecx, ebx
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi], ecx
                 mov     edx, [eax+4]
@@ -150514,7 +150519,7 @@ loc_46086B:                             ; CODE XREF: sub_460830+8B↓j
                 lea     ecx, [esi+30h]
                 push    edx
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+54h+var_24]
                 fmul    [esp+54h+var_24]
                 fld     [esp+54h+var_1C]
@@ -150547,7 +150552,7 @@ loc_4608CE:                             ; CODE XREF: sub_460830+118↓j
                 lea     ecx, [esi+40h]
                 push    edx
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -191165,7 +191170,7 @@ loc_47B280:                             ; CODE XREF: QGGame_v008_Impl+BE↑j
                 push    esi
                 lea     ecx, [esp+5Ch+var_3C]
                 mov     byte ptr [esp+5Ch+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, esi
                 mov     ecx, [esp+54h+var_C]
                 mov     large fs:0, ecx
@@ -191199,7 +191204,7 @@ loc_47B308:                             ; CODE XREF: QGGame_v008_Impl+111↑j
                 push    esi
                 lea     ecx, [esp+5Ch+var_3C]
                 mov     byte ptr [esp+5Ch+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, esi
                 mov     ecx, [esp+54h+var_C]
                 mov     large fs:0, ecx
@@ -195032,9 +195037,9 @@ QGGame_v100_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 65 (+0x104) Impl args=1 heap=- subs=-
+; slot +0x104(item id): the model instance (id - 0x18A24) lying in the current room scene, or 0
 
-QGGame_v104_Impl proc near              ; DATA XREF: .rdata:0050D81C↓o
+QGGame_FindSceneItem proc near          ; DATA XREF: .rdata:0050D81C↓o
 
 arg_0           = dword ptr  4
 
@@ -195048,7 +195053,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [esp+4+arg_0]
                 mov     edx, 2
 
-loc_47D35D:                             ; CODE XREF: QGGame_v104_Impl+34↓j
+loc_47D35D:                             ; CODE XREF: QGGame_FindSceneItem+34↓j
                 cmp     [eax+10h], edx
                 jnz     short loc_47D36F
                 mov     esi, [eax+1Ch]
@@ -195056,18 +195061,18 @@ loc_47D35D:                             ; CODE XREF: QGGame_v104_Impl+34↓j
                 cmp     esi, ecx
                 jz      short loc_47D378
 
-loc_47D36F:                             ; CODE XREF: QGGame_v104_Impl+20↑j
+loc_47D36F:                             ; CODE XREF: QGGame_FindSceneItem+20↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_47D35D
 
-loc_47D376:                             ; CODE XREF: QGGame_v104_Impl+12↑j
+loc_47D376:                             ; CODE XREF: QGGame_FindSceneItem+12↑j
                 xor     eax, eax
 
-loc_47D378:                             ; CODE XREF: QGGame_v104_Impl+2D↑j
+loc_47D378:                             ; CODE XREF: QGGame_FindSceneItem+2D↑j
                 pop     esi
                 retn    4
-QGGame_v104_Impl endp
+QGGame_FindSceneItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -197317,9 +197322,9 @@ QGGame_v1C4_NewObj endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 114 (+0x1C8) Impl args=2 heap=- subs=-
+; slot +0x1C8(dst, size)
 
-QGGame_v1C8_Impl proc near              ; DATA XREF: .rdata:0050D8E0↓o
+QGGame_ZeroMemory proc near             ; DATA XREF: .rdata:0050D8E0↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -197336,7 +197341,7 @@ arg_4           = dword ptr  8
                 rep stosb
                 pop     edi
                 retn    8
-QGGame_v1C8_Impl endp
+QGGame_ZeroMemory endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -197404,9 +197409,9 @@ QGGame_v1F0_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 116 (+0x1D0) Impl args=4 heap=- subs=-
+; slot +0x1D0(day*, hour*, minute*, second*): day = +0x104, the rest from the seconds at +0xF8
 
-QGGame_v1D0_Impl proc near              ; DATA XREF: .rdata:0050D8E8↓o
+QGGame_GetTime  proc near               ; DATA XREF: .rdata:0050D8E8↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -197426,13 +197431,13 @@ arg_C           = dword ptr  10h
                 mov     edx, [esi+104h]
                 mov     [ecx], edx
 
-loc_47E846:                             ; CODE XREF: QGGame_v1D0_Impl+1C↑j
+loc_47E846:                             ; CODE XREF: QGGame_GetTime+1C↑j
                 mov     ecx, [esp+0Ch+arg_4]
                 test    ecx, ecx
                 jz      short loc_47E850
                 mov     [ecx], eax
 
-loc_47E850:                             ; CODE XREF: QGGame_v1D0_Impl+2C↑j
+loc_47E850:                             ; CODE XREF: QGGame_GetTime+2C↑j
                 mov     edi, [esp+0Ch+arg_8]
                 test    edi, edi
                 jz      short loc_47E878
@@ -197446,7 +197451,7 @@ loc_47E850:                             ; CODE XREF: QGGame_v1D0_Impl+2C↑j
                 sub     eax, ebx
                 mov     [edi], eax
 
-loc_47E878:                             ; CODE XREF: QGGame_v1D0_Impl+36↑j
+loc_47E878:                             ; CODE XREF: QGGame_GetTime+36↑j
                 mov     edi, [esp+0Ch+arg_C]
                 test    edi, edi
                 jz      short loc_47E895
@@ -197457,21 +197462,21 @@ loc_47E878:                             ; CODE XREF: QGGame_v1D0_Impl+36↑j
                 idiv    ecx
                 mov     [edi], edx
 
-loc_47E895:                             ; CODE XREF: QGGame_v1D0_Impl+5E↑j
+loc_47E895:                             ; CODE XREF: QGGame_GetTime+5E↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    10h
-QGGame_v1D0_Impl endp
+QGGame_GetTime  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 117 (+0x1D4) Impl args=4 heap=- subs=-
+; slot +0x1D4(day, hour, minute, second): negative arguments keep the current value
 
-QGGame_v1D4_Impl proc near              ; DATA XREF: .rdata:0050D8EC↓o
+QGGame_SetTime  proc near               ; DATA XREF: .rdata:0050D8EC↓o
 
 var_10          = byte ptr -10h
 var_C           = dword ptr -0Ch
@@ -197502,25 +197507,25 @@ arg_C           = dword ptr  10h
                 jge     short loc_47E8D1
                 mov     edi, dword ptr [esp+18h+var_10]
 
-loc_47E8D1:                             ; CODE XREF: QGGame_v1D4_Impl+2B↑j
+loc_47E8D1:                             ; CODE XREF: QGGame_SetTime+2B↑j
                 mov     eax, [esp+18h+arg_4]
                 test    eax, eax
                 jge     short loc_47E8DD
                 mov     eax, [esp+18h+var_C]
 
-loc_47E8DD:                             ; CODE XREF: QGGame_v1D4_Impl+37↑j
+loc_47E8DD:                             ; CODE XREF: QGGame_SetTime+37↑j
                 mov     edx, [esp+18h+arg_8]
                 test    edx, edx
                 jge     short loc_47E8E9
                 mov     edx, [esp+18h+var_8]
 
-loc_47E8E9:                             ; CODE XREF: QGGame_v1D4_Impl+43↑j
+loc_47E8E9:                             ; CODE XREF: QGGame_SetTime+43↑j
                 mov     ecx, [esp+18h+arg_C]
                 test    ecx, ecx
                 jge     short loc_47E8F5
                 mov     ecx, [esp+18h+var_4]
 
-loc_47E8F5:                             ; CODE XREF: QGGame_v1D4_Impl+4F↑j
+loc_47E8F5:                             ; CODE XREF: QGGame_SetTime+4F↑j
                 lea     eax, [eax+eax*2]
                 mov     [esi+104h], edi
                 pop     edi
@@ -197535,7 +197540,7 @@ loc_47E8F5:                             ; CODE XREF: QGGame_v1D4_Impl+4F↑j
                 pop     esi
                 add     esp, 10h
                 retn    10h
-QGGame_v1D4_Impl endp
+QGGame_SetTime  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -197676,9 +197681,9 @@ QGGame_GetMoney endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 123 (+0x1EC) Impl args=2 heap=- subs=-
+; slot +0x1EC(p, q): 3-D distance
 
-QGGame_v1EC_Impl proc near              ; DATA XREF: .rdata:0050D904↓o
+QGGame_PointDistance proc near          ; DATA XREF: .rdata:0050D904↓o
 
 var_28          = qword ptr -28h
 var_20          = qword ptr -20h
@@ -197692,7 +197697,7 @@ arg_4           = dword ptr  8
                 push    ecx
                 mov     ecx, [esp+2Ch+arg_0]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -197713,16 +197718,16 @@ arg_4           = dword ptr  8
                 fstp    st(1)
                 add     esp, 28h
                 retn    8
-QGGame_v1EC_Impl endp
+QGGame_PointDistance endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 122 (+0x1E8) Impl args=2 heap=- subs=-
+; slot +0x1E8(a, b): 3-D distance of two objects (+0x30 of the second base)
 
-QGGame_v1E8_Impl proc near              ; DATA XREF: .rdata:0050D900↓o
+QGGame_ObjectDistance proc near         ; DATA XREF: .rdata:0050D900↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -197736,16 +197741,16 @@ arg_4           = dword ptr  8
                 push    edx
                 call    dword ptr [eax+1ECh]
                 retn    8
-QGGame_v1E8_Impl endp
+QGGame_ObjectDistance endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 121 (+0x1E4) Impl args=3 heap=- subs=-
+; slot +0x1E4(object, point, fromHead): 3-D distance, optionally from 4.5 ft above the object
 
-QGGame_v1E4_Impl proc near              ; DATA XREF: .rdata:0050D8FC↓o
+QGGame_DistanceFrom proc near           ; DATA XREF: .rdata:0050D8FC↓o
 
 var_3C          = dword ptr -3Ch
 var_38          = dword ptr -38h
@@ -197787,7 +197792,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 lea     ecx, [edx+30h]
                 mov     [esp+48h+var_4], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+40h+arg_4]
                 mov     eax, [esi]
                 mov     byte ptr [esp+40h+var_4], 2
@@ -197796,14 +197801,14 @@ arg_8           = dword ptr  0Ch
                 jmp     short loc_47EB41
 ; ---------------------------------------------------------------------------
 
-loc_47EB33:                             ; CODE XREF: QGGame_v1E4_Impl+21↑j
+loc_47EB33:                             ; CODE XREF: QGGame_DistanceFrom+21↑j
                 mov     ecx, [esp+40h+arg_4]
                 mov     edx, [esp+40h+arg_0]
                 mov     eax, [esi]
                 push    ecx
                 add     edx, 30h ; '0'
 
-loc_47EB41:                             ; CODE XREF: QGGame_v1E4_Impl+81↑j
+loc_47EB41:                             ; CODE XREF: QGGame_DistanceFrom+81↑j
                 push    edx
                 mov     ecx, esi
                 call    dword ptr [eax+1ECh]
@@ -197813,7 +197818,7 @@ loc_47EB41:                             ; CODE XREF: QGGame_v1E4_Impl+81↑j
                 add     esp, 3Ch
                 retn    0Ch
 ; } // starts at 47EAB0
-QGGame_v1E4_Impl endp
+QGGame_DistanceFrom endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -198274,7 +198279,7 @@ arg_14          = dword ptr  18h
                 push    ecx
                 push    edx
                 lea     ecx, [esp+50h+var_3C]
-                call    sub_416840
+                call    Vec3_Add
                 mov     esi, [esp+48h+arg_10]
                 mov     ecx, g_sys_5687A0
                 push    esi
@@ -204708,7 +204713,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+158h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 lea     edx, [esp+150h+var_FC]
                 push    eax
                 push    edx
@@ -204730,7 +204735,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, [esp+154h+arg_0]
                 push    esi
                 mov     byte ptr [esp+158h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+150h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -204835,7 +204840,7 @@ arg_4           = dword ptr  8
                 mov     esi, [esp+120h+arg_0]
                 push    esi
                 mov     byte ptr [esp+124h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+11Ch+var_C]
                 mov     eax, esi
                 mov     large fs:0, ecx
@@ -205022,7 +205027,7 @@ loc_482B0D:                             ; CODE XREF: sub_482A90+43↑j
                 add     edx, 78h ; 'x'
                 push    edx
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+1FCh+var_1BC]
                 lea     edx, [esp+1FCh+var_1EC]
                 push    ecx
@@ -205126,13 +205131,13 @@ loc_482B0D:                             ; CODE XREF: sub_482A90+43↑j
                 push    edx
                 mov     ecx, ebx
                 mov     byte ptr [esp+204h+var_4], 7
-                call    sub_416880
+                call    Vec3_Sub
                 mov     byte ptr [esp+1FCh+var_4], 8
                 push    ebp
                 lea     ecx, [esp+200h+var_1A4]
                 push    ecx
                 mov     ecx, eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi+0Ch]
                 mov     edx, [eax]
                 sub     esp, 8
@@ -205291,7 +205296,7 @@ loc_482DD7:                             ; CODE XREF: sub_482DA0+CF↓j
                 push    eax
                 lea     ecx, [esi+0D8h]
                 mov     byte ptr [esp+74h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esi+0F0h]
                 push    ebp
                 push    ecx
@@ -206353,13 +206358,13 @@ arg_4           = dword ptr  8
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+158h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+150h+var_E4]
                 push    edi
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+158h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi+16Ch]
                 lea     edx, [esp+150h+var_144]
                 lea     eax, [esp+150h+var_9C]
@@ -206429,7 +206434,7 @@ arg_4           = dword ptr  8
                 mov     esi, [esp+154h+arg_0]
                 push    esi
                 mov     byte ptr [esp+158h+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+150h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -206501,13 +206506,13 @@ arg_4           = dword ptr  8
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+158h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+150h+var_E4]
                 push    edi
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+158h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi+17Ch]
                 lea     edx, [esp+150h+var_144]
                 lea     eax, [esp+150h+var_9C]
@@ -206577,7 +206582,7 @@ arg_4           = dword ptr  8
                 mov     esi, [esp+154h+arg_0]
                 push    esi
                 mov     byte ptr [esp+158h+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+150h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -206742,14 +206747,14 @@ loc_483BA8:                             ; CODE XREF: sub_483A10+27D↓j
                 lea     ecx, [esp+118h+var_FC]
                 push    ecx
                 mov     ecx, eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [esp+114h+var_100]
                 lea     ecx, [esp+114h+var_E4]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+11Ch+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     byte ptr [esp+114h+var_4], 0
                 mov     [esi], edx
@@ -207393,7 +207398,7 @@ arg_0           = dword ptr  4
                 push    esi
                 push    ecx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+48h+var_4], 0
                 mov     edx, [ecx+11Ch]
@@ -211070,7 +211075,7 @@ loc_485F6A:                             ; CODE XREF: sub_485DB0+1B5↑j
                 push    ecx
                 lea     ecx, [esp+284h+var_214]
                 fstp    [esp+284h+var_204]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     edx, [esp+27Ch+var_230]
                 lea     eax, [esp+27Ch+var_18C]
@@ -211078,7 +211083,7 @@ loc_485F6A:                             ; CODE XREF: sub_485DB0+1B5↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -211107,7 +211112,7 @@ loc_486061:                             ; CODE XREF: sub_485DB0+2AD↑j
                 push    ecx
                 push    edx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     eax, [esp+27Ch+var_230]
                 lea     ecx, [esp+27Ch+var_1BC]
@@ -211115,7 +211120,7 @@ loc_486061:                             ; CODE XREF: sub_485DB0+2AD↑j
                 push    ecx
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 6
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -211146,7 +211151,7 @@ loc_4860EC:                             ; CODE XREF: sub_485DB0+2BB↑j
                 push    edx
                 push    eax
                 lea     ecx, [esp+284h+var_214]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     ecx, [esp+27Ch+var_214]
                 lea     edx, [esp+27Ch+var_12C]
@@ -211154,7 +211159,7 @@ loc_4860EC:                             ; CODE XREF: sub_485DB0+2BB↑j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 7
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -211183,7 +211188,7 @@ loc_486147:                             ; CODE XREF: sub_485DB0+393↑j
                 push    eax
                 push    ecx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     edx, [esp+27Ch+var_214]
                 lea     eax, [esp+27Ch+var_FC]
@@ -211191,7 +211196,7 @@ loc_486147:                             ; CODE XREF: sub_485DB0+393↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 8
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -211223,7 +211228,7 @@ loc_4861D2:                             ; CODE XREF: sub_485DB0+3A1↑j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 9
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     eax, [esp+27Ch+var_230]
                 lea     ecx, [esp+27Ch+var_1A4]
@@ -211231,7 +211236,7 @@ loc_4861D2:                             ; CODE XREF: sub_485DB0+3A1↑j
                 push    ecx
                 lea     ecx, [esp+284h+var_214]
                 mov     byte ptr [esp+284h+var_4], 0Ah
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+27Ch+var_174]
                 push    edi
                 push    edx
@@ -211245,7 +211250,7 @@ loc_4861D2:                             ; CODE XREF: sub_485DB0+3A1↑j
                 push    ecx
                 lea     ecx, [esp+284h+var_214]
                 mov     byte ptr [esp+284h+var_4], 0Ch
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+27Ch+var_114]
                 push    edi
                 push    edx
@@ -211291,7 +211296,7 @@ loc_4862F8:                             ; CODE XREF: sub_485DB0+530↑j
                 push    esi
                 push    edx
                 lea     ecx, [esp+284h+var_230]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+27Ch+var_1FC]
                 fmul    qword ptr [eax]
                 fld     qword ptr [eax+8]
@@ -211313,7 +211318,7 @@ loc_4862F8:                             ; CODE XREF: sub_485DB0+530↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 0Eh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+27Ch+var_268], ecx
@@ -211332,7 +211337,7 @@ loc_4862F8:                             ; CODE XREF: sub_485DB0+530↑j
                 mov     ecx, esi
                 mov     dword ptr [esp+284h+var_258+4], edx
                 mov     byte ptr [esp+284h+var_4], 9
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     edx, [esp+27Ch+var_268]
                 lea     eax, [esp+27Ch+var_24]
@@ -211340,7 +211345,7 @@ loc_4862F8:                             ; CODE XREF: sub_485DB0+530↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+284h+var_4], 0Fh
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -211932,37 +211937,37 @@ loc_4868D0:                             ; CODE XREF: sub_486790+116↑j
                 push    esi
                 push    eax
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+120h+var_CC]
                 push    ebx
                 push    ecx
                 mov     ecx, ebp
                 mov     [esp+128h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+120h+var_84]
                 push    ebx
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+128h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 lea     eax, [esp+120h+var_E8]
                 push    ebx
                 push    eax
                 mov     ecx, edi
                 mov     byte ptr [esp+128h+var_4], 2
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+120h+var_3C]
                 push    ebp
                 push    ecx
                 mov     ecx, esi
                 mov     byte ptr [esp+128h+var_4], 3
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+120h+var_9C]
                 push    ebp
                 push    edx
                 mov     ecx, edi
                 mov     byte ptr [esp+128h+var_4], 4
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+120h+var_E8]
                 fmul    [esp+120h+var_C4]
                 fld     [esp+120h+var_E0]
@@ -212230,7 +212235,7 @@ loc_486C4D:                             ; CODE XREF: sub_486790+48D↑j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+128h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     esi, [esp+120h+arg_10]
                 mov     ecx, [eax]
                 mov     byte ptr [esp+120h+var_4], bl
@@ -212268,7 +212273,7 @@ loc_486CD5:                             ; CODE XREF: sub_486790+4B8↑j
                 lea     ecx, [esp+128h+var_6C]
                 fstp    [esp+128h+var_64]
                 fstp    [esp+128h+var_5C]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax]
                 fst     qword ptr [esp+120h+var_110]
                 fld     qword ptr [eax+8]
@@ -212870,7 +212875,7 @@ arg_14          = qword ptr  1Ch
                 lea     ecx, [esp+0BCh+var_6C]
                 mov     dword ptr [esp+0BCh+var_4C+4], edx
                 mov     [esp+0BCh+var_40], 0
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edi, eax
                 lea     edx, [esp+0B4h+var_54]
                 lea     eax, [esp+0B4h+var_24]
@@ -212878,7 +212883,7 @@ arg_14          = qword ptr  1Ch
                 push    eax
                 lea     ecx, [esp+0BCh+var_6C]
                 mov     byte ptr [esp+0BCh+var_4], 2
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [edi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [edi+10h]
@@ -214465,7 +214470,7 @@ loc_488015:                             ; CODE XREF: sub_487FB0+4C↑j
                 push    ebp
                 push    edx
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+19Ch+var_16C]
                 fld     [esp+19Ch+var_174]
                 fld     qword ptr [esp+19Ch+var_17C]
@@ -216573,7 +216578,7 @@ loc_489443:                             ; CODE XREF: sub_489140+B87↓j
                 push    ecx
                 fstp    [esp+1BCh+var_74]
                 lea     ecx, [esp+1BCh+var_84]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+1B4h+var_A0]
                 fld     qword ptr [esp+11Ch]
                 fld     [esp+1B4h+var_94+4]
@@ -216687,7 +216692,7 @@ loc_4895B4:                             ; CODE XREF: sub_489140+682↓j
                 push    edx
                 push    eax
                 lea     ecx, [esp+1BCh+var_84]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+1B4h+var_D8]
                 fld     [esp+1B4h+var_E8]
                 fld     st
@@ -216739,7 +216744,7 @@ loc_4896AB:                             ; CODE XREF: sub_489140+547↑j
                 fmul    st, st(1)
                 fstp    [esp+1BCh+var_D8]
                 fstp    st
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+1B4h+var_180+4]
                 lea     eax, [esp+1B4h+var_B8]
                 push    eax
@@ -217335,7 +217340,7 @@ loc_489DFB:                             ; CODE XREF: sub_489140+C82↑j
                 push    edx
                 lea     ecx, [esp+1BCh+var_168+4]
                 mov     byte ptr [esp+1BCh+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 fld     [esp+1B4h+var_140]
@@ -217606,7 +217611,7 @@ loc_48A10F:                             ; CODE XREF: sub_48A0A0+68↑j
                 push    ebp
                 push    ecx
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+68h+var_2C]
                 fld     [esp+68h+var_34]
                 fld     qword ptr [esp+68h+var_3C]
@@ -218711,7 +218716,7 @@ loc_48AAFE:                             ; CODE XREF: sub_48A9D0+127↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+154h+var_4], 3
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -218881,7 +218886,7 @@ loc_48ACB2:                             ; CODE XREF: sub_48A9D0+2B8↑j
                 fsqrt
                 fstp    [esp+154h+var_128]
                 fstp    st
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+14Ch+var_74]
                 fld     [esp+14Ch+var_7C]
                 fmul    [esp+14Ch+var_7C]
@@ -218923,7 +218928,7 @@ loc_48ACB2:                             ; CODE XREF: sub_48A9D0+2B8↑j
                 push    eax
                 lea     ecx, [esp+154h+var_F8]
                 mov     byte ptr [esp+154h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+14Ch+var_D0], ecx
@@ -219527,7 +219532,7 @@ loc_48B342:                             ; CODE XREF: sub_48B280+AA↑j
                 push    eax
                 push    ecx
                 lea     ecx, [edi+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [eax]
                 mov     [esi], edx
                 mov     ecx, [eax+4]
@@ -219559,7 +219564,7 @@ loc_48B342:                             ; CODE XREF: sub_48B280+AA↑j
                 push    esi
                 push    edx
                 lea     ecx, [esp+60h+var_3C]
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [edi+70h]
                 lea     eax, [esp+58h+var_24]
                 push    eax
@@ -219903,7 +219908,7 @@ loc_48B705:                             ; CODE XREF: Nav_RegionBit4+2AE↑j
                 push    edx
                 lea     ecx, [esp+734h+var_708]
                 mov     dword ptr [esp+734h+var_718], eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     byte ptr [esp+72Ch+var_4], 0
                 mov     [ebp+0], ecx
@@ -219963,7 +219968,7 @@ loc_48B7FB:                             ; CODE XREF: Nav_RegionBit4+25E↑j
                 push    ebp
                 push    ecx
                 lea     ecx, [esp+734h+var_650]
-                call    sub_416840
+                call    Vec3_Add
                 mov     al, [esp+72Ch+var_6A8]
                 mov     byte ptr [esp+72Ch+var_4], 5
                 test    al, al
@@ -220128,7 +220133,7 @@ loc_48B978:                             ; CODE XREF: Nav_RegionBit4+3CE↑j
                 push    ebx
                 push    edx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fmul    qword ptr [esi+80h]
                 fld     qword ptr [eax+10h]
@@ -220197,7 +220202,7 @@ loc_48BB07:                             ; CODE XREF: Nav_RegionBit4+56D↑j
                 push    ebx
                 push    edx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+34h]
                 fmul    qword ptr [ebp+10h]
                 fld     [esp+72Ch+var_700]
@@ -220476,7 +220481,7 @@ loc_48BF24:                             ; CODE XREF: Nav_RegionBit4+7E4↑j
                                         ; Nav_RegionBit4+962↑j
                 push    edx
                 lea     ecx, [esp+734h+var_6F0]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     [ebp+0], ecx
                 mov     edx, [eax+4]
@@ -220974,7 +220979,7 @@ loc_48C4BF:                             ; CODE XREF: Nav_RegionBit4+1064↑j
                 push    edx
                 lea     ecx, [esp+734h+var_6A4+4]
                 mov     byte ptr [esp+734h+var_4], 20h ; ' '
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+72Ch+var_4], 1Fh
                 fst     [esp+72Ch+var_6A4+4]
@@ -221598,7 +221603,7 @@ loc_48CD40:                             ; CODE XREF: Nav_RegionBit4+18CA↑j
                 push    ecx
                 push    edx
                 lea     ecx, [esp+734h+var_62C]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ebp, eax
                 lea     eax, [esp+72Ch+var_6F0]
                 lea     ecx, [esp+72Ch+var_2F4]
@@ -221606,7 +221611,7 @@ loc_48CD40:                             ; CODE XREF: Nav_RegionBit4+18CA↑j
                 push    ecx
                 lea     ecx, [esp+734h+var_62C]
                 mov     byte ptr [esp+734h+var_4], 2Bh ; '+'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     dword ptr [esp+72Ch+var_6D0], eax
                 lea     edx, [esp+72Ch+var_6F0]
                 lea     eax, [esp+72Ch+var_384]
@@ -221614,7 +221619,7 @@ loc_48CD40:                             ; CODE XREF: Nav_RegionBit4+18CA↑j
                 push    eax
                 lea     ecx, [esp+734h+var_60C]
                 mov     byte ptr [esp+734h+var_4], 2Ch ; ','
-                call    sub_416880
+                call    Vec3_Sub
                 mov     dword ptr [esp+72Ch+var_6A4], eax
                 lea     ecx, [esp+72Ch+var_6F0]
                 lea     edx, [esp+72Ch+var_30C]
@@ -221622,7 +221627,7 @@ loc_48CD40:                             ; CODE XREF: Nav_RegionBit4+18CA↑j
                 push    edx
                 lea     ecx, [esp+734h+var_60C]
                 mov     byte ptr [esp+734h+var_4], 2Dh ; '-'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, dword ptr [esp+72Ch+var_6D0]
                 fld     qword ptr [ebp+8]
                 fmul    qword ptr [ecx+8]
@@ -222925,7 +222930,7 @@ arg_8           = qword ptr  0Ch
                 fxch    st(1)
                 fstp    [esp+68h+var_34]
                 fstp    [esp+68h+var_2C]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+60h+var_4C]
                 fld     [esp+60h+var_54]
                 fmul    [esp+60h+var_54]
@@ -223440,7 +223445,7 @@ loc_48DF80:                             ; CODE XREF: sub_48DEB0+A6↑j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+80h+var_4], 2
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+78h+arg_8]
                 mov     edx, [eax]
                 mov     [ecx], edx
@@ -223514,7 +223519,7 @@ arg_8           = dword ptr  0Ch
                 lea     ecx, [esi+30h]
                 push    edx
                 mov     [esp+60h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax]
                 fst     qword ptr [esp+58h+var_54]
                 fld     qword ptr [eax+8]
@@ -223586,7 +223591,7 @@ loc_48E0C5:                             ; CODE XREF: sub_48E020+7B↑j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+60h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+58h+arg_8]
                 mov     edx, [eax]
                 pop     esi
@@ -223717,7 +223722,7 @@ loc_48E208:                             ; CODE XREF: sub_48E150+8E↑j
                 push    edi
                 mov     ecx, esi
                 mov     byte ptr [esp+54h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+4Ch+var_C]
                 mov     eax, edi
                 pop     edi
@@ -224153,7 +224158,7 @@ arg_14          = dword ptr  18h
                 push    esi
                 push    eax
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+68h+arg_8]
                 mov     edx, [ebx+101Ch]
                 fld     qword ptr [eax+8]
@@ -224224,7 +224229,7 @@ loc_48E73B:                             ; CODE XREF: sub_48E660+9D↑j
                 push    edx
                 mov     ecx, edi
                 fstp    st
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+68h+arg_C]
                 fdiv    [esp+68h+var_5C]
                 push    eax             ; int
@@ -224240,7 +224245,7 @@ loc_48E73B:                             ; CODE XREF: sub_48E660+9D↑j
                 push    ecx
                 mov     ecx, esi
                 mov     byte ptr [esp+70h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+68h+arg_14]
                 mov     edx, [eax]
                 pop     edi
@@ -224377,14 +224382,14 @@ loc_48E821:                             ; CODE XREF: sub_48E7D0+431↓j
                 push    edx
                 lea     ecx, [esp+234h+var_1EC]
                 mov     byte ptr [esp+234h+var_4], 1
-                call    sub_416880
+                call    Vec3_Sub
                 add     esi, 78h ; 'x'
                 lea     eax, [esp+22Ch+var_CC]
                 push    ebx
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+234h+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+22Ch+var_1F0], eax
                 lea     ecx, [esp+22Ch+var_1D4]
                 lea     edx, [esp+22Ch+var_15C]
@@ -224392,21 +224397,21 @@ loc_48E821:                             ; CODE XREF: sub_48E7D0+431↓j
                 mov     ecx, [ebp+arg_4]
                 push    edx
                 mov     byte ptr [esp+234h+var_4], 6
-                call    sub_416880
+                call    Vec3_Sub
                 mov     dword ptr [esp+22Ch+var_220], eax
                 lea     eax, [esp+22Ch+var_6C]
                 push    ebx
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+234h+var_4], 7
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+22Ch+var_214], eax
                 lea     ecx, [esp+22Ch+var_1A4]
                 push    ebx
                 push    ecx
                 mov     ecx, esi
                 mov     byte ptr [esp+234h+var_4], 8
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+22Ch+var_1F0]
                 mov     edx, dword ptr [esp+22Ch+var_220]
                 fld     qword ptr [ecx+8]
@@ -224440,7 +224445,7 @@ loc_48E821:                             ; CODE XREF: sub_48E7D0+431↓j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ebx, eax
                 lea     ecx, [esp+22Ch+var_1D4]
                 lea     edx, [esp+22Ch+var_FC]
@@ -224448,7 +224453,7 @@ loc_48E821:                             ; CODE XREF: sub_48E7D0+431↓j
                 push    edx
                 mov     ecx, esi
                 mov     byte ptr [esp+234h+var_4], 9
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [ebx+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [ebx+10h]
@@ -224479,7 +224484,7 @@ loc_48E9E6:                             ; CODE XREF: sub_48E7D0+195↑j
                 push    ecx
                 mov     ecx, [ebp+arg_8]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+22Ch+var_214], eax
                 mov     eax, [ebp+arg_4]
                 mov     ecx, [ebp+arg_8]
@@ -224487,7 +224492,7 @@ loc_48E9E6:                             ; CODE XREF: sub_48E7D0+195↑j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+234h+var_4], 0Ah
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+22Ch+var_214]
                 fld     qword ptr [ecx+8]
                 fld     qword ptr [ecx+10h]
@@ -224541,7 +224546,7 @@ loc_48EA77:                             ; CODE XREF: sub_48E7D0+2A3↑j
                 push    ecx
                 push    edx
                 mov     ecx, ebx
-                call    sub_416880
+                call    Vec3_Sub
                 mov     esi, eax
                 lea     eax, [esp+22Ch+var_1EC]
                 lea     ecx, [esp+22Ch+var_144]
@@ -224549,7 +224554,7 @@ loc_48EA77:                             ; CODE XREF: sub_48E7D0+2A3↑j
                 push    ecx
                 mov     ecx, ebx
                 mov     byte ptr [esp+234h+var_4], 0Bh
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esi+8]
                 fmul    qword ptr [eax+8]
                 fld     qword ptr [esi+10h]
@@ -224576,7 +224581,7 @@ loc_48EAD1:                             ; CODE XREF: sub_48E7D0+2B1↑j
                 push    ecx
                 mov     ecx, [ebp+arg_4]
                 mov     byte ptr [esp+234h+var_4], 0Ch
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     [esp+22Ch+var_210], edx
@@ -224603,7 +224608,7 @@ loc_48EAD1:                             ; CODE XREF: sub_48E7D0+2B1↑j
                 push    eax
                 lea     ecx, [esp+234h+var_1D4]
                 mov     byte ptr [esp+234h+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 push    eax
                 lea     ecx, [esp+230h+var_1BC]
                 mov     byte ptr [esp+230h+var_4], 0Eh
@@ -224614,7 +224619,7 @@ loc_48EAD1:                             ; CODE XREF: sub_48E7D0+2B1↑j
                 push    edx
                 lea     ecx, [esp+234h+var_1BC]
                 mov     byte ptr [esp+234h+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 mov     esi, eax
                 lea     eax, [esp+22Ch+var_210]
                 lea     ecx, [esp+22Ch+var_24]
@@ -224622,7 +224627,7 @@ loc_48EAD1:                             ; CODE XREF: sub_48E7D0+2B1↑j
                 push    ecx
                 lea     ecx, [esp+234h+var_1BC]
                 mov     byte ptr [esp+234h+var_4], 0Fh
-                call    sub_416880
+                call    Vec3_Sub
                 push    esi
                 mov     ecx, eax
                 mov     byte ptr [esp+230h+var_4], 10h
@@ -224788,13 +224793,13 @@ loc_48ECEF:                             ; CODE XREF: sub_48EC80+36E↓j
                 push    ebx
                 push    ecx
                 mov     ecx, edi
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+8Ch+var_54]
                 push    ebx
                 lea     ecx, [esi+30h]
                 push    edx
                 mov     [esp+94h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+8Ch+var_54]
                 fmul    qword ptr [esp+8Ch+var_3C]
                 fld     [esp+8Ch+var_4C]
@@ -225082,7 +225087,7 @@ loc_48EFF4:                             ; CODE XREF: sub_48EC80+69↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+94h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [ebp+arg_C]
                 mov     edx, [eax]
                 mov     [ecx], edx
@@ -225262,7 +225267,7 @@ loc_48F1E2:                             ; CODE XREF: sub_48F0D0+10E↑j
                 push    eax
                 mov     ecx, esi
                 mov     [esp+68h+var_4], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+60h+arg_14]
                 mov     edx, [eax]
                 mov     [ecx], edx
@@ -225551,14 +225556,14 @@ loc_48F46F:                             ; CODE XREF: NavSet_CrossesTrigger+15E�
                 faddp   st(1), st
                 fstp    qword ptr [edx]
                 fstp    st
-                call    sub_416880
+                call    Vec3_Sub
                 lea     eax, [esp+0ACh+var_98]
                 lea     ecx, [esp+0ACh+var_3C]
                 push    eax
                 push    ecx
                 mov     ecx, ebx
                 mov     byte ptr [esp+0B4h+var_4], 3
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+0ACh+var_3C]
                 fld     [esp+0ACh+var_34]
                 fmul    [esp+0ACh+var_24]
@@ -226774,14 +226779,14 @@ loc_4903BF:                             ; CODE XREF: sub_48F7F0+BC4↑j
                 push    edx
                 push    eax
                 add     ecx, 30h ; '0'
-                call    sub_416840
+                call    Vec3_Add
                 lea     edx, [esp+4CCh+var_35C]
                 lea     ecx, [esp+4CCh+var_2D4]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 18h
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     [esp+4CCh+var_438], edx
@@ -226801,7 +226806,7 @@ loc_4903BF:                             ; CODE XREF: sub_48F7F0+BC4↑j
                 push    edx
                 lea     ecx, [eax+30h]
                 mov     byte ptr [esp+4D4h+var_4], bl
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+4CCh+var_35C]
                 mov     byte ptr [esp+4CCh+var_4], 19h
                 push    ecx
@@ -226815,14 +226820,14 @@ loc_490480:                             ; CODE XREF: sub_48F7F0+BD5↑j
                 push    eax
                 push    ecx
                 lea     ecx, [esp+4D4h+var_378+4]
-                call    sub_416840
+                call    Vec3_Add
                 lea     edx, [esp+4CCh+var_35C]
                 lea     ecx, [esp+4CCh+var_1C4]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 1Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     [esp+4CCh+var_438], edx
@@ -226841,7 +226846,7 @@ loc_490480:                             ; CODE XREF: sub_48F7F0+BD5↑j
                 lea     ecx, [esp+4D4h+var_378+4]
                 mov     dword ptr [esp+4D4h+var_424], eax
                 mov     byte ptr [esp+4D4h+var_4], bl
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+4CCh+var_35C]
                 mov     byte ptr [esp+4CCh+var_4], 1Bh
                 push    ecx
@@ -226850,7 +226855,7 @@ loc_490480:                             ; CODE XREF: sub_48F7F0+BD5↑j
 loc_490530:                             ; CODE XREF: sub_48F7F0+C8B↑j
                 push    edx
                 mov     ecx, eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     [esp+4CCh+var_454], ecx
@@ -226908,14 +226913,14 @@ loc_4905D9:                             ; CODE XREF: sub_48F7F0+DDE↑j
                 push    ecx
                 push    edx
                 lea     ecx, [eax+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+4CCh+var_35C]
                 lea     edx, [esp+4CCh+var_17C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 21h ; '!'
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     [esp+4CCh+var_438], ecx
@@ -226935,7 +226940,7 @@ loc_4905D9:                             ; CODE XREF: sub_48F7F0+DDE↑j
                 push    ecx
                 lea     ecx, [edx+30h]
                 mov     byte ptr [esp+4D4h+var_4], bl
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+4CCh+var_35C]
                 mov     byte ptr [esp+4CCh+var_4], 22h ; '"'
                 push    ecx
@@ -226949,14 +226954,14 @@ loc_49069A:                             ; CODE XREF: sub_48F7F0+DEF↑j
                 push    eax
                 push    ecx
                 lea     ecx, [esp+4D4h+var_378+4]
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+4CCh+var_35C]
                 lea     ecx, [esp+4CCh+var_254]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 23h ; '#'
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     [esp+4CCh+var_438], edx
@@ -226975,7 +226980,7 @@ loc_49069A:                             ; CODE XREF: sub_48F7F0+DEF↑j
                 lea     ecx, [esp+4D4h+var_378+4]
                 mov     dword ptr [esp+4D4h+var_424], eax
                 mov     byte ptr [esp+4D4h+var_4], bl
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+4CCh+var_35C]
                 mov     byte ptr [esp+4CCh+var_4], 24h ; '$'
                 push    ecx
@@ -226984,7 +226989,7 @@ loc_49069A:                             ; CODE XREF: sub_48F7F0+DEF↑j
 loc_49074A:                             ; CODE XREF: sub_48F7F0+EA5↑j
                 push    edx
                 mov     ecx, eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     [esp+4CCh+var_454], ecx
@@ -227748,7 +227753,7 @@ loc_490F5F:                             ; CODE XREF: sub_490E00+157↑j
                 push    edi
                 push    edx
                 lea     ecx, [ebp+30h]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esi+78h]
                 fmul    [esp+28Ch+var_1C4]
                 fld     qword ptr [esi+80h]
@@ -227772,7 +227777,7 @@ loc_490FA4:                             ; CODE XREF: sub_490E00+161↑j
                 push    eax
                 lea     ecx, [esp+294h+var_220]
                 fstp    [esp+294h+var_1EC]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+28Ch+var_238]
                 fld     [esp+28Ch+var_240]
                 fmul    [esp+28Ch+var_240]
@@ -227867,7 +227872,7 @@ loc_4910D0:                             ; CODE XREF: sub_490E00+2A1↑j
                 push    ecx
                 mov     ecx, edi
                 mov     byte ptr [esp+294h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     [esp+28Ch+var_258], edx
@@ -228085,7 +228090,7 @@ loc_4913B1:                             ; CODE XREF: sub_490E00+514↑j
                 mov     ecx, edi
                 mov     byte ptr [esp+294h+var_4], 4
                 mov     [edi+14h], edx
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+28Ch+arg_C]
                 mov     edx, [eax]
                 mov     [ecx], edx
@@ -228341,7 +228346,7 @@ loc_49163F:                             ; CODE XREF: sub_491460+115↑j
                 push    ecx
                 fstp    qword ptr [esp+32Ch+var_2D8]
                 lea     ecx, [esp+32Ch+var_2B4+4]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -228394,7 +228399,7 @@ loc_49163F:                             ; CODE XREF: sub_491460+115↑j
                 push    edx
                 push    ecx
                 lea     ecx, [esp+32Ch+var_28C]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -228452,7 +228457,7 @@ loc_4917D5:                             ; CODE XREF: sub_491460+4BC↓j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+324h+var_248+4]
                 fsub    qword ptr [ebx+30h]
                 fld     [esp+324h+var_240+4]
@@ -228821,7 +228826,7 @@ loc_491CCD:                             ; CODE XREF: sub_491460+861↑j
                 fxch    st(1)
                 fstp    [esp+32Ch+var_314+4]
                 fstp    qword ptr [esp+32Ch+var_2C8]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [esp+324h+var_20C]
                 fld     [esp+324h+var_214]
                 fld     st
@@ -228872,7 +228877,7 @@ loc_491D77:                             ; CODE XREF: sub_491460+8FB↑j
                 fstp    [esp+32Ch+var_214]
                 fstp    qword ptr [esp+32Ch+var_20C]
                 fstp    [esp+32Ch+var_208+4]
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [ebx+80h]
                 fld     qword ptr [ebx+78h]
                 fmul    [esp+324h+var_1DC]
@@ -228958,14 +228963,14 @@ loc_491E7F:                             ; CODE XREF: sub_491460+CAF↓j
                 push    eax
                 mov     dword ptr [esp+32Ch+var_2F4+4], edx
                 fstp    qword ptr [esp+32Ch+var_28C]
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+324h+var_28C]
                 lea     edx, [esp+324h+var_200+4]
                 push    ecx
                 mov     ecx, dword ptr [esp+328h+var_304]
                 push    edx
                 mov     byte ptr [esp+32Ch+var_4], 1Fh
-                call    sub_416840
+                call    Vec3_Add
                 mov     al, byte ptr [esp+324h+var_2EC]
                 mov     byte ptr [esp+324h+var_4], 20h ; ' '
                 test    al, al
@@ -229177,7 +229182,7 @@ loc_492123:                             ; CODE XREF: sub_491460+CBD↑j
                 fstp    qword ptr [esp+32Ch+var_2C8]
                 fstp    qword ptr [esp+32Ch+var_2D8]
                 fstp    st
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+324h+var_228+4]
                 fld     [esp+324h+var_230+4]
                 fld     st
@@ -229261,7 +229266,7 @@ loc_4922A9:                             ; CODE XREF: sub_491460+E34↑j
                 push    ecx
                 mov     ecx, dword ptr [esp+32Ch+var_304]
                 mov     byte ptr [esp+32Ch+var_4], 23h ; '#'
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 mov     dword ptr [esp+324h+var_260+4], edx
@@ -229514,7 +229519,7 @@ loc_4925F3:                             ; CODE XREF: sub_491460+10F3↑j
                 mov     ecx, esi
                 mov     byte ptr [esp+32Ch+var_4], 24h ; '$'
                 mov     [esi+14h], edx
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [ebp+arg_10]
                 mov     edx, [eax]
                 mov     [ecx], edx
@@ -231317,7 +231322,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 push    edi
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+30h+var_C]
                 mov     eax, edi
                 pop     edi
@@ -231385,7 +231390,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 push    edi
                 mov     ecx, esi
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+30h+var_C]
                 mov     eax, edi
                 pop     edi
@@ -246108,7 +246113,7 @@ arg_4           = dword ptr  8
                 push    esi
                 mov     ecx, eax
                 mov     byte ptr [esp+0A8h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+0A0h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -246147,7 +246152,7 @@ arg_4           = dword ptr  8
                 push    eax
                 push    ecx
                 mov     ecx, [esp+2Ch+arg_4]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esi+20h]
                 mov     eax, [ecx+4]
                 mov     esi, [ecx+24h]
@@ -246296,7 +246301,7 @@ arg_4           = dword ptr  8
                 push    esi
                 lea     ecx, [esp+4Ch+var_24]
                 mov     [esp+4Ch+var_4], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esp+44h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -248142,7 +248147,7 @@ var_4           = dword ptr -4
                 push    edx
                 push    eax
                 add     ecx, 30h ; '0'
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+6Ch+var_1C]
                 fld     [esp+6Ch+var_24]
                 fpatan
@@ -250164,7 +250169,7 @@ loc_49F534:                             ; CODE XREF: QGRoom_SetView+63↑j
                 mov     ecx, [edx+144h]
                 mov     [esp+54h+var_4], 0
                 add     ecx, 40h ; '@'
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+4Ch+var_3C]
                 mov     byte ptr [esp+4Ch+var_4], 1
                 push    ecx
@@ -251505,7 +251510,7 @@ loc_4A007A:                             ; CODE XREF: Particles_Update+105↑j
                 push    eax
                 push    ecx
                 lea     ecx, [esi+28h]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+25Ch+var_214]
                 lea     edx, [esp+25Ch+var_A4]
                 push    eax
@@ -251550,7 +251555,7 @@ loc_4A00EC:                             ; CODE XREF: Particles_Update+1AE↑j
                 push    edx
                 mov     ecx, edi
                 mov     byte ptr [esp+264h+var_4], 4
-                call    sub_416880
+                call    Vec3_Sub
                 push    eax
                 lea     eax, [esp+260h+var_D4]
                 push    eax
@@ -251562,7 +251567,7 @@ loc_4A00EC:                             ; CODE XREF: Particles_Update+1AE↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+264h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     byte ptr [esp+25Ch+var_4], 4
                 mov     [edi], edx
@@ -251640,7 +251645,7 @@ loc_4A0247:                             ; CODE XREF: Particles_Update+373↑j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+25Ch+var_224]
                 fsub    ds:dbl_50E438
                 fld     [esp+25Ch+var_22C]
@@ -251708,7 +251713,7 @@ loc_4A0320:                             ; CODE XREF: Particles_Update+535↓j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 mov     dword ptr [esp+25Ch+var_234], ecx
@@ -251813,7 +251818,7 @@ loc_4A0413:                             ; CODE XREF: Particles_Update+353↑j
                 push    eax
                 push    edx
                 fstp    qword ptr [ecx+10h]
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+25Ch+var_214]
                 push    eax
                 lea     eax, [esp+260h+var_11C]
@@ -251876,7 +251881,7 @@ loc_4A054E:                             ; CODE XREF: Particles_Update+658↑j
                 push    edi
                 lea     ecx, [esi+0C8h]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+25Ch+var_1E4]
                 fld     [esp+25Ch+var_1EC]
                 fmul    [esp+25Ch+var_1EC]
@@ -251906,7 +251911,7 @@ loc_4A054E:                             ; CODE XREF: Particles_Update+658↑j
                 push    edx
                 mov     ecx, edi
                 mov     byte ptr [esp+264h+var_4], 0Ch
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+0C8h], ecx
                 mov     edx, [eax+4]
@@ -255532,7 +255537,7 @@ loc_4A3004:                             ; CODE XREF: sub_4A2FD0+1D3↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     [esp+64h+var_4], edi
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    1Fh
                 mov     [esi+28h], edx
@@ -255689,7 +255694,7 @@ loc_4A31F6:                             ; CODE XREF: sub_4A31C0+160↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     [esp+5Ch+var_4], edi
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    1Fh
                 mov     [esi+28h], edx
@@ -255843,7 +255848,7 @@ loc_4A3374:                             ; CODE XREF: sub_4A3340+220↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     [esp+6Ch+var_4], edi
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -256284,7 +256289,7 @@ loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
                 lea     eax, [esp+218h+var_CC]
                 mov     byte ptr [esp+218h+var_4], 2
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -256354,14 +256359,14 @@ loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
                 lea     eax, [esp+218h+var_FC]
                 mov     byte ptr [esp+218h+var_4], 6
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_3C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_1F0+4]
                 push    0EB851EB8h      ; double
@@ -256423,7 +256428,7 @@ loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
                 lea     eax, [esp+218h+var_174]
                 mov     byte ptr [esp+218h+var_4], 10h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -256493,14 +256498,14 @@ loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
                 lea     eax, [esp+218h+var_84]
                 mov     byte ptr [esp+218h+var_4], 14h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_54]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 15h
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_24]
                 push    0EB851EB8h      ; double
@@ -256719,7 +256724,7 @@ loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
                 lea     eax, [esp+218h+var_CC]
                 mov     byte ptr [esp+218h+var_4], 2
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -256789,14 +256794,14 @@ loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
                 lea     eax, [esp+218h+var_FC]
                 mov     byte ptr [esp+218h+var_4], 6
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_3C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_1F0+4]
                 push    0EB851EB8h      ; double
@@ -256858,7 +256863,7 @@ loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
                 lea     eax, [esp+218h+var_174]
                 mov     byte ptr [esp+218h+var_4], 10h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -256928,14 +256933,14 @@ loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
                 lea     eax, [esp+218h+var_84]
                 mov     byte ptr [esp+218h+var_4], 14h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_54]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 15h
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_24]
                 push    0EB851EB8h      ; double
@@ -257154,7 +257159,7 @@ loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
                 lea     eax, [esp+218h+var_CC]
                 mov     byte ptr [esp+218h+var_4], 2
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -257224,14 +257229,14 @@ loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
                 lea     eax, [esp+218h+var_FC]
                 mov     byte ptr [esp+218h+var_4], 6
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_3C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_1F0+4]
                 push    0EB851EB8h      ; double
@@ -257293,7 +257298,7 @@ loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
                 lea     eax, [esp+218h+var_174]
                 mov     byte ptr [esp+218h+var_4], 10h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -257363,14 +257368,14 @@ loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
                 lea     eax, [esp+218h+var_84]
                 mov     byte ptr [esp+218h+var_4], 14h
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [esp+214h+var_204+4]
                 lea     edx, [esp+214h+var_54]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+21Ch+var_4], 15h
-                call    sub_416840
+                call    Vec3_Add
                 push    3F9EB851h
                 lea     ecx, [esp+218h+var_24]
                 push    0EB851EB8h      ; double
@@ -257569,7 +257574,7 @@ loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+114h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -257619,7 +257624,7 @@ loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
                 push    eax
                 lea     ecx, [esp+114h+var_B4]
                 mov     byte ptr [esp+114h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+40h], ecx
                 mov     edx, [eax+4]
@@ -257679,7 +257684,7 @@ loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+114h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -257729,7 +257734,7 @@ loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
                 push    eax
                 lea     ecx, [esp+114h+var_B4]
                 mov     byte ptr [esp+114h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+40h], ecx
                 mov     edx, [eax+4]
@@ -257923,7 +257928,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -257974,7 +257979,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258031,7 +258036,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -258082,7 +258087,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258139,7 +258144,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -258190,7 +258195,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258257,7 +258262,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -258308,7 +258313,7 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258499,7 +258504,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -258550,7 +258555,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258607,7 +258612,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -258658,7 +258663,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258715,7 +258720,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -258766,7 +258771,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -258833,7 +258838,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -258884,7 +258889,7 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259075,7 +259080,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -259126,7 +259131,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259183,7 +259188,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -259234,7 +259239,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259291,7 +259296,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -259342,7 +259347,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259409,7 +259414,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -259460,7 +259465,7 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259651,7 +259656,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -259702,7 +259707,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259759,7 +259764,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -259810,7 +259815,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259867,7 +259872,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -259918,7 +259923,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -259985,7 +259990,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -260036,7 +260041,7 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -260227,7 +260232,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -260278,7 +260283,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 2
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -260335,7 +260340,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -260386,7 +260391,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -260443,7 +260448,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+1D4h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -260494,7 +260499,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -260561,7 +260566,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+1D4h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -260612,7 +260617,7 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 push    ecx
                 lea     ecx, [esp+1D4h+var_1A4]
                 mov     byte ptr [esp+1D4h+var_4], 8
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -260795,14 +260800,14 @@ loc_4A738C:                             ; CODE XREF: sub_4A7350+22E↓j
                 lea     eax, [esp+0A8h+var_54]
                 mov     byte ptr [esp+0A8h+var_4], 2
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+0A4h+var_94]
                 lea     edx, [esp+0A4h+var_24]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+0ACh+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+28h], ecx
                 mov     edx, [eax+4]
@@ -261003,13 +261008,13 @@ loc_4A75DE:                             ; CODE XREF: Particles_Trail+3AD↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+124h+var_4], 2
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+11Ch+var_6C]
                 push    ebx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+28h], ecx
                 mov     edx, [eax+4]
@@ -261111,13 +261116,13 @@ loc_4A75DE:                             ; CODE XREF: Particles_Trail+3AD↓j
                 lea     eax, [esp+120h+var_54]
                 mov     byte ptr [esp+120h+var_4], 6
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+11Ch+var_24]
                 push    ebx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+28h], edx
                 mov     ecx, [eax+4]
@@ -261314,14 +261319,14 @@ loc_4A79B1:                             ; CODE XREF: Particles_TrailColour+3FE�
                 lea     eax, [esp+148h+var_9C]
                 mov     byte ptr [esp+148h+var_4], 2
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+144h+var_130]
                 lea     edx, [esp+144h+var_3C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+14Ch+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+28h], ecx
                 mov     edx, [eax+4]
@@ -261430,14 +261435,14 @@ loc_4A79B1:                             ; CODE XREF: Particles_TrailColour+3FE�
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+14Ch+var_4], 6
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esp+144h+var_130]
                 lea     ecx, [esp+144h+var_54]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+14Ch+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+28h], edx
                 mov     ecx, [eax+4]
@@ -261641,14 +261646,14 @@ loc_4A7DCD:                             ; CODE XREF: sub_4A7D90+3BA↓j
                 lea     eax, [esp+120h+var_3C]
                 mov     byte ptr [esp+120h+var_4], 2
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+11Ch+var_10C]
                 lea     edx, [esp+11Ch+var_6C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+28h], ecx
                 mov     edx, [eax+4]
@@ -261761,14 +261766,14 @@ loc_4A7DCD:                             ; CODE XREF: sub_4A7D90+3BA↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+124h+var_4], 6
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esp+11Ch+var_10C]
                 lea     ecx, [esp+11Ch+var_24]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+28h], edx
                 mov     ecx, [eax+4]
@@ -262021,20 +262026,20 @@ loc_4A8286:                             ; CODE XREF: sub_4A8170+2ED↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+11Ch+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+114h+var_54]
                 push    ebx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+11Ch+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [esp+114h+var_104]
                 mov     byte ptr [esp+114h+var_4], 7
                 push    edx
                 lea     ecx, [esp+118h+var_24]
                 push    ecx
                 mov     ecx, eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 push    0FFh
                 mov     [esi+28h], edx
@@ -262277,7 +262282,7 @@ loc_4A8596:                             ; CODE XREF: sub_4A8480+344↓j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+11Ch+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 lea     edi, [esi+40h]
                 mov     byte ptr [esp+114h+var_4], 2
@@ -262307,13 +262312,13 @@ loc_4A8596:                             ; CODE XREF: sub_4A8480+344↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+11Ch+var_4], 5
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+114h+var_24]
                 push    edi
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+11Ch+var_4], 6
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -262506,14 +262511,14 @@ loc_4A882D:                             ; CODE XREF: sub_4A87F0+3F7↓j
                 lea     eax, [esp+120h+var_3C]
                 mov     byte ptr [esp+120h+var_4], 2
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, [esp+11Ch+var_10C]
                 lea     edx, [esp+11Ch+var_6C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     [esi+28h], ecx
                 mov     edx, [eax+4]
@@ -262632,14 +262637,14 @@ loc_4A882D:                             ; CODE XREF: sub_4A87F0+3F7↓j
                 push    ecx
                 mov     ecx, [ebp+arg_0]
                 mov     byte ptr [esp+124h+var_4], 6
-                call    sub_416880
+                call    Vec3_Sub
                 mov     edx, [esp+11Ch+var_10C]
                 lea     ecx, [esp+11Ch+var_24]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+124h+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+28h], edx
                 mov     ecx, [eax+4]
@@ -262929,21 +262934,21 @@ loc_4A8D25:                             ; CODE XREF: sub_4A8C10+45B↓j
                 push    ecx
                 mov     ecx, ebx
                 mov     byte ptr [esp+1B4h+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 lea     edx, [esp+1ACh+var_12C]
                 lea     ecx, [esp+1ACh+var_FC]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+1B4h+var_4], 0Bh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, dword ptr [esp+1ACh+var_1A0]
                 lea     ecx, [esp+1ACh+var_E4]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+1B4h+var_4], 0Ch
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     byte ptr [esp+1ACh+var_4], 8
                 mov     [esi+28h], edx
@@ -262962,7 +262967,7 @@ loc_4A8D25:                             ; CODE XREF: sub_4A8C10+45B↓j
                 push    edx
                 lea     ecx, [esp+1B4h+var_144]
                 mov     [esi+3Ch], eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, dword ptr [ebp+arg_20+4]
                 mov     edx, dword ptr [ebp+arg_20]
                 push    ecx
@@ -262988,7 +262993,7 @@ loc_4A8D25:                             ; CODE XREF: sub_4A8C10+45B↓j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+1B4h+var_4], 0Fh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     [esi+40h], edx
                 mov     ecx, [eax+4]
@@ -263830,7 +263835,7 @@ loc_4A99F2:                             ; CODE XREF: sub_4A98A0+2DD↓j
                 mov     ecx, [ebp+arg_0]
                 push    edx
                 mov     [esp+6Ch+var_4], ebx
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -264367,7 +264372,7 @@ loc_4AA089:                             ; CODE XREF: sub_4AA060+225↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+9Ch+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0BF81EB85h
                 mov     [esi+28h], ecx
@@ -264566,7 +264571,7 @@ loc_4AA2D9:                             ; CODE XREF: sub_4AA2B0+204↓j
                 lea     eax, [esp+90h+var_24]
                 mov     byte ptr [esp+90h+var_4], 2
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -264757,7 +264762,7 @@ loc_4AA511:                             ; CODE XREF: sub_4AA4E0+435↓j
                 push    edx
                 mov     byte ptr [esp+0E4h+var_4], 2
                 mov     [esp+0E4h+var_CC], ecx
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -264884,7 +264889,7 @@ loc_4AA511:                             ; CODE XREF: sub_4AA4E0+435↓j
                 push    eax
                 push    edx
                 mov     byte ptr [esp+0E4h+var_4], 4
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -265090,7 +265095,7 @@ loc_4AAA81:                             ; CODE XREF: sub_4AA940+34↑j
                 mov     ecx, [ebp+arg_4]
                 push    eax
                 mov     [esp+104h+var_4], ebx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+0FCh+var_E0]
                 fld     [esp+0FCh+var_E8]
                 fmul    [esp+0FCh+var_E8]
@@ -265221,7 +265226,7 @@ loc_4AABC0:                             ; CODE XREF: sub_4AA940+44E↓j
                 lea     eax, [esp+100h+var_6C]
                 mov     byte ptr [esp+100h+var_4], 3
                 push    eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     byte ptr [esp+0FCh+var_4], 2
                 mov     [esi+28h], ecx
@@ -265265,7 +265270,7 @@ loc_4AABC0:                             ; CODE XREF: sub_4AA940+44E↓j
                 mov     byte ptr [esp+100h+var_4], 5
                 push    edx
                 mov     ecx, eax
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+40h], ecx
@@ -266593,7 +266598,7 @@ loc_4AB955:                             ; CODE XREF: sub_4AB8D0+66↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 4
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+204h+var_1B8], 0
                 mov     dword ptr [esp+204h+var_1B4], 3FF00000h
                 mov     dword ptr [esp+204h+var_1B4+4], 0
@@ -266626,7 +266631,7 @@ loc_4AB955:                             ; CODE XREF: sub_4AB8D0+66↑j
                 mov     byte ptr [esp+208h+var_4], 0Ch
                 push    edx
                 mov     ecx, eax
-                call    sub_416880
+                call    Vec3_Sub
                 sar     ebx, 3
                 cmp     ebx, ebp
                 mov     byte ptr [esp+204h+var_4], 0Eh
@@ -266665,7 +266670,7 @@ loc_4ABAE2:                             ; CODE XREF: sub_4AB8D0+4CA↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_174]
                 mov     byte ptr [esp+20Ch+var_4], 10h
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, dword ptr [esp+204h+var_1C8]
                 push    edi
                 lea     ecx, [esp+208h+var_24]
@@ -266679,14 +266684,14 @@ loc_4ABAE2:                             ; CODE XREF: sub_4AB8D0+4CA↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_15C]
                 mov     byte ptr [esp+20Ch+var_4], 13h
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+204h+var_144]
                 lea     edx, [esp+204h+var_12C]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 14h
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0FFh
                 mov     byte ptr [esp+208h+var_4], 16h
@@ -266712,7 +266717,7 @@ loc_4ABAE2:                             ; CODE XREF: sub_4AB8D0+4CA↓j
                 mov     byte ptr [esp+208h+var_4], 19h
                 push    eax
                 lea     ecx, [esp+20Ch+var_144]
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -266874,7 +266879,7 @@ loc_4ABDF9:                             ; CODE XREF: sub_4AB8D0+50A↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 20h ; ' '
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+204h+var_1E4], 0
                 mov     [esp+204h+var_1E0], 40340000h
                 mov     dword ptr [esp+204h+var_1DC], 0
@@ -266907,7 +266912,7 @@ loc_4ABDF9:                             ; CODE XREF: sub_4AB8D0+50A↑j
                 mov     byte ptr [esp+208h+var_4], 28h ; '('
                 push    edx
                 mov     ecx, eax
-                call    sub_416880
+                call    Vec3_Sub
                 sar     ebx, 2
                 cmp     ebx, ebp
                 mov     byte ptr [esp+204h+var_4], 2Ah ; '*'
@@ -266946,7 +266951,7 @@ loc_4ABF8A:                             ; CODE XREF: sub_4AB8D0+973↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_144]
                 mov     byte ptr [esp+20Ch+var_4], 2Ch ; ','
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, dword ptr [esp+204h+var_1C8]
                 push    edi
                 lea     ecx, [esp+208h+var_9C]
@@ -266960,14 +266965,14 @@ loc_4ABF8A:                             ; CODE XREF: sub_4AB8D0+973↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_15C]
                 mov     byte ptr [esp+20Ch+var_4], 2Fh ; '/'
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+204h+var_174]
                 lea     edx, [esp+204h+var_E4]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 30h ; '0'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0FFh
                 mov     byte ptr [esp+208h+var_4], 32h ; '2'
@@ -266993,7 +266998,7 @@ loc_4ABF8A:                             ; CODE XREF: sub_4AB8D0+973↓j
                 mov     byte ptr [esp+208h+var_4], 35h ; '5'
                 push    eax
                 lea     ecx, [esp+20Ch+var_174]
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -267156,7 +267161,7 @@ loc_4AC2A2:                             ; CODE XREF: sub_4AB8D0+9B3↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 3Ch ; '<'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+204h+var_1E4], 0
                 mov     [esp+204h+var_1E0], 40080000h
                 mov     dword ptr [esp+204h+var_1DC], 0
@@ -267189,7 +267194,7 @@ loc_4AC2A2:                             ; CODE XREF: sub_4AB8D0+9B3↑j
                 mov     byte ptr [esp+208h+var_4], 44h ; 'D'
                 push    edx
                 mov     ecx, eax
-                call    sub_416880
+                call    Vec3_Sub
                 sar     ebx, 2
                 cmp     ebx, ebp
                 mov     byte ptr [esp+204h+var_4], 46h ; 'F'
@@ -267228,7 +267233,7 @@ loc_4AC433:                             ; CODE XREF: sub_4AB8D0+E1B↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_144]
                 mov     byte ptr [esp+20Ch+var_4], 48h ; 'H'
-                call    sub_416840
+                call    Vec3_Add
                 mov     eax, dword ptr [esp+204h+var_1C8]
                 push    edi
                 lea     ecx, [esp+208h+var_9C]
@@ -267242,14 +267247,14 @@ loc_4AC433:                             ; CODE XREF: sub_4AB8D0+E1B↓j
                 push    edx
                 lea     ecx, [esp+20Ch+var_15C]
                 mov     byte ptr [esp+20Ch+var_4], 4Bh ; 'K'
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+204h+var_174]
                 lea     edx, [esp+204h+var_E4]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 4Ch ; 'L'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0FFh
                 mov     byte ptr [esp+208h+var_4], 4Eh ; 'N'
@@ -267275,7 +267280,7 @@ loc_4AC433:                             ; CODE XREF: sub_4AB8D0+E1B↓j
                 mov     byte ptr [esp+208h+var_4], 51h ; 'Q'
                 push    eax
                 lea     ecx, [esp+20Ch+var_174]
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 push    0FFh
                 mov     [esi+28h], ecx
@@ -267605,7 +267610,7 @@ loc_4AC941:                             ; CODE XREF: sub_4AB8D0+1063↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 58h ; 'X'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     [esp+204h+var_1E4], 0
                 mov     [esp+204h+var_1E0], 40408000h
                 mov     dword ptr [esp+204h+var_1DC], 0
@@ -267625,14 +267630,14 @@ loc_4AC941:                             ; CODE XREF: sub_4AB8D0+1063↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 5Dh ; ']'
-                call    sub_416880
+                call    Vec3_Sub
                 lea     edx, [esp+204h+var_174]
                 lea     ecx, [esp+204h+var_12C]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+20Ch+var_4], 5Eh ; '^'
-                call    sub_416880
+                call    Vec3_Sub
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+204h+var_4], 60h ; '`'
                 mov     edx, [ecx]
@@ -267701,14 +267706,14 @@ loc_4AC941:                             ; CODE XREF: sub_4AB8D0+1063↑j
                 lea     ecx, [esp+20Ch+var_1B8]
                 mov     [esp+20Ch+var_4], 66h ; 'f'
                 mov     [esp+20Ch+var_1EC], 0Fh
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+204h+var_84]
                 push    ebx
                 push    ecx
                 mov     ecx, eax
                 mov     [esp+20Ch+var_4], 67h ; 'g'
                 mov     [esp+20Ch+var_1EC], 1Fh
-                call    sub_416840
+                call    Vec3_Add
                 mov     [esp+204h+var_1F4], eax
                 mov     edx, dword ptr [esp+204h+var_198+4]
                 mov     eax, dword ptr [esp+204h+var_198]
@@ -267725,7 +267730,7 @@ loc_4AC941:                             ; CODE XREF: sub_4AB8D0+1063↑j
                 push    edx
                 lea     ecx, [esp+20Ch+var_1B8]
                 mov     [esp+20Ch+var_4], 69h ; 'i'
-                call    sub_416840
+                call    Vec3_Add
                 mov     ebx, 7Fh
                 mov     [esp+204h+var_1EC], ebx
                 mov     edx, [esp+204h+var_1F4]
@@ -276333,7 +276338,7 @@ loc_4B27A4:                             ; CODE XREF: sub_4B2530+459↓j
                 mov     ecx, edi
                 push    eax
                 mov     byte ptr [esp+7Ch+var_4], 7
-                call    sub_416840
+                call    Vec3_Add
                 or      [esp+74h+var_68], 4
                 push    3FD33333h       ; int
                 push    33333333h       ; int
@@ -276742,7 +276747,7 @@ loc_4B2CB6:                             ; CODE XREF: sub_4B2B60+252↓j
                 mov     ecx, edi
                 mov     [esi+14h], eax
                 mov     byte ptr [esp+144h+var_4], 0
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [ebx]
                 mov     edx, [edi]
                 add     ebp, 8
@@ -289869,7 +289874,7 @@ loc_4B9BBB:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 push    eax
                 add     ecx, 30h ; '0'
                 mov     byte ptr [esp+1C0h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [esi+48h]
                 mov     edx, [eax]
                 add     ecx, 30h ; '0'
@@ -300071,7 +300076,7 @@ loc_4BF9D7:                             ; CODE XREF: sub_4BF990+33↑j
                 push    edi
                 lea     ecx, [esi+0D0h]
                 push    edx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     [esp+60h+var_2C]
                 fld     [esp+60h+var_34]
                 fmul    [esp+60h+var_34]
@@ -306194,7 +306199,7 @@ loc_4C2C12:                             ; CODE XREF: sub_4C2AE0+127↑j
                 add     edx, 40h ; '@'
                 push    edx
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -317597,7 +317602,7 @@ loc_4CA278:                             ; CODE XREF: QGCharacter_UseItemOn+14F�
                 push    eax
                 lea     ecx, [esi+30h]
                 push    edx
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -318328,7 +318333,7 @@ loc_4CAB38:                             ; CODE XREF: QGCharacter_UseItemOn+CE↑
                 push    edx
                 lea     ecx, [esi+30h]
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -327093,7 +327098,7 @@ loc_4CFCFB:                             ; CODE XREF: sub_4CFCA0+19↑j
                 lea     eax, [esp+1Ch+var_18]
                 push    edx
                 push    eax
-                call    sub_416880
+                call    Vec3_Sub
                 fld     qword ptr [eax+8]
                 fld     qword ptr [eax+10h]
                 fld     qword ptr [eax]
@@ -352994,7 +352999,7 @@ arg_4           = dword ptr  8
                 fld     qword ptr [edi+10h]
                 fmul    qword ptr [esi+58h]
                 fstp    qword ptr [esi+58h]
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+60h+var_3C]
                 push    eax
                 push    ecx
@@ -353006,7 +353011,7 @@ arg_4           = dword ptr  8
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+68h+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 pop     edi
                 mov     [esi], ecx
@@ -353083,7 +353088,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+0F4h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+0ECh+var_6C]
                 push    eax
                 push    ecx
@@ -353095,7 +353100,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+0F4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 pop     edi
                 mov     [esi], ecx
@@ -353171,7 +353176,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+0F4h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+0ECh+var_6C]
                 push    eax
                 push    ecx
@@ -353183,7 +353188,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+0F4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 pop     edi
                 mov     [esi], ecx
@@ -353259,7 +353264,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+0F4h+var_4], 0
-                call    sub_416880
+                call    Vec3_Sub
                 lea     ecx, [esp+0ECh+var_6C]
                 push    eax
                 push    ecx
@@ -353271,7 +353276,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+0F4h+var_4], 3
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 pop     edi
                 mov     [esi], ecx
@@ -354939,14 +354944,14 @@ loc_4E00EA:                             ; CODE XREF: sub_4E0090+54↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+44Ch+var_4], 1
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [ebx+60h]
                 lea     edx, [esp+444h+var_144]
                 push    ecx
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+44Ch+var_4], 2
-                call    sub_416880
+                call    Vec3_Sub
                 push    eax
                 lea     esi, [ebx+18h]
                 lea     eax, [esp+448h+var_2DC]
@@ -355116,7 +355121,7 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    edx
                 mov     ecx, edi
                 mov     byte ptr [esp+44Ch+var_4], 0Fh
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+444h+var_410]
                 fdiv    [esp+444h+var_3DC]
                 mov     byte ptr [esp+444h+var_4], 11h
@@ -355139,7 +355144,7 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    ecx
                 lea     ecx, [esp+44Ch+var_3EC]
                 mov     byte ptr [esp+44Ch+var_4], 14h
-                call    sub_416840
+                call    Vec3_Add
                 fld     [esp+444h+var_410]
                 fdiv    [esp+444h+var_424]
                 mov     byte ptr [esp+444h+var_4], 16h
@@ -355164,7 +355169,7 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    eax
                 lea     ecx, [esp+44Ch+var_3EC]
                 mov     byte ptr [esp+44Ch+var_4], 17h
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 fld     [esp+444h+var_410]
@@ -355201,7 +355206,7 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    ecx
                 lea     ecx, [esp+44Ch+var_3EC]
                 mov     byte ptr [esp+44Ch+var_4], 18h
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+444h+var_410]
@@ -355274,14 +355279,14 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    ecx
                 lea     ecx, [esp+44Ch+var_3EC]
                 mov     byte ptr [esp+44Ch+var_4], 1Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [esp+444h+var_41C]
                 lea     ecx, [esp+444h+var_294]
                 push    edx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+44Ch+var_4], 1Bh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+444h+var_410]
@@ -355327,13 +355332,13 @@ loc_4E0385:                             ; CODE XREF: sub_4E0090+2C9↑j
                 push    eax
                 lea     ecx, [esp+44Ch+var_3EC]
                 mov     byte ptr [esp+44Ch+var_4], 1Dh
-                call    sub_416840
+                call    Vec3_Add
                 lea     ecx, [esp+444h+var_1D4]
                 push    ebx
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+44Ch+var_4], 1Eh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+444h+var_410]
@@ -355943,7 +355948,7 @@ loc_4E0C9A:                             ; CODE XREF: sub_4E0B10+13A↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+30Ch+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+304h+var_4], 2
                 fst     [esp+304h+var_1BC]
@@ -356096,7 +356101,7 @@ loc_4E0F3F:                             ; CODE XREF: sub_4E0B10+3DB↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+30Ch+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+304h+var_190]
@@ -356209,7 +356214,7 @@ loc_4E1138:                             ; CODE XREF: sub_4E0B10+5D0↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+30Ch+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     ecx, [eax]
                 mov     edx, [eax+4]
                 fld     [esp+304h+var_190]
@@ -357758,7 +357763,7 @@ loc_4E24C8:                             ; CODE XREF: sub_4E2320+14D↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+324h+var_4], 2
                 fst     [esp+324h+var_1C4]
@@ -357928,7 +357933,7 @@ loc_4E27B5:                             ; CODE XREF: sub_4E2320+43A↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+324h+var_188]
@@ -358057,7 +358062,7 @@ loc_4E29F8:                             ; CODE XREF: sub_4E2320+679↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+324h+var_188]
@@ -359764,7 +359769,7 @@ loc_4E4046:                             ; CODE XREF: sub_4E3E60+18B↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+334h+var_4], 2
                 fst     [esp+334h+var_1D0]
@@ -359936,7 +359941,7 @@ loc_4E434A:                             ; CODE XREF: sub_4E3E60+48B↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+334h+var_190]
@@ -360067,7 +360072,7 @@ loc_4E45A8:                             ; CODE XREF: sub_4E3E60+6E9↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+334h+var_190]
@@ -362051,7 +362056,7 @@ loc_4E5F36:                             ; CODE XREF: sub_4E5D50+18B↑j
                 push    edx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+334h+var_4], 2
                 fst     [esp+334h+var_1D0]
@@ -362221,7 +362226,7 @@ loc_4E6232:                             ; CODE XREF: sub_4E5D50+483↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+334h+var_190]
@@ -362350,7 +362355,7 @@ loc_4E6488:                             ; CODE XREF: sub_4E5D50+6D9↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+33Ch+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+334h+var_190]
@@ -364366,7 +364371,7 @@ loc_4E7E39:                             ; CODE XREF: sub_4E7CA0+145↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+31Ch+var_4], 2
                 fst     [esp+31Ch+var_1BC]
@@ -364519,7 +364524,7 @@ loc_4E80E8:                             ; CODE XREF: sub_4E7CA0+3F0↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+31Ch+var_188]
@@ -364630,7 +364635,7 @@ loc_4E82EB:                             ; CODE XREF: sub_4E7CA0+5F3↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+31Ch+var_188]
@@ -366430,7 +366435,7 @@ loc_4E99A9:                             ; CODE XREF: sub_4E9810+145↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 5
-                call    sub_416840
+                call    Vec3_Add
                 fld     qword ptr [eax]
                 mov     byte ptr [esp+31Ch+var_4], 2
                 fst     [esp+31Ch+var_1BC]
@@ -366583,7 +366588,7 @@ loc_4E9C58:                             ; CODE XREF: sub_4E9810+3F0↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 0Ah
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+31Ch+var_188]
@@ -366694,7 +366699,7 @@ loc_4E9E5B:                             ; CODE XREF: sub_4E9810+5F3↑j
                 push    ecx
                 mov     ecx, eax
                 mov     byte ptr [esp+324h+var_4], 0Dh
-                call    sub_416840
+                call    Vec3_Add
                 mov     edx, [eax]
                 mov     ecx, [eax+4]
                 fld     [esp+31Ch+var_188]
@@ -412263,7 +412268,7 @@ SEH_47E930:                             ; DATA XREF: QGGame_Pay+8↑o
 ; END OF FUNCTION CHUNK FOR QGGame_Pay
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGGame_v1E4_Impl
+; START OF FUNCTION CHUNK FOR QGGame_DistanceFrom
 
 loc_4FF020:                             ; DATA XREF: .rdata:stru_51A950↓o
 ; __unwind { // SEH_47EAB0              ; void *
@@ -412277,11 +412282,11 @@ loc_4FF028:                             ; DATA XREF: .rdata:0051A958↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_47EAB0:                             ; DATA XREF: QGGame_v1E4_Impl+8↑o
+SEH_47EAB0:                             ; DATA XREF: QGGame_DistanceFrom+8↑o
                 mov     eax, offset stru_51A930
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF020
-; END OF FUNCTION CHUNK FOR QGGame_v1E4_Impl
+; END OF FUNCTION CHUNK FOR QGGame_DistanceFrom
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_v1E0_Impl
@@ -430495,8 +430500,8 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset QGCharacter_UseItemOn
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
@@ -430572,8 +430577,8 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CB050
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_42D030
                 dd offset sub_42CAB0
@@ -430679,8 +430684,8 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CB050
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset sub_42E5C0
                 dd offset sub_42D030
                 dd offset sub_42CAB0
@@ -430784,8 +430789,8 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CB050
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_42D030
                 dd offset sub_42CAB0
@@ -432937,9 +432942,8 @@ dbl_50D6E0      dq 13.88888             ; DATA XREF: QGGame_NextMusic+1DB↑r
                                         ; QGGame_NextMusic+33A↑r ...
 dbl_50D6E8      dq 70200.0              ; DATA XREF: QGGame_NextMusic:loc_47C596↑r
                                         ; QGGame_NextMusic:loc_47C5E1↑r ...
-dbl_50D6F0      dq 0.0002777777777777778
-                                        ; DATA XREF: QGGame_v1D0_Impl+B↑r
-dbl_50D6F8      dq 0.01666666666666667  ; DATA XREF: QGGame_v1D0_Impl+3E↑r
+dbl_50D6F0      dq 0.0002777777777777778 ; DATA XREF: QGGame_GetTime+B↑r
+dbl_50D6F8      dq 0.01666666666666667  ; DATA XREF: QGGame_GetTime+3E↑r
                 dd 3 dup(0)
                 dd 40120000h
 dbl_50D710      dq 5280.0               ; DATA XREF: QGGame_v1E0_Impl+7F↑r
@@ -433011,7 +433015,7 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_v0F8_Impl
                 dd offset QGGame_v0FC_Impl
                 dd offset QGGame_v100_Impl
-                dd offset QGGame_v104_Impl
+                dd offset QGGame_FindSceneItem
                 dd offset QGGame_v108_Impl
                 dd offset QGGame_v10C_NewQGFreeModel
                 dd offset QGGame_v110_NewObj
@@ -433060,16 +433064,16 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset nullsub_2
                 dd offset QGGame_v1C0_NewQGTimer
                 dd offset QGGame_v1C4_NewObj
-                dd offset QGGame_v1C8_Impl
+                dd offset QGGame_ZeroMemory
                 dd offset QGGame_v1CC_Impl
-                dd offset QGGame_v1D0_Impl
-                dd offset QGGame_v1D4_Impl
+                dd offset QGGame_GetTime
+                dd offset QGGame_SetTime
                 dd offset QGGame_Pay
                 dd offset QGGame_GetMoney
                 dd offset QGGame_v1E0_Impl
-                dd offset QGGame_v1E4_Impl
-                dd offset QGGame_v1E8_Impl
-                dd offset QGGame_v1EC_Impl
+                dd offset QGGame_DistanceFrom
+                dd offset QGGame_ObjectDistance
+                dd offset QGGame_PointDistance
                 dd offset QGGame_v1F0_Impl
                 dd offset QGGame_v1F4_NewQGPage
                 dd offset QGGame_v1F8_NewQGScript
@@ -433975,8 +433979,8 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CAFB0
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
@@ -434054,8 +434058,8 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CAFB0
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset QGPlayer_GetHeroChar
@@ -434133,8 +434137,8 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_424F50
                 dd offset sub_425510
                 dd offset sub_4CAFB0
-                dd offset sub_4256A0
-                dd offset sub_425680
+                dd offset QGCharacter_EdgeDistance
+                dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
@@ -440406,7 +440410,7 @@ stru_51A908     FuncInfoV1 <19930520h, 1, offset stru_51A928, 0, 0, 0, 0>
 stru_51A928     UnwindMapEntry <-1, offset loc_4FF000>
                                         ; DATA XREF: .rdata:stru_51A908↑o
 stru_51A930     FuncInfoV1 <19930520h, 3, offset stru_51A950, 0, 0, 0, 0>
-                                        ; DATA XREF: QGGame_v1E4_Impl:SEH_47EAB0↑o
+                                        ; DATA XREF: QGGame_DistanceFrom:SEH_47EAB0↑o
                 align 10h
 stru_51A950     UnwindMapEntry <-1, offset loc_4FF020>
                                         ; DATA XREF: .rdata:stru_51A930↑o

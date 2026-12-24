@@ -24,3 +24,10 @@
 47D680	QGGame_FindMessageNode	-	slot +0x124 FindMessageNode(tree, noun, verb, cond, seq): forwards to QGMessageTree_FindNode. Traced: (tree, 2, 0x1C, 2, 1)
 47EE00	QGGame_NewQGEffect	-	slot +0x200 NewQGEffect(graphicId, angle, d2, d3, d4): int + 4 doubles (9 stack dwords). graphicId is a QGGraphic resource id whose decimal digit (id/100)%10 picks the layer in the current room's list (g_app+0xBC +0x1C); angle (radians, 0 or pi/2 in traces) is used through cos/sin as a direction -> a directional (scrolling/particle) effect. 63 calls / 14 DLLs
 47B7F0	QGGame_ChangeRoom	-	slot +0x38 ChangeRoom(const int dest[3] = {room, view, entry}, mode): sets g_app+0xC4, +0xCC=mode, +0xD0..+0xD8
+47D340	QGGame_FindSceneItem	-	slot +0x104(item id): the model instance (id - 0x18A24) lying in the current room scene, or 0
+47E820	QGGame_GetTime	-	slot +0x1D0(day*, hour*, minute*, second*): day = +0x104, the rest from the seconds at +0xF8
+47E8A0	QGGame_SetTime	-	slot +0x1D4(day, hour, minute, second): negative arguments keep the current value
+47E790	QGGame_ZeroMemory	-	slot +0x1C8(dst, size)
+47EAB0	QGGame_DistanceFrom	-	slot +0x1E4(object, point, fromHead): 3-D distance, optionally from 4.5 ft above the object
+47EA90	QGGame_ObjectDistance	-	slot +0x1E8(a, b): 3-D distance of two objects (+0x30 of the second base)
+47EA40	QGGame_PointDistance	-	slot +0x1EC(p, q): 3-D distance

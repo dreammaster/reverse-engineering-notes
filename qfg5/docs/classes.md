@@ -70,6 +70,13 @@ Health (Strength + 2 Vitality) / 3, Stamina (Agility + Vitality) / 2, Mana (Inte
 `g_heroPresets` (0x547E50) holds 4 classes (fighter, magic user, paladin, thief) x 8 stages of the story x 16 stats; the
 first row of each class is taken as a new hero's values. No code reading the table was found, so that is an inference.
 
+## Clock, distances, positions
+
+`QGGame` +0x1D0 / +0x1D4 get and set day (+0x104), hour, minute, second (the double at +0xF8 is the seconds of the day).
++0x1E4 / +0x1E8 / +0x1EC are 3-D distances (object to point, object to object, point to point; z is up), the second base's
++0xC8 / +0xCC ground distances. An object's position is three doubles at +0x30 of its second base. +0x104 asks whether the
+model of an item (model number = item id - 0x18A24) lies in the room; the port places none and answers no.
+
 ## QGSound
 
 0x28 bytes: G2Node base, `+0x1C` pointer to an *impl* (0x200 bytes via `sub_4BEE00`, or 0x174 via `sub_4BED10`; DirectSound
