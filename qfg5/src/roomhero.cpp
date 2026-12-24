@@ -3,16 +3,20 @@
  *
  * A new hero's stats are the first row of each class in the executable's table of hero presets (0x547E50: per class, eight stages of the story,
  * sixteen stats each). ASSUMPTION: no code reading that table was found, so that the first row is what a new hero gets is inferred from it.
- * Health, Stamina and Mana are not in it; their limits follow from other stats (sub_4C2580, sub_4C25F0, sub_4C3420), and with no combat the
- * hero has all of them.
+ * Health, Stamina and Mana are not in it; their limits follow from other stats (sub_4C2580, sub_4C25F0, sub_4C3420) and a new hero has all of
+ * them. Skill checks, spending and resting are those of QGHeroChar (slots +0x04..+0x20 and +0x68). What worn equipment adds to a stat (slot 0)
+ * is left out, as the port equips nothing.
  */
 #include "roomengine.h"
+#include <algorithm>
+#include <string.h>
 
 namespace {
 enum {
 	kHeroClass = 0x160,                                   // in the QGHeroChar object, which rooms also read directly
 	kGameFlags = 0x90,
-	kStatStrength = 0, kStatIntelligence = 1, kStatAgility = 2, kStatVitality = 3, kStatMagic = 8, kStats = 16,
+	kStatStrength = 0, kStatIntelligence = 1, kStatAgility = 2, kStatVitality = 3, kStatLuck = 4, kStatOffense = 6, kStatDefense = 7,
+	kStatMagic = 8, kStatLockPicking = 13, kStatPickpocket = 14, kStats = 16,
 	kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
 	kFlagWords = 24
 };
@@ -23,6 +27,39 @@ const int kFighterStart[kStats] = {350, 300, 320, 320, 300, 300, 350, 350, 0, 30
 const int kMageStart[kStats] = {250, 350, 300, 300, 300, 300, 300, 300, 350, 0, 0, 0, 0, 0, 0, 0};
 const int kThiefStart[kStats] = {250, 300, 350, 250, 300, 250, 300, 320, 0, 350, 300, 300, 300, 300, 0, 0};
 // the paladin's row is the fighter's
+
+/// A full rest gives this many times (Agility + Vitality) / 2 back (dbl_510798, negated).
+const int kStaminaPerRest = 8;
+
+/// How hard a skill tires: a check costs difficulty * 3 / (2 * this) + 1 stamina, nothing for 0 (the switch of the check).
+const int kEffort[kStats] = {100, 0, 400, 100, 0, 0, 200, 400, 400, 100, 100, 200, 400, 100, 100, 200};
+
+/// What practising a skill teaches besides itself: pairs of stat and experience.
+struct Practice {
+	int stat, stat1, amount1, stat2, amount2;
+};
+const Practice kPractice[] = {
+	{6, 0, 20, 2, 12}, {7, 2, 20, 1, 6}, {9, 0, 20, 3, 15}, {10, 0, 15, 2, 25}, {10, 3, 8, -1, 0}, {11, 2, 30, 0, 15},
+	{12, 2, 20, 1, 6}, {13, 2, 25, 1, 10}, {14, 2, 25, 1, 10}, {15, 0, 20, 3, 15}
+};
+
+/// Experience in the stat checked.
+int ownPractice(int stat) {
+	switch (stat) {
+	case kStatLuck:
+	case kStatDefense:
+		return 30;
+	case kStatOffense:
+	case kStatMagic:
+		return 20;
+	case kStatLockPicking:
+		return 100;
+	case kStatPickpocket:
+		return 60;
+	default:
+		return 40;
+	}
+}
 } // End of anonymous namespace
 
 void RoomEngine::setHeroClass(uint32_t heroClass) {
@@ -36,6 +73,9 @@ void RoomEngine::setHeroClass(uint32_t heroClass) {
 		return static_cast<RoomEngine *>(engine)->random(n);
 	};
 	_stats.randomCtx = this;
+	_health = maxStat(kStatHealth);
+	_stamina = maxStat(kStatStamina);
+	_mana = maxStat(kStatMana);
 	write32(_hero + kHeroClass, heroClass);
 }
 
@@ -56,7 +96,7 @@ bool RoomEngine::useSkill(int id) {
 	return first;
 }
 
-int RoomEngine::heroStat(int stat) const {
+int RoomEngine::maxStat(int stat) const {
 	const int *v = _stats.value;
 	switch (stat) {
 	case kStatHealth:
@@ -66,14 +106,132 @@ int RoomEngine::heroStat(int stat) const {
 	case kStatMana:
 		return v[kStatMagic] ? (v[kStatIntelligence] + 2 * v[kStatMagic]) / 3 : 0;
 	default:
-		return stat >= 0 && stat < Hero::kNumStats ? v[stat] : 0;
+		return 0;
 	}
+}
+
+int RoomEngine::heroStat(int stat) const {
+	switch (stat) {
+	case kStatHealth:
+		return _health;
+	case kStatStamina:
+		return _stamina;
+	case kStatMana:
+		return _mana;
+	default:
+		return stat >= 0 && stat < Hero::kNumStats ? _stats.value[stat] : 0;
+	}
+}
+
+void RoomEngine::setHeroStat(int stat, int value) {
+	switch (stat) {
+	case kStatHealth:
+		_health = std::max(0, std::min(value, maxStat(stat)));
+		break;
+	case kStatStamina:
+		_stamina = std::max(0, std::min(value, maxStat(stat)));
+		break;
+	case kStatMana:
+		_mana = std::max(0, std::min(value, maxStat(stat)));
+		break;
+	default:
+		if (stat >= 0 && stat < kStats)
+			_stats.value[stat] = value;
+		break;
+	}
+}
+
+/// Effort: it builds Vitality, and what the stamina cannot pay, up to 5 points, comes out of the health.
+void RoomEngine::useStamina(int amount) {
+	if (amount > 0)
+		_stats.awardStat(kStatVitality, (amount + 4) / 8);
+	const int left = _stamina - amount;
+	setHeroStat(kStatStamina, left);
+	if (left < 0)
+		setHeroStat(kStatHealth, _health - std::min(-left, 5));
+}
+
+void RoomEngine::useMana(int amount) {
+	setHeroStat(kStatMana, _mana - amount);
+	const int moved = amount < 0 ? -amount : amount;
+	_stats.awardStat(kStatIntelligence, moved / 8);
+	_stats.awardStat(kStatMagic, moved / 4);
+}
+
+/// A wound (or, negative, a cure).
+void RoomEngine::hurtHero(int amount) {
+	_stats.awardStat(kStatVitality, ((amount < 0 ? -amount : amount) + 7) / 8);
+	setHeroStat(kStatHealth, _health - amount);
+}
+
+/// Rest, as a fraction of a full night.
+void RoomEngine::restHero(double part) {
+	setHeroStat(kStatStamina, _stamina + (int)(maxStat(kStatStamina) * part * kStaminaPerRest));
+	setHeroStat(kStatHealth, _health + (int)(maxStat(kStatHealth) * part));
+	setHeroStat(kStatMana, _mana + (int)(maxStat(kStatMana) * part));
+}
+
+/* QGHeroChar slot +0x68: does the hero manage what calls for `stat`? A difficulty of 0 or less is drawn from 100..499, less that much. The
+   attempt tires, teaches, and from Magic on may be helped by luck. */
+bool RoomEngine::skillCheck(int stat, int difficulty, int bonus) {
+	if (stat < 0 || stat >= kStats || !_stats.value[stat])
+		return false;
+	int skill = _stats.value[stat] + bonus;
+	if (difficulty <= 0)
+		difficulty += (int)random(400) + 100;
+	if (kEffort[stat])
+		useStamina(difficulty * 3 / (2 * kEffort[stat]) + 1);
+	if (stat > kStatDefense && skillCheck(kStatLuck, 0, 0))
+		skill += (int)random(50);
+	const bool made = skill >= difficulty;
+	for (const Practice &p : kPractice) {
+		if (p.stat != stat)
+			continue;
+		_stats.awardStat(p.stat1, p.amount1);
+		if (p.stat2 >= 0)
+			_stats.awardStat(p.stat2, p.amount2);
+	}
+	_stats.awardStat(stat, ownPractice(stat));
+	return made;
 }
 
 uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 	switch (offset) {
+	case 0x04:   // SetHealth
+		setHeroStat(kStatHealth, (int)a[0]);
+		return _health;
+	case 0x08:   // GetMana
+		return _mana;
+	case 0x0C:   // SetMana
+		setHeroStat(kStatMana, (int)a[0]);
+		return _mana;
+	case 0x10:   // UseMana
+		useMana((int)a[0]);
+		return _mana;
+	case 0x14:   // SetStamina
+		setHeroStat(kStatStamina, (int)a[0]);
+		return 0;
+	case 0x18:   // UseStamina(amount, how it shows)
+		useStamina((int)a[0]);
+		return _stamina;
+	case 0x1C:   // a blow: the amount is the second word of what is passed
+		hurtHero((int)read32(a[0] + 4));
+		return _health;
+	case 0x20: { // Rest(part of a night), a double
+		uint64_t bits = a[0] | (uint64_t)a[1] << 32;
+		double part;
+		memcpy(&part, &bits, sizeof part);
+		restHero(part);
+		return 0;
+	}
+	case 0x24:   // the stored stat
 	case 0x28:   // GetStat(n)
 		return (uint32_t)heroStat((int)a[0]);
+	case 0x2C:   // SetStat(n, value)
+		setHeroStat((int)a[0], (int)a[1]);
+		return 0;
+	case 0x68:   // the skill check (stat, difficulty, bonus)
+		return skillCheck((int)a[0], (int)a[1], (int)a[2]) ? 1 : 0;
 	case 0x50:   // is a[0] in a list a new hero has nothing in
 	case 0x8C:   // busy
 		return 0;

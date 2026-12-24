@@ -216,7 +216,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(4);
+	put(5);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -225,6 +225,9 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	put((uint32_t)_stats.statTotal);
 	put((uint32_t)_stats.skillTotal);
 	put((uint32_t)_stats.specialUses);
+	put((uint32_t)_health);
+	put((uint32_t)_stamina);
+	put((uint32_t)_mana);
 	for (uint32_t a = kGameFlags; a < kGameStateEnd; a += 4)
 		put(read32(_game + a));
 	put(read32(_game + kGameDay));
@@ -261,7 +264,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		v |= (uint32_t)data[at++] << (8 * i);
 		return v;
 	};
-if (get() != 0x53354751 || get() != 4)
+if (get() != 0x53354751 || get() != 5)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -272,6 +275,7 @@ if (get() != 0x53354751 || get() != 4)
 	stats.statTotal = (int)get();
 	stats.skillTotal = (int)get();
 	stats.specialUses = (int)get();
+	const int health = (int)get(), stamina = (int)get(), mana = (int)get();
 	uint32_t state[(kGameStateEnd - kGameFlags) / 4];
 	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
 		state[i] = get();
@@ -307,6 +311,9 @@ if (get() != 0x53354751 || get() != 4)
 	_stats.statTotal = stats.statTotal;
 	_stats.skillTotal = stats.skillTotal;
 	_stats.specialUses = stats.specialUses;
+	_health = health;
+	_stamina = stamina;
+	_mana = mana;
 	return true;
 }
 

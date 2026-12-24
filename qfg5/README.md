@@ -52,7 +52,7 @@ world map (or the M key) show it: click a location to go there, or a landmark to
 (character dialogue, with its caption; V turns the voice off). The game has no recordings for almost all look and act descriptions. The
 rooms' sound effects and the music are played; S turns all sound off. Shops list their wares as a menu, for buying and
 selling; G hands the hero 100 drachmas to try them. I opens the pack: pick an item, then left click a character or thing to use it
-(right click puts it away). F5 saves and F9 loads (`roomwin.sav`). The hero is a fighter unless
+(right click puts it away). F5 saves and F9 loads (`roomwin.sav`). H prints the hero's statistics; skill checks can now fail, and tire the hero. The hero is a fighter unless
 `--class mage`, `thief` or `paladin` says otherwise; rooms offer and allow different things to each.
 
 ```powershell

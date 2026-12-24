@@ -6,8 +6,7 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: the hero's walking (the hero is simply there), combat, and health and the other things that change in play besides the
- * statistics that grow by use. Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
+ * What is not modelled: the hero's walking (the hero is simply there), combat and what worn equipment does. Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H
 #define QFG5_ROOMENGINE_H
@@ -74,6 +73,8 @@ public:
 	const Hero &heroStats() const {
 		return _stats;
 	}
+	/// A stat's level; 16 health, 17 stamina and 18 mana are what the hero has of them now.
+	int heroStat(int stat) const;
 	/// What the hero carries; rooms look in it, add to it and take payment from it.
 	Inventory &inventory() {
 		return _inventory;
@@ -287,7 +288,14 @@ private:
 	Hero _stats;
 	void syncHeroFlags(bool toHero);
 	bool useSkill(int id);
-	int heroStat(int stat) const;
+	int _health, _stamina, _mana;
+	int maxStat(int stat) const;
+	void setHeroStat(int stat, int value);
+	void useStamina(int amount);
+	void useMana(int amount);
+	void hurtHero(int amount);
+	void restHero(double part);
+	bool skillCheck(int stat, int difficulty, int bonus);
 	uint32_t heroCall(int slot, int offset, const uint32_t *a);
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;

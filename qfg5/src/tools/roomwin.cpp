@@ -7,7 +7,8 @@
 // animated and water ripples.
 // Click a character to look at or talk to them (C hides them). Talking can open a conversation menu: click a choice; a click elsewhere or
 // Escape drops the menu. I opens the pack: picking an item takes it in hand, the next left click uses it on a character or thing
-// (right click or Escape puts it away). F5 saves the game (roomwin.sav in the current directory) and F9 loads it. Shops list their wares as a menu too; G gives the hero 100 drachmas to try them with. While a room holds the input for a scene, clicks do nothing.
+// (right click or Escape puts it away). F5 saves the game (roomwin.sav in the current directory) and F9 loads it. H prints the hero's
+// statistics on the console. Shops list their wares as a menu too; G gives the hero 100 drachmas to try them with. While a room holds the input for a scene, clicks do nothing.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue). The rooms' sound effects and the music are played; S turns all sound off and on.
 //
@@ -21,7 +22,7 @@
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
 // "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "pack",
-// "use id x y" (that item on what is at x y), "save file", "load file",
+// "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
 // "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../audio.h"
 #include "../caption.h"
@@ -864,6 +865,16 @@ struct Viewer {
 		return text;
 	}
 
+	/// The hero's statistics, on the console.
+	void printHero() const {
+		static const char *const kNames[] = {"Strength", "Intelligence", "Agility", "Vitality", "Luck", "Honor", "Offense", "Defense", "Magic",
+			"Climbing", "Acrobatics", "Throwing", "Stealth", "Lock Picking", "Pickpocket", "Swimming", "Health", "Stamina", "Mana"};
+		for (int i = 0; i < 19; i++)
+			if (engine->heroStat(i))
+				printf("  %s %d\n", kNames[i], engine->heroStat(i));
+		printf("  %d drachmas, %d in the bank\n", engine->inventory().money(), engine->inventory().savings);
+	}
+
 	/// For script output.
 	void printMenu() const {
 		for (size_t i = 0; i < menuItems.size(); i++)
@@ -1318,6 +1329,8 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if ((!strcmp(word, "save") || !strcmp(word, "load")) && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
 			const bool ok = word[0] == 's' ? v.saveGame(file) : v.loadGame(file);
 			printf("%s %s: %s\n", word, file, ok ? "done" : "failed");
+		} else if (!strcmp(word, "hero")) {
+			v.printHero();
 		} else if (!strcmp(word, "pack")) {
 			v.openPack();
 			v.printMenu();
@@ -1521,6 +1534,8 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		} else if (wparam == VK_F9) {
 			printf("load: %s\n", v.loadGame(kSaveFile) ? "done" : "failed");
 			redraw(hwnd);
+		} else if (wparam == 'H') {
+			v.printHero();
 		} else if (wparam == 'I') {
 			if (v.packOpen)
 				v.closeMenu();

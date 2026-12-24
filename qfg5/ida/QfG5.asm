@@ -152783,12 +152783,13 @@ sub_461E90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x08
 
-sub_461F50      proc near               ; DATA XREF: .rdata:0050A428↓o
+QGHeroChar_GetMana proc near            ; DATA XREF: .rdata:0050A428↓o
                                         ; .rdata:005108D8↓o
                 mov     eax, [ecx+54h]
                 retn
-sub_461F50      endp
+QGHeroChar_GetMana endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -304615,8 +304616,8 @@ sub_4C1ED0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4C1F10      proc near               ; CODE XREF: sub_4C3CD0+272↓p
-                                        ; sub_4C3CD0+287↓p ...
+sub_4C1F10      proc near               ; CODE XREF: QGHeroChar_ModifyStat+272↓p
+                                        ; QGHeroChar_ModifyStat+287↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -305483,9 +305484,10 @@ sub_4C2630      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x20(double nights): stamina +8*max, health +max, mana +max, each times nights
 
-; int __stdcall sub_4C2680(double)
-sub_4C2680      proc near               ; DATA XREF: .rdata:0050A440↓o
+; int __stdcall QGHeroChar_Rest(double)
+QGHeroChar_Rest proc near               ; DATA XREF: .rdata:0050A440↓o
                                         ; .rdata:005108F0↓o
 
 var_4           = dword ptr -4
@@ -305519,7 +305521,7 @@ arg_0           = qword ptr  4
                 test    ecx, ecx
                 jnz     short loc_4C26E4
 
-loc_4C26CA:                             ; CODE XREF: sub_4C2680+3E↑j
+loc_4C26CA:                             ; CODE XREF: QGHeroChar_Rest+3E↑j
                 mov     edx, [esi+14h]
                 mov     eax, [esi+8]
                 lea     ecx, [eax+edx*2]
@@ -305530,7 +305532,7 @@ loc_4C26CA:                             ; CODE XREF: sub_4C2680+3E↑j
                 add     edx, ecx
                 mov     [esi+48h], edx
 
-loc_4C26E4:                             ; CODE XREF: sub_4C2680+48↑j
+loc_4C26E4:                             ; CODE XREF: QGHeroChar_Rest+48↑j
                 fild    dword ptr [esi+48h]
                 fmul    [esp+0Ch+arg_0]
                 call    __ftol
@@ -305553,10 +305555,10 @@ loc_4C26E4:                             ; CODE XREF: sub_4C2680+48↑j
                 jmp     short loc_4C2724
 ; ---------------------------------------------------------------------------
 
-loc_4C271C:                             ; CODE XREF: sub_4C2680+80↑j
+loc_4C271C:                             ; CODE XREF: QGHeroChar_Rest+80↑j
                 mov     [esp+0Ch+var_4], 0
 
-loc_4C2724:                             ; CODE XREF: sub_4C2680+9A↑j
+loc_4C2724:                             ; CODE XREF: QGHeroChar_Rest+9A↑j
                 fild    [esp+0Ch+var_4]
                 push    0
                 fmul    [esp+10h+arg_0]
@@ -305570,7 +305572,7 @@ loc_4C2724:                             ; CODE XREF: sub_4C2680+9A↑j
                 pop     esi
                 pop     ecx
                 retn    8
-sub_4C2680      endp
+QGHeroChar_Rest endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306665,8 +306667,9 @@ sub_4C3100      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x1C(blow*): health -= blow[1] (negative heals, halved on a game option); Vitality +(|amount|+7)/8
 
-sub_4C3170      proc near               ; DATA XREF: .rdata:0050A43C↓o
+QGHeroChar_Damage proc near             ; DATA XREF: .rdata:0050A43C↓o
 
 arg_0           = dword ptr  4
 
@@ -306683,8 +306686,8 @@ arg_0           = dword ptr  4
                 jz      short loc_4C3194
                 sar     edi, 1
 
-loc_4C3194:                             ; CODE XREF: sub_4C3170+E↑j
-                                        ; sub_4C3170+20↑j
+loc_4C3194:                             ; CODE XREF: QGHeroChar_Damage+E↑j
+                                        ; QGHeroChar_Damage+20↑j
                 mov     eax, edi
                 mov     ebx, [esi]
                 sar     eax, 1Fh
@@ -306707,7 +306710,7 @@ loc_4C3194:                             ; CODE XREF: sub_4C3170+E↑j
                 pop     esi
                 pop     ebx
                 retn    4
-sub_4C3170      endp
+QGHeroChar_Damage endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306739,8 +306742,9 @@ sub_4C31D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10(amount): SetMana(mana - amount); Intelligence +|amount|/8, Magic +|amount|/4
 
-sub_4C3200      proc near               ; DATA XREF: .rdata:0050A430↓o
+QGHeroChar_UseMana proc near            ; DATA XREF: .rdata:0050A430↓o
 
 arg_0           = dword ptr  4
 
@@ -306761,21 +306765,21 @@ arg_0           = dword ptr  4
                 jmp     short loc_4C3229
 ; ---------------------------------------------------------------------------
 
-loc_4C3227:                             ; CODE XREF: sub_4C3200+C↑j
-                                        ; sub_4C3200+1E↑j
+loc_4C3227:                             ; CODE XREF: QGHeroChar_UseMana+C↑j
+                                        ; QGHeroChar_UseMana+1E↑j
                 xor     ebp, ebp
 
-loc_4C3229:                             ; CODE XREF: sub_4C3200+25↑j
+loc_4C3229:                             ; CODE XREF: QGHeroChar_UseMana+25↑j
                 test    ebp, ebp
                 jz      short loc_4C3235
                 mov     eax, [esi+39Ch]
                 jmp     short loc_4C3238
 ; ---------------------------------------------------------------------------
 
-loc_4C3235:                             ; CODE XREF: sub_4C3200+2B↑j
+loc_4C3235:                             ; CODE XREF: QGHeroChar_UseMana+2B↑j
                 mov     eax, [esi+54h]
 
-loc_4C3238:                             ; CODE XREF: sub_4C3200+33↑j
+loc_4C3238:                             ; CODE XREF: QGHeroChar_UseMana+33↑j
                 mov     ebx, [esi]
                 sub     eax, edi
                 push    ebp
@@ -306802,7 +306806,7 @@ loc_4C3238:                             ; CODE XREF: sub_4C3200+33↑j
                 jmp     short loc_4C3287
 ; ---------------------------------------------------------------------------
 
-loc_4C3269:                             ; CODE XREF: sub_4C3200+4B↑j
+loc_4C3269:                             ; CODE XREF: QGHeroChar_UseMana+4B↑j
                 and     edx, 7
                 mov     ecx, esi
                 add     eax, edx
@@ -306818,7 +306822,7 @@ loc_4C3269:                             ; CODE XREF: sub_4C3200+4B↑j
                 sar     eax, 2
                 neg     eax
 
-loc_4C3287:                             ; CODE XREF: sub_4C3200+67↑j
+loc_4C3287:                             ; CODE XREF: QGHeroChar_UseMana+67↑j
                 push    eax
                 push    8
                 mov     ecx, esi
@@ -306833,22 +306837,23 @@ loc_4C3287:                             ; CODE XREF: sub_4C3200+67↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C329F:                             ; CODE XREF: sub_4C3200+90↑j
+loc_4C329F:                             ; CODE XREF: QGHeroChar_UseMana+90↑j
                 mov     eax, [esi+54h]
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    4
-sub_4C3200      endp
+QGHeroChar_UseMana endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18(amount, anim): Vitality +(amount+4)/8; a shortfall costs up to 5 health
 
-sub_4C32B0      proc near               ; DATA XREF: .rdata:0050A438↓o
+QGHeroChar_UseStamina proc near         ; DATA XREF: .rdata:0050A438↓o
 
 var_44          = dword ptr -44h
 var_40          = dword ptr -40h
@@ -306893,7 +306898,7 @@ arg_4           = dword ptr  8
                 and     esi, 8
                 add     esi, 4Ah ; 'J'
 
-loc_4C32F2:                             ; CODE XREF: sub_4C32B0+25↑j
+loc_4C32F2:                             ; CODE XREF: QGHeroChar_UseStamina+25↑j
                 mov     ebp, [esp+54h+arg_0]
                 test    ebp, ebp
                 jle     short loc_4C330A
@@ -306905,7 +306910,7 @@ loc_4C32F2:                             ; CODE XREF: sub_4C32B0+25↑j
                 mov     ecx, edi
                 call    dword ptr [edx+78h]
 
-loc_4C330A:                             ; CODE XREF: sub_4C32B0+48↑j
+loc_4C330A:                             ; CODE XREF: QGHeroChar_UseStamina+48↑j
                 mov     ebx, [edi+50h]
                 mov     eax, [edi]
                 sub     ebx, ebp
@@ -306921,7 +306926,7 @@ loc_4C330A:                             ; CODE XREF: sub_4C32B0+48↑j
                 jmp     loc_4C33FB
 ; ---------------------------------------------------------------------------
 
-loc_4C3336:                             ; CODE XREF: sub_4C32B0+6B↑j
+loc_4C3336:                             ; CODE XREF: QGHeroChar_UseStamina+6B↑j
                 xor     ebp, ebp
                 cmp     ebx, ebp
                 jge     loc_4C33FB
@@ -306931,10 +306936,10 @@ loc_4C3336:                             ; CODE XREF: sub_4C32B0+6B↑j
                 jmp     short loc_4C334E
 ; ---------------------------------------------------------------------------
 
-loc_4C334C:                             ; CODE XREF: sub_4C32B0+93↑j
+loc_4C334C:                             ; CODE XREF: QGHeroChar_UseStamina+93↑j
                 neg     ebx
 
-loc_4C334E:                             ; CODE XREF: sub_4C32B0+9A↑j
+loc_4C334E:                             ; CODE XREF: QGHeroChar_UseStamina+9A↑j
                 mov     [esp+54h+var_44], 0
                 mov     [esp+54h+var_40], 0
                 mov     [esp+54h+var_3C], 0
@@ -306975,8 +306980,8 @@ loc_4C334E:                             ; CODE XREF: sub_4C32B0+9A↑j
                 push    1
                 call    dword ptr [eax+0E0h]
 
-loc_4C33FB:                             ; CODE XREF: sub_4C32B0+81↑j
-                                        ; sub_4C32B0+8A↑j ...
+loc_4C33FB:                             ; CODE XREF: QGHeroChar_UseStamina+81↑j
+                                        ; QGHeroChar_UseStamina+8A↑j ...
                 mov     eax, [edi+50h]
                 mov     ecx, [esp+54h+var_C]
                 pop     edi
@@ -306987,7 +306992,7 @@ loc_4C33FB:                             ; CODE XREF: sub_4C32B0+81↑j
                 add     esp, 44h
                 retn    8
 ; } // starts at 4C32B0
-sub_4C32B0      endp
+QGHeroChar_UseStamina endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -307959,8 +307964,9 @@ QGHeroChar_AwardStat endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x00(stat, value): what worn equipment adds to or takes from a stat
 
-sub_4C3CD0      proc near               ; DATA XREF: .rdata:QGHeroChar_vtbl↓o
+QGHeroChar_ModifyStat proc near         ; DATA XREF: .rdata:QGHeroChar_vtbl↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -307979,7 +307985,7 @@ arg_4           = dword ptr  8
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3CED:                             ; CODE XREF: sub_4C3CD0+14↑j
+loc_4C3CED:                             ; CODE XREF: QGHeroChar_ModifyStat+14↑j
                 mov     ecx, [esp+8+arg_0]
                 push    ebp
                 cmp     ecx, 0Ch        ; switch 13 cases
@@ -307988,7 +307994,7 @@ loc_4C3CED:                             ; CODE XREF: sub_4C3CD0+14↑j
                 jmp     ds:jpt_4C3CFC[ecx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C3D03:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3D03:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 0
                 mov     ecx, [ecx+20h]
@@ -307998,8 +308004,8 @@ loc_4C3D03:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jnz     short loc_4C3D1C
                 add     edi, 32h ; '2'
 
-loc_4C3D1C:                             ; CODE XREF: sub_4C3CD0+3E↑j
-                                        ; sub_4C3CD0+47↑j
+loc_4C3D1C:                             ; CODE XREF: QGHeroChar_ModifyStat+3E↑j
+                                        ; QGHeroChar_ModifyStat+47↑j
                 mov     edx, [eax-10h]
                 lea     ecx, [eax-10h]
                 push    18CE6h
@@ -308014,7 +308020,7 @@ loc_4C3D1C:                             ; CODE XREF: sub_4C3CD0+3E↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3D41:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3D41:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 2
                 mov     eax, [ecx+18h]
@@ -308027,13 +308033,13 @@ loc_4C3D41:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jmp     short loc_4C3D67
 ; ---------------------------------------------------------------------------
 
-loc_4C3D5D:                             ; CODE XREF: sub_4C3CD0+86↑j
+loc_4C3D5D:                             ; CODE XREF: QGHeroChar_ModifyStat+86↑j
                 cmp     eax, 18AF1h
                 jnz     short loc_4C3D67
                 sub     edi, 14h
 
-loc_4C3D67:                             ; CODE XREF: sub_4C3CD0+7C↑j
-                                        ; sub_4C3CD0+8B↑j ...
+loc_4C3D67:                             ; CODE XREF: QGHeroChar_ModifyStat+7C↑j
+                                        ; QGHeroChar_ModifyStat+8B↑j ...
                 mov     eax, [ecx+1Ch]
                 test    eax, eax
                 jz      short loc_4C3D82
@@ -308043,11 +308049,11 @@ loc_4C3D67:                             ; CODE XREF: sub_4C3CD0+7C↑j
                 cmp     eax, 18AF4h
                 jnz     short loc_4C3D82
 
-loc_4C3D7F:                             ; CODE XREF: sub_4C3CD0+A6↑j
+loc_4C3D7F:                             ; CODE XREF: QGHeroChar_ModifyStat+A6↑j
                 sub     edi, 14h
 
-loc_4C3D82:                             ; CODE XREF: sub_4C3CD0+9C↑j
-                                        ; sub_4C3CD0+AD↑j
+loc_4C3D82:                             ; CODE XREF: QGHeroChar_ModifyStat+9C↑j
+                                        ; QGHeroChar_ModifyStat+AD↑j
                 mov     eax, [ecx+14h]
                 test    eax, eax
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
@@ -308061,13 +308067,13 @@ loc_4C3D82:                             ; CODE XREF: sub_4C3CD0+9C↑j
                 cmp     eax, 18B74h
                 jnz     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 
-loc_4C3DB0:                             ; CODE XREF: sub_4C3CD0+C5↑j
-                                        ; sub_4C3CD0+CC↑j ...
+loc_4C3DB0:                             ; CODE XREF: QGHeroChar_ModifyStat+C5↑j
+                                        ; QGHeroChar_ModifyStat+CC↑j ...
                 sub     edi, 14h
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3DB8:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3DB8:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 8
                 mov     eax, [ecx+20h]
@@ -308077,8 +308083,8 @@ loc_4C3DB8:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jnz     short loc_4C3DD1
                 add     edi, 32h ; '2'
 
-loc_4C3DD1:                             ; CODE XREF: sub_4C3CD0+F3↑j
-                                        ; sub_4C3CD0+FC↑j
+loc_4C3DD1:                             ; CODE XREF: QGHeroChar_ModifyStat+F3↑j
+                                        ; QGHeroChar_ModifyStat+FC↑j
                 mov     eax, [ecx+18h]
                 test    eax, eax
                 jz      short loc_4C3DF1
@@ -308089,13 +308095,13 @@ loc_4C3DD1:                             ; CODE XREF: sub_4C3CD0+F3↑j
                 jmp     short loc_4C3DF1
 ; ---------------------------------------------------------------------------
 
-loc_4C3DE7:                             ; CODE XREF: sub_4C3CD0+110↑j
+loc_4C3DE7:                             ; CODE XREF: QGHeroChar_ModifyStat+110↑j
                 cmp     eax, 18AF1h
                 jnz     short loc_4C3DF1
                 sub     edi, 1Eh
 
-loc_4C3DF1:                             ; CODE XREF: sub_4C3CD0+106↑j
-                                        ; sub_4C3CD0+115↑j ...
+loc_4C3DF1:                             ; CODE XREF: QGHeroChar_ModifyStat+106↑j
+                                        ; QGHeroChar_ModifyStat+115↑j ...
                 mov     eax, [ecx+1Ch]
                 test    eax, eax
                 jz      short loc_4C3E0C
@@ -308105,11 +308111,11 @@ loc_4C3DF1:                             ; CODE XREF: sub_4C3CD0+106↑j
                 cmp     eax, 18AF4h
                 jnz     short loc_4C3E0C
 
-loc_4C3E09:                             ; CODE XREF: sub_4C3CD0+130↑j
+loc_4C3E09:                             ; CODE XREF: QGHeroChar_ModifyStat+130↑j
                 sub     edi, 14h
 
-loc_4C3E0C:                             ; CODE XREF: sub_4C3CD0+126↑j
-                                        ; sub_4C3CD0+137↑j
+loc_4C3E0C:                             ; CODE XREF: QGHeroChar_ModifyStat+126↑j
+                                        ; QGHeroChar_ModifyStat+137↑j
                 mov     eax, [ecx+14h]
                 test    eax, eax
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
@@ -308126,7 +308132,7 @@ loc_4C3E0C:                             ; CODE XREF: sub_4C3CD0+126↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3E42:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3E42:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     eax, g_inventory ; jumptable 004C3CFC case 4
                 mov     eax, [eax+20h]
@@ -308138,7 +308144,7 @@ loc_4C3E42:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3E67:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3E67:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 12
                 mov     eax, [ecx+20h]
@@ -308148,8 +308154,8 @@ loc_4C3E67:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jnz     short loc_4C3E80
                 add     edi, 32h ; '2'
 
-loc_4C3E80:                             ; CODE XREF: sub_4C3CD0+1A2↑j
-                                        ; sub_4C3CD0+1AB↑j
+loc_4C3E80:                             ; CODE XREF: QGHeroChar_ModifyStat+1A2↑j
+                                        ; QGHeroChar_ModifyStat+1AB↑j
                 mov     eax, [ecx+18h]
                 test    eax, eax
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
@@ -308157,20 +308163,20 @@ loc_4C3E80:                             ; CODE XREF: sub_4C3CD0+1A2↑j
                 cmp     eax, 18AF0h
                 jnz     short loc_4C3E9D
 
-loc_4C3E95:                             ; CODE XREF: sub_4C3CD0+14F↑j
-                                        ; sub_4C3CD0+156↑j ...
+loc_4C3E95:                             ; CODE XREF: QGHeroChar_ModifyStat+14F↑j
+                                        ; QGHeroChar_ModifyStat+156↑j ...
                 sub     edi, 3Ch ; '<'
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3E9D:                             ; CODE XREF: sub_4C3CD0+1C3↑j
+loc_4C3E9D:                             ; CODE XREF: QGHeroChar_ModifyStat+1C3↑j
                 cmp     eax, 18AF1h
                 jnz     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
                 sub     edi, 1Eh
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3EB0:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3EB0:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 10
                 mov     eax, [ecx+18h]
@@ -308183,13 +308189,13 @@ loc_4C3EB0:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 jmp     short loc_4C3ED6
 ; ---------------------------------------------------------------------------
 
-loc_4C3ECC:                             ; CODE XREF: sub_4C3CD0+1F5↑j
+loc_4C3ECC:                             ; CODE XREF: QGHeroChar_ModifyStat+1F5↑j
                 cmp     eax, 18AF1h
                 jnz     short loc_4C3ED6
                 sub     edi, 28h ; '('
 
-loc_4C3ED6:                             ; CODE XREF: sub_4C3CD0+1EB↑j
-                                        ; sub_4C3CD0+1FA↑j ...
+loc_4C3ED6:                             ; CODE XREF: QGHeroChar_ModifyStat+1EB↑j
+                                        ; QGHeroChar_ModifyStat+1FA↑j ...
                 mov     eax, [ecx+1Ch]
                 test    eax, eax
                 jz      short loc_4C3EF1
@@ -308199,11 +308205,11 @@ loc_4C3ED6:                             ; CODE XREF: sub_4C3CD0+1EB↑j
                 cmp     eax, 18AF4h
                 jnz     short loc_4C3EF1
 
-loc_4C3EEE:                             ; CODE XREF: sub_4C3CD0+215↑j
+loc_4C3EEE:                             ; CODE XREF: QGHeroChar_ModifyStat+215↑j
                 sub     edi, 28h ; '('
 
-loc_4C3EF1:                             ; CODE XREF: sub_4C3CD0+20B↑j
-                                        ; sub_4C3CD0+21C↑j
+loc_4C3EF1:                             ; CODE XREF: QGHeroChar_ModifyStat+20B↑j
+                                        ; QGHeroChar_ModifyStat+21C↑j
                 mov     eax, [ecx+14h]
                 test    eax, eax
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
@@ -308217,13 +308223,13 @@ loc_4C3EF1:                             ; CODE XREF: sub_4C3CD0+20B↑j
                 cmp     eax, 18B74h
                 jnz     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 
-loc_4C3F1F:                             ; CODE XREF: sub_4C3CD0+234↑j
-                                        ; sub_4C3CD0+23B↑j ...
+loc_4C3F1F:                             ; CODE XREF: QGHeroChar_ModifyStat+234↑j
+                                        ; QGHeroChar_ModifyStat+23B↑j ...
                 sub     edi, 64h ; 'd'
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3F27:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3F27:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 6
                 mov     eax, [ecx+20h]
@@ -308237,8 +308243,8 @@ loc_4C3F27:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 call    sub_4C1F10
                 add     edi, eax
 
-loc_4C3F49:                             ; CODE XREF: sub_4C3CD0+262↑j
-                                        ; sub_4C3CD0+26B↑j
+loc_4C3F49:                             ; CODE XREF: QGHeroChar_ModifyStat+262↑j
+                                        ; QGHeroChar_ModifyStat+26B↑j
                 mov     edx, g_inventory
                 push    0
                 mov     ecx, esi
@@ -308249,7 +308255,7 @@ loc_4C3F49:                             ; CODE XREF: sub_4C3CD0+262↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3F63:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C3F63:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 11
                 mov     eax, [ecx+20h]
@@ -308264,8 +308270,8 @@ loc_4C3F63:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 mov     ecx, g_inventory
                 add     edi, eax
 
-loc_4C3F8B:                             ; CODE XREF: sub_4C3CD0+29E↑j
-                                        ; sub_4C3CD0+2A7↑j
+loc_4C3F8B:                             ; CODE XREF: QGHeroChar_ModifyStat+29E↑j
+                                        ; QGHeroChar_ModifyStat+2A7↑j
                 mov     ebx, [ecx+14h]
                 mov     ebp, [ecx+10h]
                 test    ebx, ebx
@@ -308290,11 +308296,11 @@ loc_4C3F8B:                             ; CODE XREF: sub_4C3CD0+29E↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C3FCE:                             ; CODE XREF: sub_4C3CD0+2D0↑j
-                                        ; sub_4C3CD0+2D6↑j
+loc_4C3FCE:                             ; CODE XREF: QGHeroChar_ModifyStat+2D0↑j
+                                        ; QGHeroChar_ModifyStat+2D6↑j
                 mov     ecx, g_inventory
 
-loc_4C3FD4:                             ; CODE XREF: sub_4C3CD0+2C3↑j
+loc_4C3FD4:                             ; CODE XREF: QGHeroChar_ModifyStat+2C3↑j
                 test    ebp, ebp
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
                 mov     eax, [ebp+14h]
@@ -308313,7 +308319,7 @@ loc_4C3FD4:                             ; CODE XREF: sub_4C3CD0+2C3↑j
                 jmp     def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
 ; ---------------------------------------------------------------------------
 
-loc_4C4008:                             ; CODE XREF: sub_4C3CD0+2C↑j
+loc_4C4008:                             ; CODE XREF: QGHeroChar_ModifyStat+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
                 mov     ecx, g_inventory ; jumptable 004C3CFC case 7
                 mov     eax, [ecx+20h]
@@ -308327,8 +308333,8 @@ loc_4C4008:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 call    sub_4C1F10
                 add     edi, eax
 
-loc_4C402A:                             ; CODE XREF: sub_4C3CD0+343↑j
-                                        ; sub_4C3CD0+34C↑j
+loc_4C402A:                             ; CODE XREF: QGHeroChar_ModifyStat+343↑j
+                                        ; QGHeroChar_ModifyStat+34C↑j
                 mov     edx, g_inventory
                 push    0
                 mov     ecx, esi
@@ -308357,10 +308363,10 @@ loc_4C402A:                             ; CODE XREF: sub_4C3CD0+343↑j
                 jmp     short loc_4C4079
 ; ---------------------------------------------------------------------------
 
-loc_4C4077:                             ; CODE XREF: sub_4C3CD0+3A0↑j
+loc_4C4077:                             ; CODE XREF: QGHeroChar_ModifyStat+3A0↑j
                 xor     ecx, ecx
 
-loc_4C4079:                             ; CODE XREF: sub_4C3CD0+3A5↑j
+loc_4C4079:                             ; CODE XREF: QGHeroChar_ModifyStat+3A5↑j
                 mov     edx, [ecx]
                 push    18CE1h
                 call    dword ptr [edx+8]
@@ -308384,8 +308390,8 @@ loc_4C4079:                             ; CODE XREF: sub_4C3CD0+3A5↑j
                 sub     edx, ecx
                 add     edi, edx
 
-def_4C3CFC:                             ; CODE XREF: sub_4C3CD0+26↑j
-                                        ; sub_4C3CD0+2C↑j ...
+def_4C3CFC:                             ; CODE XREF: QGHeroChar_ModifyStat+26↑j
+                                        ; QGHeroChar_ModifyStat+2C↑j ...
                 test    edi, edi        ; jumptable 004C3CFC default case, cases 1,3,5,9
                 jg      short loc_4C40C3
                 mov     eax, [esp+10h+arg_4]
@@ -308394,18 +308400,18 @@ def_4C3CFC:                             ; CODE XREF: sub_4C3CD0+26↑j
                 jle     short loc_4C40C3
                 mov     edi, 1
 
-loc_4C40C3:                             ; CODE XREF: sub_4C3CD0+3E2↑j
-                                        ; sub_4C3CD0+3EC↑j
+loc_4C40C3:                             ; CODE XREF: QGHeroChar_ModifyStat+3E2↑j
+                                        ; QGHeroChar_ModifyStat+3EC↑j
                 pop     ebx
                 mov     eax, edi
                 pop     ebp
                 pop     edi
                 pop     esi
                 retn    8
-sub_4C3CD0      endp
+QGHeroChar_ModifyStat endp
 
 ; ---------------------------------------------------------------------------
-jpt_4C3CFC      dd offset loc_4C3D03    ; DATA XREF: sub_4C3CD0+2C↑r
+jpt_4C3CFC      dd offset loc_4C3D03    ; DATA XREF: QGHeroChar_ModifyStat+2C↑r
                 dd offset def_4C3CFC    ; jump table for switch statement
                 dd offset loc_4C3D41
                 dd offset def_4C3CFC
@@ -309041,9 +309047,9 @@ sub_4C4610      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x68: 16 case switch with random rolls (g_app vtbl+8) on another object (arg) - combat/stat roll? 43 uses / 14 DLLs
+; slot +0x68(stat, difficulty, bonus): difficulty <= 0 is Random(400)+100+difficulty; costs stamina by stat, adds Random(50) if a Luck check passes (stats 8..15), teaches by stat; ported in src/roomhero.cpp
 
-QGHeroChar_v068 proc near               ; DATA XREF: .rdata:0050A488↓o
+QGHeroChar_SkillCheck proc near         ; DATA XREF: .rdata:0050A488↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -309074,7 +309080,7 @@ arg_8           = dword ptr  0Ch
                 lea     ecx, [edi+eax+64h]
                 mov     [esp+10h+arg_4], ecx
 
-loc_4C467D:                             ; CODE XREF: QGHeroChar_v068+33↑j
+loc_4C467D:                             ; CODE XREF: QGHeroChar_SkillCheck+33↑j
                 mov     edi, [esi]
                 push    ebp
                 push    ebx
@@ -309086,24 +309092,24 @@ loc_4C467D:                             ; CODE XREF: QGHeroChar_v068+33↑j
                 jmp     ds:jpt_4C468C[ebx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C4693:                             ; CODE XREF: QGHeroChar_v068+5C↑j
+loc_4C4693:                             ; CODE XREF: QGHeroChar_SkillCheck+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 64h ; 'd'  ; jumptable 004C468C cases 0,3,9,10,13,14
                 jmp     short loc_4C46A6
 ; ---------------------------------------------------------------------------
 
-loc_4C469A:                             ; CODE XREF: QGHeroChar_v068+5C↑j
+loc_4C469A:                             ; CODE XREF: QGHeroChar_SkillCheck+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 0C8h       ; jumptable 004C468C cases 6,11,15
                 jmp     short loc_4C46A6
 ; ---------------------------------------------------------------------------
 
-loc_4C46A1:                             ; CODE XREF: QGHeroChar_v068+5C↑j
+loc_4C46A1:                             ; CODE XREF: QGHeroChar_SkillCheck+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 190h       ; jumptable 004C468C cases 2,7,8,12
 
-loc_4C46A6:                             ; CODE XREF: QGHeroChar_v068+68↑j
-                                        ; QGHeroChar_v068+6F↑j
+loc_4C46A6:                             ; CODE XREF: QGHeroChar_SkillCheck+68↑j
+                                        ; QGHeroChar_SkillCheck+6F↑j
                 lea     ecx, [eax+eax]
                 mov     eax, [esp+10h+arg_4]
                 push    0
@@ -309115,8 +309121,8 @@ loc_4C46A6:                             ; CODE XREF: QGHeroChar_v068+68↑j
                 push    eax
                 call    dword ptr [edi+18h]
 
-def_4C468C:                             ; CODE XREF: QGHeroChar_v068+5A↑j
-                                        ; QGHeroChar_v068+5C↑j
+def_4C468C:                             ; CODE XREF: QGHeroChar_SkillCheck+5A↑j
+                                        ; QGHeroChar_SkillCheck+5C↑j
                                         ; DATA XREF: ...
                 cmp     ebx, 7          ; jumptable 004C468C default case, cases 1,4,5
                 jle     short loc_4C46DF
@@ -309133,8 +309139,8 @@ def_4C468C:                             ; CODE XREF: QGHeroChar_v068+5A↑j
                 call    dword ptr [edx+8]
                 add     ebp, eax
 
-loc_4C46DF:                             ; CODE XREF: QGHeroChar_v068+8F↑j
-                                        ; QGHeroChar_v068+9E↑j
+loc_4C46DF:                             ; CODE XREF: QGHeroChar_SkillCheck+8F↑j
+                                        ; QGHeroChar_SkillCheck+9E↑j
                 mov     edx, [esp+10h+arg_4]
                 xor     eax, eax
                 cmp     ebp, edx
@@ -309146,7 +309152,7 @@ loc_4C46DF:                             ; CODE XREF: QGHeroChar_v068+8F↑j
                 jmp     ds:jpt_4C46F6[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C46FD:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C46FD:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 6
                 push    14h
@@ -309158,7 +309164,7 @@ loc_4C46FD:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C470E:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C470E:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 7,12
                 push    14h
@@ -309170,7 +309176,7 @@ loc_4C470E:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C471F:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C471F:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 13,14
                 push    19h
@@ -309182,7 +309188,7 @@ loc_4C471F:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C4730:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C4730:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 11
                 push    1Eh
@@ -309194,7 +309200,7 @@ loc_4C4730:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C4741:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C4741:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 9,15
                 push    14h
@@ -309205,7 +309211,7 @@ loc_4C4741:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 jmp     short loc_4C4765
 ; ---------------------------------------------------------------------------
 
-loc_4C4750:                             ; CODE XREF: QGHeroChar_v068+C6↑j
+loc_4C4750:                             ; CODE XREF: QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 10
                 push    0Fh
@@ -309218,16 +309224,16 @@ loc_4C4750:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                 call    ebp
                 push    8
 
-loc_4C4765:                             ; CODE XREF: QGHeroChar_v068+11E↑j
+loc_4C4765:                             ; CODE XREF: QGHeroChar_SkillCheck+11E↑j
                 push    3
 
-loc_4C4767:                             ; CODE XREF: QGHeroChar_v068+DC↑j
-                                        ; QGHeroChar_v068+ED↑j ...
+loc_4C4767:                             ; CODE XREF: QGHeroChar_SkillCheck+DC↑j
+                                        ; QGHeroChar_SkillCheck+ED↑j ...
                 mov     ecx, esi
                 call    ebp
 
-def_4C46F6:                             ; CODE XREF: QGHeroChar_v068+C4↑j
-                                        ; QGHeroChar_v068+C6↑j
+def_4C46F6:                             ; CODE XREF: QGHeroChar_SkillCheck+C4↑j
+                                        ; QGHeroChar_SkillCheck+C6↑j
                                         ; DATA XREF: ...
                 cmp     ebx, 6          ; jumptable 004C46F6 default case, case 8
                 jz      short loc_4C47D5
@@ -309251,7 +309257,7 @@ def_4C46F6:                             ; CODE XREF: QGHeroChar_v068+C4↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4797:                             ; CODE XREF: QGHeroChar_v068+152↑j
+loc_4C4797:                             ; CODE XREF: QGHeroChar_SkillCheck+152↑j
                 cmp     ebx, 0Eh
                 jnz     short loc_4C47AF
                 push    3Ch ; '<'
@@ -309266,7 +309272,7 @@ loc_4C4797:                             ; CODE XREF: QGHeroChar_v068+152↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47AF:                             ; CODE XREF: QGHeroChar_v068+16A↑j
+loc_4C47AF:                             ; CODE XREF: QGHeroChar_SkillCheck+16A↑j
                 push    28h ; '('
                 push    ebx
                 mov     ecx, esi
@@ -309279,8 +309285,8 @@ loc_4C47AF:                             ; CODE XREF: QGHeroChar_v068+16A↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47C2:                             ; CODE XREF: QGHeroChar_v068+148↑j
-                                        ; QGHeroChar_v068+14D↑j
+loc_4C47C2:                             ; CODE XREF: QGHeroChar_SkillCheck+148↑j
+                                        ; QGHeroChar_SkillCheck+14D↑j
                 push    1Eh
                 push    ebx
                 mov     ecx, esi
@@ -309293,8 +309299,8 @@ loc_4C47C2:                             ; CODE XREF: QGHeroChar_v068+148↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47D5:                             ; CODE XREF: QGHeroChar_v068+13E↑j
-                                        ; QGHeroChar_v068+143↑j
+loc_4C47D5:                             ; CODE XREF: QGHeroChar_SkillCheck+13E↑j
+                                        ; QGHeroChar_SkillCheck+143↑j
                 push    14h
                 push    ebx
                 mov     ecx, esi
@@ -309307,8 +309313,8 @@ loc_4C47D5:                             ; CODE XREF: QGHeroChar_v068+13E↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47E8:                             ; CODE XREF: QGHeroChar_v068+C↑j
-                                        ; QGHeroChar_v068+15↑j ...
+loc_4C47E8:                             ; CODE XREF: QGHeroChar_SkillCheck+C↑j
+                                        ; QGHeroChar_SkillCheck+15↑j ...
                 pop     edi
                 mov     [esp+0Ch+arg_4], 0
                 mov     eax, [esp+0Ch+arg_4]
@@ -309316,11 +309322,11 @@ loc_4C47E8:                             ; CODE XREF: QGHeroChar_v068+C↑j
                 pop     ebp
                 pop     ebx
                 retn    0Ch
-QGHeroChar_v068 endp
+QGHeroChar_SkillCheck endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: QGHeroChar_v068+5C↑r
+jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: QGHeroChar_SkillCheck+5C↑r
                 dd offset def_4C468C    ; jump table for switch statement
                 dd offset loc_4C46A1
                 dd offset loc_4C4693
@@ -309336,7 +309342,7 @@ jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: QGHeroChar_v068+5C↑r
                 dd offset loc_4C4693
                 dd offset loc_4C4693
                 dd offset loc_4C469A
-jpt_4C46F6      dd offset loc_4C46FD    ; DATA XREF: QGHeroChar_v068+C6↑r
+jpt_4C46F6      dd offset loc_4C46FD    ; DATA XREF: QGHeroChar_SkillCheck+C6↑r
                 dd offset loc_4C470E    ; jump table for switch statement
                 dd offset def_4C46F6
                 dd offset loc_4C4741
@@ -424062,7 +424068,7 @@ SEH_4C2EC0:                             ; DATA XREF: sub_4C2EC0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4C2EC0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4C32B0
+; START OF FUNCTION CHUNK FOR QGHeroChar_UseStamina
 
 loc_504740:                             ; DATA XREF: .rdata:stru_51FB78↓o
 ; __unwind { // SEH_4C32B0              ; void *
@@ -424075,11 +424081,11 @@ loc_504748:                             ; DATA XREF: .rdata:0051FB80↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4C32B0:                             ; DATA XREF: sub_4C32B0+8↑o
+SEH_4C32B0:                             ; DATA XREF: QGHeroChar_UseStamina+8↑o
                 mov     eax, offset stru_51FB58
                 jmp     ___CxxFrameHandler
 ; } // starts at 504740
-; END OF FUNCTION CHUNK FOR sub_4C32B0
+; END OF FUNCTION CHUNK FOR QGHeroChar_UseStamina
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C34E0
@@ -432263,17 +432269,18 @@ off_50A410      dd offset loc_462030    ; DATA XREF: sub_4616F0+1CE↑o
 off_50A418      dd offset loc_462060    ; DATA XREF: sub_4616F0+1C7↑o
                                         ; .text:00462069↑o ...
                 align 10h
-QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
+QGHeroChar_vtbl dd offset QGHeroChar_ModifyStat
+                                        ; DATA XREF: sub_4616F0+3E↑o
                                         ; sub_464FF0+37↑o ...
                                         ; QGHeroChar vtable (57 slots)
                 dd offset QGHeroChar_SetHealth
-                dd offset sub_461F50
+                dd offset QGHeroChar_GetMana
                 dd offset QGHeroChar_SetMana
-                dd offset sub_4C3200
+                dd offset QGHeroChar_UseMana
                 dd offset QGHeroChar_SetStamina
-                dd offset sub_4C32B0
-                dd offset sub_4C3170
-                dd offset sub_4C2680
+                dd offset QGHeroChar_UseStamina
+                dd offset QGHeroChar_Damage
+                dd offset QGHeroChar_Rest
                 dd offset QGHeroChar_GetBaseStat
                 dd offset QGHeroChar_GetStat
                 dd offset QGHeroChar_SetStat
@@ -432291,7 +432298,7 @@ QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C5C20
                 dd offset sub_461F90
                 dd offset sub_461FA0
-                dd offset QGHeroChar_v068
+                dd offset QGHeroChar_SkillCheck
                 dd offset sub_4C5050
                 dd offset sub_461F60
                 dd offset sub_4CB810
@@ -434902,7 +434909,7 @@ dbl_510778      dq 0.2                  ; DATA XREF: sub_4C2540+6↑r
 dbl_510780      dq -0.3                 ; DATA XREF: sub_4C2540+E↑r
 dbl_510788      dq 0.35                 ; DATA XREF: sub_4C2560+6↑r
 dbl_510790      dq -0.15                ; DATA XREF: sub_4C2560+E↑r
-dbl_510798      dq -8.0                 ; DATA XREF: sub_4C2680+20↑r
+dbl_510798      dq -8.0                 ; DATA XREF: QGHeroChar_Rest+20↑r
 dbl_5107A0      dq 0.0                  ; DATA XREF: sub_4C6000+A↑r
                                         ; sub_4C6080+9D↑r ...
 dbl_5107A8      dq 86400.0              ; DATA XREF: sub_4C2910+16D↑r
@@ -434943,13 +434950,13 @@ dbl_5108C8      dq 0.4                  ; DATA XREF: sub_4CB050+D6↑r
 off_5108D0      dd offset sub_4C1F40    ; DATA XREF: sub_4C1E40+13↑o
                                         ; sub_4C1EC0↑o
                 dd offset QGHeroChar_SetHealth
-                dd offset sub_461F50
+                dd offset QGHeroChar_GetMana
                 dd offset sub_4C2630
                 dd offset sub_4C2830
                 dd offset QGHeroChar_SetStamina
                 dd offset sub_4C2850
                 dd offset sub_4C2810
-                dd offset sub_4C2680
+                dd offset QGHeroChar_Rest
                 dd offset QGHeroChar_GetBaseStat
                 dd offset QGHeroChar_GetStat
                 dd offset QGHeroChar_SetStat
@@ -443123,7 +443130,7 @@ stru_51FB30     FuncInfoV1 <19930520h, 1, offset stru_51FB50, 0, 0, 0, 0>
 stru_51FB50     UnwindMapEntry <-1, offset loc_504720>
                                         ; DATA XREF: .rdata:stru_51FB30↑o
 stru_51FB58     FuncInfoV1 <19930520h, 2, offset stru_51FB78, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4C32B0:SEH_4C32B0↑o
+                                        ; DATA XREF: QGHeroChar_UseStamina:SEH_4C32B0↑o
                 align 8
 stru_51FB78     UnwindMapEntry <-1, offset loc_504740>
                                         ; DATA XREF: .rdata:stru_51FB58↑o

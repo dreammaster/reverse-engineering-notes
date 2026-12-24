@@ -70,6 +70,12 @@ Health (Strength + 2 Vitality) / 3, Stamina (Agility + Vitality) / 2, Mana (Inte
 `g_heroPresets` (0x547E50) holds 4 classes (fighter, magic user, paladin, thief) x 8 stages of the story x 16 stats; the
 first row of each class is taken as a new hero's values. No code reading the table was found, so that is an inference.
 
+Spending and checks: `UseStamina` (+0x18) and `UseMana` (+0x10) practise Vitality, or Intelligence and Magic; a stamina shortfall
+costs up to 5 health. `Rest(nights)` (+0x20) gives back 8 x the stamina limit, the health limit and the mana limit per night.
+The skill check (+0x68: stat, difficulty, bonus) draws a difficulty of 100..499 when none is given, costs
+`difficulty * 3 / (2 * effort) + 1` stamina (effort 100, 200 or 400 by stat; none for Intelligence, Luck, Honor), adds Random(50)
+from Magic on when a Luck check passes, succeeds when skill >= difficulty, and teaches the stat and its base stats either way.
+
 ## Clock, distances, positions
 
 `QGGame` +0x1D0 / +0x1D4 get and set day (+0x104), hour, minute, second (the double at +0xF8 is the seconds of the day).
