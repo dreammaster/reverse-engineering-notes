@@ -58,6 +58,14 @@ into case 0x100 (`sub_423E50`, `QGCharacter_PathMove`). Step 0x03 (command 0x107
 there. The port walks characters for 0x06 (`Game::walkActor`, along the walk mesh, playing the model's `WALK` cycle) and places
 them for 0x03.
 
+## Hero statistics
+
+`QGHeroChar` slots rooms use: +0x28 `GetStat(n)`, +0x58 class word (+0x160: fighter 1, magic user 2, thief 4, paladin 8),
++0x78 `AwardStat`, +0x80 `AwardPoints`, +0x90 the paladin bit, +0x98 / +0xC0 `UseSkill`. Stat `n` is named by message tree 160
+noun 101 cond `n + 8`: 0 Strength, 1 Intelligence, 2 Agility, 3 Vitality, 4 Luck, 5 Honor, 6 Offense, 7 Defense, 8 Magic,
+9 Climbing, 10 Acrobatics, 11 Throwing, 12 Stealth, 13 Lock Picking, 14 Pickpocket, 15 Swimming, 16 Health, 17 Stamina,
+18 Mana. The values a new hero starts with have not been located; `src/roomhero.cpp` says what the port assumes.
+
 ## QGSound
 
 0x28 bytes: G2Node base, `+0x1C` pointer to an *impl* (0x200 bytes via `sub_4BEE00`, or 0x174 via `sub_4BED10`; DirectSound

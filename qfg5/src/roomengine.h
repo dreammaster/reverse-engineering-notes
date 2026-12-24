@@ -6,13 +6,14 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: the hero's walking (the hero is simply there), combat, and the hero's statistics (every test of the hero answers as for a
- * fighter). Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
+ * What is not modelled: the hero's walking (the hero is simply there), combat, and health and the other things that change in play besides the
+ * statistics that grow by use. Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H
 #define QFG5_ROOMENGINE_H
 
 #include "game.h"
+#include "hero.h"
 #include "inventory.h"
 #include "mixer.h"
 #include "music.h"
@@ -68,6 +69,11 @@ public:
 	/* the story */
 	/// Forget everything: flags, time, inventory, message cursors.
 	void newGame();
+	/// The hero's class (Hero::kFighter and so on) with a new hero's statistics. A fighter until told otherwise; newGame() keeps the class.
+	void setHeroClass(uint32_t heroClass);
+	const Hero &heroStats() const {
+		return _stats;
+	}
 	/// What the hero carries; rooms look in it, add to it and take payment from it.
 	Inventory &inventory() {
 		return _inventory;
@@ -267,6 +273,12 @@ private:
 
 	uint32_t random(uint32_t n);
 	uint32_t jitter(uint32_t spec);
+
+	uint32_t _heroClass;
+	Hero _stats;
+	void syncHeroFlags(bool toHero);
+	bool useSkill(int id);
+	uint32_t heroCall(int slot, int offset, const uint32_t *a);
 
 	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);
 	std::string itemName(int item);

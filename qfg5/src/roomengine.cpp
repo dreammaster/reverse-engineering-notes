@@ -64,7 +64,7 @@ bool RoomEngine::testsResult(uint32_t a) const {
 }
 
 RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0), _app(0), _config(0), _hero(0), _player(0), _talk(0), _currentRoom(0), _view(0), _scene(0),
-	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0), _shop(0) {
+	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0), _shop(0), _heroClass(Hero::kFighter) {
 	newGame();
 }
 
@@ -177,6 +177,7 @@ void RoomEngine::newGame() {
 	_musicChannel = 1;
 	_cursors.clear();
 	_inventory = Inventory();
+	setHeroClass(_heroClass);
 	_clock = 0;
 	_rng[0] = 0x2545F491;
 	_rng[1] = 1;
@@ -206,7 +207,7 @@ void RoomEngine::setTimeOfDay(double seconds) {
 	writeDouble(_game + kGameTime, seconds);
 }
 
-/* "QG5S", version, the state words of the game object, the message cursors as tree, noun, verb, cond, next, the savings and the item stacks as
+/* "QG5S", version, the hero's class and statistics, the state words of the game object, the message cursors as tree, noun, verb, cond, next, the savings and the item stacks as
    id, count, kind. All 32 bit little endian. */
 std::vector<uint8_t> RoomEngine::saveState() const {
 	std::vector<uint8_t> out;
@@ -215,7 +216,15 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(2);
+	put(3);
+	put(_heroClass);
+	for (int i = 0; i < Hero::kNumStats; i++) {
+		put((uint32_t)_stats.value[i]);
+		put((uint32_t)_stats.experience[i]);
+	}
+	put((uint32_t)_stats.statTotal);
+	put((uint32_t)_stats.skillTotal);
+	put((uint32_t)_stats.specialUses);
 	for (uint32_t a = kGameFlags; a < kGameStateEnd; a += 4)
 		put(read32(_game + a));
 	std::map<std::vector<int>, int> cursors = _cursors;
@@ -251,8 +260,17 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		v |= (uint32_t)data[at++] << (8 * i);
 		return v;
 	};
-if (get() != 0x53354751 || get() != 2)
+if (get() != 0x53354751 || get() != 3)
 		return false;
+	const uint32_t heroClass = get();
+	Hero stats;
+	for (int i = 0; i < Hero::kNumStats; i++) {
+		stats.value[i] = (int)get();
+		stats.experience[i] = (int)get();
+	}
+	stats.statTotal = (int)get();
+	stats.skillTotal = (int)get();
+	stats.specialUses = (int)get();
 	uint32_t state[(kGameStateEnd - kGameFlags) / 4];
 	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
 		state[i] = get();
@@ -278,6 +296,14 @@ if (get() != 0x53354751 || get() != 2)
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
 	_cursors = cursors;
 	_inventory = inventory;
+	setHeroClass(heroClass);
+	for (int i = 0; i < Hero::kNumStats; i++) {
+		_stats.value[i] = stats.value[i];
+		_stats.experience[i] = stats.experience[i];
+	}
+	_stats.statTotal = stats.statTotal;
+	_stats.skillTotal = stats.skillTotal;
+	_stats.specialUses = stats.specialUses;
 	return true;
 }
 
@@ -1291,8 +1317,7 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		}
 		break;
 	case kVmHero:
-		// as for a fighter in good health who has nothing yet to tell the room
-		return ignore(cls, slot, 1);
+		return heroCall(slot, offset, a);
 	case kVmPlayerSub:
 		if (offset == 0xD8)
 			return _hero;

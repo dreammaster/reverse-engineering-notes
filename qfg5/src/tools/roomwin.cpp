@@ -1,4 +1,4 @@
-// roomwin <DATA dir> [panoId] [--script "commands"] [--quit-after ms]
+// roomwin <DATA dir> [panoId] [--class fighter|mage|thief|paladin] [--script "commands"] [--record file.wav] [--quit-after ms]
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
 // Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Each room runs the code of its DLL (roomengine.h): what clicks
@@ -1434,10 +1434,14 @@ int main(int argc, char **argv) {
 	std::string dataDir, script, recordPath;
 	uint32_t pano = 2100;
 	int quitAfter = 0;
+	uint32_t heroClass = Hero::kFighter;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--script") && i + 1 < argc)
 			script = argv[++i];
-		else if (!strcmp(argv[i], "--record") && i + 1 < argc)
+		else if (!strcmp(argv[i], "--class") && i + 1 < argc) {
+			const char *name = argv[++i];
+			heroClass = !strcmp(name, "mage") ? Hero::kMage : !strcmp(name, "thief") ? Hero::kThief : !strcmp(name, "paladin") ? Hero::kPaladin : Hero::kFighter;
+		} else if (!strcmp(argv[i], "--record") && i + 1 < argc)
 			recordPath = argv[++i];
 		else if (!strcmp(argv[i], "--quit-after") && i + 1 < argc)
 			quitAfter = atoi(argv[++i]);
@@ -1447,7 +1451,7 @@ int main(int argc, char **argv) {
 			pano = atoi(argv[i]);
 	}
 	if (dataDir.empty()) {
-		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--script \"commands\"] [--record file.wav] [--quit-after ms]\n");
+		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--script \"commands\"] [--class fighter|mage|thief|paladin] [--record file.wav] [--quit-after ms]\n");
 		return 2;
 	}
 	Viewer v;
@@ -1456,6 +1460,7 @@ int main(int argc, char **argv) {
 	v.echo = !script.empty();
 	if (!v.open(dataDir))
 		return 1;
+	v.engine->setHeroClass(heroClass);
 	std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);
 	if (it == v.panos.end()) {
 		fprintf(stderr, "no view %u\n", pano);

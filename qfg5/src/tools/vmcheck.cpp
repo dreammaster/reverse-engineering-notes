@@ -31,7 +31,7 @@ void settle(RoomEngine &engine, Totals &t, int ms) {
 
 int main(int argc, char **argv) {
 	if (argc < 2) {
-		fprintf(stderr, "usage: vmcheck <DATA directory> [-v] [-k] [room ...]\n");
+		fprintf(stderr, "usage: vmcheck <DATA directory> [-v] [-k] [-c class] [room ...]\n");
 		return 1;
 	}
 	const std::string data = argv[1];
@@ -42,12 +42,15 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	bool verbose = false, keep = false;
+	uint32_t heroClass = Hero::kFighter;
 	std::vector<int> wanted;
 	for (int i = 2; i < argc; i++) {
 		if (!strcmp(argv[i], "-v"))
 			verbose = true;
 		else if (!strcmp(argv[i], "-k"))
 			keep = true;
+		else if (!strcmp(argv[i], "-c") && i + 1 < argc)
+			heroClass = (uint32_t)atoi(argv[++i]);   // 1 fighter, 2 magic user, 4 thief, 8 paladin
 		else
 			wanted.push_back(atoi(argv[i]));
 	}
@@ -63,6 +66,7 @@ int main(int argc, char **argv) {
 	SpkTrees trees(&cdn, &hdn);
 	RoomEngine engine(&trees);
 	engine.traceCalls = verbose;
+	engine.setHeroClass(heroClass);
 	std::map<std::string, int> ignored;
 	Totals t = Totals();
 	for (const auto &r : rooms) {
