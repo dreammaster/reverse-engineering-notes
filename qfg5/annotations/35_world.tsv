@@ -18,3 +18,5 @@
 4D7F40	QGWorldMgr_Discard	-	drops a removed object from its room's list (?)
 4961B0	QGNet_SendPutItem	-	the request of QGWorldMgr_PutItem
 496070	QGNet_SendRemoveObject	-	the request of QGWorldMgr_RemoveObject
+4D7AE0	QGWorldValue_Set	-	slot +0x34 (value): sends the new number to the server
+4D7B60	QGWorldValue_Apply	-	slot +0x18: takes the number from a command's data (?)

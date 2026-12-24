@@ -3,8 +3,9 @@
 
 QGWorldMgr's builder (0x4D8830) is one long run of constructor calls. This runs it under the unicorn
 emulator with the constructors replaced by recorders, and writes what it made to src/world_data.inc:
-the pictures rooms move (QG2DObject), the characters standing in rooms, the items lying in them and
-the stock the new game puts in the inventory. No game text is recorded. Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
+the pictures rooms move (QG2DObject), the characters standing in rooms, the items lying in them, the
+numbers it keeps for them and the stock the new game puts in the inventory. No game text is recorded.
+Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
 """
 import os, struct, sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
@@ -215,6 +216,10 @@ def main():
             f.write("\t{%d, %d, %d, %d, %d, %d, %d, %d, %d},\n" %
                     (p["room"], p["a1"], p["a2"], p["tree"], max(tree, -1) or NAMES_TREE, noun, verb, cond, seq))
         # items lying in rooms: what, at which entry point and how many
+        f.write("};\n\n// the numbers the world keeps for its rooms: {id, first value}\n")
+        f.write("static const WorldValue kWorldValues[] = {\n")
+        for v in sorted((t["id"], signed(t["value"])) for t in things):
+            f.write("\t{%d, %d},\n" % v)
         f.write("};\n\n// {room, id, item, entry, count}\n")
         f.write("static const WorldItem kWorldItems[] = {\n")
         for p in sorted({(p["room"], p["a1"], p["a2"], p["name"], p["tree"]) for p in people if p["kind"] == "actor"}):

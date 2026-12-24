@@ -21,7 +21,12 @@ const VmSlot kSlots_FUNCTION[] = {{"StepDone", 0}};
 const VmSlot kSlots_TIMER[] = {{"destroy", 1}, {"unlink", 0}, {"Start", 1}};
 const VmSlot kSlots_REGIONS[] = {{"destroy", 1}, {"Region", 1}};
 const VmSlot kSlots_EMITTER[] = {{"destroy", 1}, {"unlink", 0}, {"Start", 7}, {"Stop", 0}};
-const VmClass kExtraClasses[] = {{"QGScriptAtom", kSlots_ATOM, 5}, {"engine function", kSlots_FUNCTION, 1}, {"looked up object", 0, 0}, {"unknown object", 0, 0}, {"QGTimer", kSlots_TIMER, 3}, {"walk regions", kSlots_REGIONS, 2}, {"effect emitter", kSlots_EMITTER, 4}};
+const VmSlot kSlots_VALUE[] = {{"destroy", 1}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0},
+	{"?", 0}, {"Set", 1}
+};
+const VmClass kExtraClasses[] = {{"QGScriptAtom", kSlots_ATOM, 5}, {"engine function", kSlots_FUNCTION, 1}, {"looked up object", 0, 0}, {"unknown object", 0, 0}, {"QGTimer", kSlots_TIMER, 3}, {"walk regions", kSlots_REGIONS, 2}, {"effect emitter", kSlots_EMITTER, 4},
+	{"world value", kSlots_VALUE, 14}
+};
 
 const VmClass &classOf(int cls) {
 	return cls < kVmClasses ? kClasses[cls] : kExtraClasses[cls - kVmClasses];

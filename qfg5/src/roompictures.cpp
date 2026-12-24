@@ -19,13 +19,17 @@ struct WorldPerson {
 struct WorldItem {
 	int room, id, item, entry, count;
 };
+struct WorldValue {
+	int id, value;
+};
 struct WorldStock {
 	int owner, item, count;
 };
 #include "world_data.inc"
 
 enum {
-	kHidden = 0x7FFF, kLastFrame = -1, kMaxViews = 10, kObjId = 0x24, kObjName = 0xC0, kItemModelBase = 0x18A24
+	kHidden = 0x7FFF, kLastFrame = -1, kMaxViews = 10, kObjId = 0x24, kObjName = 0xC0, kItemModelBase = 0x18A24,
+	kObjValueId = 0x14, kObjValue = 0x1C
 };
 
 /* What _gone holds: a character's id, or an item's id and the entry point it lay at. */
@@ -129,6 +133,18 @@ void RoomEngine::removeObject(uint32_t object) {
 	p->hidden = true;
 	if (Foe *f = foeOf(p->obj))
 		f->dead = true;
+}
+
+/* The numbers the world keeps for its rooms: objects of their own, which rooms find by id and read and write at +0x1C. */
+void RoomEngine::makeWorldValues() {
+	_values.clear();
+	for (const WorldValue &v : kWorldValues) {
+		const uint32_t o = persist(0x40);
+		write32(o, vtable(kVmValue));
+		write32(o + kObjValueId, (uint32_t)v.id);
+		write32(o + kObjValue, (uint32_t)v.value);
+		_values[(uint32_t)v.id] = o;
+	}
 }
 
 void RoomEngine::addWorldStock() {

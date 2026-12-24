@@ -340539,8 +340539,9 @@ sub_4D7AD0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x34 (value): sends the new number to the server
 
-sub_4D7AE0      proc near               ; DATA XREF: .rdata:00510EB4↓o
+QGWorldValue_Set proc near              ; DATA XREF: .rdata:00510EB4↓o
 
 arg_0           = dword ptr  4
 
@@ -340555,7 +340556,7 @@ arg_0           = dword ptr  4
                 push    eax
                 call    QGNet_Post
                 retn    4
-sub_4D7AE0      endp
+QGWorldValue_Set endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340612,8 +340613,9 @@ sub_4D7B40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18: takes the number from a command's data (?)
 
-sub_4D7B60      proc near               ; DATA XREF: .rdata:00510E98↓o
+QGWorldValue_Apply proc near            ; DATA XREF: .rdata:00510E98↓o
 
 arg_4           = dword ptr  8
 
@@ -340621,7 +340623,7 @@ arg_4           = dword ptr  8
                 mov     edx, [eax]
                 mov     [ecx+1Ch], edx
                 retn    8
-sub_4D7B60      endp
+QGWorldValue_Apply endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -435363,14 +435365,14 @@ off_510E80      dd offset loc_4D7A80    ; DATA XREF: QGWorldObj5_ctor+F↑o
                 dd offset sub_4D7B10
                 dd offset sub_4D7B20
                 dd offset sub_4D7B40
-                dd offset sub_4D7B60
+                dd offset QGWorldValue_Apply
                 dd offset sub_4D6A20
                 dd offset sub_4D6A30
                 dd offset nullsub_1
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
                 dd offset nullsub_2
                 dd offset nullsub_2
-                dd offset sub_4D7AE0
+                dd offset QGWorldValue_Set
 off_510EB8      dd offset loc_4D87F0    ; DATA XREF: sub_4D8690+6↑o
                                         ; exception::exception(void)+4↑o ...
 off_510EBC      dd offset sub_4DD990    ; DATA XREF: sub_4DD410+18↑o

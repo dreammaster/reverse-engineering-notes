@@ -7,13 +7,13 @@ keeps one list of objects for each room number, with:
 
 * 163 pictures (`QG2DObject`),
 * 72 characters, named from message trees, and 19 items lying in rooms,
-* 41 plain objects holding a number,
+* 41 objects holding a number (see below),
 * the stock of the other owners: `AddItem(id, count, owner)` with owners 2 to 10, apart from what the hero carries (owner 0).
 
 Saves hold the whole world. A room finds an object with `WorldLookup(room, id)` (QGGame slot +0).
 
 `tools/worlddata.py` runs the function under the unicorn emulator with its constructors replaced by recorders and writes `src/world_data.inc`:
-the pictures, the characters, the items lying in rooms and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
+the pictures, the characters, the items lying in rooms, the numbers and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
 
 ## Characters
 
@@ -36,6 +36,12 @@ server passes message 0x0B to the clients, and the one that asked adds the item,
 
 Script step 0x43 puts an item down at an entry point of the current room. The port keeps what has been put down, and what of the world's own
 objects is gone, in its saved games (state version 11). A room that destroys an object (slot +0x0) takes it away without giving it to anyone.
+
+## Numbers
+
+The builder also makes 41 objects (type 5, vtable 0x510E80) that are only a number, at +0x1C: counters and choices a room wants to remember.
+Rooms find them by id (`FindObject`, mostly), read the field, and write it either directly or through slot +0x34, which sends the change to the
+server. The port makes them with their first values on a new game, keeps them while rooms come and go, and saves them (state version 12).
 
 ## Pictures
 

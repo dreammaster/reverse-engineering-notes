@@ -349,6 +349,8 @@ private:
 	};
 	std::vector<Dropped> _dropped;
 	int _nextWorldId;
+	std::map<uint32_t, uint32_t> _values;            ///< the world's numbers: their id to the object holding one
+	void makeWorldValues();
 	void layItem(int id, int item, int entry, int count);
 	/// Script steps 0x43 and 0x44: put an item down at an entry point; take an object out of the world, an item going to the hero.
 	void dropItem(int item, int entry);

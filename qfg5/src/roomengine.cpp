@@ -182,6 +182,7 @@ void RoomEngine::newGame() {
 		engineFree(_persistent[i]);
 	_persistent.clear();
 	makePersistent();
+	makeWorldValues();
 	writeDouble(_game + kGameTime, 12 * 3600.0);
 	if (_client->mixer())
 		_client->mixer()->stopAll();
@@ -238,7 +239,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(11);
+	put(12);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -287,6 +288,11 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	put((uint32_t)_gone.size());
 	for (uint32_t key : _gone)
 		put(key);
+	put((uint32_t)_values.size());
+	for (const std::pair<const uint32_t, uint32_t> &v : _values) {
+		put(v.first);
+		put(read32(v.second + 0x1C));
+	}
 	put((uint32_t)_dropped.size());
 	for (const Dropped &d : _dropped)
 		for (int v : {
@@ -310,7 +316,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 11)
+	if (magic != 0x53354751 || version < 5 || version > 12)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -354,6 +360,11 @@ const uint32_t magic = get(), version = get();
 	std::set<uint32_t> gone;
 	for (uint32_t i = 0, n = version >= 10 ? get() : 0; i < n && ok; i++)
 		gone.insert(get());
+	std::map<uint32_t, uint32_t> values;
+	for (uint32_t i = 0, n = version >= 12 ? get() : 0; i < n && ok; i++) {
+		const uint32_t id = get();
+		values[id] = get();
+	}
 	std::vector<Dropped> dropped;
 	for (uint32_t i = 0, n = version >= 11 ? get() : 0; i < n && ok; i++) {
 		Dropped d;
@@ -378,6 +389,9 @@ const uint32_t magic = get(), version = get();
 	_pictureFrames = pictures;
 	_gone = gone;
 	_dropped = dropped;
+	for (const std::pair<const uint32_t, uint32_t> &v : values)
+		if (_values.count(v.first))
+			write32(_values[v.first] + 0x1C, v.second);
 	for (const Dropped &d : _dropped)
 		_nextWorldId = std::max(_nextWorldId, d.id + 1);
 	memcpy(_worn, worn, sizeof _worn);
@@ -734,6 +748,9 @@ bool RoomEngine::isHero(uint32_t a) const {
 
 /// What FindObject returns: the address of the object's second base class.
 uint32_t RoomEngine::findObject(uint32_t id) {
+	const std::map<uint32_t, uint32_t>::const_iterator value = _values.find(id);
+	if (value != _values.end())
+		return value->second;
 	for (size_t i = 0; i < _people.size(); i++)
 		if (_people[i].id == id && !(_people[i].item && _people[i].hidden))
 			return _people[i].item ? _people[i].obj : _people[i].obj + kObjSecondary;
@@ -1544,6 +1561,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		}
 		return 0;
 	}
+	case kVmValue:
+		if (offset == 0x34)   // Set(value)
+			write32(self + 0x1C, a[0]);
+		return 0;
 	case kVmRegions:
 		if (offset == 0x04) {   // the record of walk region a[0]; rooms switch regions off and on in it
 			std::map<uint32_t, uint32_t>::const_iterator it = _regions.find(a[0]);
@@ -1708,7 +1729,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	if (spaceQuery(offset, a))
 		return 0;
 	switch (offset) {
-	case 0x00: { // WorldLookup(room, id): the world's characters and items, else its pictures
+	case 0x00: { // WorldLookup(room, id): the world's numbers, characters and items, else its pictures
+		if (_values.count(a[1]))
+			return _values[a[1]];
 		for (size_t i = 0; i < _people.size(); i++)
 			if (_people[i].id == a[1])
 				return _people[i].obj;
