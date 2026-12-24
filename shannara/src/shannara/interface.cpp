@@ -351,7 +351,11 @@ void Interface::pointerClicked(int x, int y) {
 			_message.clear();
 			_tail = 0;
 			_fullRow = false;
-		} else if (x >= 160 && x < 480 && y >= 43 && y < 423 && _journalPage < pages)
+		} else if (x >= 478 && x < 510 && y >= 53 && y < 79)
+			journalKey('-');                    // (the arrow tabs above and below Find)
+		else if (x >= 478 && x < 510 && y >= 156 && y < 183)
+			journalKey('+');
+		else if (x >= 160 && x < 478 && y >= 43 && y < 423 && _journalPage < pages)
 			_journalPage++;                     // (a click on the page itself turns to the next one)
 		return;
 	}

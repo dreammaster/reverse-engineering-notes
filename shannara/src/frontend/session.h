@@ -52,20 +52,25 @@ public:
 		_start = _state.save();
 		_game->undoLoad = [this]() {
 			const bool ok = !_undo.empty() && _state.load(_undo);
+			if (ok)
+				_game->loadJournal(_undoJournal);
 			_undo.clear();
 			return ok;
 		};
 		_ui->beforeCommand = [this]() {
 			_game->wr8(0xC2741, 1);       // (the original's "there is a state to go back to")
 			_undo = _state.save();
+			_undoJournal = _game->saveJournal();
 		};
 		_game->wr8(0xC2740, 1);           // (the original had the memory for UNDO)
-		return _ui->begin();
+		const bool begun = _ui->begin();
+		_startJournal = _game->saveJournal();
+		return begun;
 	}
 	Shannara::Interface &ui() { return *_ui; }
 	Shannara::PictureSource &pictures() { return *_pics; }
 	Shannara::Game &game() { return *_game; }
-	/** Writes / reads the whole game state (the original's savegame format, 32,668 bytes). */
+	/** Writes / reads the whole game state (the original's savegame format, 32,668 bytes) and, beside it, the journal (PATH.jnl). */
 	bool saveGame(const std::string &path) {
 		Common::Bytes b = _state.save();
 		FILE *f = fopen(path.c_str(), "wb");
@@ -73,7 +78,7 @@ public:
 			return false;
 		bool ok = fwrite(&b[0], 1, b.size(), f) == b.size();
 		fclose(f);
-		return ok;
+		return ok && writeFile(path + ".jnl", _game->saveJournal());
 	}
 	bool loadGame(const std::string &path) {
 		FILE *f = fopen(path.c_str(), "rb");
@@ -84,6 +89,8 @@ public:
 		fclose(f);
 		if (!_state.load(b))
 			return false;
+		if (!_game->loadJournal(readFile(path + ".jnl")))
+			_game->loadJournal(_startJournal);      // (a save from before the journal was kept)
 		_ui->stateReplaced();
 		return true;
 	}
@@ -95,8 +102,10 @@ public:
 			saveGame(savePath);
 		else if (r == Shannara::Game::kRestore)
 			loadGame(savePath);
-		else if (r == Shannara::Game::kRestart && _state.load(_start))
+		else if (r == Shannara::Game::kRestart && _state.load(_start)) {
+			_game->loadJournal(_startJournal);
 			_ui->stateReplaced();
+		}
 		else if (r == Shannara::Game::kUndo)
 			_ui->undoLast();
 		return r != Shannara::Game::kQuit;
@@ -107,6 +116,23 @@ public:
 	const Legend::MessageFile &messages() const { return _messages; }
 
 private:
+	static bool writeFile(const std::string &path, const std::vector<byte> &data) {
+		FILE *f = fopen(path.c_str(), "wb");
+		if (!f)
+			return false;
+		const bool ok = data.empty() || fwrite(&data[0], 1, data.size(), f) == data.size();
+		fclose(f);
+		return ok;
+	}
+	static std::vector<byte> readFile(const std::string &path) {
+		std::vector<byte> data;
+		if (FILE *f = fopen(path.c_str(), "rb")) {
+			data.resize(65536);
+			data.resize(fread(&data[0], 1, data.size(), f));
+			fclose(f);
+		}
+		return data;
+	}
 	static const Legend::RgnFile *rgn(int n) {
 		GameSession &s = *_self;
 		if (!s._rgn.count(n)) {
@@ -123,6 +149,7 @@ private:
 	static GameSession *_self;
 	Common::GameFiles _files, _picFiles, _vidFiles;
 	Common::Bytes _objDat, _start, _undo;
+	std::vector<byte> _startJournal, _undoJournal;
 	Legend::MessageFile _messages;
 	Shannara::ObjectDat _names;
 	Shannara::ExeImage _exe;

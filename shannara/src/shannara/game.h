@@ -278,6 +278,10 @@ public:
 	uint32_t journal_add_entry_(uint32_t eax, uint32_t ecx, uint32_t s);
 	uint32_t journal_add_entries_(uint32_t ecx, uint32_t s);
 	void journalMark(int id);
+	/** The journal as the original keeps it, in a file of its own beside a savegame (the table is not part of the saved state): for each record the id, the
+	 * four links and the seen bit, up to and including the record with id 0xFFFF. loadJournal lays the pages out again (sub_75788); false if `data` is short. */
+	std::vector<byte> saveJournal();
+	bool loadJournal(const std::vector<byte> &data);
 	int journalRender(int idx, int page, uint32_t pen);
 	int journalHeight(const std::string &text) const;
 	uint32_t journalRec(int idx) { return rd32(0xC6688) + (uint32_t)idx * 22u; }

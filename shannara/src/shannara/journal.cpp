@@ -113,6 +113,44 @@ int Game::journalRender(int idx, int page, uint32_t pen) {
 	return page;
 }
 
+static const int kFileFields[6] = {2, 10, 12, 14, 16, 18};      // the words of a record that the journal file holds
+
+std::vector<byte> Game::saveJournal() {
+	std::vector<byte> out;
+	for (int i = 0; i < 2000; i++) {
+		for (int f = 0; f < 6; f++) {
+			const uint32_t v = rd16(journalRec(i) + kFileFields[f]);
+			out.push_back((byte)v);
+			out.push_back((byte)(v >> 8));
+		}
+		if (rd16(journalRec(i) + 2) == 0xFFFF)
+			break;
+	}
+	return out;
+}
+
+bool Game::loadJournal(const std::vector<byte> &data) {
+	size_t records = 0;                        // the file must reach its end record before anything is changed
+	while (12 * records + 12 <= data.size() && !(data[12 * records] == 0xFF && data[12 * records + 1] == 0xFF))
+		records++;
+	if (12 * records + 12 > data.size())
+		return false;
+	for (size_t i = 0; i <= records; i++) {
+		const uint32_t rec = journalRec((int)i);
+		for (int f = 0; f < 6; f++) {
+			const uint32_t v = data[12 * i + 2 * f] | (data[12 * i + 2 * f + 1] << 8);
+			if (f < 5)
+				wr16(rec + kFileFields[f], v);
+			else
+				wr16(rec + 18, (rd16(rec + 18) & 2) | (v & 1));
+		}
+	}
+	wr16(kPen, 0);
+	const int page = journalRender((int)journal_find_entry_(1, 0), 1, kPen);
+	wr16(rd32(0xC6688) + 2, (uint32_t)page);
+	return true;
+}
+
 uint32_t Game::journal_add_entry_(uint32_t eax, uint32_t, uint32_t) {
 	journalMark((int16_t)eax);
 	wr16(kPen, 0);
