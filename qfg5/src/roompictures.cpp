@@ -147,6 +147,20 @@ void RoomEngine::makeWorldValues() {
 	}
 }
 
+bool RoomEngine::isWorldPicture(uint32_t id) {
+	return worldPicture((int)id) != 0;
+}
+
+uint32_t RoomEngine::pictureObject(uint32_t id) {
+	const std::map<uint32_t, uint32_t>::const_iterator it = _pictures.find(id);
+	if (it != _pictures.end())
+		return it->second;
+	const uint32_t o = makeActorLike(kVmObject2D, 0x400);
+	write32(o + kObjId, id);
+	_pictures[id] = o;
+	return o;
+}
+
 void RoomEngine::addWorldStock() {
 	for (const WorldStock &s : kWorldStock)
 		_inventory.add(s.item, s.count, s.owner);

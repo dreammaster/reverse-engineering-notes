@@ -754,6 +754,8 @@ uint32_t RoomEngine::findObject(uint32_t id) {
 	for (size_t i = 0; i < _people.size(); i++)
 		if (_people[i].id == id && !(_people[i].item && _people[i].hidden))
 			return _people[i].item ? _people[i].obj : _people[i].obj + kObjSecondary;
+	if (isWorldPicture(id))
+		return pictureObject(id);
 	// Rooms also look up numbers that none of their factories made: world objects of the running game, such as other players or pictures the
 	// engine placed. Where the room tests the result, there is none (some rooms count the ones they find into small tables). Where it uses the
 	// result without a test, the game must have one, so it gets a stand-in that does nothing.
@@ -1735,13 +1737,7 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		for (size_t i = 0; i < _people.size(); i++)
 			if (_people[i].id == a[1])
 				return _people[i].obj;
-		std::map<uint32_t, uint32_t>::const_iterator it = _pictures.find(a[1]);
-		if (it != _pictures.end())
-			return it->second;
-		const uint32_t o = makeActorLike(kVmObject2D, 0x400);
-		write32(o + kObjId, a[1]);
-		_pictures[a[1]] = o;
-		return o;
+		return pictureObject(a[1]);
 	}
 	case 0x04:   // FindObject(id)
 		return findObject(a[0]);

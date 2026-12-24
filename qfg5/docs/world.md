@@ -59,6 +59,8 @@ It stands on one sub-frame until a room moves it:
 Frame -1 is the last sub-frame, 0x7FFF hides the picture. Script step 0x27 posts the same commands (the second when it has a sound) and waits for
 the picture to arrive.
 
+Rooms get a picture either way: `WorldLookup(room, id)` and `FindObject(id)`.
+
 The port keeps the frames that differ from the world's first ones (saved from state version 9 on) and the moves under way (`src/roompictures.cpp`).
 
 ## Script steps of this group
