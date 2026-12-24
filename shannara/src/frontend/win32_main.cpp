@@ -208,7 +208,8 @@ public:
 			if (g_session.game().sound)
 				g_session.game().sound->stopSound(-2);
 		}
-		show(hwnd, *_screen);
+		if (_screen)                          // (outside a fight the caller draws the screen again)
+			show(hwnd, *_screen);
 	}
 	void picture(uint32_t id, int x, int y) override { _view->picture(id, x, y); }
 	void rect(int x1, int y1, int x2, int y2, int color, bool fill) override { _view->rect(x1, y1, x2, y2, color, fill); }

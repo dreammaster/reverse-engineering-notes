@@ -30,6 +30,7 @@ uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
 		autoKey = 'a';              // nobody can press anything: the hero keeps attacking
 	if (combatHost)
 		combatHost->begin();
+	speakQueued();                                   // (what led to the fight is heard first)
 	uint32_t r = Shannara::start_encounter_(*this, eax, 0);
 	if (combatHost)
 		combatHost->end();
@@ -202,12 +203,32 @@ uint32_t Game::sub_254F4(uint32_t) {
 	return 0;
 }
 
+// The conversations and printed text of a command are queued for the front end to show when it is over. What stops in the middle of a command (a
+// fight, the game-over question) has to have them shown first, as the original, which shows each as it comes, does.
+void Game::speakQueued() {
+	if (!combatHost)
+		return;
+	if (!textAfterDialogs().empty()) {
+		Dialog told;
+		told.id = 0xFFFF;                        // no spoken line: only the text before it
+		told.flags = 0;
+		queueDialog(told);
+	}
+	if (_dialogs.empty())
+		return;
+	const std::vector<Dialog> lines = _dialogs;
+	_dialogs.clear();
+	conversed = true;
+	combatHost->say(lines);
+}
+
 uint32_t Game::gameOver(uint32_t eax) {
 #ifdef SHANNARA_GEN_COMBAT
 	static const HostRequest what[4] = {kRestart, kRestore, kUndo, kQuit};
 	if (hostRequest != kNoRequest)        // (the fight's own question already settled it: the original never gets here then)
 		return eax;
 	const uint32_t save = sp;
+	speakQueued();
 	gameOverShown = true;
 	const uint32_t k = Shannara::sub_1F554(*this, 0, 0);       // its question
 	gameOverShown = false;
