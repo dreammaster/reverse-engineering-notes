@@ -786,7 +786,7 @@ void RoomEngine::kill(Foe &f, int damage) {
 		useSkill(skill);
 	if (f.model == 0x45)
 		setFlag(kDeadWordFlag, true);
-	rememberDeath(f.obj);
+	rememberGone(f.obj);
 	combatMessage(f, "%s dies", 0, 0);
 }
 

@@ -16,14 +16,22 @@ struct WorldPicture {
 struct WorldPerson {
 	int room, id, model, entry, tree, noun, verb, cond, seq;
 };
+struct WorldItem {
+	int room, id, item, entry, count;
+};
 struct WorldStock {
 	int owner, item, count;
 };
 #include "world_data.inc"
 
 enum {
-	kHidden = 0x7FFF, kLastFrame = -1, kMaxViews = 10, kObjId = 0x24
+	kHidden = 0x7FFF, kLastFrame = -1, kMaxViews = 10, kObjId = 0x24, kObjName = 0xC0, kItemModelBase = 0x18A24
 };
+
+/* What _gone holds: a character's id, or an item's id and the entry point it lay at. */
+uint32_t goneKey(const WorldItem &w) {
+	return (uint32_t)w.id << 16 | (uint32_t)w.entry;
+}
 
 const WorldPicture *worldPicture(int id) {
 	for (const WorldPicture &p : kWorldPictures)
@@ -38,10 +46,11 @@ uint32_t graphicOf(const WorldPicture &p, int view) {
 
 } // End of anonymous namespace
 
-/* The characters the world builder put in the room: they stand at their entry points when it is entered, before its code looks them up. */
+/* The characters and items the world builder put in the room: they are at their entry points when it is entered, before its code looks them up.
+   An item's model has the item's number less a fixed amount; it rests on the last frame of its animation. */
 void RoomEngine::addWorldPeople() {
 	for (const WorldPerson &w : kWorldPeople) {
-		if (w.room != _number || _fallen.count(w.id))
+		if (w.room != _number || _gone.count((uint32_t)w.id))
 			continue;
 		const uint32_t o = newPerson((uint32_t)w.id, w.model, 0, w.entry, 0);
 		const QgmTree *t = w.tree > 0 ? _client->tree(w.tree) : 0;
@@ -50,19 +59,76 @@ void RoomEngine::addWorldPeople() {
 			continue;
 		if (RoomPerson *person = personAt(o)) {
 			person->name = node->text;
-			writeString(o + 0xC0, person->name.substr(0, 31));
+			writeString(o + kObjName, person->name.substr(0, 31));
 		}
+	}
+	for (const WorldItem &w : kWorldItems)
+		if (w.room == _number && !_gone.count(goneKey(w)))
+			layItem(w.id, w.item, w.entry, w.count);
+	for (const Dropped &d : _dropped)
+		if (d.room == _number)
+			layItem(d.id, d.item, d.entry, d.count);
+}
+
+void RoomEngine::layItem(int id, int item, int entry, int count) {
+	const uint32_t o = newPerson((uint32_t)id, item - kItemModelBase, 0, entry, 0);
+	if (RoomPerson *thing = personAt(o)) {
+		thing->item = item;
+		thing->count = count;
+		thing->name = itemName(item);
+		write32(o, vtable(kVmFreeModel));
+		write32(o + 0x1C, (uint32_t)(item - kItemModelBase));   // where a room reads what it is
+		const uint32_t model = (uint32_t)thing->model * 100;
+		const uint32_t frames = _world->animFrames ? _world->animFrames(model) : 0;
+		_world->setActorRest(thing->actor, model, frames ? frames - 1 : 0);
 	}
 }
 
-/* One of them that has been killed does not come back. */
-void RoomEngine::rememberDeath(uint32_t object) {
+void RoomEngine::dropItem(int item, int entry) {
+	const Dropped d = {_number, _nextWorldId++, item, entry, 1};
+	_dropped.push_back(d);
+	layItem(d.id, item, entry, d.count);
+}
+
+void RoomEngine::removeWorldObject(int id) {
+	for (size_t i = 0; i < _people.size(); i++)
+		if (_people[i].id == (uint32_t)id && !_people[i].hidden) {
+			if (_people[i].item)   // the hand that takes an item out of the world is the hero's
+				_inventory.add(_people[i].item, _people[i].count, 0);
+			removeObject(_people[i].obj);
+			return;
+		}
+	if (const WorldPicture *p = worldPicture(id))
+		if (p->room == _number)
+			_gone.insert((uint32_t)id);
+}
+
+/* One of them that has been killed or taken does not come back. */
+void RoomEngine::rememberGone(uint32_t object) {
 	const RoomPerson *p = personAt(object);
 	if (!p)
 		return;
 	for (const WorldPerson &w : kWorldPeople)
 		if (w.room == _number && (uint32_t)w.id == p->id)
-			_fallen.insert(w.id);
+			_gone.insert((uint32_t)w.id);
+	for (const WorldItem &w : kWorldItems)
+		if (w.room == _number && (uint32_t)w.id == p->id && w.entry == p->entry)
+			_gone.insert(goneKey(w));
+	for (size_t i = 0; i < _dropped.size(); i++)
+		if (_dropped[i].room == _number && (uint32_t)_dropped[i].id == p->id) {
+			_dropped.erase(_dropped.begin() + i);
+			break;
+		}
+}
+
+void RoomEngine::removeObject(uint32_t object) {
+	RoomPerson *p = personAt(object);
+	if (!p || _leaving)
+		return;
+	rememberGone(object);
+	p->hidden = true;
+	if (Foe *f = foeOf(p->obj))
+		f->dead = true;
 }
 
 void RoomEngine::addWorldStock() {
@@ -127,7 +193,7 @@ void RoomEngine::updatePictures() {
 std::vector<RoomEngine::ShownPicture> RoomEngine::shownPictures(int view) const {
 	std::vector<ShownPicture> list;
 	for (const WorldPicture &p : kWorldPictures) {
-		if (p.room != _number || !(p.views >> view & 1))
+		if (p.room != _number || !(p.views >> view & 1) || _gone.count((uint32_t)p.id))
 			continue;
 		const std::map<int, int>::const_iterator it = _pictureFrames.find(p.id);
 		int sub = it != _pictureFrames.end() ? it->second : p.frame;

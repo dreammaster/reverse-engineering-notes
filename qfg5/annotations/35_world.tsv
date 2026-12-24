@@ -13,3 +13,8 @@
 4D6EE0	QG2DObject_Load	-	loads one QGGraphic for each view of the mask
 4D7090	QG2DObject_Show	-	puts the current view's graphic on its sub-frame; frame 0x7FFF hides it, -1 is the last
 4D7170	QG2DObject_Update	-	plays the graphic toward the target frame: flags 0x21 forward, 0x28 backward
+4D8380	QGWorldMgr_PutItem	-	asks the server (message 0x0F) to put an item down at an entry point of a room; script step 0x43
+4D8450	QGWorldMgr_RemoveObject	-	asks the server (message 0x0C) to remove an object of a room; script step 0x44
+4D7F40	QGWorldMgr_Discard	-	drops a removed object from its room's list (?)
+4961B0	QGNet_SendPutItem	-	the request of QGWorldMgr_PutItem
+496070	QGNet_SendRemoveObject	-	the request of QGWorldMgr_RemoveObject

@@ -113007,7 +113007,7 @@ loc_44891E:                             ; CODE XREF: sub_4488B0+20↑j
                 push    1
                 push    edx
                 push    ebx
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -113105,7 +113105,7 @@ loc_448A96:                             ; CODE XREF: sub_4488B0+1D4↑j
                 push    1
                 push    eax
                 push    ebx
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -140245,7 +140245,7 @@ loc_45A64B:                             ; CODE XREF: QGClick_Deliver+C4C↑j
                 push    ecx
                 mov     ecx, g_worldMgr
                 push    edi
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 mov     ecx, [esp+4Ch+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -140563,7 +140563,7 @@ sub_45A930      proc near               ; DATA XREF: QGClick_Deliver+C9B↑o
                 mov     edx, [ecx+8]
                 mov     ecx, g_worldMgr
                 push    edx
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
 
 loc_45A956:                             ; CODE XREF: sub_45A930+7↑j
                 mov     dword_566C80, 0
@@ -150482,7 +150482,7 @@ sub_460800      proc near               ; DATA XREF: sub_460830+1BD↓o
                 mov     ecx, g_worldMgr
                 mov     eax, [edx+8]
                 push    eax
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 retn
 sub_460800      endp
 
@@ -150703,7 +150703,7 @@ loc_460A10:                             ; CODE XREF: sub_460830+163↑j
                 mov     eax, [edx+8]
                 mov     ecx, g_worldMgr
                 push    eax
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 mov     ecx, [esp+54h+var_C]
                 pop     edi
                 pop     esi
@@ -194963,7 +194963,7 @@ loc_47D284:                             ; CODE XREF: QGGame_v0FC_Impl+10↑j
                 mov     edx, [esp+0Ch+arg_0]
                 push    edx
                 push    eax
-                call    sub_4D8380
+                call    QGWorldMgr_PutItem
                 retn    10h
 QGGame_v0FC_Impl endp
 
@@ -195133,7 +195133,7 @@ loc_47D394:                             ; CODE XREF: QGGame_v108_Impl+10↑j
                 mov     edx, [esp+4+arg_0]
                 push    edx
                 push    eax
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 retn    8
 QGGame_v108_Impl endp
 
@@ -234447,7 +234447,7 @@ loc_495512:                             ; CODE XREF: QGNet_HandleMessage+597↑j
                 mov     ecx, g_worldMgr
                 push    eax
                 push    edi
-                call    sub_4D7F40
+                call    QGWorldMgr_Discard
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
@@ -235470,8 +235470,9 @@ sub_496040      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the request of QGWorldMgr_RemoveObject
 
-sub_496070      proc near               ; CODE XREF: sub_4D8450+15↓p
+QGNet_SendRemoveObject proc near        ; CODE XREF: QGWorldMgr_RemoveObject+15↓p
 
 var_C           = byte ptr -0Ch
 var_8           = word ptr -8
@@ -235497,7 +235498,7 @@ arg_8           = word ptr  0Ch
                 call    QGNet_SendMessage
                 add     esp, 0Ch
                 retn    0Ch
-sub_496070      endp
+QGNet_SendRemoveObject endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -235648,8 +235649,9 @@ sub_496130      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the request of QGWorldMgr_PutItem
 
-sub_4961B0      proc near               ; CODE XREF: sub_4D8380+1F↓p
+QGNet_SendPutItem proc near             ; CODE XREF: QGWorldMgr_PutItem+1F↓p
 
 var_10          = byte ptr -10h
 var_C           = word ptr -0Ch
@@ -235684,7 +235686,7 @@ arg_10          = word ptr  14h
                 call    QGNet_SendMessage
                 add     esp, 10h
                 retn    14h
-sub_4961B0      endp
+QGNet_SendPutItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -249991,7 +249993,7 @@ loc_49F3B8:                             ; CODE XREF: QGRoom_dtor+101↑j
                 push    ebx
                 push    edx
                 push    eax
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 jmp     short loc_49F3DF
 ; ---------------------------------------------------------------------------
 
@@ -291071,7 +291073,7 @@ loc_4BA696:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 push    eax
                 mov     eax, [edx+8]
                 push    eax
-                call    sub_4D8380
+                call    QGWorldMgr_PutItem
                 jmp     loc_4BB023      ; jumptable 004B995A cases 31,60,69,70
 ; ---------------------------------------------------------------------------
 
@@ -291085,7 +291087,7 @@ loc_4BA6BF:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     ecx, [eax+8]
                 push    ecx
                 mov     ecx, g_worldMgr
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 jmp     loc_4BB023      ; jumptable 004B995A cases 31,60,69,70
 ; ---------------------------------------------------------------------------
 
@@ -319492,7 +319494,7 @@ loc_4CB66C:                             ; CODE XREF: sub_4CB4F0+3B↑j
                 push    ebp
                 push    esi
                 push    edi
-                call    sub_4D8450
+                call    QGWorldMgr_RemoveObject
                 mov     eax, [esp+14h+var_4]
                 pop     edi
                 pop     esi
@@ -341045,8 +341047,9 @@ jpt_4D7C8B      dd offset loc_4D7C92    ; DATA XREF: QGWorldMgr_CreateObject+2B�
 
 ; =============== S U B R O U T I N E =======================================
 
+; drops a removed object from its room's list (?)
 
-sub_4D7F40      proc near               ; CODE XREF: QGNet_HandleMessage+88E↑p
+QGWorldMgr_Discard proc near            ; CODE XREF: QGNet_HandleMessage+88E↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -341065,7 +341068,7 @@ arg_4           = dword ptr  8
                 mov     ecx, esi
                 call    dword ptr [eax+20h]
 
-loc_4D7F65:                             ; CODE XREF: sub_4D7F40+A↑j
+loc_4D7F65:                             ; CODE XREF: QGWorldMgr_Discard+A↑j
                 test    esi, esi
                 jz      short loc_4D7F71
                 mov     edx, [esi]
@@ -341073,10 +341076,10 @@ loc_4D7F65:                             ; CODE XREF: sub_4D7F40+A↑j
                 mov     ecx, esi
                 call    dword ptr [edx]
 
-loc_4D7F71:                             ; CODE XREF: sub_4D7F40+27↑j
+loc_4D7F71:                             ; CODE XREF: QGWorldMgr_Discard+27↑j
                 pop     esi
                 retn    8
-sub_4D7F40      endp
+QGWorldMgr_Discard endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -341615,8 +341618,9 @@ sub_4D8350      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; asks the server (message 0x0F) to put an item down at an entry point of a room; script step 0x43
 
-sub_4D8380      proc near               ; CODE XREF: QGGame_v0FC_Impl+2C↑p
+QGWorldMgr_PutItem proc near            ; CODE XREF: QGGame_v0FC_Impl+2C↑p
                                         ; QGScriptAtom_Execute+DA5↑p
 
 arg_0           = dword ptr  4
@@ -341636,9 +341640,9 @@ arg_10          = dword ptr  14h
                 push    eax
                 push    ecx
                 mov     ecx, g_net
-                call    sub_4961B0
+                call    QGNet_SendPutItem
                 retn    14h
-sub_4D8380      endp
+QGWorldMgr_PutItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -341746,8 +341750,9 @@ sub_4D8430      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; asks the server (message 0x0C) to remove an object of a room; script step 0x44
 
-sub_4D8450      proc near               ; CODE XREF: sub_4488B0+121↑p
+QGWorldMgr_RemoveObject proc near       ; CODE XREF: sub_4488B0+121↑p
                                         ; sub_4488B0+1F3↑p ...
 
 arg_0           = dword ptr  4
@@ -341761,9 +341766,9 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 mov     ecx, g_net
                 push    edx
-                call    sub_496070
+                call    QGNet_SendRemoveObject
                 retn    0Ch
-sub_4D8450      endp
+QGWorldMgr_RemoveObject endp
 
 ; ---------------------------------------------------------------------------
                 align 10h

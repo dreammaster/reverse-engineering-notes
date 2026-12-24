@@ -13,7 +13,7 @@ keeps one list of objects for each room number, with:
 Saves hold the whole world. A room finds an object with `WorldLookup(room, id)` (QGGame slot +0).
 
 `tools/worlddata.py` runs the function under the unicorn emulator with its constructors replaced by recorders and writes `src/world_data.inc`:
-the pictures, the characters and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
+the pictures, the characters, the items lying in rooms and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
 
 ## Characters
 
@@ -22,8 +22,20 @@ entry point it stands at (`QGCharacter` slot +0x34 of its second vtable stores i
 navigation data when the room is entered) and a name from a message tree. A room never makes these; it looks them up and gives them their lines.
 
 The port makes them on entering the room, before the room's code runs. One that is killed stays dead (saved from state version 10 on). That is
-the port's reading of a persistent world; it has not been checked against the original. The actors the same function adds with
-`QGWorldMgr_NewActor` are items lying in rooms (their second number is an item id); the port does not show them.
+the port's reading of a persistent world; it has not been checked against the original.
+
+## Items lying in rooms
+
+`QGWorldMgr_NewActor` (0x4D8040) puts an item down: room, id, item id, entry point, count. The builder makes 19: a magic helm, an amphora, a
+black lotus, a feather, piles of drachmas and some more. The model of an item has its number less 0x18A24 (HDNW.SPK types 13 and 12), and it
+rests on the last frame of its animation. Ids may repeat: the ten piles of drachmas in one chest share one.
+
+A click on one reaches the room's `OnEvent` with no noun; the message carries the object's id at +0x18, and the hand is event 5. The room's script
+does the walking, stooping and talking and ends by removing the object (script step 0x44). Removing is what gives the item away: the original's
+server passes message 0x0B to the clients, and the one that asked adds the item, with its count, to its pack. No room adds it itself.
+
+Script step 0x43 puts an item down at an entry point of the current room. The port keeps what has been put down, and what of the world's own
+objects is gone, in its saved games (state version 11). A room that destroys an object (slot +0x0) takes it away without giving it to anyone.
 
 ## Pictures
 
@@ -53,6 +65,8 @@ The port keeps the frames that differ from the world's first ones (saved from st
 | 0x27 | move a picture and wait |
 | 0x34 | start another script and wait for it to end |
 | 0x39 | wait until the integer at an address compares with a value (==, !=, >, >=, <, <=) |
+| 0x43 | put an item down at an entry point |
+| 0x44 | remove an object from the world; an item goes to the hero |
 | 0x5D | set word +0x84 of the conversation window |
 
 Still left out: 0x09, 0x0D (words of the character), 0x10 and 0x11 (commands to characters, which the port treats as done at once), 0x14 (pages),

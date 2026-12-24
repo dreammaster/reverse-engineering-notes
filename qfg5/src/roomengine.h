@@ -57,6 +57,8 @@ struct RoomPerson {
 	int tree, noun;        ///< its lines (SetMessageTree), tree 0 none
 	std::string name;      ///< what the room calls it, empty if nothing
 	bool hidden;           ///< its model is out of the scene
+	int item;              ///< an item lying there, 0 for a character
+	int count;             ///< and how many of it
 };
 
 /// A character that is a monster.
@@ -337,8 +339,21 @@ private:
 	void updatePictures();
 	void addWorldStock();
 	void addWorldPeople();
-	void rememberDeath(uint32_t object);
-	std::set<int> _fallen;                           ///< the world's characters that are dead
+	/// The room has destroyed an object: what of the world it was is gone for good.
+	void removeObject(uint32_t object);
+	void rememberGone(uint32_t object);
+	std::set<uint32_t> _gone;                        ///< the world's characters that are dead and objects that have been taken
+	/// An item the rooms have put down.
+	struct Dropped {
+		int room, id, item, entry, count;
+	};
+	std::vector<Dropped> _dropped;
+	int _nextWorldId;
+	void layItem(int id, int item, int entry, int count);
+	/// Script steps 0x43 and 0x44: put an item down at an entry point; take an object out of the world, an item going to the hero.
+	void dropItem(int item, int entry);
+	void removeWorldObject(int id);
+	bool _leaving;                                   ///< the room is cleaning up
 	std::vector<RoomPerson> _people;
 	std::map<uint32_t, int> _trees;          ///< tree object to number
 	std::map<int, uint32_t> _treeObjects;

@@ -3,8 +3,8 @@
 
 QGWorldMgr's builder (0x4D8830) is one long run of constructor calls. This runs it under the unicorn
 emulator with the constructors replaced by recorders, and writes what it made to src/world_data.inc:
-the pictures rooms move (QG2DObject), the characters standing in rooms and the stock the new game puts
-in the inventory. No game text is recorded. Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
+the pictures rooms move (QG2DObject), the characters standing in rooms, the items lying in them and
+the stock the new game puts in the inventory. No game text is recorded. Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
 """
 import os, struct, sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
@@ -105,7 +105,9 @@ def person(kind):
     def make():
         a = [arg(i) for i in range(6)]
         o = character(kind)
-        people.append({"o": o, "kind": kind, "room": a[0], "a1": a[1], "a2": a[2], "name": text_of(a[3]), "tree": a[4], "a5": a[5]})
+        # an item's fourth argument is its entry point, a character's is its name
+        name = a[3] if kind == "actor" else text_of(a[3])
+        people.append({"o": o, "kind": kind, "room": a[0], "a1": a[1], "a2": a[2], "name": name, "tree": a[4], "a5": a[5]})
         return o
     return make
 def add_item():                          # QGInventory AddItem(id, count, owner)
@@ -212,6 +214,11 @@ def main():
             tree, noun, verb, cond, seq = p["name"] if isinstance(p["name"], tuple) else (-1, 0, 0, 0, 0)
             f.write("\t{%d, %d, %d, %d, %d, %d, %d, %d, %d},\n" %
                     (p["room"], p["a1"], p["a2"], p["tree"], max(tree, -1) or NAMES_TREE, noun, verb, cond, seq))
+        # items lying in rooms: what, at which entry point and how many
+        f.write("};\n\n// {room, id, item, entry, count}\n")
+        f.write("static const WorldItem kWorldItems[] = {\n")
+        for p in sorted({(p["room"], p["a1"], p["a2"], p["name"], p["tree"]) for p in people if p["kind"] == "actor"}):
+            f.write("\t{%d, %d, 0x%X, %d, %d},\n" % p)
         f.write("};\n\n// {owner, item, count}\n")
         f.write("static const WorldStock kWorldStock[] = {\n")
         for (owner, item), count in sorted(totals.items()):

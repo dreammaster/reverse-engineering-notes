@@ -10,6 +10,8 @@ namespace {
 
 const uint32_t kDone = 0x80000000u;
 const uint32_t kPending = 0xB0000000u;
+const uint32_t kEventTake = 5;           // the hand on an item lying in the room
+const int kFirstNewId = 1000;           // the ids of objects made after the world's own
 const uint32_t kNotYet = 0x20000000u;     // try the step again next frame
 const uint32_t kAtomSize = 0x78;
 const uint32_t kScriptAtoms = 128;   // the most steps a script can hold
@@ -71,6 +73,7 @@ RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0
 	_film = 0;
 	_filmDone = 0;
 	_autosave = false;
+	_leaving = false;
 	newGame();
 }
 
@@ -170,7 +173,9 @@ void RoomEngine::newGame() {
 	_heroTickMs = 0;
 	_heroName.clear();
 	_pictureFrames.clear();
-	_fallen.clear();
+	_gone.clear();
+	_dropped.clear();
+	_nextWorldId = kFirstNewId;
 	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
@@ -233,7 +238,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(10);
+	put(11);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -279,9 +284,15 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		put((uint32_t)p.first);
 		put((uint32_t)p.second);
 	}
-	put((uint32_t)_fallen.size());
-	for (int id : _fallen)
-		put((uint32_t)id);
+	put((uint32_t)_gone.size());
+	for (uint32_t key : _gone)
+		put(key);
+	put((uint32_t)_dropped.size());
+	for (const Dropped &d : _dropped)
+		for (int v : {
+		            d.room, d.id, d.item, d.entry, d.count
+		        })
+			put((uint32_t)v);
 	return out;
 }
 
@@ -299,7 +310,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 10)
+	if (magic != 0x53354751 || version < 5 || version > 11)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -340,9 +351,19 @@ const uint32_t magic = get(), version = get();
 		const int id = (int)get();
 		pictures[id] = (int)get();
 	}
-	std::set<int> fallen;
+	std::set<uint32_t> gone;
 	for (uint32_t i = 0, n = version >= 10 ? get() : 0; i < n && ok; i++)
-		fallen.insert((int)get());
+		gone.insert(get());
+	std::vector<Dropped> dropped;
+	for (uint32_t i = 0, n = version >= 11 ? get() : 0; i < n && ok; i++) {
+		Dropped d;
+		d.room = (int)get();
+		d.id = (int)get();
+		d.item = (int)get();
+		d.entry = (int)get();
+		d.count = (int)get();
+		dropped.push_back(d);
+	}
 	if (!ok)
 		return false;
 	newGame();
@@ -355,7 +376,10 @@ const uint32_t magic = get(), version = get();
 		inventory.setStock(_inventory.stock());   // saved before the others had their stock
 	_inventory = inventory;
 	_pictureFrames = pictures;
-	_fallen = fallen;
+	_gone = gone;
+	_dropped = dropped;
+	for (const Dropped &d : _dropped)
+		_nextWorldId = std::max(_nextWorldId, d.id + 1);
 	memcpy(_worn, worn, sizeof _worn);
 	_poison = poison;
 	_poisonDose = poisonDose;
@@ -402,8 +426,10 @@ bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *wo
 }
 
 void RoomEngine::leaveRoom() {
+	_leaving = true;
 	if (_room)
 		call(method(_room, 3), _room, 0);
+	_leaving = false;
 	if (_world)
 		_cursors = _world->seqCursors();
 	_room = 0;
@@ -630,6 +656,16 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 		return false;
 	const RoomPerson p = _people[index];
 	const uint32_t tree = p.tree ? _treeObjects[p.tree] : 0;
+	if (p.item && _room) {   // taking and looking at an item are the room's business: the event carries the object's id, not a noun
+		const int told = event == 13 ? (int)kEventTake : event;
+		const uint32_t msg = make(kVmNull, 0x40);
+		write32(msg, tree ? tree : read32(_game + kGameContextTree));
+		cpu.write16(msg + 0xE, (uint16_t)verb);
+		write32(msg + 0x14, (uint32_t)told);
+		write32(msg + 0x18, p.id);
+		if (!(call(method(_room, 8), _room, 2, (uint32_t)told, msg) & 0xFF))
+			return true;
+	}
 	if (p.callback) {
 		const uint32_t msg = make(kVmNull, 0x40);
 		write32(msg, tree ? tree : read32(_game + kGameContextTree));
@@ -699,8 +735,8 @@ bool RoomEngine::isHero(uint32_t a) const {
 /// What FindObject returns: the address of the object's second base class.
 uint32_t RoomEngine::findObject(uint32_t id) {
 	for (size_t i = 0; i < _people.size(); i++)
-		if (_people[i].id == id)
-			return _people[i].obj + kObjSecondary;
+		if (_people[i].id == id && !(_people[i].item && _people[i].hidden))
+			return _people[i].item ? _people[i].obj : _people[i].obj + kObjSecondary;
 	// Rooms also look up numbers that none of their factories made: world objects of the running game, such as other players or pictures the
 	// engine placed. Where the room tests the result, there is none (some rooms count the ones they find into small tables). Where it uses the
 	// result without a test, the game must have one, so it gets a stand-in that does nothing.
@@ -1185,6 +1221,12 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		const bool results[] = {x == y, x != y, x > y, x >= y, x < y, x <= y};
 		return p50 < 6 && !results[p50] ? kNotYet : kDone;
 	}
+	case 0x43:     // put item p48 down at entry point p50
+		dropItem((int)p48, (int)p50);
+		return kDone;
+	case 0x44:     // take object p48 out of the world
+		removeWorldObject((int)p48);
+		return kDone;
 	case 0x5D:     // a word of the conversation window
 		write32(_talk + 0x84, p48);
 		return kDone;
@@ -1386,6 +1428,19 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmChar:
 	case kVmCharSub:
 		return charCall(cls, offset, self, a, n);
+	case kVmFreeModel:
+		if (RoomPerson *p = personAt(self)) {
+			if (offset == 0x00 || offset == 0x04) {
+				removeObject(self);
+				return 0;
+			}
+			if (offset == 0x38) {   // SetMessageTree(tree, noun)
+				p->tree = treeNumber(a[0]) < 0 ? 0 : treeNumber(a[0]);
+				p->noun = (int)(a[1] & 0xFFFF);
+				return 0;
+			}
+		}
+		break;
 	case kVmObject2D:
 		if (offset == 0x38) {   // animate to a frame(frame, sound, sound delay)
 			movePicture(self, (int)a[0], a[1], (int)a[2], 0, 0);
@@ -1588,6 +1643,10 @@ void RoomEngine::setAttitude(uint32_t object, int attitude) {
 
 uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n) {
 	RoomPerson *p = personAt(self);
+	if (cls == kVmChar && offset == 0x00 && p) {   // destroyed: it has left or been removed
+		removeObject(self);
+		return 0;
+	}
 	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point
 		moveTo(self, (int)a[1]);
 		return 0;
@@ -1649,7 +1708,10 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	if (spaceQuery(offset, a))
 		return 0;
 	switch (offset) {
-	case 0x00: { // WorldLookup(room, id): the objects the engine itself makes for a room, which are pictures
+	case 0x00: { // WorldLookup(room, id): the world's characters and items, else its pictures
+		for (size_t i = 0; i < _people.size(); i++)
+			if (_people[i].id == a[1])
+				return _people[i].obj;
 		std::map<uint32_t, uint32_t>::const_iterator it = _pictures.find(a[1]);
 		if (it != _pictures.end())
 			return it->second;
