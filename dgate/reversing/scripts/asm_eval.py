@@ -500,7 +500,7 @@ class Evaluator:
         if mn == "call":
             return self.call(st, ops[0], ip), nxt
         if mn == "push":
-            st.stack.append("saved" if st.prologue else self.read(st, ops[0], ip))
+            st.stack.append("saved" if st.prologue and re.fullmatch(r"e[a-d]x|e[sd]i|ebp", ops[0]) else self.read(st, ops[0], ip))
             return None, nxt
         if mn == "pop":
             v = st.stack.pop() if st.stack else ("?", ip)

@@ -36,6 +36,33 @@ add_library(legend STATIC
 add_library(dgate_engine STATIC
 	dgate/datafiles.cpp
 	dgate/gamestate.cpp
+	dgate/logic/abri.cpp
+	dgate/logic/castle.cpp
+	dgate/logic/cave.cpp
+	dgate/logic/chelestra.cpp
+	dgate/logic/city.cpp
+	dgate/logic/contents.cpp
+	dgate/logic/council.cpp
+	dgate/logic/dispatch.cpp
+	dgate/logic/drevlin.cpp
+	dgate/logic/elven_ship.cpp
+	dgate/logic/end.cpp
+	dgate/logic/equilan.cpp
+	dgate/logic/logic.cpp
+	dgate/logic/necropolis.cpp
+	dgate/logic/nexus.cpp
+	dgate/logic/nursery.cpp
+	dgate/logic/player.cpp
+	dgate/logic/rooms.cpp
+	dgate/logic/secret_cave.cpp
+	dgate/logic/ship.cpp
+	dgate/logic/special.cpp
+	dgate/logic/square.cpp
+	dgate/logic/tytan.cpp
+	dgate/logic/verbs.cpp
+	dgate/logic/village.cpp
+	dgate/logic/volkaran.cpp
+	dgate/logic/vortex.cpp
 	dgate/programtext.cpp
 	dgate/tables/initial_state.cpp
 	dgate/text.cpp
@@ -47,6 +74,8 @@ add_executable(export tools/export.cpp)
 target_link_libraries(export dgate_engine)
 add_executable(state_ops tools/state_ops.cpp)
 target_link_libraries(state_ops dgate_engine)
+add_executable(rules_ops tools/rules_ops.cpp)
+target_link_libraries(rules_ops dgate_engine)
 
 # Tests; those that need the game's files are skipped (exit code 77) without them
 enable_testing()
@@ -66,7 +95,10 @@ add_test(NAME references_vga COMMAND test_references ${DGATE_GAME}/DGATEVGA ${DG
 find_program(PYTHON NAMES python3 python)
 if(PYTHON)
 	add_test(NAME compare_state COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_state.py $<TARGET_FILE:state_ops>)
-	set_tests_properties(compare_state PROPERTIES SKIP_RETURN_CODE 77)
+	add_test(NAME compare_rules_random COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> 8)
+	add_test(NAME compare_rules_aimed COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> aimed)
+	# each of them keeps several processors busy
+	set_tests_properties(compare_state compare_rules_random compare_rules_aimed PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
 endif()
 
 set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)

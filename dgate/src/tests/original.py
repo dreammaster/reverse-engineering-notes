@@ -48,9 +48,12 @@ class Original:
         self.uc.mem_write(BASE, self.start)
 
     def address(self, name):
-        return name if isinstance(name, int) else self.names[name]
+        if isinstance(name, int):
+            return name
+        return int(name[4:], 16) if name.startswith("sub_") and name not in self.names else self.names[name]
 
-    def hook(self, name, f):
+    def hook(self, name, f, pops=0):
+        """pops: arguments on the stack that the function itself removes"""
         a = self.address(name)
 
         def run(uc, address, size, data):
@@ -58,7 +61,7 @@ class Original:
             r = f(self)
             if r is not None:
                 uc.reg_write(UC_X86_REG_EAX, r & 0xFFFFFFFF)
-            uc.reg_write(UC_X86_REG_ESP, esp + 4)
+            uc.reg_write(UC_X86_REG_ESP, esp + 4 + 4 * pops)
             uc.reg_write(UC_X86_REG_EIP, self.u32(esp))
 
         if a >= STOP:

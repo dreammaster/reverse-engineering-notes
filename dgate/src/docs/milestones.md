@@ -6,7 +6,7 @@ The list with the conditions for "done" is in `../../docs/engine_plan.md`. This 
 |---|---|---|
 | 0 | Set up: project, file readers, original under control in DOSBox | **done** 2026-12-25 |
 | 1 | State and tables | **done** 2026-12-25 |
-| 2 | Rules without a screen | |
+| 2 | Rules without a screen | **done** 2026-12-25 |
 | 3 | Conversations without a screen | |
 | 4 | Main screen | |
 | 5 | Conversations and dialogs on screen | |
@@ -57,3 +57,34 @@ Good to know:
   the player (the relation of the first level isn't set), adding a verb to an object without a verb menu.
 - The player is always object 1; `actor`, `player_obj` and `player_body?` never change.
 - The tables of exits, rooms and verbs come with the code that uses them, in milestone 2.
+
+## 2: Rules without a screen
+
+Commands, rooms, exits, light, time and all functions of objects, exits, timed events and default verbs. What they ask of screen and sound goes through one interface,
+`dgate/logic/stage.h`; until there is a screen, a test version writes it down. Conversations (`converse`) and the special screens are calls to it as well.
+
+650 functions came out of `tools/gen_logic.py`; 31 places with loops and tables, and everything around them (carrying out a command, going to a room, contents, the party), are written by
+hand. From now on the files are edited by hand.
+
+**Against the original** (`tests/compare_rules.py`): the same command from the same state in the engine and in the program in the CPU emulator. Compared are the texts, everything asked of
+screen and sound with its arguments and in its order, commands posted for later, the result, all objects, saved variables, events and the variables of the rooms. No difference in:
+
+| | Commands |
+|---|---|
+| every verb with every object, from the start and from two random states | 3 x 42,369 |
+| random states, 34 in the last run | 72,184 |
+| aimed: for each function, the situations that the conditions in its source ask about, 3 seeds in the last run | 3 x 24,430 |
+
+The aimed series exist because random states alone left a third of the lines untouched, with the mistakes that were in there. Together about 96% of the lines of `dgate/logic` are run
+(gcov); some of the rest can't be reached in the original either.
+
+Not compared: the input loop of `process_command` (saving for undo, the pointer, the command line), and what the original doesn't survive, see below.
+
+Good to know:
+
+- The original forgets an argument and crashes when something is put against the closed shutter (object 139). The engine passes it.
+- Transferring a rune from the globe (413) to the steering stone (470) sends the command back and forth between the two for ever in the original. The engine stops after 50.
+- The direction of the last exit is remembered, and rooms look at it when the player leaves, however that happens.
+- The function that takes somebody out of the party copies one place too many, so the fifth place holds a piece of the next variable. It isn't compared.
+- `skip_time_once`, `byte_84048`, `byte_8415A` and `byte_846C8` never change in a way that matters; they were left out.
+- `start_room?` in the disassembly is what gives light in the room; the engine calls it `lightSource`.

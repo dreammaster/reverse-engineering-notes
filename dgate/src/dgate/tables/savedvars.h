@@ -26,13 +26,13 @@ struct SavedVars {
 	int32 partyCount;
 	int16 followerObj;              // moves with the player, gets phase 0x1A
 	PartyMember partyList[5];       // 5 x {picture, object}
-	int16 startRoom;
+	int16 lightSource;
 	uint8 dialogNodeFlags[1147];    // one byte per piece of conversation, 1147
 	uint8 dialogItemFlags[919];     // one byte per line the player can say, 919
 	uint8 dialogMenuFlags[160];     // one byte per conversation (ids from 0x8000), 160
 	int32 verbMenuPool[489];        // see object_model.md
 	uint8 spellsKnown[17];          // 17 bytes, spells 31-47
-	uint8 var8464c[33];
+	uint8 runesKnown[33];
 	uint8 mapPlacesShown[8];        // the world map's places already found, 8 bytes; 0-2 Arianus
 	int32 breadMarmalade;           // 0-3
 	uint8 pipeFixed;

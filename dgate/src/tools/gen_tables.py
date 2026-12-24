@@ -9,24 +9,11 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, "reversing/scripts")
+sys.path[:0] = ["reversing/scripts", "src/tools"]
+from gen_arrays import ARRAYS
 from le_image import LEImage
 
 RECORD = [0, 29, 42, 48, 24, 49]
-# regions that aren't a single number: name in C++, type of an element, dimensions, elements as numbers (size, count)
-ARRAYS = {
-    "party_list": ("partyList", "PartyMember", "[5]", 4, 10),
-    "dialog_node_flags": ("dialogNodeFlags", "uint8", "[1147]", 1, 1147),
-    "dialog_item_flags": ("dialogItemFlags", "uint8", "[919]", 1, 919),
-    "dialog_menu_flags": ("dialogMenuFlags", "uint8", "[160]", 1, 160),
-    "verb_menu_pool": ("verbMenuPool", "int32", "[489]", 4, 489),
-    "spells_known": ("spellsKnown", "uint8", "[17]", 1, 17),
-    "var_8464c": ("var8464c", "uint8", "[33]", 1, 33),
-    "map_place0_shown": ("mapPlacesShown", "uint8", "[8]", 1, 8),
-    "maze_visited": ("mazeVisited", "int32", "[10]", 4, 10),
-    "maze_map": ("mazeMap", "int32", "[10][10]", 4, 100),
-    "book_pages_read": ("bookPagesRead", "int32", "[3][3]", 4, 9),
-}
 
 
 def table(name):

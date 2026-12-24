@@ -20648,7 +20648,7 @@ verb 54:Twist
   -> 1
 
 == verbdef_30_Use_Magic_on    ; default action of verb 30:Use Magic on
-wprintf()
+wprintf(msg(5:10))
 chosen_spell = 0
 -> 1
 
@@ -20699,7 +20699,7 @@ wprintf(msg(5:34), print_obj(2, current_dobj), print_obj(66, current_dobj, &aAre
 -> 1
 
 == verbdef_41_Cast_Ward_on    ; default action of verb 41:Cast Ward on
-wprintf()
+wprintf(msg(5:44))
 -> 1
 
 == verbdef_42_Cast_Hunger_on    ; default action of verb 42:Cast Hunger on
@@ -20805,7 +20805,7 @@ wprintf(msg(5:53), print_obj(82, current_dobj, &aAre_1), print_obj(2, current_io
 -> 1
 
 == verbdef_62_Drop    ; default action of verb 62:Drop
-wprintf()
+wprintf(&aNoWay)
 -> 1
 
 == verbdef_63_Throw    ; default action of verb 63:Throw
@@ -20817,7 +20817,7 @@ wprintf(msg(5:55), print_obj(2, current_dobj), print_obj(2, current_iobj))
 -> 1
 
 == verbdef_65_Swing    ; default action of verb 65:Swing
-wprintf()
+wprintf(msg(5:56))
 -> 1
 
 == verbdef_67_Smell    ; default action of verb 67:Smell
@@ -23169,7 +23169,7 @@ elif old dragon_attack_step == 2:
 -> 1
 
 == event_31    ; timed event 31
-wprintf()
+wprintf(msg(25:153))
 wait_for_input(0)
 game_over()
 -> 1
