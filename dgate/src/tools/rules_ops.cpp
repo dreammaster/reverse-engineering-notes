@@ -6,9 +6,11 @@
  *     load <savegame>, scene <address> <value>, shown <picture>             the state that "fresh" goes back to
  *     fresh                                                                 go back to it; then changes of it:
  *     var <name> <index> <value>;  sceneset <address> <value>;  move <object> <place> <slot>;  attr <object> <attribute> <on>;
+ *     lines b<0 or 1 for each line of the conversations>
  *     pending <event> <turns>;  party <object>
  *     run|turn <seed> <verb> <object> <second object>;  call <seed> <object> <phase>;  ask <seed> <verb> <object> <second object> <object asked> <phase>;
  *     exit <seed> <number> <going> <direction>;  event <seed> <id>
+ *     talk <seed> <text or menu> <picture>
  *     time <seed> <until something> <turns>;  room <seed> <room>;  go <seed> <direction>;  dirs <seed>;  light <seed> <tell>
  *     state                                                                 the state after the last command, in hexadecimal
  *     texts                                                                 all messages
@@ -27,6 +29,7 @@ using namespace DGate;
 
 namespace DGate {
 struct LogicTest {
+	static void talk(Logic &logic, int id, int picture) { logic.converse(id, picture); }
 	/** Asks the function of one object about a command, whatever the others would say. */
 	static int ask(Logic &logic, int verb, int dobj, int iobj, int obj, int phase) {
 		logic._verb = verb;
@@ -130,7 +133,30 @@ public:
 		static const int kPlaces[] = {-1, 43, 93, 201, 251, 303, 338, 357, 394, 471};
 		return kPlaces[ask("choosePlace", {a, (int)b, c}, 10)];
 	}
-	void converse(int a, int b) override { log("converse", {a, b}); }
+	void conversationStarts(int picture) override {
+		log("conversation", {picture});
+		_choices = 0;
+	}
+	void conversationEnds() override { log("conversationEnds", {}); }
+	bool hasVoice(int voice) override { return (voice * 7 + _seed) % 5 != 0; }
+	void conversationText(int, const std::string &text, int voice, Following following) override {
+		print(text);
+		if (voice >= 0)
+			log("say", {voice});
+		if (following != kMenu)
+			log("wait", {});
+	}
+	int chooseLine(const std::vector<std::string> &lines, int selected) override {
+		std::string all = lines[0];
+		for (size_t i = 1; i < lines.size(); i++)
+			all += '\n' + lines[i];
+		print(all);
+		const int choice = ask("choose", {selected}, (int)lines.size());
+		return ++_choices > kMostChoices ? -1 : choice;
+	}
+	void speakLine(int voice) override { log("say", {voice}); }
+	void changePortrait(int a, int b) override { log("changePortrait", {a, b}); }
+	void changePalette(int a) override { log("changePalette", {a}); }
 	void playCutscene(uint32 a, int b, uint32 c) override { log("playCutscene", {(int)a, b, (int)c}); }
 	int pipePuzzle() override { return ask("pipePuzzle", {}, 2); }
 	int valvePuzzle() override { return ask("valvePuzzle", {}, 2); }
@@ -162,7 +188,11 @@ private:
 		return (x >> 16) % choices;
 	}
 
+	/** After that the player has had enough. */
+	enum { kMostChoices = 25 };
+
 	uint32 _seed = 0, _count = 0;
+	int _choices = 0;
 	std::string _text;
 	std::ostringstream _out;
 };
@@ -261,6 +291,11 @@ int main(int argc, char **argv) {
 			state = keptState;
 			scene = keptScene;
 			continue;
+		} else if (op == "lines") {
+			in >> s;
+			for (size_t i = 0; i < sizeof(state.vars.dialogItemFlags) && i + 1 < s.size(); i++)
+				state.vars.dialogItemFlags[i] = s[i + 1] == '1';
+			continue;
 		} else if (op == "var" || op == "sceneset" || op == "move" || op == "attr" || op == "pending" || op == "party") {
 			if (op == "var")
 				in >> s;
@@ -311,6 +346,8 @@ int main(int argc, char **argv) {
 			result = logic.exitTo(a, b != 0, c);
 		else if (op == "event")
 			result = logic.fireEvent(a);
+		else if (op == "talk")
+			LogicTest::talk(logic, a, b);
 		else if (op == "time")
 			logic.advanceTime(a != 0, b);
 		else if (op == "room")

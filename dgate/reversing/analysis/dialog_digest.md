@@ -58,4 +58,5 @@ having been told something) works by switching lines on and off when it happens.
 - **Conditions of handlers and events** that start conversations or switch lines, evaluated as they are written in the tables: 5,363 cases agree, none differ;
   289 couldn't be compared. 252 of the 259 actions were seen happening. The other 7 (`event_05`, `event_06`, `event_11`, `objh_164`, `objh_229` twice, `objh_359`)
   weren't provoked, as they wait for a key or depend on lists or counters.
-- **Not checked by this**: the order of things in `play_scene?` itself was read from the code, not run. The tables haven't been compared with the running game.
+- **`play_scene?` itself** was only read for this. Since then it has been run in the emulator against the engine (`src/docs/milestones.md`, 3); the order described
+  above holds. The tables haven't been compared with the running game.

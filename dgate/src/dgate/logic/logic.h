@@ -5,7 +5,8 @@
  * last what the verb does by default. Each object can have a function, object001 ..., which gets a phase that says what it is asked for.
  *
  * The functions of objects, verbs, events and exits are in one file per part of the game (drevlin.cpp ...). They were made from the original by
- * tools/gen_logic.py; those with loops, and logic.cpp, rooms.cpp and contents.cpp, are written by hand. tests/compare_rules.py checks all of them. */
+ * tools/gen_logic.py; those with loops, and logic.cpp, rooms.cpp, contents.cpp and conversation.cpp, are written by hand. What is said in conversations is
+ * data (dialogs.cpp), what it does is in menus.cpp. tests/compare_rules.py checks all of them. */
 #ifndef DGATE_LOGIC_LOGIC_H
 #define DGATE_LOGIC_LOGIC_H
 
@@ -31,6 +32,7 @@ public:
 	typedef int (Logic::*EventFunction)();
 	typedef int (Logic::*VerbFunction)();
 	typedef int (Logic::*MusicFunction)();
+	typedef void (Logic::*MenuFunction)(int line);
 
 	/** Directions of exits. */
 	enum Direction { kNorth = 1, kNortheast, kEast, kSoutheast, kSouth, kSouthwest, kWest, kNorthwest, kUp, kDown };
@@ -101,10 +103,20 @@ private:
 		int16 tune;
 		MusicFunction function;
 	};
+	struct DialogText {
+		uint32 text;                     // message, address in the program, or a TextChooser
+		uint16 following;                // text; from 0x8000 on: menu
+		uint16 voice;
+	};
 	struct DialogMenu {
 		uint8 count;
 		uint16 first;
+		MenuFunction chosen;
 	};
+	enum { kDialogEnd = 0xFFFF };
+	/** Texts that depend on something, see chooseText. */
+	enum TextChooser { kNoChooser, kElbowPipeText, kWorkerFollowsText, kWorkerSnakeText, kWorkerSnakeText2, kTeaSetText, kTeaSetText2, kEdmundCuredText, kLandingText,
+		kRandomText, kDogNoMoreText, kMusicText, kRoomMusicText, kChooserCount };
 	struct Spell {
 		int verb, runeCount;
 		uint8 runes[5];
@@ -119,9 +131,12 @@ private:
 	static const RoomPicture kRoomPictures[];
 	static const RoomMusic kRoomMusic[];
 	static const Spell kSpells[];
-	static const DialogMenu kDialogMenus[];
 	static const int kObjectFunctionCount, kEventFunctionCount, kExitFunctionCount, kVerbDefaultCount, kExitCount, kRoomPictureCount, kRoomMusicCount,
-			kSpellCount, kDialogMenuCount;
+			kSpellCount;
+	// dialogs.cpp
+	static const DialogText kDialogTexts[], kDialogLines[];
+	static const DialogMenu kDialogMenus[];
+	static const int kDialogTextCount, kDialogMenuCount;
 
 	// ---- what the rules use
 
@@ -146,10 +161,22 @@ private:
 	void postCommand(int verb, int dobj, int iobj) { _posted.push_back(Command{verb, dobj, iobj}); }
 	/** Into the player's hands. */
 	int take(int obj);
-	void converse(int scene, int picture) { _stage.converse(scene, picture); }
 	void gameOver() { _stage.gameOver(); }
-	bool dialogFlag(int id, int bit) const;
-	void setDialogFlag(int id, int bit, bool on);
+
+	// Conversations (conversation.cpp). What can be said is switched on and off, in SavedVars; what has been said, given or learnt shows only in that
+	/** From a text, or from a menu, with the picture of a person. Comes back when the conversation is over. */
+	void converse(int id, int picture);
+	/** These return what follows. */
+	int conversationText(int number);
+	int conversationMenu(int menu);
+	uint32 chooseText(uint32 chooser, int &voice);
+	/** Of line 0 .. of a menu, or of a text or a whole menu (item -1). */
+	bool dialogFlag(int id, int item) const;
+	void setDialogFlag(int id, int item, bool on);
+	void lineOn(int menu, int line) { setDialogFlag(menu, line, true); }
+	void lineOff(int menu, int line) { setDialogFlag(menu, line, false); }
+	bool allOff(int menu, int from, int to) const;
+	void princeStillWants();
 
 	// The people who come along, and the player as a dog
 	void leaveParty(int obj);
@@ -194,6 +221,7 @@ private:
 	int32 mazeCell() const { return _v.mazeMap[_v.mazeRow][_v.mazeColumn]; }
 
 #include "dgate/logic/handlers.inc"
+#include "dgate/logic/menus.inc"
 
 	World &_w;
 	GameState &_s;
@@ -213,6 +241,7 @@ private:
 	bool _skipTime;
 	int _currentEvent;                   // index in GameState::events while they are looked at
 	int _shownPicture;
+	int _lastMenu, _nextLine;            // of this conversation: so that the line after the last one is offered first
 };
 
 } // namespace DGate

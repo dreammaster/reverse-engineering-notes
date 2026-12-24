@@ -4,14 +4,17 @@ the state afterwards.
 
     python src/tests/compare_rules.py <rules_ops> [states] [first state]      # from dgate/; needs unicorn. Exit code 77: something is missing
     python src/tests/compare_rules.py <rules_ops> all [state]                 # every verb with every object, half a minute
-    python src/tests/compare_rules.py <rules_ops> only <state> <command>       # one command again, with what differs in the state;
-                                                                             # changes before it, separated by ";", as in the output
-
-    python src/tests/compare_rules.py <rules_ops> aimed [seed]              # each function in the situations that its conditions ask about
+    python src/tests/compare_rules.py <rules_ops> aimed [seed]                # each function in the situations that its conditions ask about
+    python src/tests/compare_rules.py <rules_ops> talk [seed] [part]          # conversations: every line, every text, and whole series of them;
+                                                                              # part: so many 48ths of it
+    python src/tests/compare_rules.py <rules_ops> only <state> <command>      # one command again, with what differs in the state;
+                                                                              # changes before it, separated by ";", as in the output
 
 State 0 is the start of the game. The others are made from it at random: another room, things in the player's hands, attributes, variables, events.
 Functions of the original that draw, play or ask are replaced by notes of their arguments; where the rules look at the result, both sides get the same number.
+Conversations run in the original as they are, with keys pressed for the player; what is said has a voice or not, by its number.
 """
+import collections
 import concurrent.futures
 import csv
 import os
@@ -30,7 +33,7 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "reversing", "scripts"), os.path.join(R
 try:
     import le_image
     from original import SCRATCH, Original
-    from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+    from unicorn.x86_const import UC_X86_REG_EBP, UC_X86_REG_EIP, UC_X86_REG_ESP
 except ImportError as e:
     print("skipped:", e)
     sys.exit(77)
@@ -38,7 +41,7 @@ except ImportError as e:
 GAME = os.path.join(ROOT, "game", "DGATE")
 COUNT = 487
 DATA, DATA_SIZE = 0x80000, 0x80000
-SRAND = 0x6B2BD
+RAND, SRAND = 0x6B299, 0x6B2BD
 RECORD = [0, 29, 42, 48, 24, 49]
 VERBS = 87
 PLACES = [-1, 43, 93, 201, 251, 303, 338, 357, 394, 471]
@@ -46,7 +49,16 @@ PLACES = [-1, 43, 93, 201, 251, 303, 338, 357, 394, 471]
 ASKED = {"drawOverlays": 3, "loadAnimation": 8, "isSoundPlaying": 2, "waitForInput": 2, "readBook": 6, "pipePuzzle": 2, "valvePuzzle": 2, "clockPuzzle": 2,
          "boardPuzzle": 2, "focusPuzzle": 2, "gatewayVideo": 2}
 SILENT = ["sub_68A64", "push_mouse", "pop_mouse", "sub_68A30", "sub_68A98", "save_game", "sub_107BD", "sub_67D54", "remove_windows", "set_offsets", "sub_199DC",
-          "load_pic", "display_pic", "clear_pic", "fade_in_palette", "sub_608E4"]
+          "load_pic", "display_pic", "clear_pic", "fade_in_palette"]
+# only for conversations: drawing, with the number of arguments that the function takes from the stack
+TALK_SILENT = {"set_font": 0, "set_font_color": 0, "draw_background": 0, "make_xwindow": 0, "remove_window": 0, "select_window": 0, "draw_bevel": 1, "save_display": 1,
+               "sub_612F8": 0, "put_pic_in": 0, "display_palette": 0, "sub_69004": 0, "sub_68FF4": 0, "get_string_width": 0, "get_window_y2": 0,
+               "set_window_font": 0, "set_window_xy": 0, "get_current_xy": 0, "get_mouse": 0, "get_clock": 0, "sub_66480": 0, "sub_63C58": 0, "sub_61220": 0,
+               "enable_window_buffer": 0, "sub_660EC": 0, "update_sound": 0}
+# what a conversation draws with, and the engine leaves to the stage
+TALK_STAGE = {"selectPictureWindow", "loadAnimation", "startAnimations", "stopAnimations", "unloadPictures", "waitForRelease"}
+PLAY_SCENE, PLAY_SCENE_END, IDLE = 0x22480, 0x23876, 0x22318        # play_scene?, its last part, and what it calls while waiting
+MOST_CHOICES = 25                                                   # then the conversation is broken off
 RESULT_PHASES = {1, 2, 3, 4, 5, 6, 0x0F, 0x16, 0x1A, 0x1B, 0x1D, 0x1E}
 # variables that are used as an index: outside of these limits the original reads something else
 LIMITS = {"windowContinent": (0, 5), "handprintStep": (0, 1), "rhymePage": (1, 6), "clockMark": (1, 16), "mazeRow": (1, 8), "mazeColumn": (1, 8),
@@ -87,9 +99,12 @@ class Rules:
             if i:
                 self.messages[int(i)] = bytes.fromhex(t)
         self.turn, self.out, self.text = 0, [], []
+        self.talking, self.stuck = False, set()
         self.saved, self.scene = fields()
         self.objects = [struct.unpack("<BI", o.read(o.names["object_table"] + 5 * i, 5)) for i in range(COUNT)]
         o.write(0x99F18, struct.pack("<I", 0))                      # there is a current window
+        o.write(0x9E7CE, struct.pack("<H", 1))                      # voices are on
+        o.write(0x9E7D2, struct.pack("<H", 1))                      # and texts are shown as well
         self.hooks()
         self.start = o.read(DATA, DATA_SIZE)
         self.base = self.start
@@ -103,25 +118,37 @@ class Rules:
         o.hook("show_text_window", self.window)
         o.hook("post_event_value", lambda o: self.log("speak", signed(o.arg(1))))
         o.hook("post_command", lambda o: self.posted.append((o.arg(0), signed(o.arg(1), 16), signed(o.arg(2), 16))) or 1)
-        o.hook("play_scene", lambda o: self.log("converse", signed(o.arg(0)), signed(o.arg(1))))
         o.hook("game_over", lambda o: self.log("gameOver"))
         o.hook("sub_60B70", lambda o: self.log("drawPicture", signed(o.arg(0)), signed(o.arg(1))))
-        o.hook("unload_pic", lambda o: self.log("fullScreenPicture", signed(o.arg(1))))
-        o.hook("get_event", lambda o: 0)
+        o.hook("unload_pic", lambda o: None if self.talking else self.log("fullScreenPicture", signed(o.arg(1))))
+        o.hook("get_event", self.event)
+        o.hook("sub_608E4", self.talk_starts)
+        o.uc.hook_add(4, lambda uc, a, n, d: self.talk_ends(), begin=PLAY_SCENE_END, end=PLAY_SCENE_END)
+        o.hook(RAND, lambda o: 0 if self.from_talk() else False)  # how the picture moves
+        o.hook("sub_5F464", lambda o: 1)
+        o.hook("sub_5F6B0", lambda o: int((o.arg(0) * 7 + self.seed & 0xFFFFFFFF) % 5 != 0))
+        o.hook("sub_60B64", lambda o: None if self.from_talk() else self.log("changePalette", o.arg(0)))
+        o.hook("load_pic_in", lambda o: self.log("changePortrait", o.arg(1), o.arg(2)))
+        for name, pops in TALK_SILENT.items():
+            o.skip(name, pops)
         o.hook("update_animation", self.animate)
         o.hook("sub_55540", lambda o: (lambda i: i - 1 if i < 2 else i + 29)(self.ask("chooseSpell", 19)))
-        o.hook("draw_rect", lambda o: 0, pops=1)
+        o.skip("draw_rect", 1)
         o.uc.hook_add(4, lambda uc, a, n, d: uc.reg_write(UC_X86_REG_EIP, 0x15301), begin=0x1525E, end=0x1525E)     # the end of process_command: input
         for name in SILENT:
-            o.hook(name, lambda o: 0)
+            o.skip(name)
         for original, (name, kinds) in gen_names.FUNCTIONS.items():
-            if name.startswith("_stage.") and original.rstrip("?") not in SILENT:
+            if name.startswith("_stage.") and original.rstrip("?") not in SILENT and name != "_stage.black":
                 self.host(original.rstrip("?"), name[7:], len(kinds))
 
     def host(self, original, name, count):
         def run(o):
             stack = o.uc.reg_read(UC_X86_REG_ESP) + 4
             args = [signed(o.arg(i)) if i < 4 else signed(o.u32(stack + 4 * (i - 4))) for i in range(count)]
+            if self.talking and name in TALK_STAGE:
+                return 0
+            if self.talking and name == "loadVoice":
+                return self.log("say", args[0])
             if name == "drawParty":
                 o.write(o.names["party_count"], struct.pack("<I", args[0] & 0xFFFFFFFF))
                 args[1] = int(args[1] != 0)
@@ -163,8 +190,51 @@ class Rules:
         self.flush()
         self.out.append("window:" + (self.messages[a] if a >> 24 == 0xF0 else o.cstr(a)).hex())
 
+    # ---- conversations
+    def from_talk(self):
+        a = self.o.u32(self.o.uc.reg_read(UC_X86_REG_ESP))
+        return IDLE <= a < PLAY_SCENE_END + 0x100
+
+    def talk_starts(self, o):
+        if self.from_talk():
+            self.log("conversation", signed(o.uc.reg_read(UC_X86_REG_EBP)))
+            self.talking, self.choices, self.keys = True, 0, None
+
+    def talk_ends(self):
+        self.log("conversationEnds")
+        self.talking = False
+
+    def event(self, o):
+        """what the player does: presses a key to go on, or chooses a line with the arrows"""
+        if not self.talking:
+            return 0
+        if o.arg(0) == 5:
+            self.log("wait")
+            return 1
+        esp = o.uc.reg_read(UC_X86_REG_ESP) + 4
+        local = lambda n: esp + 0x234 - n
+        if self.keys is None:
+            count, selected = o.u32(local(0x68)), o.u32(local(0x44)) & 0xFFFF
+            self.choices += 1
+            if count > 16:                                          # there is only room for 16, more go over other variables
+                self.crowded = o.u32(local(0x18)) & 0xFFFF
+                return esp, PLAY_SCENE_END
+            if not count:
+                self.stuck.add(o.u32(local(0x18)) & 0xFFFF)
+                return esp, PLAY_SCENE_END
+            choice = self.ask("choose", count, selected)
+            if self.choices > MOST_CHOICES:
+                return esp, PLAY_SCENE_END
+            self.keys = [0x150 if choice > selected else 0x148] * abs(choice - selected) + [0x0D]
+        self.text = []                                              # the lines are drawn again
+        o.write(o.arg(1), struct.pack("<4I", 1, 0, 0, self.keys[0]))
+        self.keys = self.keys[1:] or None
+        return 1
+
     def animate(self, o):
         """waiting for one of the two flags of event 5"""
+        if self.talking:
+            return 0
         for a in (0x9E80E, 0x9E80D):
             if not o.read(a, 1)[0]:
                 self.log("animateUntil")
@@ -267,6 +337,7 @@ class Rules:
     # ---- commands
     def begin(self, seed):
         self.seed, self.asked, self.posted, self.out, self.text = seed, 0, [], [], []
+        self.talking, self.crowded = False, None
 
     def change(self, op, *a):
         o = self.o
@@ -275,14 +346,17 @@ class Rules:
         elif op == "sceneset":
             size = next(size for x, size, _ in self.scene if x == a[0])
             o.write(a[0], (a[1] & (1 << 8 * size) - 1).to_bytes(size, "little"))
+        elif op == "lines":
+            o.write(o.names["dialog_item_flags"], bytes(int(x) for x in a[0][1:]))
         else:
             name = {"move": "object_move", "pending": "event_set", "party": "party_add", "attr": "object_set_attr" if a[-1] else "object_clear_attr"}[op]
             o.call(name, *a[:2] if op == "attr" else a)
 
     def do(self, op, seed, *a, changes=()):
         o = self.o
-        o.write(DATA, self.base)
-        for c in changes:
+        if changes is not None:
+            o.write(DATA, self.base)
+        for c in changes or ():
             self.change(*c)
         self.begin(seed)
         o.call(SRAND, seed)
@@ -304,6 +378,8 @@ class Rules:
         elif op == "exit":
             o.write(o.names["exit_direction"], bytes([a[2]]))
             r, kind = o.call("call_exit_handler", a[0], 0x0F if a[1] else 1), "word"
+        elif op == "talk":
+            r = o.call("play_scene", *a)
         elif op == "event":
             r, kind = o.call("fire_timed_event", a[0]), "all"
         elif op == "time":
@@ -316,6 +392,8 @@ class Rules:
             r, kind = o.call("get_exit_directions"), "all"
         elif op == "light":
             r, kind = o.call("update_room_light", a[0]), "word"
+        if self.crowded:
+            raise RuntimeError("more than 16 lines in menu 0x%X" % self.crowded)
         for p in self.posted:
             self.log("post", *p)
         self.flush()
@@ -691,6 +769,57 @@ class Aim:
                 yield changes, command
 
 
+def talks(ref, seed, part, parts):
+    """(changes, command) for conversations; changes None: go on in the state after the last command"""
+    rnd = random.Random("%s %d" % (seed, part))
+    n = lambda: rnd.randrange(1, 1 << 30)
+    aim = Aim(ref)
+    lines = collections.defaultdict(list)
+    for r in table("reversing/analysis/dialog_lines.tsv"):
+        lines[int(r["menu"], 16)].append(sum(map(len, lines.values())))
+    scenes = [(int(r["scene"], 0), int(m[1]) << 8 | int(m[2])) for r in table("reversing/analysis/dialog_scenes.tsv")
+              for m in [re.search(r"pic\((\d+):(\d+)\)", r["picture"])] if r["scene"].isalnum()]
+    picture = lambda: rnd.choice(scenes)[1]
+
+    first = {menu: all_[0] for menu, all_ in lines.items()}
+
+    def switches(on=(), off=()):
+        some = rnd.choice([.1, .3, .6, .9])
+        return "lines", "b" + "".join(str(int(i in on or i not in off and rnd.random() < some)) for i in range(919))
+
+    # each line, chosen for certain, in situations its menu asks about
+    tasks = [("line", menu, i) for menu, all_ in sorted(lines.items()) for i in all_] + [("text", i, 0) for i in range(1147)] + [("series", i, 0) for i in range(48)]
+    for kind, what, line in tasks[part::parts]:
+        body = aim.bodies.get("menu%02X" % (what - 0x8000), "") if kind == "line" else aim.bodies["chooseText"]
+        if kind == "line":
+            body = aim.case(body.replace(" case ", "\n\tcase "), line - first[what]) if "switch" in body else body
+        questions = aim.questions(re.sub(r"dialogFlag\([^()]*\)|allOff\([^()]*\)", "0", body) + (aim.bodies["princeStillWants"] if "prince" in body else ""))
+        if kind == "line":
+            for n_try in range(3 + 3 * body.count("if (")):
+                on, off = {line}, set()
+                if n_try == 0:                                      # nothing else in this menu
+                    off = set(lines[what]) - on
+                goals = [a for g in aim.goals(rnd, body) for a in aim.atoms(rnd, *g)]
+                for atom, wanted in goals:
+                    m = re.match(r"dialogFlag\((0x\w+), (\d+)\)$", atom)
+                    if m:
+                        (on if wanted else off).add(first[int(m[1], 16)] + int(m[2]))
+                    m = re.match(r"allOff\((0x\w+), (\d+), (\d+)\)$", atom)
+                    if m and wanted:
+                        off |= {first[int(m[1], 16)] + i for i in range(int(m[2]), int(m[3]) + 1)}
+                yield [switches({line} | on - off, off)] + aim.changes(rnd, questions, 0, 0), ("talk", n(), what, picture())
+        elif kind == "text":
+            silent = [("var", "dialogNodeFlags", what + i, 0) for i in (0, 1) if rnd.random() < .1 and what + i < 1147]
+            yield [switches()] + silent + aim.changes(rnd, questions, 0, 0), ("talk", n(), what, picture())
+        else:                                                       # as in the game: one after the other, from the start; most people are asked again
+            before, scene = [], rnd.choice(scenes)
+            for i in range(25):
+                yield before, ("talk", n(), scene[0], scene[1])
+                before = None
+                if rnd.random() < .6:
+                    scene = rnd.choice(scenes)
+
+
 def every(part, parts):
     for n in range(part, VERBS * COUNT, parts):
         yield "run", n + 1, n % VERBS + 1, n // VERBS + 1, 0
@@ -709,6 +838,8 @@ def compare(job):
     extra = ref.randomize(rnd) if state and not isinstance(state, str) else []
     if only:
         todo = [only]
+    elif isinstance(state, str) and state.startswith("talk"):
+        todo = list(talks(ref, state, part, parts))
     elif isinstance(state, str):
         todo = list(Aim(ref).commands(random.Random("%s %d" % (state, part)), part, parts))
         # Nothing into itself: the original would go round for ever
@@ -732,7 +863,7 @@ def compare(job):
             f.write(ref.savegame())
         lines = ["load " + save] + extra
         for changes, c in todo:
-            lines += ["fresh"] + [" ".join(map(str, x)) for x in changes + type(changes)([c])]
+            lines += ["fresh"] * (changes is not None) + [" ".join(map(str, x)) for x in [*(changes or ()), c]]
             if only:
                 lines.append("state")
         run = subprocess.run([tool, GAME], input="\n".join(lines).encode() + b"\n", capture_output=True)
@@ -745,8 +876,10 @@ def compare(job):
         try:
             r, log = ref.do(*c, changes=changes)
         except RuntimeError as e:
-            lost.append("%s: %s" % (what, e))
+            lost.append("%s%s: %s" % (what, "" if changes else " in a series", e))
             continue
+        if changes and c[0] == "talk":                              # only what a series of conversations leads to is interesting
+            ref.stuck.clear()
         result, crc, *ours = line.split(" ")
         if ours != log:
             i = next((i for i, (x, y) in enumerate(zip(ours, log)) if x != y), min(len(ours), len(log)))
@@ -771,7 +904,7 @@ def compare(job):
                 if x != y:
                     print("  %s: original %s, engine %s" % (name, x.hex(), y.hex()))
                 tail -= size
-    return len(todo), bad, lost
+    return len(todo), bad, lost + ["menu 0x%X has nothing to say" % m for m in sorted(ref.stuck)] if os.environ.get("STUCK") else lost
 
 
 def main():
@@ -787,7 +920,9 @@ def main():
         _, bad, lost = compare((tool, int(args[1]), (steps[:-1], steps[-1]), 0, 0))
         print("\n".join(bad + lost))
         return
-    if args and args[0] == "aimed":
+    if args and args[0] == "talk":
+        jobs = [(tool, "talk" + (args[1] if len(args) > 1 else "0"), None, i, 48) for i in range(int(args[2]) if len(args) > 2 else 48)]
+    elif args and args[0] == "aimed":
         jobs = [(tool, "aimed" + (args[1] if len(args) > 1 else "0"), None, i, 64) for i in range(64)]
     elif args and args[0] == "all":
         first, parts = int(args[1]) if len(args) > 1 else 0, 48

@@ -4,7 +4,7 @@ namespace DGate {
 
 Logic::Logic(World &world, Text &text, const ProgramText &program, Random &random, Stage &stage)
 	: _w(world), _s(world.state()), _v(world.state().vars), _text(text), _program(program), _random(random), _stage(stage), _verb(0), _dobj(0), _iobj(0),
-	  _direction(0), _depth(0), _repeats(0), _turnLength(1), _currentEvent(0), _shownPicture(0) {
+	  _direction(0), _depth(0), _repeats(0), _turnLength(1), _currentEvent(0), _shownPicture(0), _lastMenu(0), _nextLine(0) {
 }
 
 // ---- commands
@@ -384,32 +384,6 @@ void Logic::returnThings(bool wearThem) {
 			_w.move(i, kPlayer, 1);
 		i = next;
 	}
-}
-
-// ---- conversations
-
-bool Logic::dialogFlag(int id, int item) const {
-	if (id < 0x8000)
-		return id < (int)sizeof(_v.dialogNodeFlags) && (_v.dialogNodeFlags[id] & 1);
-	id -= 0x8000;
-	if (id >= kDialogMenuCount)
-		return false;
-	return (item < 0 || item >= kDialogMenus[id].count ? _v.dialogMenuFlags[id] : _v.dialogItemFlags[kDialogMenus[id].first + item]) & 1;
-}
-
-void Logic::setDialogFlag(int id, int item, bool on) {
-	uint8 *flag;
-	if (id < 0x8000) {
-		if (id >= (int)sizeof(_v.dialogNodeFlags))
-			return;
-		flag = &_v.dialogNodeFlags[id];
-	} else {
-		id -= 0x8000;
-		if (id >= kDialogMenuCount)
-			return;
-		flag = item < 0 || item >= kDialogMenus[id].count ? &_v.dialogMenuFlags[id] : &_v.dialogItemFlags[kDialogMenus[id].first + item];
-	}
-	*flag = (uint8)(on ? *flag | 1 : *flag & ~1);
 }
 
 // ---- magic

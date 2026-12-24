@@ -53,12 +53,18 @@ class Original:
         return int(name[4:], 16) if name.startswith("sub_") and name not in self.names else self.names[name]
 
     def hook(self, name, f, pops=0):
-        """pops: arguments on the stack that the function itself removes"""
+        """pops: arguments on the stack that the function itself removes. If f returns False, the function runs after all; a pair (esp, eip): go on there"""
         a = self.address(name)
 
         def run(uc, address, size, data):
             esp = uc.reg_read(UC_X86_REG_ESP)
             r = f(self)
+            if r is False:
+                return
+            if isinstance(r, tuple):
+                uc.reg_write(UC_X86_REG_ESP, r[0])
+                uc.reg_write(UC_X86_REG_EIP, r[1])
+                return
             if r is not None:
                 uc.reg_write(UC_X86_REG_EAX, r & 0xFFFFFFFF)
             uc.reg_write(UC_X86_REG_ESP, esp + 4 + 4 * pops)
@@ -67,6 +73,10 @@ class Original:
         if a >= STOP:
             self.uc.mem_write(a, b"\x90")
         self.uc.hook_add(UC_HOOK_CODE, run, begin=a, end=a)
+
+    def skip(self, name, pops=0):
+        """the function does nothing and returns 0: much faster than a hook"""
+        self.uc.mem_write(self.address(name), b"\x31\xC0" + (b"\xC2" + struct.pack("<H", 4 * pops) if pops else b"\xC3"))
 
     def arg(self, i):
         return self.uc.reg_read(ARGS[i])
@@ -100,6 +110,6 @@ class Original:
 
     def cstr(self, a):
         out = b""
-        while not out.endswith(b"\0"):
-            out += self.read(a + len(out), 1)
-        return out[:-1]
+        while b"\0" not in out:
+            out += self.read(a + len(out), 32)
+        return out[:out.index(b"\0")]

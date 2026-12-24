@@ -7,7 +7,7 @@ The list with the conditions for "done" is in `../../docs/engine_plan.md`. This 
 | 0 | Set up: project, file readers, original under control in DOSBox | **done** 2026-12-25 |
 | 1 | State and tables | **done** 2026-12-25 |
 | 2 | Rules without a screen | **done** 2026-12-25 |
-| 3 | Conversations without a screen | |
+| 3 | Conversations without a screen | **done** 2026-12-25 |
 | 4 | Main screen | |
 | 5 | Conversations and dialogs on screen | |
 | 6 | Special screens | |
@@ -61,7 +61,7 @@ Good to know:
 ## 2: Rules without a screen
 
 Commands, rooms, exits, light, time and all functions of objects, exits, timed events and default verbs. What they ask of screen and sound goes through one interface,
-`dgate/logic/stage.h`; until there is a screen, a test version writes it down. Conversations (`converse`) and the special screens are calls to it as well.
+`dgate/logic/stage.h`; until there is a screen, a test version writes it down. The special screens are calls to it as well.
 
 650 functions came out of `tools/gen_logic.py`; 31 places with loops and tables, and everything around them (carrying out a command, going to a room, contents, the party), are written by
 hand. From now on the files are edited by hand.
@@ -88,3 +88,30 @@ Good to know:
 - The function that takes somebody out of the party copies one place too many, so the fifth place holds a piece of the next variable. It isn't compared.
 - `skip_time_once`, `byte_84048`, `byte_8415A` and `byte_846C8` never change in a way that matters; they were left out.
 - `start_room?` in the disassembly is what gives light in the room; the engine calls it `lightSource`.
+
+## 3: Conversations without a screen
+
+`logic/conversation.cpp` is the part of `play_scene?` that isn't drawing: which lines are offered, which one is selected at first, the voice, the text, what follows. What is said is
+data (`logic/dialogs.cpp`, generated: message numbers, addresses in the program, voices), what the lines do is in `logic/menus.cpp`, 136 short functions, generated once and edited by hand
+since. Of the 49 functions that choose a text, 37 always choose the same and became data; the other 12 are `chooseText`.
+
+**Against the original** (`compare_rules.py ... talk`): `play_scene?` itself runs in the emulator, with keys pressed for the player. Its functions for drawing do nothing. Compared are the
+lines offered, the line selected at first, the texts, the voices, waiting for a key, everything else as in milestone 2. A run has about 5,300 conversations of at most 25 choices:
+
+- each of the 919 lines at least three times: alone in its menu, and in situations that its function asks about
+- from each of the 1,147 texts
+- 48 series of 25 from the start of the game, as they are started by the rules, without going back in between
+
+Seeds 0 to 3: no difference. All lines of the three files are run, except checks for numbers out of range. Commands of the rules that start a conversation go through it as well now; the
+comparisons of milestone 2 still show no difference.
+
+Not compared: how the picture moves while somebody speaks or the game waits, and choosing with the mouse. Both come with the screen (milestone 5).
+
+Good to know:
+
+- Only 16 lines fit into the original's list. The menus 0x8049 (24 lines) and 0x806D (20) could go beyond it, but only did with switches set at random; the engine has no limit.
+- If no line of a menu is left, the original takes one that isn't there. The engine ends the conversation. In the series this happened in 0x8088 and 0x809C, and only
+  because their conversations were started again; the game starts them once.
+- After a choice, the line after it is selected if the same menu comes back.
+- `rand_` also decides how the picture moves, depending on the time. So random numbers can't be the same as in the original once there is a screen, unless the script presses keys at
+  the same time.

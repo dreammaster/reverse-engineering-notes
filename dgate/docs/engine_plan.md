@@ -1,7 +1,7 @@
 # Plan for the C++ engine
 
 Written 2026-12-25 from the tables in `reversing/analysis` and from trying Shannara's file readers on Death Gate's files.
-Progress is in `../src/docs/milestones.md`; milestones 0 to 2 are done, and what 0 showed has been worked in here.
+Progress is in `../src/docs/milestones.md`; milestones 0 to 3 are done, and what 0 showed has been worked in here.
 The SVGA version comes first; the VGA version is the last milestone, but the layout is kept apart from the start so that it stays small.
 
 Addresses are of the SVGA `DGATE.EXE`. `?` after a name and "(unconfirmed)" mean the same as in the other documents.
@@ -70,7 +70,7 @@ original (the text blocks 12-31 show which handlers belonged together). 612 of 6
 are the ones to generate. The other 52 are listed at the end and are finished by hand. Once a file has been checked it is edited like any other and no longer
 generated. This differs from Shannara, whose rules are a register-level translation that is built locally and not committed.
 
-**5. Conversations stay data.** The four tables become generated C++ arrays of ids. The 136 menu functions and 49 text functions are generated like the handlers.
+**5. Conversations stay data.** The four tables become generated C++ arrays of ids. The 136 menu functions are generated like the handlers. Of the 49 text functions only 12 choose anything; the others are data as well.
 
 **6. Text that is only in the program is read from the user's `DGATE.EXE`**: verb names, buttons, messages of the interface, 32 conversation texts. The repository
 only has addresses. ScummVM will want a data file instead; `programtext` is the only place that has to know.
@@ -137,7 +137,7 @@ Each one ends with a check against the original and its own commit.
 | 0 | **Set up.** CMake project, copied code, `GameFiles` for both folders, VOC reader. In parallel: get the original to run scripted in DOSBox | a test reads every file of both versions with the numbers above; a script brings the original to the first room and takes a screenshot |
 | 1 | **State and tables.** `gen_tables.py`, `gamestate`, `world`, `text`, `random`, savegames | a fresh state equals the program's bytes; a savegame of the original loads and saves back byte for byte; random moves, attribute changes and `print_obj` calls agree with the emulator |
 | 2 | **Rules without a screen.** Done 2026-12-25. `gen_logic.py`, `command`, `rooms`, `time`. Special screens are stubs | every verb on every object, from the start and from random states: messages, moves, variables and result are the same as in the emulator |
-| 3 | **Conversations without a screen.** Tables, menu functions, the order of events in `play_scene?` | all 160 menus walked through at random: lines offered, texts, switches and effects are the same |
+| 3 | **Conversations without a screen.** Done 2026-12-25. Tables, menu functions, the order of events in `play_scene?` | all 160 menus walked through at random: lines offered, texts, switches and effects are the same |
 | 4 | **Main screen.** Room picture with overlays and animations, text window, inventory, compass, command line, verb menu, automap | the first room and a sample of others equal the screenshots of the original; scripted clicks lead to the same commands. **First version that can be walked around in** |
 | 5 | **Conversations and dialogs on screen.** Portraits, line list; save, options, help; spells; undo | screenshots; a game can be saved in one program and continued in the other |
 | 6 | **Special screens**, in the order of the story | each is solved by script in both programs with the same result |

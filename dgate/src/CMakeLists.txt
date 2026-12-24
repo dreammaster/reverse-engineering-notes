@@ -42,13 +42,16 @@ add_library(dgate_engine STATIC
 	dgate/logic/chelestra.cpp
 	dgate/logic/city.cpp
 	dgate/logic/contents.cpp
+	dgate/logic/conversation.cpp
 	dgate/logic/council.cpp
+	dgate/logic/dialogs.cpp
 	dgate/logic/dispatch.cpp
 	dgate/logic/drevlin.cpp
 	dgate/logic/elven_ship.cpp
 	dgate/logic/end.cpp
 	dgate/logic/equilan.cpp
 	dgate/logic/logic.cpp
+	dgate/logic/menus.cpp
 	dgate/logic/necropolis.cpp
 	dgate/logic/nexus.cpp
 	dgate/logic/nursery.cpp
@@ -97,8 +100,9 @@ if(PYTHON)
 	add_test(NAME compare_state COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_state.py $<TARGET_FILE:state_ops>)
 	add_test(NAME compare_rules_random COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> 8)
 	add_test(NAME compare_rules_aimed COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> aimed)
+	add_test(NAME compare_rules_talk COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> talk 0 12)
 	# each of them keeps several processors busy
-	set_tests_properties(compare_state compare_rules_random compare_rules_aimed PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+	set_tests_properties(compare_state compare_rules_random compare_rules_aimed compare_rules_talk PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
 endif()
 
 set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)

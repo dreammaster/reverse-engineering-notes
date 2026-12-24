@@ -78,9 +78,7 @@ def main():
         n = img.u32(sp + 40 * i + 8)
         rows.append("{Verb::%s, %d, {%s}}" % (verbs[img.u32(sp + 40 * i)], n, ", ".join(str(img.u32(sp + 40 * i + 12 + 4 * k)) for k in range(5))))
     array("Logic::Spell", "kSpells", rows)
-    menus = at("dialog_menus")
-    array("Logic::DialogMenu", "kDialogMenus", ["{%d, %d}" % (img.u8(menus + 9 * i), img.u32(menus + 9 * i + 1)) for i in range(160)], "conversations: lines the player can say, and the first of them in SavedVars::dialogItemFlags")
-    for n in ("ObjectFunctions", "EventFunctions", "ExitFunctions", "VerbDefaults", "Exits", "RoomPictures", "RoomMusic", "Spells", "DialogMenus"):
+    for n in ("ObjectFunctions", "EventFunctions", "ExitFunctions", "VerbDefaults", "Exits", "RoomPictures", "RoomMusic", "Spells"):
         out.append("const int Logic::k%sCount = sizeof(k%s) / sizeof(k%s[0]);" % (n.rstrip("s") if n != "RoomMusic" else n, n, n))
     out.append("\n} // namespace DGate\n")
     with open("src/dgate/logic/dispatch.cpp", "w", encoding="utf-8", newline="\n") as f:

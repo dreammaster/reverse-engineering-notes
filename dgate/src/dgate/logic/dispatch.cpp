@@ -243,22 +243,6 @@ const Logic::Spell Logic::kSpells[] = {
 	{Verb::CastSelfImmolation, 4, {2, 32, 33, 21, 0}}, {Verb::CastNullWater, 4, {4, 10, 29, 18, 0}}, {Verb::UseMagicOn47, 4, {2, 21, 33, 32, 0}}
 };
 
-// conversations: lines the player can say, and the first of them in SavedVars::dialogItemFlags
-const Logic::DialogMenu Logic::kDialogMenus[] = {
-	{3, 0}, {4, 3}, {5, 7}, {8, 12}, {6, 20}, {6, 26}, {7, 32}, {1, 39}, {5, 40}, {4, 45}, {4, 49}, {4, 53}, {6, 57}, {7, 63}, {5, 70}, {6, 75},
-	{8, 81}, {7, 89}, {9, 96}, {6, 105}, {6, 111}, {7, 117}, {5, 124}, {3, 129}, {3, 132}, {7, 135}, {6, 142}, {6, 148}, {8, 154}, {5, 162}, {5, 167},
-	{5, 172}, {4, 177}, {7, 181}, {2, 188}, {6, 190}, {6, 196}, {5, 202}, {7, 207}, {4, 214}, {4, 218}, {6, 222}, {6, 228}, {8, 234}, {8, 242},
-	{1, 250}, {4, 251}, {5, 255}, {5, 260}, {4, 265}, {5, 269}, {5, 274}, {4, 279}, {8, 283}, {3, 291}, {7, 294}, {4, 301}, {5, 305}, {3, 310},
-	{2, 313}, {5, 315}, {4, 320}, {5, 324}, {3, 329}, {9, 332}, {3, 341}, {3, 344}, {2, 347}, {4, 349}, {3, 353}, {7, 356}, {4, 363}, {3, 367},
-	{24, 370}, {2, 394}, {3, 396}, {7, 399}, {7, 406}, {11, 413}, {6, 424}, {5, 430}, {6, 435}, {3, 441}, {5, 444}, {10, 449}, {5, 459}, {1, 464},
-	{8, 465}, {8, 473}, {13, 481}, {8, 494}, {2, 502}, {2, 504}, {6, 506}, {6, 512}, {3, 518}, {8, 521}, {7, 529}, {6, 536}, {8, 542}, {3, 550},
-	{1, 553}, {7, 554}, {5, 561}, {8, 566}, {10, 574}, {9, 584}, {7, 593}, {7, 600}, {20, 607}, {5, 627}, {8, 632}, {8, 640}, {10, 648}, {3, 658},
-	{7, 661}, {7, 668}, {4, 675}, {4, 679}, {4, 683}, {5, 687}, {6, 692}, {1, 698}, {9, 699}, {6, 708}, {6, 714}, {4, 720}, {7, 724}, {8, 731},
-	{6, 739}, {9, 745}, {4, 754}, {4, 758}, {5, 762}, {5, 767}, {6, 772}, {7, 778}, {1, 785}, {1, 786}, {14, 787}, {6, 801}, {4, 807}, {3, 811},
-	{5, 814}, {4, 819}, {7, 823}, {6, 830}, {3, 836}, {10, 839}, {11, 849}, {8, 860}, {7, 868}, {8, 875}, {4, 883}, {4, 887}, {3, 891}, {4, 894},
-	{4, 898}, {5, 902}, {12, 907}
-};
-
 const int Logic::kObjectFunctionCount = sizeof(kObjectFunctions) / sizeof(kObjectFunctions[0]);
 const int Logic::kEventFunctionCount = sizeof(kEventFunctions) / sizeof(kEventFunctions[0]);
 const int Logic::kExitFunctionCount = sizeof(kExitFunctions) / sizeof(kExitFunctions[0]);
@@ -267,6 +251,5 @@ const int Logic::kExitCount = sizeof(kExits) / sizeof(kExits[0]);
 const int Logic::kRoomPictureCount = sizeof(kRoomPictures) / sizeof(kRoomPictures[0]);
 const int Logic::kRoomMusicCount = sizeof(kRoomMusic) / sizeof(kRoomMusic[0]);
 const int Logic::kSpellCount = sizeof(kSpells) / sizeof(kSpells[0]);
-const int Logic::kDialogMenuCount = sizeof(kDialogMenus) / sizeof(kDialogMenus[0]);
 
 } // namespace DGate

@@ -81,6 +81,22 @@ public:
 	virtual void waitForRelease() = 0;
 	virtual void setTimeout(int ticks) = 0;
 
+	// Conversations. From conversationStarts to conversationEnds there is a picture of a person instead of the main screen
+	/** For conversationText: more text of the same person, or a menu, which appears while the text is still there. */
+	enum Following { kText, kMenu, kNothing };
+	virtual void conversationStarts(int picture) = 0;
+	virtual void conversationEnds() = 0;
+	virtual bool hasVoice(int voice) = 0;
+	/** What the person says; words between quotation marks look different. voice: -1 = none. Comes back when the player has read it, or if a menu follows,
+	 * when it has been spoken. number: for the few texts during which the picture doesn't move. */
+	virtual void conversationText(int number, const std::string &text, int voice, Following following) = 0;
+	/** The player chooses what to say; -1 to leave the conversation (the game ends or is restored). */
+	virtual int chooseLine(const std::vector<std::string> &lines, int selected) = 0;
+	virtual void speakLine(int voice) = 0;
+	virtual void changePortrait(int picture, int frame) = 0;
+	/** The colors that belong to a picture. */
+	virtual void changePalette(int picture) = 0;
+
 	// Special screens
 	/** The page that was open at the end. */
 	virtual int readBook(int book, int page) = 0;
@@ -88,7 +104,6 @@ public:
 	virtual int chooseSpell() = 0;
 	/** A landing on the map; -1 if none was chosen. */
 	virtual int choosePlace(int realm, uint32 how, int start) = 0;
-	virtual void converse(int scene, int picture) = 0;
 	virtual void playCutscene(uint32 name, int number, uint32 function) = 0;
 	virtual int pipePuzzle() = 0;
 	virtual int valvePuzzle() = 0;
