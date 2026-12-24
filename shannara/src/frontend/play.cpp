@@ -14,6 +14,8 @@
 #include "shannara/combatview.h"
 #include "frontend/session.h"
 
+namespace Shannara { uint32_t party_add_member_(Game &g, uint32_t eax, uint32_t argp); }    // (gen_objh)
+
 namespace Shannara { uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t argp); }
 
 GameSession *GameSession::_self = NULL;
@@ -331,8 +333,15 @@ int main(int argc, char **argv) {
 			int verb = 0, dobj = 0, iobj = 0;      // (VERB is a row of the object's menu)
 			is >> verb >> dobj >> iobj;
 			const Shannara::Interface::ClickResult c = ui.buildCommand(verb, dobj, iobj);
-			if (c.kind == Shannara::Interface::ClickResult::kCommand)
-				printf("did: %s\n", ui.run(c).c_str());
+			for (int k = 0; k < 40 && ui.dialogActive(); ++k)
+				ui.pointerClicked(300, 200);
+			if (c.kind == Shannara::Interface::ClickResult::kCommand) {
+				const size_t before = ui.dialogLines().size();
+				ui.perform(c);                      // (the redraw, a new room and conversations too)
+				printf("did: %s\n", ui.message().c_str());
+				for (size_t i = ui.dialogActive() ? std::min(before, ui.dialogLines().size() - 1) : ui.dialogLines().size(); i < ui.dialogLines().size(); ++i)
+					printf("line: %s\n", ui.dialogLines()[i].text.c_str());
+			}
 			else
 				printf("not a whole command: %s\n", ui.commandText(dobj, iobj, verb).c_str());
 		} else if (op == "tick") {        // one turn passes (advance_time? alone)
@@ -515,6 +524,11 @@ int main(int argc, char **argv) {
 			for (int t = 0; t < 1000; t += 100)
 				ui.advance(100);
 			printf("go %s: room %d exits %X: %s\n", d.c_str(), ui.room(), ui.exits(), ui.message().c_str());
+		} else if (op == "join") {        // join OBJ: adds a member to the party (as party_add_member? does), to set up a state
+			int o = 0;
+			is >> o;
+			Shannara::party_add_member_(ui.game(), (uint32_t)o, 0);
+			ui.refreshRoom();
 		} else if (op == "mapinfo") {      // mapinfo: the overland map's state and picture
 			Shannara::Game &g = ui.game();
 			const unsigned map = g.rd16(0xD0296);

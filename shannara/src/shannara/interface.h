@@ -61,6 +61,10 @@ public:
 	unsigned exits();
 	/** The icons of what `member` carries, newest first (sub_1D970); an icon is file << 8 | entry. */
 	std::vector<uint32_t> inventory(int member);
+	/** The member whose belongings the panel lists (word 0xA7E48, set by a click on a bag). */
+	int stripOwner();
+	/** The member or belonging under (x, y) of the panel (0 if none). */
+	int panelObject(int x, int y);
 	/** The verbs offered for an object (the popup menu, sub_105B0) as the words the menu shows (sub_101E8 trims the verb's name at its first blank-separated tail). */
 	std::vector<std::string> verbMenu(int obj);
 

@@ -145,8 +145,16 @@ Interface::ClickResult Interface::click(int x, int y) {
 	// a party member's portrait (the original's regions of type 100 name the object): its verb menu opens; the message window's lower rows are plain
 	const std::vector<PartyMember> members = party();
 	for (size_t i = 0; i < members.size(); i++) {
-		const Common::Rect r = Screen::portraitSlot((int)i);
-		if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) {
+		const Common::Rect box = Screen::portraitSlot((int)i);
+		if (x >= box.left && x < box.right && y >= box.top && y < box.bottom) {
+			// the bag in the lower right corner: this member's belongings are listed (handle_click_event?, 0x12F75)
+			if (x - box.left > 0x20 && y - box.top > 0x20 && !_game.bitset_test(0xCD8AC, 9, 0)) {
+				_game.wr32(0xA7E48, (uint32_t)members[i].object);
+				_stripRow = 0;
+				_menuObj = 0;
+				_canvasDirty = true;
+				return r;
+			}
 			obj = members[i].object;
 			_tail = 0;
 			_fullRow = false;
@@ -154,7 +162,7 @@ Interface::ClickResult Interface::click(int x, int y) {
 	}
 	if (x >= 190 && x < 190 + 63 * 5 && y >= 370 && y < 370 + 104) {
 		// an inventory icon: the object goes in the hand and its verb menu opens
-		inventory(3);
+		inventory(stripOwner());
 		size_t slot = (size_t)(x - 190) / 63 + 5 * ((size_t)(y - 370) / 52);
 		obj = 0;
 		if (slot < _stripObjects.size())
@@ -207,8 +215,26 @@ std::string Interface::commandText(int obj, int iobj, int verb) {
 	return s;
 }
 
+int Interface::panelObject(int x, int y) {
+	const std::vector<PartyMember> members = party();
+	for (size_t i = 0; i < members.size(); i++) {
+		const Common::Rect box = Screen::portraitSlot((int)i);
+		if (x >= box.left && x < box.right && y >= box.top && y < box.bottom)
+			return members[i].object;
+	}
+	if (x >= 190 && x < 190 + 63 * 5 && y >= 370 && y < 370 + 104) {
+		inventory(stripOwner());
+		const size_t slot = (size_t)(x - 190) / 63 + 5 * ((size_t)(y - 370) / 52);
+		if (slot < _stripObjects.size())
+			return (int)_stripObjects[slot];
+	}
+	return 0;
+}
+
 std::string Interface::hoverLabel(int x, int y) {
-	int obj = _game.picRegions().objectAt(x, y);
+	int obj = panelObject(x, y);
+	if (!obj)
+		obj = _game.picRegions().objectAt(x, y);
 	if (!obj)
 		return std::string();
 	uint32_t sp = _game.sp;
@@ -228,17 +254,6 @@ bool Interface::begin() {
 		return false;
 	if (!_pics.file("SHAN010.FNT", a) || !_font010.load(a))
 		return false;
-	if (_pics.file("SHAN102.FNT", a) && _font102.load(a))
-		_game.journalFont = &_font102;
-	// what the start of a new game has told the journal: the title, the place and the first page of entries (the original's table at the start, checked by journal_diff)
-	{
-		const int starts[] = {1, 2, 11, 12, 13, 14, 15};
-		for (size_t i = 0; i < sizeof starts / sizeof starts[0]; i++)
-			_game.journalMark(starts[i]);
-		_game.wr32(_game.sp - 64, 15);
-		_game.wr32(_game.sp - 60, 0);
-		_game.journal_add_entries_(0, _game.sp - 64);
-	}
 	if (_pics.file("SHAN102.FNT", a) && _font102.load(a))
 		_game.journalFont = &_font102;
 	// what the start of a new game has told the journal: the title, the place and the first page of entries (the original's table at the start, checked by journal_diff)
@@ -653,6 +668,11 @@ unsigned Interface::exits() {
 	return m;
 }
 
+int Interface::stripOwner() {
+	const int owner = (int16_t)_game.rd16(0xA7E48);
+	return owner > 0 && _game.partyHasMember(owner) ? owner : 3;
+}
+
 std::vector<uint32_t> Interface::inventory(int member) {
 	uint32_t sp = _game.sp;
 	_game.sp -= 256;
@@ -698,9 +718,13 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	const std::vector<PartyMember> members = party();
 	for (size_t i = 1; i < members.size(); i++)
 		others.push_back(members[i].picture);
-	screen.drawInterface(_art, exits(), others);
+	int lit = 0;
+	for (size_t i = 0; i < members.size(); i++)
+		if (members[i].object == stripOwner())
+			lit = (int)i;
+	screen.drawInterface(_art, exits(), others, lit);
 	if (const Legend::PicImage *slot = _pics.get(0x0100)) {
-		std::vector<uint32_t> ids = inventory(3);
+		std::vector<uint32_t> ids = inventory(stripOwner());
 		std::vector<const Legend::PicImage *> icons;
 		int selected = -1;
 		for (size_t i = 0; i < ids.size() && i < 10; i++) {

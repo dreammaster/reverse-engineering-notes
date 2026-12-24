@@ -73,7 +73,7 @@ bool InterfaceArt::load(const Common::Bytes &data) {
 	return true;
 }
 
-void Screen::drawInterface(const InterfaceArt &art, unsigned exits, const std::vector<int> &party) {
+void Screen::drawInterface(const InterfaceArt &art, unsigned exits, const std::vector<int> &party, int lit) {
 	// positions found in the original's build of the screen (popup_window_event?, sub_10D4C, sub_10DAC): each picture's own frame offset is its place inside its panel
 	drawPicture(art.inventory, 10, 366);
 	drawPicture(art.side, 540, 366);
@@ -92,14 +92,14 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits, const std::v
 	for (int a = 0; a < 8; a++)
 		if (exits & (1u << a))
 			drawPicture(art.arrows[a], 539 + art.arrows[a].x, 250 + art.arrows[a].y);
-	drawPicture(art.bag, 52, 403);              // (the lit bag: the member who acts, the first one here)
+	drawPicture(lit == 0 ? art.bag : art.bagIdle, 52, 403);       // (the lit bag: the member whose belongings are listed)
 	for (size_t i = 0; i < party.size() && i + 1 < (size_t)InterfaceArt::kPortraits; i++) {
 		const int n = party[i] - InterfaceArt::kPortraitFirst;
 		if (n < 0 || n >= InterfaceArt::kPortraits)
 			continue;
 		const Common::Rect r = portraitSlot((int)i + 1);
 		drawPicture(art.portraits[n], r.left, r.top);
-		drawPicture(art.bagIdle, r.left + 34, r.top + 35);
+		drawPicture(lit == (int)i + 1 ? art.bag : art.bagIdle, r.left + 34, r.top + 35);
 	}
 }
 
