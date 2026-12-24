@@ -121,7 +121,7 @@ void RoomEngine::addFoe(const RoomPerson &p) {
 	f.obj = p.obj;
 	f.actor = p.actor;
 	f.model = p.model;
-	f.monster = combat::makeMonster(p.model, npcSeqClass(p.model), combat::kDefaultDifficulty, blocksOf(a, kStateStepRight) > 0,
+	f.monster = combat::makeMonster(p.model, npcSeqClass(p.model), _difficulty, blocksOf(a, kStateStepRight) > 0,
 	                                (_stats.classFlags & Hero::kThief) != 0);
 	f.health = f.monster.health;
 	f.canAttack = blocksOf(a, kStateAttack) > 0;
@@ -392,7 +392,7 @@ void RoomEngine::releaseSpell() {
 	if (combat::ability(spell)) {
 		s = combat::abilityStrength(spell, _heroSpellCost, _stamina, _stats.value[kStatHonor]);
 	} else {
-		s = combat::spellStrength(spell, spellLevel(spell), combat::kDefaultDifficulty, rnd);
+		s = combat::spellStrength(spell, spellLevel(spell), _difficulty, rnd);
 		if (_augment && spell != combat::kAugment) {
 			s.value += _augment;
 			_augment = 0;
@@ -594,8 +594,8 @@ void RoomEngine::releaseFoeSpell(Foe &f) {
 		return;
 	for (int i = 0; i < magic->count; i++)
 		if (magic->spells[i].spell == spell) {
-			const int level = (combat::kDefaultDifficulty + 0xDD) * magic->spells[i].level >> 8;
-			spellOnHero(f, spell, combat::spellStrength(spell, level, combat::kDefaultDifficulty, [this](uint32_t n) {
+			const int level = (_difficulty + 0xDD) * magic->spells[i].level >> 8;
+			spellOnHero(f, spell, combat::spellStrength(spell, level, _difficulty, [this](uint32_t n) {
 				return random(n);
 			}));
 			return;
@@ -794,7 +794,7 @@ void RoomEngine::strikeHero(Foe &f, int strength, int kind, int weapon) {
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};
-	combat::Blow blow = combat::makeBlow(f.monster.stats, weapon, combat::scaledStrength(strength, combat::kDefaultDifficulty), kind);
+	combat::Blow blow = combat::makeBlow(f.monster.stats, weapon, combat::scaledStrength(strength, _difficulty), kind);
 	if (skillCheck(4, 0, 0))                    // Luck
 		blow.attack -= _stats.value[4] / 8;
 	if (random(100) < 35 && skillCheck(7, 0, 0))   // a parry

@@ -25,6 +25,7 @@
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "block", "dodge left|right", "foes" (the monsters and the hero),
 // "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
+#include "../frontend.h"
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
@@ -57,6 +58,9 @@ namespace {
 enum {
 	kWidth = 640,
 	kHeight = 416,
+	kScreenHeight = 480,
+	kStartPano = 4200,
+	kDeathMs = 4000,
 	kMapSlack = 16,       // map pixels around a location that still count
 	kMaxStep = 200        // the most the clock advances in one go, ms
 };
@@ -149,9 +153,13 @@ struct Viewer {
 	int entry;                           // the entry point the hero came in by
 	bool restoring;                      // the room about to start is that of a saved game
 	int spellChosen;                      // what the K key casts
+	std::unique_ptr<FrontEnd> front;      // the films, menus and the bar below the view
+	bool frontActive;                     // one of its screens is up
+	uint32_t deadMs;                      // how long the hero has lain dead
+	bool wholeGame;                       // started with --game: scripts see death end at the menu, as the window does
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), messageEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0), frontActive(false), deadMs(0), wholeGame(false) {
 	}
 
 	~Viewer() {
@@ -188,6 +196,11 @@ struct Viewer {
 			mapPicture = world->render(kWidth, kHeight);
 		else
 			world.reset();
+		front.reset(new FrontEnd(&mixer));
+		if (!front->open(dataDir, &msg)) {
+			fprintf(stderr, "front end: %s\n", msg.c_str());
+			front.reset();
+		}
 		trees.reset(new SpkTrees(&cdn, &hdn));
 		trees->output = &mixer;
 		engine.reset(new RoomEngine(trees.get()));
@@ -232,6 +245,148 @@ struct Viewer {
 		syncPeople();
 		hear();
 		return true;
+	}
+
+	/* The front end, the bar and the panels. */
+
+	/// What the bar and the hero's sheet show.
+	HeroStatus status() {
+		HeroStatus s;
+		s.name = engine->heroName().empty() ? "Hero" : engine->heroName();
+		s.spell = spellChosen ? engine->itemName(spellChosen) : "";
+		s.heroClass = engine->heroStats().classFlags;
+		for (int i = 0; i < 16; i++)
+			s.stats[i] = engine->heroStat(i);
+		s.health = engine->heroStat(16);
+		s.maxHealth = engine->heroStatMax(16);
+		s.stamina = engine->heroStat(17);
+		s.maxStamina = engine->heroStatMax(17);
+		s.mana = engine->heroStat(18);
+		s.maxMana = engine->heroStatMax(18);
+		s.money = engine->inventory().money();
+		char money[32];
+		snprintf(money, sizeof money, "%d drachmas", s.money);
+		s.message = money;
+		s.day = engine->day();
+		s.minutes = (int)(engine->timeOfDay() / 60);
+		s.difficulty = engine->difficulty();
+		return s;
+	}
+
+	/// The whole screen, 640x480: a menu, or the view with the bar below it.
+	std::vector<uint8_t> screen() {
+		if (!front) {
+			std::vector<uint8_t> px = compose();
+			px.resize((size_t)kWidth * kScreenHeight * 4, 0);
+			return px;
+		}
+		if (frontActive)
+			return front->compose();
+		return front->composeGame(compose(), status());
+	}
+
+	/// Start a game as the character made in the menu: room 420, its first view, its first way in (QGApp's 0x5E8..0x5F0).
+	bool newGame(const NewHero &h) {
+		closeMenu();
+		silence();
+		history.clear();
+		held = 0;
+		spellChosen = 0;
+		captionEnd = messageEnd = 0;
+		engine->leaveRoom();
+		liveRoom = -1;
+		engine->newGame();
+		engine->setHeroClass(h.heroClass);
+		engine->setHeroFigures(h.stats);
+		engine->setHeroName(h.name);
+		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), (uint32_t)kStartPano);
+		onMap = false;
+		if (it == panos.end() || !enter(it - panos.begin()))
+			return false;
+		if (assets->hasRgd && !assets->rgd.entries.empty())
+			face(assets->rgd.entries[0].pos);
+		return true;
+	}
+
+	/// Do what the menu on screen has decided.
+	void frontStep(uint32_t ms) {
+		if (!front || !frontActive)
+			return;
+		front->update(ms);
+		switch (front->result()) {
+		case FrontEnd::kRunning:
+			return;
+		case FrontEnd::kNewGame:
+			front->silence();
+			frontActive = !newGame(front->hero());
+			break;
+		case FrontEnd::kLoadGame:
+			front->silence();
+			if (loadGame(front->loadPath().c_str()))
+				frontActive = false;
+			else
+				fprintf(stderr, "cannot load %s\n", front->loadPath().c_str());
+			break;
+		case FrontEnd::kSaveGame:
+			if (!saveGame(front->savePath().c_str()))
+				fprintf(stderr, "cannot save %s\n", front->savePath().c_str());
+			frontActive = false;
+			break;
+		case FrontEnd::kResume:
+			engine->setDifficulty(front->difficulty());
+			front->silence();
+			frontActive = false;
+			break;
+		case FrontEnd::kQuit:
+			return;          // left for the window to see
+		}
+		front->resume();
+	}
+
+	/// The panel of the game under way.
+	void openPanel(bool sheet) {
+		if (!front || frontActive)
+			return;
+		if (sheet)
+			front->showSheet(compose(), status());
+		else
+			front->showPanel(compose(), status());
+		frontActive = true;
+	}
+
+	/// A click on the bar below the view.
+	void barClick(int x, int y) {
+		switch (FrontEnd::barAt(x, y)) {
+		case FrontEnd::kBarHero:
+			openPanel(true);
+			break;
+		case FrontEnd::kBarAction:
+			nextSpell();
+			break;
+		case FrontEnd::kBarPack:
+			if (packOpen)
+				closeMenu();
+			else
+				openPack();
+			break;
+		default:
+			break;
+		}
+	}
+
+	/// The hero lies dead: after a moment, back to the menu.
+	void watchDeath(uint32_t ms) {
+		if (!front || frontActive || !engine->heroDead()) {
+			deadMs = 0;
+			return;
+		}
+		deadMs += ms;
+		if (deadMs < kDeathMs)
+			return;
+		deadMs = 0;
+		silence();
+		front->showMenu();
+		frontActive = true;
 	}
 
 	/// Tell the room's code which view is shown.
@@ -1395,6 +1550,51 @@ bool runScript(Viewer &v, const std::string &script) {
 		double deg = 0;
 		if (sscanf(cmd.c_str(), "%15s", word) != 1)
 			continue;
+		// the menus: "press x y" clicks, "key escape|enter|up|down|left|right|back", "type text", "wait ms"
+		if (!strcmp(word, "panel") || !strcmp(word, "sheet")) {
+			v.openPanel(word[0] == 's');
+			continue;
+		}
+		if (!strcmp(word, "press") && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
+			if (v.frontActive) {
+				v.front->mouseMove(x, y);
+				v.front->mouseDown(x, y);
+				v.front->mouseUp(x, y);
+				v.frontStep(0);
+			} else {
+				v.barClick(x, y);
+				v.printMenu();
+			}
+			continue;
+		}
+		if (v.frontActive) {
+			if (!strcmp(word, "key") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
+				const std::string k = file;
+				v.front->key(k == "escape" ? (int)FrontEnd::kEscape : k == "enter" ? (int)FrontEnd::kEnter : k == "back" ? (int)FrontEnd::kErase :
+				             k == "up" ? (int)FrontEnd::kUp : k == "down" ? (int)FrontEnd::kDown : k == "left" ? (int)FrontEnd::kLeft : (int)FrontEnd::kRight);
+				v.frontStep(0);
+				continue;
+			}
+			if (!strcmp(word, "type") && sscanf(cmd.c_str(), "%*s %511[^\n]", file) == 1) {
+				for (const char *c = file; *c; c++)
+					v.front->key((unsigned char) * c);
+				v.frontStep(0);
+				continue;
+			}
+			if (!strcmp(word, "wait") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {
+				for (double ms = 0; ms < deg && v.frontActive; ms += 50) {
+					v.front->compose();   // as the window would
+					v.frontStep(50);
+					if (v.recordSound)
+						v.record(50);
+				}
+				continue;
+			}
+			if (strcmp(word, "shot")) {
+				fprintf(stderr, "a menu is up: %s\n", cmd.c_str());
+				return false;
+			}
+		}
 		if ((!strcmp(word, "look") || !strcmp(word, "act")) && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
 			const int said = v.said;
 			const int noun = v.nounAt(x, y);
@@ -1458,8 +1658,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			const std::pair<size_t, double> from = v.place();
 			const int said = v.said;
 			const bool menu = v.menuOpen();
-			for (double ms = 0; ms < deg; ms += 50)   // in the window's timer steps
+			for (double ms = 0; ms < deg && !v.frontActive; ms += 50) {   // in the window's timer steps
 				v.advance(50);
+				if (v.wholeGame)
+					v.watchDeath(50);
+			}
 			if (v.said > said)
 				printf("wait: %s%s\n", v.lastLine.text.c_str(), v.recording().c_str());
 			if (!menu)
@@ -1602,7 +1805,7 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "map")) {
 			printf("map: %s\n", v.openMap() ? "shown" : "not available");
 		} else if (!strcmp(word, "shot") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
-			writePng(file, kWidth, kHeight, v.compose());
+			writePng(file, kWidth, kScreenHeight, v.screen());
 		} else {
 			fprintf(stderr, "bad command: %s\n", cmd.c_str());
 			return false;
@@ -1628,7 +1831,9 @@ Window g_window;
 void retitle(HWND hwnd, int trigger) {
 	Viewer &v = *g_window.viewer;
 	char title[160];
-	if (v.onMap)
+	if (v.frontActive || !v.assets)
+		snprintf(title, sizeof title, "Quest for Glory V");
+	else if (v.onMap)
 		snprintf(title, sizeof title, "Quest for Glory V - world map");
 	else
 		snprintf(title, sizeof title, "Quest for Glory V - room %d (view %u)%s%s", v.assets->room, v.panos[v.index], trigger >= 0 ? " - " : "",
@@ -1638,7 +1843,7 @@ void retitle(HWND hwnd, int trigger) {
 
 void repaint(HWND hwnd) {
 	Viewer &v = *g_window.viewer;
-	g_window.bgra = v.compose();
+	g_window.bgra = v.screen();
 	for (size_t i = 0; i + 3 < g_window.bgra.size(); i += 4)
 		std::swap(g_window.bgra[i], g_window.bgra[i + 2]);
 	InvalidateRect(hwnd, NULL, FALSE);
@@ -1666,6 +1871,51 @@ void changeView(HWND hwnd, int step) {
 LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	Viewer &v = *g_window.viewer;
 	const int x = GET_X_LPARAM(lparam), y = GET_Y_LPARAM(lparam);
+	// a menu, or the bar below the view
+	if (v.frontActive) {
+		if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_MOUSEMOVE) {
+			if (msg == WM_LBUTTONDOWN)
+				v.front->mouseDown(x, y);
+			else if (msg == WM_LBUTTONUP)
+				v.front->mouseUp(x, y);
+			else
+				v.front->mouseMove(x, y);
+			v.frontStep(0);
+			redraw(hwnd);
+			return 0;
+		}
+		if (msg == WM_KEYDOWN) {
+			const int key = wparam == VK_ESCAPE ? (int)FrontEnd::kEscape : wparam == VK_RETURN ? (int)FrontEnd::kEnter :
+			                wparam == VK_BACK ? (int)FrontEnd::kErase : wparam == VK_UP ? (int)FrontEnd::kUp : wparam == VK_DOWN ? (int)FrontEnd::kDown :
+			                wparam == VK_LEFT ? (int)FrontEnd::kLeft : wparam == VK_RIGHT ? (int)FrontEnd::kRight : 0;
+			if (key) {
+				v.front->key(key);
+				v.frontStep(0);
+				redraw(hwnd);
+			}
+			return 0;
+		}
+		if (msg == WM_CHAR) {
+			if (wparam >= ' ' && wparam < 256) {
+				v.front->key((int)wparam);
+				v.frontStep(0);
+				redraw(hwnd);
+			}
+			return 0;
+		}
+		if (msg == WM_RBUTTONUP)
+			return 0;
+		if (msg == WM_SETCURSOR && LOWORD(lparam) == HTCLIENT) {
+			SetCursor(LoadCursor(NULL, IDC_ARROW));
+			return TRUE;
+		}
+	} else if (y >= kHeight && (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_RBUTTONUP) && !g_window.down) {
+		if (msg == WM_LBUTTONUP) {
+			v.barClick(x, y);
+			redraw(hwnd);
+		}
+		return 0;
+	}
 	switch (msg) {
 	case WM_PAINT: {
 		PAINTSTRUCT ps;
@@ -1673,10 +1923,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		BITMAPINFO bmi = {};
 		bmi.bmiHeader.biSize = sizeof bmi.bmiHeader;
 		bmi.bmiHeader.biWidth = kWidth;
-		bmi.bmiHeader.biHeight = -kHeight;   // top-down
+		bmi.bmiHeader.biHeight = -kScreenHeight;   // top-down
 		bmi.bmiHeader.biPlanes = 1;
 		bmi.bmiHeader.biBitCount = 32;
-		SetDIBitsToDevice(dc, 0, 0, kWidth, kHeight, 0, 0, 0, kHeight, &g_window.bgra[0], &bmi, DIB_RGB_COLORS);
+		SetDIBitsToDevice(dc, 0, 0, kWidth, kScreenHeight, 0, 0, 0, kScreenHeight, &g_window.bgra[0], &bmi, DIB_RGB_COLORS);
 		EndPaint(hwnd, &ps);
 		return 0;
 	}
@@ -1837,6 +2087,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		} else if (wparam == VK_ESCAPE && v.menuOpen()) {
 			v.closeMenu();
 			redraw(hwnd);
+		} else if (wparam == VK_ESCAPE && v.front) {
+			v.openPanel(false);
+			redraw(hwnd);
 		} else if (wparam == VK_ESCAPE) {
 			DestroyWindow(hwnd);
 		}
@@ -1851,6 +2104,21 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			return 0;
 		}
 		const DWORD now = GetTickCount();
+		if (v.frontActive) {
+			const uint32_t step = std::min<uint32_t>(now - g_window.lastTick, kMaxStep);
+			g_window.lastTick = now;
+			v.frontStep(step);
+			if (v.frontActive && v.front->result() == FrontEnd::kQuit)
+				DestroyWindow(hwnd);
+			else
+				redraw(hwnd);
+			return 0;
+		}
+		v.watchDeath(std::min<uint32_t>(now - g_window.lastTick, kMaxStep));
+		if (v.frontActive) {
+			redraw(hwnd);
+			return 0;
+		}
 		const bool shown = v.captionShown();
 		const uint32_t posed = v.poses();
 		const bool changed = v.advance(std::min<uint32_t>(now - g_window.lastTick, kMaxStep));
@@ -1878,7 +2146,7 @@ int runWindow(Viewer &v, int quitAfter) {
 	wc.lpszClassName = "qfg5roomwin";
 	RegisterClassA(&wc);
 	const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-	RECT r = {0, 0, kWidth, kHeight};
+	RECT r = {0, 0, kWidth, kScreenHeight};
 	AdjustWindowRect(&r, style, FALSE);
 	HWND hwnd = CreateWindowA(wc.lpszClassName, "Quest for Glory V", style, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top,
 	                          NULL, NULL, wc.hInstance, NULL);
@@ -1909,6 +2177,7 @@ int runWindow(Viewer &v, int quitAfter) {
 
 int main(int argc, char **argv) {
 	std::string dataDir, script, recordPath;
+	bool havePano = false, game = false, films = true;
 	uint32_t pano = 2100;
 	int quitAfter = 0;
 	uint32_t heroClass = Hero::kFighter;
@@ -1922,13 +2191,21 @@ int main(int argc, char **argv) {
 			recordPath = argv[++i];
 		else if (!strcmp(argv[i], "--quit-after") && i + 1 < argc)
 			quitAfter = atoi(argv[++i]);
+		else if (!strcmp(argv[i], "--game"))
+			game = true;
+		else if (!strcmp(argv[i], "--no-films"))
+			films = false;
 		else if (dataDir.empty())
 			dataDir = argv[i];
-		else
+		else {
 			pano = atoi(argv[i]);
+			havePano = true;
+		}
 	}
 	if (dataDir.empty()) {
-		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--script \"commands\"] [--class fighter|mage|thief|paladin] [--record file.wav] [--quit-after ms]\n");
+		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--game] [--no-films] [--script \"commands\"] [--class fighter|mage|thief|paladin] "
+		                "[--record file.wav] [--quit-after ms]\n"
+		                "Without a panoId the game starts from the beginning.\n");
 		return 2;
 	}
 	Viewer v;
@@ -1938,13 +2215,20 @@ int main(int argc, char **argv) {
 	if (!v.open(dataDir))
 		return 1;
 	v.engine->setHeroClass(heroClass);
-	std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);
-	if (it == v.panos.end()) {
-		fprintf(stderr, "no view %u\n", pano);
-		return 1;
+	if (v.front && (game || (!havePano && script.empty()))) {
+		// the whole game: films and menu first
+		v.frontActive = true;
+		v.wholeGame = true;
+		v.front->start(films && script.empty());
+	} else {
+		std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);
+		if (it == v.panos.end()) {
+			fprintf(stderr, "no view %u\n", pano);
+			return 1;
+		}
+		if (!v.enter(it - v.panos.begin()))
+			return 1;
 	}
-	if (!v.enter(it - v.panos.begin()))
-		return 1;
 	if (!script.empty()) {
 		bool ok = runScript(v, script);
 		if (v.recordSound && !wavWrite(recordPath.c_str(), v.heardSound)) {

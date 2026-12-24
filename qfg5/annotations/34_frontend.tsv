@@ -1,0 +1,18 @@
+# Menus and character creation (docs/frontend.md, src/frontend.cpp).   addr	name	decl	comment   ((?) = best guess)
+4CE790	MainMenu_Run	-	puts up the main menu (the page of MainMenuPage_ctor) after the startup films
+4CD610	MainMenuPage_ctor	-	the main menu page: background graphic 120075, burning title 120074, buttons 120001; music from g_menuMusic (?)
+4CDA10	MainMenuPage_Build	-	makes the menu's buttons: Play, Load, Introduction, Quit (labels of message tree 160)
+4CDFA0	MainMenuPage_OnEvent	-	the menu page's handler
+510A30	MainMenuPage_vtbl	-	vtable of the main menu page
+510A00	g_menuMusic	-	menu music: 60986, then 70000, 70173, 70158, 70008 in turn
+4CE8B0	Menu_LoadGame	-	(?) Load Game: the in-game list of saved games (QGSave_BuildFileName)
+493E90	Menu_PlayGame	-	Play Game: puts up the character creation page
+42EC50	CharacterPage_ctor	-	character creation page: graphic 101000, labels of message tree 160, 150 points to spend
+508F10	CharacterPage_vtbl	-	vtable of the character creation page
+4312C0	CharacterPage_OnEvent	-	class arrows, raising and lowering skills (step 10, a new skill 100, at most 400), Import, Cancel, Play
+431810	CharacterPage_GetStat	-	(?) a figure of the character on the page
+431830	CharacterPage_Import	-	(?) Import: reads a character saved by Quest for Glory IV
+431AC0	CharacterPage_ShowDerived	-	Health (Str + 2 Vit)/3, Stamina (Agi + Vit)/2, Mana (Int + 2 Magic)/3
+431BB0	CharacterPage_Refresh	-	(?) writes the figures on the page
+5564D0	g_classStartStats	-	19 dwords per class: the figures a new character starts with
+4CEBF0	QGApp_EnterStartRoom	-	a new game begins in room 420, view 0, entry 0

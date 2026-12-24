@@ -104,6 +104,14 @@ public:
 	void setFlag(int n, bool on);
 	double timeOfDay() const;
 	void setTimeOfDay(double seconds);
+	/// The day of the story, from 1.
+	int day() const;
+	const std::string &heroName() const {
+		return _heroName;
+	}
+	void setHeroName(const std::string &name) {
+		_heroName = name;
+	}
 	/// The story state as bytes, and back. Restore before entering a room.
 	std::vector<uint8_t> saveState() const;
 	bool restoreState(const std::vector<uint8_t> &data);
@@ -163,6 +171,15 @@ public:
 	void poison(int amount, int dose) {
 		poisonHero(amount, dose);
 	}
+	/// The game's difficulty, a preference of 0 to 100 (QGGame+0x100).
+	void setDifficulty(int difficulty) {
+		_difficulty = difficulty;
+	}
+	int difficulty() const {
+		return _difficulty;
+	}
+	/// The sixteen figures of a character made with points of its own, after setHeroClass.
+	void setHeroFigures(const int *stats);
 	/// Puzzle points, which raise Honor.
 	void awardPoints(int points);
 	/// Wear or wield a weapon, shield, armour or helm from the pack. False if `item` is none of those or not carried.
@@ -373,6 +390,8 @@ private:
 	int _heroThrown;                             ///< the item in the air
 	int _poison, _poisonDose;                    ///< what is still to come out of the poison, and how much at a time
 	uint32_t _heroTickMs;
+	int _difficulty;
+	std::string _heroName;
 	int _worn[4];                                ///< what was chosen of each kind of gear (types 2 to 5), 0 the best carried
 	int _heroCharge, _augment;                   ///< what Zap adds to the next blow, Augment to the next spell
 	std::map<int, uint32_t> _effects;            ///< spells on the hero, by when they wear off

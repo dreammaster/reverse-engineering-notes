@@ -87,6 +87,22 @@ void RoomEngine::setHeroClass(uint32_t heroClass) {
 	paladinGifts(false);   // the port's choice: a new paladin has at once what its Honor entitles it to
 }
 
+void RoomEngine::setHeroFigures(const int *stats) {
+	const bool hadMagic = _stats.value[kStatMagic] != 0;
+	for (int i = 0; i < kStats; i++)
+		_stats.value[i] = stats[i];
+	_health = maxStat(kStatHealth);
+	_stamina = maxStat(kStatStamina);
+	_mana = maxStat(kStatMana);
+	syncHeroStats();
+	if (!hadMagic && stats[kStatMagic] && !(_stats.classFlags & Hero::kMage)) {
+		// Magic bought by another class brings spells with it (g_startSpellsOther, 0x556710: the spells with a level there)
+		static const int kSpells[] = {3, 4, 5, 6, 8, 11, 14, 16, 19};
+		for (int spell : kSpells)
+			_inventory.add(combat::kForceBolt + spell, 1);
+	}
+}
+
 void RoomEngine::awardPoints(int points) {
 	_stats.awardPoints(points);
 	paladinGifts(true);

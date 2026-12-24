@@ -1,0 +1,203 @@
+/*
+ * What comes before the game: the startup films, the main menu (the page of sub_4CD610), making a character (sub_42EC50 with the rules of
+ * sub_4312C0) and choosing a saved game; and what lies over it: the bar below the view, the control panel, saving and the hero's figures. It
+ * draws the game's own art into a 640x480 picture and knows nothing of the window system. The panels' layout is the port's own.
+ */
+#ifndef QFG5_FRONTEND_H
+#define QFG5_FRONTEND_H
+
+#include "font.h"
+#include "gfx.h"
+#include "mixer.h"
+#include "movie.h"
+#include "qgm.h"
+#include "spk.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+/// A character as the creation screen leaves it.
+struct NewHero {
+	uint32_t heroClass;      ///< Hero::kFighter ...
+	int stats[16];
+	std::string name;
+};
+
+/// What the bar below the view and the hero's sheet show.
+struct HeroStatus {
+	std::string name, spell, message;
+	uint32_t heroClass;
+	int stats[16];
+	int health, maxHealth, stamina, maxStamina, mana, maxMana;
+	int money, day, minutes, difficulty;
+};
+
+/// The rules of spending the points of a new character.
+class CharacterSheet {
+public:
+	enum { kPoints = 150, kStep = 10, kLearn = 100, kHighest = 390, kClasses = 3 };
+	/// What a change was refused for, as the line of tree 0 (noun 1, verb 8) that says so; 0 if it was made.
+	enum Refusal { kDone = 0, kNewSkill = 31, kLearnCosts = 32, kAtTop = 33, kAtStart = 34, kNoPoints = 35 };
+
+	CharacterSheet() {
+		reset(0);
+	}
+	/// Start over as class `index`: 0 fighter, 1 wizard, 2 thief.
+	void reset(int index);
+	int classIndex() const {
+		return _class;
+	}
+	uint32_t classFlag() const;
+	int points() const {
+		return _points;
+	}
+	int stat(int i) const {
+		return i >= 0 && i < 16 ? _stats[i] : 0;
+	}
+	Refusal raise(int stat);
+	Refusal lower(int stat);
+	/// Health, stamina and mana, which follow from the other figures.
+	int health() const;
+	int stamina() const;
+	int mana() const;
+	NewHero hero(const std::string &name) const;
+
+private:
+	int _class, _points;
+	int _stats[16];
+};
+
+class FrontEnd {
+public:
+	enum { kWidth = 640, kHeight = 480, kViewHeight = 416 };
+	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kQuit };
+	/// What a click on the bar asks for.
+	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
+	enum Key { kEscape = 27, kEnter = 13, kErase = 8, kUp = 0x100, kDown, kLeft, kRight };
+
+	explicit FrontEnd(Mixer *mixer);
+	~FrontEnd();
+
+	bool open(const std::string &dataDir, std::string *err);
+	/// The company's and the maker's films, then the menu.
+	void start(bool withFilms);
+	void showMenu();
+	/// Make a character (also "Play Game" in the menu).
+	void showCreation();
+	/// List the saved games of the folder `dir`.
+	void showLoad(const std::string &dir);
+	bool playFilm(int number, int then);
+	/// The panel of a game under way, over the view `view` (640x416, R, G, B, A).
+	void showPanel(const std::vector<uint8_t> &view, const HeroStatus &status);
+	/// The hero's figures, over the view.
+	void showSheet(const std::vector<uint8_t> &view, const HeroStatus &status);
+	/// The picture of a game under way: the view and the bar below it.
+	const std::vector<uint8_t> &composeGame(const std::vector<uint8_t> &view, const HeroStatus &status);
+	static BarSpot barAt(int x, int y);
+	/// The difficulty as the panel was left (percent).
+	int difficulty() const {
+		return _status.difficulty;
+	}
+	const std::string &savePath() const {
+		return _savePath;
+	}
+	/// The panel was opened from a game, which "Okay" goes back to.
+	bool inGame() const {
+		return _inGame;
+	}
+
+	/// Let time pass. True if the picture changed.
+	bool update(uint32_t ms);
+	void mouseMove(int x, int y);
+	void mouseDown(int x, int y);
+	void mouseUp(int x, int y);
+	/// A character, or one of `Key`.
+	void key(int key);
+	/// The picture, kWidth x kHeight of R, G, B, A.
+	const std::vector<uint8_t> &compose();
+
+	/// Anything but kRunning asks the owner to act; resume() afterwards.
+	Result result() const {
+		return _result;
+	}
+	void resume() {
+		_result = kRunning;
+	}
+	const NewHero &hero() const {
+		return _hero;
+	}
+	const std::string &loadPath() const {
+		return _loadPath;
+	}
+	/// Stop the music and whatever film is running (the game is taking over).
+	void silence();
+
+private:
+	enum Screen { kFilm, kMenu, kCreation, kLoad, kPanel, kSave, kSheet };
+	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm };
+	struct Button {
+		int id;
+		uint32_t graphic;
+		int x, y, w, h;
+		std::string label;
+	};
+
+	const GraImage *graphic(uint32_t id);
+	/// Draw sub-picture `sub` of a graphic at (x, y).
+	void draw(uint32_t id, int x, int y, size_t sub = 0);
+	void text(int font, int x, int y, const std::string &s, const uint8_t color[3], int align);
+	void shade(int x, int y, int w, int h, int by);
+	void addButton(int id, uint32_t graphic, int x, int y, const std::string &label);
+	void layout();
+	void listSaves(const std::string &dir);
+	void showSave();
+	void drawBar(const HeroStatus &status);
+	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);
+	void press(int id);
+	void say(int cond);
+	std::string label(int noun, int verb = 0, int cond = 0) const;
+	void endFilm();
+	void music();
+	void sound(uint32_t id);
+	int buttonAt(int x, int y) const;
+	int rowAt(int x, int y) const;
+
+	Mixer *_mixer;
+	SpkArchive _hdn;
+	bool _open;
+	std::string _dataDir;
+	QgfFont _fonts[5];
+	QgmTree _labels, _lines;                  ///< trees 160 (the interface) and 0 (the game's own lines)
+	std::unique_ptr<SoundBank> _sounds;
+	std::map<uint32_t, std::unique_ptr<GraImage> > _graphics;
+
+	Screen _screen;
+	Result _result;
+	std::vector<Button> _buttons;
+	int _hover, _held;                        ///< button ids, -1 none
+	uint32_t _clock;
+	std::vector<uint8_t> _picture;
+
+	std::unique_ptr<Movie> _film;
+	uint32_t _filmMs;
+	size_t _filmFrame;
+	int _filmThen;
+	int _track;                               ///< the menu music's next piece, -1 before the first
+
+	CharacterSheet _sheet;
+	int _selected;                            ///< the stat (or saved game) the keys and +/- act on
+	std::string _name;
+	bool _asking;                             ///< "start with points unspent?"
+	std::string _notice;                      ///< why the last change was refused
+	NewHero _hero;
+
+	std::vector<std::string> _saves;          ///< names of the files in `_saveDir`
+	std::string _saveDir, _loadPath, _savePath;
+
+	bool _inGame;
+	std::vector<uint8_t> _backdrop;           ///< the view a panel lies over
+	HeroStatus _status;
+};
+
+#endif

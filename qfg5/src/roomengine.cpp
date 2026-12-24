@@ -66,6 +66,7 @@ bool RoomEngine::testsResult(uint32_t a) const {
 
 RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0), _app(0), _config(0), _hero(0), _player(0), _talk(0), _currentRoom(0), _view(0), _scene(0),
 	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0), _shop(0), _heroClass(Hero::kFighter) {
+	_difficulty = combat::kDefaultDifficulty;
 	newGame();
 }
 
@@ -163,6 +164,7 @@ void RoomEngine::newGame() {
 	_effects.clear();
 	_poison = _poisonDose = 0;
 	_heroTickMs = 0;
+	_heroName.clear();
 	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
@@ -200,6 +202,10 @@ void RoomEngine::setFlag(int n, bool on) {
 	write32(a, on ? read32(a) | 1u << (n & 31) : read32(a) & ~(1u << (n & 31)));
 }
 
+int RoomEngine::day() const {
+	return (int)read32(_game + kGameDay) + 1;
+}
+
 double RoomEngine::timeOfDay() const {
 	return readDouble(_game + kGameTime);
 }
@@ -221,7 +227,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(7);
+	put(8);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -257,6 +263,9 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		put((uint32_t)item);
 	put((uint32_t)_poison);
 	put((uint32_t)_poisonDose);
+	put((uint32_t)_heroName.size());
+	for (char ch : _heroName)
+		put((uint8_t)ch);
 	return out;
 }
 
@@ -274,7 +283,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 7)
+	if (magic != 0x53354751 || version < 5 || version > 8)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -309,6 +318,9 @@ const uint32_t magic = get(), version = get();
 	for (int i = 0; i < 4 && version >= 6; i++)
 		worn[i] = (int)get();
 	const int poison = version >= 7 ? (int)get() : 0, poisonDose = version >= 7 ? (int)get() : 0;
+	std::string heroName;
+	for (uint32_t n = version >= 8 ? get() : 0; ok && n && heroName.size() < 64; n--)
+		heroName += (char)get();
 	if (!ok)
 		return false;
 	newGame();
@@ -321,6 +333,7 @@ const uint32_t magic = get(), version = get();
 	memcpy(_worn, worn, sizeof _worn);
 	_poison = poison;
 	_poisonDose = poisonDose;
+	_heroName = heroName;
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		_stats.value[i] = stats.value[i];
 		_stats.experience[i] = stats.experience[i];
