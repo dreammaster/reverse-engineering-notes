@@ -74,7 +74,18 @@ struct GameActor {
 	SeqPlayer seq;
 	ScriptAtom *seqWaiting; /* script step (PostCmd1B) finished when the sequence stops */
 	uint32_t cycleNextMs; /* clock value of the next phase change */
-	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), seqOn(false), seqWaiting(nullptr), cycleNextMs(0) {}
+	/* Walking (walkActor): while `walking` the actor is at `pos` facing `yaw` and shows `walkAnim`, not `anim`; on arrival it stands at `entrySlot`,
+	   which is the destination from the start. */
+	bool walking;
+	double pos[3], yaw;
+	std::vector<NavPoint> path;
+	size_t pathPos;
+	double walkSpeed;          /* feet per second */
+	uint32_t walkAnim, walkStartMs;
+	ScriptAtom *walkDone;      /* script step finished on arrival */
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), seqOn(false), seqWaiting(nullptr), cycleNextMs(0), walking(false), yaw(0), pathPos(0), walkSpeed(0), walkAnim(0), walkStartMs(0), walkDone(nullptr) {
+		pos[0] = pos[1] = pos[2] = 0;
+	}
 };
 
 /* A body part flung out when a character dies (QGCharacter command 0x1A, class at 0x50EFD8 built by sub_4B5710): a copy of the character showing a single model part. */
@@ -159,6 +170,11 @@ public:
 	bool postSeqActor(int handle, int state, int block, ScriptAtom *finish);
 	/// Put an actor at another entry point.
 	void moveActor(int handle, int entrySlot);
+	/// Let an actor walk to an entry point, finishing `finish` when it is there. False, with nothing changed, if there is no way to show it
+	/// walking (walkInfo), or nowhere to go.
+	bool walkActor(int handle, int entrySlot, ScriptAtom *finish);
+	/// The walk cycle of a model and the speed (feet per second) it covers ground at, supplied by the view layer; without it actors do not walk.
+	std::function<bool(uint32_t objId, uint32_t *anim, double *speed)> walkInfo;
 	/// The message sequence cursors (nextSeq), so that a later room can carry them on.
 	std::map<std::vector<int>, int> &seqCursors() {
 		return _seqCursor;
@@ -283,6 +299,7 @@ private:
 	bool addParticle(const GameParticle &p);
 	void stepParticles(uint32_t dt);
 	void stepIdle();
+	void stepWalk(uint32_t dt);
 	void stepSeq(uint32_t dt);
 	void seqSetAnim(GameActor &a, int anim, int speed, int start);
 	void seqEntries(GameActor &a, int *frame);

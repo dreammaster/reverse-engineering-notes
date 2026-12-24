@@ -951,8 +951,31 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		_sequences.push_back(std::move(q));
 		return kPending;
 	}
-	case 0x03:
-	case 0x06:
+	case 0x06:     // walk to an entry point
+		if (RoomPerson *p = personAt(p48)) {
+			Sequence q;
+			q.proxy.reset(new ScriptAtom());
+			q.proxy->time = ST_PENDING;
+			q.atom = atom;
+			q.script = script;
+			if (_world->walkActor(p->actor, (int)p50, q.proxy.get())) {
+				p->entry = (int)p50;
+				NavPoint pos;
+				double orient;
+				int region;
+				if (_world->nav().getEntryPoint(p->entry, &pos, &orient, &region)) {
+					// rooms reading the position see where the character is bound for
+					writeDouble(p->obj + kCharPos, pos.x);
+					writeDouble(p->obj + kCharPos + 8, pos.y);
+					writeDouble(p->obj + kCharPos + 16, pos.z);
+				}
+				_sequences.push_back(std::move(q));
+				return kPending;
+			}
+		}
+		moveTo(p48, (int)p50);   // the hero, who is not seen, is there at once
+		return kDone;
+	case 0x03:     // be at an entry point
 		moveTo(p48, (int)p50);
 		return kDone;
 	case 0x12:

@@ -53,6 +53,11 @@ wrapping to 0, 1 = sequential wrapping to 1, 2 = random), `+0xE` the entry count
 `GetValue(noun, verb, cond, seq)` (slot +4) returns the value, `NextIndex(noun, verb, cond, short *mode)` (slot +8)
 advances/picks the sub-message. This is what `QGGame_Say` (+0x134) uses to look up conversation lines.
 
+Step type 0x06 (command 0x102) is how a room makes a character **walk** to an entry point: case 0x102 copies the pending speed and falls
+into case 0x100 (`sub_423E50`, `QGCharacter_PathMove`). Step 0x03 (command 0x107) does not path: the character is turned or put
+there. The port walks characters for 0x06 (`Game::walkActor`, along the walk mesh, playing the model's `WALK` cycle) and places
+them for 0x03.
+
 ## QGSound
 
 0x28 bytes: G2Node base, `+0x1C` pointer to an *impl* (0x200 bytes via `sub_4BEE00`, or 0x174 via `sub_4BED10`; DirectSound

@@ -45,7 +45,7 @@ build\roomwin "D:\GOG Games\Quest for Glory 5\DATA" 2100
 ```
 
 Each room runs the code of its DLL, so what a click does, who is there, what they say and offer in conversation menus, which graphics show
-and where doors lead are the game's own. Story flags and the inventory are kept from room to room. Left click looks and right click acts or
+and where doors lead are the game's own, and characters walk where their room sends them. Story flags and the inventory are kept from room to room. Left click looks and right click acts or
 talks, the arrow keys or dragging turn, Page Up / Page Down change the view, C hides the characters, Esc quits. X outlines the walk-in spots
 and lists every way out with a number, the number keys take them (also those the hero cannot yet get to), Backspace goes back. Exits to the
 world map (or the M key) show it: click a location to go there, or a landmark to read about it. T plays the next recorded line of the room

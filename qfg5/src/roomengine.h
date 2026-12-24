@@ -6,7 +6,7 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: characters walking (they are moved), combat, trading, and the hero's statistics (every test of the hero answers as for a
+ * What is not modelled: the hero's walking (the hero is simply there), combat, trading, and the hero's statistics (every test of the hero answers as for a
  * fighter). Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H

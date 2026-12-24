@@ -71,8 +71,86 @@ bool Game::postSeqActor(int h, int state, int block, ScriptAtom *finish) {
 }
 
 void Game::moveActor(int h, int entrySlot) {
-	if (h >= 1 && h <= (int)_actors.size() && _actors[h - 1].objId)
-		_actors[h - 1].entrySlot = entrySlot;
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	GameActor &a = _actors[h - 1];
+	a.entrySlot = entrySlot;
+	a.walking = false;
+	if (a.walkDone) {
+		a.walkDone->time = ST_DONE;
+		a.walkDone = nullptr;
+	}
+}
+
+bool Game::walkActor(int h, int entrySlot, ScriptAtom *finish) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId || !walkInfo)
+		return false;
+	GameActor &a = _actors[h - 1];
+	uint32_t anim = 0;
+	double speed = 0;
+	NavPoint from, to;
+	double orient;
+	int region;
+	if (!walkInfo(a.objId, &anim, &speed) || speed <= 0 || !_nav.getEntryPoint(entrySlot, &to, &orient, &region))
+		return false;
+	if (a.walking) {
+		from.x = a.pos[0];
+		from.y = a.pos[1];
+		from.z = a.pos[2];
+	} else if (!_nav.getEntryPoint(a.entrySlot, &from, &orient, &region))
+		return false;
+	if (hypot(to.x - from.x, to.y - from.y) < 0.5)
+		return false;
+	if (a.walkDone)   // a new destination replaces the old one
+		a.walkDone->time = ST_DONE;
+	a.path.clear();
+	if (!_nav.findPath(from, to, a.path) || a.path.empty())
+		a.path.assign(1, to);   // rooms also send characters across closed regions: go straight
+	a.pathPos = 0;
+	a.pos[0] = from.x;
+	a.pos[1] = from.y;
+	a.pos[2] = from.z;
+	a.yaw = atan2(a.path[0].y - from.y, a.path[0].x - from.x);
+	a.walking = true;
+	a.walkSpeed = speed;
+	a.walkAnim = anim;
+	a.walkStartMs = _clock;
+	a.walkDone = finish;
+	a.entrySlot = entrySlot;
+	return true;
+}
+
+void Game::stepWalk(uint32_t dt) {
+	for (GameActor &a : _actors) {
+		if (!a.objId || !a.walking)
+			continue;
+		double budget = a.walkSpeed * dt / 1000.0;
+		while (budget > 0 && a.pathPos < a.path.size()) {
+			const NavPoint &t = a.path[a.pathPos];
+			const double dx = t.x - a.pos[0], dy = t.y - a.pos[1], d = hypot(dx, dy);
+			if (d > 1e-6)
+				a.yaw = atan2(dy, dx);
+			if (d <= budget) {
+				a.pos[0] = t.x;
+				a.pos[1] = t.y;
+				a.pos[2] = t.z;
+				budget -= d;
+				a.pathPos++;
+			} else {
+				a.pos[0] += dx / d * budget;
+				a.pos[1] += dy / d * budget;
+				a.pos[2] += (t.z - a.pos[2]) * budget / d;
+				budget = 0;
+			}
+		}
+		if (a.pathPos >= a.path.size()) {
+			a.walking = false;
+			if (a.walkDone) {
+				a.walkDone->time = ST_DONE;
+				a.walkDone = nullptr;
+			}
+		}
+	}
 }
 
 void Game::setActorClass(int h, int cls) {
@@ -508,6 +586,7 @@ void Game::update(uint32_t dt) {
 	stepParticles(dt);
 	stepIdle();
 	stepSeq(dt);
+	stepWalk(dt);
 	/* walking */
 	for (std::map<uint32_t, WorldObject>::iterator it = _objects.begin(); it != _objects.end(); ++it) {
 		WorldObject &o = it->second;

@@ -551,8 +551,8 @@ struct Viewer {
 				continue;
 			p.actor = r.actor;
 			for (int k = 0; k < 3; k++)
-				p.pos[k] = assets->rgd.entries[a.entrySlot].pos[k];
-			p.yaw = assets->rgd.entries[a.entrySlot].orientation;
+				p.pos[k] = a.walking ? a.pos[k] : assets->rgd.entries[a.entrySlot].pos[k];
+			p.yaw = a.walking ? a.yaw : assets->rgd.entries[a.entrySlot].orientation;
 			p.name = r.name;
 			p.inSight = false;
 			for (size_t k = 0; k < people.size(); k++)
@@ -596,13 +596,40 @@ struct Viewer {
 		return list;
 	}
 
+	/// The walking animation of a model, if it has one (the one named WALK... before one that only contains the word).
+	bool walkCycle(uint32_t model, uint32_t *id, double *speed) {
+		const MdlModel *mdl = actors->model(model);
+		const AnmAnim *found = NULL;
+		for (uint32_t n = 0; mdl && n < 100; n++) {
+			const AnmAnim *a = actors->anim(model * 100 + n);
+			if (!a)
+				continue;
+			const size_t at = a->name.find("WALK");
+			if (at == std::string::npos || (found && at != 0))
+				continue;
+			found = a;
+			*id = model * 100 + n;
+			if (at == 0)
+				break;
+		}
+		if (!found)
+			return false;
+		*speed = anmGroundSpeed(*mdl, *found);
+		if (*speed < 1 || *speed > 12)
+			*speed = game->walkSpeed;
+		return true;
+	}
+
 	/// The animation a character is in and the frame of it.
 	const AnmAnim *poseOf(const Person &p, uint32_t &frame) const {
 		const GameActor &a = game->actors()[p.actor - 1];
-		const AnmAnim *anim = actors->anim(a.anim);
+		const AnmAnim *anim = actors->anim(a.walking ? a.walkAnim : a.anim);
 		if (!anim || anim->numFrames == 0)
 			return NULL;
-		frame = a.seqOn ? std::min<uint32_t>(a.seq.frame, anim->numFrames - 1) : 0;
+		if (a.walking)
+			frame = (game->now() - a.walkStartMs) / (anim->frameMs ? anim->frameMs : 66) % anim->numFrames;
+		else
+			frame = a.seqOn ? std::min<uint32_t>(a.seq.frame, anim->numFrames - 1) : 0;
 		return anim;
 	}
 
@@ -627,6 +654,8 @@ struct Viewer {
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++) {
 				sum = sum * 31 + people[i].actor + game->actors()[people[i].actor - 1].entrySlot * 64;
+				if (game->actors()[people[i].actor - 1].walking)   // it may walk into sight
+					sum = sum * 31 + (uint32_t)(int32_t)(people[i].pos[0] * 16) + (uint32_t)(int32_t)(people[i].pos[1] * 16) * 4096;
 				if (people[i].inSight) {
 					uint32_t frame = 0;
 					if (poseOf(people[i], frame))
@@ -685,6 +714,9 @@ struct Viewer {
 		game->animFrames = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
 			return a ? a->numFrames : 1;
+		};
+		game->walkInfo = [this](uint32_t model, uint32_t *anim, double *speed) {
+			return walkCycle(model, anim, speed);
 		};
 		game->animLengthMs = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
@@ -1108,6 +1140,8 @@ bool runScript(Viewer &v, const std::string &script) {
 				uint32_t frame = 0;
 				const AnmAnim *anim = v.poseOf(v.people[i], frame);
 				printf(" [%u %s frame %u]", v.people[i].objId, anim ? anim->name.c_str() : "?", frame);
+				if (v.game->actors()[v.people[i].actor - 1].walking)
+					printf(" walking at %.1f %.1f", v.people[i].pos[0], v.people[i].pos[1]);
 				if (x1 < 0)
 					printf(" (not in sight)\n");
 				else
