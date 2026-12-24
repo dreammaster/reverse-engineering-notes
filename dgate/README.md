@@ -10,6 +10,7 @@ Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`gam
 | `Dgate.idb`, `DgateVGA.idb` | IDA 8.3 databases (32-bit, use `idat.exe`) of the 1.2.0 executables; git-ignored, rebuilt as below |
 | `Dgate.LE`, `DgateVGA.LE` | the input files of the databases, cut out of the game's EXE; git-ignored |
 | `Dgate.asm`, `DgateVGA.asm` | full text listings; git-ignored |
+| `docs/engine_plan.md` | **plan for the C++ engine**: decisions, structure, milestones, risks |
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/object_model.md` | **objects, handlers, verbs, exits**: the tables, the attributes, and how a command runs |
 | `reversing/analysis/handler_digest.md` | **what the handlers do**: how to read `handler_digest.txt`, `handler_features.tsv` and `variables.tsv` |
@@ -39,7 +40,8 @@ Room pictures are 528x293, against 264x122 in `DGATEVGA`: scaled by 640x480 : 32
 
 - **Identical files**: `DGATESTR.DAT` (text), `OBJECT.DAT`, all `.RGN`, music, sound drivers, help, the fonts both have, and the pictures 020-028, 060-064,
   066, 067 and 069.
-- **Different**: the other `.PIC` files. The `.Q` videos are numbered 100+ in the SVGA version and 000+ in the VGA one. The SVGA version has four additional fonts
+- **Different**: the other `.PIC` files. The `.Q` videos are numbered 100+ in the SVGA version and 000+ in the VGA one;
+  the VGA ones are ordinary FLIC animations, the SVGA ones an earlier version of Shannara's Q format. The SVGA version has four additional fonts
   (100, 101, 110, 113). `.FLI` files and the 409 MB voice file `DGATE001.VOC` exist only in the `DGATE` folder.
 - **Code**: BinDiff pairs 2,450 functions, 2,392 of them identical. About 35 differ noticeably, nearly all in graphics (0x60000-0x68000 and
   0x71000), timer and layout code. The region files are the same although the resolution isn't, so the VGA build presumably scales coordinates.
