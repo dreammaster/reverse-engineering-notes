@@ -278,6 +278,7 @@ private:
 	Hero _stats;
 	void syncHeroFlags(bool toHero);
 	bool useSkill(int id);
+	int heroStat(int stat) const;
 	uint32_t heroCall(int slot, int offset, const uint32_t *a);
 
 	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);

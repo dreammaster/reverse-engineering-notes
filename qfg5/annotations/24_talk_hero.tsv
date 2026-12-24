@@ -33,3 +33,9 @@
 510468	g_milestoneTable	-	milestone table used by QGHeroChar_AwardPoints: 20-byte entries {item id, threshold, flag bit, message words, ?}, thresholds 250, 275, 300 ... (compared with hero +0x1C)
 4C2790	QGHeroChar_GetStat	-	slot +0x28 GetStat(n): stats 0..15 are read from +8+4*n and passed through slot 0 (n, level), others come from slot +0x24
 461F80	QGHeroChar_GetClass	-	slot +0x58: the class word at +0x160 (fighter 1, magic user 2, thief 4, paladin 8)
+547E50	g_heroPresets	-	(?) int[4][8][16]: hero stats 0..15 per class (fighter, mage, paladin, thief) and story stage; row 0 = starting values; no code reference found
+4C2750	QGHeroChar_GetBaseStat	-	slot +0x24: stats 0..15 from +8+4*n, 16/17/18 (health, stamina, mana) from +0x4C/+0x50/+0x54
+4C27C0	QGHeroChar_SetStat	-	slot +0x2C SetStat(n, value), same places as QGHeroChar_GetBaseStat
+4C2580	QGHeroChar_SetHealth	-	slot +0x04: clamped to (Strength + 2*Vitality)/3, kept at +0x4C
+4C25F0	QGHeroChar_SetStamina	-	slot +0x14: clamped to (Agility + Vitality)/2, kept at +0x50
+4C3420	QGHeroChar_SetMana	-	slot +0x0C: clamped to (Intelligence + 2*Magic)/3, 0 without Magic

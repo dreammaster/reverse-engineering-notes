@@ -76112,7 +76112,7 @@ loc_43196C:                             ; CODE XREF: sub_431830+113↑j
 loc_4319A4:                             ; CODE XREF: sub_431830+1B5↓j
                 push    esi
                 lea     ecx, [esp+6D0h+var_454]
-                call    sub_4C2750
+                call    QGHeroChar_GetBaseStat
                 lea     ecx, [eax+9]
                 mov     eax, 66666667h
                 imul    ecx
@@ -76133,7 +76133,7 @@ loc_4319A4:                             ; CODE XREF: sub_431830+1B5↓j
                 jl      short loc_4319A4
                 push    8
                 lea     ecx, [esp+6D0h+var_454]
-                call    sub_4C2750
+                call    QGHeroChar_GetBaseStat
                 test    eax, eax
                 mov     ecx, 1Dh
                 jle     short loc_431A18
@@ -305324,8 +305324,9 @@ sub_4C2560      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x04: clamped to (Strength + 2*Vitality)/3, kept at +0x4C
 
-sub_4C2580      proc near               ; DATA XREF: .rdata:0050A424↓o
+QGHeroChar_SetHealth proc near          ; DATA XREF: .rdata:0050A424↓o
                                         ; .rdata:005108D4↓o
 
 arg_0           = dword ptr  4
@@ -305338,7 +305339,7 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jnz     short loc_4C25AF
 
-loc_4C2595:                             ; CODE XREF: sub_4C2580+9↑j
+loc_4C2595:                             ; CODE XREF: QGHeroChar_SetHealth+9↑j
                 mov     eax, [ecx+14h]
                 mov     edx, [ecx+8]
                 lea     edx, [edx+eax*2]
@@ -305349,7 +305350,7 @@ loc_4C2595:                             ; CODE XREF: sub_4C2580+9↑j
                 add     edx, eax
                 mov     [ecx+48h], edx
 
-loc_4C25AF:                             ; CODE XREF: sub_4C2580+13↑j
+loc_4C25AF:                             ; CODE XREF: QGHeroChar_SetHealth+13↑j
                 mov     edx, [ecx+48h]
                 mov     eax, [esp+4+arg_0]
                 cmp     eax, edx
@@ -305364,12 +305365,12 @@ loc_4C25AF:                             ; CODE XREF: sub_4C2580+13↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C25CF:                             ; CODE XREF: sub_4C2580+38↑j
+loc_4C25CF:                             ; CODE XREF: QGHeroChar_SetHealth+38↑j
                 test    eax, eax
                 jge     short loc_4C25D5
                 xor     eax, eax
 
-loc_4C25D5:                             ; CODE XREF: sub_4C2580+51↑j
+loc_4C25D5:                             ; CODE XREF: QGHeroChar_SetHealth+51↑j
                 mov     [ecx+4Ch], eax
                 mov     ecx, g_talkMgr
                 push    esi
@@ -305377,15 +305378,16 @@ loc_4C25D5:                             ; CODE XREF: sub_4C2580+51↑j
                 call    dword ptr [edx+10h]
                 pop     esi
                 retn    4
-sub_4C2580      endp
+QGHeroChar_SetHealth endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x14: clamped to (Agility + Vitality)/2, kept at +0x50
 
-sub_4C25F0      proc near               ; DATA XREF: .rdata:0050A434↓o
+QGHeroChar_SetStamina proc near         ; DATA XREF: .rdata:0050A434↓o
                                         ; .rdata:005108E4↓o
 
 arg_0           = dword ptr  4
@@ -305403,13 +305405,13 @@ arg_0           = dword ptr  4
                 jmp     short loc_4C260F
 ; ---------------------------------------------------------------------------
 
-loc_4C2609:                             ; CODE XREF: sub_4C25F0+13↑j
+loc_4C2609:                             ; CODE XREF: QGHeroChar_SetStamina+13↑j
                 test    edx, edx
                 jge     short loc_4C260F
                 xor     edx, edx
 
-loc_4C260F:                             ; CODE XREF: sub_4C25F0+17↑j
-                                        ; sub_4C25F0+1B↑j
+loc_4C260F:                             ; CODE XREF: QGHeroChar_SetStamina+17↑j
+                                        ; QGHeroChar_SetStamina+1B↑j
                 mov     [ecx+50h], edx
                 mov     eax, g_talkMgr
                 mov     ecx, [ecx+158h]
@@ -305418,7 +305420,7 @@ loc_4C260F:                             ; CODE XREF: sub_4C25F0+17↑j
                 mov     ecx, eax
                 call    dword ptr [edx+10h]
                 retn    4
-sub_4C25F0      endp
+QGHeroChar_SetStamina endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -305570,8 +305572,9 @@ sub_4C2680      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x24: stats 0..15 from +8+4*n, 16/17/18 (health, stamina, mana) from +0x4C/+0x50/+0x54
 
-sub_4C2750      proc near               ; CODE XREF: sub_431830+17C↑p
+QGHeroChar_GetBaseStat proc near        ; CODE XREF: sub_431830+17C↑p
                                         ; sub_431830+1C0↑p
                                         ; DATA XREF: ...
 
@@ -305596,26 +305599,26 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C2775:                             ; CODE XREF: sub_4C2750+12↑j
+loc_4C2775:                             ; CODE XREF: QGHeroChar_GetBaseStat+12↑j
                 mov     eax, [ecx+54h]
                 pop     esi
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C277C:                             ; CODE XREF: sub_4C2750+F↑j
+loc_4C277C:                             ; CODE XREF: QGHeroChar_GetBaseStat+F↑j
                 mov     eax, [ecx+50h]
                 pop     esi
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C2783:                             ; CODE XREF: sub_4C2750+C↑j
+loc_4C2783:                             ; CODE XREF: QGHeroChar_GetBaseStat+C↑j
                 mov     eax, [ecx+4Ch]
 
-loc_4C2786:                             ; CODE XREF: sub_4C2750+16↑j
-                                        ; sub_4C2750+1B↑j
+loc_4C2786:                             ; CODE XREF: QGHeroChar_GetBaseStat+16↑j
+                                        ; QGHeroChar_GetBaseStat+1B↑j
                 pop     esi
                 retn    4
-sub_4C2750      endp
+QGHeroChar_GetBaseStat endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -305658,8 +305661,9 @@ QGHeroChar_GetStat endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x2C SetStat(n, value), same places as QGHeroChar_GetBaseStat
 
-sub_4C27C0      proc near               ; DATA XREF: .rdata:0050A44C↓o
+QGHeroChar_SetStat proc near            ; DATA XREF: .rdata:0050A44C↓o
                                         ; .rdata:005108FC↓o
 
 arg_0           = dword ptr  4
@@ -305682,26 +305686,26 @@ arg_4           = dword ptr  8
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C27E5:                             ; CODE XREF: sub_4C27C0+F↑j
+loc_4C27E5:                             ; CODE XREF: QGHeroChar_SetStat+F↑j
                 mov     edx, [esp+arg_4]
                 mov     [ecx+54h], edx
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C27EF:                             ; CODE XREF: sub_4C27C0+C↑j
+loc_4C27EF:                             ; CODE XREF: QGHeroChar_SetStat+C↑j
                 mov     eax, [esp+arg_4]
                 mov     [ecx+50h], eax
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C27F9:                             ; CODE XREF: sub_4C27C0+9↑j
+loc_4C27F9:                             ; CODE XREF: QGHeroChar_SetStat+9↑j
                 mov     edx, [esp+arg_4]
                 mov     [ecx+4Ch], edx
 
-locret_4C2800:                          ; CODE XREF: sub_4C27C0+13↑j
-                                        ; sub_4C27C0+18↑j
+locret_4C2800:                          ; CODE XREF: QGHeroChar_SetStat+13↑j
+                                        ; QGHeroChar_SetStat+18↑j
                 retn    8
-sub_4C27C0      endp
+QGHeroChar_SetStat endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306985,8 +306989,9 @@ sub_4C32B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C: clamped to (Intelligence + 2*Magic)/3, 0 without Magic
 
-sub_4C3420      proc near               ; DATA XREF: .rdata:0050A42C↓o
+QGHeroChar_SetMana proc near            ; DATA XREF: .rdata:0050A42C↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -307007,10 +307012,10 @@ arg_4           = dword ptr  8
                 jmp     short loc_4C3443
 ; ---------------------------------------------------------------------------
 
-loc_4C3441:                             ; CODE XREF: sub_4C3420+9↑j
+loc_4C3441:                             ; CODE XREF: QGHeroChar_SetMana+9↑j
                 xor     edx, edx
 
-loc_4C3443:                             ; CODE XREF: sub_4C3420+1F↑j
+loc_4C3443:                             ; CODE XREF: QGHeroChar_SetMana+1F↑j
                 mov     esi, [esp+8+arg_0]
                 cmp     esi, edx
                 jle     short loc_4C344F
@@ -307018,13 +307023,13 @@ loc_4C3443:                             ; CODE XREF: sub_4C3420+1F↑j
                 jmp     short loc_4C3455
 ; ---------------------------------------------------------------------------
 
-loc_4C344F:                             ; CODE XREF: sub_4C3420+29↑j
+loc_4C344F:                             ; CODE XREF: QGHeroChar_SetMana+29↑j
                 test    esi, esi
                 jge     short loc_4C3455
                 xor     esi, esi
 
-loc_4C3455:                             ; CODE XREF: sub_4C3420+2D↑j
-                                        ; sub_4C3420+31↑j
+loc_4C3455:                             ; CODE XREF: QGHeroChar_SetMana+2D↑j
+                                        ; QGHeroChar_SetMana+31↑j
                 mov     eax, [esp+8+arg_4]
                 test    eax, eax
                 jz      short loc_4C3477
@@ -307037,11 +307042,11 @@ loc_4C3455:                             ; CODE XREF: sub_4C3420+2D↑j
                 jmp     short loc_4C347A
 ; ---------------------------------------------------------------------------
 
-loc_4C3477:                             ; CODE XREF: sub_4C3420+3B↑j
-                                        ; sub_4C3420+4D↑j
+loc_4C3477:                             ; CODE XREF: QGHeroChar_SetMana+3B↑j
+                                        ; QGHeroChar_SetMana+4D↑j
                 mov     [edi+54h], esi
 
-loc_4C347A:                             ; CODE XREF: sub_4C3420+55↑j
+loc_4C347A:                             ; CODE XREF: QGHeroChar_SetMana+55↑j
                 mov     ecx, g_talkMgr
                 mov     edx, [edi+158h]
                 push    edx
@@ -307050,7 +307055,7 @@ loc_4C347A:                             ; CODE XREF: sub_4C3420+55↑j
                 pop     edi
                 pop     esi
                 retn    8
-sub_4C3420      endp
+QGHeroChar_SetMana endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -432256,17 +432261,17 @@ off_50A418      dd offset loc_462060    ; DATA XREF: sub_4616F0+1C7↑o
 QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                                         ; sub_464FF0+37↑o ...
                                         ; QGHeroChar vtable (57 slots)
-                dd offset sub_4C2580
+                dd offset QGHeroChar_SetHealth
                 dd offset sub_461F50
-                dd offset sub_4C3420
+                dd offset QGHeroChar_SetMana
                 dd offset sub_4C3200
-                dd offset sub_4C25F0
+                dd offset QGHeroChar_SetStamina
                 dd offset sub_4C32B0
                 dd offset sub_4C3170
                 dd offset sub_4C2680
-                dd offset sub_4C2750
+                dd offset QGHeroChar_GetBaseStat
                 dd offset QGHeroChar_GetStat
-                dd offset sub_4C27C0
+                dd offset QGHeroChar_SetStat
                 dd offset sub_4C24D0
                 dd offset sub_4C2520
                 dd offset sub_4C2540
@@ -434933,17 +434938,17 @@ dbl_5108C8      dq 0.4                  ; DATA XREF: sub_4CB050+D6↑r
                                         ; sub_4CB050+ED↑r
 off_5108D0      dd offset sub_4C1F40    ; DATA XREF: sub_4C1E40+13↑o
                                         ; sub_4C1EC0↑o
-                dd offset sub_4C2580
+                dd offset QGHeroChar_SetHealth
                 dd offset sub_461F50
                 dd offset sub_4C2630
                 dd offset sub_4C2830
-                dd offset sub_4C25F0
+                dd offset QGHeroChar_SetStamina
                 dd offset sub_4C2850
                 dd offset sub_4C2810
                 dd offset sub_4C2680
-                dd offset sub_4C2750
+                dd offset QGHeroChar_GetBaseStat
                 dd offset QGHeroChar_GetStat
-                dd offset sub_4C27C0
+                dd offset QGHeroChar_SetStat
                 dd offset sub_4C24D0
                 dd offset sub_4C2520
                 dd offset sub_4C2540
@@ -452276,7 +452281,7 @@ dword_547D10    dd 0Eh, 6, 3, 7, 18C7Ch, 1, 18C7Dh, 1, 18C7Eh, 1, 18C7Fh
                 dd offset dword_547D10+0E0h
                 dd 2 dup(0)
                 dd 1Ah, 8, 0
-                dd 15Eh, 12Ch, 2 dup(140h), 2 dup(12Ch), 2 dup(15Eh), 0
+g_heroPresets   dd 15Eh, 12Ch, 2 dup(140h), 2 dup(12Ch), 2 dup(15Eh), 0 ; (?) int[4][8][16]: hero stats 0..15 per class (fighter, mage, paladin, thief) and story stage; row 0 = starting values; no code reference found
                 dd 12Ch, 0
                 dd 12Ch, 4 dup(0)
                 dd 195h, 147h, 14Ah, 1F4h, 12Ch, 112h, 1ACh, 15Eh, 0

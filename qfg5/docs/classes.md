@@ -64,7 +64,11 @@ them for 0x03.
 +0x78 `AwardStat`, +0x80 `AwardPoints`, +0x90 the paladin bit, +0x98 / +0xC0 `UseSkill`. Stat `n` is named by message tree 160
 noun 101 cond `n + 8`: 0 Strength, 1 Intelligence, 2 Agility, 3 Vitality, 4 Luck, 5 Honor, 6 Offense, 7 Defense, 8 Magic,
 9 Climbing, 10 Acrobatics, 11 Throwing, 12 Stealth, 13 Lock Picking, 14 Pickpocket, 15 Swimming, 16 Health, 17 Stamina,
-18 Mana. The values a new hero starts with have not been located; `src/roomhero.cpp` says what the port assumes.
+18 Mana. Stats 0..15 are stored levels; `SetStat` (+0x2C) keeps 16..18 separately, as current values whose limits are
+Health (Strength + 2 Vitality) / 3, Stamina (Agility + Vitality) / 2, Mana (Intelligence + 2 Magic) / 3 (0 without Magic).
+
+`g_heroPresets` (0x547E50) holds 4 classes (fighter, magic user, paladin, thief) x 8 stages of the story x 16 stats; the
+first row of each class is taken as a new hero's values. No code reading the table was found, so that is an inference.
 
 ## QGSound
 
