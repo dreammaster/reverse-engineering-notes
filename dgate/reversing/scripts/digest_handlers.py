@@ -53,7 +53,8 @@ SIGNATURE = dict(object_has_attr="oa", object_set_attr="oa", object_clear_attr="
                  object_get_default_verb="o", object_get_slot="o", object_get_icon="o", object_get_points="o", object_get_name="o",
                  object_get_desc="o", object_get_size="o", describe_room="on")
 OBJECT_VARS = {"current_room", "current_dobj", "current_iobj", "actor", "player_obj", "player_body?", "follower_obj", "previous_room",
-               "input_dobj", "input_iobj"}
+               "input_dobj", "input_iobj", "black_disk_place", "clothes_line_room", "ship_place", "stashed_inventory",
+               "stashed_worn_items"}
 VERB_VARS = {"current_verb", "input_verb"}
 
 

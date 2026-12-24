@@ -81,8 +81,8 @@ likely but not confirmed by reading the code. `survey_code.py` lists suspicious 
 
 2,475 functions in `Dgate.idb`, all code belongs to a function. Named are most engine and library functions, and the game layer's
 470 object handlers (`objh_NNN`), 57 computed exits, default verb actions (`verbdef_NN_Name`), 40 timed events, object accessors and command
-processing. What the handlers do is tabulated in `handler_digest.txt`, checked against the machine code with an emulator. Most of the 380 variables
-they use have no names yet.
+processing. What the handlers do is tabulated in `handler_digest.txt`, checked against the machine code with an emulator. The 202 saved variables
+among the 380 they use have names; the other 173 without one are mostly state of the interface and of animations.
 
 The text in `DGATESTR.DAT` has Shannara's format; `../shannara/reversing/scripts/shanstr.py` reads it unchanged (48 blocks, 5,450 strings).
 A message id is 0xF0BBIIII, block and index; the blocks correspond to the game's source files.

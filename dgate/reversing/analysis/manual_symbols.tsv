@@ -123,3 +123,222 @@ address	name	comment
 0x8466d	spells_known	17 bytes, spells 31-47
 0x9763c	spell_table	17 x 40 bytes {spell, name, rune count, runes...}
 0x961cd	playing_as_dog	1 while the player is the dog
+0x8415f	minute_of_day	0-1439; starts at 720
+0x84163	day_number	starts at 1
+0x8467e	map_place0_shown	the world map's places already found, 8 bytes; 0-2 Arianus
+0x8467f	map_place1_shown	Arianus
+0x84680	map_place2_shown	Arianus
+0x84681	map_place3_shown	Pryan
+0x84682	map_place4_shown	Pryan
+0x84683	map_place5_shown	Abarrach
+0x84684	map_place6_shown	Abarrach
+0x84685	map_place7_shown	Abarrach
+0x84692	book_pages_read	3 x {book, page, read}; the pages that teach something. -1 = free
+0x846b6	scored_sensor_heated	points are given once
+0x846b7	scored_tapestry_opened	points are given once
+0x846b8	scored_crystals_placed	points are given once; key crystals on the pedestal
+0x846b9	saved_unused_846b9	only saved
+0x846ba	scored_study_entered	points are given once
+0x846bb	scored_steak_given	points are given once
+0x846bc	scored_tunnel_seen	points are given once; hidden tunnel in the Secret Cave, as the dog
+0x846bd	scored_robe_worn	points are given once
+0x846be	scored_snake_rhyme	points are given once
+0x846bf	scored_dead_dwarf_joined	points are given once
+0x846c0	scored_cloth_scent	points are given once
+0x846c1	scored_colossus_room	points are given once
+0x846c2	scored_vines_frozen	points are given once
+0x846c3	scored_zinger_thrown	points are given once
+0x846c4	scored_dragon_cave	points are given once
+0x846c5	scored_tentacle_cut	points are given once
+0x846c6	scored_xar_talk	points are given once; Xar raised from the dead
+0x846c9	saved_unused_846c9	only saved
+0x937cc	chosen_spell	verb id from the spell panel; 0 none, < 0 cancelled
+0x937d0	bread_marmalade	0-3
+0x937d4	pipe_fixed	
+0x937d5	valve_opened	
+0x937d6	alarm_active	
+0x937d7	dwarf_got_parchment	
+0x937d8	digger_tunnel_open	
+0x937d9	dwarf_offered_repair	conversation 0x8013, line 3
+0x937da	dwarf_asked_about_ear	conversation 0x8013, line 1
+0x937db	dwarf_gives_elbow_pipe	conversation 0x8013, line 2
+0x93a03	counter_frozen	
+0x93a05	jarre_talk_postponed	
+0x93ddc	storeroom_revealed	
+0x93ddd	elves_defeated	zinger used in the Storage Room; the ship is yours
+0x93dde	ship_at_city	the elven ship; 0 = at Drevlin
+0x93ddf	jewels_sold	
+0x93de0	duke_gives_ring	
+0x93de1	figurines_darkened	
+0x93de2	duke_talk_begun	set by lines of 0x8016 and 0x8018; the Duke starts differently from then on
+0x94004	wizard_drank_wine	
+0x94005	king_met	
+0x94006	shutter_bar_lifted	
+0x94007	tapestry_open	
+0x94008	reality_pocket_learned	
+0x94009	wizard_taught_shroud	
+0x9416c	hand_hall_wall_open	
+0x9416d	hand_hall_door_unlocked	
+0x9416e	statue_destroyed	
+0x9416f	window_continent	random 1-5, 0 = not chosen yet; selects the handprint sequence
+0x94173	crystals_on_pedestal	
+0x94174	treasures_taken	the 3rd one starts event 9
+0x94178	hugh_banished	gone with the treasure when the key crystals were taken back; the way out of the Tower is free
+0x94179	handprint_step	
+0x944bc	street_rat_lost_doll	
+0x944bd	street_rat_robbed_you	
+0x944be	stashed_inventory	first object of the player's list while robbed or in the dog's body
+0x944c0	robbery_found_nothing	
+0x944c1	rat_lair_open	the child is out of the net
+0x944c2	robbery_stage	
+0x944c3	street_rat_report_due	
+0x944c4	house_lock_step	
+0x944c8	house_door_unlocked	
+0x944c9	saved_unused_944c9	only saved
+0x944ca	portrait_amulet_taken	
+0x944cb	tower_lock_step	
+0x944cf	player_wounded	1 at the start; healed by the salve
+0x944d0	house_lock_examined	
+0x944d1	ship_departed	
+0x944d2	street_rat_deal_made	
+0x944d3	street_rat_met	
+0x944d4	bartender_drink_bought	
+0x944d5	hugh_offered_amulet	
+0x94708	clearing_path_shown	
+0x94709	saved_unused_94709	4 bytes, only saved
+0x9470d	campfire_step	event 11
+0x94711	black_disk_place	1 = with the player, else a room
+0x94713	clothes_line_room	191 or 202
+0x94715	spider_dead	
+0x94716	hive_burning	
+0x94717	insect_attack_turns	
+0x9471b	prince_joined	elf prince
+0x9471c	princess_herbs_eaten	4 cure the human princess
+0x94720	kitchen_work_refused	
+0x94721	prince_distrusts_you	you want to turn in the children's friend
+0x94722	prince_offer_declined	conversation 0x8040, line 7
+0x94723	prince_staff_reason_asked	only set
+0x94724	prince_staff_asked	only set
+0x94725	princess_joined	human princess
+0x94726	insect_stings	
+0x94728	toadstools_taken	
+0x94b9c	zifnab_insulted	ends the game
+0x94b9d	zifnab_met_at_vortex	
+0x94b9e	scored_white_disk	points are given once
+0x94b9f	scored_petals_crushed	points are given once
+0x94c54	princess_playing	
+0x94c55	princess_cured	
+0x94c56	dwarf_girl_freed	
+0x94c57	citadel_open	
+0x94c58	dwarf_girl_returned	
+0x94c59	animal_fed_hive_whole	only set; animal fed before the hive burned
+0x94c5a	prince_fetches_crystal	
+0x94c5b	animal_fed	
+0x94c5c	herbs_given	conversation 0x8061, line 3
+0x94c5d	tytans_attacking	
+0x9506c	rhyme_page	1-based; 5 is the snake rhyme
+0x95070	study_unlocked	
+0x95071	nanny_following	
+0x95072	nanny_reading	
+0x95073	nanny_book_demanded	conversation 0x8067, line 1
+0x95074	nanny_asked_to_follow	conversation 0x8068, line 3
+0x95075	nanny_offered_book	conversation 0x8068, line 5
+0x95076	nanny_told_to_stay	conversation 0x8068, line 4
+0x95077	butler_heated	
+0x95079	possession_learned	
+0x9507a	ward_learned	
+0x951d0	cave_door_open	the wall at the end of the snake cave
+0x951d1	worker_holds_snake	dead worker
+0x951d2	worker_forgetting	next event 22 ends following
+0x951d3	worker_following	dead worker
+0x951d4	worker_asked_to_follow	conversation 0x8066, line 3
+0x951d5	worker_told_to_grab_snake	conversation 0x8066, line 5
+0x951d6	dead_dwarf_following	conversation 0x8080, line 6
+0x95a7c	saved_unused_95a7c	only saved
+0x95a7d	clock_mark	1-16
+0x95a81	clock_running	
+0x95a82	clock_wound	
+0x95a83	bucket_on_hook	
+0x95a84	clock_before_mark	hand just before clock_mark
+0x95a85	headpiece_loose	the vise has opened the scepter
+0x95a86	butler_prints_new	footprints in the Foyer not mentioned yet
+0x96080	cave_illusion_told	Balthazar has been told what the dog sees
+0x96081	dog_growl_step	event 26
+0x96085	robe_visions_seen	
+0x96086	balthazar_told_labyrinth	conversation 0x8076, line 0
+0x96087	balthazar_role_raised	conversation 0x8079, lines 0 and 4
+0x96088	balthazar_told_visions	
+0x961c8	player_chained	in the Dungeon
+0x961c9	poison_step	event 23
+0x961ce	dog_fed	
+0x961cf	dog_hungry	by the Hunger spell
+0x961d0	dog_meal_step	event 24
+0x961e0	dock_passage_open	and the palace's front door is no longer used
+0x961e1	edmund_dead	
+0x961e2	edmund_poison_step	event 25
+0x961e6	edmund_cured	
+0x961e7	bottle_empty	
+0x961e8	dog_joined	
+0x961e9	edmund_joined	
+0x961ea	colossus_rune_fixed	
+0x961eb	scored_possession	points are given once
+0x961ec	banquet_seen_by_dog	
+0x961ed	landing_seen_with_edmund	Palace Landing
+0x961ee	edmund_rejoined	joined again Outside Catacombs
+0x961ef	stashed_worn_items	first object of the player's list of worn things while in the dog's body
+0x961f1	bottle_heated	
+0x961f2	wrists_chafed	
+0x967fc	stone_glow	Zifnab's stone, 0-3
+0x96800	city_ward_dispelled	
+0x96801	city_ward_changed	for the picture
+0x96802	dragon_attack_step	event 30
+0x96806	bottle_water_nulled	
+0x96807	stone_on_rock_pile	
+0x96808	globe_runes_shown	for the pictures
+0x96809	scored_stone_taken_back	points are given once
+0x96a28	double_dead	
+0x96a29	double_searched	
+0x96a2a	tentacles_holding_you	the 4th ends the game
+0x96a2e	tentacles_beaten	
+0x96a2f	tentacle_saw_step	
+0x96a33	tentacles_cut	3 are enough
+0x96a37	vortex_stage	0 not begun, 1 fire, 2 water, 3 stone, 4 air
+0x96a3b	xar_killed	
+0x96a3c	vortex_turn	turns in this stage, event 35
+0x96a40	focus_aimed	focus_position is 26
+0x96a41	focus_position	starts at 28; 26 is right
+0x96d08	tracker_joined	
+0x96d09	tracker_healed	
+0x96d0a	chaodin_dead	
+0x96d0b	dragon_cave_step	event 36
+0x96d0f	headman_trusts_you	conversation 0x8090, line 1
+0x96e1c	vines_frozen	
+0x970fc	steering_rune_arianus	
+0x970fd	steering_rune_pryan	
+0x970fe	steering_rune_abarrach	
+0x970ff	steering_rune_chelestra	
+0x97100	globe_rune_nexus	
+0x97101	arianus_done	returned to the Nexus with its Seal Piece
+0x97102	pryan_done	returned to the Nexus with its Seal Piece
+0x97103	abarrach_done	returned to the Nexus with its Seal Piece
+0x97104	chelestra_done	returned to the Nexus with its Seal Piece
+0x97105	xar_resurrected	
+0x97106	xar_heart_clue_heard	
+0x97107	ship_lamp_placed	
+0x97108	reported_to_xar	cleared by travelling to a realm; 1 at the start
+0x971f9	ship_place	landing room where the dragon ship is
+0x972f8	dog_tracking	has the scent of the cloth
+0x972f9	catacomb_pursuit_step	event 27
+0x972fd	tracking_as_dog	the player has the scent, as the dog
+0x972fe	catacomb_guards_step	event 28
+0x97302	catacomb_guards_waiting	
+0x97378	maze_visited	10 rows, a bit per column
+0x973a0	maze_map	10 x 10 dwords; low bits are the ways out: 1 west, 2 east, 4 south, 8 north
+0x9bf88	party_count	
+0x9ce98	party_list	5 x {picture, object}
+0x9ce9c	party_list_object	second field of party_list
+0x9e81c	maze_column	
+0x9e820	maze_row	
+0x8c234	dialog_node_flags	one byte per piece of conversation, 1147
+0x8ea8b	dialog_item_flags	one byte per line the player can say, 919
+0x90d02	dialog_menu_flags	one byte per conversation (ids from 0x8000), 160

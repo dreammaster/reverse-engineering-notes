@@ -89,15 +89,17 @@ renamed = kept = same = failed = 0
 for ea, name, comment in rows:
     flags = ida_bytes.get_flags(ea)
     if ida_bytes.is_tail(flags):
-        # IDA defined a dword over two word variables, because Watcom loads the upper one with a dword read and a shift
+        # IDA defined a dword over two word variables, because Watcom loads the upper one with a dword read and a shift;
+        # or a word over two byte variables
         head = ida_bytes.get_item_head(ea)
-        if in_code_segment(ea) or ida_bytes.get_item_size(head) != 4 or ea - head != 2:
+        half = ea - head
+        if in_code_segment(ea) or half not in (1, 2) or ida_bytes.get_item_size(head) != 2 * half:
             print("WARN %#x %s is inside the item at %#x" % (ea, name, head))
             failed += 1
             continue
-        ida_bytes.del_items(head, ida_bytes.DELIT_SIMPLE, 4)
-        ida_bytes.create_word(head, 2)
-        ida_bytes.create_word(ea, 2)
+        ida_bytes.del_items(head, ida_bytes.DELIT_SIMPLE, 2 * half)
+        for part in (head, ea):
+            (ida_bytes.create_word if half == 2 else ida_bytes.create_byte)(part, half)
         flags = ida_bytes.get_flags(ea)
     old = idc.get_name(ea)
     if old == name:

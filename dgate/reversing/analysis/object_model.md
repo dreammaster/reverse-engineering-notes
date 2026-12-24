@@ -155,3 +155,19 @@ Watcom loads a signed word by reading the dword that ends with it and shifting. 
     sar eax, 10h
 
 is `current_room` at 0x84156, and `dword ptr current_iobj` followed by the shift is `current_dobj`, the word after it.
+
+## Conversations
+
+`play_scene?(id, picture)` runs a conversation. Ids below 0x8000 are pieces of text, those from 0x8000 on are menus of lines to choose from.
+SVGA addresses; read from the code and used to name the saved variables, not covered by `verify_digest.py`.
+
+| Table | Entries | Content |
+|---|---|---|
+| 0x8C6AF | 1,147 x 8 | piece of text: u32 string id, u32 next piece or menu |
+| 0x90DA2 | 160 x 9 | menu: u8 number of lines, u32 first line, u32 index of its function, 0 = none |
+| 0x8EE22 | 919 x 8 | line to choose: u32 string id, u32 next |
+| 0x90ADA | x 4 | functions of the menus, called with (menu id, line); they set variables and switch lines on and off |
+| 0x8A1E4 | x 4 | string id to message id; ids from 0x8000 on are functions that return the text, table 0x6C16C |
+
+What is still available is in the savegame: `dialog_node_flags`, `dialog_menu_flags` and `dialog_item_flags`, a byte per entry, changed with
+`dialog_set_flag(menu, line, on)`.

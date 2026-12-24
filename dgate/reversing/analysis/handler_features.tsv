@@ -1,42 +1,42 @@
 function	of	phases	verbs_direct	verbs_indirect	verbs_other	messages	voice_lines	variables_tested	variables_set	attributes_tested	attributes_set	calls
-objh_001	1:you	04,06	3,6,31-33,36-37,42,44-45	3,6,31-33,36-37,42,44-45		4:0-10		byte_96A28 current_room				game_over
+objh_001	1:you	04,06	3,6,31-33,36-37,42,44-45	3,6,31-33,36-37,42,44-45		4:0-10		current_room double_dead				game_over
 objh_002	3:Connecting Room	08,09,0A,0B				12:154						
 objh_003	4:Control Room	08,09,0A,0B,0F,16,17,18				12:155		dword_93B36	dword_93B36			sub_27425
-objh_004	5:digger	06	1,3-5,23			12:174-177		byte_93DDD				
-objh_005	6:controls	04,06	1,3-5,23,32-33	2		12:178-185	1285-1286	byte_93DDD				
-objh_006	7:Kicksey-Winsey	04,06	1,3-5	2		12:178-180,186-187		byte_93DDD				
-objh_007	8:compartment	04,06	3-5	2		12:156-166		byte_93DDD		8:compartment.15	+8:compartment.15, -8:compartment.15	object_set_default_verb
+objh_004	5:digger	06	1,3-5,23			12:174-177		elves_defeated				
+objh_005	6:controls	04,06	1,3-5,23,32-33	2		12:178-185	1285-1286	elves_defeated				
+objh_006	7:Kicksey-Winsey	04,06	1,3-5	2		12:178-180,186-187		elves_defeated				
+objh_007	8:compartment	04,06	3-5	2		12:156-166		elves_defeated		8:compartment.15	+8:compartment.15, -8:compartment.15	object_set_default_verb
 objh_008	9:rock	04,06	1,3	2		12:188-190						
 objh_009	10:tunnel	06	3,9			12:191-192		current_room				go_direction
 objh_010	11:Limbeck's Study	08,09,0A,0B,0E,0F,16,17,18				12:193-194		dword_93BCA	dword_93BCA dword_9E7E8 dword_9E7F4	17:Limbeck.6	+17:Limbeck.6	play_scene? run_animation_or_wait? sub_27F47 sub_28080
 objh_011	12:desk	04,06	1,3,32-33	2		12:195-199						
 objh_012	13:long pipe	06	1-3,10,32-33			12:95,200-204	1360-1361					
 objh_013	14:candle	04,06	1-3,25,32-33	2		12:205-212	1362-1363					run_command
-objh_014	15:parchment	04,06	1,3,10,14,32-35,61	2		12:214-216,218-219,221-227	1291,1364-1367	byte_937D5 byte_937D7	byte_937D7	15:parchment.9		add_score move_to_player object_move object_set_default_verb play_scene?
+objh_014	15:parchment	04,06	1,3,10,14,32-35,61	2		12:214-216,218-219,221-227	1291,1364-1367	dwarf_got_parchment valve_opened	dwarf_got_parchment	15:parchment.9		add_score move_to_player object_move object_set_default_verb play_scene?
 objh_015	16:parchment	04,06	1,3,14,32-35	2		12:213-220	1364-1367			15:parchment.9		
-objh_016	17:Limbeck	04,06	3,6,32-33,37	10		12:228-239	1368-1377	byte_93DE1 dword_937D0	dword_937D0		+15:parchment.13, -15:parchment.9	dialog_set_flag object_move play_scene? sub_28080 sub_61C80
+objh_016	17:Limbeck	04,06	3,6,32-33,37	10		12:228-239	1368-1377	bread_marmalade figurines_darkened	bread_marmalade		+15:parchment.13, -15:parchment.9	dialog_set_flag object_move play_scene? sub_28080 sub_61C80
 objh_017	18:parchments	06	1,3,14			12:240-242	1378					
 objh_018	19:tunnel, 20:tunnel, 21:tunnel	06	3,9			12:243-248		current_room				go_direction
 objh_019	22:ink jug	04,06	1,3-5,23,32-33	2		12:249-262						move_to_player object_move run_command
-objh_020	23:cork	06	1-3			12:263-272		byte_937D4				add_score move_to_player object_move object_set_icon
+objh_020	23:cork	06	1-3			12:263-272		pipe_fixed				add_score move_to_player object_move object_set_icon
 objh_021	24:candle holder	06	1-3,10,32			12:273-277	1379-1380					add_score move_to_player object_move run_command
-objh_022	25:Valve Room	08,09,0A,0B,0D,0F,16,17,18,19				12:278-279		byte_937D4 byte_937D5 byte_937E2 dword_937DC	byte_937E0 byte_937E2 dword_937DC dword_9E7F0 dword_9E7FC			
+objh_022	25:Valve Room	08,09,0A,0B,0D,0F,16,17,18,19				12:278-279		byte_937E2 dword_937DC pipe_fixed valve_opened	byte_937E0 byte_937E2 dword_937DC dword_9E7F0 dword_9E7FC			
 objh_023	26:stool	04,06	1,3,21-22,32-33	2		12:280-286	1292-1294					
-objh_024	27:old dwarf	04,06	3,6,20,32-33,37	2,10		12:287-297	1295-1299	byte_937D4 byte_937D5 byte_937D7 byte_937DB		26:stool.6	+26:stool.6	move_to_player play_scene?
+objh_024	27:old dwarf	04,06	3,6,20,32-33,37	2,10		12:287-297	1295-1299	dwarf_gives_elbow_pipe dwarf_got_parchment pipe_fixed valve_opened		26:stool.6	+26:stool.6	move_to_player play_scene?
 objh_025	28:elbow pipe	06	1-3,32-33			12:95,200,298-300	1300			28:elbow pipe.9		
-objh_026	29:iron ore	06	2-3,32-33			12:167-173			byte_937D8	8:compartment.15	-8:compartment.15	add_score object_move object_set_default_verb sub_61500 sub_68A64
-objh_027	30:broken pipe	04,06	1,3,19	2		12:301-308,311-312		byte_937D4	byte_937D4 byte_937E0 byte_937E2 dword_937DC			add_score object_move object_set_icon run_command sub_58AD4 verb_menu_remove
-objh_028	31:pipes	06	1,3,32			12:313-316	1301	byte_937D4				
-objh_029	32:valve	06	1,3-5,29			12:317-324		byte_937D4 byte_937D5	byte_937D5 byte_937E2 dword_937DC			run_command sub_294E5 verb_menu_remove
+objh_026	29:iron ore	06	2-3,32-33			12:167-173			digger_tunnel_open	8:compartment.15	-8:compartment.15	add_score object_move object_set_default_verb sub_61500 sub_68A64
+objh_027	30:broken pipe	04,06	1,3,19	2		12:301-308,311-312		pipe_fixed	byte_937E0 byte_937E2 dword_937DC pipe_fixed			add_score object_move object_set_icon run_command sub_58AD4 verb_menu_remove
+objh_028	31:pipes	06	1,3,32			12:313-316	1301	pipe_fixed				
+objh_029	32:valve	06	1,3-5,29			12:317-324		pipe_fixed valve_opened	byte_937E2 dword_937DC valve_opened			run_command sub_294E5 verb_menu_remove
 objh_030	33:box	04,06	1,3-5	2		12:325-330						
 objh_031	34:elbow pipe	06	1-3,32-33			12:95,200,331-333						move_to_player
-objh_032	35:Dock	08,09,0A,0B,0D,0F,16,17,18				12:334-337		byte_93A04 byte_93DDD	byte_93A04			object_set_default_verb verb_menu_add verb_menu_remove
+objh_032	35:Dock	08,09,0A,0B,0D,0F,16,17,18				12:334-337		byte_93A04 elves_defeated	byte_93A04			object_set_default_verb verb_menu_add verb_menu_remove
 objh_033	36:sleeping dwarf	04,06	3,32-33,37,50	10		12:338-351	1389-1391					
 objh_034	37:glowing figure	04,06	3-5,31-33,37	2,10		12:352-361	1282-1283	current_room				
 objh_035	38:elf ship	04,06	3,11,31-33	2		12:358,362-366		current_room				go_direction
-objh_036	39:panel	04,06	1,3,32-33	2		12:367-374		byte_937D6 byte_93DE1 current_room	byte_937D6			event_set run_command
+objh_036	39:panel	04,06	1,3,32-33	2		12:367-374		alarm_active current_room figurines_darkened	alarm_active			event_set run_command
 objh_037	40:gauge	06	3,32-33			12:375						run_command
-objh_038	41:sensor	06	3,32-33			12:376-383		byte_846B6 byte_937D6 byte_93DE1	byte_846B6 byte_937D6 byte_93A04			add_score event_remove event_set run_animation_until_input sub_61934 sub_68A64 verb_menu_add
+objh_038	41:sensor	06	3,32-33			12:376-383		alarm_active figurines_darkened scored_sensor_heated	alarm_active byte_93A04 scored_sensor_heated			add_score event_remove event_set run_animation_until_input sub_61934 sub_68A64 verb_menu_add
 objh_039	42:alarm	06	1,3,20,32-33			12:384-387						
 objh_040	43:Drevlin Landing	08,09,0A,0B,17				12:0-1						
 objh_041	44:Jarre's Room	08,09,0A,0B,0E,0F,16,17,18				12:2-3		dword_93A12	dword_93A12	49:Jarre.6	+49:Jarre.6	play_scene? run_animation_or_wait?
@@ -44,33 +44,33 @@ objh_042	45:zinger control	04,06	1,3,32-33	2		12:4-8
 objh_043	46:levers	04,06	1,3,15,23,27,32-33	2		12:9-15	1339-1343					
 objh_044	47:bed	04,06	1,3,21,85	2		12:16-23		current_room				
 objh_045	48:chair	04,06	1,3,21-22,32-33	2		12:24-31	1344	current_room				run_command
-objh_046	49:Jarre	04,06	3,6,32-33,37	10		12:32-41	1345-1353	byte_93A05 byte_93DDD				play_scene?
-objh_047	50:bread loaf	06	1,3,32-33			12:42-47		byte_93A03		15:parchment.9	+50:bread loaf.7	run_command
-objh_048	51:bread slice	04,06	1,3,28,32-33	2		12:48-57		dword_937D0			+51:bread slice.6, -51:bread slice.6	move_to_player object_set_icon
+objh_046	49:Jarre	04,06	3,6,32-33,37	10		12:32-41	1345-1353	elves_defeated jarre_talk_postponed				play_scene?
+objh_047	50:bread loaf	06	1,3,32-33			12:42-47		counter_frozen		15:parchment.9	+50:bread loaf.7	run_command
+objh_048	51:bread slice	04,06	1,3,28,32-33	2		12:48-57		bread_marmalade			+51:bread slice.6, -51:bread slice.6	move_to_player object_set_icon
 objh_049	52:cupboard	04,06	1,3-5	2		12:58-62						
-objh_050	53:counter	04,06	1,3,32-33	2		12:63-72		byte_93A03 dword_937D0	byte_93A03 dword_937D0	51:bread slice.6	-51:bread slice.6	object_move object_set_icon
-objh_051	54:jar of marmalade	04,06	1-5,28,32-33,68	2		12:73-93		byte_93A03 byte_94716 dword_937D0	byte_94715 dword_937D0	50:bread loaf.7, 54:jar of marmalade.6	+228:spider.6, +54:jar of marmalade.6	add_score move_to_player object_move object_set_icon run_command
+objh_050	53:counter	04,06	1,3,32-33	2		12:63-72		bread_marmalade counter_frozen	bread_marmalade counter_frozen	51:bread slice.6	-51:bread slice.6	object_move object_set_icon
+objh_051	54:jar of marmalade	04,06	1-5,28,32-33,68	2		12:73-93		bread_marmalade counter_frozen hive_burning	bread_marmalade spider_dead	50:bread loaf.7, 54:jar of marmalade.6	+228:spider.6, +54:jar of marmalade.6	add_score move_to_player object_move object_set_icon run_command
 objh_052	55:elbow pipe	06	1-3,32-33			12:94-98				55:elbow pipe.6	+55:elbow pipe.6	move_to_player
 objh_053	56:white shirt	06	1-3,18,36			12:99-107						add_score dialog_set_flag move_to_player object_move run_command
-objh_054	57:black shirt	06	2-3,18,31,36			12:101-102,107,111-122			byte_846C7 byte_93DE1 current_room previous_room	57:black shirt.6	+57:black shirt.6	add_score event_set go_to_room object_move object_set_icon run_command sub_11109 sub_53B55
+objh_054	57:black shirt	06	2-3,18,31,36			12:101-102,107,111-122			byte_846C7 current_room figurines_darkened previous_room	57:black shirt.6	+57:black shirt.6	add_score event_set go_to_room object_move object_set_icon run_command sub_11109 sub_53B55
 objh_055	58:Statue Room	08,09,0A,0B,16,17				12:123-126						
 objh_056	59:statue	04,06	1,3,31,38	2		12:127-134						
-objh_057	60:crystal globe	06	1-3,10,31			15:145-156	1325	current_room dword_94174	dword_94174			add_score event_remove event_set move_to_player object_move run_command sub_61500
+objh_057	60:crystal globe	06	1-3,10,31			15:145-156	1325	current_room treasures_taken	treasures_taken			add_score event_remove event_set move_to_player object_move run_command sub_61500
 objh_058	61:Air Seal Piece	06	1,3,31,34			12:135-137						post_command sub_105CE
 objh_059	62:coffins	04,06	1,3-5,31-33	2		12:138-148						
 objh_060	63:rune	04,06	3,32-34	77		12:149-153						
 objh_061	64:poles	04,06	1,3,32-33	2		12:392-396						
 objh_062	65:zingers	04,06	1,3,32-33	2		12:388-391						
-objh_063	66:Ship Deck	08,09,0A,0B,0E,16,17				13:0-2		byte_93DDE byte_94178 previous_room				object_set_default_verb verb_menu_remove
-objh_064	67:rope ladder	06	1,3,8			13:3-4		byte_93DDE				go_direction
+objh_063	66:Ship Deck	08,09,0A,0B,0E,16,17				13:0-2		hugh_banished previous_room ship_at_city				object_set_default_verb verb_menu_remove
+objh_064	67:rope ladder	06	1,3,8			13:3-4		ship_at_city				go_direction
 objh_065	68:stairs	04,06	1,3,8	2		13:5-13		current_room				go_direction
 objh_066	69:escaping elves	04,06	1,3-5,32-33,37	2,10		13:19-23						
 objh_067	70:angry dwarves	04,06	1,3-5,32-33,37	2,10		13:14-18						
 objh_068	71:Galley	08,09,0A,0B,0E,0F,16,17,18				13:24-27	1383	dword_93E4F exit_direction	dword_93E4F dword_9E804	71:Galley.6	+71:Galley.6	game_over run_animation_or_wait?
 objh_069	72:slaves	04,06	1,3,6,32-33,37	10		13:28-33						game_over
-objh_070	73:Duke	04,06	1,3,6,32-33,37	10		13:34-39	1237-1239	byte_93DE0 byte_93DE2 byte_94005			+73:Duke.6, +93:Castle Landing.19	dialog_set_flag game_over move_to_player play_scene? sub_5CCAD
+objh_070	73:Duke	04,06	1,3,6,32-33,37	10		13:34-39	1237-1239	duke_gives_ring duke_talk_begun king_met			+73:Duke.6, +93:Castle Landing.19	dialog_set_flag game_over move_to_player play_scene? sub_5CCAD
 objh_071	74:ring	06	2-3,18			13:40-41						run_command
-objh_072	75:seats	04,06	1,3,21	2		13:42-45		byte_93DDD				
+objh_072	75:seats	04,06	1,3,21	2		13:42-45		elves_defeated				
 objh_073	76:oars	06	1,3			13:46-47						
 objh_074	77:Storage Room	08,09,0A,0B,16,17				13:48-49						
 objh_075	78:portholes	04,06	3-5	2		13:50-53						
@@ -78,11 +78,11 @@ objh_076	79:supplies	04,06	1,3-5,33	2		13:54-60				82:box.15
 objh_077	80:strongbox	04,06	1,3-5,32-33,52	2		13:61-75				80:strongbox.15, 81:lock.6	+80:strongbox.15, -80:strongbox.15	describe_contents? object_set_default_verb run_command sub_1B4B6
 objh_078	81:lock	06	1,3,32-33,52,59			13:76-87				81:lock.6	+81:lock.6	add_score run_command
 objh_079	82:box	04,06	1,3-5	2		13:88-97				82:box.15	+82:box.15	object_move
-objh_080	83:zinger	04,06	1-3,31-32,49,68,82	2		13:100-133		byte_846C3 byte_93DDC byte_93DDD byte_96E1C current_room	byte_846C3 byte_846C7 byte_91718 byte_93DDD byte_93DDE current_room word_97628	83:zinger.6	+83:zinger.6, -83:zinger.6	add_score event_remove event_set go_to_room move_to_player object_move object_set_default_verb object_set_icon play_scene? run_command sub_53B55 sub_5CCAD sub_5F878 verb_menu_remove
+objh_080	83:zinger	04,06	1-3,31-32,49,68,82	2		13:100-133		current_room elves_defeated scored_zinger_thrown storeroom_revealed vines_frozen	byte_846C7 byte_91718 current_room elves_defeated scored_zinger_thrown ship_at_city word_97628	83:zinger.6	+83:zinger.6, -83:zinger.6	add_score event_remove event_set go_to_room move_to_player object_move object_set_default_verb object_set_icon play_scene? run_command sub_53B55 sub_5CCAD sub_5F878 verb_menu_remove
 objh_081	84:door	04,06	1,3-5,9	2		4:11-18		current_room				go_direction
-objh_082	85:jewel sack	04,06	1-5,10,32	2		13:134-142			byte_93DDF	80:strongbox.15		add_score dialog_set_flag move_to_player object_move play_scene? run_command
+objh_082	85:jewel sack	04,06	1-5,10,32	2		13:134-142			jewels_sold	80:strongbox.15		add_score dialog_set_flag move_to_player object_move play_scene? run_command
 objh_083	86:T pipe	06	1-3,32-33			13:136-138,143-146				80:strongbox.15		move_to_player object_move
-objh_084	87:Wizard Quarters	08,09,0A,0B,0D,0F,16,17,18,19				13:147-149		byte_93DDD				
+objh_084	87:Wizard Quarters	08,09,0A,0B,0D,0F,16,17,18,19				13:147-149		elves_defeated				
 objh_085	88:figurines	04,06	1,3,31-33	2		13:150-155	1284					
 objh_086	89:wine jug	04,06	1,3,32-33,74	2		13:156-164						
 objh_087	90:ship wizard	04,06	1,3,31-33,37,50	10		13:165-171	1385					game_over
@@ -90,29 +90,29 @@ objh_088	91:furniture	04,06	1,3	2		13:172-178		current_room
 objh_089	92:wizard stuff	04,06	1,3	2		13:179-181						
 objh_090	93:Castle Landing	08,09,0A,0B,0D,0F,17,18,19				14:0						object_set_default_verb verb_menu_add verb_menu_remove
 objh_091	94:Castle Gate	08,09,0A,0B,17				14:1						
-objh_092	95:guards	04,06	3,6,32-33,37	10		14:2-8	1302-1304	byte_94005	byte_94005	95:guards.6	+95:guards.6	add_score object_move play_scene? set_room_music sub_5F878
+objh_092	95:guards	04,06	3,6,32-33,37	10		14:2-8	1302-1304	king_met	king_met	95:guards.6	+95:guards.6	add_score object_move play_scene? set_room_music sub_5F878
 objh_093	96:castle	04,06	1,3,11	2		14:9-11		current_room				go_direction
 objh_094	97:path	04,06	1,3,51	2		14:12-19		current_room				go_direction run_command
 objh_095	98:trees	04,06	1,3,8	2		14:20-36	1305	current_room				
 objh_096	99:gate	04,06	1,3-5,32-33	2		14:11,37-41	1306-1308					
 objh_097	100:Castle Wall	08,09,0A,0B,16,17				14:42-44						
 objh_098	101:window	04,06	3-5,9	2		14:45-47				102:shutter.15		run_command
-objh_099	102:shutter	04,06	1,3-5,9,32-33,86	2		14:51-63		byte_94006 byte_94008	byte_94008	102:shutter.15	+102:shutter.15, -102:shutter.15	go_direction learn_spell object_set_default_verb sub_53B55 sub_61500 sub_615DC
-objh_100	103:bar	04,06	1,3,23,27,48	2		14:64-70			byte_94006			add_score object_move
+objh_099	102:shutter	04,06	1,3-5,9,32-33,86	2		14:51-63		reality_pocket_learned shutter_bar_lifted	reality_pocket_learned	102:shutter.15	+102:shutter.15, -102:shutter.15	go_direction learn_spell object_set_default_verb sub_53B55 sub_61500 sub_615DC
+objh_100	103:bar	04,06	1,3,23,27,48	2		14:64-70			shutter_bar_lifted			add_score object_move
 objh_101	104:shear	06	2-3			14:71-73						move_to_player object_move
 objh_102	105:Trian's Room	08,09,0A,0B,0D,16,17,19				14:74						verb_menu_remove
-objh_103	106:tapestry	04,06	1,3,9,31,35	2		14:75-84		byte_846B7 byte_94007 byte_94009	byte_846B7 byte_94007			add_score event_set go_direction sub_61500 verb_menu_add
+objh_103	106:tapestry	04,06	1,3,9,31,35	2		14:75-84		scored_tapestry_opened tapestry_open wizard_taught_shroud	scored_tapestry_opened tapestry_open			add_score event_set go_direction sub_61500 verb_menu_add
 objh_104	107:furniture	04,06	1,3	2		14:85-87						
 objh_105	108:books	04,06	1,3-4,31	2		14:88-93						move_to_player object_move run_command
 objh_106	109:book, 110:book	06	3-5,14,31			14:94-98						sub_5A502
-objh_107	111:Cell	08,09,0A,0B,0F,16,17,18				14:99-100		byte_846C7 byte_9400A	byte_94007 byte_9400A			sub_2ED29
+objh_107	111:Cell	08,09,0A,0B,0F,16,17,18				14:99-100		byte_846C7 byte_9400A	byte_9400A tapestry_open			sub_2ED29
 objh_108	112:bench	04,06	1,3,21,32-33	2		14:101-106	1498	current_room				
-objh_109	113:wizard	04,06	3,6,31-33	10		14:107-118	1499-1502	byte_94004 byte_94009	byte_846C7 byte_91718 byte_94004 byte_94007 byte_9400A current_room previous_room			add_score go_to_room learn_spell object_move play_scene?
+objh_109	113:wizard	04,06	3,6,31-33	10		14:107-118	1499-1502	wizard_drank_wine wizard_taught_shroud	byte_846C7 byte_91718 byte_9400A current_room previous_room tapestry_open wizard_drank_wine			add_score go_to_room learn_spell object_move play_scene?
 objh_110	114:glowlamp	04,06	1,3,31-33	2		14:119-128	1503-1504	current_room				
 objh_111	115:bars	06	1,3,31-33			14:129-132						
-objh_112	116:Hand Hall	08,09,0A,0B,16,17				15:0-1		byte_9416C				
-objh_113	117:	04,06	1,3-5,9,31,86	2		15:30-41		byte_9416C current_room				go_direction
-objh_114	118:salve	04,06	2-3,31-33,55,58	2		15:2-22		byte_944CF byte_94715 byte_94726 byte_94C55 byte_961E6 byte_961F2 current_room	byte_944CF byte_94726 byte_961F2 byte_96D09			add_score dialog_set_flag event_remove object_move
+objh_112	116:Hand Hall	08,09,0A,0B,16,17				15:0-1		hand_hall_wall_open				
+objh_113	117:	04,06	1,3-5,9,31,86	2		15:30-41		current_room hand_hall_wall_open				go_direction
+objh_114	118:salve	04,06	2-3,31-33,55,58	2		15:2-22		current_room edmund_cured insect_stings player_wounded princess_cured spider_dead wrists_chafed	insect_stings player_wounded tracker_healed wrists_chafed			add_score dialog_set_flag event_remove object_move
 objh_115	119:bloodstone hand	06	1,3,23			15:42-43						sub_31DEB
 objh_116	120:umber hand	06	1,3,23			15:42,44						sub_31DEB
 objh_117	121:yew hand	06	1,3,23			15:42,45						sub_31DEB
@@ -125,60 +125,60 @@ objh_123	127:opal hand	06	1,3,23			15:42,51						sub_31DEB
 objh_124	128:diamond hand	06	1,3,23			15:42,52						sub_31DEB
 objh_125	129:ruby hand	06	1,3,23			15:42,53						sub_31DEB
 objh_126	130:door	04,06	1,3-5	2		15:54-57						go_direction
-objh_127	131:door	04,06	1,3-5,52	2		15:54-55,58-63		byte_9416D				go_direction run_command
+objh_127	131:door	04,06	1,3-5,52	2		15:54-55,58-63		hand_hall_door_unlocked				go_direction run_command
 objh_128	132:lock	04,06	1,3-5,52,59	2		15:64-66						run_command
-objh_129	133:Crystal Room	08,09,0A,0B,16,17				15:67-69		byte_9416E				
-objh_130	134:statue	04,06	1,3-5,31-33,38	2		15:70-84		byte_9416E	byte_9416E			add_score object_move object_set_default_verb run_command sub_61500 sub_68A64
+objh_129	133:Crystal Room	08,09,0A,0B,16,17				15:67-69		statue_destroyed				
+objh_130	134:statue	04,06	1,3-5,31-33,38	2		15:70-84		statue_destroyed	statue_destroyed			add_score object_move object_set_default_verb run_command sub_61500 sub_68A64
 objh_131	135:gem	04,06	1,3-5,31-33	2		15:85-88						
 objh_132	136:field	04,06	3,9,31-33	2		15:89-93						
-objh_133	137:necklace	06	1-3,15,18,31-33			15:94-108		byte_846B8 byte_9416E byte_94173 byte_94178 current_room dword_83E28	byte_846B8 byte_94173 byte_94178 byte_9417D			add_score event_remove game_over move_to_player object_move object_set_default_verb object_set_points run_animation_until_input run_command sub_68A64
+objh_133	137:necklace	06	1-3,15,18,31-33			15:94-108		crystals_on_pedestal current_room dword_83E28 hugh_banished scored_crystals_placed statue_destroyed	byte_9417D crystals_on_pedestal hugh_banished scored_crystals_placed			add_score event_remove game_over move_to_player object_move object_set_default_verb object_set_points run_animation_until_input run_command sub_68A64
 objh_134	138:Initiate Room	08,09,0A,0B,16,17				15:109						
-objh_135	139:window	04,06	1,3-5,86	2		15:110-115		dword_9416F	dword_9416F	140:shutter.6		run_command
-objh_136	140:shutter	06	1,3-5			15:116-123		dword_9416F	dword_9416F	140:shutter.6, 141:table.6	+140:shutter.6, -140:shutter.6	object_set_default_verb sub_615DC
+objh_135	139:window	04,06	1,3-5,86	2		15:110-115		window_continent	window_continent	140:shutter.6		run_command
+objh_136	140:shutter	06	1,3-5			15:116-123		window_continent	window_continent	140:shutter.6, 141:table.6	+140:shutter.6, -140:shutter.6	object_set_default_verb sub_615DC
 objh_137	141:table	04,06	1,3,23,32,60	2		15:124-129				140:shutter.6, 141:table.6	+141:table.6, -141:table.6	run_command
 objh_138	142:floating continent	04,06	1,3-5	2		15:115,130-132						
 objh_139	143:Treasure Room	08,09,0A,0B,0E,0F,16,17,18				15:133-135			byte_9417D			
 objh_140	144:platform	04,06	1,3,31	2		15:136-139						
 objh_141	145:pedestal	04,06	1,3,31	2		15:140-144						
-objh_142	146:book of Pryan	06	1,3-5,14,34,77			15:153-154,157-163	1325	current_room dword_94174	dword_94174			event_remove event_set move_to_player post_command run_command sub_105CE sub_5A502
-objh_143	147:handbook, 148:handbook	06	1,3-5,14			15:153-154,158,161-165	1325	dword_94174	dword_94174			event_remove event_set move_to_player sub_5A502
+objh_142	146:book of Pryan	06	1,3-5,14,34,77			15:153-154,157-163	1325	current_room treasures_taken	treasures_taken			event_remove event_set move_to_player post_command run_command sub_105CE sub_5A502
+objh_143	147:handbook, 148:handbook	06	1,3-5,14			15:153-154,158,161-165	1325	treasures_taken	treasures_taken			event_remove event_set move_to_player sub_5A502
 objh_144	149:treasure	04,06	1,3	2		15:167-170						move_to_player
 objh_145	150:treasure	06	3			15:166						
 objh_146	151:guard	04,06	3,6,32-33,37,70,81	10		15:23-29						game_over
-objh_147	152:Plaza	08,09,0A,0B,0D,0E,0F,16,17,18,19				16:0-10	1455-1456	byte_94178 byte_944C1 dword_944D6	byte_846C7 byte_93DDE byte_944BC byte_944D1 byte_9E80E dword_944D6 dword_9E808	137:necklace.6, 150:treasure.6	+137:necklace.6, +150:treasure.6, -137:necklace.6	event_set go_to_room object_move run_animation_or_wait? sub_5CCAD
+objh_147	152:Plaza	08,09,0A,0B,0D,0E,0F,16,17,18,19				16:0-10	1455-1456	dword_944D6 hugh_banished rat_lair_open	byte_846C7 byte_9E80E dword_944D6 dword_9E808 ship_at_city ship_departed street_rat_lost_doll	137:necklace.6, 150:treasure.6	+137:necklace.6, +150:treasure.6, -137:necklace.6	event_set go_to_room object_move run_animation_or_wait? sub_5CCAD
 objh_148	153:alley	06	3,9			16:45						go_direction
 objh_149	154:brotherhood tower	04,06	1,3-4,9	2		16:61-64						
 objh_150	155:tavern	04,06	1,3,9	2		16:65-67						go_direction
 objh_151	156:sign	04,06	1,3,14,32-33	2		16:68-72						
 objh_152	157:buildings	04,06	1,3	2		16:73-75						
 objh_153	158:Outside House	08,09,0A,0B,16,17				16:76						
-objh_154	159:door	04,06	1,3-5,52	2		16:77-86		byte_944C8 current_room				go_direction run_command
-objh_155	160:lock	04,06	1,3-5,31-33,52,59	2		16:87-93		byte_944C8				run_command
+objh_154	159:door	04,06	1,3-5,52	2		16:77-86		current_room house_door_unlocked				go_direction run_command
+objh_155	160:lock	04,06	1,3-5,31-33,52,59	2		16:87-93		house_door_unlocked				run_command
 objh_156	161:house	04,06	1,3,9	2		16:94-96						go_direction
 objh_157	162:Merchant House	08,09,0A,0B,0D,0F,16,17,19				16:97		exit_direction				run_command verb_menu_add verb_menu_remove
 objh_158	163:fireplace	04,06	1,3,32-33	2		16:98-102						
 objh_159	164:clock	06	1,3			16:103-106		current_room				add_score object_move sub_56284 sub_61500
 objh_160	165:poetry book	06	3-5,14			16:118-122						sub_5A502
-objh_161	166:portrait	04,06	1,3-4,9,31,35	2		16:123-136		byte_944CA byte_9E80C	byte_9E80C	166:portrait.6	+166:portrait.6, -166:portrait.6	add_score dialog_set_flag event_remove event_set move_to_player play_scene? sub_61500 verb_menu_add verb_menu_remove
+objh_161	166:portrait	04,06	1,3-4,9,31,35	2		16:123-136		byte_9E80C portrait_amulet_taken	byte_9E80C	166:portrait.6	+166:portrait.6, -166:portrait.6	add_score dialog_set_flag event_remove event_set move_to_player play_scene? sub_61500 verb_menu_add verb_menu_remove
 objh_162	167:amulet	06	3,10,15,18,31-32			16:107-117	1329-1331		byte_846C7			add_score event_set go_to_room move_to_player object_move
 objh_163	168:hidden compartment	04,06	3-5	2		16:137-142						
 objh_164	169:journal, 170:journal	06	2-5,14			16:118-119,143-145					+169:journal.6	dialog_set_flag object_move sub_5A502
 objh_165	171:Tavern	08,09,0A,0B,0F,16,17,18				16:146		dword_94636	dword_94636			
 objh_166	172:bar	04,06	1,3	2		16:147-149	1221-1222					run_command
-objh_167	173:bartender	04,06	3,6,32-33,37	10		16:150-156	1223-1225	byte_944D4	byte_93DDF	171:Tavern.6	-171:Tavern.6	add_score dialog_set_flag game_over move_to_player object_move play_scene? run_command
-objh_168	174:Hugh	04,06	3,6,31-33,37,70,81	10		16:157-171	1332-1338	byte_93DDF byte_944D5 current_room			+174:Hugh.6	game_over play_scene? run_command
+objh_167	173:bartender	04,06	3,6,32-33,37	10		16:150-156	1223-1225	bartender_drink_bought	jewels_sold	171:Tavern.6	-171:Tavern.6	add_score dialog_set_flag game_over move_to_player object_move play_scene? run_command
+objh_168	174:Hugh	04,06	3,6,31-33,37,70,81	10		16:157-171	1332-1338	current_room hugh_offered_amulet jewels_sold			+174:Hugh.6	game_over play_scene? run_command
 objh_169	175:tables	04,06	1,3	2		16:178-180						run_command
-objh_170	176:money	06	3,10,33			16:181-182			byte_944D2			add_score dialog_set_flag event_set object_move play_scene? run_command
+objh_170	176:money	06	3,10,33			16:181-182			street_rat_deal_made			add_score dialog_set_flag event_set object_move play_scene? run_command
 objh_171	177:toughs	04,06	3,6,32-33,37	10		16:172-177	1315					
-objh_172	178:Alley	08,09,0A,0B,0E,16,17				16:183-185		byte_944BC byte_944BD byte_944C1				event_set move_to_player object_move verb_menu_add
+objh_172	178:Alley	08,09,0A,0B,0E,16,17				16:183-185		rat_lair_open street_rat_lost_doll street_rat_robbed_you				event_set move_to_player object_move verb_menu_add
 objh_173	179:doll	04,06	1,3,10,31,38,62	77		16:34-44	1279	current_room		179:doll.6	+179:doll.6	add_score learn_spell object_move sub_61C80
-objh_174	180:net	06	1,3-5,23,27,70			16:186-194	1466	byte_944BD word_944BE	byte_944C1			move_to_player object_move
-objh_175	181:street rat	04,06	3,6,32-33,37	10		16:11-33	1452-1453,1457-1465	byte_93DDF byte_944BC byte_944D2 byte_944D3 current_room	byte_944D3			add_score dialog_set_flag event_remove event_set object_move object_set_default_verb play_scene?
-objh_176	182:Rat Lair	08,09,0A,0B,0E,16,17				16:195		byte_944C3	byte_944C3			dialog_set_flag move_to_player play_scene? verb_menu_clear
+objh_174	180:net	06	1,3-5,23,27,70			16:186-194	1466	stashed_inventory street_rat_robbed_you	rat_lair_open			move_to_player object_move
+objh_175	181:street rat	04,06	3,6,32-33,37	10		16:11-33	1452-1453,1457-1465	current_room jewels_sold street_rat_deal_made street_rat_lost_doll street_rat_met	street_rat_met			add_score dialog_set_flag event_remove event_set object_move object_set_default_verb play_scene?
+objh_176	182:Rat Lair	08,09,0A,0B,0E,16,17				16:195		street_rat_report_due	street_rat_report_due			dialog_set_flag move_to_player play_scene? verb_menu_clear
 objh_177	183:trash	04,06	1,3	2		16:196-198						
 objh_178	184:junk	04,06	1,3	2		16:199-201						
 objh_179	185:prybar	06	1,3			16:202-203						move_to_player
-objh_180	186:lockpick	06	1-3,15,23,27,29,31,53-54,56-57			16:204-221		byte_9416D byte_944C8 current_room dword_944C4 dword_944CB	byte_9416D byte_944C8 byte_944D0 dword_83E5C dword_944C4 dword_944CB	132:lock.6, 160:lock.6	+132:lock.6, +159:door.15, +160:lock.6, -132:lock.6, -160:lock.6	add_score move_to_player object_move object_set_default_verb run_command verb_menu_add verb_menu_clear verb_menu_remove
+objh_180	186:lockpick	06	1-3,15,23,27,29,31,53-54,56-57			16:204-221		current_room hand_hall_door_unlocked house_door_unlocked house_lock_step tower_lock_step	dword_83E5C hand_hall_door_unlocked house_door_unlocked house_lock_examined house_lock_step tower_lock_step	132:lock.6, 160:lock.6	+132:lock.6, +159:door.15, +160:lock.6, -132:lock.6, -160:lock.6	add_score move_to_player object_move object_set_default_verb run_command verb_menu_add verb_menu_clear verb_menu_remove
 objh_181	187:paper	06	3,14			16:222-223						display_pic? fade_in_palette? load_pic? remove_windows set_offsets? sub_199DC sub_608E4 unload_pic
 objh_182	188:Skurvash	04,06	1,3,11	2		16:58-60						go_direction
 objh_183	189:window	04,06	1,3-5,9,32-33,52	2		16:50-57						
@@ -187,51 +187,51 @@ objh_185	191:Garden	08,09,0A,0B,16,17				17:34
 objh_186	192:blue flowers	06	3,32-33,67			17:40-44				192:blue flowers.6	+192:blue flowers.6	
 objh_187	193:blue flowers	04,06	1,3,32-33	2		17:35-40						move_to_player object_move object_set_default_verb run_command
 objh_188	194:yellow flowers	04,06	1,3,32-33,67	2		17:35-36,45-49				260:nut.6		move_to_player object_move object_set_default_verb run_command
-objh_189	195:yellow flowers	06	2-3,32-33,66-67			17:48-55		byte_94B9F current_room	byte_94B9F			add_score event_remove move_to_player object_move
+objh_189	195:yellow flowers	06	2-3,32-33,66-67			17:48-55		current_room scored_petals_crushed	scored_petals_crushed			add_score event_remove move_to_player object_move
 objh_190	196:yellow petals	06	2-3,32-33,67			17:56-60					+260:nut.6	object_move object_set_icon
 objh_191	197:flowers	04,06	1,3,32-33	2		17:35-36,61-64						object_move
-objh_192	198:Dragon Lair	08,09,0A,0B,0E,16,17				17:0-1		byte_94B9C		198:Dragon Lair.6	+198:Dragon Lair.6	game_over play_scene?
+objh_192	198:Dragon Lair	08,09,0A,0B,0E,16,17				17:0-1		zifnab_insulted		198:Dragon Lair.6	+198:Dragon Lair.6	game_over play_scene?
 objh_193	199:dragon	04,06	3,6,31-33,37,40,64	10		17:2-11		current_room				
-objh_194	200:Zifnab	04,06	3,6,31-33,37	10		17:12-17	1553-1556	byte_94B9C byte_94B9D current_room	byte_91718 byte_94B9D current_room previous_room			game_over go_to_room object_move play_scene?
+objh_194	200:Zifnab	04,06	3,6,31-33,37	10		17:12-17	1553-1556	current_room zifnab_insulted zifnab_met_at_vortex	byte_91718 current_room previous_room zifnab_met_at_vortex			game_over go_to_room object_move play_scene?
 objh_195	201:Elf Landing	08,09,0A,0B,16,17				18:0						
-objh_196	202:Clearing	08,09,0A,0B,0E,16,17				18:1-4	1271	byte_9471B byte_94725	byte_94708			object_move party_add?
+objh_196	202:Clearing	08,09,0A,0B,0E,16,17				18:1-4	1271	prince_joined princess_joined	clearing_path_shown			object_move party_add?
 objh_197	203:far tree	04,06	1,3	2		18:5-9		current_room		206:clothes line.6		
 objh_198	204:garden	04,06	1,3	2		18:10-16		current_room				object_move
 objh_199	205:bushes	04,06	1,3,70	2		18:17-23		current_room				
-objh_200	206:clothes line	06	1,3,27,64-65			18:3,24-54		byte_9471B byte_94725 current_room word_94713	byte_846C7 word_94713	206:clothes line.6, 219:elf prince.6	+206:clothes line.6	add_score go_to_room move_to_player object_move party_add? party_remove? run_command verb_menu_add
+objh_200	206:clothes line	06	1,3,27,64-65			18:3,24-54		clothes_line_room current_room prince_joined princess_joined	byte_846C7 clothes_line_room	206:clothes line.6, 219:elf prince.6	+206:clothes line.6	add_score go_to_room move_to_player object_move party_add? party_remove? run_command verb_menu_add
 objh_201	207:branch	04,06	1,3	2		18:55-62	1552	current_room		206:clothes line.6		
-objh_202	208:Kitchen	08,09,0A,0B,0E,0F,16,17,18				18:105-106		byte_94720 current_room dword_9480D	byte_94720 dword_9480D dword_9E810	208:Kitchen.6	+208:Kitchen.6	event_set go_to_room play_scene?
+objh_202	208:Kitchen	08,09,0A,0B,0E,0F,16,17,18				18:105-106		current_room dword_9480D kitchen_work_refused	dword_9480D dword_9E810 kitchen_work_refused	208:Kitchen.6	+208:Kitchen.6	event_set go_to_room play_scene?
 objh_203	209:cook	04,06	3,6,32-33,37	10		18:107-112	1230-1233					play_scene?
 objh_204	210:serving girl	04,06	3,6,32-33,37	10		18:113-117						
 objh_205	211:elf child	04,06	3,6,32-33,37	10		18:115,118-125	1273-1275	current_room		current_dobj.3		play_scene?
-objh_206	212:insect	04,06	1,3,32-33	2		18:126-130			byte_94726			
+objh_206	212:insect	04,06	1,3,32-33	2		18:126-130			insect_stings			
 objh_207	213:counter	04,06	1,3	2		18:131-133						
 objh_208	214:dough	04,06	1,3,28,32-33,84	2		18:134-140						
 objh_209	215:broken doll	06	1,3,31-33,38			18:141-145	1276-1277					
 objh_210	216:oven	04,06	1,3-5,31-33	2		18:146-153	1234-1235					
 objh_211	217:Ledge	08,09,0A,0B,0E,16,17				18:63-67	1272			217:Ledge.6, 219:elf prince.6	+217:Ledge.6	
 objh_212	218:children	04,06	3,6,32-33,37	10		18:68-74	1280-1281	current_room				
-objh_213	219:elf prince	04,06	3,6,31-33,37	3,6,10,31-33,37		18:75-101	1428-1438	byte_9471B byte_94721 byte_94722 byte_94725 byte_94C5A current_room	byte_9471B byte_94721 byte_94722 byte_94C5A	219:elf prince.6, 234:campfire.6	+219:elf prince.6	add_score dialog_set_flag move_to_player object_move party_add? play_scene?
+objh_213	219:elf prince	04,06	3,6,31-33,37	3,6,10,31-33,37		18:75-101	1428-1438	current_room prince_distrusts_you prince_fetches_crystal prince_joined prince_offer_declined princess_joined	prince_distrusts_you prince_fetches_crystal prince_joined prince_offer_declined	219:elf prince.6, 234:campfire.6	+219:elf prince.6	add_score dialog_set_flag move_to_player object_move party_add? play_scene?
 objh_214	220:Maw	04,06	3,71	2,63		18:102-104						game_over
-objh_215	221:Maw	08,09,0A,0B,0E,16,17				18:154-155		byte_94715 byte_94716	dword_94717	260:nut.6		event_set
+objh_215	221:Maw	08,09,0A,0B,0E,16,17				18:154-155		hive_burning spider_dead	insect_attack_turns	260:nut.6		event_set
 objh_216	222:ledge	04,06	1,3	2		18:156-158						
 objh_217	223:corpse	04,06	1,3,23,32-33,37-38	2		18:159-167				223:corpse.6	+223:corpse.6	object_move
 objh_218	224:toadstools	06	3,28,32-33			18:168-172						
-objh_219	225:toadstools	06	1,3,32-33			18:168-169,171,173-175		byte_94728	byte_94728			move_to_player object_set_default_verb
-objh_220	226:arrow	06	1-3,31,78			18:176-187	1492	byte_96D0A byte_96E1C current_room	byte_96D0A			add_score move_to_player object_move
-objh_221	227:web	04,06	1,3,70	1-3,70		18:188-193		byte_94715		259:.6		
-objh_222	228:spider	04,06	1,3,31-33,70,81	2		18:194-205		byte_94715		228:spider.6, 259:.6		game_over
-objh_223	229:pod	06	1,3-4,32-33,70			18:206-216		byte_94715				
-objh_224	230:pod	06	1,3-4,32-33,70			18:206,209,211,217-225		byte_94715		230:pod.6	+230:pod.6	add_score move_to_player
-objh_225	231:hive	04,06	1,3,32-33	2		18:226-234		byte_94716				
-objh_226	232:gold staff	06	1,3,31-33			18:235-241	1439	byte_94715				run_command
-objh_227	233:Campsite	08,09,0A,0B,0E,0F,16,17,18				18:242-244	1278	dword_9470D dword_949D9	dword_949D9	219:elf prince.6, 233:Campsite.6	+233:Campsite.6	event_set
+objh_219	225:toadstools	06	1,3,32-33			18:168-169,171,173-175		toadstools_taken	toadstools_taken			move_to_player object_set_default_verb
+objh_220	226:arrow	06	1-3,31,78			18:176-187	1492	chaodin_dead current_room vines_frozen	chaodin_dead			add_score move_to_player object_move
+objh_221	227:web	04,06	1,3,70	1-3,70		18:188-193		spider_dead		259:.6		
+objh_222	228:spider	04,06	1,3,31-33,70,81	2		18:194-205		spider_dead		228:spider.6, 259:.6		game_over
+objh_223	229:pod	06	1,3-4,32-33,70			18:206-216		spider_dead				
+objh_224	230:pod	06	1,3-4,32-33,70			18:206,209,211,217-225		spider_dead		230:pod.6	+230:pod.6	add_score move_to_player
+objh_225	231:hive	04,06	1,3,32-33	2		18:226-234		hive_burning				
+objh_226	232:gold staff	06	1,3,31-33			18:235-241	1439	spider_dead				run_command
+objh_227	233:Campsite	08,09,0A,0B,0E,0F,16,17,18				18:242-244	1278	campfire_step dword_949D9	dword_949D9	219:elf prince.6, 233:Campsite.6	+233:Campsite.6	event_set
 objh_228	234:campfire	04,06	3,32-33	2		18:245-251						object_move
-objh_229	235:human princess	04,06	3,6,20,31-33,37	10		18:252-279	1440,1443-1446,1449	byte_9471B byte_94725 byte_94C54 byte_94C55 current_room dword_9471C	byte_94C55 dword_9471C	235:human princess.6, 273:herbs.6	+235:human princess.6	add_score dialog_set_flag event_set go_to_room object_move play_scene? run_command set_room_music
+objh_229	235:human princess	04,06	3,6,20,31-33,37	10		18:252-279	1440,1443-1446,1449	current_room prince_joined princess_cured princess_herbs_eaten princess_joined princess_playing	princess_cured princess_herbs_eaten	235:human princess.6, 273:herbs.6	+235:human princess.6	add_score dialog_set_flag event_set go_to_room object_move play_scene? run_command set_room_music
 objh_230	236:gold sword	06	1,3,31-33			18:280-283	1450					
 objh_231	237:flute	06	1,3,32-33			18:284-286	1451					
-objh_232	238:white disk	04,06	1,3,31,39	2		17:19,25,29-33		byte_94B9E word_94711	byte_94B9E			add_score go_to_room party_remove?
-objh_233	239:black disk	04,06	1-3,31,39,62-63	2		17:18-28		byte_9471B byte_94725 current_room word_94711	word_94711	239:black disk.6	+239:black disk.6	add_score go_to_room move_to_player object_move party_add? play_scene? run_command verb_menu_add verb_menu_remove
+objh_232	238:white disk	04,06	1,3,31,39	2		17:19,25,29-33		black_disk_place scored_white_disk	scored_white_disk			add_score go_to_room party_remove?
+objh_233	239:black disk	04,06	1-3,31,39,62-63	2		17:18-28		black_disk_place current_room prince_joined princess_joined	black_disk_place	239:black disk.6	+239:black disk.6	add_score go_to_room move_to_player object_move party_add? play_scene? run_command verb_menu_add verb_menu_remove
 objh_234	240:hive	06	1,3,32			18:293-295						
 objh_235	241:twigs	06	1,3,32			18:296-298						
 objh_236	242:moss	06	1,3,32			18:297,299-300						
@@ -248,159 +248,159 @@ objh_246	252:pink plant	06	1,3,28,32-33			19:24-28						move_to_player
 objh_247	253:Grove	08,09,0A,0B,0D,0F,16,17,18				19:29-30		dword_94CFA	dword_94CFA	253:Grove.6	+253:Grove.6	
 objh_248	254:tree	06	1,3,8			19:31-33						
 objh_249	255:citadel	06	1,3,9,11			19:34-37		current_room				go_direction
-objh_250	256:animal	04,06	1,3,32-33	10		19:38-48		byte_94716	byte_94C59 byte_94C5B	256:animal.6, 260:nut.6	+256:animal.6	add_score game_over object_move object_set_default_verb
-objh_251	257:nut	06	1,3			19:49-52		byte_94C5B				move_to_player object_set_default_verb
-objh_252	258:shell	04,06	1,3	2		19:53-60		byte_94716				move_to_player object_set_default_verb
-objh_253	259:	04,06	2-3,20,32-33	2		19:53,55,61-81	1381		byte_94715 byte_94716	228:spider.6, 259:.6, 260:nut.6		add_score event_set object_move object_set_icon
+objh_250	256:animal	04,06	1,3,32-33	10		19:38-48		hive_burning	animal_fed animal_fed_hive_whole	256:animal.6, 260:nut.6	+256:animal.6	add_score game_over object_move object_set_default_verb
+objh_251	257:nut	06	1,3			19:49-52		animal_fed				move_to_player object_set_default_verb
+objh_252	258:shell	04,06	1,3	2		19:53-60		hive_burning				move_to_player object_set_default_verb
+objh_253	259:	04,06	2-3,20,32-33	2		19:53,55,61-81	1381		hive_burning spider_dead	228:spider.6, 259:.6, 260:nut.6		add_score event_set object_move object_set_icon
 objh_254	260:nut	04,06	1,3-4	2		19:82-89						move_to_player
 objh_255	261:nut meat	06	3,28,32-33,67			19:90-94						
-objh_256	262:Clearing	08,09,0A,0B,0E,0F,16,17				19:95-98	1440,1442	byte_94C57 exit_direction previous_room	byte_94C54			event_set set_room_music verb_menu_remove
-objh_257	263:stump	04,06	1,3-5,9	2		19:99-109		byte_94C56		263:stump.15	+263:stump.15, -263:stump.15	verb_menu_add verb_menu_remove
+objh_256	262:Clearing	08,09,0A,0B,0E,0F,16,17				19:95-98	1440,1442	citadel_open exit_direction previous_room	princess_playing			event_set set_room_music verb_menu_remove
+objh_257	263:stump	04,06	1,3-5,9	2		19:99-109		dwarf_girl_freed		263:stump.15	+263:stump.15, -263:stump.15	verb_menu_add verb_menu_remove
 objh_258	264:branch	06	1,3-5,23,27			19:110-111						run_command
-objh_259	265:forest	06	3			19:112-114		byte_94C57 current_room				
-objh_260	266:tytans	04,06	1,3,31-33,37,70,81	2,10		19:115-134		byte_94C54 current_room				game_over run_command
-objh_261	267:Forest	08,09,0A,0B,16,17				19:135-136		byte_94C56				
-objh_262	268:Forest	08,09,0A,0B,0D,16,17,19				19:137			byte_94C5D			
+objh_259	265:forest	06	3			19:112-114		citadel_open current_room				
+objh_260	266:tytans	04,06	1,3,31-33,37,70,81	2,10		19:115-134		current_room princess_playing				game_over run_command
+objh_261	267:Forest	08,09,0A,0B,16,17				19:135-136		dwarf_girl_freed				
+objh_262	268:Forest	08,09,0A,0B,0D,16,17,19				19:137			tytans_attacking			
 objh_263	269:Forest	08,09,0A,0B,16,17				19:138						
-objh_264	270:tree	06	1,3,8			19:139-143		byte_9471B				
-objh_265	271:vines	04,06	1,3,32-33,70	2		19:145-157		byte_94C54 byte_94C56	byte_846C7 byte_94C54 byte_94C56 byte_94C5D			add_score dialog_set_flag event_remove event_set go_to_room object_move object_set_default_verb play_scene? run_command set_room_music verb_menu_add verb_menu_remove
-objh_266	272:dwarf girl	04,06	3,6,32-33,37	10		19:158-166	586,1243-1246	byte_94C56				
+objh_264	270:tree	06	1,3,8			19:139-143		prince_joined				
+objh_265	271:vines	04,06	1,3,32-33,70	2		19:145-157		dwarf_girl_freed princess_playing	byte_846C7 dwarf_girl_freed princess_playing tytans_attacking			add_score dialog_set_flag event_remove event_set go_to_room object_move object_set_default_verb play_scene? run_command set_room_music verb_menu_add verb_menu_remove
+objh_266	272:dwarf girl	04,06	3,6,32-33,37	10		19:158-166	586,1243-1246	dwarf_girl_freed				
 objh_267	273:herbs	06	3			19:144						
 objh_268	274:Tytan's Lair	08,09,0A,0B,0D,0F,16,17,19				19:167-169						dialog_set_flag
 objh_269	275:tree	06	1,3,8			19:170-174						
 objh_270	276:branch	06	1,3,8			19:175-176						run_command
 objh_271	277:high branch	06	1,3,8			19:175,177-178						run_command
-objh_272	278:crystal fragment, 279:crystal fragment	06	1-3,34,77			19:179-187		byte_94C54 byte_94C57		263:stump.15		add_score event_remove event_set object_move post_command run_command sub_105CE
+objh_272	278:crystal fragment, 279:crystal fragment	06	1-3,34,77			19:179-187		citadel_open princess_playing		263:stump.15		add_score event_remove event_set object_move post_command run_command sub_105CE
 objh_273	280:Square	08,09,0A,0B,16,17				20:0						
 objh_274	281:house	04,06	1,3,9	2		20:1-3						go_direction
 objh_275	282:portal	04,06	3,86	2		20:101-104		current_room				go_direction
 objh_276	283:doors	06	1,3-5			20:25-28						
 objh_277	284:platform	04,06	1,3	2		20:22-24						
-objh_278	285:gears	06	1,3			20:20-21		byte_95A81				
+objh_278	285:gears	06	1,3			20:20-21		clock_running				
 objh_279	286:clock tower	04,06	1,3,9	2		20:4-7						go_direction
-objh_280	287:tower clock	04,06	1,3	2		20:5,8-9		byte_95A84				sub_1E3A0
+objh_280	287:tower clock	04,06	1,3	2		20:5,8-9		clock_before_mark				sub_1E3A0
 objh_281	288:statue	04,06	1,3,32-33,38	2		20:10-19		current_room				
 objh_282	289:track	04,06	1,3	2		20:29-31						
-objh_283	290:Tower Bottom	08,09,0A,0B,0E,16,17				20:32-35		byte_95071 current_room				object_move party_add?
+objh_283	290:Tower Bottom	08,09,0A,0B,0E,16,17				20:32-35		current_room nanny_following				object_move party_add?
 objh_284	291:ladder	06	1,3,8			20:36-38						
 objh_285	292:hook	04,06	1,3	2		20:39-44				292:hook.6, 306:bucket.6		
 objh_286	293:Clock Tower	08,09,0A,0B,16,17				20:45						
-objh_287	294:clock face	06	1,3			20:9,46		byte_95A84				sub_1E3A0
-objh_288	295:time dial	06	1,3,29			20:47-49		byte_95A84 dword_95A7D	byte_95A84 dword_95A7D			event_set
-objh_289	296:escapement	06	1,3			20:50-54		byte_95A81 byte_95A82		292:hook.6, 306:bucket.6		
-objh_290	297:release lever	06	1,3,27			20:55-58		byte_95A82	byte_95A81 byte_95A82			event_remove
+objh_287	294:clock face	06	1,3			20:9,46		clock_before_mark				sub_1E3A0
+objh_288	295:time dial	06	1,3,29			20:47-49		clock_before_mark clock_mark	clock_before_mark clock_mark			event_set
+objh_289	296:escapement	06	1,3			20:50-54		clock_running clock_wound		292:hook.6, 306:bucket.6		
+objh_290	297:release lever	06	1,3,27			20:55-58		clock_wound	clock_running clock_wound			event_remove
 objh_291	298:clock drum	04,06	1,3,29	2		20:59-63						run_command
-objh_292	299:rope	06	1,3,8,70			20:64-72		byte_95A82 byte_95A83 current_room		306:bucket.6		go_direction
-objh_293	300:crank	06	1,3,29			20:73-77		byte_95A82 byte_95A84	byte_95A81 byte_95A82	292:hook.6, 306:bucket.6		event_set sub_61500
+objh_292	299:rope	06	1,3,8,70			20:64-72		bucket_on_hook clock_wound current_room		306:bucket.6		go_direction
+objh_293	300:crank	06	1,3,29			20:73-77		clock_before_mark clock_wound	clock_running clock_wound	292:hook.6, 306:bucket.6		event_set sub_61500
 objh_294	301:scepter	04,06	1,3,32-33	2		20:78-84						
-objh_295	302:headpiece	06	1-3,32-33			20:85-100	1250-1253,1357	byte_95A85	byte_961E9 byte_961EA			add_score event_remove move_to_player object_move party_remove?
-objh_296	303:City Landing	08,09,0A,0B,0F,16,17				22:0-2		byte_95071 byte_951D3 current_room exit_direction	byte_95071 byte_951D2 byte_951D3			dialog_set_flag event_remove object_move party_remove?
+objh_295	302:headpiece	06	1-3,32-33			20:85-100	1250-1253,1357	headpiece_loose	colossus_rune_fixed edmund_joined			add_score event_remove move_to_player object_move party_remove?
+objh_296	303:City Landing	08,09,0A,0B,0F,16,17				22:0-2		current_room exit_direction nanny_following worker_following	nanny_following worker_following worker_forgetting			dialog_set_flag event_remove object_move party_remove?
 objh_297	304:Field	08,09,0A,0B,0F,16,17,18				22:3-4		dword_951D7	dword_951D7			sub_3F705 sub_3F71A
-objh_298	305:dead worker	04,06	1,3,6,31-33,37,40,42,44,67	10		22:5-28		byte_95071 byte_95072 byte_951D1 byte_951D3 byte_951D4 byte_951D5 byte_951D6 current_room	byte_951D1 byte_951D2 byte_951D3 byte_951D4 byte_951D5 dword_951D7 dword_951DB			event_remove event_set game_over object_move party_add? party_remove? play_scene?
-objh_299	306:bucket	04,06	1-3	2		22:29-41		byte_95A81 byte_95A84 current_room	byte_95A81 byte_95A83 dword_951D7	292:hook.6, 306:bucket.6	+292:hook.6, -292:hook.6	dialog_set_flag event_set move_to_player object_move
+objh_298	305:dead worker	04,06	1,3,6,31-33,37,40,42,44,67	10		22:5-28		current_room dead_dwarf_following nanny_following nanny_reading worker_asked_to_follow worker_following worker_holds_snake worker_told_to_grab_snake	dword_951D7 dword_951DB worker_asked_to_follow worker_following worker_forgetting worker_holds_snake worker_told_to_grab_snake			event_remove event_set game_over object_move party_add? party_remove? play_scene?
+objh_299	306:bucket	04,06	1-3	2		22:29-41		clock_before_mark clock_running current_room	bucket_on_hook clock_running dword_951D7	292:hook.6, 306:bucket.6	+292:hook.6, -292:hook.6	dialog_set_flag event_set move_to_player object_move
 objh_300	307:fields	04,06	1,3,67	2		22:42-49		current_room				
 objh_301	308:city	04,06	1,3,11	2		22:50-53		current_room				go_direction
 objh_302	309:lava river	04,06	1,3	2		22:54-57				309:lava river.6	+309:lava river.6	object_move
 objh_303	310:dried pond	04,06	1,3	2		22:58-60						
 objh_304	311:cave	04,06	3,9	2		22:61-63		current_room				go_direction
-objh_305	312:Cave	08,09,0A,0B,0D,0E,0F,16,17,18,19				22:64-69		byte_846BE byte_95071 byte_95072 byte_951D1 byte_951D3 current_room dword_9506C dword_951DB	byte_846BE byte_951D1 byte_951D2 byte_951D3 dword_951DB			add_score dialog_set_flag event_remove object_move party_add? party_remove? sub_40414
-objh_306	313:wall	04,06	1,3,31-33	2		22:75-85		byte_951D0 byte_951D1				
-objh_307	314:snake	04,06	1,3,32-33,40,42,67,70,81,83	2,10		22:86-101		byte_951D1 playing_as_dog				game_over
-objh_308	315:rocks	04,06	2-3	2		22:70-74		byte_95A84 current_room	byte_95A81	292:hook.6	+306:bucket.6	event_set object_move object_set_icon
+objh_305	312:Cave	08,09,0A,0B,0D,0E,0F,16,17,18,19				22:64-69		current_room dword_951DB nanny_following nanny_reading rhyme_page scored_snake_rhyme worker_following worker_holds_snake	dword_951DB scored_snake_rhyme worker_following worker_forgetting worker_holds_snake			add_score dialog_set_flag event_remove object_move party_add? party_remove? sub_40414
+objh_306	313:wall	04,06	1,3,31-33	2		22:75-85		cave_door_open worker_holds_snake				
+objh_307	314:snake	04,06	1,3,32-33,40,42,67,70,81,83	2,10		22:86-101		playing_as_dog worker_holds_snake				game_over
+objh_308	315:rocks	04,06	2-3	2		22:70-74		clock_before_mark current_room	clock_running	292:hook.6	+306:bucket.6	event_set object_move object_set_icon
 objh_309	316:Dwarf Lair	08,09,0A,0B,16,17				22:102						
-objh_310	317:dead dwarf	04,06	1,3,6,31-33,37,40,42,44,67	2,10		22:15,103-114		byte_846BF byte_951D6	byte_846BF	316:Dwarf Lair.6	+316:Dwarf Lair.6	add_score object_move party_add? play_scene?
+objh_310	317:dead dwarf	04,06	1,3,6,31-33,37,40,42,44,67	2,10		22:15,103-114		dead_dwarf_following scored_dead_dwarf_joined	scored_dead_dwarf_joined	316:Dwarf Lair.6	+316:Dwarf Lair.6	add_score object_move party_add? play_scene?
 objh_311	318:tunnels	06	3,9,67			21:30-37		current_room playing_as_dog				
-objh_312	319:Foyer	08,09,0A,0B,16,17				23:0-1		byte_95A86	byte_95A86			
-objh_313	320:dead butler	04,06	1,3,6,31-33,40,42,44,67	10		23:2-13	1226-1228	byte_95077 current_room	byte_95077			play_scene?
+objh_312	319:Foyer	08,09,0A,0B,16,17				23:0-1		butler_prints_new	butler_prints_new			
+objh_313	320:dead butler	04,06	1,3,6,31-33,40,42,44,67	10		23:2-13	1226-1228	butler_heated current_room	butler_heated			play_scene?
 objh_314	321:silver key	04,06	1-3,32-33,70	2		23:14-20		playing_as_dog				run_command
 objh_315	322:chain	04,06	1,3,32-33,70	2		23:14,21-25						
-objh_316	323:doors	04,06	1,3-5	2		23:26-32		byte_95070				go_direction
-objh_317	324:lock	04,06	1,3-5,59	2		23:33-38		byte_95070		324:lock.6	+324:lock.6	run_command
+objh_316	323:doors	04,06	1,3-5	2		23:26-32		study_unlocked				go_direction
+objh_317	324:lock	04,06	1,3-5,59	2		23:33-38		study_unlocked		324:lock.6	+324:lock.6	run_command
 objh_318	325:Nursery	08,09,0A,0B,0F,16,17,18				23:65-66		byte_95078	byte_95078			
-objh_319	326:dead nanny	04,06	1,3,6,20,31-33,37,40,42,44,67	10		23:11,67-87		byte_95072 byte_95073 byte_95074 byte_95075 byte_95076 current_room	byte_95071 byte_95073 byte_95074 byte_95075 byte_95076 byte_95078			dialog_set_flag object_move party_add? play_scene? run_command
-objh_320	327:children's book	06	1,3-5,10,14			23:57,88-104		byte_846BE byte_95071 byte_951D1 byte_951D3 byte_951D6 current_room dword_9506C	byte_846BE byte_95071 byte_95072 byte_95078 byte_951D1 byte_951D2 byte_951D3 dword_9506C dword_951DB			add_score dialog_set_flag event_remove event_set game_over move_to_player object_move party_remove? sub_5A502 sub_5FCB8
+objh_319	326:dead nanny	04,06	1,3,6,20,31-33,37,40,42,44,67	10		23:11,67-87		current_room nanny_asked_to_follow nanny_book_demanded nanny_offered_book nanny_reading nanny_told_to_stay	byte_95078 nanny_asked_to_follow nanny_book_demanded nanny_following nanny_offered_book nanny_told_to_stay			dialog_set_flag object_move party_add? play_scene? run_command
+objh_320	327:children's book	06	1,3-5,10,14			23:57,88-104		current_room dead_dwarf_following nanny_following rhyme_page scored_snake_rhyme worker_following worker_holds_snake	byte_95078 dword_951DB nanny_following nanny_reading rhyme_page scored_snake_rhyme worker_following worker_forgetting worker_holds_snake			add_score dialog_set_flag event_remove event_set game_over move_to_player object_move party_remove? sub_5A502 sub_5FCB8
 objh_321	328:chair	04,06	1,3,21,32	2		23:108,110-116						
 objh_322	329:table	04,06	1,3	2		23:105-109						object_move
 objh_323	330:tea set	06	1,3,10			23:117-120						add_score dialog_set_flag object_move
 objh_324	331:crib	04,06	1,3	2		23:108,121-122						
-objh_325	332:Study	08,09,0A,0B,0E,0F,16,17				23:39-40		byte_846BA	byte_846BA byte_95070			add_score
+objh_325	332:Study	08,09,0A,0B,0E,0F,16,17				23:39-40		scored_study_entered	scored_study_entered study_unlocked			add_score
 objh_326	333:bookstand	04,06	1,3	2		23:41-47						object_move
 objh_327	334:desk	04,06	1,3,32,79	2		23:48-53						
-objh_328	335:book, 336:book	06	2-5,14			23:54-60		byte_95079 byte_9507A	byte_95079 byte_9507A word_98830	335:book.6	+335:book.6, +357:Palace Landing.19	add_score learn_spell object_move sub_591E9 sub_5A502 sub_5CCAD
+objh_328	335:book, 336:book	06	2-5,14			23:54-60		possession_learned ward_learned	possession_learned ward_learned word_98830	335:book.6	+335:book.6, +357:Palace Landing.19	add_score learn_spell object_move sub_591E9 sub_5A502 sub_5CCAD
 objh_329	337:window	04,06	3-5	2,68		23:61-64						
 objh_330	338:Cave Landing	08,09,0A,0B,0D,17,19				21:0						dialog_set_flag
-objh_331	339:Secret Cave	08,09,0A,0B,0E,0F,16,17				21:1-6	1249	byte_96080 byte_96088 byte_961E9 byte_961EA byte_961EE exit_direction playing_as_dog previous_room	byte_96088 byte_961E9 dword_96081			dialog_set_flag event_remove event_set move_to_player party_add? party_remove? play_scene?
+objh_331	339:Secret Cave	08,09,0A,0B,0E,0F,16,17				21:1-6	1249	balthazar_told_visions cave_illusion_told colossus_rune_fixed edmund_joined edmund_rejoined exit_direction playing_as_dog previous_room	balthazar_told_visions dog_growl_step edmund_joined			dialog_set_flag event_remove event_set move_to_player party_add? party_remove? play_scene?
 objh_332	340:gamblers	04,06	3,6,31-33,37,40,42,44,67	10		21:7-18	1287-1290					move_to_player play_scene?
-objh_333	341:Balthazar	04,06	3,6,31-33,37,40,42,44,67	10		21:9,19-29	1215-1220	byte_96080 byte_96086 byte_961EA		339:Secret Cave.6, 341:Balthazar.6	+339:Secret Cave.6, +341:Balthazar.6	add_score dialog_set_flag game_over learn_spell object_move play_scene?
+objh_333	341:Balthazar	04,06	3,6,31-33,37,40,42,44,67	10		21:9,19-29	1215-1220	balthazar_told_labyrinth cave_illusion_told colossus_rune_fixed		339:Secret Cave.6, 341:Balthazar.6	+339:Secret Cave.6, +341:Balthazar.6	add_score dialog_set_flag game_over learn_spell object_move play_scene?
 objh_334	342:history book, 343:history book	06	1,3-5,14,32-33			21:62-69	1505					move_to_player run_command sub_5A502
 objh_335	344:cave	06	3,9,67			21:40-41						go_direction
 objh_336	345:lamp	06	1,3			21:38-39						
-objh_337	346:cave wall	04,06	3,31,67	2		21:42-47		byte_96080 playing_as_dog				run_command
+objh_337	346:cave wall	04,06	3,31,67	2		21:42-47		cave_illusion_told playing_as_dog				run_command
 objh_338	347:hidden tunnel	06	3,9,67			21:48-49						go_direction
-objh_339	348:rune bone	06	3,34,62,77			21:50-60		byte_96800 current_room dword_83E28	byte_96800 byte_96801 byte_96807 dword_967FC			add_score event_set object_move party_remove? play_scene? post_command set_room_music sub_105CE sub_61500
+objh_339	348:rune bone	06	3,34,62,77			21:50-60		city_ward_dispelled current_room dword_83E28	city_ward_changed city_ward_dispelled stone_glow stone_on_rock_pile			add_score event_set object_move party_remove? play_scene? post_command set_room_music sub_105CE sub_61500
 objh_340	349:rune bone	06	3,34,62,77			21:58-61						post_command run_command sub_105CE
 objh_341	350:rune bone	06	3,34,62,77			21:58-61						post_command run_command sub_105CE
 objh_342	351:rune bone	06	3,34,62,77			21:58-61						post_command run_command sub_105CE
 objh_343	352:Hidden Cave	08,09,0A,0B,16,17				21:70						
 objh_344	353:remains	04,06	1,3,31,44	2		21:71-77						
-objh_345	354:robe	06	1-3,15,18,31,36			21:91-107		byte_846BD byte_951D6 byte_96085	byte_846BD byte_96085	452:Burial Cave.6		add_score learn_spell move_to_player object_move object_set_icon set_room_music sub_53B55 sub_5F878 verb_menu_add
+objh_345	354:robe	06	1-3,15,18,31,36			21:91-107		dead_dwarf_following robe_visions_seen scored_robe_worn	robe_visions_seen scored_robe_worn	452:Burial Cave.6		add_score learn_spell move_to_player object_move object_set_icon set_room_music sub_53B55 sub_5F878 verb_menu_add
 objh_346	355:spell book, 356:spell book	06	3-5,14			21:63,68-69,108-109				355:spell book.6	+355:spell book.6	learn_spell sub_591E9 sub_5A502
-objh_347	357:Palace Landing	08,09,0A,0B,0D,0F,17,19				24:0-6	1311	byte_961E9 exit_direction	byte_846C7 byte_961C8 byte_961ED byte_961F2 current_room dword_961C9 previous_room	357:Palace Landing.6	+357:Palace Landing.6	add_score event_set go_to_room learn_spell move_to_player object_move play_scene?
-objh_348	358:Outside Catacombs	08,09,0A,0B,0E,0F,16,17,18				24:7-11	1254-1255,1358	byte_951D6 byte_961E0 byte_961E9 exit_direction playing_as_dog	byte_961E0 byte_961E9 byte_961EE dword_9E81C dword_9E820		+338:Cave Landing.19	dialog_set_flag game_over party_add?
+objh_347	357:Palace Landing	08,09,0A,0B,0D,0F,17,19				24:0-6	1311	edmund_joined exit_direction	byte_846C7 current_room landing_seen_with_edmund player_chained poison_step previous_room wrists_chafed	357:Palace Landing.6	+357:Palace Landing.6	add_score event_set go_to_room learn_spell move_to_player object_move play_scene?
+objh_348	358:Outside Catacombs	08,09,0A,0B,0E,0F,16,17,18				24:7-11	1254-1255,1358	dead_dwarf_following dock_passage_open edmund_joined exit_direction playing_as_dog	dock_passage_open edmund_joined edmund_rejoined maze_column maze_row		+338:Cave Landing.19	dialog_set_flag game_over party_add?
 objh_349	359:door	04,06	1,3-5	2		24:16-19						go_direction
 objh_350	360:stool	04,06	1,3	2		24:12-15						object_move
-objh_351	361:Colossus Room	08,09,0A,0B,0D,0E,0F,16,17,18,19				24:146-147		byte_846C1 playing_as_dog	byte_846C1 byte_972F8 byte_972FD byte_97548			add_score
+objh_351	361:Colossus Room	08,09,0A,0B,0D,0E,0F,16,17,18,19				24:146-147		playing_as_dog scored_colossus_room	byte_97548 dog_tracking scored_colossus_room tracking_as_dog			add_score
 objh_352	362:colossus	04,06	1,3,31-33	2		24:148-156						run_command
 objh_353	363:Stone Seal Piece	06	1,3,31,34			24:157-160						move_to_player post_command sub_105CE
-objh_354	364:rune	04,06	3,31-33,43	2		24:161-171		byte_961EA current_room				add_score object_move
-objh_355	365:vise	06	1-5,75-76			24:117-132		byte_95A85 byte_961C8 current_room playing_as_dog	byte_95A85	365:vise.6	+302:headpiece.13, +365:vise.6, -365:vise.6	add_score move_to_player object_move object_set_default_verb object_set_icon
-objh_356	366:steak	06	2-3,10,28,32-33			24:35-44		byte_846BB byte_961CF	byte_846BB byte_961CE			add_score event_set object_move
+objh_354	364:rune	04,06	3,31-33,43	2		24:161-171		colossus_rune_fixed current_room				add_score object_move
+objh_355	365:vise	06	1-5,75-76			24:117-132		current_room headpiece_loose player_chained playing_as_dog	headpiece_loose	365:vise.6	+302:headpiece.13, +365:vise.6, -365:vise.6	add_score move_to_player object_move object_set_default_verb object_set_icon
+objh_356	366:steak	06	2-3,10,28,32-33			24:35-44		dog_hungry scored_steak_given	dog_fed scored_steak_given			add_score event_set object_move
 objh_357	367:hole	04,06	3	2		24:187-188						
 objh_358	368:Dungeon	08,09,0A,0B,16,17				24:20		playing_as_dog				
-objh_359	369:dog	04,06	1,3,40,42,83	10		30:18-43	1474	byte_846BC byte_95071 byte_951D6 byte_96080 byte_961C8 byte_961CE byte_961CF byte_961E8 byte_961E9 byte_961EA byte_961EB byte_972F8 current_room dword_9E81C dword_9E820 playing_as_dog word_944BE word_961EF	byte_846BC byte_961CE byte_961CF byte_961EB byte_9680A playing_as_dog word_944BE word_961EF			add_score dialog_set_flag event_remove event_set object_move object_set_list_head object_set_location party_add? party_remove? sub_10872 sub_156F8 sub_15775
-objh_360	370:Haplo	04,06	3,67,72	10		24:21-27		byte_95071 byte_951D6 byte_961E8 byte_961E9 byte_966D3 current_room playing_as_dog word_944BE word_961EF	byte_961E8 byte_966D3 playing_as_dog			move_to_player object_move object_set_list_head party_add? run_command sub_10872 sub_156F8 sub_15775 verb_menu_remove
-objh_361	371:peg	04,06	1,3	2		24:28-34		byte_961C8 playing_as_dog		373:key ring.6	-373:key ring.6	object_move
+objh_359	369:dog	04,06	1,3,40,42,83	10		30:18-43	1474	cave_illusion_told colossus_rune_fixed current_room dead_dwarf_following dog_fed dog_hungry dog_joined dog_tracking edmund_joined maze_column maze_row nanny_following player_chained playing_as_dog scored_possession scored_tunnel_seen stashed_inventory stashed_worn_items	byte_9680A dog_fed dog_hungry playing_as_dog scored_possession scored_tunnel_seen stashed_inventory stashed_worn_items			add_score dialog_set_flag event_remove event_set object_move object_set_list_head object_set_location party_add? party_remove? sub_10872 sub_156F8 sub_15775
+objh_360	370:Haplo	04,06	3,67,72	10		24:21-27		byte_966D3 current_room dead_dwarf_following dog_joined edmund_joined nanny_following playing_as_dog stashed_inventory stashed_worn_items	byte_966D3 dog_joined playing_as_dog			move_to_player object_move object_set_list_head party_add? run_command sub_10872 sub_156F8 sub_15775 verb_menu_remove
+objh_361	371:peg	04,06	1,3	2		24:28-34		player_chained playing_as_dog		373:key ring.6	-373:key ring.6	object_move
 objh_362	372:altar	04,06	3	2		24:177-181		current_room				
-objh_363	373:key ring	06	1-3,10,62			24:45-54		byte_961C8 byte_961E6 current_room playing_as_dog	byte_961C8	373:key ring.6	+373:key ring.6, +383:manacles.6, +384:manacles.6	add_score dialog_set_flag move_to_player object_move run_command verb_menu_add
-objh_364	374:Edmund	04,06	3,6,31-33,37-38,42,44,67	10		24:55-83	1256-1259,1262-1267	byte_961C8 byte_961E1 byte_961E6 byte_961F1 playing_as_dog	byte_961E6 byte_961E7	383:manacles.6	+383:manacles.6	add_score dialog_set_flag event_remove object_set_icon play_scene? run_command
-objh_365	375:pendant, 376:pendant	06	1,3,15,18,32-34,77			24:133-145	1269-1270	byte_961E1 playing_as_dog	byte_961E1			event_remove game_over move_to_player object_move post_command run_command sub_105CE
+objh_363	373:key ring	06	1-3,10,62			24:45-54		current_room edmund_cured player_chained playing_as_dog	player_chained	373:key ring.6	+373:key ring.6, +383:manacles.6, +384:manacles.6	add_score dialog_set_flag move_to_player object_move run_command verb_menu_add
+objh_364	374:Edmund	04,06	3,6,31-33,37-38,42,44,67	10		24:55-83	1256-1259,1262-1267	bottle_heated edmund_cured edmund_dead player_chained playing_as_dog	bottle_empty edmund_cured	383:manacles.6	+383:manacles.6	add_score dialog_set_flag event_remove object_set_icon play_scene? run_command
+objh_365	375:pendant, 376:pendant	06	1,3,15,18,32-34,77			24:133-145	1269-1270	edmund_dead playing_as_dog	edmund_dead			event_remove game_over move_to_player object_move post_command run_command sub_105CE
 objh_366	377:chains	06	1,3-4,32-33			24:93-99		current_room				
 objh_367	378:lava pool	04,06	1,3,9	2		24:172-176				378:lava pool.6	+378:lava pool.6	game_over object_move
 objh_368	379:dishes	04,06	1,3	2		24:90-92						
 objh_369	380:chair	04,06	1,3,21,67	2		24:182-186						
 objh_370	381:cave	06	3-5,9			24:84-86						go_direction
-objh_371	382:palace	06	1,3,11			24:87-89		byte_961E0				go_direction
-objh_372	383:manacles	06	3,32-33,59			24:100-109	1268	byte_961C8 byte_961E1 byte_961E6 playing_as_dog		383:manacles.6	+383:manacles.6	add_score dialog_set_flag
-objh_373	384:manacles	06	3,32-33,59			24:102-104,110-116		byte_961C8 playing_as_dog	byte_961C8	384:manacles.6	+384:manacles.6	add_score dialog_set_flag
+objh_371	382:palace	06	1,3,11			24:87-89		dock_passage_open				go_direction
+objh_372	383:manacles	06	3,32-33,59			24:100-109	1268	edmund_cured edmund_dead player_chained playing_as_dog		383:manacles.6	+383:manacles.6	add_score dialog_set_flag
+objh_373	384:manacles	06	3,32-33,59			24:102-104,110-116		player_chained playing_as_dog	player_chained	384:manacles.6	+384:manacles.6	add_score dialog_set_flag
 objh_374	385:Banquet Hall	08,09,0A,0B,16,17				24:189						
 objh_375	386:bar	04,06	1,3	2		24:190-193						object_move
 objh_376	387:bottle	04,06	1-5,32-33,62,67,74	2		24:45,194-207		current_room playing_as_dog		current_dobj.6	+387:bottle.6, -387:bottle.6	move_to_player object_move run_command verb_menu_add verb_menu_remove
-objh_377	388:bottle	04,06	1-5,31-33,46,62,67,74	2		24:45,194-195,197-201,204-206,208-226		byte_961E6 byte_961E7 byte_96806 current_room playing_as_dog	byte_961E7 byte_961F1 byte_96806 dword_9CE98 dword_9CE9C			add_score dialog_set_flag event_remove event_set move_to_player object_move object_set_icon run_command sub_109CF verb_menu_add verb_menu_remove
+objh_377	388:bottle	04,06	1-5,31-33,46,62,67,74	2		24:45,194-195,197-201,204-206,208-226		bottle_empty bottle_water_nulled current_room edmund_cured playing_as_dog	bottle_empty bottle_heated bottle_water_nulled party_list party_list_object			add_score dialog_set_flag event_remove event_set move_to_player object_move object_set_icon run_command sub_109CF verb_menu_add verb_menu_remove
 objh_378	389:bottle	04,06	1-5,32-33,62,67,74	2		24:45,194-206,227		current_room playing_as_dog		current_dobj.6	+389:bottle.6, -389:bottle.6	move_to_player object_move run_command verb_menu_add verb_menu_remove
 objh_379	390:bottle	04,06	1-5,32-33,62,67,74	2		24:45,194-206,228		current_room playing_as_dog		current_dobj.6	+390:bottle.6, -390:bottle.6	move_to_player object_move run_command verb_menu_add verb_menu_remove
 objh_380	391:bottle	04,06	1-5,32-33,62,67,74	2		24:45,194-206,229		current_room playing_as_dog		current_dobj.6	+391:bottle.6, -391:bottle.6	move_to_player object_move run_command verb_menu_add verb_menu_remove
 objh_381	392:bottle	04,06	1-5,32-33,62,67,74	2		24:45,194-206,230		current_room playing_as_dog		current_dobj.6	+392:bottle.6, -392:bottle.6	move_to_player object_move run_command verb_menu_add verb_menu_remove
 objh_382	393:tablecloth	04,06	1,3	2		24:231-233						
-objh_383	394:Beach Landing	08,09,0A,0B,0E,17				25:0-1		byte_961E8	dword_967FC	400:stone.6	+400:stone.6	object_set_icon
+objh_383	394:Beach Landing	08,09,0A,0B,0E,17				25:0-1		dog_joined	stone_glow	400:stone.6	+400:stone.6	object_set_icon
 objh_384	395:cave	06	3,9			25:2-3		current_room				go_direction
 objh_385	396:seats	04,06	3,21	2		25:37-39						
-objh_386	397:water	04,06	1-3,32-33,46,87	2		25:4-11		byte_961E7	byte_961E7			object_set_icon
-objh_387	398:Sang-Drax Lair	08,09,0A,0B,0D,16,17,19				25:13		current_room dword_967FC	dword_967FC			object_set_icon
+objh_386	397:water	04,06	1-3,32-33,46,87	2		25:4-11		bottle_empty	bottle_empty			object_set_icon
+objh_387	398:Sang-Drax Lair	08,09,0A,0B,0D,16,17,19				25:13		current_room stone_glow	stone_glow			object_set_icon
 objh_388	399:scales	06	1,3,31-33			25:29-33						
-objh_389	400:stone	06	1-3,31,66			25:14-28	1475	byte_96809 current_room dword_967FC	byte_96807 byte_96809 byte_96D10 dword_967FC			add_score event_remove move_to_player object_move object_set_icon
-objh_390	401:Outside City	08,09,0A,0B,0D,0E,0F,16,17,18,19				25:34-36		byte_96800 byte_9680A current_room dword_967FC	byte_9680A dword_967FC	401:Outside City.6	+401:Outside City.6	object_set_icon sub_496AE
+objh_389	400:stone	06	1-3,31,66			25:14-28	1475	current_room scored_stone_taken_back stone_glow	byte_96D10 scored_stone_taken_back stone_glow stone_on_rock_pile			add_score event_remove move_to_player object_move object_set_icon
+objh_390	401:Outside City	08,09,0A,0B,0D,0E,0F,16,17,18,19				25:34-36		byte_9680A city_ward_dispelled current_room stone_glow	byte_9680A stone_glow	401:Outside City.6	+401:Outside City.6	object_set_icon sub_496AE
 objh_391	402:magic dome	06	3,31			25:43-44						
 objh_392	403:stalactites, 404:stalagmites	04,06	1,3	2		25:40-42						
 objh_393	405:Sartan city	06	1,3,11			25:45,47						go_direction
 objh_394	406:Nexus city	06	1,3,11			25:45-46						go_direction
-objh_395	407:rock pile	04,06	1,3,32-33	2		25:52-61		byte_96807	dword_967FC	407:rock pile.6	+407:rock pile.6	object_move object_set_icon
+objh_395	407:rock pile	04,06	1,3,32-33	2		25:52-61		stone_on_rock_pile	stone_glow	407:rock pile.6	+407:rock pile.6	object_move object_set_icon
 objh_396	408:stand	04,06	1,3	2		25:48-51		current_room		413:globe.6		
-objh_397	409:city gate	04,06	1,3-5,31	2,77		25:62-70		byte_96800				run_command
+objh_397	409:city gate	04,06	1,3-5,31	2,77		25:62-70		city_ward_dispelled				run_command
 objh_398	410:spell	04,06	3,31	2,77		25:62,71-73						run_command
-objh_399	411:Council Chamber	08,09,0A,0B,0D,0E,16,17,19				25:74-77		word_944BE word_961EF	byte_961E8 dword_967FC playing_as_dog	411:Council Chamber.6	+411:Council Chamber.6	add_score learn_spell move_to_player object_move object_set_icon play_scene? sub_10872 sub_156F8 sub_15775
+objh_399	411:Council Chamber	08,09,0A,0B,0D,0E,16,17,19				25:74-77		stashed_inventory stashed_worn_items	dog_joined playing_as_dog stone_glow	411:Council Chamber.6	+411:Council Chamber.6	add_score learn_spell move_to_player object_move object_set_icon play_scene? sub_10872 sub_156F8 sub_15775
 objh_400	412:Water Seal Piece	06	1,3,31,34			25:138-140						post_command sub_105CE
-objh_401	413:globe	04,06	1-3,23,31,55,77	2,77		25:78-101		byte_97100 current_room		413:globe.6, 414:rug.6	+413:globe.6, -413:globe.6	add_score dialog_set_flag object_move run_command verb_menu_add
-objh_402	414:rug	04,06	1-4,9,31,35	2		25:102-125	1469	byte_96808 current_room		411:Council Chamber.6, 413:globe.6, 414:rug.6	+411:Council Chamber.6, +414:rug.6	dialog_set_flag event_set go_to_room move_to_player object_move sub_61500 verb_menu_add
+objh_401	413:globe	04,06	1-3,23,31,55,77	2,77		25:78-101		current_room globe_rune_nexus		413:globe.6, 414:rug.6	+413:globe.6, -413:globe.6	add_score dialog_set_flag object_move run_command verb_menu_add
+objh_402	414:rug	04,06	1-4,9,31,35	2		25:102-125	1469	current_room globe_runes_shown		411:Council Chamber.6, 413:globe.6, 414:rug.6	+411:Council Chamber.6, +414:rug.6	dialog_set_flag event_set go_to_room move_to_player object_move sub_61500 verb_menu_add
 objh_403	415:Samah	04,06	3,6,31-33,37,40,42,44	10		25:126-133	1470-1473					play_scene?
 objh_404	416:councilmen	04,06	3,31-33,37,40,42,44	10		25:134-137						
 objh_405	417:Otherwhere	08,09,0A,0B,16,17				25:12						
@@ -408,29 +408,29 @@ objh_406	418:Vortex Entrance	08,09,0A,0B,17				26:0
 objh_407	419:platform	04,06	1,3,31,60	2		26:1-5	1551					
 objh_408	420:floating island	04,06	3	2		26:67-68						
 objh_409	421:paths	04,06	1,3,31-33,51	2		29:84-87						go_direction
-objh_410	422:focus	04,06	1,3,31,80	2		26:59-66			byte_96A40 dword_96A41			sub_5BEDD
-objh_411	423:water spire	04,06	1,3,31	2		26:100-106		dword_96A37	dword_96A37 dword_96A3C word_96B8E			add_score event_set fade_in_sound fade_out_palette? object_move
-objh_412	424:earth spire	04,06	1,3,31	2		26:103,113,116-121		dword_96A37	dword_96A37 dword_96A3C word_96B8E			add_score event_remove event_set fade_in_sound fade_out_palette? game_over object_move
-objh_413	425:air spire	04,06	1,3,31	2		26:103,107-115		dword_96A37	dword_96A37 dword_96A3C word_96B8E			add_score event_remove event_set fade_in_sound fade_out_palette? game_over object_move
-objh_414	426:Path	08,09,0A,0B,16,17,1B				26:6-17		byte_96A28 byte_96A45 dword_96A46				sub_4B5BE
-objh_415	427:double	04,06	1,3,6,31-46,79	10		26:18-29		byte_96A28 byte_96A29	byte_96A29			move_to_player
+objh_410	422:focus	04,06	1,3,31,80	2		26:59-66			focus_aimed focus_position			sub_5BEDD
+objh_411	423:water spire	04,06	1,3,31	2		26:100-106		vortex_stage	vortex_stage vortex_turn word_96B8E			add_score event_set fade_in_sound fade_out_palette? object_move
+objh_412	424:earth spire	04,06	1,3,31	2		26:103,113,116-121		vortex_stage	vortex_stage vortex_turn word_96B8E			add_score event_remove event_set fade_in_sound fade_out_palette? game_over object_move
+objh_413	425:air spire	04,06	1,3,31	2		26:103,107-115		vortex_stage	vortex_stage vortex_turn word_96B8E			add_score event_remove event_set fade_in_sound fade_out_palette? game_over object_move
+objh_414	426:Path	08,09,0A,0B,16,17,1B				26:6-17		byte_96A45 double_dead dword_96A46				sub_4B5BE
+objh_415	427:double	04,06	1,3,6,31-46,79	10		26:18-29		double_dead double_searched	double_searched			move_to_player
 objh_416	428:arch	04,06	1,3,31-33	2		26:30-37						
-objh_417	429:Path	08,09,0A,0B,0F,16,17				26:38-40		dword_96A2A exit_direction	dword_96A2A dword_96A2F			event_remove
-objh_418	430:tentacle	04,06	1,3,31-33,40,70	2		26:72-99		byte_846C5 byte_96A2E dword_96A2A dword_96A2F dword_96A33	byte_846C5 byte_96A2E dword_96A2A dword_96A2F dword_96A33			add_score event_remove event_set game_over go_direction run_command
-objh_419	431:Vortex	08,09,0A,0B,0E				26:41-57	1476-1479,1506-1513,2453-2454,2534		byte_96A3B dword_96A37 dword_96A3C word_96B8E			add_score event_set fade_in_sound go_to_room make_voice? move_to_player object_move
-objh_420	432:Circle	08,09,0A,0B,0D,16,17,19				26:58		dword_96A37 word_96B8E	word_96B8E			fade_in_sound fade_out_palette?
+objh_417	429:Path	08,09,0A,0B,0F,16,17				26:38-40		exit_direction tentacles_holding_you	tentacle_saw_step tentacles_holding_you			event_remove
+objh_418	430:tentacle	04,06	1,3,31-33,40,70	2		26:72-99		scored_tentacle_cut tentacle_saw_step tentacles_beaten tentacles_cut tentacles_holding_you	scored_tentacle_cut tentacle_saw_step tentacles_beaten tentacles_cut tentacles_holding_you			add_score event_remove event_set game_over go_direction run_command
+objh_419	431:Vortex	08,09,0A,0B,0E				26:41-57	1476-1479,1506-1513,2453-2454,2534		vortex_stage vortex_turn word_96B8E xar_killed			add_score event_set fade_in_sound go_to_room make_voice? move_to_player object_move
+objh_420	432:Circle	08,09,0A,0B,0D,16,17,19				26:58		vortex_stage word_96B8E	word_96B8E			fade_in_sound fade_out_palette?
 objh_421	433:shear	06	2-3			26:69-70						run_command
 objh_422	434:shears	06	3			26:71						
-objh_423	435:Dragon Cave	08,09,0A,0B,0E,0F,16,17,18				28:0-1		byte_846C4 byte_96D10	byte_846C4 byte_96D10			add_score event_set
-objh_424	436:Sang-Drax	04,06	1,3,6,31-33,37,40,42,44,70,81	10		28:2-15	1484-1486	current_room dword_96A37 playing_as_dog				game_over run_command
-objh_425	437:Cave Entrance	08,09,0A,0B,0E,0F,16,17				28:16		exit_direction	dword_967FC			object_set_icon
-objh_426	438:chaodin	04,06	1,3,31-33,37,40,44,70,81	2		28:17-33		byte_96D0A				game_over
+objh_423	435:Dragon Cave	08,09,0A,0B,0E,0F,16,17,18				28:0-1		byte_96D10 scored_dragon_cave	byte_96D10 scored_dragon_cave			add_score event_set
+objh_424	436:Sang-Drax	04,06	1,3,6,31-33,37,40,42,44,70,81	10		28:2-15	1484-1486	current_room playing_as_dog vortex_stage				game_over run_command
+objh_425	437:Cave Entrance	08,09,0A,0B,0E,0F,16,17				28:16		exit_direction	stone_glow			object_set_icon
+objh_426	438:chaodin	04,06	1,3,31-33,37,40,44,70,81	2		28:17-33		chaodin_dead				game_over
 objh_427	439:shield	04,06	1,3-5,31-33	2		28:77-80						
 objh_428	440:Village	08,09,0A,0B,0E,16,17				28:34-37		current_room				event_set
 objh_429	441:shelters	06	1,3,9			28:38-41						
 objh_430	442:healer	04,06	3,6,31-33,37,40,42,44	10		28:42-49	1317-1318					
-objh_431	443:headman	04,06	3,6,31-33,37,40,42,44	10		28:50-59	1319-1322	byte_96D09 byte_96D0F		443:headman.6	+443:headman.6	game_over play_scene?
-objh_432	444:tracker	04,06	3,6,31-33,37,40,42,44	10		28:60-76	1323-1324,1493-1497	byte_96D08 byte_96D09				play_scene?
+objh_431	443:headman	04,06	3,6,31-33,37,40,42,44	10		28:50-59	1319-1322	headman_trusts_you tracker_healed		443:headman.6	+443:headman.6	game_over play_scene?
+objh_432	444:tracker	04,06	3,6,31-33,37,40,42,44	10		28:60-76	1323-1324,1493-1497	tracker_healed tracker_joined				play_scene?
 objh_433	445:clearing	08,09,0A,0B,0E,16,17				27:0-3		current_room				event_set
 objh_434	446:tiger men	04,06	3,31-33,37,40,42,44,70,81	10		27:4-19		current_room				game_over
 objh_435	447:burial cave	04,06	3-5,9	2,78		27:20-25						go_direction
@@ -445,29 +445,29 @@ objh_443	455:bone	06	3,32-33,44			27:53-56
 objh_444	456:bow, 457:bow	04,06	3	78		27:57-58						
 objh_445	458:cord	06	2-3,32-33			27:59-62						move_to_player object_move
 objh_446	459:cave painting	04,06	1,3,35	2		27:63-66						game_over
-objh_447	460:North Field	08,09,0A,0B,0F,16,17,18				27:67-68		byte_96E1C byte_96E1D dword_83E28 exit_direction	byte_96E1D			game_over
-objh_448	461:South Field	08,09,0A,0B,0F,16,17,18				27:67,69-70		byte_96E1C byte_96E1E dword_83E28 exit_direction	byte_96E1E			game_over
-objh_449	462:spires	04,06	3,31-33	2,78		27:71-75		byte_96E1C				object_move
-objh_450	463:remains	04,06	1,3,32-33,44	78		27:74,76-80		byte_96E1C				object_move
-objh_451	464:choke vines	04,06	1,3,31-33,40,70	2,68,78		27:86-106		byte_846C2 byte_96E1C current_room	byte_846C2 byte_96E1C byte_96E1D byte_96E1E	464:choke vines.6	+464:choke vines.6	add_score event_remove game_over object_move
-objh_452	465:stuff	04,06	1,3	2,78		27:81-85		byte_96E1C				move_to_player object_move
-objh_453	466:Your Ship	08,09,0A,0B,0E,16,17				29:0-8	1247	byte_961E9 byte_961EE byte_96800 byte_97107 playing_as_dog word_971F9	byte_846C7 byte_97107 word_971F9			add_score dialog_set_flag go_to_room object_move sub_4FC91 sub_5CCAD
-objh_454	467:your ship	06	3,9,31-33			29:9-13		byte_96800 current_room				go_direction
-objh_455	468:steering wheel	06	3,55			29:14-19	1248	byte_961E9 byte_961EE playing_as_dog word_971F9	byte_846C7 word_971F9	([esp+0+2Ch+var_2E] >> 16).19, ([esp+10+2Ch+var_2E] >> 16).19, ([esp+12+2Ch+var_2E] >> 16).19, ([esp+14+2Ch+var_2E] >> 16).19, ([esp+16+2Ch+var_2E] >> 16).19, ([esp+2+2Ch+var_2E] >> 16).19, ([esp+4+2Ch+var_2E] >> 16).19, ([esp+6+2Ch+var_2E] >> 16).19, ([esp+8+2Ch+var_2E] >> 16).19, ([esp+?+2Ch+var_2E] >> 16).19		go_to_room sub_5CCAD
+objh_447	460:North Field	08,09,0A,0B,0F,16,17,18				27:67-68		byte_96E1D dword_83E28 exit_direction vines_frozen	byte_96E1D			game_over
+objh_448	461:South Field	08,09,0A,0B,0F,16,17,18				27:67,69-70		byte_96E1E dword_83E28 exit_direction vines_frozen	byte_96E1E			game_over
+objh_449	462:spires	04,06	3,31-33	2,78		27:71-75		vines_frozen				object_move
+objh_450	463:remains	04,06	1,3,32-33,44	78		27:74,76-80		vines_frozen				object_move
+objh_451	464:choke vines	04,06	1,3,31-33,40,70	2,68,78		27:86-106		current_room scored_vines_frozen vines_frozen	byte_96E1D byte_96E1E scored_vines_frozen vines_frozen	464:choke vines.6	+464:choke vines.6	add_score event_remove game_over object_move
+objh_452	465:stuff	04,06	1,3	2,78		27:81-85		vines_frozen				move_to_player object_move
+objh_453	466:Your Ship	08,09,0A,0B,0E,16,17				29:0-8	1247	city_ward_dispelled edmund_joined edmund_rejoined playing_as_dog ship_lamp_placed ship_place	byte_846C7 ship_lamp_placed ship_place			add_score dialog_set_flag go_to_room object_move sub_4FC91 sub_5CCAD
+objh_454	467:your ship	06	3,9,31-33			29:9-13		city_ward_dispelled current_room				go_direction
+objh_455	468:steering wheel	06	3,55			29:14-19	1248	edmund_joined edmund_rejoined playing_as_dog ship_place	byte_846C7 ship_place	([esp+0+2Ch+var_2E] >> 16).19, ([esp+10+2Ch+var_2E] >> 16).19, ([esp+12+2Ch+var_2E] >> 16).19, ([esp+14+2Ch+var_2E] >> 16).19, ([esp+16+2Ch+var_2E] >> 16).19, ([esp+2+2Ch+var_2E] >> 16).19, ([esp+4+2Ch+var_2E] >> 16).19, ([esp+6+2Ch+var_2E] >> 16).19, ([esp+8+2Ch+var_2E] >> 16).19, ([esp+?+2Ch+var_2E] >> 16).19		go_to_room sub_5CCAD
 objh_456	469:beam	04,06	1,3	2		29:133-135						
-objh_457	470:steering stone	04,06	1,3,31,34,55,77	2,77		29:20-58		byte_96800 byte_970FC byte_970FD byte_970FE byte_970FF byte_97100 byte_97101 byte_97102 byte_97103 byte_97104 byte_97108 playing_as_dog word_971F9	byte_96808 byte_970FC byte_970FD byte_970FE byte_970FF byte_97100 byte_97101 byte_97102 byte_97103 byte_97104 byte_97108 word_971F9	375:pendant.6	+201:Elf Landing.19, +251:Citadel Landing.19, +303:City Landing.19, +342:history book.13, +343:history book.13, +375:pendant.6, +394:Beach Landing.19, +43:Drevlin Landing.19, +471:Nexus Landing.19, +480:Labyrinth gate.15, +current_iobj.6, -201:Elf Landing.19, -251:Citadel Landing.19, -303:City Landing.19, -338:Cave Landing.19, -342:history book.9, -343:history book.9, -357:Palace Landing.19, -394:Beach Landing.19, -43:Drevlin Landing.19, -471:Nexus Landing.19, -93:Castle Landing.19	add_score object_move object_set_default_verb run_command set_room_music sub_5034E sub_5CCAD sub_5DA5F
+objh_457	470:steering stone	04,06	1,3,31,34,55,77	2,77		29:20-58		abarrach_done arianus_done chelestra_done city_ward_dispelled globe_rune_nexus playing_as_dog pryan_done reported_to_xar ship_place steering_rune_abarrach steering_rune_arianus steering_rune_chelestra steering_rune_pryan	abarrach_done arianus_done chelestra_done globe_rune_nexus globe_runes_shown pryan_done reported_to_xar ship_place steering_rune_abarrach steering_rune_arianus steering_rune_chelestra steering_rune_pryan	375:pendant.6	+201:Elf Landing.19, +251:Citadel Landing.19, +303:City Landing.19, +342:history book.13, +343:history book.13, +375:pendant.6, +394:Beach Landing.19, +43:Drevlin Landing.19, +471:Nexus Landing.19, +480:Labyrinth gate.15, +current_iobj.6, -201:Elf Landing.19, -251:Citadel Landing.19, -303:City Landing.19, -338:Cave Landing.19, -342:history book.9, -343:history book.9, -357:Palace Landing.19, -394:Beach Landing.19, -43:Drevlin Landing.19, -471:Nexus Landing.19, -93:Castle Landing.19	add_score object_move object_set_default_verb run_command set_room_music sub_5034E sub_5CCAD sub_5DA5F
 objh_458	471:Nexus Landing	08,09,0A,0B,0D,0F,16,17				29:59						object_set_default_verb verb_menu_add verb_menu_remove
 objh_459	472:Xar's Room	08,09,0A,0B,0F,16,17,18				29:88-89		current_room dword_97285 dword_9E818	dword_97285 dword_9E814 dword_9E818			sub_619AC sub_61C80
-objh_460	473:Nexus Seal Piece	06	1-3,31,34			29:146-155	1491	byte_96A40 dword_96A41				add_score fade_out_palette? game_over post_command sub_105CE sub_5DB1F sub_68B5C
-objh_461	474:Xar	04,06	3,6,31-34,37,40,42,44	10		29:90-132	1514-1517,1520-1538	byte_846C6 byte_96A3B byte_97101 byte_97105 byte_97108	byte_846C6 byte_97105 byte_97106 byte_97108	472:Xar's Room.6, 475:marker.6	+471:Nexus Landing.19, +472:Xar's Room.6	add_score dialog_set_flag learn_spell move_to_player object_move play_scene? run_command
+objh_460	473:Nexus Seal Piece	06	1-3,31,34			29:146-155	1491	focus_aimed focus_position				add_score fade_out_palette? game_over post_command sub_105CE sub_5DB1F sub_68B5C
+objh_461	474:Xar	04,06	3,6,31-34,37,40,42,44	10		29:90-132	1514-1517,1520-1538	arianus_done reported_to_xar scored_xar_talk xar_killed xar_resurrected	reported_to_xar scored_xar_talk xar_heart_clue_heard xar_resurrected	472:Xar's Room.6, 475:marker.6	+471:Nexus Landing.19, +472:Xar's Room.6	add_score dialog_set_flag learn_spell move_to_player object_move play_scene? run_command
 objh_462	475:marker, 476:marker	06	3,34,77			29:136						post_command run_command sub_105CE
-objh_463	477:glowlamp	04,06	1,3,31	78		29:138,141-145	1539	current_room	byte_97107			move_to_player object_move
+objh_463	477:glowlamp	04,06	1,3,31	78		29:138,141-145	1539	current_room	ship_lamp_placed			move_to_player object_move
 objh_464	478:glowlamp	04,06	1,3,31	78		29:137-143	1539	current_room		478:glowlamp.6	+478:glowlamp.6	move_to_player object_set_default_verb
 objh_465	479:Gateway	06,08,09,0A,0B,0F,16,17,18	4-5			29:60		dword_83E28 dword_9722D	dword_9722D			run_command sub_5101E
-objh_466	480:Labyrinth gate	04,06	1,3-5,11	2,78		29:61-73		byte_96E1C current_room		480:Labyrinth gate.15		go_direction
-objh_467	481:mountains	04,06	1,3,8	78		29:74-83		byte_93DDE current_room				
-objh_468	482:Catacombs	08,09,0A,0B,0E,16,17				30:0-6		byte_961E8 byte_972F8 byte_972FD dword_9E81C dword_9E820 playing_as_dog				
-objh_469	483:cloth, 484:cloth	06	2-3,10,61,67			30:10-17		byte_846C0 current_room dword_9E81C dword_9E820	byte_846C0 byte_972F8 byte_972FD			add_score
+objh_466	480:Labyrinth gate	04,06	1,3-5,11	2,78		29:61-73		current_room vines_frozen		480:Labyrinth gate.15		go_direction
+objh_467	481:mountains	04,06	1,3,8	78		29:74-83		current_room ship_at_city				
+objh_468	482:Catacombs	08,09,0A,0B,0E,16,17				30:0-6		dog_joined dog_tracking maze_column maze_row playing_as_dog tracking_as_dog				
+objh_469	483:cloth, 484:cloth	06	2-3,10,61,67			30:10-17		current_room maze_column maze_row scored_cloth_scent	dog_tracking scored_cloth_scent tracking_as_dog			add_score
 objh_470	485:arch, 486:arch, 487:arch	06	1,3-6,9			31:0-3						go_direction
 verbdef_01_Take	default action of verb 1:Take					6:29,31-34		current_room		current_dobj.13	+current_dobj.8	add_score object_move object_set_points
 verbdef_02_Put	default action of verb 2:Put					6:18-21				current_dobj.13, current_iobj.1, current_iobj.11, current_iobj.15, current_iobj.18		
@@ -496,7 +496,7 @@ verbdef_26_Exit	default action of verb 26:Exit					5:21
 verbdef_27_Pull	default action of verb 27:Pull					5:17						
 verbdef_28_Eat	default action of verb 28:Eat					5:20						
 verbdef_29_Turn	default action of verb 29:Turn, 54:Twist				29,54	5:22						
-verbdef_30_Use_Magic_on	default action of verb 30:Use Magic on					5:10			dword_937CC			
+verbdef_30_Use_Magic_on	default action of verb 30:Use Magic on					5:10			chosen_spell			
 verbdef_31_Cast_Identify_on	default action of verb 31:Cast Identify on					5:23						
 verbdef_32_Cast_Heat_on	default action of verb 32:Cast Heat on					5:24-25						
 verbdef_33_Cast_Cold_on	default action of verb 33:Cast Cold on					5:26-27						
@@ -513,7 +513,7 @@ verbdef_43_Cast_Unravel_Illusion_on	default action of verb 43:Cast Unravel Illus
 verbdef_44_Cast_Resurrection_on	default action of verb 44:Cast Resurrection on					5:38-39		dobj_type		current_dobj.10		
 verbdef_45_Cast_Self_Immolation_on	default action of verb 45:Cast Self-Immolation on					5:40						
 verbdef_46_Cast_Null_Water_on	default action of verb 46:Cast Null Water on					5:41						
-verbdef_47_Use_Magic_on	default action of verb 47:Use Magic on					5:42-43		byte_96A28 current_room	byte_96A28		+427:double.3	add_score object_set_default_verb verb_menu_add
+verbdef_47_Use_Magic_on	default action of verb 47:Use Magic on					5:42-43		current_room double_dead	double_dead		+427:double.3	add_score object_set_default_verb verb_menu_add
 verbdef_48_Lift	default action of verb 48:Lift					5:45						
 verbdef_49_Activate	default action of verb 49:Activate					5:46						
 verbdef_50_Wake	default action of verb 50:Wake											
@@ -549,107 +549,107 @@ verbdef_83_Pet	default action of verb 83:Pet
 verbdef_84_Knead	default action of verb 84:Knead					5:74						
 verbdef_85_Make	default action of verb 85:Make					5:75						
 verbdef_87_Drink	default action of verb 87:Drink, 74:Drink				74,87	5:62						
-run_verb_prehandler					1-2,6,10,30,62,78	5:7-9,66; 6:3,15-17,24-28		dword_96A46 playing_as_dog	byte_96A45 dword_84167 dword_937CC dword_96A46	292:hook.6, current_dobj.5, current_iobj.1, current_iobj.18		run_command sub_1B4B6 sub_55540
-exit_fn_00	4:Control Room e	01,0F						byte_937D8				
-exit_fn_01	35:Dock n	01,0F				12:397-399		byte_937D6 byte_944D1				
-exit_fn_02	66:Ship Deck s	01,0F				13:185-187		byte_937D6 byte_93DDE				game_over
-exit_fn_03	66:Ship Deck up	01,0F				13:183-184		byte_93DDD				game_over
-exit_fn_04	66:Ship Deck n	01,0F						byte_93DDE				
-exit_fn_05	71:Galley w	01,0F				13:188-189		byte_93DDC		77:Storage Room.7		
-exit_fn_06	77:Storage Room e	01,0F				13:182	1384	byte_93DDC byte_93DDD				game_over
+run_verb_prehandler					1-2,6,10,30,62,78	5:7-9,66; 6:3,15-17,24-28		dword_96A46 playing_as_dog	byte_96A45 chosen_spell dword_84167 dword_96A46	292:hook.6, current_dobj.5, current_iobj.1, current_iobj.18		run_command sub_1B4B6 sub_55540
+exit_fn_00	4:Control Room e	01,0F						digger_tunnel_open				
+exit_fn_01	35:Dock n	01,0F				12:397-399		alarm_active ship_departed				
+exit_fn_02	66:Ship Deck s	01,0F				13:185-187		alarm_active ship_at_city				game_over
+exit_fn_03	66:Ship Deck up	01,0F				13:183-184		elves_defeated				game_over
+exit_fn_04	66:Ship Deck n	01,0F						ship_at_city				
+exit_fn_05	71:Galley w	01,0F				13:188-189		storeroom_revealed		77:Storage Room.7		
+exit_fn_06	77:Storage Room e	01,0F				13:182	1384	elves_defeated storeroom_revealed				game_over
 exit_fn_07	94:Castle Gate n	01,0F				14:133	1309					
-exit_fn_08	94:Castle Gate w	01,0F				14:134	1310	byte_94005				
-exit_fn_09	100:Castle Wall n	01,0F				14:135-137		byte_94006		102:shutter.15		
-exit_fn_10	105:Trian's Room w	01,0F				14:138-139		byte_94007				
-exit_fn_11	116:Hand Hall n	01,0F				15:174		byte_9416C				
-exit_fn_12	116:Hand Hall s	01,0F				15:171-172		byte_94178				
-exit_fn_13	116:Hand Hall ne	01,0F				15:175		byte_9416D				
+exit_fn_08	94:Castle Gate w	01,0F				14:134	1310	king_met				
+exit_fn_09	100:Castle Wall n	01,0F				14:135-137		shutter_bar_lifted		102:shutter.15		
+exit_fn_10	105:Trian's Room w	01,0F				14:138-139		tapestry_open				
+exit_fn_11	116:Hand Hall n	01,0F				15:174		hand_hall_wall_open				
+exit_fn_12	116:Hand Hall s	01,0F				15:171-172		hugh_banished				
+exit_fn_13	116:Hand Hall ne	01,0F				15:175		hand_hall_door_unlocked				
 exit_fn_14	143:Treasure Room s	01,0F				15:173						
-exit_fn_15	158:Outside House e	01,0F				16:225		byte_944C8				
+exit_fn_15	158:Outside House e	01,0F				16:225		house_door_unlocked				
 exit_fn_16	162:Merchant House n	01,0F								166:portrait.6		run_command
-exit_fn_17	178:Alley nw	01,0F						byte_944C1				
+exit_fn_17	178:Alley nw	01,0F						rat_lair_open				
 exit_fn_18	178:Alley w	01,0F				16:224						
-exit_fn_19	191:Garden s	01,0F				17:65-68		byte_9471B byte_94725 word_94713	word_94713	206:clothes line.6		party_add?
-exit_fn_20	202:Clearing n	01,0F				18:29,33,35,302-304		byte_9471B byte_94725 word_94713	word_94713	206:clothes line.6		party_remove?
-exit_fn_21	202:Clearing e	01,0F				18:301		byte_94708				
-exit_fn_22	246:Outside Citadel s	01,0F				19:193		byte_94C57				
+exit_fn_19	191:Garden s	01,0F				17:65-68		clothes_line_room prince_joined princess_joined	clothes_line_room	206:clothes line.6		party_add?
+exit_fn_20	202:Clearing n	01,0F				18:29,33,35,302-304		clothes_line_room prince_joined princess_joined	clothes_line_room	206:clothes line.6		party_remove?
+exit_fn_21	202:Clearing e	01,0F				18:301		clearing_path_shown				
+exit_fn_22	246:Outside Citadel s	01,0F				19:193		citadel_open				
 exit_fn_23	262:Clearing s	01,0F				19:192	1382					
 exit_fn_24	262:Clearing n	01,0F				19:190-191						game_over
-exit_fn_25	267:Forest n	01,0F				19:189		byte_94C54				
-exit_fn_26	290:Tower Bottom up	01,0F				20:105-110		byte_95071 byte_951D3 byte_951D6 byte_961E8 playing_as_dog	byte_951D2 byte_951D3			event_remove object_move party_remove?
-exit_fn_27	293:Clock Tower down	01,0F				20:66		byte_95A82				
-exit_fn_28	312:Cave n	01,0F				22:115-120		byte_951D0 byte_951D1 playing_as_dog	byte_951D0 byte_951D1 byte_951D2			event_remove object_move sub_5B340
-exit_fn_29	319:Foyer e	01,0F				23:29,123		byte_95070 playing_as_dog				
-exit_fn_30	339:Secret Cave e	01,0F				21:110-111		byte_96080 playing_as_dog				party_remove?
-exit_fn_31	357:Palace Landing ne	01,0F				24:252		byte_961E0				
-exit_fn_32	357:Palace Landing e	01,0F				24:251		byte_961E0				
-exit_fn_33	358:Outside Catacombs n	01,0F				24:237-243	1236,1312	byte_951D6 byte_961EA byte_97302 playing_as_dog	byte_951D6			add_score event_set object_move party_remove?
-exit_fn_34	358:Outside Catacombs w	01,0F						byte_961E0				
-exit_fn_35	358:Outside Catacombs up	01,0F				24:244-250		byte_961EA byte_961EC playing_as_dog	byte_961EC	385:Banquet Hall.6	+385:Banquet Hall.6	advance_time? game_over
-exit_fn_36	361:Colossus Room s	01,0F				24:234-236	1359		dword_9E81C dword_9E820			game_over
+exit_fn_25	267:Forest n	01,0F				19:189		princess_playing				
+exit_fn_26	290:Tower Bottom up	01,0F				20:105-110		dead_dwarf_following dog_joined nanny_following playing_as_dog worker_following	worker_following worker_forgetting			event_remove object_move party_remove?
+exit_fn_27	293:Clock Tower down	01,0F				20:66		clock_wound				
+exit_fn_28	312:Cave n	01,0F				22:115-120		cave_door_open playing_as_dog worker_holds_snake	cave_door_open worker_forgetting worker_holds_snake			event_remove object_move sub_5B340
+exit_fn_29	319:Foyer e	01,0F				23:29,123		playing_as_dog study_unlocked				
+exit_fn_30	339:Secret Cave e	01,0F				21:110-111		cave_illusion_told playing_as_dog				party_remove?
+exit_fn_31	357:Palace Landing ne	01,0F				24:252		dock_passage_open				
+exit_fn_32	357:Palace Landing e	01,0F				24:251		dock_passage_open				
+exit_fn_33	358:Outside Catacombs n	01,0F				24:237-243	1236,1312	catacomb_guards_waiting colossus_rune_fixed dead_dwarf_following playing_as_dog	dead_dwarf_following			add_score event_set object_move party_remove?
+exit_fn_34	358:Outside Catacombs w	01,0F						dock_passage_open				
+exit_fn_35	358:Outside Catacombs up	01,0F				24:244-250		banquet_seen_by_dog colossus_rune_fixed playing_as_dog	banquet_seen_by_dog	385:Banquet Hall.6	+385:Banquet Hall.6	advance_time? game_over
+exit_fn_36	361:Colossus Room s	01,0F				24:234-236	1359		maze_column maze_row			game_over
 exit_fn_37	394:Beach Landing n	01,0F				25:141-142				398:Sang-Drax Lair.6	+398:Sang-Drax Lair.6	
-exit_fn_38	401:Outside City e	01,0F				25:144		playing_as_dog	dword_967FC			event_set object_set_icon
-exit_fn_39	401:Outside City w	01,0F				25:143		byte_96800 playing_as_dog	dword_967FC			event_remove object_set_icon
+exit_fn_38	401:Outside City e	01,0F				25:144		playing_as_dog	stone_glow			event_set object_set_icon
+exit_fn_39	401:Outside City w	01,0F				25:143		city_ward_dispelled playing_as_dog	stone_glow			event_remove object_set_icon
 exit_fn_40	411:Council Chamber down	01,0F								166:portrait.6		run_command
 exit_fn_41	417:Otherwhere e	01,0F				25:145-146					-414:rug.6	event_remove verb_menu_remove
-exit_fn_42	426:Path n	01,0F				26:124		byte_96A28				
-exit_fn_43	429:Path n	01,0F				26:125-127		byte_96A2E dword_96A2A	dword_96A2A			event_set game_over
+exit_fn_42	426:Path n	01,0F				26:124		double_dead				
+exit_fn_43	429:Path n	01,0F				26:125-127		tentacles_beaten tentacles_holding_you	tentacles_holding_you			event_set game_over
 exit_fn_44	432:Circle down	01,0F				26:123						
 exit_fn_45	435:Dragon Cave s	01,0F				28:86-87						
-exit_fn_46	437:Cave Entrance n	01,0F				28:89-90		byte_96D0A				
+exit_fn_46	437:Cave Entrance n	01,0F				28:89-90		chaodin_dead				
 exit_fn_47	437:Cave Entrance s	01,0F				28:88						
-exit_fn_48	440:Village n	01,0F				28:81-85		byte_96D08	byte_96D08 current_room previous_room	437:Cave Entrance.6, 440:Village.6	+437:Cave Entrance.6	object_move party_remove? play_scene?
+exit_fn_48	440:Village n	01,0F				28:81-85		tracker_joined	current_room previous_room tracker_joined	437:Cave Entrance.6, 440:Village.6	+437:Cave Entrance.6	object_move party_remove? play_scene?
 exit_fn_49	445:clearing nw	01,0F				27:111						
 exit_fn_50	445:clearing e	01,0F				27:110						
-exit_fn_51	460:North Field s	01,0F				27:109		byte_96E1C				
-exit_fn_52	461:South Field n	01,0F				27:107-108		byte_96E1C				game_over
-exit_fn_53	466:Your Ship n, 466:Your Ship s, 466:Your Ship e, 466:Your Ship nw, 466:Your Ship ne, 466:Your Ship sw, 466:Your Ship se, 466:Your Ship up, 466:Your Ship down	01,0F						exit_direction word_971F9				sub_50147
+exit_fn_51	460:North Field s	01,0F				27:109		vines_frozen				
+exit_fn_52	461:South Field n	01,0F				27:107-108		vines_frozen				game_over
+exit_fn_53	466:Your Ship n, 466:Your Ship s, 466:Your Ship e, 466:Your Ship nw, 466:Your Ship ne, 466:Your Ship sw, 466:Your Ship se, 466:Your Ship up, 466:Your Ship down	01,0F						exit_direction ship_place				sub_50147
 exit_fn_54	466:Your Ship w	01,0F								414:rug.6		run_command
 exit_fn_55	479:Gateway n	01,0F				29:156				480:Labyrinth gate.15		
-exit_fn_56	482:Catacombs n, 482:Catacombs s, 482:Catacombs e, 482:Catacombs w	01,0F				30:7-9		byte_961E8 byte_972F8 byte_972FD dword_9E81C dword_9E820 exit_direction playing_as_dog	dword_9E81C dword_9E820 previous_room			call_object_handler object_move sub_52D14 sub_52D31
-event_01	timed event 1					12:400-402		byte_93DDD current_room	byte_937D6 byte_93A04			verb_menu_remove
-event_02	timed event 2					14:140		current_room	byte_94007			verb_menu_remove
-event_03	timed event 3					13:190-191	1242	current_room	byte_93DDC			event_set game_over
+exit_fn_56	482:Catacombs n, 482:Catacombs s, 482:Catacombs e, 482:Catacombs w	01,0F				30:7-9		dog_joined dog_tracking exit_direction maze_column maze_row playing_as_dog tracking_as_dog	maze_column maze_row previous_room			call_object_handler object_move sub_52D14 sub_52D31
+event_01	timed event 1					12:400-402		current_room elves_defeated	alarm_active byte_93A04			verb_menu_remove
+event_02	timed event 2					14:140		current_room	tapestry_open			verb_menu_remove
+event_03	timed event 3					13:190-191	1242	current_room	storeroom_revealed			event_set game_over
 event_04	timed event 4					13:192-193		current_room				add_score event_set game_over
-event_05	timed event 5					16:226		byte_9E80D byte_9E80E current_room dword_83E38	byte_944BC byte_9E80D byte_9E80E dword_944D6 dword_9E808			get_event handle_event object_move play_scene? sub_61958 sub_68A64 update_animation
-event_06	timed event 6					16:227-230	1454	byte_944BD byte_944C2 word_944BE	byte_944BC byte_944BD byte_944C0 byte_944C2 word_944BE		+181:street rat.6	dialog_set_flag event_set object_move object_set_list_head object_set_location
-event_07	timed event 7							current_room	byte_944C3			dialog_set_flag move_to_player object_move play_scene? verb_menu_clear
+event_05	timed event 5					16:226		byte_9E80D byte_9E80E current_room dword_83E38	byte_9E80D byte_9E80E dword_944D6 dword_9E808 street_rat_lost_doll			get_event handle_event object_move play_scene? sub_61958 sub_68A64 update_animation
+event_06	timed event 6					16:227-230	1454	robbery_stage stashed_inventory street_rat_robbed_you	robbery_found_nothing robbery_stage stashed_inventory street_rat_lost_doll street_rat_robbed_you		+181:street rat.6	dialog_set_flag event_set object_move object_set_list_head object_set_location
+event_07	timed event 7							current_room	street_rat_report_due			dialog_set_flag move_to_player object_move play_scene? verb_menu_clear
 event_08	timed event 8					16:231		current_room			-166:portrait.6	verb_menu_remove
 event_09	timed event 9					15:179						game_over
 event_10	timed event 10					18:305-306			byte_94727			play_scene?
-event_11	timed event 11					18:307-313	1386-1388	current_room dword_9470D	dword_9470D		+234:campfire.6	dialog_set_flag event_set object_move
+event_11	timed event 11					18:307-313	1386-1388	campfire_step current_room	campfire_step		+234:campfire.6	dialog_set_flag event_set object_move
 event_12	timed event 12					18:314-316		current_room				dialog_set_flag event_set object_move
 event_13	timed event 13					18:327-328		current_room				dialog_set_flag event_set learn_spell set_room_music sub_53B55 sub_5F878 update_music_volume
-event_14	timed event 14					18:329-333		current_room dword_94717	byte_94726 dword_94717	260:nut.6		event_set game_over
-event_15	timed event 15					19:194-195	2566	current_room	byte_846C7 byte_94C54			go_to_room set_room_music verb_menu_remove
+event_14	timed event 14					18:329-333		current_room insect_attack_turns	insect_attack_turns insect_stings	260:nut.6		event_set game_over
+event_15	timed event 15					19:194-195	2566	current_room	byte_846C7 princess_playing			go_to_room set_room_music verb_menu_remove
 event_16	timed event 16					19:196						game_over
-event_17	timed event 17					19:197-201	1441	current_room dword_83E38	byte_846C7 byte_9471B byte_94725 byte_94C57			add_score event_set go_to_room move_to_player object_move party_remove? play_scene? set_room_music sub_5F878 sub_61500
-event_18	timed event 18					19:202-205		current_room	byte_94C58		-263:stump.15	event_set play_scene? verb_menu_remove
-event_19	timed event 19					20:111-113		byte_95A84 current_room dword_95A7D	byte_95A84 byte_95A86 dword_95A7D dword_9607B			event_set object_move set_timeout sub_1E3A0 sub_5FCB8
-event_20	timed event 20					23:124-125		current_room	byte_95070			object_move
-event_21	timed event 21					22:121-122		byte_951D3 current_room	byte_951D1 byte_951D2 byte_951D3			object_move party_remove?
-event_22	timed event 22					22:123-125		byte_951D2 current_room playing_as_dog	byte_951D2 byte_951D3			event_set object_move party_remove?
-event_23	timed event 23					24:259		dword_961C9 playing_as_dog	dword_961C9			event_set game_over
-event_24	timed event 24							dword_961D0	dword_961D0			event_set
-event_25	timed event 25							byte_961E9 current_room dword_961E2	byte_961E1 dword_961E2			event_set
-event_26	timed event 26							byte_96080 current_room dword_96081 playing_as_dog	dword_96081			event_set
-event_27	timed event 27					30:48-52	1354-1355	current_room dword_972F9 playing_as_dog	dword_972F9			event_set game_over
-event_28	timed event 28					30:53-57	1313-1314,1356	current_room dword_972FE playing_as_dog	byte_97302 dword_972FE			event_set game_over
+event_17	timed event 17					19:197-201	1441	current_room dword_83E38	byte_846C7 citadel_open prince_joined princess_joined			add_score event_set go_to_room move_to_player object_move party_remove? play_scene? set_room_music sub_5F878 sub_61500
+event_18	timed event 18					19:202-205		current_room	dwarf_girl_returned		-263:stump.15	event_set play_scene? verb_menu_remove
+event_19	timed event 19					20:111-113		clock_before_mark clock_mark current_room	butler_prints_new clock_before_mark clock_mark dword_9607B			event_set object_move set_timeout sub_1E3A0 sub_5FCB8
+event_20	timed event 20					23:124-125		current_room	study_unlocked			object_move
+event_21	timed event 21					22:121-122		current_room worker_following	worker_following worker_forgetting worker_holds_snake			object_move party_remove?
+event_22	timed event 22					22:123-125		current_room playing_as_dog worker_forgetting	worker_following worker_forgetting			event_set object_move party_remove?
+event_23	timed event 23					24:259		playing_as_dog poison_step	poison_step			event_set game_over
+event_24	timed event 24							dog_meal_step	dog_meal_step			event_set
+event_25	timed event 25							current_room edmund_joined edmund_poison_step	edmund_dead edmund_poison_step			event_set
+event_26	timed event 26							cave_illusion_told current_room dog_growl_step playing_as_dog	dog_growl_step			event_set
+event_27	timed event 27					30:48-52	1354-1355	catacomb_pursuit_step current_room playing_as_dog	catacomb_pursuit_step			event_set game_over
+event_28	timed event 28					30:53-57	1313-1314,1356	catacomb_guards_step current_room playing_as_dog	catacomb_guards_step catacomb_guards_waiting			event_set game_over
 event_29	timed event 29					25:147-149		current_room	byte_846C7			game_over go_to_room sub_109CF
-event_30	timed event 30					25:150-152		dword_96802	dword_96802			event_set game_over
+event_30	timed event 30					25:150-152		dragon_attack_step	dragon_attack_step			event_set game_over
 event_31	timed event 31					25:153						game_over
 event_32	timed event 32					25:154		current_room			-414:rug.6	event_set verb_menu_remove
 event_33	timed event 33					27:112-114		current_room				event_set game_over object_move
-event_34	timed event 34					26:128-130		dword_96A2A	dword_96A2A			event_set game_over
-event_35	timed event 35					26:131-144	1480-1483	dword_96A37 dword_96A3C	dword_96A3C			event_set game_over
-event_36	timed event 36					28:94-97	1487-1489	dword_96D0B	dword_96D0B			event_set game_over
+event_34	timed event 34					26:128-130		tentacles_holding_you	tentacles_holding_you			event_set game_over
+event_35	timed event 35					26:131-144	1480-1483	vortex_stage vortex_turn	vortex_turn			event_set game_over
+event_36	timed event 36					28:94-97	1487-1489	dragon_cave_step	dragon_cave_step			event_set game_over
 event_37	timed event 37					15:180-182	1326-1328	current_room				game_over
 event_38	timed event 38					13:194						game_over
 event_39	timed event 39					28:91-92		current_room				game_over
 event_40	timed event 40					28:93		current_room				event_set game_over
-objname_030	computed name of object 30:broken pipe	10						byte_937D4				
+objname_030	computed name of object 30:broken pipe	10						pipe_fixed				
 objname_036	computed name of object 36:sleeping dwarf	10										
-objname_117	computed name of object 117:	10						byte_9416C				
+objname_117	computed name of object 117:	10						hand_hall_wall_open				
 objname_181	computed name of object 181:street rat	10										
 objname_259	computed name of object 259:	10				19:188		dword_9C8C8 dword_9C8D4 dword_9C8D8 dword_9C8E0 word_84058 word_8405A word_8405C word_9C8E6 word_9C8E8 word_9C8EA word_9C8EC	word_84058 word_8405C word_84062 word_84064 word_9C8EC	259:.6		decode_string? kill_pointer? printf_ read_array? sub_14592 sub_6AE58 sub_6B45C
 objname_306	computed name of object 306:bucket	10								306:bucket.6		
@@ -659,11 +659,11 @@ objname_389	computed name of object 389:bottle	10						playing_as_dog
 objname_390	computed name of object 390:bottle	10						playing_as_dog				
 objname_391	computed name of object 391:bottle	10						playing_as_dog				
 objname_392	computed name of object 392:bottle	10						playing_as_dog				
-objname_427	computed name of object 427:double	10						byte_96A28				
-objname_466	computed name of object 466:Your Ship	10						byte_96800				
-room_music_066	chooses the music of room 66:Ship Deck, 87:Wizard Quarters, 71:Galley, 77:Storage Room							byte_93DDD byte_93DE1				sub_5F878
+objname_427	computed name of object 427:double	10						double_dead				
+objname_466	computed name of object 466:Your Ship	10						city_ward_dispelled				
+room_music_066	chooses the music of room 66:Ship Deck, 87:Wizard Quarters, 71:Galley, 77:Storage Room							elves_defeated figurines_darkened				sub_5F878
 room_music_401	chooses the music of room 401:Outside City											sub_5F878
-room_music_466	chooses the music of room 466:Your Ship, 201:Elf Landing, 202:Clearing, 208:Kitchen, 217:Ledge, 233:Campsite, 221:Maw, 251:Citadel Landing, 246:Outside Citadel, 253:Grove, 262:Clearing, 267:Forest, 268:Forest, 269:Forest, 274:Tytan's Lair, 244:Citadel							byte_94C54 current_room word_971F9				sub_5F878
+room_music_466	chooses the music of room 466:Your Ship, 201:Elf Landing, 202:Clearing, 208:Kitchen, 217:Ledge, 233:Campsite, 221:Maw, 251:Citadel Landing, 246:Outside Citadel, 253:Grove, 262:Clearing, 267:Forest, 268:Forest, 269:Forest, 274:Tytan's Lair, 244:Citadel							current_room princess_playing ship_place				sub_5F878
 sub_1751E								playing_as_dog	dword_99ED0			
 add_score	(points, leading space, new line)					4:31			score			
 update_room_light								start_room? word_9E148	dword_9E144 start_room? word_9E148			walk_object_tree?
@@ -672,8 +672,8 @@ sub_22318								dword_9E7C0 dword_9E7C4 dword_9E7C8 word_9E7CC	dword_9E7C0 dwor
 play_scene?	(scene id)							byte_91718 dword_9E7C8 dword_A46EC dword_A46F0 dword_A46F8 dword_A4A3C word_9E7B0 word_9E7CC word_9E7CE word_9E7D0 word_9E7D2	byte_91718 dword_9E7C0 dword_9E7C4 dword_9E7C8 word_9E7CC word_9E7D0			call_object_handler dialog_get_flag_ptr display_palette display_pic? draw_background draw_bevel enable_window_buffer get_current_xy get_event get_id_string_or_function? get_mouse get_string_width get_window_y2 indirect load_pic? make_voice? make_xwindow put_pic_in? remove_window remove_windows save_display select_window set_font? set_font_color? set_window_font set_window_xy sub_147E6 sub_1751E sub_199DC sub_22318 sub_5F464 sub_5F6B0 sub_608E4 sub_60B64 sub_61220 sub_612F8 sub_619AC sub_63C58 sub_660EC sub_66480 sub_68A30 sub_68A64 sub_68A98 sub_68FF4 sub_69004 unknown_libname_2 unload_pic update_animation update_sound?
 sub_27F47								dword_9E7E4 dword_9E7E8	dword_9E7F4			_AIL_API_load_sample_buffer?
 sub_28080									dword_9E7E4 dword_9E7E8 dword_9E7EC dword_9E7F4 dword_9E7F8			sub_27F47
-sub_294E5								byte_937D4 byte_937E0 byte_937E1 dword_83E38 dword_9E7F0 dword_9E7FC	byte_937E0 byte_937E1 dword_9E7F0 dword_9E7FC			sub_61500 sub_61C80 sub_68A30 sub_68A64 update_animation
-sub_31DEB						15:176-178		byte_9416C dword_9416F dword_94179	byte_9416C dword_94179			add_score object_set_default_verb sub_60B70 sub_61500
+sub_294E5								byte_937E0 byte_937E1 dword_83E38 dword_9E7F0 dword_9E7FC pipe_fixed	byte_937E0 byte_937E1 dword_9E7F0 dword_9E7FC			sub_61500 sub_61C80 sub_68A30 sub_68A64 update_animation
+sub_31DEB						15:176-178		hand_hall_wall_open handprint_step window_continent	hand_hall_wall_open handprint_step			add_score object_set_default_verb sub_60B70 sub_61500
 sub_5034E									dword_9BF90			_hide_mouse display_palette display_pic? fade_in_palette? get_mouse_button? get_room_pic_id init_palette? key_hit load_music load_pic? loc_10010 pop_pic_offset? push_pic_offset remove_windows set_timeout sub_199DC sub_50321 sub_5E9C0 sub_5EAD4 sub_5EBCC sub_608E4 sub_60B64 sub_62AAC sub_68B40 sub_68FF4 timeout unload_pic
 sub_53B55								word_97628	word_97628			call_object_handler clear_window display_pic? fade_in_palette? get_key indirect key_hit load_pic? loc_10010 make_xwindow push_mouse_inside remove_windows set_font? set_font_color? set_offsets? set_timeout strcmp_ sub_147E6 sub_199DC sub_53AEA sub_5E9C0 sub_5EAD4 sub_5EBCC sub_608E4 sub_62AAC sub_66480 sub_68A64 sub_68B40 sub_68FF4 timeout unload_pic
 sub_55B62								byte_9E8AC dword_9F220	dword_9F220			display_pic? msleep put_pic_in? save_display sub_55A73 sub_67C4C unload_pic
@@ -694,7 +694,7 @@ sub_580A2								dword_9F354 dword_9F358 dword_9F360 dword_9F364	dword_9F360			m
 sub_583FE								dword_9F358 dword_9F364 dword_9F368	dword_9F358 dword_9F364 dword_9F368			
 sub_588B1								dword_9F360	dword_9F360			load_pic? sub_5773A unload_pic
 sub_5898C								dword_9F364	dword_9F364 dword_9F368			load_pic? sub_1B537 sub_61304 unload_pic
-sub_58AD4								byte_937D4 byte_9F390 byte_9F391 dword_9F234 dword_9F240 dword_9F360 dword_9F364 dword_9F368 dword_9F36C dword_9F370 dword_9F374 dword_9F378	byte_9F391 dword_9F240 dword_9F354 dword_9F360 dword_9F364 dword_9F368 dword_9F36C dword_9F370 dword_9F374 dword_9F378			call_object_handler click_button_ display_pic? get_event get_region_? init_background kill_pointer? make_xwindow remove_windows reset_palette select_window set_offsets? sub_199DC sub_56763 sub_56914 sub_56E8E sub_5714F sub_5729E sub_57411 sub_575E6 sub_5773A sub_57990 sub_57B19 sub_580A2 sub_583FE sub_588B1 sub_5898C sub_608E4 sub_60B70 sub_63C58 sub_64BB4 sub_64D48 sub_68A30 sub_68A64 sub_6AE58 toupper__0
+sub_58AD4								byte_9F390 byte_9F391 dword_9F234 dword_9F240 dword_9F360 dword_9F364 dword_9F368 dword_9F36C dword_9F370 dword_9F374 dword_9F378 pipe_fixed	byte_9F391 dword_9F240 dword_9F354 dword_9F360 dword_9F364 dword_9F368 dword_9F36C dword_9F370 dword_9F374 dword_9F378			call_object_handler click_button_ display_pic? get_event get_region_? init_background kill_pointer? make_xwindow remove_windows reset_palette select_window set_offsets? sub_199DC sub_56763 sub_56914 sub_56E8E sub_5714F sub_5729E sub_57411 sub_575E6 sub_5773A sub_57990 sub_57B19 sub_580A2 sub_583FE sub_588B1 sub_5898C sub_608E4 sub_60B70 sub_63C58 sub_64BB4 sub_64D48 sub_68A30 sub_68A64 sub_6AE58 toupper__0
 sub_5922D								dword_83E28 dword_9F55C dword_9F570 dword_9F57C dword_9F58C	dword_99F10 dword_9F55C dword_9F570 dword_9F58C			_hide_mouse display_pic? freemem_min gxSetModeState load_pic? load_pic_in pop_pic_offset? push_pic_offset put_pic_in? save_display select_window set_window_xy sub_147E6 sub_591E9 sub_5FA18 sub_60B70 sub_660EC sub_678A8 sub_678E8 sub_67910 sub_67C4C unload_pic write_window
 sub_59DA8								dword_9F574 dword_9F58C	dword_9F568			sub_147E6 sub_591A1 sub_5922D sub_59D35 sub_68A30
 sub_59FC2						44:0		dword_99F10 dword_9F560 dword_9F574 dword_9F578 dword_9F57C dword_A46EC	dword_99F10 dword_9F560 dword_9F574 dword_9F578			get_current_xy get_key get_window_y2 gxSetModeState kill_pointer? pop_up_error reset_palette set_font? set_window_xy sub_147E6 sub_678A8 sub_678E8 sub_67910 sub_6AE58 unknown_libname_2 write_window
@@ -710,7 +710,7 @@ sub_5BBEC									dword_9FAA0 dword_9FAA4			sub_5B909 sub_5BA52 sub_5BABA
 sub_5BDD2									byte_9FB0D dword_9FA98 dword_9FA9C dword_9FAA0 dword_9FAA4 dword_9FB20 dword_9FB24			load_pic? make_pic_region_ save_display sub_5B909 unload_pic
 sub_5BEDD								byte_9FB34 dword_9FA98 dword_9FA9C dword_9FB20 dword_9FB24 dword_9FB28 dword_9FB2C dword_9FB30	byte_9FB34 dword_8468E dword_9FB20 dword_9FB28 dword_9FB2C dword_9FB30			black_palette call_object_handler click_button_ display_pic? fade_in_palette? get_event get_region_? kill_pointer? load_pic? make_xwindow remove_windows select_window set_font? set_offsets? sub_199DC sub_5B909 sub_5BA52 sub_5BABA sub_5BBEC sub_5BC4A sub_5BDD2 sub_608E4 sub_63C58 sub_64BB4 sub_68A30 sub_68A64 sub_6AE58 toupper__3 unload_pic
 sub_5C6D1						47:6		dword_9FB38 dword_9FB40	dword_9FB3C dword_9FB40			sub_5C8A3
-sub_5CCAD						47:7-10	1240-1241	byte_9BF38 dword_9FB3C	byte_8467E byte_84680 byte_84681 byte_84682 byte_84683 byte_84685 dword_9FB38 dword_9FB3C dword_9FB44			call_object_handler display_palette fade_in_palette? get_event get_region_? make_xwindow msleep remove_windows select_window set_offsets? sub_147E6 sub_199DC sub_5C35B sub_5C518 sub_5C6D1 sub_5CA87 sub_608E4 sub_60B70 sub_615DC sub_68A30 sub_68A64 toupper__4
+sub_5CCAD						47:7-10	1240-1241	byte_9BF38 dword_9FB3C	dword_9FB38 dword_9FB3C dword_9FB44 map_place0_shown map_place2_shown map_place3_shown map_place4_shown map_place5_shown map_place7_shown			call_object_handler display_palette fade_in_palette? get_event get_region_? make_xwindow msleep remove_windows select_window set_offsets? sub_147E6 sub_199DC sub_5C35B sub_5C518 sub_5C6D1 sub_5CA87 sub_608E4 sub_60B70 sub_615DC sub_68A30 sub_68A64 toupper__4
 sub_5D235								dword_99184 dword_9FE4C	dword_99184 dword_9FE4C			memset_ set_palette
 sub_5D3CB								byte_B3964 dword_99184 dword_B394C	byte_B3964 dword_99184 dword_9FE4C			__FiniRtns black_palette freemem_block freemem_min get_file_name gxClearDisplay? load_music msleep music_on? off_9A338 off_9A33C off_9A340 printf_ purge_memory sub_5D13F sub_5D190 sub_5D1EC sub_5D235 sub_5D316 sub_5F45C sub_5F608 sub_5F6B0 sub_5F878 sub_5F8E4 sub_5FA18 sub_67848 sub_68B40 sub_6C988 sub_6CA44 sub_6CB68 sub_6CB90 update_music_volume
 sub_5DD82								dword_99EBC dword_9FE50 dword_A46F8 dword_A4A3C	dword_9FE50			__FiniRtns _hide_mouse display_pic? fade_in_palette? get_string_width gxClearDisplay? load_pic? msleep off_9A338 off_9A33C off_9A340 print_font printf_ set_font? set_font_color? set_font_position? set_offsets? sub_5DD1F sub_5DD5F sub_5F878 sub_608E4 sub_67848 sub_68B40 unload_pic
