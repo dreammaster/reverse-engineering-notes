@@ -1,0 +1,86 @@
+room	name	picture_file	picture_entry	music	music_arg
+2	Unknown				
+3	Connecting Room	2	12	37	0x0
+4	Control Room	2	32	27	0x0
+11	Limbeck's Study	2	6	37	0x0
+25	Valve Room	2	13	25	0x0
+35	Dock	2	25	40	0x0
+43	Drevlin Landing	2	0	28	0x0
+44	Jarre's Room	2	1	28	0x0
+58	Statue Room	2	20	43	0x0
+66	Ship Deck	3	0	-1	0x1a17b
+71	Galley	3	11	-1	0x1a17b
+77	Storage Room	3	13	-1	0x1a17b
+87	Wizard Quarters	3	5	-1	0x1a17b
+93	Castle Landing	4	0	11	0x0
+94	Castle Gate	4	1	11	0x0
+100	Castle Wall	4	2	11	0x0
+105	Trian's Room	4	6	33	0x0
+111	Cell	4	56	33	0x0
+116	Hand Hall	6	0	0	0x0
+133	Crystal Room	6	28	0	0x0
+138	Initiate Room	6	31	0	0x0
+143	Treasure Room	6	39	47	0x0
+152	Plaza	5	11	5	0x0
+158	Outside House	5	0	5	0x0
+162	Merchant House	5	4	6	0x0
+171	Tavern	5	16	31	0x0
+178	Alley	5	17	5	0x0
+182	Rat Lair	5	22	4	0x0
+191	Garden	8	0	34	0x0
+198	Dragon Lair	8	4	50	0x0
+201	Elf Landing	7	0	-1	0x1a1eb
+202	Clearing	7	2	-1	0x1a1eb
+208	Kitchen	7	7	-1	0x1a1eb
+217	Ledge	7	12	-1	0x1a1eb
+221	Maw	7	17	-1	0x1a1eb
+233	Campsite	7	28	-1	0x1a1eb
+244	Citadel	9	3	-1	0x1a1eb
+246	Outside Citadel	9	5	-1	0x1a1eb
+251	Citadel Landing	9	0	-1	0x1a1eb
+253	Grove	9	8	-1	0x1a1eb
+262	Clearing	9	12	-1	0x1a1eb
+267	Forest	9	17	-1	0x1a1eb
+268	Forest	9	17	-1	0x1a1eb
+269	Forest	9	17	-1	0x1a1eb
+274	Tytan's Lair	9	25	-1	0x1a1eb
+280	Square	10	0	12	0x0
+290	Tower Bottom	10	66	12	0x0
+293	Clock Tower	10	17	12	0x0
+303	City Landing	11	0	14	0x0
+304	Field	11	2	14	0x0
+312	Cave	11	5	41	0x0
+316	Dwarf Lair	11	14	41	0x0
+319	Foyer	12	0	22	0x0
+325	Nursery	12	4	49	0x0
+332	Study	12	8	22	0x0
+338	Cave Landing	13	0	3	0x0
+339	Secret Cave	13	1	3	0x0
+352	Hidden Cave	13	4	3	0x0
+357	Palace Landing	14	0	10	0x0
+358	Outside Catacombs	14	39	10	0x0
+361	Colossus Room	14	55	43	0x0
+368	Dungeon	14	1	10	0x0
+385	Banquet Hall	14	48		
+394	Beach Landing	15	0	38	0x0
+398	Sang-Drax Lair	15	1	38	0x0
+401	Outside City	15	3	-1	0x1a1ae
+411	Council Chamber	15	12	43	0x0
+417	Otherwhere	15	26	13	0x0
+418	Vortex Entrance	16	0	32	0x0
+426	Path	16	1	32	0x0
+429	Path	16	4	32	0x0
+431	Vortex	16	12	23	0x0
+432	Circle	16	13	23	0x0
+435	Dragon Cave	17	0	7	0x0
+437	Cave Entrance	17	3	7	0x0
+440	Village	17	6	44	0x0
+445	clearing	18	0	30	0x0
+452	Burial Cave	18	3	30	0x0
+460	North Field	18	5	30	0x0
+461	South Field	18	22	30	0x0
+466	Your Ship	19	3	-1	0x1a1eb
+471	Nexus Landing	19	0	13	0x0
+472	Xar's Room	19	17	13	0x0
+479	Gateway	19	23	13	0x0
+482	Catacombs	70	0	13	0x0

@@ -11,6 +11,8 @@ Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`gam
 | `Dgate.LE`, `DgateVGA.LE` | the input files of the databases, cut out of the game's EXE; git-ignored |
 | `Dgate.asm`, `DgateVGA.asm` | full text listings; git-ignored |
 | `reversing/scripts/` | tooling, each file documents its use |
+| `reversing/analysis/object_model.md` | **objects, handlers, verbs, exits**: the tables, the attributes, and how a command runs |
+| `reversing/analysis/*.tsv` | the extracted tables, listed in `object_model.md` |
 | `reversing/analysis/names_*.tsv` | function names carried over with BinDiff, with similarity and source address |
 | `game/` | contents of the CD; git-ignored |
 
@@ -49,8 +51,17 @@ From `dgate/` in Git Bash, IDA closed (well under a minute each):
 ```
 bash reversing/scripts/create_idb.sh game/DGATE/DGATE.EXE Dgate
 bash reversing/scripts/create_idb.sh game/DGATEVGA/DGATE.EXE DgateVGA
-bash reversing/scripts/apply_to_idb.sh Dgate.idb reversing/scripts/apply_names.py --export Dgate.asm
-bash reversing/scripts/apply_to_idb.sh DgateVGA.idb reversing/scripts/apply_names.py --export DgateVGA.asm
+bash reversing/scripts/apply_to_idb.sh Dgate.idb reversing/scripts/apply_names.py
+bash reversing/scripts/apply_to_idb.sh DgateVGA.idb reversing/scripts/apply_names.py
+bash reversing/scripts/apply_to_idb.sh Dgate.idb reversing/scripts/apply_symbols.py --export Dgate.asm
+bash reversing/scripts/apply_to_idb.sh DgateVGA.idb reversing/scripts/apply_symbols.py --export DgateVGA.asm
+```
+
+To add names, edit `reversing/analysis/manual_symbols.tsv` (SVGA addresses), then regenerate the symbol tables for both databases, which finds
+the VGA addresses by itself, and repeat the last two commands:
+
+```
+python reversing/scripts/dump_tables.py
 ```
 
 The name tables were made with `bindiff.sh` and `make_bindiff_names.py`: Shannara -> Dgate -> DgateVGA. A trailing `?` marks a name that is
@@ -66,8 +77,9 @@ likely but not confirmed by reading the code. `survey_code.py` lists suspicious 
 
 ## State
 
-2,469 functions in `Dgate.idb`, all code belongs to a function; about 640 are named, mostly engine and library code. The game layer is unnamed.
-Global variables have no names yet.
+2,475 functions in `Dgate.idb`, all code belongs to a function. Named are most engine and library functions, and the game layer's
+470 object handlers (`objh_NNN`), 57 computed exits, default verb actions (`verbdef_NN_Name`), 40 timed events, object accessors and command
+processing. What the handlers do hasn't been read yet, and most global variables have no names.
 
-First landmarks: `main_` 0x1013B, a 57-entry handler table at 0x85280 (called at 0x1B127), and a table of 49 functions at 0x8C16C that is
-indexed by `id - 0x8000` (called at 0x22285).
+The text in `DGATESTR.DAT` has Shannara's format; `../shannara/reversing/scripts/shanstr.py` reads it unchanged (48 blocks, 5,450 strings).
+A message id is 0xF0BBIIII, block and index; the blocks correspond to the game's source files.

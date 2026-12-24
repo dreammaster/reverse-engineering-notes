@@ -1,0 +1,99 @@
+address	name	comment
+0x13740	object_get_name	
+0x137c8	object_get_desc	
+0x13854	object_get_data_ptr	
+0x13896	object_attr_locate	
+0x1393b	object_set_attr	
+0x13965	object_clear_attr	
+0x1398e	object_get_location	
+0x139e7	object_set_location	
+0x13a38	object_get_slot	which of the parent's child lists the object is in
+0x13a8e	object_set_slot	
+0x13af0	object_get_list_head	
+0x13b94	object_set_list_head	
+0x13c1c	object_get_next_sibling	
+0x13c70	object_set_next_sibling	
+0x13cbf	object_get_size	
+0x13d17	object_set_size	
+0x13d68	object_get_points	
+0x13dc0	object_set_points	
+0x13e11	object_get_capacity	(obj, slot)
+0x13e61	object_set_capacity	
+0x13ebc	object_get_icon	picture id, file<<8 | entry
+0x13f30	object_set_icon	
+0x13f98	object_get_default_verb	
+0x14008	object_set_default_verb	
+0x14074	object_get_verb_menu	pointer to a 0-terminated list of verb ids
+0x140e6	room_get_exit_count	
+0x14122	room_get_first_exit	
+0x14170	object_get_handler_index	
+0x141d3	random_pick	(u32 *array, count)
+0x14218	write_array	
+0x14b5b	object_check_capacity	(obj, parent, slot): 0 fits, 1 too full, 2 parent is inside obj
+0x14bcf	object_move	(obj, parent, slot)
+0x14cbc	object_parent_is	
+0x14cce	object_parent_slot_is	(obj, parent, slot); slot < 0 = any
+0x14d03	object_is_inside	(obj, ancestor)
+0x14d11	walk_object_tree?	
+0x14e98	run_command	(verb, direct object, indirect object)
+0x150ac	process_command	
+0x15af3	print_obj	(format, obj, verb...); format & 7: 2 the, 3 a/some, 4 he, 5 his, 6 him, 7 himself; 0x10 capitalise
+0x17241	object_contents_visible	(obj, slot)
+0x172eb	object_contents_reachable	(obj, slot)
+0x1758e	get_room_pic_id	
+0x17679	get_exit_directions	bit mask, see direction_bits
+0x1809d	run_verb_prehandler	
+0x180ee	run_default_verb_handler	
+0x18113	verb_get_name	
+0x1813b	object_get_display_name	
+0x190c5	go_to_room	
+0x1907a	describe_room	handler phase 8, 9, 10, 11 or 12, see object_model.md
+0x19695	go_direction	
+0x19881	add_score	(points, leading space, new line)
+0x198c8	move_to_player	
+0x1a2bc	set_room_music	
+0x1b11a	call_exit_handler	(index, mode)
+0x1b133	object_get_computed_name	(obj, what)
+0x1b163	call_object_handler	(obj, phase)
+0x1b66b	light_source_callback	attribute 12
+0x1b6a6	update_room_light	
+0x1da63	draw_map	
+0x1e165	verb_menu_remove	(obj, verb)
+0x1e190	verb_menu_clear	
+0x1e1a6	verb_menu_add	(obj, verb)
+0x1c2f0	serialize_state?	
+0x22278	get_id_string_or_function?	
+0x108a3	party_contains?	(obj)
+0x108d4	party_add?	(obj)
+0x10928	party_remove?	(obj)
+0x13486	event_remove	(event id)
+0x13507	event_pending	(event id)
+0x1353b	event_time_left	(event id); 0x7FFF if not pending
+0x1d2e8	map_direction_steps	8 x {direction, dx, dy}
+0x84049	skip_time_once	
+0x8404a	event_count	
+0x8404e	event_current	
+0x84080	command_depth	
+0x84156	current_room	
+0x84158	actor	the object that executes the command
+0x8415b	turn_count	
+0x8416b	score	
+0x8416f	player_obj	the object the player is at the moment
+0x84171	player_body?	
+0x846ca	follower_obj	moves with the player, gets phase 0x1A
+0x9bf98	events	{u8 id; s16 time left}
+0x9cecc	current_verb	
+0x9cec4	input_verb	
+0x9ced0	start_room?	
+0x9ced2	input_iobj	
+0x9ced4	input_dobj	
+0x9ced6	previous_room	
+0x9ceda	current_iobj	
+0x9cedc	current_dobj	
+0x9cede	exit_direction	
+0x9c8f0	iobj_type	
+0x9c8f4	dobj_type	
+0x9d080	object_name_pool?	
+0x13418	event_set	(event id, turns); replaces a pending one
+0x133fa	event_clear_all	
+0x19a7e	fire_timed_event	(event id, arg)

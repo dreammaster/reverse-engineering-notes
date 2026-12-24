@@ -1,0 +1,780 @@
+address	name	comment
+0x108a3	party_contains?	(obj)
+0x108d4	party_add?	(obj)
+0x10928	party_remove?	(obj)
+0x133fa	event_clear_all	
+0x13418	event_set	(event id, turns); replaces a pending one
+0x13486	event_remove	(event id)
+0x13507	event_pending	(event id)
+0x1353b	event_time_left	(event id); 0x7FFF if not pending
+0x13740	object_get_name	
+0x137c8	object_get_desc	
+0x13854	object_get_data_ptr	
+0x13896	object_attr_locate	
+0x1393b	object_set_attr	
+0x13965	object_clear_attr	
+0x1398e	object_get_location	
+0x139e7	object_set_location	
+0x13a38	object_get_slot	which of the parent's child lists the object is in
+0x13a8e	object_set_slot	
+0x13af0	object_get_list_head	
+0x13b94	object_set_list_head	
+0x13c1c	object_get_next_sibling	
+0x13c70	object_set_next_sibling	
+0x13cbf	object_get_size	
+0x13d17	object_set_size	
+0x13d68	object_get_points	
+0x13dc0	object_set_points	
+0x13e11	object_get_capacity	(obj, slot)
+0x13e61	object_set_capacity	
+0x13ebc	object_get_icon	picture id, file<<8 | entry
+0x13f30	object_set_icon	
+0x13f98	object_get_default_verb	
+0x14008	object_set_default_verb	
+0x14074	object_get_verb_menu	pointer to a 0-terminated list of verb ids
+0x140e6	room_get_exit_count	
+0x14122	room_get_first_exit	
+0x14170	object_get_handler_index	
+0x141d3	random_pick	(u32 *array, count)
+0x14218	write_array	
+0x14b5b	object_check_capacity	(obj, parent, slot): 0 fits, 1 too full, 2 parent is inside obj
+0x14bcf	object_move	(obj, parent, slot)
+0x14cbc	object_parent_is	
+0x14cce	object_parent_slot_is	(obj, parent, slot); slot < 0 = any
+0x14d03	object_is_inside	(obj, ancestor)
+0x14d11	walk_object_tree?	
+0x14e98	run_command	(verb, direct object, indirect object)
+0x150ac	process_command	
+0x15af3	print_obj	(format, obj, verb...); format & 7: 2 the, 3 a/some, 4 he, 5 his, 6 him, 7 himself; 0x10 capitalise
+0x16910	save_regions	see object_model.md
+0x16ff8	save_region_count	see object_model.md
+0x16ffc	room_pics	see object_model.md
+0x171f4	direction_bits	see object_model.md
+0x17241	object_contents_visible	(obj, slot)
+0x172eb	object_contents_reachable	(obj, slot)
+0x1758e	get_room_pic_id	
+0x17679	get_exit_directions	bit mask, see direction_bits
+0x179a9	verb_table	see object_model.md
+0x17ded	verb_defaults	see object_model.md
+0x1809d	run_verb_prehandler	
+0x180ee	run_default_verb_handler	
+0x18113	verb_get_name	
+0x1813b	object_get_display_name	
+0x18d8e	objh_001	object handler, called with the phase; 1:you
+0x18ea8	objh_081	object handler, called with the phase; 84:door
+0x1907a	describe_room	handler phase 8, 9, 10, 11 or 12, see object_model.md
+0x190c5	go_to_room	
+0x19695	go_direction	
+0x19881	add_score	(points, leading space, new line)
+0x198c8	move_to_player	
+0x19a7e	fire_timed_event	(event id, arg)
+0x1a17b	room_music_066	chooses the music of room 66:Ship Deck, 87:Wizard Quarters, 71:Galley, 77:Storage Room
+0x1a1ae	room_music_401	chooses the music of room 401:Outside City
+0x1a1eb	room_music_466	chooses the music of room 466:Your Ship, 201:Elf Landing, 202:Clearing, 208:Kitchen, 217:Ledge, 233:Campsite, 221:Maw, 251:Citadel Landing, 246:Outside Citadel, 253:Grove, 262:Clearing, 267:Forest, 268:Forest, 269:Forest, 274:Tytan's Lair, 244:Citadel
+0x1a2bc	set_room_music	
+0x1a30f	object_type_info	see object_model.md
+0x1a31d	attribute_defs	see object_model.md
+0x1a38b	object_table	see object_model.md
+0x1ad0e	object_count	see object_model.md
+0x1ad12	exit_table	see object_model.md
+0x1b11a	call_exit_handler	(index, mode)
+0x1b133	object_get_computed_name	(obj, what)
+0x1b163	call_object_handler	(obj, phase)
+0x1b66b	light_source_callback	attribute 12
+0x1b6a6	update_room_light	
+0x1c2f0	serialize_state?	
+0x1d2e8	map_direction_steps	8 x {direction, dx, dy}
+0x1da63	draw_map	
+0x1e165	verb_menu_remove	(obj, verb)
+0x1e190	verb_menu_clear	
+0x1e1a6	verb_menu_add	(obj, verb)
+0x22278	get_id_string_or_function?	
+0x23abc	verbdef_17_unlisted	default action of verb 17
+0x23ae6	verbdef_16_Wait	default action of verb 16:Wait
+0x23b6b	verbdef_05_Close	default action of verb 5:Close
+0x23cd4	verbdef_10_Give	default action of verb 10:Give
+0x23d93	verbdef_07_Look	default action of verb 7:Look
+0x23dab	verbdef_03_Look_at	default action of verb 3:Look at, 3:Look at
+0x23ff9	verbdef_04_Open	default action of verb 4:Open
+0x2441c	verbdef_02_Put	default action of verb 2:Put
+0x247c3	verbdef_01_Take	default action of verb 1:Take
+0x24969	verbdef_06_Talk_to	default action of verb 6:Talk to
+0x249bd	verbdef_08_Climb	default action of verb 8:Climb
+0x249e4	verbdef_09_Enter	default action of verb 9:Enter, 86:Go thru
+0x249ff	verbdef_11_Go_to	default action of verb 11:Go to
+0x24a2d	verbdef_14_Read	default action of verb 14:Read
+0x24a48	verbdef_15_Remove	default action of verb 15:Remove
+0x24ae6	verbdef_18_Wear	default action of verb 18:Wear
+0x24caf	verbdef_30_Use_Magic_on	default action of verb 30:Use Magic on
+0x24cdb	verbdef_20_Listen	default action of verb 20:Listen
+0x24cf9	verbdef_19_Fix	default action of verb 19:Fix
+0x24d34	verbdef_21_Sit_on	default action of verb 21:Sit on
+0x24d52	verbdef_22_Kick	default action of verb 22:Kick
+0x24d70	verbdef_23_Push	default action of verb 23:Push
+0x24d8e	verbdef_27_Pull	default action of verb 27:Pull
+0x24dc5	verbdef_24_Light	default action of verb 24:Light
+0x24de3	verbdef_25_Put_out	default action of verb 25:Put out
+0x24e01	verbdef_28_Eat	default action of verb 28:Eat
+0x24e1f	verbdef_26_Exit	default action of verb 26:Exit
+0x24e3d	verbdef_29_Turn	default action of verb 29:Turn, 54:Twist
+0x24e5b	verbdef_31_Cast_Identify_on	default action of verb 31:Cast Identify on
+0x24e92	verbdef_32_Cast_Heat_on	default action of verb 32:Cast Heat on
+0x24f16	verbdef_33_Cast_Cold_on	default action of verb 33:Cast Cold on
+0x24f8f	verbdef_34_Cast_Rune_Transfer_on	default action of verb 34:Cast Rune Transfer on
+0x24fad	verbdef_35_Cast_Create_Reality_Pocket_on	default action of verb 35:Cast Create Reality Pocket on
+0x24fe4	verbdef_36_Cast_Create_Shroud_of_Darkness_on	default action of verb 36:Cast Create Shroud of Darkness on
+0x2501b	verbdef_38_Cast_Motion_on	default action of verb 38:Cast Motion on
+0x25052	verbdef_37_Cast_Swap_on	default action of verb 37:Cast Swap on
+0x25089	verbdef_39_Cast_Transportation_on	default action of verb 39:Cast Transportation on
+0x250c0	verbdef_40_Cast_Possession_on	default action of verb 40:Cast Possession on
+0x250f7	verbdef_42_Cast_Hunger_on	default action of verb 42:Cast Hunger on
+0x251ac	verbdef_43_Cast_Unravel_Illusion_on	default action of verb 43:Cast Unravel Illusion on
+0x251ca	verbdef_44_Cast_Resurrection_on	default action of verb 44:Cast Resurrection on
+0x25233	verbdef_45_Cast_Self_Immolation_on	default action of verb 45:Cast Self-Immolation on
+0x25251	verbdef_46_Cast_Null_Water_on	default action of verb 46:Cast Null Water on
+0x25288	verbdef_47_Use_Magic_on	default action of verb 47:Use Magic on
+0x25302	verbdef_41_Cast_Ward_on	default action of verb 41:Cast Ward on
+0x2530c	verbdef_48_Lift	default action of verb 48:Lift
+0x2533e	verbdef_49_Activate	default action of verb 49:Activate
+0x2535c	verbdef_50_Wake	default action of verb 50:Wake
+0x2537f	verbdef_51_Follow	default action of verb 51:Follow
+0x253a2	verbdef_52_Break	default action of verb 52:Break, 66:Crush
+0x253c5	verbdef_53_Jiggle	default action of verb 53:Jiggle, 56:Shake
+0x253e3	verbdef_55_Use	default action of verb 55:Use
+0x25401	verbdef_57_Tilt	default action of verb 57:Tilt
+0x2541f	verbdef_58_Apply	default action of verb 58:Apply
+0x2546a	verbdef_59_Unlock	default action of verb 59:Unlock
+0x254a1	verbdef_60_Get_on	default action of verb 60:Get on
+0x254bf	verbdef_61_Show	default action of verb 61:Show
+0x254f6	verbdef_63_Throw	default action of verb 63:Throw
+0x25528	verbdef_62_Drop	default action of verb 62:Drop
+0x25532	verbdef_64_Tie	default action of verb 64:Tie
+0x25564	verbdef_65_Swing	default action of verb 65:Swing
+0x2556e	verbdef_68_Throw	default action of verb 68:Throw
+0x255a0	verbdef_67_Smell	default action of verb 67:Smell
+0x255d7	verbdef_69_Take	default action of verb 69:Take
+0x2560e	verbdef_70_Cut	default action of verb 70:Cut
+0x25640	verbdef_71_Jump	default action of verb 71:Jump
+0x2565e	verbdef_73_Bark	default action of verb 73:Bark
+0x25686	verbdef_72_Touch	default action of verb 72:Touch
+0x256f3	verbdef_87_Drink	default action of verb 87:Drink, 74:Drink
+0x25711	verbdef_75_Tighten	default action of verb 75:Tighten
+0x2574d	verbdef_76_Loosen	default action of verb 76:Loosen
+0x25789	verbdef_77_Transfer	default action of verb 77:Transfer
+0x257ff	verbdef_78_Shoot	default action of verb 78:Shoot
+0x2587a	verbdef_79_Search	default action of verb 79:Search
+0x25898	verbdef_80_Move	default action of verb 80:Move
+0x258bb	verbdef_81_Attack	default action of verb 81:Attack
+0x258d9	verbdef_82_Strip	default action of verb 82:Strip
+0x258f7	verbdef_83_Pet	default action of verb 83:Pet
+0x25915	verbdef_84_Knead	default action of verb 84:Knead
+0x25933	verbdef_85_Make	default action of verb 85:Make
+0x25991	objh_040	object handler, called with the phase; 43:Drevlin Landing
+0x259e6	objh_041	object handler, called with the phase; 44:Jarre's Room
+0x25b2f	objh_042	object handler, called with the phase; 45:zinger control
+0x25bde	objh_043	object handler, called with the phase; 46:levers
+0x25cf9	objh_044	object handler, called with the phase; 47:bed
+0x25e63	objh_045	object handler, called with the phase; 48:chair
+0x25fc4	objh_046	object handler, called with the phase; 49:Jarre
+0x26177	objh_047	object handler, called with the phase; 50:bread loaf
+0x2628d	objh_048	object handler, called with the phase; 51:bread slice
+0x26411	objh_049	object handler, called with the phase; 52:cupboard
+0x2646f	objh_050	object handler, called with the phase; 53:counter
+0x2661f	objh_051	object handler, called with the phase; 54:jar of marmalade
+0x2697c	objh_052	object handler, called with the phase; 55:elbow pipe
+0x26a8f	objh_053	object handler, called with the phase; 56:white shirt
+0x26c3d	objh_054	object handler, called with the phase; 57:black shirt
+0x26f65	objh_055	object handler, called with the phase; 58:Statue Room
+0x27001	objh_056	object handler, called with the phase; 59:statue
+0x27136	objh_058	object handler, called with the phase; 61:Air Seal Piece
+0x271ed	objh_059	object handler, called with the phase; 62:coffins
+0x27372	objh_060	object handler, called with the phase; 63:rune
+0x27406	objh_002	object handler, called with the phase; 3:Connecting Room
+0x27675	objh_003	object handler, called with the phase; 4:Control Room
+0x277b7	objh_007	object handler, called with the phase; 8:compartment
+0x2798a	objh_026	object handler, called with the phase; 29:iron ore
+0x27ba8	objh_004	object handler, called with the phase; 5:digger
+0x27c22	objh_005	object handler, called with the phase; 6:controls
+0x27d72	objh_006	object handler, called with the phase; 7:Kicksey-Winsey
+0x27e2c	objh_008	object handler, called with the phase; 9:rock
+0x27ea1	objh_009	object handler, called with the phase; 10:tunnel
+0x281b3	objh_010	object handler, called with the phase; 11:Limbeck's Study
+0x28318	objh_011	object handler, called with the phase; 12:desk
+0x283ab	objh_012	object handler, called with the phase; 13:long pipe
+0x284de	objh_013	object handler, called with the phase; 14:candle
+0x2861c	objh_015	object handler, called with the phase; 16:parchment
+0x28771	objh_014	object handler, called with the phase; 15:parchment
+0x289f9	objh_016	object handler, called with the phase; 17:Limbeck
+0x28c8c	objh_017	object handler, called with the phase; 18:parchments
+0x28ce5	objh_018	object handler, called with the phase; 19:tunnel, 20:tunnel, 21:tunnel
+0x28e11	objh_019	object handler, called with the phase; 22:ink jug
+0x2903f	objh_020	object handler, called with the phase; 23:cork
+0x2927a	objh_021	object handler, called with the phase; 24:candle holder
+0x295f1	objh_022	object handler, called with the phase; 25:Valve Room
+0x2979d	objh_023	object handler, called with the phase; 26:stool
+0x2988d	objh_024	object handler, called with the phase; 27:old dwarf
+0x29b33	objh_025	object handler, called with the phase; 28:elbow pipe
+0x29c45	objh_027	object handler, called with the phase; 30:broken pipe
+0x29f2f	objh_028	object handler, called with the phase; 31:pipes
+0x29fa5	objh_029	object handler, called with the phase; 32:valve
+0x2a101	objh_030	object handler, called with the phase; 33:box
+0x2a198	objh_031	object handler, called with the phase; 34:elbow pipe
+0x2a324	objh_032	object handler, called with the phase; 35:Dock
+0x2a48e	objh_033	object handler, called with the phase; 36:sleeping dwarf
+0x2a617	objh_034	object handler, called with the phase; 37:glowing figure
+0x2a737	objh_035	object handler, called with the phase; 38:elf ship
+0x2a827	objh_036	object handler, called with the phase; 39:panel
+0x2a9e0	objh_037	object handler, called with the phase; 40:gauge
+0x2aa26	objh_038	object handler, called with the phase; 41:sensor
+0x2ac41	objh_039	object handler, called with the phase; 42:alarm
+0x2aca8	objh_062	object handler, called with the phase; 65:zingers
+0x2ad3b	objh_061	object handler, called with the phase; 64:poles
+0x2add1	exit_fn_00	computed exit; 4:Control Room e
+0x2ade0	exit_fn_01	computed exit; 35:Dock n
+0x2ae24	objname_036	computed name of object 36:sleeping dwarf
+0x2ae46	objname_030	computed name of object 30:broken pipe
+0x2ae63	event_01	timed event 1
+0x2af56	objh_063	object handler, called with the phase; 66:Ship Deck
+0x2b03c	objh_064	object handler, called with the phase; 67:rope ladder
+0x2b097	objh_065	object handler, called with the phase; 68:stairs
+0x2b1f0	objh_067	object handler, called with the phase; 70:angry dwarves
+0x2b283	objh_066	object handler, called with the phase; 69:escaping elves
+0x2b3e3	objh_068	object handler, called with the phase; 71:Galley
+0x2b59e	objh_069	object handler, called with the phase; 72:slaves
+0x2b667	objh_070	object handler, called with the phase; 73:Duke
+0x2b864	objh_071	object handler, called with the phase; 74:ring
+0x2b8d1	objh_072	object handler, called with the phase; 75:seats
+0x2b993	objh_073	object handler, called with the phase; 76:oars
+0x2ba14	objh_074	object handler, called with the phase; 77:Storage Room
+0x2ba81	objh_075	object handler, called with the phase; 78:portholes
+0x2bb05	objh_076	object handler, called with the phase; 79:supplies
+0x2bc13	objh_077	object handler, called with the phase; 80:strongbox
+0x2bf44	objh_078	object handler, called with the phase; 81:lock
+0x2c137	objh_079	object handler, called with the phase; 82:box
+0x2c45d	objh_080	object handler, called with the phase; 83:zinger
+0x2cca6	objh_082	object handler, called with the phase; 85:jewel sack
+0x2cecb	objh_083	object handler, called with the phase; 86:T pipe
+0x2d05e	objh_084	object handler, called with the phase; 87:Wizard Quarters
+0x2d139	objh_085	object handler, called with the phase; 88:figurines
+0x2d23d	objh_086	object handler, called with the phase; 89:wine jug
+0x2d351	objh_087	object handler, called with the phase; 90:ship wizard
+0x2d425	objh_088	object handler, called with the phase; 91:furniture
+0x2d52e	objh_089	object handler, called with the phase; 92:wizard stuff
+0x2d5a3	exit_fn_06	computed exit; 77:Storage Room e
+0x2d5f1	exit_fn_03	computed exit; 66:Ship Deck up
+0x2d642	exit_fn_04	computed exit; 66:Ship Deck n
+0x2d654	exit_fn_02	computed exit; 66:Ship Deck s
+0x2d6c1	exit_fn_05	computed exit; 71:Galley w
+0x2d70d	event_03	timed event 3
+0x2d785	event_04	timed event 4
+0x2d7eb	event_38	timed event 38
+0x2d7ff	objh_090	object handler, called with the phase; 93:Castle Landing
+0x2d8a1	objh_091	object handler, called with the phase; 94:Castle Gate
+0x2d8e9	objh_092	object handler, called with the phase; 95:guards
+0x2da8c	objh_093	object handler, called with the phase; 96:castle
+0x2db2b	objh_094	object handler, called with the phase; 97:path
+0x2dd2a	objh_095	object handler, called with the phase; 98:trees
+0x2df93	objh_096	object handler, called with the phase; 99:gate
+0x2e0a2	objh_097	object handler, called with the phase; 100:Castle Wall
+0x2e11a	objh_098	object handler, called with the phase; 101:window
+0x2e2d5	objh_099	object handler, called with the phase; 102:shutter
+0x2e56a	objh_100	object handler, called with the phase; 103:bar
+0x2e6fb	objh_101	object handler, called with the phase; 104:shear
+0x2e7eb	objh_102	object handler, called with the phase; 105:Trian's Room
+0x2e868	objh_103	object handler, called with the phase; 106:tapestry
+0x2eaaa	objh_104	object handler, called with the phase; 107:furniture
+0x2eb46	objh_105	object handler, called with the phase; 108:books
+0x2ec7b	objh_106	object handler, called with the phase; 109:book, 110:book
+0x2ed53	objh_107	object handler, called with the phase; 111:Cell
+0x2ee5e	objh_108	object handler, called with the phase; 112:bench
+0x2ef5d	objh_109	object handler, called with the phase; 113:wizard
+0x2f25b	objh_110	object handler, called with the phase; 114:glowlamp
+0x2f435	objh_111	object handler, called with the phase; 115:bars
+0x2f485	exit_fn_07	computed exit; 94:Castle Gate n
+0x2f4b5	exit_fn_08	computed exit; 94:Castle Gate w
+0x2f4eb	exit_fn_09	computed exit; 100:Castle Wall n
+0x2f54f	exit_fn_10	computed exit; 105:Trian's Room w
+0x2f58f	event_02	timed event 2
+0x2f644	objh_112	object handler, called with the phase; 116:Hand Hall
+0x2f6b3	objh_114	object handler, called with the phase; 118:salve
+0x2fa5e	objh_146	object handler, called with the phase; 151:guard
+0x2fb27	objh_113	object handler, called with the phase; 117:
+0x2fca6	objh_115	object handler, called with the phase; 119:bloodstone hand
+0x2fcf4	objh_116	object handler, called with the phase; 120:umber hand
+0x2fd42	objh_117	object handler, called with the phase; 121:yew hand
+0x2fd90	objh_118	object handler, called with the phase; 122:topaz hand
+0x2fdde	objh_119	object handler, called with the phase; 123:hyacinth hand
+0x2fe2c	objh_120	object handler, called with the phase; 124:emerald hand
+0x2fe7a	objh_121	object handler, called with the phase; 125:iron hand
+0x2fec8	objh_122	object handler, called with the phase; 126:marble hand
+0x2ff16	objh_123	object handler, called with the phase; 127:opal hand
+0x2ff64	objh_124	object handler, called with the phase; 128:diamond hand
+0x2ffb2	objh_125	object handler, called with the phase; 129:ruby hand
+0x30017	objh_126	object handler, called with the phase; 130:door
+0x300a2	objh_127	object handler, called with the phase; 131:door
+0x301b5	objh_128	object handler, called with the phase; 132:lock
+0x302a1	objh_129	object handler, called with the phase; 133:Crystal Room
+0x30325	objh_130	object handler, called with the phase; 134:statue
+0x30587	objh_131	object handler, called with the phase; 135:gem
+0x30600	objh_132	object handler, called with the phase; 136:field
+0x306af	objh_133	object handler, called with the phase; 137:necklace
+0x30f08	objh_134	object handler, called with the phase; 138:Initiate Room
+0x30f61	objh_135	object handler, called with the phase; 139:window
+0x310f3	objh_136	object handler, called with the phase; 140:shutter
+0x31338	objh_137	object handler, called with the phase; 141:table
+0x3149e	objh_138	object handler, called with the phase; 142:floating continent
+0x31548	objh_139	object handler, called with the phase; 143:Treasure Room
+0x315ea	objh_140	object handler, called with the phase; 144:platform
+0x31670	objh_141	object handler, called with the phase; 145:pedestal
+0x31721	objh_057	object handler, called with the phase; 60:crystal globe
+0x3190f	objh_142	object handler, called with the phase; 146:book of Pryan
+0x31ad8	objh_143	object handler, called with the phase; 147:handbook, 148:handbook
+0x31c1d	objh_145	object handler, called with the phase; 150:treasure
+0x31c42	objh_144	object handler, called with the phase; 149:treasure
+0x31d0a	exit_fn_12	computed exit; 116:Hand Hall s
+0x31d41	exit_fn_14	computed exit; 143:Treasure Room s
+0x31d6a	exit_fn_11	computed exit; 116:Hand Hall n
+0x31d85	exit_fn_13	computed exit; 116:Hand Hall ne
+0x31da0	objname_117	computed name of object 117:
+0x32044	event_09	timed event 9
+0x32058	event_37	timed event 37
+0x321a9	objh_147	object handler, called with the phase; 152:Plaza
+0x325c8	objh_175	object handler, called with the phase; 181:street rat
+0x32a85	objh_173	object handler, called with the phase; 179:doll
+0x32cbd	objh_148	object handler, called with the phase; 153:alley
+0x32cf9	objh_184	object handler, called with the phase; 190:statue
+0x32d7d	objh_183	object handler, called with the phase; 189:window
+0x32e39	objh_182	object handler, called with the phase; 188:Skurvash
+0x32ec3	objh_149	object handler, called with the phase; 154:brotherhood tower
+0x32f4d	objh_150	object handler, called with the phase; 155:tavern
+0x32ff2	objh_151	object handler, called with the phase; 156:sign
+0x3308f	objh_152	object handler, called with the phase; 157:buildings
+0x33132	objh_153	object handler, called with the phase; 158:Outside House
+0x3318b	objh_154	object handler, called with the phase; 159:door
+0x33309	objh_155	object handler, called with the phase; 160:lock
+0x33461	objh_156	object handler, called with the phase; 161:house
+0x3356a	objh_157	object handler, called with the phase; 162:Merchant House
+0x3362f	objh_158	object handler, called with the phase; 163:fireplace
+0x336c2	objh_159	object handler, called with the phase; 164:clock
+0x337b6	objh_162	object handler, called with the phase; 167:amulet
+0x339a7	objh_160	object handler, called with the phase; 165:poetry book
+0x33a4a	objh_161	object handler, called with the phase; 166:portrait
+0x33d50	objh_163	object handler, called with the phase; 168:hidden compartment
+0x33e75	objh_164	object handler, called with the phase; 169:journal, 170:journal
+0x33f89	objh_165	object handler, called with the phase; 171:Tavern
+0x34078	objh_166	object handler, called with the phase; 172:bar
+0x34162	objh_167	object handler, called with the phase; 173:bartender
+0x343f6	objh_168	object handler, called with the phase; 174:Hugh
+0x346a4	objh_171	object handler, called with the phase; 177:toughs
+0x3473b	objh_169	object handler, called with the phase; 175:tables
+0x34836	objh_170	object handler, called with the phase; 176:money
+0x34993	objh_172	object handler, called with the phase; 178:Alley
+0x34b11	objh_174	object handler, called with the phase; 180:net
+0x34c9e	objh_176	object handler, called with the phase; 182:Rat Lair
+0x34d85	objh_177	object handler, called with the phase; 183:trash
+0x34dfa	objh_178	object handler, called with the phase; 184:junk
+0x34e83	objh_179	object handler, called with the phase; 185:prybar
+0x34ecf	objh_180	object handler, called with the phase; 186:lockpick
+0x3595f	objh_181	object handler, called with the phase; 187:paper
+0x35a46	exit_fn_17	computed exit; 178:Alley nw
+0x35a59	exit_fn_18	computed exit; 178:Alley w
+0x35a74	exit_fn_15	computed exit; 158:Outside House e
+0x35a8f	exit_fn_16	computed exit; 162:Merchant House n
+0x35ada	objname_181	computed name of object 181:street rat
+0x35b20	event_05	timed event 5
+0x35c47	event_06	timed event 6
+0x35dbe	event_07	timed event 7
+0x35e50	event_08	timed event 8
+0x35e8e	objh_195	object handler, called with the phase; 201:Elf Landing
+0x35f3b	objh_196	object handler, called with the phase; 202:Clearing
+0x36065	objh_197	object handler, called with the phase; 203:far tree
+0x36124	objh_198	object handler, called with the phase; 204:garden
+0x36256	objh_199	object handler, called with the phase; 205:bushes
+0x3631f	objh_200	object handler, called with the phase; 206:clothes line
+0x36807	objh_201	object handler, called with the phase; 207:branch
+0x36929	objh_211	object handler, called with the phase; 217:Ledge
+0x36a1b	objh_212	object handler, called with the phase; 218:children
+0x36ae0	objh_213	object handler, called with the phase; 219:elf prince
+0x37595	objh_214	object handler, called with the phase; 220:Maw
+0x37659	objh_202	object handler, called with the phase; 208:Kitchen
+0x37852	objh_203	object handler, called with the phase; 209:cook
+0x3796e	objh_204	object handler, called with the phase; 210:serving girl
+0x37a07	objh_205	object handler, called with the phase; 211:elf child
+0x37bed	objh_206	object handler, called with the phase; 212:insect
+0x37c94	objh_207	object handler, called with the phase; 213:counter
+0x37d09	objh_208	object handler, called with the phase; 214:dough
+0x37dbc	objh_209	object handler, called with the phase; 215:broken doll
+0x37e42	objh_210	object handler, called with the phase; 216:oven
+0x38015	objh_215	object handler, called with the phase; 221:Maw
+0x3813f	objh_216	object handler, called with the phase; 222:ledge
+0x3819b	objh_217	object handler, called with the phase; 223:corpse
+0x382ec	objh_218	object handler, called with the phase; 224:toadstools
+0x38362	objh_219	object handler, called with the phase; 225:toadstools
+0x3842e	objh_220	object handler, called with the phase; 226:arrow
+0x385fe	objh_221	object handler, called with the phase; 227:web
+0x38717	objh_222	object handler, called with the phase; 228:spider
+0x3889d	objh_223	object handler, called with the phase; 229:pod
+0x38991	objh_224	object handler, called with the phase; 230:pod
+0x38af1	objh_225	object handler, called with the phase; 231:hive
+0x38beb	objh_226	object handler, called with the phase; 232:gold staff
+0x38de2	objh_227	object handler, called with the phase; 233:Campsite
+0x38f71	objh_228	object handler, called with the phase; 234:campfire
+0x39086	objh_229	object handler, called with the phase; 235:human princess
+0x3966b	objh_230	object handler, called with the phase; 236:gold sword
+0x396d6	objh_231	object handler, called with the phase; 237:flute
+0x39734	objh_237	object handler, called with the phase; 243:ember
+0x39867	objh_234	object handler, called with the phase; 240:hive
+0x398ac	objh_235	object handler, called with the phase; 241:twigs
+0x398f1	objh_236	object handler, called with the phase; 242:moss
+0x39936	exit_fn_21	computed exit; 202:Clearing e
+0x39963	exit_fn_20	computed exit; 202:Clearing n
+0x39a49	event_10	timed event 10
+0x39ad2	event_11	timed event 11
+0x39c37	event_12	timed event 12
+0x3a068	event_13	timed event 13
+0x3a112	event_14	timed event 14
+0x3a20d	objh_192	object handler, called with the phase; 198:Dragon Lair
+0x3a2e3	objh_193	object handler, called with the phase; 199:dragon
+0x3a3eb	objh_194	object handler, called with the phase; 200:Zifnab
+0x3a6e1	objh_233	object handler, called with the phase; 239:black disk
+0x3a9b6	objh_232	object handler, called with the phase; 238:white disk
+0x3ab10	objh_185	object handler, called with the phase; 191:Garden
+0x3ab69	objh_187	object handler, called with the phase; 193:blue flowers
+0x3ace3	objh_186	object handler, called with the phase; 192:blue flowers
+0x3ad96	objh_188	object handler, called with the phase; 194:yellow flowers
+0x3af59	objh_189	object handler, called with the phase; 195:yellow flowers
+0x3b0af	objh_190	object handler, called with the phase; 196:yellow petals
+0x3b16d	objh_191	object handler, called with the phase; 197:flowers
+0x3b27d	exit_fn_19	computed exit; 191:Garden s
+0x3b345	objh_245	object handler, called with the phase; 251:Citadel Landing
+0x3b42f	objh_238	object handler, called with the phase; 244:Citadel
+0x3b501	objh_239	object handler, called with the phase; 245:Fire Seal Piece
+0x3b59b	objh_240	object handler, called with the phase; 246:Outside Citadel
+0x3b5f4	objh_241	object handler, called with the phase; 247:citadel door
+0x3b791	objh_242	object handler, called with the phase; 248:hammer recess
+0x3b7f1	objh_243	object handler, called with the phase; 249:staff recess
+0x3b86f	objh_244	object handler, called with the phase; 250:sword recess
+0x3b8cf	objh_246	object handler, called with the phase; 252:pink plant
+0x3b94e	objh_247	object handler, called with the phase; 253:Grove
+0x3ba51	objh_248	object handler, called with the phase; 254:tree
+0x3ba93	objh_249	object handler, called with the phase; 255:citadel
+0x3bb43	objh_250	object handler, called with the phase; 256:animal
+0x3bd53	objh_251	object handler, called with the phase; 257:nut
+0x3bded	objh_252	object handler, called with the phase; 258:shell
+0x3bf0e	objh_253	object handler, called with the phase; 259:
+0x3c30c	objh_254	object handler, called with the phase; 260:nut
+0x3c448	objh_255	object handler, called with the phase; 261:nut meat
+0x3c4e3	objh_256	object handler, called with the phase; 262:Clearing
+0x3c62c	objh_257	object handler, called with the phase; 263:stump
+0x3c7d8	objh_258	object handler, called with the phase; 264:branch
+0x3c85d	objh_259	object handler, called with the phase; 265:forest
+0x3c8c8	objh_260	object handler, called with the phase; 266:tytans
+0x3cc4d	objh_261	object handler, called with the phase; 267:Forest
+0x3cccc	objh_262	object handler, called with the phase; 268:Forest
+0x3cd3e	objh_263	object handler, called with the phase; 269:Forest
+0x3cd97	objh_264	object handler, called with the phase; 270:tree
+0x3ce10	objh_267	object handler, called with the phase; 273:herbs
+0x3ce35	objh_265	object handler, called with the phase; 271:vines
+0x3d10d	objh_266	object handler, called with the phase; 272:dwarf girl
+0x3d233	objh_268	object handler, called with the phase; 274:Tytan's Lair
+0x3d2ff	objh_269	object handler, called with the phase; 275:tree
+0x3d375	objh_270	object handler, called with the phase; 276:branch
+0x3d3cc	objh_271	object handler, called with the phase; 277:high branch
+0x3d43d	objh_272	object handler, called with the phase; 278:crystal fragment, 279:crystal fragment
+0x3d5cd	objname_259	computed name of object 259:
+0x3d5f8	exit_fn_25	computed exit; 267:Forest n
+0x3d61c	exit_fn_24	computed exit; 262:Clearing n
+0x3d676	exit_fn_23	computed exit; 262:Clearing s
+0x3d6b3	exit_fn_22	computed exit; 246:Outside Citadel s
+0x3d6e0	event_15	timed event 15
+0x3d788	event_16	timed event 16
+0x3d7a6	event_17	timed event 17
+0x3d8fe	event_18	timed event 18
+0x3d9c7	objh_312	object handler, called with the phase; 319:Foyer
+0x3da51	objh_313	object handler, called with the phase; 320:dead butler
+0x3dc06	objh_314	object handler, called with the phase; 321:silver key
+0x3dcf3	objh_315	object handler, called with the phase; 322:chain
+0x3ddae	objh_316	object handler, called with the phase; 323:doors
+0x3de9c	objh_317	object handler, called with the phase; 324:lock
+0x3dfc2	objh_325	object handler, called with the phase; 332:Study
+0x3e07e	objh_326	object handler, called with the phase; 333:bookstand
+0x3e221	objh_327	object handler, called with the phase; 334:desk
+0x3e2d7	objh_328	object handler, called with the phase; 335:book, 336:book
+0x3e4c4	objh_329	object handler, called with the phase; 337:window
+0x3e704	objh_318	object handler, called with the phase; 325:Nursery
+0x3e839	objh_319	object handler, called with the phase; 326:dead nanny
+0x3ec3e	objh_320	object handler, called with the phase; 327:children's book
+0x3f146	objh_322	object handler, called with the phase; 329:table
+0x3f247	objh_321	object handler, called with the phase; 328:chair
+0x3f39c	objh_323	object handler, called with the phase; 330:tea set
+0x3f48f	objh_324	object handler, called with the phase; 331:crib
+0x3f530	exit_fn_29	computed exit; 319:Foyer e
+0x3f589	event_20	timed event 20
+0x3f5d4	objh_296	object handler, called with the phase; 303:City Landing
+0x3f806	objh_297	object handler, called with the phase; 304:Field
+0x3f964	objh_298	object handler, called with the phase; 305:dead worker
+0x3fd7d	objh_299	object handler, called with the phase; 306:bucket
+0x4004f	objh_300	object handler, called with the phase; 307:fields
+0x40151	objh_301	object handler, called with the phase; 308:city
+0x401f9	objh_302	object handler, called with the phase; 309:lava river
+0x402f6	objh_303	object handler, called with the phase; 310:dried pond
+0x40397	objh_304	object handler, called with the phase; 311:cave
+0x40572	objh_305	object handler, called with the phase; 312:Cave
+0x4089f	objh_308	object handler, called with the phase; 315:rocks
+0x409d2	objh_306	object handler, called with the phase; 313:wall
+0x40b0b	objh_307	object handler, called with the phase; 314:snake
+0x40d4b	objh_309	object handler, called with the phase; 316:Dwarf Lair
+0x40da4	objh_310	object handler, called with the phase; 317:dead dwarf
+0x40fe1	exit_fn_28	computed exit; 312:Cave n
+0x410c4	objname_306	computed name of object 306:bucket
+0x410eb	event_21	timed event 21
+0x41158	event_22	timed event 22
+0x417f2	objh_273	object handler, called with the phase; 280:Square
+0x4184b	objh_274	object handler, called with the phase; 281:house
+0x418de	objh_279	object handler, called with the phase; 286:clock tower
+0x41991	objh_280	object handler, called with the phase; 287:tower clock
+0x41a77	objh_281	object handler, called with the phase; 288:statue
+0x41bf1	objh_278	object handler, called with the phase; 285:gears
+0x41c46	objh_277	object handler, called with the phase; 284:platform
+0x41ccf	objh_276	object handler, called with the phase; 283:doors
+0x41d12	objh_282	object handler, called with the phase; 289:track
+0x41e02	objh_283	object handler, called with the phase; 290:Tower Bottom
+0x41f43	objh_284	object handler, called with the phase; 291:ladder
+0x41f85	objh_285	object handler, called with the phase; 292:hook
+0x421ad	objh_286	object handler, called with the phase; 293:Clock Tower
+0x42206	objh_287	object handler, called with the phase; 294:clock face
+0x422a9	objh_288	object handler, called with the phase; 295:time dial
+0x42367	objh_289	object handler, called with the phase; 296:escapement
+0x4240a	objh_290	object handler, called with the phase; 297:release lever
+0x42491	objh_291	object handler, called with the phase; 298:clock drum
+0x4253f	objh_292	object handler, called with the phase; 299:rope
+0x426a2	objh_293	object handler, called with the phase; 300:crank
+0x427a0	objh_294	object handler, called with the phase; 301:scepter
+0x4287e	objh_295	object handler, called with the phase; 302:headpiece
+0x42a95	objh_275	object handler, called with the phase; 282:portal
+0x42bac	exit_fn_27	computed exit; 293:Clock Tower down
+0x42bd0	exit_fn_26	computed exit; 290:Tower Bottom up
+0x42dbf	event_19	timed event 19
+0x42f11	objh_330	object handler, called with the phase; 338:Cave Landing
+0x42fae	objh_331	object handler, called with the phase; 339:Secret Cave
+0x4321d	objh_332	object handler, called with the phase; 340:gamblers
+0x43417	objh_333	object handler, called with the phase; 341:Balthazar
+0x436ab	objh_311	object handler, called with the phase; 318:tunnels
+0x43754	objh_336	object handler, called with the phase; 345:lamp
+0x4378a	objh_335	object handler, called with the phase; 344:cave
+0x437d8	objh_337	object handler, called with the phase; 346:cave wall
+0x438d5	objh_338	object handler, called with the phase; 347:hidden tunnel
+0x43923	objh_339	object handler, called with the phase; 348:rune bone
+0x43b3f	objh_340	object handler, called with the phase; 349:rune bone
+0x43c28	objh_341	object handler, called with the phase; 350:rune bone
+0x43d11	objh_342	object handler, called with the phase; 351:rune bone
+0x43dfa	objh_334	object handler, called with the phase; 342:history book, 343:history book
+0x43fd0	objh_343	object handler, called with the phase; 352:Hidden Cave
+0x44029	objh_344	object handler, called with the phase; 353:remains
+0x442de	objh_345	object handler, called with the phase; 354:robe
+0x445eb	objh_346	object handler, called with the phase; 355:spell book, 356:spell book
+0x446e1	exit_fn_30	computed exit; 339:Secret Cave e
+0x4474c	event_26	timed event 26
+0x447bc	objh_347	object handler, called with the phase; 357:Palace Landing
+0x4499d	objh_348	object handler, called with the phase; 358:Outside Catacombs
+0x44ba6	objh_350	object handler, called with the phase; 360:stool
+0x44c58	objh_349	object handler, called with the phase; 359:door
+0x450df	objh_358	object handler, called with the phase; 368:Dungeon
+0x4514d	objh_360	object handler, called with the phase; 370:Haplo
+0x4545d	objh_361	object handler, called with the phase; 371:peg
+0x45573	objh_356	object handler, called with the phase; 366:steak
+0x4576c	objh_363	object handler, called with the phase; 373:key ring
+0x45abc	objh_364	object handler, called with the phase; 374:Edmund
+0x46074	objh_370	object handler, called with the phase; 381:cave
+0x460c2	objh_371	object handler, called with the phase; 382:palace
+0x46125	objh_368	object handler, called with the phase; 379:dishes
+0x4619a	objh_366	object handler, called with the phase; 377:chains
+0x4626e	objh_372	object handler, called with the phase; 383:manacles
+0x4643a	objh_373	object handler, called with the phase; 384:manacles
+0x465bc	objh_355	object handler, called with the phase; 365:vise
+0x469cb	objh_365	object handler, called with the phase; 375:pendant, 376:pendant
+0x46cc8	objh_351	object handler, called with the phase; 361:Colossus Room
+0x46db1	objh_352	object handler, called with the phase; 362:colossus
+0x46ee1	objh_353	object handler, called with the phase; 363:Stone Seal Piece
+0x46fb2	objh_354	object handler, called with the phase; 364:rune
+0x4715b	objh_367	object handler, called with the phase; 378:lava pool
+0x4727d	objh_362	object handler, called with the phase; 372:altar
+0x4735f	objh_369	object handler, called with the phase; 380:chair
+0x47416	objh_357	object handler, called with the phase; 367:hole
+0x4748a	objh_374	object handler, called with the phase; 385:Banquet Hall
+0x474e3	objh_375	object handler, called with the phase; 386:bar
+0x475b0	objh_376	object handler, called with the phase; 387:bottle
+0x478c2	objh_377	object handler, called with the phase; 388:bottle
+0x47dfc	objh_378	object handler, called with the phase; 389:bottle
+0x480fc	objh_379	object handler, called with the phase; 390:bottle
+0x483fc	objh_380	object handler, called with the phase; 391:bottle
+0x486fc	objh_381	object handler, called with the phase; 392:bottle
+0x489fc	objh_382	object handler, called with the phase; 393:tablecloth
+0x48a71	exit_fn_36	computed exit; 361:Colossus Room s
+0x48b02	objname_387	computed name of object 387:bottle
+0x48b1f	objname_390	computed name of object 390:bottle
+0x48b3c	objname_388	computed name of object 388:bottle
+0x48b59	objname_391	computed name of object 391:bottle
+0x48b76	objname_389	computed name of object 389:bottle
+0x48b93	objname_392	computed name of object 392:bottle
+0x48bb0	exit_fn_33	computed exit; 358:Outside Catacombs n
+0x48ce1	exit_fn_35	computed exit; 358:Outside Catacombs up
+0x48dff	exit_fn_34	computed exit; 358:Outside Catacombs w
+0x48e12	exit_fn_32	computed exit; 357:Palace Landing e
+0x48e36	exit_fn_31	computed exit; 357:Palace Landing ne
+0x48e51	event_23	timed event 23
+0x48ede	event_25	timed event 25
+0x48f53	event_24	timed event 24
+0x48f9b	objh_383	object handler, called with the phase; 394:Beach Landing
+0x490ac	objh_384	object handler, called with the phase; 395:cave
+0x490f6	objh_386	object handler, called with the phase; 397:water
+0x49211	objh_405	object handler, called with the phase; 417:Otherwhere
+0x4926a	objh_387	object handler, called with the phase; 398:Sang-Drax Lair
+0x4936b	objh_389	object handler, called with the phase; 400:stone
+0x495c6	objh_388	object handler, called with the phase; 399:scales
+0x4971e	objh_390	object handler, called with the phase; 401:Outside City
+0x498f4	objh_385	object handler, called with the phase; 396:seats
+0x49942	objh_392	object handler, called with the phase; 403:stalactites, 404:stalagmites
+0x499d3	objh_391	object handler, called with the phase; 402:magic dome
+0x49a06	objh_394	object handler, called with the phase; 406:Nexus city
+0x49a51	objh_393	object handler, called with the phase; 405:Sartan city
+0x49a9c	objh_396	object handler, called with the phase; 408:stand
+0x49b7c	objh_395	object handler, called with the phase; 407:rock pile
+0x49d56	objh_397	object handler, called with the phase; 409:city gate
+0x49e6d	objh_398	object handler, called with the phase; 410:spell
+0x4a0be	objh_399	object handler, called with the phase; 411:Council Chamber
+0x4a2ea	objh_401	object handler, called with the phase; 413:globe
+0x4a8e4	objh_402	object handler, called with the phase; 414:rug
+0x4ae8a	objh_403	object handler, called with the phase; 415:Samah
+0x4afb3	objh_404	object handler, called with the phase; 416:councilmen
+0x4b053	objh_400	object handler, called with the phase; 412:Water Seal Piece
+0x4b10a	exit_fn_37	computed exit; 394:Beach Landing n
+0x4b179	exit_fn_39	computed exit; 401:Outside City w
+0x4b1e1	exit_fn_38	computed exit; 401:Outside City e
+0x4b24f	exit_fn_40	computed exit; 411:Council Chamber down
+0x4b29a	exit_fn_54	computed exit; 466:Your Ship w
+0x4b2e5	exit_fn_41	computed exit; 417:Otherwhere e
+0x4b35c	event_29	timed event 29
+0x4b3ec	event_30	timed event 30
+0x4b449	event_31	timed event 31
+0x4b467	event_32	timed event 32
+0x4b4ce	objh_406	object handler, called with the phase; 418:Vortex Entrance
+0x4b516	objh_407	object handler, called with the phase; 419:platform
+0x4b638	objh_414	object handler, called with the phase; 426:Path
+0x4b945	objh_415	object handler, called with the phase; 427:double
+0x4bbfa	objh_416	object handler, called with the phase; 428:arch
+0x4bd91	objh_417	object handler, called with the phase; 429:Path
+0x4becb	objh_419	object handler, called with the phase; 431:Vortex
+0x4c2de	objh_420	object handler, called with the phase; 432:Circle
+0x4c463	objh_410	object handler, called with the phase; 422:focus
+0x4c599	objh_408	object handler, called with the phase; 420:floating island
+0x4c5d9	objh_421	object handler, called with the phase; 433:shear
+0x4c657	objh_422	object handler, called with the phase; 434:shears
+0x4c67c	objh_418	object handler, called with the phase; 430:tentacle
+0x4ca75	objh_411	object handler, called with the phase; 423:water spire
+0x4cc03	objh_413	object handler, called with the phase; 425:air spire
+0x4cdcc	objh_412	object handler, called with the phase; 424:earth spire
+0x4cf73	exit_fn_44	computed exit; 432:Circle down
+0x4cf9e	exit_fn_42	computed exit; 426:Path n
+0x4cfc2	exit_fn_43	computed exit; 429:Path n
+0x4d066	objname_427	computed name of object 427:double
+0x4d083	event_34	timed event 34
+0x4d10a	event_35	timed event 35
+0x4d2fc	objh_423	object handler, called with the phase; 435:Dragon Cave
+0x4d458	objh_424	object handler, called with the phase; 436:Sang-Drax
+0x4d680	objh_425	object handler, called with the phase; 437:Cave Entrance
+0x4d752	objh_426	object handler, called with the phase; 438:chaodin
+0x4d948	objh_428	object handler, called with the phase; 440:Village
+0x4da2d	objh_429	object handler, called with the phase; 441:shelters
+0x4dac0	objh_430	object handler, called with the phase; 442:healer
+0x4dbd2	objh_431	object handler, called with the phase; 443:headman
+0x4dd81	objh_432	object handler, called with the phase; 444:tracker
+0x4dfcc	objh_427	object handler, called with the phase; 439:shield
+0x4e045	exit_fn_48	computed exit; 440:Village n
+0x4e18b	exit_fn_45	computed exit; 435:Dragon Cave s
+0x4e1be	exit_fn_47	computed exit; 437:Cave Entrance s
+0x4e1d6	exit_fn_46	computed exit; 437:Cave Entrance n
+0x4e20f	event_39	timed event 39
+0x4e238	event_40	timed event 40
+0x4e288	event_36	timed event 36
+0x4e346	objh_433	object handler, called with the phase; 445:clearing
+0x4e41b	objh_434	object handler, called with the phase; 446:tiger men
+0x4e616	objh_435	object handler, called with the phase; 447:burial cave
+0x4e6b2	objh_436	object handler, called with the phase; 448:skull
+0x4e77d	objh_438	object handler, called with the phase; 450:rocks
+0x4e864	objh_437	object handler, called with the phase; 449:bones
+0x4e951	objh_439	object handler, called with the phase; 451:fire pit
+0x4e9dd	objh_440	object handler, called with the phase; 452:Burial Cave
+0x4ea5a	objh_441	object handler, called with the phase; 453:skull
+0x4ec2c	objh_442	object handler, called with the phase; 454:poles
+0x4ecd3	objh_443	object handler, called with the phase; 455:bone
+0x4ed53	objh_444	object handler, called with the phase; 456:bow, 457:bow
+0x4ed93	objh_445	object handler, called with the phase; 458:cord
+0x4ee3b	objh_446	object handler, called with the phase; 459:cave painting
+0x4f156	objh_447	object handler, called with the phase; 460:North Field
+0x4f2c4	objh_448	object handler, called with the phase; 461:South Field
+0x4f438	objh_449	object handler, called with the phase; 462:spires
+0x4f532	objh_450	object handler, called with the phase; 463:remains
+0x4f60a	objh_452	object handler, called with the phase; 465:stuff
+0x4f712	objh_451	object handler, called with the phase; 464:choke vines
+0x4fac2	exit_fn_52	computed exit; 461:South Field n
+0x4fb17	exit_fn_51	computed exit; 460:North Field s
+0x4fb3b	exit_fn_50	computed exit; 445:clearing e
+0x4fb6c	exit_fn_49	computed exit; 445:clearing nw
+0x4fb9d	event_33	timed event 33
+0x4fd97	objh_453	object handler, called with the phase; 466:Your Ship
+0x50032	objh_454	object handler, called with the phase; 467:your ship
+0x5017b	objh_455	object handler, called with the phase; 468:steering wheel
+0x5058a	objh_457	object handler, called with the phase; 470:steering stone
+0x51042	objh_458	object handler, called with the phase; 471:Nexus Landing
+0x5111d	objh_465	object handler, called with the phase; 479:Gateway
+0x51247	objh_466	object handler, called with the phase; 480:Labyrinth gate
+0x513f4	objh_467	object handler, called with the phase; 481:mountains
+0x51508	objh_409	object handler, called with the phase; 421:paths
+0x517fd	objh_459	object handler, called with the phase; 472:Xar's Room
+0x51a0d	objh_461	object handler, called with the phase; 474:Xar
+0x521e9	objh_456	object handler, called with the phase; 469:beam
+0x52269	objh_462	object handler, called with the phase; 475:marker, 476:marker
+0x52300	objh_464	object handler, called with the phase; 478:glowlamp
+0x5241f	objh_463	object handler, called with the phase; 477:glowlamp
+0x52514	objh_460	object handler, called with the phase; 473:Nexus Seal Piece
+0x526cd	objname_466	computed name of object 466:Your Ship
+0x526ea	exit_fn_53	computed exit; 466:Your Ship n, 466:Your Ship s, 466:Your Ship e, 466:Your Ship nw, 466:Your Ship ne, 466:Your Ship sw, 466:Your Ship se, 466:Your Ship up, 466:Your Ship down
+0x52761	exit_fn_55	computed exit; 479:Gateway n
+0x52ab8	objh_468	object handler, called with the phase; 482:Catacombs
+0x52d6a	exit_fn_56	computed exit; 482:Catacombs n, 482:Catacombs s, 482:Catacombs e, 482:Catacombs w
+0x52f98	objh_469	object handler, called with the phase; 483:cloth, 484:cloth
+0x53262	objh_359	object handler, called with the phase; 369:dog
+0x53852	event_27	timed event 27
+0x53931	event_28	timed event 28
+0x53a3c	objh_470	object handler, called with the phase; 485:arch, 486:arch, 487:arch
+0x84049	skip_time_once	
+0x8404a	event_count	
+0x8404e	event_current	
+0x84080	command_depth	
+0x84156	current_room	
+0x84158	actor	the object that executes the command
+0x8415b	turn_count	
+0x8416b	score	
+0x8416f	player_obj	the object the player is at the moment
+0x84171	player_body?	
+0x846ca	follower_obj	moves with the player, gets phase 0x1A
+0x846e0	timed_events	see object_model.md
+0x84800	room_music	see object_model.md
+0x84adc	verb_menu_pool	see object_model.md
+0x85280	exit_handlers	see object_model.md
+0x85368	computed_names	see object_model.md
+0x853bc	object_handlers	see object_model.md
+0x9bf98	events	{u8 id; s16 time left}
+0x9c8f0	iobj_type	
+0x9c8f4	dobj_type	
+0x9cec4	input_verb	
+0x9cecc	current_verb	
+0x9ced0	start_room?	
+0x9ced2	input_iobj	
+0x9ced4	input_dobj	
+0x9ced6	previous_room	
+0x9ceda	current_iobj	
+0x9cedc	current_dobj	
+0x9cede	exit_direction	
+0x9d080	object_name_pool?	

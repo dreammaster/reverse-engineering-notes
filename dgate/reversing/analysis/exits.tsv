@@ -1,0 +1,173 @@
+room	room_name	direction	kind	target	target_name
+3	Connecting Room	nw	room	25	Valve Room
+3	Connecting Room	e	room	4	Control Room
+3	Connecting Room	n	room	35	Dock
+3	Connecting Room	s	room	11	Limbeck's Study
+4	Control Room	w	room	3	Connecting Room
+4	Control Room	e	function	exit_fn_00	
+11	Limbeck's Study	n	room	3	Connecting Room
+11	Limbeck's Study	w	room	44	Jarre's Room
+25	Valve Room	se	room	3	Connecting Room
+35	Dock	s	room	3	Connecting Room
+35	Dock	n	function	exit_fn_01	
+43	Drevlin Landing	ne	room	44	Jarre's Room
+43	Drevlin Landing	sw	room	466	Your Ship
+44	Jarre's Room	e	room	11	Limbeck's Study
+44	Jarre's Room	sw	room	43	Drevlin Landing
+58	Statue Room	w	room	4	Control Room
+66	Ship Deck	s	function	exit_fn_02	
+66	Ship Deck	down	room	71	Galley
+66	Ship Deck	up	function	exit_fn_03	
+66	Ship Deck	n	function	exit_fn_04	
+71	Galley	up	room	66	Ship Deck
+71	Galley	w	function	exit_fn_05	
+77	Storage Room	e	function	exit_fn_06	
+87	Wizard Quarters	down	room	66	Ship Deck
+93	Castle Landing	n	room	94	Castle Gate
+93	Castle Landing	sw	room	466	Your Ship
+94	Castle Gate	n	function	exit_fn_07	
+94	Castle Gate	s	room	93	Castle Landing
+94	Castle Gate	w	function	exit_fn_08	
+100	Castle Wall	e	room	94	Castle Gate
+100	Castle Wall	n	function	exit_fn_09	
+105	Trian's Room	s	room	100	Castle Wall
+105	Trian's Room	w	function	exit_fn_10	
+111	Cell	e	room	105	Trian's Room
+116	Hand Hall	n	function	exit_fn_11	
+116	Hand Hall	s	function	exit_fn_12	
+116	Hand Hall	nw	room	138	Initiate Room
+116	Hand Hall	ne	function	exit_fn_13	
+133	Crystal Room	sw	room	116	Hand Hall
+138	Initiate Room	se	room	116	Hand Hall
+143	Treasure Room	s	function	exit_fn_14	
+152	Plaza	s	room	66	Ship Deck
+152	Plaza	w	room	178	Alley
+152	Plaza	e	room	171	Tavern
+152	Plaza	se	room	158	Outside House
+158	Outside House	e	function	exit_fn_15	
+158	Outside House	nw	room	152	Plaza
+162	Merchant House	w	room	158	Outside House
+162	Merchant House	n	function	exit_fn_16	
+171	Tavern	w	room	152	Plaza
+178	Alley	e	room	152	Plaza
+178	Alley	nw	function	exit_fn_17	
+178	Alley	w	function	exit_fn_18	
+182	Rat Lair	se	room	178	Alley
+191	Garden	s	function	exit_fn_19	
+191	Garden	up	room	198	Dragon Lair
+198	Dragon Lair	down	room	191	Garden
+201	Elf Landing	ne	room	202	Clearing
+201	Elf Landing	sw	room	466	Your Ship
+202	Clearing	n	function	exit_fn_20	
+202	Clearing	w	room	208	Kitchen
+202	Clearing	e	function	exit_fn_21	
+202	Clearing	sw	room	201	Elf Landing
+208	Kitchen	e	room	202	Clearing
+217	Ledge	w	room	202	Clearing
+217	Ledge	se	room	233	Campsite
+221	Maw	up	message	0	
+233	Campsite	nw	room	217	Ledge
+244	Citadel	n	room	246	Outside Citadel
+246	Outside Citadel	s	function	exit_fn_22	
+246	Outside Citadel	n	room	262	Clearing
+246	Outside Citadel	w	room	253	Grove
+246	Outside Citadel	e	room	251	Citadel Landing
+251	Citadel Landing	w	room	246	Outside Citadel
+251	Citadel Landing	s	room	466	Your Ship
+253	Grove	e	room	246	Outside Citadel
+262	Clearing	s	function	exit_fn_23	
+262	Clearing	n	function	exit_fn_24	
+267	Forest	s	room	262	Clearing
+267	Forest	n	function	exit_fn_25	
+268	Forest	s	room	267	Forest
+268	Forest	n	room	269	Forest
+269	Forest	s	room	268	Forest
+269	Forest	n	room	274	Tytan's Lair
+274	Tytan's Lair	s	room	269	Forest
+280	Square	w	room	304	Field
+280	Square	e	room	290	Tower Bottom
+280	Square	n	room	319	Foyer
+290	Tower Bottom	up	function	exit_fn_26	
+290	Tower Bottom	w	room	280	Square
+293	Clock Tower	down	function	exit_fn_27	
+303	City Landing	ne	room	304	Field
+303	City Landing	sw	room	466	Your Ship
+304	Field	n	room	312	Cave
+304	Field	e	room	280	Square
+304	Field	sw	room	303	City Landing
+312	Cave	n	function	exit_fn_28	
+312	Cave	s	room	304	Field
+316	Dwarf Lair	s	room	312	Cave
+319	Foyer	up	room	325	Nursery
+319	Foyer	s	room	280	Square
+319	Foyer	e	function	exit_fn_29	
+325	Nursery	down	room	319	Foyer
+332	Study	w	room	319	Foyer
+338	Cave Landing	e	room	339	Secret Cave
+338	Cave Landing	sw	room	466	Your Ship
+339	Secret Cave	w	room	338	Cave Landing
+339	Secret Cave	e	function	exit_fn_30	
+352	Hidden Cave	w	room	339	Secret Cave
+357	Palace Landing	sw	room	466	Your Ship
+357	Palace Landing	ne	function	exit_fn_31	
+357	Palace Landing	e	function	exit_fn_32	
+358	Outside Catacombs	n	function	exit_fn_33	
+358	Outside Catacombs	s	room	368	Dungeon
+358	Outside Catacombs	w	function	exit_fn_34	
+358	Outside Catacombs	up	function	exit_fn_35	
+361	Colossus Room	s	function	exit_fn_36	
+368	Dungeon	n	room	358	Outside Catacombs
+385	Banquet Hall	down	room	358	Outside Catacombs
+394	Beach Landing	n	function	exit_fn_37	
+394	Beach Landing	w	room	401	Outside City
+394	Beach Landing	sw	room	466	Your Ship
+398	Sang-Drax Lair	s	room	394	Beach Landing
+401	Outside City	e	function	exit_fn_38	
+401	Outside City	w	function	exit_fn_39	
+411	Council Chamber	e	room	401	Outside City
+411	Council Chamber	down	function	exit_fn_40	
+417	Otherwhere	e	function	exit_fn_41	
+418	Vortex Entrance	n	room	426	Path
+426	Path	n	function	exit_fn_42	
+426	Path	s	room	418	Vortex Entrance
+429	Path	n	function	exit_fn_43	
+429	Path	s	room	426	Path
+431	Vortex	s	room	429	Path
+431	Vortex	n	room	432	Circle
+431	Vortex	up	room	432	Circle
+432	Circle	down	function	exit_fn_44	
+435	Dragon Cave	s	function	exit_fn_45	
+437	Cave Entrance	n	function	exit_fn_46	
+437	Cave Entrance	s	function	exit_fn_47	
+440	Village	n	function	exit_fn_48	
+440	Village	se	room	445	clearing
+445	clearing	nw	function	exit_fn_49	
+445	clearing	e	function	exit_fn_50	
+445	clearing	sw	room	460	North Field
+452	Burial Cave	w	room	445	clearing
+460	North Field	s	function	exit_fn_51	
+460	North Field	ne	room	445	clearing
+461	South Field	n	function	exit_fn_52	
+461	South Field	s	room	479	Gateway
+466	Your Ship	n	function	exit_fn_53	
+466	Your Ship	s	function	exit_fn_53	
+466	Your Ship	e	function	exit_fn_53	
+466	Your Ship	w	function	exit_fn_54	
+466	Your Ship	nw	function	exit_fn_53	
+466	Your Ship	ne	function	exit_fn_53	
+466	Your Ship	sw	function	exit_fn_53	
+466	Your Ship	se	function	exit_fn_53	
+466	Your Ship	up	function	exit_fn_53	
+466	Your Ship	down	function	exit_fn_53	
+471	Nexus Landing	ne	room	479	Gateway
+471	Nexus Landing	e	room	472	Xar's Room
+471	Nexus Landing	w	room	466	Your Ship
+472	Xar's Room	nw	room	479	Gateway
+472	Xar's Room	w	room	471	Nexus Landing
+479	Gateway	sw	room	471	Nexus Landing
+479	Gateway	se	room	472	Xar's Room
+479	Gateway	n	function	exit_fn_55	
+482	Catacombs	n	function	exit_fn_56	
+482	Catacombs	s	function	exit_fn_56	
+482	Catacombs	e	function	exit_fn_56	
+482	Catacombs	w	function	exit_fn_56	

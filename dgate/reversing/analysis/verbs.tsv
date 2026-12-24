@@ -1,0 +1,86 @@
+verb	name	preposition	objects	default_handler
+1	Take		1	0x247c3
+2	Put	on	2	0x2441c
+3	Look at		1	0x23dab
+4	Open		1	0x23ff9
+5	Close		1	0x23b6b
+6	Talk to		1	0x24969
+7	Look		0	0x23d93
+8	Climb		1	0x249bd
+9	Enter		1	0x249e4
+10	Give	to	2	0x23cd4
+11	Go to		1	0x249ff
+14	Read		1	0x24a2d
+15	Remove		1	0x24a48
+16	Wait		0	0x23ae6
+17				0x23abc
+18	Wear		1	0x24ae6
+19	Fix	with	2	0x24cf9
+20	Listen		1	0x24cdb
+21	Sit on		1	0x24d34
+22	Kick		1	0x24d52
+23	Push		1	0x24d70
+24	Light		1	0x24dc5
+25	Put out		1	0x24de3
+26	Exit		1	0x24e1f
+27	Pull		1	0x24d8e
+28	Eat		1	0x24e01
+29	Turn		1	0x24e3d
+30	Use Magic on		1	0x24caf
+31	Cast Identify on		1	0x24e5b
+32	Cast Heat on		1	0x24e92
+33	Cast Cold on		1	0x24f16
+34	Cast Rune Transfer on		1	0x24f8f
+35	Cast Create Reality Pocket on		1	0x24fad
+36	Cast Create Shroud of Darkness on		1	0x24fe4
+37	Cast Swap on		1	0x25052
+38	Cast Motion on		1	0x2501b
+39	Cast Transportation on		1	0x25089
+40	Cast Possession on		1	0x250c0
+41	Cast Ward on		1	0x25302
+42	Cast Hunger on		1	0x250f7
+43	Cast Unravel Illusion on		1	0x251ac
+44	Cast Resurrection on		1	0x251ca
+45	Cast Self-Immolation on		1	0x25233
+46	Cast Null Water on		1	0x25251
+47	Use Magic on		1	0x25288
+48	Lift	with	2	0x2530c
+49	Activate		1	0x2533e
+50	Wake		1	0x2535c
+51	Follow		1	0x2537f
+52	Break	with	2	0x253a2
+53	Jiggle		1	0x253c5
+54	Twist		1	0x24e3d
+55	Use		1	0x253e3
+56	Shake		1	0x253c5
+57	Tilt		1	0x25401
+58	Apply	to	2	0x2541f
+59	Unlock	with	2	0x2546a
+60	Get on		1	0x254a1
+61	Show	to	2	0x254bf
+62	Drop		1	0x25528
+63	Throw	into	2	0x254f6
+64	Tie	to	2	0x25532
+65	Swing		1	0x25564
+66	Crush		1	0x253a2
+67	Smell		1	0x255a0
+68	Throw	at	2	0x2556e
+69	Take	with	2	0x255d7
+70	Cut	with	2	0x2560e
+71	Jump		1	0x25640
+72	Touch		1	0x25686
+73	Bark		0	0x2565e
+74	Drink		1	0x256f3
+75	Tighten		1	0x25711
+76	Loosen		1	0x2574d
+77	Transfer	onto	2	0x25789
+78	Shoot	at	2	0x257ff
+79	Search		1	0x2587a
+80	Move		1	0x25898
+81	Attack		1	0x258bb
+82	Strip		1	0x258d9
+83	Pet		1	0x258f7
+84	Knead		1	0x25915
+85	Make		1	0x25933
+86	Go thru		1	0x249e4
+87	Drink		1	0x256f3

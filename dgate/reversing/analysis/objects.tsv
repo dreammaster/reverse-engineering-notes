@@ -1,0 +1,488 @@
+id	type	name	short_name	location	slot	next	size	capacity	points	icon	default_verb	verb_menu	attributes	handler	record
+1	character	you	Haplo	472	0		0	1000,50		0	6:Talk to	6:Talk to	2,5,10,22	1	0x85b14
+2	room	Unknown							0	0					0x85b48
+3	room	Connecting Room							0	386			12	2	0x85b65
+4	room	Control Room							0	388			12	3	0x85b82
+5	item	digger		4	0		0		0	0	3:Look at	23:Push	5	4	0x85b9f
+6	item	controls		4	0	5	0		0	0	3:Look at	23:Push	3,5	5	0x85bc9
+7	scenery	Kicksey-Winsey									3:Look at			6	0x85bf3
+8	container	compartment		4	0	6	0	0	0	0	4:Open		18	7	0x85c0b
+9	scenery	rock									3:Look at			8	0x85c3b
+10	scenery	tunnel									9:Enter	9:Enter		9	0x85c53
+11	room	Limbeck's Study							0	385			12	10	0x85c6b
+12	container	desk		11	0		0	0	0	0	3:Look at		2,5,11	11	0x85c88
+13	container	long pipe		12	1		0	0	0	277	3:Look at		9	12	0x85cb8
+14	item	candle		13	1		0		0	0	3:Look at	25:Put out	5,9	13	0x85ce8
+15	item	parchment		12	1	13	0		0	280	1:Take	14:Read	5,9	14	0x85d12
+16	item	parchment					0		0	280	1:Take	14:Read	5,9	15	0x85d3c
+17	character	Limbeck		11	0	12	0	0,0		0	6:Talk to	6:Talk to	2,5,10,22	16	0x85d66
+18	scenery	parchments									3:Look at	14:Read	3,5	17	0x85d97
+19	scenery	tunnel									9:Enter	9:Enter	4	18	0x85daf
+20	scenery	tunnel									9:Enter	9:Enter	4	18	0x85dc7
+21	scenery	tunnel									9:Enter	9:Enter	4	18	0x85ddf
+22	container	ink jug		11	0	17	0	0	0	0	1:Take	23:Push	4,5,18	19	0x85df7
+23	item	cork		22	1		0		0	278			5,13	20	0x85e27
+24	container	candle holder		105	0		0	0	0	281			5,13	21	0x85e51
+25	room	Valve Room							0	387			12	22	0x85e81
+26	container	stool		25	0		0	0	0	0	3:Look at	21:Sit on,22:Kick	5,11	23	0x85e9e
+27	character	old dwarf		26	1		0	0,0		0	6:Talk to	6:Talk to,20:Listen	4,5,10,22	24	0x85ece
+28	item	elbow pipe		27	0		0		5	275			4,5,9,13	25	0x85eff
+29	item	iron ore		25	0	26	0		0	282	3:Look at		4,5	26	0x85f29
+30	item	broken pipe		25	0	29	0		0	0	3:Look at	19:Fix	5	27	0x85f53
+31	scenery	pipes									3:Look at		3,5	28	0x85f7d
+32	item	valve		25	0	30	0		0	0	29:Turn	29:Turn	5	29	0x85f95
+33	container	box		25	0	32	0	0	0	0	3:Look at		5,18	30	0x85fbf
+34	item	elbow pipe		33	1		0		0	276			4,5,13	31	0x85fef
+35	room	Dock							0	390			11,12,20	32	0x86019
+36	character	sleeping dwarf		35	0		0	0,0		0	3:Look at	50:Wake	5,10,22	33	0x86036
+37	character	glowing figure					0	0,0		0	3:Look at		5	34	0x86067
+38	scenery	elf ship									3:Look at		4,5	35	0x86098
+39	container	panel		35	0	36	0	0	0	0	3:Look at		5,11	36	0x860b0
+40	item	gauge		39	1		0		0	0	3:Look at		5	37	0x860e0
+41	item	sensor		39	1	40	0		0	0	3:Look at		5	38	0x8610a
+42	item	alarm		39	1	41	0		0	0	3:Look at		4,5	39	0x86134
+43	room	Drevlin Landing							0	383			12,20	40	0x8615e
+44	room	Jarre's Room							0	384			12	41	0x8617b
+45	container	zinger control		44	0		0	0	0	0	3:Look at		5	42	0x86198
+46	scenery	levers									27:Pull	27:Pull,23:Push,15:Remove	3,5	43	0x861c8
+47	scenery	bed									3:Look at	21:Sit on,85:Make		44	0x861e0
+48	scenery	chair									3:Look at	21:Sit on,22:Kick	5	45	0x861f8
+49	character	Jarre		44	0	45	0	0,0		0	6:Talk to	6:Talk to	2,5,10,21,22	46	0x86210
+50	item	bread loaf		53	1		0		0	0	1:Take		5,9	47	0x86241
+51	item	bread slice		53	0		0		0	267	3:Look at	28:Eat	5,13	48	0x8626b
+52	container	cupboard		44	0	49	0	0	0	0	3:Look at		5,16,18	49	0x86295
+53	container	counter		44	0	52	0	0	0	0	3:Look at		5,11	50	0x862c5
+54	container	jar of marmalade	marmalade	53	1	50	0	0	0	266		28:Eat	5,13,18	51	0x862f5
+55	item	elbow pipe					0		5	274			4,5,13	52	0x86325
+56	item	white shirt		44	0	53	0		0	271		18:Wear	5,13	53	0x8634f
+57	item	black shirt					0		0	272		18:Wear	5,13	54	0x86379
+58	room	Statue Room							0	389			12	55	0x863a3
+59	item	statue		58	0		0		0	0	3:Look at		5,11	56	0x863c0
+60	item	crystal globe		58	0	59	0		5	279	3:Look at		5,13	57	0x863ea
+61	item	Air Seal Piece					0		25	359			4,5,13	58	0x86414
+62	scenery	coffins									3:Look at		3,5	59	0x8643e
+63	scenery	rune									3:Look at		5	60	0x86456
+64	scenery	poles									3:Look at		3	61	0x8646e
+65	scenery	zingers									3:Look at		3	62	0x86486
+66	room	Ship Deck							0	391			4,11,12,20	63	0x864a0
+67	scenery	rope ladder									8:Climb	8:Climb		64	0x864bd
+68	scenery	stairs									8:Climb	8:Climb	3	65	0x864d5
+69	scenery	escaping elves									3:Look at	3:Look at	3,4	66	0x864ed
+70	scenery	angry dwarves									3:Look at	3:Look at	3,4	67	0x86505
+71	room	Galley							0	393			11,12,20	68	0x8651d
+72	character	slaves		71	0		0	0,0		0	6:Talk to	6:Talk to	3,5	69	0x8653a
+73	character	Duke		71	0	72	0	0,0		0	6:Talk to	6:Talk to	5,10,22	70	0x8656b
+74	item	ring		73	0		0		5	285		18:Wear	5	71	0x8659c
+75	scenery	seats									3:Look at	21:Sit on	3	72	0x865c6
+76	scenery	oars									3:Look at		4	73	0x865de
+77	room	Storage Room							0	394			11,12,20	74	0x865f6
+78	scenery	portholes									3:Look at		3	75	0x86613
+79	scenery	supplies									3:Look at		3,5	76	0x8662b
+80	container	strongbox		77	0		0	0	0	0	4:Open		5,18	77	0x86643
+81	item	lock		77	0	80	0		0	0		59:Unlock	5	78	0x86673
+82	container	box		77	0	81	0	0	0	0	4:Open		5,16,18	79	0x8669d
+83	container	zinger		82	0		0	0	0	289		49:Activate	5,13	80	0x866cd
+84	scenery	door									4:Open			81	0x866fd
+85	container	jewel sack		80	1		0	0	0	286			5,13	82	0x86715
+86	container	T pipe		80	1	85	0	0	0	283			5,13	83	0x86745
+87	room	Wizard Quarters							0	392			11,12,20	84	0x86775
+88	item	figurines		87	0		0		0	0	3:Look at		3,5,9	85	0x86792
+89	container	wine jug		87	0	88	0	0	0	287		74:Drink	5,13	86	0x867bc
+90	character	ship wizard		87	0	89	0	0,0		0	3:Look at	50:Wake	5,10,22	87	0x867ec
+91	scenery	furniture									3:Look at			88	0x8681d
+92	scenery	wizard stuff									3:Look at			89	0x86835
+93	room	Castle Landing							0	395			11,12,20	90	0x86850
+94	room	Castle Gate							0	396			11,12,20	91	0x8686d
+95	character	guards		94	0		0	0,0		0	6:Talk to	6:Talk to	3,5,10,22	92	0x8688a
+96	scenery	castle									11:Go to			93	0x868bb
+97	scenery	path									51:Follow	51:Follow		94	0x868d3
+98	scenery	trees									3:Look at	8:Climb	3	95	0x868eb
+99	item	gate		94	0	95	0		0	0	3:Look at		5	96	0x86903
+100	room	Castle Wall							0	397			11,12,20	97	0x8692d
+101	item	window		100	0		0		0	0	4:Open	9:Enter		98	0x8694a
+102	item	shutter		100	0	101	0		0	0	4:Open	86:Go thru	5	99	0x86974
+103	item	bar		100	0	102	0		0	0	3:Look at	48:Lift,23:Push,27:Pull	5	100	0x8699e
+104	item	shear		100	0	103	0		0	290	3:Look at		5,13	101	0x869c8
+105	room	Trian's Room							0	398			2,11,12,20	102	0x869f2
+106	item	tapestry		105	0	24	0		0	0	3:Look at	9:Enter	5	103	0x86a0f
+107	scenery	furniture									3:Look at			104	0x86a39
+108	scenery	books									3:Look at		3,5,9	105	0x86a51
+109	item	book		105	0	106	0		0	292	14:Read	14:Read	5,13	106	0x86a69
+110	item	book					0		0	292	14:Read	14:Read	5,13	106	0x86a93
+111	room	Cell							0	399			4	107	0x86abd
+112	container	bench		111	0		0	0	0	0	3:Look at	21:Sit on	5,11	108	0x86ada
+113	character	wizard		112	0		0	0,0		0	6:Talk to	6:Talk to	4,5,10,22	109	0x86b0a
+114	item	glowlamp		111	0	112	0		0	361	3:Look at		5	110	0x86b3b
+115	scenery	bars									3:Look at		3,5	111	0x86b65
+116	room	Hand Hall							0	406			11,12,20	112	0x86b80
+117	item			116	0		0		0	0	3:Look at	86:Go thru	5	113	0x86b9d
+118	item	salve					0		0	304	55:Use	55:Use,58:Apply	5,13	114	0x86bc7
+119	item	bloodstone hand		116	0	117	0		0	0	23:Push	23:Push		115	0x86bf1
+120	item	umber hand		116	0	119	0		0	0	23:Push	23:Push		116	0x86c1b
+121	item	yew hand		116	0	120	0		0	0	23:Push	23:Push		117	0x86c45
+122	item	topaz hand		116	0	121	0		0	0	23:Push	23:Push	4	118	0x86c6f
+123	item	hyacinth hand		116	0	122	0		0	0	23:Push	23:Push		119	0x86c99
+124	item	emerald hand		116	0	123	0		0	0	23:Push	23:Push	4	120	0x86cc3
+125	item	iron hand		116	0	124	0		0	0	23:Push	23:Push	4	121	0x86ced
+126	item	marble hand		116	0	125	0		0	0	23:Push	23:Push		122	0x86d17
+127	item	opal hand		116	0	126	0		0	0	23:Push	23:Push	4	123	0x86d41
+128	item	diamond hand		116	0	127	0		0	0	23:Push	23:Push		124	0x86d6b
+129	item	ruby hand		116	0	128	0		0	0	23:Push	23:Push		125	0x86d95
+130	item	door		116	0	129	0		0	0	3:Look at		4,5	126	0x86dbf
+131	item	door		116	0	130	0		0	0			5	127	0x86de9
+132	container	lock		116	0	131	0	0	0	0	3:Look at	59:Unlock	5,18	128	0x86e13
+133	room	Crystal Room							0	407			11,12,20	129	0x86e43
+134	container	statue		133	0		0	0	0	0	3:Look at		5	130	0x86e60
+135	item	gem		133	0	134	0		0	0	3:Look at		5	131	0x86e90
+136	item	field		133	0	135	0		0	0	3:Look at	9:Enter	5	132	0x86eba
+137	container	necklace		134	1		0	0	0	301	1:Take	18:Wear,15:Remove	5,9	133	0x86ee4
+138	room	Initiate Room							0	408			4	134	0x86f14
+139	item	window		138	0		0		0	0	3:Look at	86:Go thru		135	0x86f31
+140	item	shutter		138	0	139	0		0	0	4:Open			136	0x86f5b
+141	container	table		138	0	140	0	0	0	0	3:Look at	23:Push,60:Get on	5	137	0x86f85
+142	scenery	floating continent									3:Look at			138	0x86fb5
+143	room	Treasure Room							0	409			11,12,20	139	0x86fcd
+144	container	platform		143	0		0	0	0	0	3:Look at		5	140	0x86fea
+145	container	pedestal		143	0	144	0	0	0	0	3:Look at		5	141	0x8701a
+146	item	book of Pryan					0		5	302	14:Read	14:Read	5,13	142	0x8704a
+147	item	handbook					0		5	303	14:Read	14:Read	5,13	143	0x87074
+148	item	handbook					0		0	303	14:Read	14:Read	5,13	143	0x8709e
+149	scenery	treasure									3:Look at		9	144	0x870c8
+150	item	treasure					0		0	305	3:Look at		5,13	145	0x870e0
+151	character	guard					0	0,0		0	6:Talk to	6:Talk to,81:Attack	5,10,22	146	0x8710a
+152	room	Plaza							0	400			11,12,20	147	0x8713c
+153	scenery	alley									9:Enter	9:Enter	4	148	0x87159
+154	scenery	brotherhood tower									3:Look at	9:Enter		149	0x87171
+155	scenery	tavern									9:Enter	9:Enter		150	0x87189
+156	item	sign		152	0		0		0	0	14:Read	14:Read	5	151	0x871a1
+157	scenery	buildings									3:Look at		3	152	0x871cb
+158	room	Outside House							0	404			4	153	0x871e3
+159	container	door		158	0		0	0	0	0	4:Open		5,11	154	0x87200
+160	container	lock		159	1		0	0	0	0	3:Look at	59:Unlock	5,18	155	0x87230
+161	scenery	house									3:Look at	9:Enter		156	0x87260
+162	room	Merchant House							0	405			11,12,20	157	0x87278
+163	container	fireplace		162	0		0	0	0	0	3:Look at		18	158	0x87295
+164	item	clock		162	0	163	0		0	0	3:Look at		5	159	0x872c5
+165	item	poetry book		162	0	164	0		0	299	14:Read	14:Read	5,13	160	0x872ef
+166	item	portrait		162	0	165	0		0	0	3:Look at	9:Enter	5	161	0x87319
+167	item	amulet					0		0	296	3:Look at	18:Wear,15:Remove	5,13	162	0x87343
+168	container	hidden compartment					0	0	0	0	3:Look at		18	163	0x8736d
+169	item	journal					0		0	298	14:Read	14:Read	5,13	164	0x8739d
+170	item	journal					0		0	298	14:Read	14:Read	5,13	164	0x873c7
+171	room	Tavern							0	403			11,12,20	165	0x873f1
+172	scenery	bar									3:Look at			166	0x8740e
+173	character	bartender		171	0		0	0,0		0	6:Talk to	6:Talk to	5,10,22	167	0x87426
+174	character	Hugh		171	0	173	0	0,0		0	6:Talk to	6:Talk to,81:Attack	2,5,10,22	168	0x87457
+175	scenery	tables									3:Look at		3	169	0x87488
+176	item	money					0		0	295	3:Look at		5,13	170	0x874a0
+177	character	toughs		171	0	174	0	0,0		0	6:Talk to	6:Talk to	3,5,10,22	171	0x874ca
+178	room	Alley							0	401			4	172	0x874fb
+179	item	doll		152	0	156	0		0	294	3:Look at		5,9	173	0x87518
+180	container	net					0	0	0	0	3:Look at	27:Pull,23:Push	5,9,18	174	0x87542
+181	character	street rat		152	0	179	0	0,0		0	6:Talk to	6:Talk to	5,10,22	175	0x87572
+182	room	Rat Lair							0	402			11,12,20	176	0x875a3
+183	scenery	trash									3:Look at		5,9	177	0x875c0
+184	scenery	junk									3:Look at		5,9	178	0x875d8
+185	item	prybar		182	0		0		5	293	3:Look at		5,13	179	0x875f0
+186	item	lockpick					0		0	297		15:Remove,15:Remove,15:Remove,15:Remove,15:Remove	5,13	180	0x8761a
+187	item	paper					0		0	300	14:Read	14:Read	5,13	181	0x87644
+188	scenery	Skurvash									11:Go to	11:Go to	2	182	0x8766e
+189	scenery	window									4:Open	9:Enter	5	183	0x87686
+190	scenery	statue									3:Look at		5	184	0x8769e
+191	room	Garden							0	417			11,12,20	185	0x87cdc
+192	item	blue flowers		191	0		0		0	307	3:Look at	67:Smell	3,5,13	186	0x87cf9
+193	scenery	blue flowers									1:Take		3,5,9	187	0x87d23
+194	scenery	yellow flowers									1:Take		3,5,9	188	0x87d3b
+195	item	yellow flowers		191	0	192	0		0	306	67:Smell	67:Smell,66:Crush	3,5,13	189	0x87d53
+196	item	yellow petals					0		0	309	67:Smell	67:Smell	3,5,13	190	0x87d7d
+197	scenery	flowers									3:Look at		3	191	0x87da7
+198	room	Dragon Lair							0	416			11,12,20	192	0x87dbf
+199	character	dragon		198	0		0	0,0		0	3:Look at	6:Talk to	5	193	0x87ddc
+200	character	Zifnab		198	0	199	0	0,0		0	6:Talk to	6:Talk to	2,5,10,22	194	0x87e0d
+201	room	Elf Landing							0	410			4	195	0x876b8
+202	room	Clearing							0	411			11,12,20	196	0x876d5
+203	scenery	far tree									3:Look at			197	0x876f2
+204	scenery	garden									3:Look at			198	0x8770a
+205	scenery	bushes									3:Look at		3	199	0x87722
+206	item	clothes line		202	0		0		0	310	3:Look at	27:Pull,64:Tie,65:Swing	5,13	200	0x8773a
+207	scenery	branch									3:Look at		5	201	0x87764
+208	room	Kitchen							0	412			11,12,20	202	0x8777c
+209	character	cook		208	0		0	0,0		0	6:Talk to	6:Talk to	4,5,10,21,22	203	0x87799
+210	character	serving girl		208	0	209	0	0,0		0	6:Talk to	6:Talk to	4,5,10,21,22	204	0x877ca
+211	character	elf child		208	0	210	0	0,0		0	6:Talk to	6:Talk to	4,5,10,21,22	205	0x877fb
+212	scenery	insect									3:Look at		4,5	206	0x8782c
+213	scenery	counter									3:Look at			207	0x87844
+214	item	dough		208	0	211	0		0	0	3:Look at	84:Knead,28:Eat	5,9	208	0x8785c
+215	item	broken doll		208	0	214	0		0	0	3:Look at		5	209	0x87886
+216	item	oven		208	0	215	0		0	0	3:Look at		4,5,18	210	0x878b0
+217	room	Ledge							0	413			11,12,20	211	0x878da
+218	character	children		217	0		0	0,0		0	6:Talk to	6:Talk to	3,5	212	0x878f7
+219	character	elf prince		217	0	218	0	0,0		374	6:Talk to	6:Talk to	4,5	213	0x87928
+220	container	Maw					0	0	0	0	3:Look at	71:Jump	18	214	0x87959
+221	room	Maw							0	415			11,12,20	215	0x87989
+222	container	ledge		221	0		0	0	0	0	3:Look at			216	0x879a6
+223	item	corpse		221	0	222	0		0	0	3:Look at	23:Push	4,5	217	0x879d6
+224	item	toadstools					0		5	314	3:Look at	28:Eat	3,5,13	218	0x87a00
+225	scenery	toadstools									1:Take		3,5	219	0x87a2a
+226	item	arrow					0		5	311	3:Look at	78:Shoot	5,13	220	0x87a42
+227	item	web		221	0	223	0		0	0	3:Look at		5	221	0x87a6c
+228	item	spider		221	0	227	0		0	0	3:Look at	81:Attack	5	222	0x87a96
+229	scenery	pod									3:Look at		5	223	0x87ac0
+230	container	pod		221	0	228	0	0	0	0	3:Look at		5	224	0x87ad8
+231	scenery	hive									3:Look at		5	225	0x87b08
+232	item	gold staff		230	0		0		0	312	3:Look at		5,9	226	0x87b20
+233	room	Campsite							0	414			11,12,20	227	0x87b4a
+234	item	campfire		233	0		0		0	0	3:Look at		5	228	0x87b67
+235	character	human princess					0	0,0		375	6:Talk to	6:Talk to	5,10,21,22	229	0x87b91
+236	item	gold sword		235	0		0		0	0	3:Look at		5	230	0x87bc2
+237	item	flute		235	0	236	0		0	0	3:Look at		5	231	0x87bec
+238	item	white disk		233	0	234	0		0	0	3:Look at		5,9	232	0x87c16
+239	item	black disk		198	0	200	0		10	313	3:Look at	62:Drop	5,13	233	0x87c40
+240	scenery	hive									3:Look at		5	234	0x87c6a
+241	scenery	twigs									3:Look at		5	235	0x87c82
+242	scenery	moss									3:Look at		5	236	0x87c9a
+243	item	ember					0		0	0	3:Look at		4,5,9	237	0x87cb2
+244	room	Citadel							0	420			11,12,20	238	0x87e40
+245	item	Fire Seal Piece		244	0		0		25	265	3:Look at		5,13	239	0x87e5d
+246	room	Outside Citadel							0	419			4	240	0x87e87
+247	container	citadel door		246	0		0	0	0	0	3:Look at	9:Enter	5	241	0x87ea4
+248	container	hammer recess		246	0	247	0	0	0	0	3:Look at		18	242	0x87ed4
+249	container	staff recess		246	0	248	0	0	0	0	3:Look at		18	243	0x87f04
+250	container	sword recess		246	0	249	0	0	0	0	3:Look at		18	244	0x87f34
+251	room	Citadel Landing							0	418			11,12,20	245	0x87f64
+252	item	pink plant		251	0		0		0	308		28:Eat	5,13	246	0x87f81
+253	room	Grove							0	421			11,12,20	247	0x87fab
+254	scenery	tree									3:Look at	8:Climb		248	0x87fc8
+255	scenery	citadel									3:Look at			249	0x87fe0
+256	item	animal		253	0		0		0	0	3:Look at		4,5	250	0x87ff8
+257	scenery	nut									1:Take		5,9	251	0x88022
+258	scenery	shell									1:Take		5,9	252	0x8803a
+259	container			253	0	256	0	0	5	315	3:Look at	20:Listen	5,13,15,18	253	0x88052
+260	item	nut		253	0	259	0		5	318	3:Look at		5,13	254	0x88082
+261	item	nut meat					0		0	317	3:Look at	67:Smell,28:Eat	5,13	255	0x880ac
+262	room	Clearing							0	422			11,12,20	256	0x880d6
+263	container	stump		262	0		0	0	0	0	3:Look at	9:Enter	5,16,18	257	0x880f3
+264	item	branch		262	0	263	0		0	0	3:Look at	27:Pull,23:Push		258	0x88123
+265	scenery	forest									3:Look at			259	0x8814d
+266	scenery	tytans									3:Look at	81:Attack	3,5	260	0x88165
+267	room	Forest							0	423			11,12,20	261	0x8817d
+268	room	Forest							0	424			11,12,20	262	0x8819a
+269	room	Forest							0	425			11,12,20	263	0x881b7
+270	item	tree		267	0		0		0	0	3:Look at	8:Climb		264	0x881d4
+271	item	vines					0		0	0	3:Look at	70:Cut	3,5	265	0x881fe
+272	character	dwarf girl					0	0,0		0	6:Talk to	6:Talk to	5,10,22	266	0x88228
+273	item	herbs					0		0	322	3:Look at		3,4,5,13	267	0x88259
+274	room	Tytan's Lair							0	426			11,12,20	268	0x88283
+275	container	tree		274	0		0	0	0	0	3:Look at	8:Climb		269	0x882a0
+276	item	branch		274	0	275	0		0	0	3:Look at	8:Climb		270	0x882d0
+277	item	high branch		274	0	276	0		0	0	3:Look at	8:Climb		271	0x882fa
+278	item	crystal fragment		275	0		0		0	323	3:Look at		5,13	272	0x88324
+279	item	crystal fragment					0		0	323	3:Look at		5,13	272	0x8834e
+280	room	Square							0	431			11,12,20	273	0x888c4
+281	scenery	house									9:Enter	9:Enter		274	0x888e1
+282	scenery	portal									86:Go thru	86:Go thru		275	0x888f9
+283	scenery	doors									3:Look at		3	276	0x88911
+284	scenery	platform									3:Look at			277	0x88929
+285	scenery	gears									3:Look at		3	278	0x88941
+286	scenery	clock tower									9:Enter	9:Enter		279	0x88959
+287	scenery	tower clock									3:Look at			280	0x88971
+288	container	statue		280	0		0	0	0	0	3:Look at		5,18	281	0x88989
+289	scenery	track									3:Look at		5	282	0x889b9
+290	room	Tower Bottom							0	432			11,12,20	283	0x889d1
+291	item	ladder		290	0		0		0	0	3:Look at	8:Climb	5	284	0x889ee
+292	container	hook		290	0	291	0	0	0	0	3:Look at		5,11	285	0x88a18
+293	room	Clock Tower							0	433			11,12,20	286	0x88a48
+294	item	clock face		293	0		0		0	0	3:Look at			287	0x88a65
+295	item	time dial		293	0	294	0		0	0	29:Turn	29:Turn	5	288	0x88a8f
+296	item	escapement		293	0	295	0		0	0	3:Look at		4	289	0x88ab9
+297	item	release lever		293	0	296	0		0	0	27:Pull	27:Pull		290	0x88ae3
+298	item	clock drum		293	0	297	0		0	0	3:Look at	29:Turn	5	291	0x88b0d
+299	item	rope		293	0	298	0		0	327	3:Look at	8:Climb	5	292	0x88b37
+300	item	crank		293	0	299	0		0	0	29:Turn	29:Turn		293	0x88b61
+301	container	scepter		288	1		0	0	0	0	3:Look at		5,18	294	0x88b8b
+302	item	headpiece		301	1		0		0	328	3:Look at		5,9	295	0x88bbb
+303	room	City Landing							0	427			11,12,20	296	0x88378
+304	room	Field							0	428			11,12,20	297	0x88395
+305	character	dead worker		304	0		0	0,0		378	6:Talk to	6:Talk to	5,22	298	0x883b2
+306	container	bucket		305	0		0	0	5	324			5,13,18	299	0x883e3
+307	scenery	fields									3:Look at		3	300	0x88413
+308	scenery	city									11:Go to	11:Go to		301	0x8842b
+309	scenery	lava river									3:Look at			302	0x88443
+310	item	dried pond		304	0	305	0		0	0	3:Look at			303	0x8845b
+311	item	cave		304	0	310	0		0	0	9:Enter	9:Enter		304	0x88485
+312	room	Cave							0	429			11,12,20	305	0x884af
+313	item	wall		312	0		0		0	0	3:Look at		5	306	0x884cc
+314	item	snake		312	0	313	0		0	0	3:Look at	81:Attack,83:Pet	5	307	0x884f6
+315	item	rocks		312	0	314	0		0	326			3,5,13	308	0x88520
+316	room	Dwarf Lair							0	430			11,12,20	309	0x8854a
+317	character	dead dwarf		316	0		0	0,0		377	6:Talk to	6:Talk to	5,22	310	0x88567
+318	scenery	tunnels									3:Look at	9:Enter	3	311	0x88598
+319	room	Foyer							0	434			11,12,20	312	0x885b0
+320	character	dead butler		319	0		0	0,0		0	6:Talk to	6:Talk to	5,22	313	0x885cd
+321	item	silver key		319	0	320	0		0	0	3:Look at		5	314	0x885fe
+322	item	chain		319	0	321	0		0	0	3:Look at		5	315	0x88628
+323	item	doors		319	0	322	0		0	0	3:Look at		5	316	0x88652
+324	item	lock		319	0	323	0		0	0	3:Look at	59:Unlock	5	317	0x8867c
+325	room	Nursery							0	435			11,12,20	318	0x886a6
+326	character	dead nanny		328	1		0	0,0		376	6:Talk to	6:Talk to,20:Listen	5,21,22	319	0x886c3
+327	item	children's book		326	0		0		0	329	14:Read	14:Read	5,13	320	0x886f4
+328	container	chair		325	0		0	0	0	0	3:Look at	21:Sit on	5,11	321	0x8871e
+329	container	table		325	0	328	0	0	0	0	3:Look at		5,11	322	0x8874e
+330	item	tea set		329	1		0		0	337	3:Look at		5,13	323	0x8877e
+331	container	crib		325	0	329	0	0	0	0	3:Look at		5,18	324	0x887a8
+332	room	Study							0	436			11,12,20	325	0x887d8
+333	container	bookstand		332	0		0	0	0	0	3:Look at		5,11	326	0x887f5
+334	container	desk		332	0	333	0	0	0	0	3:Look at	79:Search	5,11	327	0x88825
+335	item	book		333	1		0		0	338	14:Read	14:Read	13	328	0x88855
+336	item	book					0		0	338	14:Read	14:Read	13	328	0x8887f
+337	scenery	window									3:Look at			329	0x888a9
+338	room	Cave Landing							0	437			11,12,20	330	0x88be8
+339	room	Secret Cave							0	438			11,12,20	331	0x88c05
+340	character	gamblers		339	0		0	0,0		0	6:Talk to	6:Talk to	3,5	332	0x88c22
+341	character	Balthazar		339	0	340	0	0,0		0	6:Talk to	6:Talk to	2,5,22	333	0x88c53
+342	item	history book		472	0	1	0		0	332	14:Read	14:Read	5,9	334	0x88c84
+343	item	history book					0		0	332	14:Read	14:Read	5,9	334	0x88cae
+344	scenery	cave									9:Enter	9:Enter		335	0x88cd8
+345	scenery	lamp									3:Look at			336	0x88cf0
+346	scenery	cave wall									3:Look at		5	337	0x88d08
+347	item	hidden tunnel					0		0	0	9:Enter	9:Enter		338	0x88d20
+348	item	rune bone					0		0	333		62:Drop	5,13	339	0x88d4a
+349	item	rune bone					0		0	334		62:Drop	5,13	340	0x88d74
+350	item	rune bone					0		0	335		62:Drop	5,13	341	0x88d9e
+351	item	rune bone					0		0	336		62:Drop	5,13	342	0x88dc8
+352	room	Hidden Cave							0	439			11,12,20	343	0x88df2
+353	item	remains		352	0		0		0	0	3:Look at		1,3,5	344	0x88e0f
+354	item	robe		352	0	353	0		0	330		18:Wear,15:Remove	5,13	345	0x88e39
+355	item	spell book		352	0	354	0		0	331	14:Read	14:Read	5,13	346	0x88e63
+356	item	spell book					0		0	331	14:Read	14:Read	5,13	346	0x88e8d
+357	room	Palace Landing							0	440			11,12,20	347	0x88eb8
+358	room	Outside Catacombs							0	441			4	348	0x88ed5
+359	item	door		358	0		0		0	0	4:Open		11	349	0x88ef2
+360	item	stool		368	0		0		0	0	3:Look at		11	350	0x88f1c
+361	room	Colossus Room							0	443			11,12,20	351	0x88f46
+362	item	colossus		361	0		0		0	0	3:Look at		5	352	0x88f63
+363	item	Stone Seal Piece		361	0	362	0		25	321	3:Look at		5,13	353	0x88f8d
+364	item	rune		361	0	363	0		0	0	3:Look at		5	354	0x88fb7
+365	item	vise		368	0	360	0		5	350		75:Tighten,76:Loosen	5,6,13	355	0x88fe1
+366	item	steak					0		0	349	28:Eat	28:Eat	5,13	356	0x8900b
+367	container	hole					0	0	0	0	3:Look at		15,18	357	0x89035
+368	room	Dungeon							0	444			11,12,20	358	0x89065
+369	character	dog		368	0	365	0	0,0		381	3:Look at	83:Pet	5	359	0x89082
+370	character	Haplo					0	0,0		373	72:Touch	6:Talk to,72:Touch	2	360	0x890b3
+371	container	peg		368	0	369	0	0	0	0	3:Look at		11	361	0x890e4
+372	container	altar		361	0	364	0	0	0	0	3:Look at			362	0x89114
+373	item	key ring		368	0	371	0		0	339	3:Look at	62:Drop	5,13	363	0x89144
+374	character	Edmund		368	0	373	0	0,0		379	6:Talk to	6:Talk to	2,5,10,22	364	0x8916e
+375	item	pendant		374	0		0		0	355	3:Look at	18:Wear,15:Remove	5,9	365	0x8919f
+376	item	pendant					0		0	355	3:Look at	18:Wear,15:Remove	5,9	365	0x891c9
+377	scenery	chains									3:Look at		3,5	366	0x891f3
+378	container	lava pool					0	0	0	0	3:Look at	9:Enter	18	367	0x8920b
+379	scenery	dishes									3:Look at		3	368	0x8923b
+380	container	chair					0	0	0	0	3:Look at	21:Sit on	11	369	0x89253
+381	scenery	cave									9:Enter	9:Enter		370	0x89283
+382	scenery	palace									11:Go to	11:Go to		371	0x8929b
+383	item	manacles		368	0	374	0		0	0	3:Look at	59:Unlock	3,5	372	0x892b3
+384	item	manacles		368	0	383	0		0	0	3:Look at	59:Unlock	3,5	373	0x892dd
+385	room	Banquet Hall							0	442			11,12,20	374	0x89307
+386	container	bar		385	0		0	0	0	0	3:Look at		15,18	375	0x89324
+387	item	bottle		386	1		0		0	341	3:Look at	74:Drink,62:Drop	5,13	376	0x89354
+388	container	bottle		386	1	387	0	0	0	345	3:Look at	74:Drink,62:Drop	5,13,18	377	0x8937e
+389	item	bottle		386	1	388	0		0	343	3:Look at	74:Drink,62:Drop	5,13	378	0x893ae
+390	item	bottle		386	1	389	0		0	340	3:Look at	74:Drink,62:Drop	5,13	379	0x893d8
+391	item	bottle		386	1	390	0		0	344	3:Look at	74:Drink,62:Drop	5,13	380	0x89402
+392	item	bottle		386	1	391	0		0	342	3:Look at	74:Drink,62:Drop	5,13	381	0x8942c
+393	item	tablecloth		385	0	386	0		0	0	3:Look at			382	0x89456
+394	room	Beach Landing							0	453			11,12,20	383	0x89480
+395	scenery	cave									3:Look at	9:Enter		384	0x8949d
+396	scenery	seats									3:Look at	21:Sit on	3	385	0x894b5
+397	scenery	water									3:Look at	87:Drink	5,9	386	0x894cd
+398	room	Sang-Drax Lair							0	454			11,12,20	387	0x894e5
+399	item	scales		398	0		0		0	356	3:Look at		3,5,13	388	0x89502
+400	item	stone					0		0	320	3:Look at	66:Crush	5,13	389	0x8952c
+401	room	Outside City							0	455			4,11,12,20	390	0x89556
+402	scenery	magic dome									3:Look at		5	391	0x89573
+403	scenery	stalactites									3:Look at		3	392	0x8958b
+404	scenery	stalagmites									3:Look at		3	392	0x895a3
+405	scenery	Sartan city									11:Go to	11:Go to		393	0x895bb
+406	scenery	Nexus city									11:Go to	11:Go to		394	0x895d3
+407	container	rock pile		401	0		0	0	0	326	3:Look at		5,11	395	0x895eb
+408	container	stand		411	0		0	0	0	0	3:Look at		11	396	0x8961b
+409	container	city gate		401	0	407	0	0	0	0	3:Look at		5	397	0x8964b
+410	item	spell		401	0	409	0		0	0	3:Look at		5	398	0x8967b
+411	room	Council Chamber							0	456			11,12,20	399	0x896a5
+412	item	Water Seal Piece		411	0	408	0		0	348	3:Look at		5,13	400	0x896c2
+413	item	globe		411	0	412	0		0	0	3:Look at	23:Push	5,9	401	0x896ec
+414	container	rug		411	0	413	0	0	0	357	3:Look at		5,11,13	402	0x89716
+415	character	Samah		411	0	414	0	0,0		0	6:Talk to	6:Talk to	2,5,10,22	403	0x89746
+416	character	councilmen		411	0	415	0	0,0		0	6:Talk to	6:Talk to	3,5,10,22	404	0x89777
+417	room	Otherwhere							0	457			11,12,20	405	0x897a8
+418	room	Vortex Entrance							0	469			11,12,20	406	0x897c8
+419	container	platform		418	0		0	0	0	0	3:Look at	60:Get on	5	407	0x897e5
+420	scenery	floating island									3:Look at			408	0x89815
+421	scenery	paths									3:Look at	51:Follow	3,5	409	0x8982d
+422	container	focus					0	0	0	0	3:Look at	80:Move	5,18	410	0x89845
+423	container	water spire		432	0		0	0	0	0	3:Look at		5,18	411	0x89875
+424	container	earth spire		432	0	423	0	0	0	0	3:Look at		5,18	412	0x898a5
+425	container	air spire		432	0	424	0	0	0	0	3:Look at		5,18	413	0x898d5
+426	room	Path							0	470			11,12,20	414	0x89905
+427	character	double		426	0		0	0,0		0	6:Talk to	6:Talk to	5,22	415	0x89922
+428	item	arch		426	0	427	0		0	0	3:Look at		4,5	416	0x89953
+429	room	Path							0	471			11,12,20	417	0x8997d
+430	item	tentacle		429	0		0		0	0	3:Look at		5	418	0x8999a
+431	room	Vortex							0	472			11,12,20	419	0x899c4
+432	room	Circle							0	473			11,12,20	420	0x899e1
+433	item	shear					0		0	290	3:Look at		5,13	421	0x899fe
+434	item	shears					0		0	291	3:Look at		3,5,13	422	0x89a28
+435	room	Dragon Cave							0	468			11,12,20	423	0x89a54
+436	character	Sang-Drax		435	0		0	0,0		0	3:Look at	6:Talk to,81:Attack	2,5	424	0x89a71
+437	room	Cave Entrance							0	467			11,12,20	425	0x89aa2
+438	item	chaodin		437	0		0		0	0	3:Look at	81:Attack	5	426	0x89abf
+439	item	shield		440	0		0		0	0	3:Look at		5	427	0x89ae9
+440	room	Village							0	466			11,12,20	428	0x89b13
+441	scenery	shelters									3:Look at	9:Enter	3,5	429	0x89b30
+442	character	healer					0	0,0		0	6:Talk to	6:Talk to	5,10,22	430	0x89b48
+443	character	headman					0	0,0		0	6:Talk to	6:Talk to	5,10,22	431	0x89b79
+444	character	tracker					0	0,0		380	6:Talk to	6:Talk to	5,10,22	432	0x89baa
+445	room	clearing							0	464			11,12,20	433	0x89bdc
+446	character	tiger men		445	0		0	0,0		0		81:Attack	3,5	434	0x89bf9
+447	scenery	burial cave									9:Enter	9:Enter		435	0x89c2a
+448	scenery	skull									1:Take		5,9	436	0x89c42
+449	scenery	bones									3:Look at		3	437	0x89c5a
+450	scenery	rocks									3:Look at	21:Sit on	3	438	0x89c72
+451	scenery	fire pit									3:Look at			439	0x89c8a
+452	room	Burial Cave							0	465			11,12,20	440	0x89ca2
+453	item	skull		454	1		0		0	362	3:Look at	6:Talk to	5,13	441	0x89cbf
+454	container	poles		445	0	446	0	0	0	0	3:Look at		3,11	442	0x89ce9
+455	item	bone		452	0		0		0	363	3:Look at		5,13	443	0x89d19
+456	item	bow					0		0	364	3:Look at		5,13	444	0x89d43
+457	item	bow					0		0	364	3:Look at		5,13	444	0x89d6d
+458	item	cord					0		0	371	3:Look at		5,13	445	0x89d97
+459	item	cave painting		452	0	455	0		0	0	3:Look at		5	446	0x89dc1
+460	room	North Field							0	463			11,12,20	447	0x89deb
+461	room	South Field							0	462			11,12,20	448	0x89e08
+462	scenery	spires									3:Look at		3,5	449	0x89e25
+463	scenery	remains									3:Look at		3,5	450	0x89e3d
+464	item	choke vines		461	0		0		0	0	3:Look at		3,5	451	0x89e55
+465	container	stuff					0	0	0	0	3:Look at		9,11,18	452	0x89e7f
+466	room	Your Ship							0	461			2,11,12,20	453	0x89eb0
+467	scenery	your ship									9:Enter	9:Enter	2,5	454	0x89ecd
+468	item	steering wheel		466	0		0		0	0	55:Use	55:Use	5	455	0x89ee5
+469	container	beam		466	0	468	0	0	0	0	3:Look at		11	456	0x89f0f
+470	item	steering stone		466	0	469	0		0	0	55:Use	55:Use	5	457	0x89f3f
+471	room	Nexus Landing							0	459			11,12,20	458	0x89f69
+472	room	Xar's Room							0	458			2,11,12,20	459	0x89f86
+473	item	Nexus Seal Piece		472	0	342	0		0	358	3:Look at		5,9	460	0x89fa3
+474	character	Xar		472	0	473	0	0,0		0	6:Talk to	6:Talk to	2,5,10,22	461	0x89fcd
+475	item	marker					0		0	360	3:Look at		5,13	462	0x89ffe
+476	item	marker					0		0	360	3:Look at		5,13	462	0x8a028
+477	item	glowlamp		472	0	474	0		5	361	3:Look at		5,13	463	0x8a052
+478	item	glowlamp		472	0	477	0		0	361	1:Take		5,9	464	0x8a07c
+479	room	Gateway							0	460			12,20	465	0x8a0a6
+480	scenery	Labyrinth gate									3:Look at			466	0x8a0c3
+481	scenery	mountains									3:Look at	8:Climb	3	467	0x8a0db
+482	room	Catacombs							0	445			11,12,20	468	0x8a0f4
+483	item	cloth					0		0	347	3:Look at		13	469	0x8a111
+484	item	cloth					0		0	347	3:Look at		13	469	0x8a13b
+485	item	arch		482	0		0		0	0	9:Enter	9:Enter	4	470	0x8a165
+486	item	arch		482	0	485	0		0	0	9:Enter	9:Enter	4	470	0x8a18f
+487	item	arch		482	0	486	0		0	0	9:Enter	9:Enter	4	470	0x8a1b9
