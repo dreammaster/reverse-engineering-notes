@@ -38,7 +38,7 @@
 480270	Object_IdLookup	-	table lookup by key; unknown key does nothing
 4822C0	Model_ByObjectId	-	(?) (id) used by spell/effect objects and UI viewers
 47FDB0	Object3D_Command	-	vtable command handler, commands 1-3
-42D0E0	QGCharacter_Command45	-	(?) sets 0x800000 on character command 0x45
+42D0E0	QGCharacter_TakeBlow	-	second base slot +0xA8(blow*, arg), character command 0x45: room callback +0x324, condition object +0x5F8, death callback +0x32C; see docs/combat.md
 423C60	QGCharacter_ForwardCommand	-	virtual +0x44: passes the command to the animation controller
 439BC0	QGAnimCtl_Execute	-	animation controller vtable +0x14
 422FC0	QGCharacter_CommandFinished	-	runs after the controller's Execute

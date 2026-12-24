@@ -23818,7 +23818,7 @@ static Bytes_3(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X42D0D3,	0XD);
 	create_insn	(0X42D0E0);
-	set_name	(0X42D0E0,	"QGCharacter_Command45");
+	set_name	(0X42D0E0,	"QGCharacter_TakeBlow");
 	create_insn	(x=0X42D0E8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -222954,7 +222954,7 @@ static Functions_0(void) {
 	set_frame_size(0X42D0C0, 0, 0, 0);
 	add_func    (0X42D0E0,0X42D858);
 	set_func_flags(0X42D0E0,0x5400);
-	set_func_cmt(0X42D0E0,	"(?) sets 0x800000 on character command 0x45", 0);
+	set_func_cmt(0X42D0E0,	"second base slot +0xA8(blow*, arg), character command 0x45: room callback +0x324, condition object +0x5F8, death callback +0x32C; see docs/combat.md", 0);
 	set_frame_size(0X42D0E0, 0XB0, 0, 0X8);
 	add_func    (0X42D860,0X42DB68);
 	set_func_flags(0X42D860,0x5400);
@@ -223718,14 +223718,14 @@ static Functions_0(void) {
 	add_func    (0X441220,0X44128A);
 	set_func_flags(0X441220,0x5400);
 	set_frame_size(0X441220, 0X14, 0, 0);
-	add_func    (0X441290,0X4415BE);
-	set_func_flags(0X441290,0x5400);
-	set_func_cmt(0X441290,	"ripples the view background under the mask graphic; ZZZ depth weakens the movement", 0);
-	set_frame_size(0X441290, 0X5C, 0, 0X4);
 }
 
 static Functions_1(void) {
 
+	add_func    (0X441290,0X4415BE);
+	set_func_flags(0X441290,0x5400);
+	set_func_cmt(0X441290,	"ripples the view background under the mask graphic; ZZZ depth weakens the movement", 0);
+	set_frame_size(0X441290, 0X5C, 0, 0X4);
 	add_func    (0X4415C0,0X44171B);
 	set_func_flags(0X4415C0,0x5400);
 	set_func_cmt(0X4415C0,	"QGEffect(resourceId)", 0);
@@ -226115,14 +226115,14 @@ static Functions_1(void) {
 	set_func_flags(0X47E690,0x5400);
 	set_func_cmt(0X47E690,	"slot 112 (+0x1C0) NewQGTimer args=2 heap=QGTimer subs=-", 0);
 	set_frame_size(0X47E690, 0X10, 0, 0X8);
-	add_func    (0X47E700,0X47E788);
-	set_func_flags(0X47E700,0x5400);
-	set_func_cmt(0X47E700,	"slot 113 (+0x1C4) NewObj args=9 heap=- subs=-", 0);
-	set_frame_size(0X47E700, 0X10, 0, 0X24);
 }
 
 static Functions_2(void) {
 
+	add_func    (0X47E700,0X47E788);
+	set_func_flags(0X47E700,0x5400);
+	set_func_cmt(0X47E700,	"slot 113 (+0x1C4) NewObj args=9 heap=- subs=-", 0);
+	set_frame_size(0X47E700, 0X10, 0, 0X24);
 	add_func    (0X47E790,0X47E7AD);
 	set_func_flags(0X47E790,0x5400);
 	set_func_cmt(0X47E790,	"slot +0x1C8(dst, size)", 0);
