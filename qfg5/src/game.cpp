@@ -143,6 +143,13 @@ bool Game::actorPlace(int h, double pos[3], double *yaw) const {
 	return true;
 }
 
+void Game::turnActor(int h, double yaw) {
+	double pos[3], was;
+	if (h < 1 || h > (int)_actors.size() || _actors[h - 1].walking || !actorPlace(h, pos, &was))
+		return;
+	placeActor(h, pos, yaw);
+}
+
 void Game::placeActor(int h, const double pos[3], double yaw) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
 		return;

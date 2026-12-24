@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 
 namespace {
@@ -1026,7 +1027,7 @@ bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
 /* QGScriptAtom_Execute (0x4B9910): the step types, see docs/script_step_types.tsv. Returns the atom's new status. */
 uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	const uint32_t type = read32(atom + 0x3C), p48 = read32(atom + 0x48), p50 = read32(atom + 0x50), p58 = read32(atom + 0x58);
-	const uint32_t p68 = read32(atom + 0x68), p70 = read32(atom + 0x70);
+	const uint32_t p54 = read32(atom + 0x54), p68 = read32(atom + 0x68), p70 = read32(atom + 0x70);
 	switch (type) {
 	case 0x00: {   // play a sequence
 		RoomPerson *p = personAt(p48);
@@ -1069,9 +1070,33 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	case 0x03:     // be at an entry point
 		moveTo(p48, (int)p50);
 		return kDone;
+	case 0x08:     // put at an entry point
+		moveTo(p48, (int)p50);
+		return kDone;
+	case 0x0E: {   // turn to a heading
+		double heading;
+		memcpy(&heading, &p50, 4);
+		memcpy((uint8_t *)&heading + 4, &p54, 4);
+		turnTo(p48, heading);
+		return kDone;
+	}
+	case 0x0F:     // turn to face someone
+		face(p48, p50);
+		return kDone;
 	case 0x12:
 		if (RoomPerson *p = personAt(p48))
 			_world->setActorPosture(p->actor, (int)p50);
+		return kDone;
+	case 0x13:     // attitude
+		setAttitude(p48, (int)p50);
+		return kDone;
+	case 0x16:     // fight
+		if (Foe *f = foeOf(p48))
+			engage(*f);
+		return kDone;
+	case 0x17:     // stop fighting
+		if (Foe *f = foeOf(p48))
+			f->fighting = false;
 		return kDone;
 	case 0x28:     // say
 	case 0x29: {
@@ -1390,6 +1415,39 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	return ignore(cls, slot, 0);
 }
 
+/* Characters are turned at once; the original turns them over a few frames. Headings are in radians, as the entry points have them. */
+void RoomEngine::turnTo(uint32_t object, double heading) {
+	RoomPerson *p = personAt(object);
+	if (p && heading == heading)          // not a NaN
+		_world->turnActor(p->actor, heading);
+}
+
+void RoomEngine::face(uint32_t object, uint32_t other) {
+	RoomPerson *p = personAt(object);
+	double from[3], yaw, to[3];
+	if (!p || !other || !_world->actorPlace(p->actor, from, &yaw))
+		return;
+	const RoomPerson *q = personAt(other);
+	if (isHero(other))
+		heroPosition(to);
+	else if (!q || !_world->actorPlace(q->actor, to, &yaw))
+		return;
+	if (to[0] != from[0] || to[1] != from[1])
+		turnTo(object, atan2(to[1] - from[1], to[0] - from[0]));
+}
+
+/// 0 calms a creature, 3 and more make it fight.
+void RoomEngine::setAttitude(uint32_t object, int attitude) {
+	Foe *f = foeOf(object);
+	if (!f)
+		return;
+	f->calm = !attitude;
+	if (!attitude)
+		f->fighting = false;
+	else if (attitude >= 3)
+		engage(*f);
+}
+
 uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n) {
 	RoomPerson *p = personAt(self);
 	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point
@@ -1410,17 +1468,18 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 			const uint32_t v = make(kVmVoice, 0x100);
 			return v;
 		}
-		case 0xE8: {   // attitude: 0 calms it, 3 and more make it fight
-			Foe *f = foeOf(self);
-			if (f) {
-				f->calm = a[0] == 0;
-				if (!a[0])
-					f->fighting = false;
-				else if ((int)a[0] >= 3)
-					engage(*f);
-			}
+		case 0x94: {   // turn to a heading, a double
+			double heading;
+			memcpy(&heading, a, sizeof heading);
+			turnTo(self, heading);
 			return 0;
 		}
+		case 0x98:     // turn to face someone
+			face(self, a[0]);
+			return 0;
+		case 0xE8:
+			setAttitude(self, (int)a[0]);
+			return 0;
 		case 0xA0: {   // fight (at the one named, or the nearest)
 			Foe *f = foeOf(self);
 			if (f)

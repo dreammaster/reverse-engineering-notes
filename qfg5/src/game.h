@@ -172,6 +172,8 @@ public:
 	bool postSeqActor(int handle, int state, int block, ScriptAtom *finish);
 	/// Where an actor is and which way it faces (radians). False if it has no place.
 	bool actorPlace(int handle, double pos[3], double *yaw) const;
+	/// Turn a standing actor to face `yaw`; one that is walking faces where it goes.
+	void turnActor(int h, double yaw);
 	/// Put an actor somewhere, facing `yaw`.
 	void placeActor(int handle, const double pos[3], double yaw);
 	/// Let an actor head for a point at `speed` feet per second, straight; call again to change the point. Without walkInfo it keeps its pose.

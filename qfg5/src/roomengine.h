@@ -302,6 +302,9 @@ private:
 	uint32_t engine(VmClassId cls, int slot, uint32_t self, const uint32_t *args, int numArgs) override;
 	uint32_t gameCall(int offset, uint32_t self, const uint32_t *a, int n);
 	uint32_t scriptCall(int offset, uint32_t self, const uint32_t *a, int n);
+	void turnTo(uint32_t object, double heading);
+	void face(uint32_t object, uint32_t other);
+	void setAttitude(uint32_t object, int attitude);
 	uint32_t charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n);
 	uint32_t ignore(VmClassId cls, int slot, uint32_t result);
 
