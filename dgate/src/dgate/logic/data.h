@@ -11,7 +11,7 @@ namespace DGate {
 /** A text of ENGLISH.*, or whatever the language is: block and number. */
 inline uint32 msg(int block, int number) { return 0xF0000000u | (uint32)block << 16 | (uint32)number; }
 /** A picture: number of the file, and which of its entries. */
-inline int pic(int file, int entry) { return file << 8 | entry; }
+constexpr int pic(int file, int entry) { return file << 8 | entry; }
 
 // Addresses for Logic::text()
 static const uint32 kContinentNames[] = {0, 0x813C0, 0x813C9, 0x813D1, 0x813D8, 0x813E1};

@@ -197,21 +197,6 @@ private:
 	std::ostringstream _out;
 };
 
-static void setSavedVar(SavedVars &v, const std::string &name, int index, int value) {
-	for (int i = 0; i < Tables::kSavedFieldCount; i++) {
-		const Tables::SavedField &f = Tables::kSavedFields[i];
-		if (name != f.name)
-			continue;
-		byte *p = (byte *)&v + f.offset + index * f.size;
-		if (f.size == 1)
-			*p = (byte)value;
-		else if (f.size == 2)
-			*(int16 *)p = (int16)value;
-		else
-			*(int32 *)p = value;
-	}
-}
-
 /** What is compared: objects, saved variables, events, variables of the rooms. */
 static std::string stateBytes(const GameState &state, SceneVars &x) {
 	const Common::Bytes save = state.save();

@@ -176,6 +176,22 @@ uint32 Logic::exitDirections() {
 	return out;
 }
 
+std::vector<Logic::MapExit> Logic::mapExits(int room) {
+	std::vector<MapExit> out;
+	for (int i = 0; i < kExitCount; i++) {
+		const Exit &exit = kExits[i];
+		if (exit.room != room)
+			continue;
+		MapExit e = {exit.direction, 0};
+		if (exit.kind == kRoomExit)
+			e.target = exit.target;
+		else if (exit.kind == kFunctionExit)
+			e.target = exitTo(exit.target, false, exit.direction);
+		out.push_back(e);
+	}
+	return out;
+}
+
 int Logic::opposite(int direction) const {
 	static const uint8 kOpposites[] = {0, kSouth, kSouthwest, kWest, kNorthwest, kNorth, kNortheast, kEast, kSoutheast, kDown, kUp};
 	return direction > 0 && direction <= kDown ? kOpposites[direction] : 0;

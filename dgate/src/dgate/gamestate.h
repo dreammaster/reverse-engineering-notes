@@ -54,6 +54,9 @@ private:
 	byte _title[kTitleSize];                         // kept as it is, there can be remains of an older title after the end
 };
 
+/** Sets a variable by its name in tables/savedvars.h; for tools. False if there is none. */
+bool setSavedVar(SavedVars &v, const std::string &name, int index, int value);
+
 } // namespace DGate
 
 #endif

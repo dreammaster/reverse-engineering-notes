@@ -14,6 +14,8 @@ public:
 	bool isVga() const { return _vga; }
 	/** The NUL-terminated string at an address of the program; empty if there is nothing at the address. */
 	std::string string(uint32 address) const;
+	/** `size` bytes of data; empty if they aren't there. */
+	std::string bytes(uint32 address, uint32 size) const;
 
 private:
 	struct Segment {

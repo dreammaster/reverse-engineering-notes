@@ -83,6 +83,38 @@ public:
 
 	SceneVars &sceneVars() { return _x; }
 
+	// For the stage
+	/** Something that lies over the picture of a room, or a place in it where an object can be. */
+	struct Overlay {
+		uint16 object, place, picture;
+		uint8 attribute;
+		uint16 condition;
+	};
+	/** The table at an address of the original; there are at least as many entries as the rules ask for. */
+	static const Overlay *overlays(uint32 table);
+	bool overlayVisible(const Overlay &o) const;
+	/** Is the object in this room and not in something closed? */
+	bool canSee(int obj) const;
+
+	/** A command that the player is putting together. */
+	struct Offer {
+		enum { kNo = 0, kYes = 1, kUnusual = 2 };
+		int state = kNo;                 // kNo: not complete yet; kUnusual: allowed, but looks different
+		Command command = {0, 0, 0};     // as it will be carried out
+		std::string text;
+		size_t name = 0, nameEnd = 0, name2 = 0, name2End = 0;      // where the names of the objects are in it
+		bool useMagic = false;           // the player has chosen to use magic, but not on what
+	};
+	/** What the command would be; without a verb the most sensible one. */
+	Offer offer(int verb, int obj, int obj2);
+	std::string verbName(int verb) const;
+
+	/** For the map: every way out of a room, also those that lead nowhere at the moment (target 0). */
+	struct MapExit {
+		int direction, target;
+	};
+	std::vector<MapExit> mapExits(int room);
+
 private:
 	friend struct LogicTest;     // tools/rules_ops.cpp
 	struct Exit {
@@ -114,6 +146,10 @@ private:
 		MenuFunction chosen;
 	};
 	enum { kDialogEnd = 0xFFFF };
+	struct OverlayTable {
+		uint32 address;
+		uint16 first, count;
+	};
 	/** Texts that depend on something, see chooseText. */
 	enum TextChooser { kNoChooser, kElbowPipeText, kWorkerFollowsText, kWorkerSnakeText, kWorkerSnakeText2, kTeaSetText, kTeaSetText2, kEdmundCuredText, kLandingText,
 		kRandomText, kDogNoMoreText, kMusicText, kRoomMusicText, kChooserCount };
@@ -133,6 +169,13 @@ private:
 	static const Spell kSpells[];
 	static const int kObjectFunctionCount, kEventFunctionCount, kExitFunctionCount, kVerbDefaultCount, kExitCount, kRoomPictureCount, kRoomMusicCount,
 			kSpellCount;
+	// overlays.cpp
+	static const Overlay kOverlays[];
+	static const OverlayTable kOverlayTables[];
+	static const int kOverlayTableCount;
+	bool overlayCondition(int condition) const;
+	// offer.cpp
+	bool makesSense(int verb, int obj, int obj2, bool otherwise);
 	// dialogs.cpp
 	static const DialogText kDialogTexts[], kDialogLines[];
 	static const DialogMenu kDialogMenus[];

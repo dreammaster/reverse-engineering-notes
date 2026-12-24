@@ -34,8 +34,13 @@ add_library(legend STATIC
 )
 
 add_library(dgate_engine STATIC
+	dgate/automap.cpp
+	dgate/command.cpp
 	dgate/datafiles.cpp
+	dgate/dialogs.cpp
+	dgate/game.cpp
 	dgate/gamestate.cpp
+	dgate/layout.cpp
 	dgate/logic/abri.cpp
 	dgate/logic/castle.cpp
 	dgate/logic/cave.cpp
@@ -55,6 +60,8 @@ add_library(dgate_engine STATIC
 	dgate/logic/necropolis.cpp
 	dgate/logic/nexus.cpp
 	dgate/logic/nursery.cpp
+	dgate/logic/offer.cpp
+	dgate/logic/overlays.cpp
 	dgate/logic/player.cpp
 	dgate/logic/rooms.cpp
 	dgate/logic/secret_cave.cpp
@@ -66,8 +73,14 @@ add_library(dgate_engine STATIC
 	dgate/logic/village.cpp
 	dgate/logic/volkaran.cpp
 	dgate/logic/vortex.cpp
+	dgate/mainscreen.cpp
+	dgate/picture.cpp
 	dgate/programtext.cpp
+	dgate/region.cpp
+	dgate/roomview.cpp
+	dgate/screen.cpp
 	dgate/tables/initial_state.cpp
+	dgate/tables/screen.cpp
 	dgate/text.cpp
 	dgate/world.cpp
 )
@@ -77,6 +90,10 @@ add_executable(export tools/export.cpp)
 target_link_libraries(export dgate_engine)
 add_executable(state_ops tools/state_ops.cpp)
 target_link_libraries(state_ops dgate_engine)
+add_executable(make_save tools/make_save.cpp)
+target_link_libraries(make_save dgate_engine)
+add_executable(play frontend/play.cpp)
+target_link_libraries(play dgate_engine)
 add_executable(rules_ops tools/rules_ops.cpp)
 target_link_libraries(rules_ops dgate_engine)
 

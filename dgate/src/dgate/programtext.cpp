@@ -59,4 +59,14 @@ std::string ProgramText::string(uint32 address) const {
 	return out;
 }
 
+std::string ProgramText::bytes(uint32 address, uint32 size) const {
+	for (size_t i = 0; i < _segments.size(); i++) {
+		const Segment &s = _segments[i];
+		const size_t from = s.offset + (address - s.address);
+		if (address >= s.address && address + size <= s.address + s.size && from + size <= _exe.size())
+			return std::string((const char *)&_exe[from], size);
+	}
+	return std::string();
+}
+
 } // namespace DGate

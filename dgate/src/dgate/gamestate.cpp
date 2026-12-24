@@ -119,4 +119,21 @@ bool GameState::eventPending(int id) const {
 	return false;
 }
 
+bool setSavedVar(SavedVars &v, const std::string &name, int index, int value) {
+	for (int i = 0; i < Tables::kSavedFieldCount; i++) {
+		const Tables::SavedField &f = Tables::kSavedFields[i];
+		if (name != f.name)
+			continue;
+		byte *p = (byte *)&v + f.offset + index * f.size;
+		if (f.size == 1)
+			*p = (byte)value;
+		else if (f.size == 2)
+			*(int16 *)p = (int16)value;
+		else
+			*(int32 *)p = value;
+		return true;
+	}
+	return false;
+}
+
 } // namespace DGate
