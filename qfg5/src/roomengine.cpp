@@ -25,7 +25,7 @@ const VmHelper kHelpers[] = {
 
 /* offsets in the QGGame object */
 enum {
-	kGameBusy = 0x04, kGameLock = 0x08, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
+	kGameBusy = 0x04, kGameLock = 0x08, kGameTrack = 0x0C, kGameMusic = 0x24, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
 	kGameParticles = 0x6C, kGameResMgr = 0x70, kGameHero = 0x80, kGameNavMgr = 0x84, kGameSys = 0x88, kGameFlags = 0x90,
 	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x100, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
 };
@@ -165,6 +165,16 @@ void RoomEngine::newGame() {
 	_persistent.clear();
 	makePersistent();
 	writeDouble(_game + kGameTime, 12 * 3600.0);
+	if (_client->mixer())
+		_client->mixer()->stopAll();
+	_soundStates.clear();
+	_playlist.reset();
+	_music = persist(0x40);
+	write32(_music, vtable(kVmSound));
+	write32(_music + kObjSecondary, vtable(kVmNodeSub));
+	write32(_music + 0x1C, persist(0x100));
+	write32(read32(_music + 0x1C), vtable(kVmNull));
+	_musicChannel = 1;
 	_cursors.clear();
 	_inventory = Inventory();
 	_clock = 0;
@@ -316,6 +326,16 @@ void RoomEngine::leaveRoom() {
 	_scripts.clear();
 	_started.clear();
 	_graphics.clear();
+	// the room's sounds end with it; the music goes on
+	for (std::map<uint32_t, SoundState>::iterator s = _soundStates.begin(); s != _soundStates.end();) {
+		if (s->first == _music) {
+			++s;
+			continue;
+		}
+		if (_client->mixer())
+			_client->mixer()->stop(s->first);
+		_soundStates.erase(s++);
+	}
 	_sounds.clear();
 	_nodeCallbacks.clear();
 	_timers.clear();
@@ -372,6 +392,7 @@ void RoomEngine::update(uint32_t ms) {
 	setTimeOfDay(timeOfDay() + _world->timeScale * ms / 1000.0);
 	_world->update(ms);
 	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
+	updateSounds();
 	while (!_dead.empty() && _dead.front().dueMs <= _clock) {
 		engineFree(_dead.front().atoms);
 		engineFree(_dead.front().script);
@@ -947,14 +968,45 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		return kPending;
 	}
 	case 0x2B:
-	case 0x2C:     // a new sound, over at once
-		if (p58) {
-			const uint32_t sound = make(kVmSound, 0x40);
-			write32(sound + kObjSecondary, vtable(kVmNodeSub));
-			write32(sound + 0x1C, make(kVmNull, 0x400));
+	case 0x2C:     // a new sound of resource p48 at volume p50, played p68 more times; the step waits for it
+	case 0x2E: {   // the same for the sound p58 points to
+		const uint32_t sound = type == 0x2E ? (p58 ? read32(p58) : 0) : newSound(p48);
+		if (!_soundStates.count(sound))
+			return kDone;
+		if (type != 0x2E && p58)
 			write32(p58, sound);
-		}
-		return kDone;
+		SoundState &s = _soundStates[sound];
+		float volume;
+		memcpy(&volume, &p50, sizeof(volume));
+		s.volume = volume;
+		s.loops = (int32_t)p68;
+		startSound(sound, 0);
+		if (s.loops < 0)
+			return kDone;
+		Later l = later(s.endMs - _clock);
+		l.atom = atom;
+		l.script = script;
+		_later.push_back(l);
+		return kPending;
+	}
+	case 0x2D: {   // fade the sound p58 points to to volume p50 over p48 ms; silence stops it
+		const uint32_t sound = p58 ? read32(p58) : 0;
+		if (!_soundStates.count(sound))
+			return kDone;
+		float volume;
+		memcpy(&volume, &p50, sizeof(volume));
+		uint32_t args[4];
+		const double v = volume;
+		memcpy(args, &v, sizeof(v));
+		args[2] = p48;
+		args[3] = volume == 0 ? 1 : 0;
+		soundCall(0x48, sound, args, 4);
+		Later l = later(p48);
+		l.atom = atom;
+		l.script = script;
+		_later.push_back(l);
+		return kPending;
+	}
 	case 0x31:
 		_inputLocks++;
 		return kDone;
@@ -1094,12 +1146,15 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		if (offset == 0x10)
 			return trap(kVmFunction, 0);
 		break;
+	case kVmSound:
+		return soundCall(offset, self, a, n);
 	case kVmNodeSub:
 		if (offset == 0x04) {   // SetCallback(function, argument)
 			const uint32_t object = self - kObjSecondary;
 			const NodeCallback c = {a[0], a[1]};
 			_nodeCallbacks[object] = c;
-			if (!_scripts.count(object) && isCode(a[0])) {   // a sound or an animation: it is soon over
+			// a sound calls it when it has been played; a script when it ends
+			if (!_scripts.count(object) && !_soundStates.count(object) && isCode(a[0])) {   // an animation: it is soon over
 				Later l = later(1000);
 				l.fn = a[0];
 				l.a = self;
@@ -1318,15 +1373,20 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 			_exits.push_back(exit);
 		}
 		return 0;
-	case 0xB4: { // NewSound(resource, flag)
-		const uint32_t o = make(kVmSound, 0x40);
-		write32(o + kObjSecondary, vtable(kVmNodeSub));
-		write32(o + 0x1C, make(kVmNull, 0x400));
-		_sounds[a[0]] = o;
-		return o;
+	case 0xB4:   // NewSound(resource, flag)
+		return _sounds[a[0]] = newSound(a[0]);
+	case 0xB8: {   // how long the a[1] sounds listed at a[0] are
+		uint32_t total = 0;
+		for (uint32_t i = 0; i < a[1] && i < 64; i++)
+			total += soundLength(read32(a[0] + 4 * i));
+		return total;
 	}
-	case 0xB8:   // how long the sounds are
-		return 1000;
+	case 0xC0:   // StartMusic(track, fade in ms, fade out ms)
+		startMusic((int)a[0], a[1], a[2]);
+		return 0;
+	case 0xC4:   // StopMusic(fade ms)
+		stopMusic(a[0]);
+		return 0;
 	case 0xBC: { // GetSound(resource)
 		std::map<uint32_t, uint32_t>::const_iterator s = _sounds.find(a[0]);
 		if (s != _sounds.end())

@@ -127,7 +127,7 @@ snd = {
     0x30: ("QGSound_v030", "(?) forwards (arg, flag) to impl sub_4BF800"),
     0x34: ("QGSound_Play", "sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)"),
     0x40: ("QGSound_SetLoop", "(?) [impl+0x88] = arg (31 uses / 17 DLLs)"),
-    0x44: ("QGSound_SetPosition", "(?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs"),
+    0x44: ("QGSound_SetVolume", "SetVolume(double 0..1): [impl+0x98/0x9C], re-applied by sub_4BF990. 45 uses / 18 DLLs"),
     0x48: ("QGSound_FadeTo", "(?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs"),
     0x4C: ("QGSound_Reset", "impl+0xC8 = 0, this+0x20 = 0"),
     0xD00: ("QGSound_IsPlaying", ""),

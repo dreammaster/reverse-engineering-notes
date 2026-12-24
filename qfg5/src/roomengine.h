@@ -6,14 +6,16 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: sound (a sound is over as soon as it starts), characters walking (they are moved), combat, trading, and the hero's
- * statistics (every test of the hero answers as for a fighter).
+ * What is not modelled: characters walking (they are moved), combat, trading, and the hero's statistics (every test of the hero answers as for a
+ * fighter). Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H
 #define QFG5_ROOMENGINE_H
 
 #include "game.h"
 #include "inventory.h"
+#include "mixer.h"
+#include "music.h"
 #include "roomvm.h"
 #include <map>
 #include <memory>
@@ -28,6 +30,14 @@ public:
 	}
 	/// Message tree `number`, or NULL. It must stay valid until the next call of enterRoom().
 	virtual const QgmTree *tree(int number) = 0;
+	/// The sound effect or piece of music of resource `id` (HDN.SPK, type 11), NULL if there is none. Without it every sound lasts a second.
+	virtual SoundPtr sound(uint32_t id) {
+		return SoundPtr();
+	}
+	/// Where the sounds are heard, or NULL.
+	virtual Mixer *mixer() {
+		return 0;
+	}
 };
 
 struct RoomPerson {
@@ -131,6 +141,12 @@ public:
 	uint32_t hero() const {
 		return _hero;
 	}
+	/// The track of the last StartMusic, -1 none.
+	int musicTrack() const {
+		return _playlist.track();
+	}
+	/// Resources of the sounds being played (or about to be), the music first.
+	std::vector<uint32_t> playingSounds() const;
 
 private:
 	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.
@@ -152,6 +168,14 @@ private:
 	};
 	struct NodeCallback {
 		uint32_t fn, arg;
+	};
+	struct SoundState {
+		uint32_t id, next;                   ///< resource, and the one chained after it
+		double volume;
+		int loops;                           ///< -1 for ever
+		uint32_t endMs;
+		bool playing;
+		bool playlist;                       ///< music: choose another piece when it ends
 	};
 
 	RoomClient *_client;
@@ -176,6 +200,10 @@ private:
 	std::vector<uint32_t> _started;          ///< scripts in the order they were started
 	std::map<uint32_t, int> _graphics;       ///< graphic object to world handle
 	std::map<uint32_t, uint32_t> _sounds;    ///< resource id to sound object
+	std::map<uint32_t, SoundState> _soundStates;   ///< by sound object
+	MusicPlaylist _playlist;
+	uint32_t _music;                         ///< the sound object QGGame+0x24 points to while there is music
+	uint32_t _musicChannel;                  ///< its mixer channel: the one before may still be fading out
 	std::map<uint32_t, NodeCallback> _nodeCallbacks;
 	std::map<uint32_t, NodeCallback> _timers;
 	std::map<uint32_t, uint32_t> _regions;          ///< region number to the record rooms write in
@@ -229,6 +257,18 @@ private:
 
 	uint32_t random(uint32_t n);
 	uint32_t jitter(uint32_t spec);
+
+	uint32_t newSound(uint32_t id);
+	uint32_t soundCall(int offset, uint32_t self, const uint32_t *a, int n);
+	uint32_t soundLength(uint32_t id);                   ///< milliseconds
+	uint32_t channelOf(uint32_t object) const;
+	void startSound(uint32_t object, uint32_t delayMs);
+	void stopSound(uint32_t object);
+	void setSoundPlaying(uint32_t object, bool playing);
+	void updateSounds();
+	void startMusic(int track, uint32_t fadeInMs, uint32_t fadeOutMs);
+	void stopMusic(uint32_t fadeMs);
+	void playCue(const MusicCue &cue, uint32_t fadeInMs);
 };
 
 #endif

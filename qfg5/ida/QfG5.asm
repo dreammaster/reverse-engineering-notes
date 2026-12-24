@@ -193116,9 +193116,10 @@ QGGame_GetSoundsLength endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; callback of a playlist piece: destroys it and calls QGGame_NextMusic(0)
 
-sub_47C2A0      proc near               ; DATA XREF: sub_47C2C0+128↓o
-                                        ; sub_47C2C0+2B1↓o ...
+QGGame_MusicDone proc near              ; DATA XREF: QGGame_NextMusic+128↓o
+                                        ; QGGame_NextMusic+2B1↓o ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -193130,24 +193131,25 @@ arg_4           = dword ptr  8
                 push    1
                 call    dword ptr [eax]
 
-loc_47C2AE:                             ; CODE XREF: sub_47C2A0+6↑j
+loc_47C2AE:                             ; CODE XREF: QGGame_MusicDone+6↑j
                 mov     ecx, [esp+arg_4]
                 test    ecx, ecx
                 jz      short locret_47C2BD
                 push    0
-                call    sub_47C2C0
+                call    QGGame_NextMusic
 
-locret_47C2BD:                          ; CODE XREF: sub_47C2A0+14↑j
+locret_47C2BD:                          ; CODE XREF: QGGame_MusicDone+14↑j
                 retn
-sub_47C2A0      endp
+QGGame_MusicDone endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the playlists of music tracks 0 and 14: choose the next piece (arg: at once), port in src/music.cpp
 
-sub_47C2C0      proc near               ; CODE XREF: sub_47C2A0+18↑p
+QGGame_NextMusic proc near              ; CODE XREF: QGGame_MusicDone+18↑p
                                         ; QGGame_StartMusic+BE↓p ...
 
 var_14          = qword ptr -14h
@@ -193177,13 +193179,13 @@ arg_0           = dword ptr  4
                 jmp     short loc_47C2F3
 ; ---------------------------------------------------------------------------
 
-loc_47C2F1:                             ; CODE XREF: sub_47C2C0+2A↑j
+loc_47C2F1:                             ; CODE XREF: QGGame_NextMusic+2A↑j
                 xor     ecx, ecx
 
-loc_47C2F3:                             ; CODE XREF: sub_47C2C0+2F↑j
+loc_47C2F3:                             ; CODE XREF: QGGame_NextMusic+2F↑j
                 mov     eax, offset dword_50D678
 
-loc_47C2F8:                             ; CODE XREF: sub_47C2C0+44↓j
+loc_47C2F8:                             ; CODE XREF: QGGame_NextMusic+44↓j
                 cmp     [eax], ecx
                 jz      short loc_47C308
                 add     eax, 4
@@ -193192,15 +193194,15 @@ loc_47C2F8:                             ; CODE XREF: sub_47C2C0+44↓j
                 jmp     short loc_47C30A
 ; ---------------------------------------------------------------------------
 
-loc_47C308:                             ; CODE XREF: sub_47C2C0+3A↑j
+loc_47C308:                             ; CODE XREF: QGGame_NextMusic+3A↑j
                 mov     dl, 1
 
-loc_47C30A:                             ; CODE XREF: sub_47C2C0+46↑j
+loc_47C30A:                             ; CODE XREF: QGGame_NextMusic+46↑j
                 cmp     dword ptr [esi+0Ch], 0Eh
                 jnz     loc_47C40A
 
-loc_47C314:                             ; CODE XREF: sub_47C2C0+6C↓j
-                                        ; sub_47C2C0+71↓j
+loc_47C314:                             ; CODE XREF: QGGame_NextMusic+6C↓j
+                                        ; QGGame_NextMusic+71↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    9
                 mov     edx, [ecx]
@@ -193228,10 +193230,10 @@ loc_47C314:                             ; CODE XREF: sub_47C2C0+6C↓j
                 jmp     short loc_47C364
 ; ---------------------------------------------------------------------------
 
-loc_47C362:                             ; CODE XREF: sub_47C2C0+94↑j
+loc_47C362:                             ; CODE XREF: QGGame_NextMusic+94↑j
                 xor     eax, eax
 
-loc_47C364:                             ; CODE XREF: sub_47C2C0+A0↑j
+loc_47C364:                             ; CODE XREF: QGGame_NextMusic+A0↑j
                 mov     edx, [eax]
                 push    3FE66666h
                 push    66666666h
@@ -193258,7 +193260,7 @@ loc_47C364:                             ; CODE XREF: sub_47C2C0+A0↑j
                 jmp     short loc_47C3E4
 ; ---------------------------------------------------------------------------
 
-loc_47C3AC:                             ; CODE XREF: sub_47C2C0+CE↑j
+loc_47C3AC:                             ; CODE XREF: QGGame_NextMusic+CE↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0BB8h
                 mov     edx, [ecx]
@@ -193272,7 +193274,7 @@ loc_47C3AC:                             ; CODE XREF: sub_47C2C0+CE↑j
                 jmp     short loc_47C3E4
 ; ---------------------------------------------------------------------------
 
-loc_47C3CE:                             ; CODE XREF: sub_47C2C0+C6↑j
+loc_47C3CE:                             ; CODE XREF: QGGame_NextMusic+C6↑j
                 mov     ecx, [esi+24h]
                 push    0
                 push    7D0h
@@ -193280,11 +193282,11 @@ loc_47C3CE:                             ; CODE XREF: sub_47C2C0+C6↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+30h]
 
-loc_47C3E4:                             ; CODE XREF: sub_47C2C0+EA↑j
-                                        ; sub_47C2C0+10C↑j
+loc_47C3E4:                             ; CODE XREF: QGGame_NextMusic+EA↑j
+                                        ; QGGame_NextMusic+10C↑j
                 mov     eax, [esi+24h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 call    dword ptr [edx+4]
@@ -193297,7 +193299,7 @@ loc_47C3E4:                             ; CODE XREF: sub_47C2C0+EA↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_47C40A:                             ; CODE XREF: sub_47C2C0+4E↑j
+loc_47C40A:                             ; CODE XREF: QGGame_NextMusic+4E↑j
                 fld     qword ptr [esi+0F8h]
                 fcom    ds:dbl_50D6C8
                 mov     ecx, [esi+10h]
@@ -193334,10 +193336,10 @@ loc_47C40A:                             ; CODE XREF: sub_47C2C0+4E↑j
                 jmp     short loc_47C482
 ; ---------------------------------------------------------------------------
 
-loc_47C480:                             ; CODE XREF: sub_47C2C0+1AD↑j
+loc_47C480:                             ; CODE XREF: QGGame_NextMusic+1AD↑j
                 xor     edi, edi
 
-loc_47C482:                             ; CODE XREF: sub_47C2C0+1BE↑j
+loc_47C482:                             ; CODE XREF: QGGame_NextMusic+1BE↑j
                 fld     ds:dbl_50D6D8
                 fsub    [esp+20h+var_14]
                 mov     edx, [edi]
@@ -193355,12 +193357,12 @@ loc_47C482:                             ; CODE XREF: sub_47C2C0+1BE↑j
                 jmp     loc_47C56D
 ; ---------------------------------------------------------------------------
 
-loc_47C4BC:                             ; CODE XREF: sub_47C2C0+18F↑j
-                                        ; sub_47C2C0+193↑j
+loc_47C4BC:                             ; CODE XREF: QGGame_NextMusic+18F↑j
+                                        ; QGGame_NextMusic+193↑j
                 test    ecx, ecx
                 jnz     short loc_47C4DF
 
-loc_47C4C0:                             ; CODE XREF: sub_47C2C0+218↓j
+loc_47C4C0:                             ; CODE XREF: QGGame_NextMusic+218↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    0Dh
                 mov     edx, [ecx]
@@ -193373,8 +193375,8 @@ loc_47C4C0:                             ; CODE XREF: sub_47C2C0+218↓j
                 jmp     short loc_47C4FC
 ; ---------------------------------------------------------------------------
 
-loc_47C4DF:                             ; CODE XREF: sub_47C2C0+1FE↑j
-                                        ; sub_47C2C0+237↓j
+loc_47C4DF:                             ; CODE XREF: QGGame_NextMusic+1FE↑j
+                                        ; QGGame_NextMusic+237↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    6
                 mov     eax, [ecx]
@@ -193385,7 +193387,7 @@ loc_47C4DF:                             ; CODE XREF: sub_47C2C0+1FE↑j
                 jz      short loc_47C4DF
                 mov     [esi+18h], edi
 
-loc_47C4FC:                             ; CODE XREF: sub_47C2C0+21D↑j
+loc_47C4FC:                             ; CODE XREF: QGGame_NextMusic+21D↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -193400,10 +193402,10 @@ loc_47C4FC:                             ; CODE XREF: sub_47C2C0+21D↑j
                 jmp     short loc_47C51F
 ; ---------------------------------------------------------------------------
 
-loc_47C51D:                             ; CODE XREF: sub_47C2C0+250↑j
+loc_47C51D:                             ; CODE XREF: QGGame_NextMusic+250↑j
                 xor     eax, eax
 
-loc_47C51F:                             ; CODE XREF: sub_47C2C0+25B↑j
+loc_47C51F:                             ; CODE XREF: QGGame_NextMusic+25B↑j
                 mov     edx, [eax]
                 push    3FE66666h
                 push    66666666h
@@ -193420,7 +193422,7 @@ loc_47C51F:                             ; CODE XREF: sub_47C2C0+25B↑j
                 jmp     short loc_47C56D
 ; ---------------------------------------------------------------------------
 
-loc_47C54D:                             ; CODE XREF: sub_47C2C0+281↑j
+loc_47C54D:                             ; CODE XREF: QGGame_NextMusic+281↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    1000h
                 mov     edx, [ecx]
@@ -193432,11 +193434,11 @@ loc_47C54D:                             ; CODE XREF: sub_47C2C0+281↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+30h]
 
-loc_47C56D:                             ; CODE XREF: sub_47C2C0+1F7↑j
-                                        ; sub_47C2C0+28B↑j
+loc_47C56D:                             ; CODE XREF: QGGame_NextMusic+1F7↑j
+                                        ; QGGame_NextMusic+28B↑j
                 mov     eax, [esi+24h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 lea     ecx, [eax+10h]
                 mov     eax, [eax+10h]
                 call    dword ptr [eax+4]
@@ -193450,8 +193452,8 @@ loc_47C56D:                             ; CODE XREF: sub_47C2C0+1F7↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_47C596:                             ; CODE XREF: sub_47C2C0+16D↑j
-                                        ; sub_47C2C0+17E↑j
+loc_47C596:                             ; CODE XREF: QGGame_NextMusic+16D↑j
+                                        ; QGGame_NextMusic+17E↑j
                 fcom    ds:dbl_50D6E8
                 fnstsw  ax
                 test    ah, 1
@@ -193477,10 +193479,10 @@ loc_47C596:                             ; CODE XREF: sub_47C2C0+16D↑j
                 jmp     short loc_47C5E1
 ; ---------------------------------------------------------------------------
 
-loc_47C5DF:                             ; CODE XREF: sub_47C2C0+30C↑j
+loc_47C5DF:                             ; CODE XREF: QGGame_NextMusic+30C↑j
                 xor     edi, edi
 
-loc_47C5E1:                             ; CODE XREF: sub_47C2C0+31D↑j
+loc_47C5E1:                             ; CODE XREF: QGGame_NextMusic+31D↑j
                 fld     ds:dbl_50D6E8
                 fsub    [esp+20h+var_14]
                 mov     ebp, [edi]
@@ -193496,15 +193498,15 @@ loc_47C5E1:                             ; CODE XREF: sub_47C2C0+31D↑j
                 jmp     loc_47C6CE
 ; ---------------------------------------------------------------------------
 
-loc_47C617:                             ; CODE XREF: sub_47C2C0+2E1↑j
+loc_47C617:                             ; CODE XREF: QGGame_NextMusic+2E1↑j
                 fstp    st
 
-loc_47C619:                             ; CODE XREF: sub_47C2C0+2EE↑j
-                                        ; sub_47C2C0+2F2↑j
+loc_47C619:                             ; CODE XREF: QGGame_NextMusic+2EE↑j
+                                        ; QGGame_NextMusic+2F2↑j
                 test    ecx, ecx
                 jnz     short loc_47C63C
 
-loc_47C61D:                             ; CODE XREF: sub_47C2C0+375↓j
+loc_47C61D:                             ; CODE XREF: QGGame_NextMusic+375↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    5
                 mov     edx, [ecx]
@@ -193517,8 +193519,8 @@ loc_47C61D:                             ; CODE XREF: sub_47C2C0+375↓j
                 jmp     short loc_47C659
 ; ---------------------------------------------------------------------------
 
-loc_47C63C:                             ; CODE XREF: sub_47C2C0+35B↑j
-                                        ; sub_47C2C0+394↓j
+loc_47C63C:                             ; CODE XREF: QGGame_NextMusic+35B↑j
+                                        ; QGGame_NextMusic+394↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    8
                 mov     eax, [ecx]
@@ -193529,7 +193531,7 @@ loc_47C63C:                             ; CODE XREF: sub_47C2C0+35B↑j
                 jz      short loc_47C63C
                 mov     [esi+18h], edi
 
-loc_47C659:                             ; CODE XREF: sub_47C2C0+37A↑j
+loc_47C659:                             ; CODE XREF: QGGame_NextMusic+37A↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -193544,10 +193546,10 @@ loc_47C659:                             ; CODE XREF: sub_47C2C0+37A↑j
                 jmp     short loc_47C680
 ; ---------------------------------------------------------------------------
 
-loc_47C67E:                             ; CODE XREF: sub_47C2C0+3B1↑j
+loc_47C67E:                             ; CODE XREF: QGGame_NextMusic+3B1↑j
                 xor     eax, eax
 
-loc_47C680:                             ; CODE XREF: sub_47C2C0+3BC↑j
+loc_47C680:                             ; CODE XREF: QGGame_NextMusic+3BC↑j
                 mov     edx, [eax]
                 push    3FE66666h
                 push    66666666h
@@ -193564,7 +193566,7 @@ loc_47C680:                             ; CODE XREF: sub_47C2C0+3BC↑j
                 jmp     short loc_47C6CE
 ; ---------------------------------------------------------------------------
 
-loc_47C6AE:                             ; CODE XREF: sub_47C2C0+3E2↑j
+loc_47C6AE:                             ; CODE XREF: QGGame_NextMusic+3E2↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    1000h
                 mov     edx, [ecx]
@@ -193576,11 +193578,11 @@ loc_47C6AE:                             ; CODE XREF: sub_47C2C0+3E2↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+30h]
 
-loc_47C6CE:                             ; CODE XREF: sub_47C2C0+352↑j
-                                        ; sub_47C2C0+3EC↑j
+loc_47C6CE:                             ; CODE XREF: QGGame_NextMusic+352↑j
+                                        ; QGGame_NextMusic+3EC↑j
                 mov     eax, [esi+24h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 lea     ecx, [eax+10h]
                 mov     eax, [eax+10h]
                 call    dword ptr [eax+4]
@@ -193593,7 +193595,7 @@ loc_47C6CE:                             ; CODE XREF: sub_47C2C0+352↑j
                 add     esp, 14h
                 retn    4
 ; } // starts at 47C2C0
-sub_47C2C0      endp
+QGGame_NextMusic endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -193703,7 +193705,7 @@ loc_47C7B2:                             ; CODE XREF: QGGame_StartMusic+AE↑j
                 push    ebx
                 mov     ecx, esi
                 fstp    st
-                call    sub_47C2C0
+                call    QGGame_NextMusic
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
@@ -193740,7 +193742,7 @@ loc_47C810:                             ; CODE XREF: QGGame_StartMusic+10C↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+24h], eax
                 call    dword ptr [edx+4]
@@ -193787,7 +193789,7 @@ loc_47C882:                             ; CODE XREF: QGGame_StartMusic+17E↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+24h], eax
                 call    dword ptr [edx+4]
@@ -193828,7 +193830,7 @@ loc_47C8EB:                             ; CODE XREF: QGGame_StartMusic+1E7↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+24h], eax
                 call    dword ptr [edx+4]
@@ -193875,7 +193877,7 @@ loc_47C973:                             ; CODE XREF: QGGame_StartMusic+26F↑j
                 lea     ecx, [eax+10h]
                 mov     [esi+24h], eax
                 push    esi
-                push    offset sub_47C2A0
+                push    offset QGGame_MusicDone
                 mov     eax, [ecx]
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 call    dword ptr [eax+4]
@@ -194229,7 +194231,7 @@ loc_47CD53:                             ; CODE XREF: QGGame_StartMusic+239↑j
                                         ; QGGame_StartMusic+242↑j
                 push    ebp
                 mov     ecx, esi
-                call    sub_47C2C0
+                call    QGGame_NextMusic
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
@@ -302786,9 +302788,9 @@ QGSound_SetLoop endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs
+; QGSound slot +0x44 SetVolume(double 0..1): [impl+0x98/0x9C], re-applied by sub_4BF990. 45 uses / 18 DLLs
 
-QGSound_SetPosition proc near           ; DATA XREF: .rdata:0050F4AC↓o
+QGSound_SetVolume proc near             ; DATA XREF: .rdata:0050F4AC↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -302801,14 +302803,14 @@ arg_4           = dword ptr  8
                 mov     [ecx+9Ch], edx
                 call    sub_4BF990
                 retn    8
-QGSound_SetPosition endp
+QGSound_SetVolume endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGSound slot +0x48: (?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
+; QGSound slot +0x48: FadeTo(double volume, ms, stopAfter) (QGGame_StopMusic calls it with (0.0, ms, 1)) -> sub_4BF8C0. Most used sound slot: 66 uses / 13 DLLs
 
 ; int __stdcall QGSound_FadeTo(double, int, int)
 QGSound_FadeTo  proc near               ; DATA XREF: .rdata:0050F4B0↓o
@@ -302943,8 +302945,9 @@ sub_4C1250      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGSound slot +0x58: the resource played after this one (StartMusic tracks 10 and 12)
 
-sub_4C12C0      proc near               ; DATA XREF: .rdata:0050F4C0↓o
+QGSound_Queue   proc near               ; DATA XREF: .rdata:0050F4C0↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -302976,10 +302979,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_4C1304
 ; ---------------------------------------------------------------------------
 
-loc_4C1302:                             ; CODE XREF: sub_4C12C0+35↑j
+loc_4C1302:                             ; CODE XREF: QGSound_Queue+35↑j
                 xor     esi, esi
 
-loc_4C1304:                             ; CODE XREF: sub_4C12C0+40↑j
+loc_4C1304:                             ; CODE XREF: QGSound_Queue+40↑j
                 test    esi, esi
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 jz      short loc_4C1315
@@ -302987,10 +302990,10 @@ loc_4C1304:                             ; CODE XREF: sub_4C12C0+40↑j
                 jmp     short loc_4C1317
 ; ---------------------------------------------------------------------------
 
-loc_4C1315:                             ; CODE XREF: sub_4C12C0+4E↑j
+loc_4C1315:                             ; CODE XREF: QGSound_Queue+4E↑j
                 xor     eax, eax
 
-loc_4C1317:                             ; CODE XREF: sub_4C12C0+53↑j
+loc_4C1317:                             ; CODE XREF: QGSound_Queue+53↑j
                 mov     ecx, g_config
                 push    eax
                 mov     eax, [esp+1Ch+arg_0]
@@ -303009,11 +303012,11 @@ loc_4C1317:                             ; CODE XREF: sub_4C12C0+53↑j
                 jmp     short loc_4C134B
 ; ---------------------------------------------------------------------------
 
-loc_4C1345:                             ; CODE XREF: sub_4C12C0+75↑j
+loc_4C1345:                             ; CODE XREF: QGSound_Queue+75↑j
                 mov     [eax+8], esi
                 mov     [eax+4], esi
 
-loc_4C134B:                             ; CODE XREF: sub_4C12C0+83↑j
+loc_4C134B:                             ; CODE XREF: QGSound_Queue+83↑j
                 mov     ecx, [esp+18h+var_C]
                 mov     [esi+0Ch], eax
                 pop     edi
@@ -303022,7 +303025,7 @@ loc_4C134B:                             ; CODE XREF: sub_4C12C0+83↑j
                 add     esp, 10h
                 retn    4
 ; } // starts at 4C12C0
-sub_4C12C0      endp
+QGSound_Queue   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -411623,7 +411626,7 @@ SEH_47C1E0:                             ; DATA XREF: QGGame_NewSound+2↑o
 ; END OF FUNCTION CHUNK FOR QGGame_NewSound
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_47C2C0
+; START OF FUNCTION CHUNK FOR QGGame_NextMusic
 
 loc_4FEC00:                             ; DATA XREF: .rdata:stru_51A4D8↓o
 ; __unwind { // SEH_47C2C0
@@ -411666,11 +411669,11 @@ unknown_libname_121:                    ; DATA XREF: .rdata:0051A4F0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_47C2C0:                             ; DATA XREF: sub_47C2C0+8↑o
+SEH_47C2C0:                             ; DATA XREF: QGGame_NextMusic+8↑o
                 mov     eax, offset stru_51A4B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FEC00
-; END OF FUNCTION CHUNK FOR sub_47C2C0
+; END OF FUNCTION CHUNK FOR QGGame_NextMusic
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_StartMusic
@@ -423925,7 +423928,7 @@ SEH_4C1250:                             ; DATA XREF: sub_4C1250+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4C1250
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4C12C0
+; START OF FUNCTION CHUNK FOR QGSound_Queue
 
 unknown_libname_161:                    ; DATA XREF: .rdata:stru_51FA10↓o
 ; __unwind { // SEH_4C12C0              ; Microsoft VisualC 2-14/net runtime
@@ -423936,11 +423939,11 @@ unknown_libname_161:                    ; DATA XREF: .rdata:stru_51FA10↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4C12C0:                             ; DATA XREF: sub_4C12C0+2↑o
+SEH_4C12C0:                             ; DATA XREF: QGSound_Queue+2↑o
                 mov     eax, offset stru_51F9F0
                 jmp     ___CxxFrameHandler
 ; } // starts at 504630
-; END OF FUNCTION CHUNK FOR sub_4C12C0
+; END OF FUNCTION CHUNK FOR QGSound_Queue
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C1370
@@ -432902,9 +432905,9 @@ off_50D650      dd offset loc_477AC0    ; DATA XREF: sub_4769E0+74↑o
 off_50D674      dd offset loc_47AFD0    ; DATA XREF: sub_4769E0+44↑o
                                         ; sub_477AF0+15C↑o ...
 dword_50D678    dd 0C8h, 0D2h, 0DCh, 0E6h
-                                        ; DATA XREF: sub_47C2C0:loc_47C2F3↑o
+                                        ; DATA XREF: QGGame_NextMusic:loc_47C2F3↑o
 dword_50D688    dd 33333333h, 3FD33333h, 0CCCCCCCDh, 3FDCCCCCh
-                                        ; DATA XREF: sub_47C2C0+3F↑o
+                                        ; DATA XREF: QGGame_NextMusic+3F↑o
 dbl_50D698      dq 72000.0              ; DATA XREF: QGGame_v008_Impl+85↑r
                                         ; QGGame_v008_Impl+113↑r
 dbl_50D6A0      dq 16200.0              ; DATA XREF: QGGame_v008_Impl+9C↑r
@@ -432917,16 +432920,16 @@ dbl_50D6B8      dq 0.0001388888888888889
                                         ; QGGame_v008_Impl+19E↑r
 dbl_50D6C0      dq 1.0                  ; DATA XREF: QGGame_v008_Impl+138↑r
                                         ; QGGame_v008_Impl+1AD↑r
-dbl_50D6C8      dq 15900.0              ; DATA XREF: sub_47C2C0+150↑r
+dbl_50D6C8      dq 15900.0              ; DATA XREF: QGGame_NextMusic+150↑r
                                         ; QGGame_StartMusic+147↑r
-dbl_50D6D0      dq 68700.0              ; DATA XREF: sub_47C2C0+173↑r
+dbl_50D6D0      dq 68700.0              ; DATA XREF: QGGame_NextMusic+173↑r
                                         ; QGGame_StartMusic+D5↑r ...
-dbl_50D6D8      dq 17400.0              ; DATA XREF: sub_47C2C0+184↑r
-                                        ; sub_47C2C0:loc_47C482↑r ...
-dbl_50D6E0      dq 13.88888             ; DATA XREF: sub_47C2C0+1DB↑r
-                                        ; sub_47C2C0+33A↑r ...
-dbl_50D6E8      dq 70200.0              ; DATA XREF: sub_47C2C0:loc_47C596↑r
-                                        ; sub_47C2C0:loc_47C5E1↑r ...
+dbl_50D6D8      dq 17400.0              ; DATA XREF: QGGame_NextMusic+184↑r
+                                        ; QGGame_NextMusic:loc_47C482↑r ...
+dbl_50D6E0      dq 13.88888             ; DATA XREF: QGGame_NextMusic+1DB↑r
+                                        ; QGGame_NextMusic+33A↑r ...
+dbl_50D6E8      dq 70200.0              ; DATA XREF: QGGame_NextMusic:loc_47C596↑r
+                                        ; QGGame_NextMusic:loc_47C5E1↑r ...
 dbl_50D6F0      dq 0.0002777777777777778
                                         ; DATA XREF: QGGame_v1D0_Impl+B↑r
 dbl_50D6F8      dq 0.01666666666666667  ; DATA XREF: QGGame_v1D0_Impl+3E↑r
@@ -434682,12 +434685,12 @@ QGSound_vtbl    dd offset QGSound_dtor  ; DATA XREF: QGSound_ctor+43↑o
                 dd offset sub_4C1170
                 dd offset sub_4C1180
                 dd offset QGSound_SetLoop
-                dd offset QGSound_SetPosition
+                dd offset QGSound_SetVolume
                 dd offset QGSound_FadeTo
                 dd offset QGSound_Reset
                 dd offset sub_4C1210
                 dd offset sub_4C1250
-                dd offset sub_4C12C0
+                dd offset QGSound_Queue
                 align 8
 off_50F4C8      dd offset loc_4C1D60    ; DATA XREF: sub_4C1050+5B↑o
                                         ; QGSound_ctor+C33↑o ...
@@ -440241,7 +440244,7 @@ stru_51A4B0     UnwindMapEntry <-1, offset unknown_libname_120>
                                         ; DATA XREF: .rdata:stru_51A490↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_51A4B8     FuncInfoV1 <19930520h, 5, offset stru_51A4D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_47C2C0:SEH_47C2C0↑o
+                                        ; DATA XREF: QGGame_NextMusic:SEH_47C2C0↑o
                 align 8
 stru_51A4D8     UnwindMapEntry <-1, offset loc_4FEC00>
                                         ; DATA XREF: .rdata:stru_51A4B8↑o
@@ -443063,7 +443066,7 @@ stru_51F9E0     UnwindMapEntry <-1, offset loc_504610>
                                         ; DATA XREF: .rdata:stru_51F9C0↑o
                 UnwindMapEntry <0, offset loc_504618>
 stru_51F9F0     FuncInfoV1 <19930520h, 1, offset stru_51FA10, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4C12C0:SEH_4C12C0↑o
+                                        ; DATA XREF: QGSound_Queue:SEH_4C12C0↑o
                 align 10h
 stru_51FA10     UnwindMapEntry <-1, offset unknown_libname_161>
                                         ; DATA XREF: .rdata:stru_51F9F0↑o

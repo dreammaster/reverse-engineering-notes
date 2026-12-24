@@ -1,0 +1,3 @@
+47C2C0	QGGame_NextMusic	-	the playlists of music tracks 0 and 14: choose the next piece (arg: at once), port in src/music.cpp
+47C2A0	QGGame_MusicDone	-	callback of a playlist piece: destroys it and calls QGGame_NextMusic(0)
+4C12C0	QGSound_Queue	-	QGSound slot +0x58: the resource played after this one (StartMusic tracks 10 and 12)

@@ -638,12 +638,12 @@ static const StubInfo tbl_SOUND[] = {
 	{"sub_4C1170", 0, 1, (void *)s_SOUND_14},
 	{"sub_4C1180", 0, 1, (void *)s_SOUND_15},
 	{"QGSound_SetLoop", 1, 0, (void *)s_SOUND_16},
-	{"QGSound_SetPosition", 2, 0, (void *)s_SOUND_17},
+	{"QGSound_SetVolume", 2, 0, (void *)s_SOUND_17},
 	{"QGSound_FadeTo", 4, 0, (void *)s_SOUND_18},
 	{"QGSound_Reset", 0, 0, (void *)s_SOUND_19},
 	{"sub_4C1210", 4, 0, (void *)s_SOUND_20},
 	{"sub_4C1250", 1, 0, (void *)s_SOUND_21},
-	{"sub_4C12C0", 1, 0, (void *)s_SOUND_22},
+	{"QGSound_Queue", 1, 0, (void *)s_SOUND_22},
 };
 static uint32_t __attribute__((thiscall)) s_TREE_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_TREE, 0, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_TREE_1(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { uint32_t v[] = {a1, a2, a3, a4}; gFrame = __builtin_frame_address(0); return onCall(CLS_TREE, 1, self, v, 4); }

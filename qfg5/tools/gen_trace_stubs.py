@@ -85,8 +85,8 @@ CLASSES = [
     ("QGROOM", "QGRoom", ["QGRoom_vtbl", "off_50E370"], 8),
     ("VOICE", "QGCharacter_voice", ["off_5108D0"], 41),  # what QGCharacter_sub +0xD8 returns (character +0x608)
     ("GRAPHIC", "QGGraphic", ["off_50A510"], 16),       # QGGame +0x14 NewQGGraphic
-    ("OBJECT2D", "QG2DObject", ["off_510D60"], 22),     # what QGGame +0x00 WorldLookup finds
-    ("PANORAMA", "QGPanorama", ["off_50E348"], 16),     # QGRoom +0x24, the view shown
+    ("OBJECT2D", "QG2DObject", ["QG2DObject_vtbl", "off_510D60"], 22),     # what QGGame +0x00 WorldLookup finds
+    ("PANORAMA", "QGPanorama", ["QGPanorama_vtbl", "off_50E348"], 16),     # QGRoom +0x24, the view shown
     ("MENUDLG", "QGMenuDlg", ["QGMenuDlg_vtbl", "off_5092A8"], 13),       # QGGame +0x80: the item list of shops and Ask-about windows
 ]
 # the leading slots of a subclass keep the base class's names, which the probe tools look for

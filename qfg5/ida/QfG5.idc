@@ -72145,10 +72145,12 @@ static Bytes_11(void) {
 	make_array	(0X47C291,	0XF);
 	create_insn	(x=0X47C2A0);
 	op_stkvar	(x,	1);
+	set_name	(0X47C2A0,	"QGGame_MusicDone");
 	create_insn	(x=0X47C2AE);
 	op_stkvar	(x,	1);
 	make_array	(0X47C2BE,	0X2);
 	create_insn	(0X47C2C0);
+	set_name	(0X47C2C0,	"QGGame_NextMusic");
 	create_insn	(x=0X47C2C8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72158,12 +72160,6 @@ static Bytes_11(void) {
 	create_insn	(x=0X47C2F3);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-	create_insn	(x=0X47C2FF);
-	op_plain_offset	(x,	1,	0);
-	op_plain_offset	(x,	129,	0);
-	create_insn	(0X47C308);
-	create_insn	(x=0X47C343);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -72173,6 +72169,12 @@ static Bytes_12(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X47C2FF);
+	op_plain_offset	(x,	1,	0);
+	op_plain_offset	(x,	129,	0);
+	create_insn	(0X47C308);
+	create_insn	(x=0X47C343);
+	op_hex		(x,	1);
 	create_insn	(x=0X47C346);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47C34C);
@@ -77943,12 +77945,6 @@ static Bytes_12(void) {
 	create_insn	(x=0X4854C1);
 	op_hex		(x,	1);
 	create_insn	(0X4854C7);
-	create_insn	(x=0X4854CA);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4854DA);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4854EA);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -77958,6 +77954,12 @@ static Bytes_13(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4854CA);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4854DA);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4854EA);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4854FC);
 	op_hex		(x,	1);
 	set_cmt	(0X485502,	"jumptable 00485109 case 106",	1);
@@ -83918,12 +83920,6 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C984);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X48C98A);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X48C990);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X48C997);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -83933,6 +83929,12 @@ static Bytes_14(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X48C98A);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X48C990);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X48C997);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X48C99E);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C9A2);
@@ -89904,13 +89906,6 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X493992);
 	op_stkvar	(x,	1);
-	create_insn	(0X49399F);
-	create_insn	(x=0X4939A8);
-	op_hex		(x,	1);
-	create_insn	(x=0X4939AD);
-	op_hex		(x,	1);
-	create_insn	(x=0X4939C1);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -89920,6 +89915,13 @@ static Bytes_15(void) {
         auto x;
 #define id x
 
+	create_insn	(0X49399F);
+	create_insn	(x=0X4939A8);
+	op_hex		(x,	1);
+	create_insn	(x=0X4939AD);
+	op_hex		(x,	1);
+	create_insn	(x=0X4939C1);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4939D4);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4939DE);
@@ -96009,12 +96011,6 @@ static Bytes_15(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X49CA87);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X49CA8A);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X49CA8D);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X49CA90);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -96024,6 +96020,12 @@ static Bytes_16(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X49CA8A);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X49CA8D);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X49CA90);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X49CAA0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -102156,12 +102158,6 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A5DDD);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4A5DE1);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4A5DEA);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4A5DEE);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -102171,6 +102167,12 @@ static Bytes_17(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4A5DE1);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4A5DEA);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4A5DEE);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4A5E3B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4A5E47);
@@ -108122,12 +108124,6 @@ static Bytes_17(void) {
 	op_stkvar	(x,	1);
 	create_insn	(0X4AF513);
 	create_insn	(0X4AF525);
-	create_insn	(x=0X4AF537);
-	op_hex		(x,	1);
-	create_insn	(x=0X4AF53A);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X4AF540);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -108137,6 +108133,12 @@ static Bytes_18(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4AF537);
+	op_hex		(x,	1);
+	create_insn	(x=0X4AF53A);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X4AF540);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4AF54D);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4AF555);
@@ -113689,10 +113691,6 @@ static Bytes_18(void) {
 	create_insn	(x=0X4B8EB2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_insn	(x=0X4B8EC5);
-	op_hex		(x,	1);
-	create_insn	(x=0X4B8ECB);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -113702,6 +113700,10 @@ static Bytes_19(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4B8EC5);
+	op_hex		(x,	1);
+	create_insn	(x=0X4B8ECB);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8ECF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8ED4);
@@ -118915,8 +118917,6 @@ static Bytes_19(void) {
 	create_insn	(x=0X4C1077);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-	create_insn	(x=0X4C1080);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -118926,6 +118926,8 @@ static Bytes_20(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4C1080);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4C10A0);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -118961,7 +118963,7 @@ static Bytes_20(void) {
 	create_insn	(x=0X4C1193);
 	op_stkvar	(x,	1);
 	create_insn	(0X4C11A0);
-	set_name	(0X4C11A0,	"QGSound_SetPosition");
+	set_name	(0X4C11A0,	"QGSound_SetVolume");
 	create_insn	(x=0X4C11A3);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C11A7);
@@ -119012,6 +119014,7 @@ static Bytes_20(void) {
 	create_insn	(x=0X4C12B9);
 	op_hex		(x,	1);
 	create_insn	(0X4C12C0);
+	set_name	(0X4C12C0,	"QGSound_Queue");
 	create_insn	(x=0X4C12C2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -124676,10 +124679,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CBE04);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4CBE08);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4CBE10);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -124689,6 +124688,10 @@ static Bytes_21(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4CBE08);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4CBE10);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4CBE1B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CBE1F);
@@ -130675,7 +130678,6 @@ static Bytes_21(void) {
 	create_insn	(x=0X4D6634);
 	op_stkvar	(x,	1);
 	set_cmt	(0X4D6649,	"lpBuffer",	0);
-	set_cmt	(0X4D664A,	"nNumberOfBytesToWrite",	0);
 }
 
 //------------------------------------------------------------------------
@@ -130685,6 +130687,7 @@ static Bytes_22(void) {
         auto x;
 #define id x
 
+	set_cmt	(0X4D664A,	"nNumberOfBytesToWrite",	0);
 	set_cmt	(0X4D6658,	"lpBuffer",	0);
 	set_cmt	(0X4D6659,	"nNumberOfBytesToWrite",	0);
 	create_insn	(x=0X4D6660);
@@ -135610,8 +135613,6 @@ static Bytes_22(void) {
 	create_insn	(0X4DD1A0);
 	create_insn	(x=0X4DD1A3);
 	op_stkvar	(x,	1);
-	create_insn	(0X4DD1BC);
-	make_array	(0X4DD1CC,	0X4);
 }
 
 //------------------------------------------------------------------------
@@ -135621,6 +135622,8 @@ static Bytes_23(void) {
         auto x;
 #define id x
 
+	create_insn	(0X4DD1BC);
+	make_array	(0X4DD1CC,	0X4);
 	create_insn	(0X4DD1D0);
 	create_insn	(x=0X4DD1E5);
 	op_stkvar	(x,	1);
@@ -141735,8 +141738,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E4800);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4E4804);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -141746,6 +141747,8 @@ static Bytes_24(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4E4804);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4E4810);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E4829);
@@ -148056,8 +148059,6 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EA72D);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4EA731);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -148067,6 +148068,8 @@ static Bytes_25(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4EA731);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4EA735);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EA746);
@@ -225916,9 +225919,11 @@ static Functions_1(void) {
 	set_frame_size(0X47C260, 0XC, 0, 0X8);
 	add_func    (0X47C2A0,0X47C2BE);
 	set_func_flags(0X47C2A0,0x5400);
+	set_func_cmt(0X47C2A0,	"callback of a playlist piece: destroys it and calls QGGame_NextMusic(0)", 0);
 	set_frame_size(0X47C2A0, 0, 0, 0);
 	add_func    (0X47C2C0,0X47C6FB);
 	set_func_flags(0X47C2C0,0x5400);
+	set_func_cmt(0X47C2C0,	"the playlists of music tracks 0 and 14: choose the next piece (arg: at once), port in src/music.cpp", 0);
 	set_frame_size(0X47C2C0, 0X2C, 0, 0X4);
 	add_func    (0X47C700,0X47CE54);
 	set_func_flags(0X47C700,0x5400);
@@ -226103,6 +226108,10 @@ static Functions_1(void) {
 	set_func_flags(0X47E820,0x5400);
 	set_func_cmt(0X47E820,	"slot 116 (+0x1D0) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47E820, 0XC, 0, 0X10);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X47E8A0,0X47E923);
 	set_func_flags(0X47E8A0,0x5400);
 	set_func_cmt(0X47E8A0,	"slot 117 (+0x1D4) Impl args=4 heap=- subs=-", 0);
@@ -226111,10 +226120,6 @@ static Functions_1(void) {
 	set_func_flags(0X47E930,0x5400);
 	set_func_cmt(0X47E930,	"slot +0x1D8 Pay(amount, showMessage, playSound) (ported as Inventory::pay): fails if amount > GetMoney (message tree 160 noun 80 verb 4 \"You don't have enough money\"), else plays sound 0xEB8C and AddItem(0x18B47, -amount); negative amounts add money", 0);
 	set_frame_size(0X47E930, 0X30, 0, 0XC);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X47EA20,0X47EA3D);
 	set_func_flags(0X47EA20,0x5400);
 	set_func_cmt(0X47EA20,	"slot +0x1DC GetMoney (Inventory::money): the count of the Drachmas item 0x18B47 (the purse); the bank account is QGGame+0x560", 0);
@@ -228400,6 +228405,10 @@ static Functions_2(void) {
 	add_func    (0X4B8DB0,0X4B8E4E);
 	set_func_flags(0X4B8DB0,0x5400);
 	set_frame_size(0X4B8DB0, 0X44, 0, 0X1C);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4B8E50,0X4B8EA9);
 	set_func_flags(0X4B8E50,0x5400);
 	set_func_cmt(0X4B8E50,	"QGScript slot +0x184: typed helper, adds an atom of step type 0x4B (see docs/script_step_types.tsv)", 0);
@@ -228415,10 +228424,6 @@ static Functions_2(void) {
 	set_func_flags(0X4B8FD0,0x5400);
 	set_func_cmt(0X4B8FD0,	"QGScript slot +0x1A0: typed helper, adds an atom of step type 0x22 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8FD0, 0XC, 0, 0X18);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4B9010,0X4B9034);
 	set_func_flags(0X4B9010,0x5400);
 	set_func_cmt(0X4B9010,	"QGScript slot +0x1A4: adds a step of type 0x16: target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)", 0);
@@ -228908,12 +228913,12 @@ static Functions_3(void) {
 	set_frame_size(0X4C1190, 0, 0, 0X4);
 	add_func    (0X4C11A0,0X4C11C1);
 	set_func_flags(0X4C11A0,0x5400);
-	set_func_cmt(0X4C11A0,	"QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs", 0);
+	set_func_cmt(0X4C11A0,	"QGSound slot +0x44 SetVolume(double 0..1): [impl+0x98/0x9C], re-applied by sub_4BF990. 45 uses / 18 DLLs", 0);
 	set_frame_size(0X4C11A0, 0, 0, 0X8);
 	add_func    (0X4C11D0,0X4C11F6);
 	set_func_flags(0X4C11D0,0x5400);
 	SetType(0X4C11D0, "int __stdcall QGSound_FadeTo(double, int, int);");
-	set_func_cmt(0X4C11D0,	"QGSound slot +0x48: (?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs", 0);
+	set_func_cmt(0X4C11D0,	"QGSound slot +0x48: FadeTo(double volume, ms, stopAfter) (QGGame_StopMusic calls it with (0.0, ms, 1)) -> sub_4BF8C0. Most used sound slot: 66 uses / 13 DLLs", 0);
 	set_frame_size(0X4C11D0, 0, 0, 0X10);
 	add_func    (0X4C1200,0X4C120F);
 	set_func_flags(0X4C1200,0x5400);
@@ -228927,6 +228932,7 @@ static Functions_3(void) {
 	set_frame_size(0X4C1250, 0X44, 0, 0X4);
 	add_func    (0X4C12C0,0X4C1361);
 	set_func_flags(0X4C12C0,0x5400);
+	set_func_cmt(0X4C12C0,	"QGSound slot +0x58: the resource played after this one (StartMusic tracks 10 and 12)", 0);
 	set_frame_size(0X4C12C0, 0X18, 0, 0X4);
 	add_func    (0X4C1370,0X4C142D);
 	set_func_flags(0X4C1370,0x5400);
@@ -231012,6 +231018,10 @@ static Functions_3(void) {
 	add_func    (0X4EEB76,0X4EEC2C);
 	set_func_flags(0X4EEB76,0x5404);
 	set_frame_size(0X4EEB76, 0X4, 0, 0);
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4EEC30,0X4EEE4C);
 	set_func_flags(0X4EEC30,0x5404);
 	SetType(0X4EEC30, "int __cdecl __crtLCMapStringA(LCID Locale, DWORD dwMapFlags, LPCSTR lpSrcStr, LPCWCH lpWideCharStr, LPSTR lpDestStr, int cchDest, UINT CodePage);");
@@ -231045,10 +231055,6 @@ static Functions_3(void) {
 	SetType(0X4EF070, "int __cdecl _except1(char, int, int, int, double, int);");
 	set_frame_size(0X4EF070, 0X60, 0, 0);
 	define_local_var(0X4EF070, 0X4EF12C, "[bp-0X58]", "Arguments");
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4EF130,0X4EF454);
 	set_func_flags(0X4EF130,0x5404);
 	SetType(0X4EF130, "int __cdecl _raise_exc(ULONG_PTR Arguments, int, char, int, int, int);");

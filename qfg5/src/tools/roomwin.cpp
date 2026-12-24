@@ -8,7 +8,7 @@
 // Click a character to look at or talk to them (C hides them). Talking can open a conversation menu: click a choice; a click elsewhere or
 // Escape drops the menu. While a room holds the input for a scene, clicks do nothing.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
-// message trees one after another (the characters' dialogue).
+// message trees one after another (the characters' dialogue). The rooms' sound effects and the music are played; S turns all sound off and on.
 //
 // Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun;
 // script spots run the room's code the same way. X outlines the polygons (green = another room, yellow = another view, blue = a script spot
@@ -19,7 +19,7 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
@@ -34,6 +34,7 @@
 #include "../worldmap.h"
 #include "pngout.h"
 #include "spktrees.h"
+#include "waveout.h"
 #include <algorithm>
 #include <math.h>
 #include <memory>
@@ -56,6 +57,7 @@ enum {
 };
 
 const size_t kOnMap = (size_t) -1;  // a history entry for the world map
+const uint32_t kVoiceChannel = 3;   // of the mixer; the engine uses 1 and 2 for music and its objects' addresses for sounds
 
 /// Somewhere to go from a view.
 struct Way {
@@ -109,8 +111,11 @@ struct Viewer {
 	bool onMap;
 	SpkArchive cda;                      // the voice archive, open for as long as `voices`
 	std::unique_ptr<VoiceBank> voices;   // NULL if it is missing
-	std::vector<uint8_t> sound;          // the WAVE image being played
-	bool audible;                        // play voices (not in script mode)
+	Mixer mixer;                         // everything that is heard
+	bool audible;                        // play voices
+	bool recordSound;                    // keep what the mixer renders while time passes
+	PcmAudio heardSound;
+	uint32_t heardMs;                    // how much of it there is
 	std::vector<Recorded> recorded;      // the recorded lines of the room `recordedRoom`
 	int recordedRoom;
 	size_t nextRecorded;
@@ -129,7 +134,7 @@ struct Viewer {
 	int menuMarked;                      // the one under the pointer, -1 none
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1) {
 	}
 
 	~Viewer() {
@@ -167,6 +172,7 @@ struct Viewer {
 		else
 			world.reset();
 		trees.reset(new SpkTrees(&cdn, &hdn));
+		trees->output = &mixer;
 		engine.reset(new RoomEngine(trees.get()));
 		dllDir = dataDir + "/../WData/Rooms";
 		if (spkOpen(&cda, (dataDir + "/CDA.SPK").c_str(), err, sizeof err) >= 0)
@@ -291,8 +297,23 @@ struct Viewer {
 		return changed;
 	}
 
+	/// Add what the mixer plays over the next `ms` to the recording.
+	void record(uint32_t ms) {
+		heardSound.rate = Mixer::kRate;
+		heardSound.channels = 2;
+		const size_t frames = (size_t)((uint64_t)(heardMs + ms) * Mixer::kRate / 1000) - heardSound.samples.size() / 2;
+		heardMs += ms;
+		if (!frames)
+			return;
+		const size_t at = heardSound.samples.size();
+		heardSound.samples.resize(at + frames * 2);
+		mixer.render(&heardSound.samples[at], frames);
+	}
+
 	/// Let `ms` pass. True if the screen changed for more than the animations.
 	bool advance(uint32_t ms) {
+		if (recordSound)
+			record(ms);
 		clock += ms;
 		if (engine->inRoom())
 			engine->update(ms);
@@ -675,24 +696,15 @@ struct Viewer {
 	}
 
 	void silence() {
-		#ifdef _WIN32
-		if (!sound.empty())
-			PlaySoundA(NULL, NULL, 0);
-		#endif
-		sound.clear();
+		mixer.stop(kVoiceChannel);
 	}
 
 	/// Play a recording, if there is one of this name.
 	void play(const std::string &name) {
 		silence();
-		PcmAudio pcm;
-		if (!audible || !voices || !voices->decode(name, &pcm))
-			return;
-		sound = wavImage(pcm);
-		#ifdef _WIN32
-		if (!PlaySoundA((LPCSTR)&sound[0], NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT))
-			fprintf(stderr, "cannot play %s\n", name.c_str());
-		#endif
+		std::shared_ptr<PcmAudio> pcm(new PcmAudio());
+		if (audible && voices && voices->decode(name, pcm.get()))
+			mixer.play(kVoiceChannel, pcm, 1.0);
 	}
 
 	/// Collect the recorded lines of a room: its message trees are numbered from the room number up to the next ten.
@@ -1103,6 +1115,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			}
 		} else if (!strcmp(word, "face") && sscanf(cmd.c_str(), "%*s who %d", &x) == 1 && x >= 0 && (size_t)x < v.people.size()) {
 			v.face(v.people[x].pos);
+		} else if (!strcmp(word, "sounds")) {
+			printf("sounds: music track %d;", v.engine->musicTrack());
+			for (uint32_t id : v.engine->playingSounds())
+				printf(" %u%s", id, v.trees->sound(id) ? "" : " (missing)");
+			printf("; %zu mixer channels\n", v.mixer.playingCount());
 		} else if (!strcmp(word, "talk")) {
 			if (v.talk()) {
 				const Recorded &line = v.recorded[(v.nextRecorded - 1) % v.recorded.size()];
@@ -1133,6 +1150,7 @@ struct Window {
 	int lastX;
 	bool down, dragged;
 	DWORD lastTick;
+	WaveOut output;
 };
 
 Window g_window;
@@ -1284,6 +1302,8 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			v.audible = !v.audible;
 			if (!v.audible)
 				v.silence();
+		} else if (wparam == 'S') {
+			g_window.output.muted = !g_window.output.muted;
 		} else if (wparam == 'M') {
 			if (v.openMap())
 				redraw(hwnd);
@@ -1306,6 +1326,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	case WM_TIMER: {
 		if (wparam == 2) {   // --quit-after
 			DestroyWindow(hwnd);
+			return 0;
+		}
+		if (wparam == 3) {   // keep the sound going
+			g_window.output.pump(v.mixer);
 			return 0;
 		}
 		const DWORD now = GetTickCount();
@@ -1347,6 +1371,10 @@ int runWindow(Viewer &v, int quitAfter) {
 	redraw(hwnd);
 	ShowWindow(hwnd, SW_SHOW);
 	SetTimer(hwnd, 1, 50, NULL);
+	if (g_window.output.open())
+		SetTimer(hwnd, 3, 20, NULL);
+	else
+		fprintf(stderr, "no sound output\n");
 	if (quitAfter > 0)
 		SetTimer(hwnd, 2, quitAfter, NULL);
 	MSG msg;
@@ -1354,6 +1382,7 @@ int runWindow(Viewer &v, int quitAfter) {
 		TranslateMessage(&msg);
 		DispatchMessageA(&msg);
 	}
+	g_window.output.close();
 	return 0;
 }
 #endif
@@ -1361,12 +1390,14 @@ int runWindow(Viewer &v, int quitAfter) {
 } // End of anonymous namespace
 
 int main(int argc, char **argv) {
-	std::string dataDir, script;
+	std::string dataDir, script, recordPath;
 	uint32_t pano = 2100;
 	int quitAfter = 0;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--script") && i + 1 < argc)
 			script = argv[++i];
+		else if (!strcmp(argv[i], "--record") && i + 1 < argc)
+			recordPath = argv[++i];
 		else if (!strcmp(argv[i], "--quit-after") && i + 1 < argc)
 			quitAfter = atoi(argv[++i]);
 		else if (dataDir.empty())
@@ -1375,11 +1406,12 @@ int main(int argc, char **argv) {
 			pano = atoi(argv[i]);
 	}
 	if (dataDir.empty()) {
-		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--script \"commands\"] [--quit-after ms]\n");
+		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--script \"commands\"] [--record file.wav] [--quit-after ms]\n");
 		return 2;
 	}
 	Viewer v;
-	v.audible = script.empty();
+	v.audible = script.empty() || !recordPath.empty();
+	v.recordSound = !recordPath.empty();
 	v.echo = !script.empty();
 	if (!v.open(dataDir))
 		return 1;
@@ -1390,8 +1422,14 @@ int main(int argc, char **argv) {
 	}
 	if (!v.enter(it - v.panos.begin()))
 		return 1;
-	if (!script.empty())
-		return runScript(v, script) ? 0 : 1;
+	if (!script.empty()) {
+		bool ok = runScript(v, script);
+		if (v.recordSound && !wavWrite(recordPath.c_str(), v.heardSound)) {
+			fprintf(stderr, "cannot write %s\n", recordPath.c_str());
+			ok = false;
+		}
+		return ok ? 0 : 1;
+	}
 	#ifdef _WIN32
 	return runWindow(v, quitAfter);
 	#else

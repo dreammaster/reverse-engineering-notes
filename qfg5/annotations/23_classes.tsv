@@ -109,8 +109,8 @@
 4C1120	QGSound_v030	-	QGSound slot +0x30: (?) forwards (arg, flag) to impl sub_4BF800
 4C1140	QGSound_Play	-	QGSound slot +0x34: sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)
 4C1190	QGSound_SetLoop	-	QGSound slot +0x40: (?) [impl+0x88] = arg (31 uses / 17 DLLs)
-4C11A0	QGSound_SetPosition	-	QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs
-4C11D0	QGSound_FadeTo	-	QGSound slot +0x48: (?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
+4C11A0	QGSound_SetVolume	-	QGSound slot +0x44 SetVolume(double 0..1): [impl+0x98/0x9C], re-applied by sub_4BF990. 45 uses / 18 DLLs
+4C11D0	QGSound_FadeTo	-	QGSound slot +0x48: FadeTo(double volume, ms, stopAfter) (QGGame_StopMusic calls it with (0.0, ms, 1)) -> sub_4BF8C0. Most used sound slot: 66 uses / 13 DLLs
 4C1200	QGSound_Reset	-	QGSound slot +0x4C: impl+0xC8 = 0, this+0x20 = 0
 4C1D00	QGSound_IsPlaying	-	QGSound slot +0x14: returns impl+0x4A
 4C1D20	QGSound_IsLooping	-	(?) returns impl+0x88 != 0

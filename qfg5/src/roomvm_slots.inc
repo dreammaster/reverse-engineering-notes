@@ -318,12 +318,12 @@ static const VmSlot kSlots_SOUND[] = {
 	{"sub_4C1170", -1},
 	{"sub_4C1180", -1},
 	{"QGSound_SetLoop", 1},
-	{"QGSound_SetPosition", 2},
+	{"QGSound_SetVolume", 2},
 	{"QGSound_FadeTo", 4},
 	{"QGSound_Reset", 0},
 	{"sub_4C1210", 4},
 	{"sub_4C1250", 1},
-	{"sub_4C12C0", 1},
+	{"QGSound_Queue", 1},
 };
 static const VmSlot kSlots_TREE[] = {
 	{"QGMessageTree_dtor", 1},

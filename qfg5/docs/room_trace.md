@@ -159,3 +159,7 @@ faults (629, which indexes past the end of one of its own tables). `-v` lists th
 
 What is not modelled: sound, characters walking (they are moved), combat, trading and the hero's statistics (every test of the hero answers
 as for a fighter).
+
+Room 629 is not a room of the game. The DLL that serves rooms 621 to 629 keeps a table of one object per room with eight entries, 621 to 628;
+for 629 the object is stored past the end of it, over the index itself, and the original would read through a wild pointer just as the
+interpreter reports. There is a panorama of that number, but no exit, trigger or click leads to it.

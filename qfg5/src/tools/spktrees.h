@@ -1,4 +1,5 @@
-/* The message trees of the game's archives, for hosting a RoomEngine: CDN.SPK holds the rooms' trees, HDN.SPK the shared ones. */
+/* What a RoomEngine needs from the game's archives: the message trees (CDN.SPK holds the rooms' trees, HDN.SPK the shared ones) and the
+   sounds of HDN.SPK. */
 #ifndef QFG5_TOOLS_SPKTREES_H
 #define QFG5_TOOLS_SPKTREES_H
 
@@ -12,9 +13,17 @@
 
 class SpkTrees : public RoomClient {
 public:
-	/// The archives must stay open while the trees are used.
-	SpkTrees(const SpkArchive *cdn, const SpkArchive *hdn) : _cdn(cdn), _hdn(hdn) {
+	/// The archives must stay open while the trees and sounds are used.
+	SpkTrees(const SpkArchive *cdn, const SpkArchive *hdn) : output(0), _cdn(cdn), _hdn(hdn), _sounds(hdn) {
 	}
+
+	SoundPtr sound(uint32_t id) override {
+		return _sounds.get(id);
+	}
+	Mixer *mixer() override {
+		return output;
+	}
+	Mixer *output;        ///< where the sounds go, NULL for nowhere
 
 	const QgmTree *tree(int number) override {
 		std::map<int, std::unique_ptr<QgmTree> >::iterator it = _cache.find(number);
@@ -41,6 +50,7 @@ public:
 private:
 	const SpkArchive *_cdn, *_hdn;
 	std::map<int, std::unique_ptr<QgmTree> > _cache;
+	SoundBank _sounds;
 };
 
 /// The whole of a file, such as a room DLL. False if it cannot be read.

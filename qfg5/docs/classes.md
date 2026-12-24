@@ -57,8 +57,19 @@ advances/picks the sub-message. This is what `QGGame_Say` (+0x134) uses to look 
 
 0x28 bytes: G2Node base, `+0x1C` pointer to an *impl* (0x200 bytes via `sub_4BEE00`, or 0x174 via `sub_4BED10`; DirectSound
 buffer wrapper) whose byte `+0x4A` is the playing flag – rooms test it directly. Most slots forward to the impl:
-+0x2C `Load` (reads the resource through `QGFile`), +0x34 `Play`, +0x40 `SetLoop` (?), +0x44 `SetPosition` (?),
-+0x48 `FadeTo(double, int, bool)` (?), +0x14 `IsPlaying`.
++0x08 / +0x14 `IsPlaying`, +0x2C `Load` (reads the resource through `QGFile` and plays it), +0x30 play after `ms`,
++0x34 `Play`, +0x40 `SetLoop(count)` (-1 for ever), +0x44 `SetVolume(double)` (0 to 1), +0x48 `FadeTo(double volume, int ms,
+bool stopAfter)`, +0x58 the resource played after this one. A callback set on the secondary base (`+0x10`, slot +4) is called
+when the sound has been played. The resources are the `RIFF` entries (type 11) of `HDN.SPK`.
+
+### Music
+
+`QGGame` +0xC0 `StartMusic(track, fadeInMs, fadeOutMs)` (0x47C700) does nothing if that track is playing; otherwise it fades
+the old `QGSound` (at `QGGame+0x24`) out and makes a new one. Tracks 1 to 13 and 15 to 18 are one resource each, looped (10 and
+12 have an introduction followed by the looping part). Track 0 (the countryside and town) and track 14 are playlists chosen by
+`sub_47C2C0` each time a piece ends, with a few seconds of silence between: track 0 draws from two lists by turns, one pair for
+day (15900 to 68700 seconds after midnight) and one for night, and in the town (rooms 200 to 230) plays a theme at dawn and at
+dusk. The whole table is in `src/music.cpp`.
 
 ## QGCharacter and the network session (`g_net`)
 
