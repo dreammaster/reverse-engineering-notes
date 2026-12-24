@@ -37,7 +37,7 @@ const uint32_t kMenuTracks[4] = {70000, 70173, 70158, 70008};   // 0x510A00
 
 enum {
 	kButtonPlay = 1, kButtonLoad, kButtonIntro, kButtonQuit, kButtonBack, kButtonNext, kButtonPlus, kButtonMinus, kButtonImport, kButtonCancel,
-	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonEasier, kButtonHarder, kButtonWrite
+	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonEasier, kButtonHarder, kButtonWrite, kButtonTake
 };
 
 const uint8_t kWhite[3] = {255, 255, 255}, kGold[3] = {255, 214, 120}, kDim[3] = {200, 190, 170}, kRed[3] = {255, 150, 110};
@@ -62,11 +62,23 @@ bool readAll(const std::string &path, std::vector<uint8_t> &out) {
 void CharacterSheet::reset(int index) {
 	_class = (index % kClasses + kClasses) % kClasses;
 	_points = kPoints;
+	_imported = ImportedHero();
+	_imported.heroClass = 0;
 	for (int i = 0; i < 16; i++)
-		_stats[i] = kClassStats[_class][i];
+		_stats[i] = _start[i] = kClassStats[_class][i];
+}
+
+void CharacterSheet::import(const ImportedHero &imported) {
+	_imported = imported;
+	_class = imported.heroClass & Hero::kMage ? 1 : imported.heroClass & Hero::kThief ? 2 : 0;
+	_points = imported.heroClass & Hero::kPaladin ? 0 : kPoints;
+	for (int i = 0; i < 16; i++)
+		_stats[i] = _start[i] = (imported.stats[i] + 9) / 10 * 10;
 }
 
 uint32_t CharacterSheet::classFlag() const {
+	if (imported())
+		return _imported.heroClass;
 	return _class == 1 ? Hero::kMage : _class == 2 ? Hero::kThief : Hero::kFighter;
 }
 
@@ -93,7 +105,7 @@ CharacterSheet::Refusal CharacterSheet::raise(int i) {
 CharacterSheet::Refusal CharacterSheet::lower(int i) {
 	if (i < 0 || i >= 16)
 		return kDone;
-	const int least = kClassStats[_class][i];
+	const int least = _start[i];
 	if (_stats[i] <= least)
 		return kAtStart;
 	if (_stats[i] == kLearn && !least) {
@@ -124,6 +136,9 @@ NewHero CharacterSheet::hero(const std::string &name) const {
 	for (int i = 0; i < 16; i++)
 		h.stats[i] = _stats[i];
 	h.name = name;
+	h.spells = _imported.spells;
+	if (imported() && h.heroClass == Hero::kThief)
+		h.items.push_back(0x18B66);   // what the original hands a thief brought over
 	return h;
 }
 
@@ -258,8 +273,10 @@ void FrontEnd::layout() {
 		addButton(kButtonYes, kButton, 200, 260, label(133));
 		addButton(kButtonNo, kButton, 352, 260, label(134));
 	} else if (_screen == kCreation) {
-		addButton(kButtonBack, kArrowBack, 108, 295, "");
-		addButton(kButtonNext, kArrowOn, 199, 295, "");
+		if (!_sheet.imported()) {
+			addButton(kButtonBack, kArrowBack, 108, 295, "");
+			addButton(kButtonNext, kArrowOn, 199, 295, "");
+		}
 		addButton(kButtonPlus, kPlus, 366, 161, "");
 		addButton(kButtonMinus, kMinus, 366, 236, "");
 		addButton(kButtonImport, kButton, 125, 368, label(75));
@@ -269,6 +286,10 @@ void FrontEnd::layout() {
 		addButton(kButtonCancel, kButton, 188, 368, label(2));
 		if (!_saves.empty())
 			addButton(kButtonRestore, kButton, 364, 368, label(94));
+	} else if (_screen == kImport) {
+		addButton(kButtonCancel, kButton, 188, 368, label(2));
+		if (!_saves.empty())
+			addButton(kButtonTake, kButton, 364, 368, label(75));
 	} else if (_screen == kPanel) {
 		addButton(kButtonSave, kMenuButton, 244, 150, label(135));
 		addButton(kButtonLoad, kMenuButton, 244, 186, label(94));
@@ -310,6 +331,14 @@ void FrontEnd::showCreation() {
 	layout();
 }
 
+bool FrontEnd::showFilm(int number) {
+	if (!playFilm(number, kAfterGame))
+		return false;
+	_inGame = true;
+	_result = kRunning;
+	return true;
+}
+
 void FrontEnd::showPanel(const std::vector<uint8_t> &view, const HeroStatus &status) {
 	silence();
 	_backdrop = view;
@@ -325,6 +354,34 @@ void FrontEnd::showPanel(const std::vector<uint8_t> &view, const HeroStatus &sta
 void FrontEnd::showSheet(const std::vector<uint8_t> &view, const HeroStatus &status) {
 	showPanel(view, status);
 	_screen = kSheet;
+	layout();
+}
+
+void FrontEnd::showImport() {
+	_screen = kImport;
+	_saves.clear();
+	_imports.clear();
+	const std::string dirs[2] = {_dataDir + "/../IMPORTS", "."};
+	for (const std::string &dir : dirs) {
+		std::vector<std::string> files;
+		if (DIR *d = opendir(dir.c_str())) {
+			while (dirent *e = readdir(d)) {
+				const std::string file = e->d_name;
+				if (file.size() > 4 && (file.compare(file.size() - 4, 4, ".sav") == 0 || file.compare(file.size() - 4, 4, ".SAV") == 0))
+					files.push_back(file);
+			}
+			closedir(d);
+		}
+		std::sort(files.begin(), files.end());
+		for (const std::string &file : files) {
+			ImportedHero hero;
+			if (importHero(dir + "/" + file, &hero)) {
+				_saves.push_back(hero.name + "  (" + file + ")");
+				_imports.push_back(dir + "/" + file);
+			}
+		}
+	}
+	_selected = 0;
 	layout();
 }
 
@@ -392,6 +449,10 @@ void FrontEnd::endFilm() {
 	_film.reset();
 	const int then = _filmThen;
 	std::fill(_picture.begin(), _picture.end(), 0);
+	if (then == kAfterGame) {
+		_result = kFilmOver;
+		return;
+	}
 	if (then == kAfterSecondFilm && playFilm(3, kAfterMenu))
 		return;
 	showMenu();
@@ -448,7 +509,7 @@ int FrontEnd::buttonAt(int x, int y) const {
 
 /// The stat, or the saved game, under the pointer; -1 none.
 int FrontEnd::rowAt(int x, int y) const {
-	if (_screen == kLoad || _screen == kSave) {
+	if (_screen == kLoad || _screen == kSave || _screen == kImport) {
 		const int row = (y - 150) / kRowStep;
 		return x >= 140 && x < 500 && y >= 150 && row < (int)std::min<size_t>(_saves.size(), 11) ? row : -1;
 	}
@@ -544,10 +605,26 @@ void FrontEnd::press(int id) {
 		say(_sheet.lower(_selected));
 		break;
 	case kButtonImport:
-		_notice = "Importing a character is not ported yet.";
+		showImport();
 		break;
+	case kButtonTake: {
+		ImportedHero hero;
+		if (_selected >= 0 && _selected < (int)_imports.size() && importHero(_imports[_selected], &hero)) {
+			_sheet.import(hero);
+			_name = hero.name;
+			_screen = kCreation;
+			_selected = 0;
+			_notice.clear();
+			layout();
+		}
+		break;
+	}
 	case kButtonCancel:
-		if (_inGame) {
+		if (_screen == kImport) {
+			_screen = kCreation;
+			_selected = 0;
+			layout();
+		} else if (_inGame) {
 			_screen = kPanel;
 			layout();
 		} else {
@@ -609,6 +686,15 @@ void FrontEnd::key(int k) {
 			_name.erase(_name.size() - 1);
 		else if (k >= ' ' && k < 256 && _name.size() < 24 && !strchr("\\/:*?\"<>|", k))
 			_name += (char)k;
+		return;
+	}
+	if (_screen == kImport) {
+		if (k == kUp && _selected > 0)
+			_selected--;
+		else if (k == kDown && _selected + 1 < (int)std::min<size_t>(_saves.size(), 11))
+			_selected++;
+		else if (k == kEnter)
+			press(kButtonTake);
 		return;
 	}
 	if (_screen == kLoad) {
@@ -771,7 +857,7 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 		text(kTitleFont, 320, 111, label(90), kGold, kAlignCentre);
 		draw(kPortrait, 118, 122);
 		draw(kNamePlate, 134, 297);
-		text(kBlankFont, 168, 309, label(100, 0, _sheet.classIndex() == 1 ? 3 : _sheet.classIndex() == 2 ? 4 : 2), kWhite, kAlignCentre);
+		text(kBlankFont, 168, 309, label(100, 0, _sheet.classFlag() & Hero::kPaladin ? 94 : _sheet.classIndex() == 1 ? 3 : _sheet.classIndex() == 2 ? 4 : 2), kWhite, kAlignCentre);
 		for (int column = 0; column < 2; column++) {
 			const int *stats = column ? kRightStats : kLeftStats;
 			const int rows = column ? 8 : 6, x = column ? kRightX : kLeftX, w = column ? kRightWidth : kLeftWidth;
@@ -830,6 +916,16 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 		}
 		if (_saves.empty())
 			text(kBlankFont, 320, 220, "There are no saved games here yet.", kDim, kAlignCentre);
+	} else if (_screen == kImport) {
+		text(kTitleFont, 320, 111, label(75), kGold, kAlignCentre);
+		for (size_t i = 0; i < std::min<size_t>(_saves.size(), 11); i++) {
+			const int y = 163 + (int)i * kRowStep;
+			if ((int)i == _selected)
+				shade(140, y - 13, 360, kRowStep - 1, 9);
+			text(kBlankFont, 150, y, _saves[i], (int)i == _selected ? kGold : kWhite, kAlignLeft);
+		}
+		if (_saves.empty())
+			text(kBlankFont, 320, 220, "No Quest for Glory IV character was found in IMPORTS.", kDim, kAlignCentre);
 	}
 	for (const Button &b : _buttons) {
 		const size_t state = b.id == _held && b.id == _hover ? 2 : b.id == _hover ? 1 : 0;

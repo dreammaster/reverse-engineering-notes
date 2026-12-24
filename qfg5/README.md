@@ -47,7 +47,8 @@ build\roomwin "D:\GOG Games\Quest for Glory 5\DATA"
 Without a view number the game starts as the original does: the films (Esc skips one), the main menu, making a character, and the first room.
 Below the view is the bar with health, stamina and mana, the day and time and the money; click the portrait for the hero's sheet and the pack
 to open it. Esc brings up the control panel: save under a name, restore, set the difficulty or quit to the menu. When the hero dies the menu
-returns. Saved games are `*.sav` files in the directory roomwin is run from. See [docs/frontend.md](docs/frontend.md) for what follows the
+returns. Saved games are `*.sav` files in the directory roomwin is run from, and `autosave.sav` is written where the original saves itself.
+A Paladin is played by importing a character of Quest for Glory IV (the game's `IMPORTS\Paladin.sav` is one). See [docs/frontend.md](docs/frontend.md) for what follows the
 original and what does not.
 
 ## Walk around the views

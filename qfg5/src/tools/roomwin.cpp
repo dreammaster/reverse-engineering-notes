@@ -66,6 +66,7 @@ enum {
 };
 
 const char *const kSaveFile = "roomwin.sav";
+const char *const kAutoSaveFile = "autosave.sav";
 const size_t kOnMap = (size_t) -1;  // a history entry for the world map
 const uint32_t kVoiceChannel = 3;   // of the mixer; the engine uses 1 and 2 for music and its objects' addresses for sounds
 
@@ -156,10 +157,11 @@ struct Viewer {
 	std::unique_ptr<FrontEnd> front;      // the films, menus and the bar below the view
 	bool frontActive;                     // one of its screens is up
 	uint32_t deadMs;                      // how long the hero has lain dead
+	bool showFilms;                       // rooms' films are played (not by scripts looking at one view)
 	bool wholeGame;                       // started with --game: scripts see death end at the menu, as the window does
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), messageEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0), frontActive(false), deadMs(0), wholeGame(false) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0), frontActive(false), deadMs(0), showFilms(false), wholeGame(false) {
 	}
 
 	~Viewer() {
@@ -299,6 +301,11 @@ struct Viewer {
 		engine->setHeroClass(h.heroClass);
 		engine->setHeroFigures(h.stats);
 		engine->setHeroName(h.name);
+		for (int spell : h.spells)
+			if (!engine->inventory().find(combat::kForceBolt + spell))
+				engine->inventory().add(combat::kForceBolt + spell, 1);
+		for (int item : h.items)
+			engine->inventory().add(item, 1);
 		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), (uint32_t)kStartPano);
 		onMap = false;
 		if (it == panos.end() || !enter(it - panos.begin()))
@@ -335,6 +342,10 @@ struct Viewer {
 		case FrontEnd::kResume:
 			engine->setDifficulty(front->difficulty());
 			front->silence();
+			frontActive = false;
+			break;
+		case FrontEnd::kFilmOver:
+			engine->filmEnded();
 			frontActive = false;
 			break;
 		case FrontEnd::kQuit:
@@ -497,6 +508,13 @@ struct Viewer {
 
 	/// Let `ms` pass. True if the screen changed for more than the animations.
 	bool advance(uint32_t ms) {
+		if (engine->film() && showFilms && front && !frontActive) {
+			if (front->showFilm(engine->film())) {
+				frontActive = true;
+				return true;
+			}
+			engine->filmEnded();
+		}
 		if (recordSound)
 			record(ms);
 		clock += ms;
@@ -504,6 +522,9 @@ struct Viewer {
 			engine->update(ms);
 		else
 			game->update(ms);
+		// in a game (not while looking at one view by script) rooms save it where the original does
+		if (engine->takeAutosave() && showFilms && !onMap && !engine->heroDead())
+			saveGame(kAutoSaveFile);
 		return sync();
 	}
 
@@ -1551,6 +1572,11 @@ bool runScript(Viewer &v, const std::string &script) {
 		if (sscanf(cmd.c_str(), "%15s", word) != 1)
 			continue;
 		// the menus: "press x y" clicks, "key escape|enter|up|down|left|right|back", "type text", "wait ms"
+		if (!strcmp(word, "film") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // as a room would play one
+			if (v.front && !v.frontActive && v.front->showFilm(x))
+				v.frontActive = true;
+			continue;
+		}
 		if (!strcmp(word, "panel") || !strcmp(word, "sheet")) {
 			v.openPanel(word[0] == 's');
 			continue;
@@ -2215,6 +2241,7 @@ int main(int argc, char **argv) {
 	if (!v.open(dataDir))
 		return 1;
 	v.engine->setHeroClass(heroClass);
+	v.showFilms = game || script.empty();
 	if (v.front && (game || (!havePano && script.empty()))) {
 		// the whole game: films and menu first
 		v.frontActive = true;

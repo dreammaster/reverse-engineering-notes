@@ -6,7 +6,9 @@ game's 640x480 screen. Graphics are SPK type 2 (HDN), labels come from message t
 ## Order
 
 `QGApp_Run` plays films 2 and 3 (`QG_PlayMovie`, `DATA/MOV/NN.MOV`), then `MainMenu_Run`. Film 1 is the introduction, on a menu button.
-Films 4 to 6 belong to the story; where the game plays them has not been traced.
+Films 4 to 6 belong to the story: a room calls `QGGame` +0x238 (film number, function to call afterwards), as Room520, Room735 and Room740
+do. The port pauses the game, plays the film over it and calls the function; which film each of those rooms asks for, and when, has not been
+checked by playing up to it.
 
 ## Main menu
 
@@ -31,9 +33,26 @@ Rules (`CharacterPage_OnEvent`):
 - A figure cannot go below the class's start (`g_classStartStats`); taking back a bought skill returns the 100.
 - Health = (Strength + 2 Vitality)/3, Stamina = (Agility + Vitality)/2, Mana = (Intelligence + 2 Magic)/3.
 - Play with points left asks first.
-- The classes offered are Fighter, Wizard and Thief. A Paladin comes only by importing a character of Quest for Glory IV (not ported).
+- The classes offered are Fighter, Wizard and Thief. A Paladin comes only by importing a character of an earlier game.
 
 Then `QGApp_GiveStartingKit` hands out arms, money and spells, and `QGApp_EnterStartRoom` goes to room 420, view 0, entry 0.
+
+## Import
+
+The export of Quest for Glory IV (`IMPORTS/Paladin.sav` is one) is three lines: a title, the character's name and 208 characters. Those are 52
+figures of four characters, two hexadecimal bytes each (hundreds and units). Each figure is stored XORed with the one before it, the first
+with 0x53. Figure 46 is 208 plus the even-numbered figures below 44, figure 47 the sum of the odd ones. Figure 0 is the class (fighter,
+wizard, thief, paladin); from figure 4 on, 34 figures go to the statistics and spells of the table at 0x50A5B0 as three quarters of their
+value (below 50 is nothing). Then each class has least values (0x50A6E0, 0x50A810, 0x50A880, and 0x50A7C0 for magic), a paladin an Honor of
+at least 345, nothing exceeds 400, and the creation page rounds up to tens. A paladin has no points to spend.
+
+[src/import.cpp](../src/import.cpp) reads this form, from the game's `IMPORTS` folder and the current one. The sample file's two sums match;
+it is the only file the reader has been tried on. The original also reads the shorter exports of the earlier games (86 characters,
+`sub_4648B0`; 104, `sub_464A00`) and saved games of this one, none of which the port does.
+
+## Autosave
+
+Rooms call `QGApp` +0x10 where the game saves itself; the port writes `autosave.sav` then.
 
 ## The bar below the view
 

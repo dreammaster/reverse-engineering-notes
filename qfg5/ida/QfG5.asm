@@ -76071,7 +76071,7 @@ loc_431875:                             ; CODE XREF: CharacterPage_Import+41↑j
                 push    edx             ; lpFileName
                 lea     ecx, [esp+6D8h+var_454]
                 mov     byte ptr [esp+6D8h+var_4], bl
-                call    sub_464250
+                call    Import_Read
                 cmp     eax, edi
                 mov     [ebp+50h], eax
                 jle     loc_431A3C
@@ -140848,7 +140848,7 @@ QGFile_Close    endp
 
 ; int __stdcall QGFile_Read(int, LPVOID lpBuffer)
 QGFile_Read     proc near               ; CODE XREF: sub_40DA30+100↑p
-                                        ; sub_45AD10+8B↓p ...
+                                        ; QGFile_ReadLine+8B↓p ...
 
 arg_0           = dword ptr  4
 lpBuffer        = dword ptr  8
@@ -140981,7 +140981,7 @@ sub_45AC30      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_45AC60      proc near               ; CODE XREF: sub_45AD10+23↓p
+sub_45AC60      proc near               ; CODE XREF: QGFile_ReadLine+23↓p
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -141078,9 +141078,10 @@ sub_45AC60      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (size, buffer) the next line of a file, at most size characters of it
 
-sub_45AD10      proc near               ; CODE XREF: sub_4642A0+67↓p
-                                        ; sub_4642A0+13E↓p ...
+QGFile_ReadLine proc near               ; CODE XREF: Import_Detect+67↓p
+                                        ; Import_Detect+13E↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -141109,7 +141110,7 @@ arg_4           = dword ptr  8
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_45AD42:                             ; CODE XREF: sub_45AD10+2A↑j
+loc_45AD42:                             ; CODE XREF: QGFile_ReadLine+2A↑j
                 mov     eax, [esi+8]
                 push    ebx
                 test    eax, eax
@@ -141124,7 +141125,7 @@ loc_45AD42:                             ; CODE XREF: sub_45AD10+2A↑j
                 cmp     edi, eax
                 jl      short loc_45ADA7
 
-loc_45AD5F:                             ; CODE XREF: sub_45AD10+38↑j
+loc_45AD5F:                             ; CODE XREF: QGFile_ReadLine+38↑j
                 mov     ecx, esi
                 call    sub_45AE90
                 push    0
@@ -141155,8 +141156,8 @@ loc_45AD5F:                             ; CODE XREF: sub_45AD10+38↑j
                 jnz     short loc_45ADA7
                 add     [esi+8], ebx
 
-loc_45ADA7:                             ; CODE XREF: sub_45AD10+4D↑j
-                                        ; sub_45AD10+65↑j ...
+loc_45ADA7:                             ; CODE XREF: QGFile_ReadLine+4D↑j
+                                        ; QGFile_ReadLine+65↑j ...
                 mov     eax, [esi+8]
                 test    eax, eax
                 jle     short loc_45AE17
@@ -141197,34 +141198,34 @@ loc_45ADA7:                             ; CODE XREF: sub_45AD10+4D↑j
                 test    al, al
                 jnz     short loc_45AE0B
 
-loc_45AE03:                             ; CODE XREF: sub_45AD10+ED↑j
+loc_45AE03:                             ; CODE XREF: QGFile_ReadLine+ED↑j
                 inc     ecx
                 dec     edx
                 mov     [esi+4], ecx
                 mov     [esi+8], edx
 
-loc_45AE0B:                             ; CODE XREF: sub_45AD10+F1↑j
+loc_45AE0B:                             ; CODE XREF: QGFile_ReadLine+F1↑j
                 cmp     byte ptr [edi+ebx-1], 0Dh
                 jnz     short loc_45AE17
                 dec     edi
                 mov     byte ptr [edi+ebx], 0
 
-loc_45AE17:                             ; CODE XREF: sub_45AD10+9C↑j
-                                        ; sub_45AD10+BD↑j ...
+loc_45AE17:                             ; CODE XREF: QGFile_ReadLine+9C↑j
+                                        ; QGFile_ReadLine+BD↑j ...
                 mov     eax, edi
                 pop     ebx
                 pop     edi
                 pop     esi
                 pop     ebp
                 retn    8
-sub_45AD10      endp
+QGFile_ReadLine endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_45AE20      proc near               ; CODE XREF: sub_45AD10+3E↑p
-                                        ; sub_45AD10+A2↑p
+sub_45AE20      proc near               ; CODE XREF: QGFile_ReadLine+3E↑p
+                                        ; QGFile_ReadLine+A2↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -141269,7 +141270,7 @@ sub_45AE20      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_45AE60      proc near               ; CODE XREF: sub_45AD10+5C↑p
+sub_45AE60      proc near               ; CODE XREF: QGFile_ReadLine+5C↑p
                                         ; QGFile_Seek+44↓p ...
 
 arg_0           = dword ptr  4
@@ -141298,7 +141299,7 @@ sub_45AE60      endp
 
 
 sub_45AE90      proc near               ; CODE XREF: sub_40DA30+D1↑p
-                                        ; sub_45AD10+51↑p
+                                        ; QGFile_ReadLine+51↑p
                 mov     eax, [ecx+14h]
                 test    eax, eax
                 jl      short loc_45AE9B
@@ -156597,9 +156598,10 @@ loc_464241:                             ; CODE XREF: .text:0046422F↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (hero, file, items) reads an exported character and raises it to the least of its class
 
-; int __stdcall sub_464250(LPCSTR lpFileName, int, int)
-sub_464250      proc near               ; CODE XREF: CharacterPage_Import+D6↑p
+; int __stdcall Import_Read(LPCSTR lpFileName, int, int)
+Import_Read     proc near               ; CODE XREF: CharacterPage_Import+D6↑p
 
 var_10          = byte ptr -10h
 lpFileName      = dword ptr  4
@@ -156617,40 +156619,41 @@ arg_8           = dword ptr  0Ch
                 test    ecx, ecx
                 jg      short loc_464270
 
-loc_464267:                             ; CODE XREF: sub_464250+D↑j
+loc_464267:                             ; CODE XREF: Import_Read+D↑j
                 lea     eax, [esp+18h+var_10]
                 mov     ecx, 4
 
-loc_464270:                             ; CODE XREF: sub_464250+15↑j
+loc_464270:                             ; CODE XREF: Import_Read+15↑j
                 push    ecx             ; int
                 mov     dword ptr [eax], 0
                 push    eax             ; int
                 mov     eax, [esp+20h+lpFileName]
                 push    eax             ; lpFileName
                 mov     ecx, edi
-                call    sub_4642A0
+                call    Import_Detect
                 mov     esi, eax
                 test    esi, esi
                 jle     short loc_464291
                 mov     ecx, edi
-                call    sub_4653E0
+                call    Import_ApplyLeast
 
-loc_464291:                             ; CODE XREF: sub_464250+38↑j
+loc_464291:                             ; CODE XREF: Import_Read+38↑j
                 mov     eax, esi
                 pop     edi
                 pop     esi
                 add     esp, 10h
                 retn    0Ch
-sub_464250      endp
+Import_Read     endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; which kind of export the file is: a saved game of this one, or a line of 86, 104, 208 or other length
 
-; int __stdcall sub_4642A0(LPCSTR lpFileName, int, int)
-sub_4642A0      proc near               ; CODE XREF: sub_464250+2F↑p
+; int __stdcall Import_Detect(LPCSTR lpFileName, int, int)
+Import_Detect   proc near               ; CODE XREF: Import_Read+2F↑p
 
 var_6F4         = byte ptr -6F4h
 var_6E8         = dword ptr -6E8h
@@ -156700,10 +156703,10 @@ arg_8           = dword ptr  0Ch
                 lea     ecx, [esp+704h+var_6E8]
                 push    esi
                 push    34h ; '4'
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 xor     eax, eax
 
-loc_46430E:                             ; CODE XREF: sub_4642A0+83↓j
+loc_46430E:                             ; CODE XREF: Import_Detect+83↓j
                 mov     cl, [eax+esi]
                 mov     dl, byte ptr aQg5p[eax] ; "QG5P"
                 cmp     cl, dl
@@ -156725,12 +156728,12 @@ loc_46430E:                             ; CODE XREF: sub_4642A0+83↓j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_464353:                             ; CODE XREF: sub_4642A0+A8↑j
+loc_464353:                             ; CODE XREF: Import_Detect+A8↑j
                 mov     eax, edi
                 jmp     short loc_4643A9
 ; ---------------------------------------------------------------------------
 
-loc_464357:                             ; CODE XREF: sub_4642A0+94↑j
+loc_464357:                             ; CODE XREF: Import_Detect+94↑j
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
                 push    0               ; int
                 push    0               ; int
@@ -156757,11 +156760,11 @@ loc_464357:                             ; CODE XREF: sub_4642A0+94↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_4643A7:                             ; CODE XREF: sub_4642A0+FC↑j
+loc_4643A7:                             ; CODE XREF: Import_Detect+FC↑j
                 mov     eax, esi
 
-loc_4643A9:                             ; CODE XREF: sub_4642A0+B5↑j
-                                        ; sub_4642A0+1B1↓j ...
+loc_4643A9:                             ; CODE XREF: Import_Detect+B5↑j
+                                        ; Import_Detect+1B1↓j ...
                 mov     ecx, [esp+704h+var_C]
                 pop     edi
                 pop     esi
@@ -156772,7 +156775,7 @@ loc_4643A9:                             ; CODE XREF: sub_4642A0+B5↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4643C4:                             ; CODE XREF: sub_4642A0+79↑j
+loc_4643C4:                             ; CODE XREF: Import_Detect+79↑j
                 push    esi
                 call    sub_465290
                 add     esp, 4
@@ -156780,7 +156783,7 @@ loc_4643C4:                             ; CODE XREF: sub_4642A0+79↑j
                 lea     ecx, [esp+704h+var_6E8]
                 push    edx
                 push    2BBh
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 lea     eax, [esp+704h+var_584]
                 push    eax
                 call    sub_465290
@@ -156798,7 +156801,7 @@ loc_4643C4:                             ; CODE XREF: sub_4642A0+79↑j
                 push    eax
                 push    ecx
                 mov     ecx, ebx
-                call    sub_4648B0
+                call    Import_Decode86
                 test    eax, eax
                 jz      short loc_464456
                 lea     ecx, [esp+704h+var_6E8]
@@ -156811,13 +156814,13 @@ loc_4643C4:                             ; CODE XREF: sub_4642A0+79↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_46444C:                             ; CODE XREF: sub_4642A0+1A1↑j
+loc_46444C:                             ; CODE XREF: Import_Detect+1A1↑j
                 mov     eax, 1
                 jmp     loc_4643A9
 ; ---------------------------------------------------------------------------
 
-loc_464456:                             ; CODE XREF: sub_4642A0+166↑j
-                                        ; sub_4642A0+189↑j
+loc_464456:                             ; CODE XREF: Import_Detect+166↑j
+                                        ; Import_Detect+189↑j
                 push    2
                 call    sub_4647A0
                 mov     ecx, 0AFh
@@ -156835,7 +156838,7 @@ loc_464456:                             ; CODE XREF: sub_4642A0+166↑j
                 push    esi
                 push    34h ; '4'
                 lea     ecx, [esp+70Ch+var_6E8]
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 push    esi
                 call    sub_465290
                 add     esp, 4
@@ -156843,17 +156846,17 @@ loc_464456:                             ; CODE XREF: sub_4642A0+166↑j
                 lea     ecx, [esp+704h+var_6E8]
                 push    edx
                 push    52h ; 'R'
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 lea     eax, [esp+704h+var_6F4]
                 lea     ecx, [esp+704h+var_6E8]
                 push    eax
                 push    2
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 lea     ecx, [esp+704h+var_2C8]
                 push    ecx
                 push    64h ; 'd'
                 lea     ecx, [esp+70Ch+var_6E8]
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 lea     edx, [esp+704h+var_584]
                 push    edx
                 call    sub_4CD1E0
@@ -156931,7 +156934,7 @@ loc_464456:                             ; CODE XREF: sub_4642A0+166↑j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_464A00
+                call    Import_Decode104
                 test    eax, eax
                 jz      short loc_46462A
                 lea     ecx, [esp+704h+var_6E8]
@@ -156944,13 +156947,13 @@ loc_464456:                             ; CODE XREF: sub_4642A0+166↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_464620:                             ; CODE XREF: sub_4642A0+375↑j
+loc_464620:                             ; CODE XREF: Import_Detect+375↑j
                 mov     eax, 2
                 jmp     loc_4643A9
 ; ---------------------------------------------------------------------------
 
-loc_46462A:                             ; CODE XREF: sub_4642A0+336↑j
-                                        ; sub_4642A0+359↑j
+loc_46462A:                             ; CODE XREF: Import_Detect+336↑j
+                                        ; Import_Detect+359↑j
                 push    3
                 call    sub_4647A0
                 mov     ecx, 0AFh
@@ -156969,11 +156972,11 @@ loc_46462A:                             ; CODE XREF: sub_4642A0+336↑j
                 push    ecx
                 push    34h ; '4'
                 lea     ecx, [esp+70Ch+var_6E8]
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 push    esi
                 push    34h ; '4'
                 lea     ecx, [esp+70Ch+var_6E8]
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 push    esi
                 call    sub_465290
                 add     esp, 4
@@ -156981,7 +156984,7 @@ loc_46462A:                             ; CODE XREF: sub_4642A0+336↑j
                 lea     ecx, [esp+704h+var_6E8]
                 push    edx
                 push    2BBh
-                call    sub_45AD10
+                call    QGFile_ReadLine
                 lea     eax, [esp+704h+var_584]
                 push    eax
                 call    sub_465290
@@ -156999,7 +157002,7 @@ loc_46462A:                             ; CODE XREF: sub_4642A0+336↑j
                 push    eax
                 push    ecx
                 mov     ecx, ebx
-                call    sub_464BC0
+                call    Import_DecodeQfG4
                 test    eax, eax
                 jz      short loc_464712
                 lea     ecx, [esp+704h+var_6E8]
@@ -157012,13 +157015,13 @@ loc_46462A:                             ; CODE XREF: sub_4642A0+336↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_464708:                             ; CODE XREF: sub_4642A0+45D↑j
+loc_464708:                             ; CODE XREF: Import_Detect+45D↑j
                 mov     eax, 3
                 jmp     loc_4643A9
 ; ---------------------------------------------------------------------------
 
-loc_464712:                             ; CODE XREF: sub_4642A0+41E↑j
-                                        ; sub_4642A0+441↑j
+loc_464712:                             ; CODE XREF: Import_Detect+41E↑j
+                                        ; Import_Detect+441↑j
                 push    4
                 call    sub_4647A0
                 mov     edx, [esp+708h+arg_8]
@@ -157042,12 +157045,12 @@ loc_464712:                             ; CODE XREF: sub_4642A0+41E↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_464764:                             ; CODE XREF: sub_4642A0+4B9↑j
+loc_464764:                             ; CODE XREF: Import_Detect+4B9↑j
                 mov     eax, 4
                 jmp     loc_4643A9
 ; ---------------------------------------------------------------------------
 
-loc_46476E:                             ; CODE XREF: sub_4642A0+4A1↑j
+loc_46476E:                             ; CODE XREF: Import_Detect+4A1↑j
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
                 mov     eax, [esp+704h+var_6E8]
                 mov     [esp+704h+var_4], 0FFFFFFFFh
@@ -157057,11 +157060,11 @@ loc_46476E:                             ; CODE XREF: sub_4642A0+4A1↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_46478F:                             ; CODE XREF: sub_4642A0+4E4↑j
+loc_46478F:                             ; CODE XREF: Import_Detect+4E4↑j
                 xor     eax, eax
                 jmp     loc_4643A9
 ; } // starts at 4642A0
-sub_4642A0      endp
+Import_Detect   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -157069,8 +157072,8 @@ sub_4642A0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4647A0      proc near               ; CODE XREF: sub_4642A0+3F↑p
-                                        ; sub_4642A0+1B8↑p ...
+sub_4647A0      proc near               ; CODE XREF: Import_Detect+3F↑p
+                                        ; Import_Detect+1B8↑p ...
 
 arg_0           = dword ptr  4
 
@@ -157138,8 +157141,9 @@ sub_4647A0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) the export of the earliest games, 86 characters
 
-sub_4648B0      proc near               ; CODE XREF: sub_4642A0+182↑p
+Import_Decode86 proc near               ; CODE XREF: Import_Detect+182↑p
 
 arg_0           = dword ptr  4
 
@@ -157150,12 +157154,12 @@ arg_0           = dword ptr  4
                 mov     ebx, ecx
                 mov     esi, offset dword_566CEC
 
-loc_4648BE:                             ; CODE XREF: sub_4648B0+2B↓j
+loc_4648BE:                             ; CODE XREF: Import_Decode86+2B↓j
                 mov     al, [edi+1]
                 mov     cl, [edi]
                 push    eax
                 push    ecx
-                call    sub_4652C0
+                call    Import_HexByte
                 mov     [esi], eax
                 add     esi, 4
                 add     esp, 8
@@ -157164,7 +157168,7 @@ loc_4648BE:                             ; CODE XREF: sub_4648B0+2B↓j
                 jl      short loc_4648BE
                 mov     eax, offset dword_566D94
 
-loc_4648E2:                             ; CODE XREF: sub_4648B0+47↓j
+loc_4648E2:                             ; CODE XREF: Import_Decode86+47↓j
                 mov     edx, [eax-4]
                 mov     esi, [eax]
                 and     edx, 7Fh
@@ -157176,7 +157180,7 @@ loc_4648E2:                             ; CODE XREF: sub_4648B0+47↓j
                 mov     edx, 0CEh
                 mov     eax, offset dword_566CEC
 
-loc_464903:                             ; CODE XREF: sub_4648B0+67↓j
+loc_464903:                             ; CODE XREF: Import_Decode86+67↓j
                 mov     ecx, [eax]
                 add     eax, 8
                 and     ecx, 7Fh
@@ -157188,7 +157192,7 @@ loc_464903:                             ; CODE XREF: sub_4648B0+67↓j
                 xor     ecx, ecx
                 mov     eax, offset dword_566CF0
 
-loc_464920:                             ; CODE XREF: sub_4648B0+84↓j
+loc_464920:                             ; CODE XREF: Import_Decode86+84↓j
                 mov     edi, [eax]
                 add     eax, 8
                 and     edi, 7Fh
@@ -157209,7 +157213,7 @@ loc_464920:                             ; CODE XREF: sub_4648B0+84↓j
                 mov     edx, dword_566CE0
                 xor     eax, eax
 
-loc_46496E:                             ; CODE XREF: sub_4648B0+119↓j
+loc_46496E:                             ; CODE XREF: Import_Decode86+119↓j
                 mov     ecx, ds:dword_50A548[eax]
                 cmp     ecx, 10h
                 jl      short loc_46498E
@@ -157220,7 +157224,7 @@ loc_46496E:                             ; CODE XREF: sub_4648B0+119↓j
                 jmp     short loc_4649C3
 ; ---------------------------------------------------------------------------
 
-loc_46498E:                             ; CODE XREF: sub_4648B0+C7↑j
+loc_46498E:                             ; CODE XREF: Import_Decode86+C7↑j
                 test    ecx, ecx
                 jl      short loc_4649C3
                 cmp     ecx, 7
@@ -157231,7 +157235,7 @@ loc_46498E:                             ; CODE XREF: sub_4648B0+C7↑j
                 cmp     edi, esi
                 jge     short loc_4649C3
 
-loc_4649A4:                             ; CODE XREF: sub_4648B0+E5↑j
+loc_4649A4:                             ; CODE XREF: Import_Decode86+E5↑j
                 mov     edx, [edx+eax]
                 shl     edx, 2
                 mov     [ebx+ecx*4+8], edx
@@ -157242,8 +157246,8 @@ loc_4649A4:                             ; CODE XREF: sub_4648B0+E5↑j
                 cmp     ecx, 190h
                 jle     short loc_4649F6
 
-loc_4649C3:                             ; CODE XREF: sub_4648B0+DC↑j
-                                        ; sub_4648B0+E0↑j ...
+loc_4649C3:                             ; CODE XREF: Import_Decode86+DC↑j
+                                        ; Import_Decode86+E0↑j ...
                 add     eax, 4
                 cmp     eax, 64h ; 'd'
                 jl      short loc_46496E
@@ -157260,22 +157264,23 @@ loc_4649C3:                             ; CODE XREF: sub_4648B0+DC↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4649F6:                             ; CODE XREF: sub_4648B0+93↑j
-                                        ; sub_4648B0+9F↑j ...
+loc_4649F6:                             ; CODE XREF: Import_Decode86+93↑j
+                                        ; Import_Decode86+9F↑j ...
                 pop     edi
                 pop     esi
                 xor     eax, eax
                 pop     ebx
                 retn    0Ch
-sub_4648B0      endp
+Import_Decode86 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) the export of 104 characters (Quest for Glory III)
 
-sub_464A00      proc near               ; CODE XREF: sub_4642A0+352↑p
+Import_Decode104 proc near              ; CODE XREF: Import_Detect+352↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -157287,12 +157292,12 @@ arg_4           = dword ptr  8
                 mov     ebx, ecx
                 mov     esi, offset dword_566CEC
 
-loc_464A0E:                             ; CODE XREF: sub_464A00+2B↓j
+loc_464A0E:                             ; CODE XREF: Import_Decode104+2B↓j
                 mov     al, [edi+1]
                 mov     cl, [edi]
                 push    eax
                 push    ecx
-                call    sub_4652C0
+                call    Import_HexByte
                 mov     [esi], eax
                 add     esi, 4
                 add     esp, 8
@@ -157301,7 +157306,7 @@ loc_464A0E:                             ; CODE XREF: sub_464A00+2B↓j
                 jl      short loc_464A0E
                 mov     eax, offset dword_566DB8
 
-loc_464A32:                             ; CODE XREF: sub_464A00+4A↓j
+loc_464A32:                             ; CODE XREF: Import_Decode104+4A↓j
                 mov     edx, [eax-4]
                 mov     esi, [eax]
                 and     edx, 0FFh
@@ -157313,7 +157318,7 @@ loc_464A32:                             ; CODE XREF: sub_464A00+4A↓j
                 mov     edx, 0DAh
                 mov     eax, offset dword_566CEC
 
-loc_464A56:                             ; CODE XREF: sub_464A00+6D↓j
+loc_464A56:                             ; CODE XREF: Import_Decode104+6D↓j
                 mov     ecx, [eax]
                 add     eax, 8
                 and     ecx, 0FFh
@@ -157326,7 +157331,7 @@ loc_464A56:                             ; CODE XREF: sub_464A00+6D↓j
                 xor     ecx, ecx
                 mov     eax, offset dword_566CF0
 
-loc_464A78:                             ; CODE XREF: sub_464A00+8D↓j
+loc_464A78:                             ; CODE XREF: Import_Decode104+8D↓j
                 mov     edi, [eax]
                 add     eax, 8
                 and     edi, 0FFh
@@ -157346,8 +157351,8 @@ loc_464A78:                             ; CODE XREF: sub_464A00+8D↓j
                 mov     edx, dword_566CE0
                 xor     eax, eax
 
-loc_464AC9:                             ; CODE XREF: sub_464A00+123↓j
-                mov     ecx, ds:dword_50A5B0[eax]
+loc_464AC9:                             ; CODE XREF: Import_Decode104+123↓j
+                mov     ecx, ds:g_importTargets[eax]
                 cmp     ecx, 10h
                 jl      short loc_464AE8
                 mov     edx, [edx+eax]
@@ -157357,7 +157362,7 @@ loc_464AC9:                             ; CODE XREF: sub_464A00+123↓j
                 jmp     short loc_464B1D
 ; ---------------------------------------------------------------------------
 
-loc_464AE8:                             ; CODE XREF: sub_464A00+D2↑j
+loc_464AE8:                             ; CODE XREF: Import_Decode104+D2↑j
                 cmp     ecx, esi
                 jl      short loc_464B1D
                 cmp     ecx, 7
@@ -157367,7 +157372,7 @@ loc_464AE8:                             ; CODE XREF: sub_464A00+D2↑j
                 cmp     [ebx+24h], edi
                 jge     short loc_464B1D
 
-loc_464AFB:                             ; CODE XREF: sub_464A00+EF↑j
+loc_464AFB:                             ; CODE XREF: Import_Decode104+EF↑j
                 mov     edx, [edx+eax]
                 shl     edx, 1
                 mov     [ebx+ecx*4+8], edx
@@ -157378,8 +157383,8 @@ loc_464AFB:                             ; CODE XREF: sub_464A00+EF↑j
                 cmp     ecx, 190h
                 jle     loc_464BB2
 
-loc_464B1D:                             ; CODE XREF: sub_464A00+E6↑j
-                                        ; sub_464A00+EA↑j ...
+loc_464B1D:                             ; CODE XREF: Import_Decode104+E6↑j
+                                        ; Import_Decode104+EA↑j ...
                 add     eax, 4
                 cmp     eax, 74h ; 't'
                 jl      short loc_464AC9
@@ -157396,18 +157401,18 @@ loc_464B1D:                             ; CODE XREF: sub_464A00+E6↑j
                 jmp     short loc_464B7C
 ; ---------------------------------------------------------------------------
 
-loc_464B58:                             ; CODE XREF: sub_464A00+142↑j
-                                        ; sub_464A00+14A↑j
+loc_464B58:                             ; CODE XREF: Import_Decode104+142↑j
+                                        ; Import_Decode104+14A↑j
                 xor     edx, edx
                 lea     eax, [ebx+8]
                 mov     ecx, 0Dh
 
-loc_464B62:                             ; CODE XREF: sub_464A00+16B↓j
+loc_464B62:                             ; CODE XREF: Import_Decode104+16B↓j
                 cmp     [eax], esi
                 jz      short loc_464B67
                 inc     edx
 
-loc_464B67:                             ; CODE XREF: sub_464A00+164↑j
+loc_464B67:                             ; CODE XREF: Import_Decode104+164↑j
                 add     eax, 4
                 dec     ecx
                 jnz     short loc_464B62
@@ -157415,8 +157420,8 @@ loc_464B67:                             ; CODE XREF: sub_464A00+164↑j
                 jnz     short loc_464B7C
                 mov     dword ptr [ebx+160h], 4
 
-loc_464B7C:                             ; CODE XREF: sub_464A00+13A↑j
-                                        ; sub_464A00+156↑j ...
+loc_464B7C:                             ; CODE XREF: Import_Decode104+13A↑j
+                                        ; Import_Decode104+156↑j ...
                 cmp     dword ptr [ebx+160h], 4
                 jnz     short loc_464B99
                 mov     eax, [esp+0Ch+arg_4]
@@ -157424,7 +157429,7 @@ loc_464B7C:                             ; CODE XREF: sub_464A00+13A↑j
                 mov     dword ptr [eax+4], 1
                 mov     [eax+8], esi
 
-loc_464B99:                             ; CODE XREF: sub_464A00+183↑j
+loc_464B99:                             ; CODE XREF: Import_Decode104+183↑j
                 mov     ecx, ebx
                 mov     dword ptr [ebx+1Ch], 0C8h
                 call    nullsub_2
@@ -157435,22 +157440,23 @@ loc_464B99:                             ; CODE XREF: sub_464A00+183↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_464BB2:                             ; CODE XREF: sub_464A00+A2↑j
-                                        ; sub_464A00+AE↑j ...
+loc_464BB2:                             ; CODE XREF: Import_Decode104+A2↑j
+                                        ; Import_Decode104+AE↑j ...
                 pop     edi
                 pop     esi
                 xor     eax, eax
                 pop     ebx
                 retn    0Ch
-sub_464A00      endp
+Import_Decode104 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the export of 208 characters: 52 figures, XORed in a chain, two sums (docs/frontend.md)
 
-sub_464BC0      proc near               ; CODE XREF: sub_4642A0+43A↑p
+Import_DecodeQfG4 proc near             ; CODE XREF: Import_Detect+43A↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -157463,7 +157469,7 @@ arg_4           = dword ptr  8
                 lea     esi, [eax+2]
                 mov     edi, offset dword_566CEC
 
-loc_464BD1:                             ; CODE XREF: sub_464BC0+36↓j
+loc_464BD1:                             ; CODE XREF: Import_DecodeQfG4+36↓j
                 mov     cl, [esi+1]
                 mov     dl, [esi]
                 mov     al, [esi-1]
@@ -157472,7 +157478,7 @@ loc_464BD1:                             ; CODE XREF: sub_464BC0+36↓j
                 push    edx
                 push    eax
                 push    ecx
-                call    sub_465320
+                call    Import_Figure
                 mov     [edi], eax
                 add     edi, 4
                 add     esp, 10h
@@ -157481,7 +157487,7 @@ loc_464BD1:                             ; CODE XREF: sub_464BC0+36↓j
                 jl      short loc_464BD1
                 mov     eax, offset dword_566DB8
 
-loc_464BFD:                             ; CODE XREF: sub_464BC0+4E↓j
+loc_464BFD:                             ; CODE XREF: Import_DecodeQfG4+4E↓j
                 mov     edx, [eax-4]
                 mov     esi, [eax]
                 xor     esi, edx
@@ -157492,7 +157498,7 @@ loc_464BFD:                             ; CODE XREF: sub_464BC0+4E↓j
                 mov     edx, 0D0h
                 mov     eax, offset dword_566CEC
 
-loc_464C1A:                             ; CODE XREF: sub_464BC0+66↓j
+loc_464C1A:                             ; CODE XREF: Import_DecodeQfG4+66↓j
                 mov     edi, [eax]
                 add     eax, 8
                 add     edx, edi
@@ -157501,7 +157507,7 @@ loc_464C1A:                             ; CODE XREF: sub_464BC0+66↓j
                 xor     ecx, ecx
                 mov     eax, offset dword_566CF0
 
-loc_464C2F:                             ; CODE XREF: sub_464BC0+7B↓j
+loc_464C2F:                             ; CODE XREF: Import_DecodeQfG4+7B↓j
                 mov     esi, [eax]
                 add     eax, 8
                 add     ecx, esi
@@ -157516,14 +157522,14 @@ loc_464C2F:                             ; CODE XREF: sub_464BC0+7B↓j
                 mov     esi, dword_566CE0
                 xor     ecx, ecx
 
-loc_464C6E:                             ; CODE XREF: sub_464BC0+148↓j
+loc_464C6E:                             ; CODE XREF: Import_DecodeQfG4+148↓j
                 cmp     dword ptr [esi+ecx], 32h ; '2'
                 jge     short loc_464C81
                 mov     dword ptr [esi+ecx], 0
                 mov     esi, dword_566CE0
 
-loc_464C81:                             ; CODE XREF: sub_464BC0+B2↑j
-                mov     edi, ds:dword_50A5B0[ecx]
+loc_464C81:                             ; CODE XREF: Import_DecodeQfG4+B2↑j
+                mov     edi, ds:g_importTargets[ecx]
                 cmp     edi, 10h
                 jl      short loc_464CAF
                 mov     esi, [esi+ecx]
@@ -157538,7 +157544,7 @@ loc_464C81:                             ; CODE XREF: sub_464BC0+B2↑j
                 jmp     short loc_464CFF
 ; ---------------------------------------------------------------------------
 
-loc_464CAF:                             ; CODE XREF: sub_464BC0+CA↑j
+loc_464CAF:                             ; CODE XREF: Import_DecodeQfG4+CA↑j
                 test    edi, edi
                 jl      short loc_464CFF
                 cmp     edi, 7
@@ -157554,7 +157560,7 @@ loc_464CAF:                             ; CODE XREF: sub_464BC0+CA↑j
                 cmp     eax, edx
                 jge     short loc_464CFF
 
-loc_464CD3:                             ; CODE XREF: sub_464BC0+F6↑j
+loc_464CD3:                             ; CODE XREF: Import_DecodeQfG4+F6↑j
                 mov     edx, [esi+ecx]
                 mov     eax, 55555556h
                 shl     edx, 2
@@ -157570,8 +157576,8 @@ loc_464CD3:                             ; CODE XREF: sub_464BC0+F6↑j
                 cmp     eax, 190h
                 jle     short loc_464D77
 
-loc_464CFF:                             ; CODE XREF: sub_464BC0+ED↑j
-                                        ; sub_464BC0+F1↑j ...
+loc_464CFF:                             ; CODE XREF: Import_DecodeQfG4+ED↑j
+                                        ; Import_DecodeQfG4+F1↑j ...
                 add     ecx, 4
                 cmp     ecx, 88h
                 jl      loc_464C6E
@@ -157588,8 +157594,8 @@ loc_464CFF:                             ; CODE XREF: sub_464BC0+ED↑j
                 jz      short loc_464D44
                 mov     dword ptr [ebx+160h], 2
 
-loc_464D44:                             ; CODE XREF: sub_464BC0+164↑j
-                                        ; sub_464BC0+16E↑j ...
+loc_464D44:                             ; CODE XREF: Import_DecodeQfG4+164↑j
+                                        ; Import_DecodeQfG4+16E↑j ...
                 cmp     dword ptr [ebx+160h], 4
                 jnz     short loc_464D65
                 mov     eax, [esp+0Ch+arg_4]
@@ -157597,7 +157603,7 @@ loc_464D44:                             ; CODE XREF: sub_464BC0+164↑j
                 mov     dword ptr [eax+4], 1
                 mov     dword ptr [eax+8], 0
 
-loc_464D65:                             ; CODE XREF: sub_464BC0+18B↑j
+loc_464D65:                             ; CODE XREF: Import_DecodeQfG4+18B↑j
                 mov     ecx, ebx
                 call    nullsub_2
                 mov     eax, 1
@@ -157607,14 +157613,14 @@ loc_464D65:                             ; CODE XREF: sub_464BC0+18B↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_464D77:                             ; CODE XREF: sub_464BC0+83↑j
-                                        ; sub_464BC0+8F↑j ...
+loc_464D77:                             ; CODE XREF: Import_DecodeQfG4+83↑j
+                                        ; Import_DecodeQfG4+8F↑j ...
                 pop     edi
                 pop     esi
                 xor     eax, eax
                 pop     ebx
                 retn    0Ch
-sub_464BC0      endp
+Import_DecodeQfG4 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -157622,7 +157628,7 @@ sub_464BC0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_464D80      proc near               ; CODE XREF: sub_4642A0+496↑p
+sub_464D80      proc near               ; CODE XREF: Import_Detect+496↑p
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -157742,7 +157748,7 @@ loc_464E6D:                             ; CODE XREF: sub_464D80+C5↑j
                 push    edx
                 push    eax
                 push    ecx
-                call    sub_465320
+                call    Import_Figure
                 add     esp, 10h
 
 loc_464E88:                             ; CODE XREF: sub_464D80+B9↑j
@@ -157893,7 +157899,7 @@ sub_464D80      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_464FF0      proc near               ; CODE XREF: sub_4642A0+E1↑p
+sub_464FF0      proc near               ; CODE XREF: Import_Detect+E1↑p
 
 var_524         = dword ptr -524h
 var_520         = dword ptr -520h
@@ -158142,8 +158148,8 @@ sub_464FF0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_465290      proc near               ; CODE XREF: sub_4642A0+125↑p
-                                        ; sub_4642A0+14B↑p ...
+sub_465290      proc near               ; CODE XREF: Import_Detect+125↑p
+                                        ; Import_Detect+14B↑p ...
 
 arg_0           = dword ptr  4
 
@@ -158179,9 +158185,10 @@ sub_465290      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; two characters as a hex byte
 
-sub_4652C0      proc near               ; CODE XREF: sub_4648B0+15↑p
-                                        ; sub_464A00+15↑p ...
+Import_HexByte  proc near               ; CODE XREF: Import_Decode86+15↑p
+                                        ; Import_Decode104+15↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -158200,7 +158207,7 @@ arg_4           = dword ptr  8
                 add     eax, esi
                 pop     esi
                 retn
-sub_4652C0      endp
+Import_HexByte  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -158208,8 +158215,8 @@ sub_4652C0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4652F0      proc near               ; CODE XREF: sub_4652C0+6↑p
-                                        ; sub_4652C0+15↑p ...
+sub_4652F0      proc near               ; CODE XREF: Import_HexByte+6↑p
+                                        ; Import_HexByte+15↑p ...
 
 arg_0           = byte ptr  4
 
@@ -158245,8 +158252,9 @@ sub_4652F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; a figure of four characters: two hex bytes, hundreds and units
 
-sub_465320      proc near               ; CODE XREF: sub_464BC0+20↑p
+Import_Figure   proc near               ; CODE XREF: Import_DecodeQfG4+20↑p
                                         ; sub_464D80+100↑p
 
 arg_0           = dword ptr  4
@@ -158259,21 +158267,21 @@ arg_C           = dword ptr  10h
                 push    esi
                 push    eax
                 push    ecx
-                call    sub_4652C0
+                call    Import_HexByte
                 mov     edx, [esp+0Ch+arg_4]
                 add     esp, 8
                 mov     esi, eax
                 mov     eax, [esp+4+arg_0]
                 push    edx
                 push    eax
-                call    sub_4652C0
+                call    Import_HexByte
                 lea     eax, [eax+eax*4]
                 add     esp, 8
                 lea     ecx, [eax+eax*4]
                 lea     eax, [esi+ecx*4]
                 pop     esi
                 retn
-sub_465320      endp
+Import_Figure   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -158305,7 +158313,7 @@ arg_10          = dword ptr  14h
                 mov     eax, [esp+4+arg_10]
                 push    eax
                 push    ecx
-                call    sub_4652C0
+                call    Import_HexByte
                 add     esp, 8
                 lea     eax, [eax+esi*4]
                 pop     esi
@@ -158351,8 +158359,9 @@ sub_4653A0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the least values by class and with magic; nothing above 400
 
-sub_4653E0      proc near               ; CODE XREF: sub_464250+3C↑p
+Import_ApplyLeast proc near             ; CODE XREF: Import_Read+3C↑p
                 mov     eax, [ecx+160h]
                 push    ebx
                 and     eax, 0Fh
@@ -158364,7 +158373,7 @@ sub_4653E0      proc near               ; CODE XREF: sub_464250+3C↑p
                 mov     edx, offset dword_50A6E0
                 mov     eax, edx
 
-loc_465404:                             ; CODE XREF: sub_4653E0+60↓j
+loc_465404:                             ; CODE XREF: Import_ApplyLeast+60↓j
                 mov     esi, [edx]
                 mov     edx, [eax]
                 cmp     esi, 10h
@@ -158377,18 +158386,18 @@ loc_465404:                             ; CODE XREF: sub_4653E0+60↓j
                 jmp     short loc_465433
 ; ---------------------------------------------------------------------------
 
-loc_465424:                             ; CODE XREF: sub_4653E0+2B↑j
+loc_465424:                             ; CODE XREF: Import_ApplyLeast+2B↑j
                 mov     esi, [eax+4]
                 mov     ebx, [ecx+edx*4+8]
                 lea     edx, [ecx+edx*4+8]
                 cmp     ebx, esi
                 jge     short loc_465435
 
-loc_465433:                             ; CODE XREF: sub_4653E0+42↑j
+loc_465433:                             ; CODE XREF: Import_ApplyLeast+42↑j
                 mov     [edx], esi
 
-loc_465435:                             ; CODE XREF: sub_4653E0+40↑j
-                                        ; sub_4653E0+51↑j
+loc_465435:                             ; CODE XREF: Import_ApplyLeast+40↑j
+                                        ; Import_ApplyLeast+51↑j
                 mov     esi, [eax+8]
                 add     eax, 8
                 cmp     esi, 0FFFFFFFFh
@@ -158397,7 +158406,7 @@ loc_465435:                             ; CODE XREF: sub_4653E0+40↑j
                 jmp     loc_465516
 ; ---------------------------------------------------------------------------
 
-loc_465447:                             ; CODE XREF: sub_4653E0+E↑j
+loc_465447:                             ; CODE XREF: Import_ApplyLeast+E↑j
                 cmp     eax, 4
                 jnz     short loc_465483
                 cmp     ds:dword_50A810, 0FFFFFFFFh
@@ -158405,7 +158414,7 @@ loc_465447:                             ; CODE XREF: sub_4653E0+E↑j
                 mov     edx, offset dword_50A810
                 mov     eax, edx
 
-loc_46545C:                             ; CODE XREF: sub_4653E0+9F↓j
+loc_46545C:                             ; CODE XREF: Import_ApplyLeast+9F↓j
                 cmp     dword ptr [edx], 10h
                 jge     short loc_465474
                 mov     edx, [eax]
@@ -158416,8 +158425,8 @@ loc_46545C:                             ; CODE XREF: sub_4653E0+9F↓j
                 jge     short loc_465474
                 mov     [edx], esi
 
-loc_465474:                             ; CODE XREF: sub_4653E0+7F↑j
-                                        ; sub_4653E0+90↑j
+loc_465474:                             ; CODE XREF: Import_ApplyLeast+7F↑j
+                                        ; Import_ApplyLeast+90↑j
                 mov     esi, [eax+8]
                 add     eax, 8
                 cmp     esi, 0FFFFFFFFh
@@ -158426,13 +158435,13 @@ loc_465474:                             ; CODE XREF: sub_4653E0+7F↑j
                 jmp     short loc_4654D4
 ; ---------------------------------------------------------------------------
 
-loc_465483:                             ; CODE XREF: sub_4653E0+6A↑j
+loc_465483:                             ; CODE XREF: Import_ApplyLeast+6A↑j
                 cmp     ds:dword_50A880, 0FFFFFFFFh
                 jz      short loc_4654B8
                 mov     edx, offset dword_50A880
                 mov     eax, edx
 
-loc_465493:                             ; CODE XREF: sub_4653E0+D6↓j
+loc_465493:                             ; CODE XREF: Import_ApplyLeast+D6↓j
                 cmp     dword ptr [edx], 10h
                 jge     short loc_4654AB
                 mov     edx, [eax]
@@ -158443,15 +158452,15 @@ loc_465493:                             ; CODE XREF: sub_4653E0+D6↓j
                 jge     short loc_4654AB
                 mov     [edx], esi
 
-loc_4654AB:                             ; CODE XREF: sub_4653E0+B6↑j
-                                        ; sub_4653E0+C7↑j
+loc_4654AB:                             ; CODE XREF: Import_ApplyLeast+B6↑j
+                                        ; Import_ApplyLeast+C7↑j
                 mov     esi, [eax+8]
                 add     eax, 8
                 cmp     esi, 0FFFFFFFFh
                 mov     edx, eax
                 jnz     short loc_465493
 
-loc_4654B8:                             ; CODE XREF: sub_4653E0+AA↑j
+loc_4654B8:                             ; CODE XREF: Import_ApplyLeast+AA↑j
                 mov     eax, [ecx+160h]
                 and     eax, 8
                 cmp     al, 8
@@ -158462,8 +158471,8 @@ loc_4654B8:                             ; CODE XREF: sub_4653E0+AA↑j
                 jge     short loc_4654D4
                 mov     [ecx+1Ch], eax
 
-loc_4654D4:                             ; CODE XREF: sub_4653E0+73↑j
-                                        ; sub_4653E0+A1↑j ...
+loc_4654D4:                             ; CODE XREF: Import_ApplyLeast+73↑j
+                                        ; Import_ApplyLeast+A1↑j ...
                 mov     eax, [ecx+28h]
                 test    eax, eax
                 jle     short loc_465516
@@ -158472,7 +158481,7 @@ loc_4654D4:                             ; CODE XREF: sub_4653E0+73↑j
                 mov     edx, offset dword_50A7C0
                 mov     eax, edx
 
-loc_4654EB:                             ; CODE XREF: sub_4653E0+134↓j
+loc_4654EB:                             ; CODE XREF: Import_ApplyLeast+134↓j
                 cmp     dword ptr [edx], 10h
                 jl      short loc_465509
                 mov     edx, [eax]
@@ -158483,38 +158492,38 @@ loc_4654EB:                             ; CODE XREF: sub_4653E0+134↓j
                 jge     short loc_465509
                 mov     [edx], esi
 
-loc_465509:                             ; CODE XREF: sub_4653E0+10E↑j
-                                        ; sub_4653E0+125↑j
+loc_465509:                             ; CODE XREF: Import_ApplyLeast+10E↑j
+                                        ; Import_ApplyLeast+125↑j
                 mov     esi, [eax+8]
                 add     eax, 8
                 cmp     esi, 0FFFFFFFFh
                 mov     edx, eax
                 jnz     short loc_4654EB
 
-loc_465516:                             ; CODE XREF: sub_4653E0+17↑j
-                                        ; sub_4653E0+62↑j ...
+loc_465516:                             ; CODE XREF: Import_ApplyLeast+17↑j
+                                        ; Import_ApplyLeast+62↑j ...
                 mov     dword ptr [ecx+1FCh], 0
                 lea     eax, [ecx+8]
                 mov     edx, 10h
 
-loc_465528:                             ; CODE XREF: sub_4653E0+15A↓j
+loc_465528:                             ; CODE XREF: Import_ApplyLeast+15A↓j
                 cmp     dword ptr [eax], 190h
                 jle     short loc_465536
                 mov     dword ptr [eax], 190h
 
-loc_465536:                             ; CODE XREF: sub_4653E0+14E↑j
+loc_465536:                             ; CODE XREF: Import_ApplyLeast+14E↑j
                 add     eax, 4
                 dec     edx
                 jnz     short loc_465528
                 lea     eax, [ecx+1B4h]
                 mov     edx, 1Dh
 
-loc_465547:                             ; CODE XREF: sub_4653E0+179↓j
+loc_465547:                             ; CODE XREF: Import_ApplyLeast+179↓j
                 cmp     dword ptr [eax], 190h
                 jle     short loc_465555
                 mov     dword ptr [eax], 190h
 
-loc_465555:                             ; CODE XREF: sub_4653E0+16D↑j
+loc_465555:                             ; CODE XREF: Import_ApplyLeast+16D↑j
                 add     eax, 4
                 dec     edx
                 jnz     short loc_465547
@@ -158522,7 +158531,7 @@ loc_465555:                             ; CODE XREF: sub_4653E0+16D↑j
                 pop     esi
                 pop     ebx
                 retn
-sub_4653E0      endp
+Import_ApplyLeast endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -158530,7 +158539,7 @@ sub_4653E0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_465570      proc near               ; CODE XREF: sub_4653E0+17B↑p
+sub_465570      proc near               ; CODE XREF: Import_ApplyLeast+17B↑p
                 mov     eax, [ecx+158h]
                 test    eax, eax
                 jz      short loc_465584
@@ -404857,7 +404866,7 @@ SEH_462510:                             ; DATA XREF: sub_462510+2↑o
 ; END OF FUNCTION CHUNK FOR sub_462510
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4642A0
+; START OF FUNCTION CHUNK FOR Import_Detect
 
 loc_4FBAA0:                             ; DATA XREF: .rdata:stru_518268↓o
 ; __unwind { // SEH_4642A0
@@ -404865,11 +404874,11 @@ loc_4FBAA0:                             ; DATA XREF: .rdata:stru_518268↓o
                 jmp     loc_406250
 ; ---------------------------------------------------------------------------
 
-SEH_4642A0:                             ; DATA XREF: sub_4642A0+2↑o
+SEH_4642A0:                             ; DATA XREF: Import_Detect+2↑o
                 mov     eax, offset stru_518248
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FBAA0
-; END OF FUNCTION CHUNK FOR sub_4642A0
+; END OF FUNCTION CHUNK FOR Import_Detect
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_464FF0
@@ -432399,11 +432408,12 @@ off_50A530      dd offset loc_4641B0    ; DATA XREF: sub_462510+7F↑o
                 dd offset G2Node_Unlink
 dbl_50A538      dq 32.0                 ; DATA XREF: sub_462D80+7↑r
 dbl_50A540      dq 65536.0              ; DATA XREF: sub_4636B0+7↑r
-dword_50A548    dd 0                    ; DATA XREF: sub_4648B0:loc_46496E↑r
+dword_50A548    dd 0                    ; DATA XREF: Import_Decode86:loc_46496E↑r
                 dd 1, 2, 3, 4, 6, 2 dup(7), 0Ch, 0Dh, 0Bh, 9, 8, 4 dup(0FFFFFFFFh)
                 dd 10h, 1Bh, 12h, 17h, 23h, 18h, 14h, 11h, 0
-dword_50A5B0    dd 0                    ; DATA XREF: sub_464A00:loc_464AC9↑r
-                                        ; sub_464BC0:loc_464C81↑r
+g_importTargets dd 0                    ; DATA XREF: Import_Decode104:loc_464AC9↑r
+                                        ; Import_DecodeQfG4:loc_464C81↑r
+                                        ; where each figure of an export goes: a statistic, 16 + a spell, or -1
                 dd 1, 2, 3, 4, 6, 2 dup(7), 0Ch, 0Dh, 0Bh, 9, 8, 0FFFFFFFFh
                 dd 5, 4 dup(0FFFFFFFFh), 10h, 1Bh, 12h, 17h, 23h, 18h
                 dd 14h, 11h, 13h, 1Ch, 1Dh, 21h, 22h, 16h, 0FFFFFFFFh
@@ -432412,29 +432422,29 @@ dword_50A638    dd 0                    ; DATA XREF: sub_464D80:loc_464F15↑r
                 dd 5, 0Ah, 4 dup(0FFFFFFFFh), 10h, 1Bh, 12h, 17h, 23h
                 dd 18h, 14h, 11h, 13h, 1Ch, 1Dh, 21h, 22h, 16h, 15h, 0FFFFFFFFh
                 dd 19h, 20h, 1Eh, 1Fh, 1Ah, 0FFFFFFFFh
-dword_50A6E0    dd 0                    ; DATA XREF: sub_4653E0+10↑r
-                                        ; sub_4653E0+1D↑o
+dword_50A6E0    dd 0                    ; DATA XREF: Import_ApplyLeast+10↑r
+                                        ; Import_ApplyLeast+1D↑o
                 dd 0FAh, 1, 15Eh, 2, 12Ch, 3, 12Ch, 4, 12Ch, 8, 15Eh, 5
                 dd 12Ch, 6, 12Ch, 7, 12Ch, 18h, 0C8h, 17h, 0C8h, 1Bh, 12Ch
                 dd 11h, 0C8h, 14h, 12Ch, 21h, 0C8h, 1Ch, 0C8h, 16h, 0FAh
                 dd 13h, 0FAh, 10h, 0FAh, 1Dh, 0C8h, 12h, 0C8h, 23h, 12Ch
                 dd 15h, 0C8h, 19h, 0C8h, 1Eh, 0C8h, 20h, 0C8h, 1Fh, 0C8h
                 dd 0FFFFFFFFh, 0
-dword_50A7C0    dd 18h                  ; DATA XREF: sub_4653E0+FB↑r
-                                        ; sub_4653E0+104↑o
+dword_50A7C0    dd 18h                  ; DATA XREF: Import_ApplyLeast+FB↑r
+                                        ; Import_ApplyLeast+104↑o
                 dd 64h, 1Bh, 0C8h, 14h, 0C8h, 16h, 96h, 13h, 0C8h, 23h
                 dd 0C8h, 15h, 96h, 1Eh, 96h, 20h, 96h, 0FFFFFFFFh, 0
-dword_50A810    dd 0                    ; DATA XREF: sub_4653E0+6C↑r
-                                        ; sub_4653E0+75↑o
+dword_50A810    dd 0                    ; DATA XREF: Import_ApplyLeast+6C↑r
+                                        ; Import_ApplyLeast+75↑o
                 dd 0FAh, 1, 12Ch, 2, 15Eh, 3, 0FAh, 4, 12Ch, 5, 0FAh, 6
                 dd 12Ch, 7, 140h, 0Bh, 12Ch, 0Ch, 12Ch, 0Dh, 12Ch, 9, 15Eh
                 dd 0Ah, 12Ch, 0FFFFFFFFh, 0
-dword_50A880    dd 0                    ; DATA XREF: sub_4653E0:loc_465483↑r
-                                        ; sub_4653E0+AC↑o
+dword_50A880    dd 0                    ; DATA XREF: Import_ApplyLeast:loc_465483↑r
+                                        ; Import_ApplyLeast+AC↑o
                 dd 15Eh, 1, 12Ch, 2, 140h, 3, 140h, 4, 12Ch, 5, 12Ch, 6
                 dd 15Eh, 7, 15Eh, 9, 12Ch, 0Bh, 12Ch, 0FFFFFFFFh, 0
-dword_50A8D8    dd 1                    ; DATA XREF: sub_4648B0+120↑r
-                                        ; sub_464A00+12A↑r ...
+dword_50A8D8    dd 1                    ; DATA XREF: Import_Decode86+120↑r
+                                        ; Import_Decode104+12A↑r ...
                 dd 2, 4, 9
 off_50A8E8      dd offset loc_466DC0    ; DATA XREF: sub_465770+12↑o
                                         ; sub_465820+6↑o
@@ -439180,7 +439190,7 @@ stru_518220     UnwindMapEntry <-1, offset loc_4FBA20>
                 UnwindMapEntry <2, offset loc_4FBA76>
                 UnwindMapEntry <3, offset loc_4FBA81>
 stru_518248     FuncInfoV1 <19930520h, 1, offset stru_518268, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4642A0:SEH_4642A0↑o
+                                        ; DATA XREF: Import_Detect:SEH_4642A0↑o
                 align 8
 stru_518268     UnwindMapEntry <-1, offset loc_4FBAA0>
                                         ; DATA XREF: .rdata:stru_518248↑o
@@ -456328,7 +456338,7 @@ a1000           db '1.000 ',0           ; DATA XREF: QGSave_WriteHeader+6D↑o
                                         ; sub_464FF0+6F↑r
                 align 4
 aQg5p           db 'QG5P',0             ; DATA XREF: QGSave_WriteHeader+5F↑o
-                                        ; sub_4642A0+71↑r
+                                        ; Import_Detect+71↑r
                 align 10h
 byte_5572D0     db 30h                  ; DATA XREF: QG_DrawDebugInfo+D70↑w
                                         ; QG_DrawDebugInfo+DD8↑o
@@ -461234,39 +461244,39 @@ g_heap_QGGraphic dd 7 dup(?)            ; DATA XREF: sub_407070+56↑o
 byte_566CDC     db ?                    ; DATA XREF: sub_4623D0↑r
                                         ; sub_4623D0+E↑w
                 align 10h
-dword_566CE0    dd ?                    ; DATA XREF: sub_4648B0+A5↑w
-                                        ; sub_4648B0+B6↑r ...
+dword_566CE0    dd ?                    ; DATA XREF: Import_Decode86+A5↑w
+                                        ; Import_Decode86+B6↑r ...
                 align 8
 dword_566CE8    dd ?                    ; DATA XREF: sub_4647A0+8↑o
                                         ; sub_4647A0+13↑w ...
-dword_566CEC    dd ?                    ; DATA XREF: sub_4648B0+9↑o
-                                        ; sub_4648B0+4E↑o ...
-dword_566CF0    dd 3 dup(?)             ; DATA XREF: sub_4648B0+6B↑o
-                                        ; sub_464A00+73↑o ...
-dword_566CFC    dd ?                    ; DATA XREF: sub_464BC0+95↑o
+dword_566CEC    dd ?                    ; DATA XREF: Import_Decode86+9↑o
+                                        ; Import_Decode86+4E↑o ...
+dword_566CF0    dd 3 dup(?)             ; DATA XREF: Import_Decode86+6B↑o
+                                        ; Import_Decode104+73↑o ...
+dword_566CFC    dd ?                    ; DATA XREF: Import_DecodeQfG4+95↑o
                                         ; sub_464D80+171↑o
-dword_566D00    dd 1Eh dup(?)           ; DATA XREF: sub_4648B0+A5↑o
-                                        ; sub_464A00+B4↑o
+dword_566D00    dd 1Eh dup(?)           ; DATA XREF: Import_Decode86+A5↑o
+                                        ; Import_Decode104+B4↑o
 dword_566D78    dd ?                    ; DATA XREF: sub_4647A0:__cfltcvt_init_1↑w
-                                        ; sub_4648B0+62↑o ...
+                                        ; Import_Decode86+62↑o ...
 dword_566D7C    dd ?                    ; DATA XREF: sub_4647A0+2C↑w
-dword_566D80    dd ?                    ; DATA XREF: sub_4648B0+86↑r
-dword_566D84    dd ?                    ; DATA XREF: sub_4648B0+99↑r
+dword_566D80    dd ?                    ; DATA XREF: Import_Decode86+86↑r
+dword_566D84    dd ?                    ; DATA XREF: Import_Decode86+99↑r
 dword_566D88    dd ?                    ; DATA XREF: sub_4647A0+36↑w
 dword_566D8C    dd ?                    ; DATA XREF: sub_4647A0+40↑w
-                                        ; sub_464A00+68↑o ...
+                                        ; Import_Decode104+68↑o ...
 dword_566D90    dd ?                    ; DATA XREF: sub_4647A0+4A↑w
 dword_566D94    dd ?                    ; DATA XREF: sub_4647A0+54↑w
                                         ; sub_4647A0:__cfltcvt_init_3↑w ...
 dword_566D98    dd ?                    ; DATA XREF: sub_4647A0+5E↑w
                                         ; sub_4647A0+CB↑w ...
 dword_566D9C    dd ?                    ; DATA XREF: sub_4647A0:__cfltcvt_init_2↑w
-                                        ; sub_464BC0+61↑o ...
+                                        ; Import_DecodeQfG4+61↑o ...
 dword_566DA0    dd ?                    ; DATA XREF: sub_4647A0+7E↑w
 dword_566DA4    dd ?                    ; DATA XREF: sub_4647A0+D5↑w
-                                        ; sub_464A00+8F↑r ...
+                                        ; Import_Decode104+8F↑r ...
 dword_566DA8    dd ?                    ; DATA XREF: sub_4647A0+DF↑w
-                                        ; sub_464A00+A8↑r ...
+                                        ; Import_Decode104+A8↑r ...
 dword_566DAC    dd ?                    ; DATA XREF: sub_4647A0+88↑w
                                         ; sub_4647A0+E9↑w
 dword_566DB0    dd ?                    ; DATA XREF: sub_4647A0+92↑w
@@ -461274,9 +461284,9 @@ dword_566DB0    dd ?                    ; DATA XREF: sub_4647A0+92↑w
 dword_566DB4    dd ?                    ; DATA XREF: sub_4647A0+9C↑w
                                         ; sub_4647A0+FD↑w
 dword_566DB8    dd ?                    ; DATA XREF: sub_4647A0+A6↑w
-                                        ; sub_464A00+2D↑o ...
+                                        ; Import_Decode104+2D↑o ...
 dword_566DBC    dd ?                    ; DATA XREF: sub_4647A0+B0↑w
-                                        ; sub_464A00+25↑o ...
+                                        ; Import_Decode104+25↑o ...
                 dd 6 dup(?)
 dword_566DD8    dd ?                    ; DATA XREF: sub_464D80+126↑o
 dword_566DDC    dd 9 dup(?)             ; DATA XREF: sub_464D80+116↑o

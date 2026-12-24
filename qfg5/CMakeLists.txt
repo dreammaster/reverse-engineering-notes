@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 11)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/lipsync.cpp src/ftr.cpp src/font.cpp src/caption.cpp src/roomassets.cpp src/roomexits.cpp src/worldmap.cpp src/water.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp src/game.cpp src/render.cpp src/roomview.cpp src/room200.cpp src/audio.cpp src/npcseq.cpp src/hero.cpp src/inventory.cpp src/x86.cpp src/roomvm.cpp src/roomengine.cpp src/roomsound.cpp src/roomshop.cpp src/roomhero.cpp src/roomspace.cpp src/combat.cpp src/roomcombat.cpp src/mixer.cpp src/music.cpp src/movie.cpp src/frontend.cpp)
+add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/lipsync.cpp src/ftr.cpp src/font.cpp src/caption.cpp src/roomassets.cpp src/roomexits.cpp src/worldmap.cpp src/water.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp src/game.cpp src/render.cpp src/roomview.cpp src/room200.cpp src/audio.cpp src/npcseq.cpp src/hero.cpp src/inventory.cpp src/x86.cpp src/roomvm.cpp src/roomengine.cpp src/roomsound.cpp src/roomshop.cpp src/roomhero.cpp src/roomspace.cpp src/combat.cpp src/roomcombat.cpp src/mixer.cpp src/music.cpp src/movie.cpp src/frontend.cpp src/import.cpp)
 add_executable(vmcheck src/tools/vmcheck.cpp)
 target_link_libraries(vmcheck qfg5core)
 # regenerates src/roomvm_helpers.inc from the exe

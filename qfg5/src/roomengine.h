@@ -224,6 +224,18 @@ public:
 	void closeMenu();
 	/// The room change asked for since the last call, if any.
 	bool takeExit(RoomExitRequest *exit);
+	/// The film (DATA/MOV number) a room has asked for, 0 none. Whoever shows it calls filmEnded() afterwards and does not update() until then;
+	/// one nobody has ended by the next update() is taken as over.
+	int film() const {
+		return _film;
+	}
+	void filmEnded();
+	/// Has a room asked for the game to be saved since the last call?
+	bool takeAutosave() {
+		const bool asked = _autosave;
+		_autosave = false;
+		return asked;
+	}
 	/// Stand the hero at an entry point of the room entered (rooms measure distances from there).
 	void placeHero(int entry);
 	/// Entry point the hero was last sent to by the room, -1 none since the last call.
@@ -392,6 +404,9 @@ private:
 	uint32_t _heroTickMs;
 	int _difficulty;
 	std::string _heroName;
+	int _film;                               ///< asked for by the room, 0 none
+	uint32_t _filmDone;                      ///< its callback
+	bool _autosave;
 	int _worn[4];                                ///< what was chosen of each kind of gear (types 2 to 5), 0 the best carried
 	int _heroCharge, _augment;                   ///< what Zap adds to the next blow, Augment to the next spell
 	std::map<int, uint32_t> _effects;            ///< spells on the hero, by when they wear off

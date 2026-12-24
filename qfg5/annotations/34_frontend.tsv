@@ -16,3 +16,13 @@
 431BB0	CharacterPage_Refresh	-	(?) writes the figures on the page
 5564D0	g_classStartStats	-	19 dwords per class: the figures a new character starts with
 4CEBF0	QGApp_EnterStartRoom	-	a new game begins in room 420, view 0, entry 0
+464250	Import_Read	-	(hero, file, items) reads an exported character and raises it to the least of its class
+4642A0	Import_Detect	-	which kind of export the file is: a saved game of this one, or a line of 86, 104, 208 or other length
+4648B0	Import_Decode86	-	(?) the export of the earliest games, 86 characters
+464A00	Import_Decode104	-	(?) the export of 104 characters (Quest for Glory III)
+464BC0	Import_DecodeQfG4	-	the export of 208 characters: 52 figures, XORed in a chain, two sums (docs/frontend.md)
+465320	Import_Figure	-	a figure of four characters: two hex bytes, hundreds and units
+4652C0	Import_HexByte	-	two characters as a hex byte
+4653E0	Import_ApplyLeast	-	the least values by class and with magic; nothing above 400
+50A5B0	g_importTargets	-	where each figure of an export goes: a statistic, 16 + a spell, or -1
+45AD10	QGFile_ReadLine	-	(size, buffer) the next line of a file, at most size characters of it

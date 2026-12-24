@@ -95,6 +95,8 @@ void RoomEngine::setHeroFigures(const int *stats) {
 	_stamina = maxStat(kStatStamina);
 	_mana = maxStat(kStatMana);
 	syncHeroStats();
+	if (_stats.classFlags & Hero::kPaladin)
+		paladinGifts(false);
 	if (!hadMagic && stats[kStatMagic] && !(_stats.classFlags & Hero::kMage)) {
 		// Magic bought by another class brings spells with it (g_startSpellsOther, 0x556710: the spells with a level there)
 		static const int kSpells[] = {3, 4, 5, 6, 8, 11, 14, 16, 19};

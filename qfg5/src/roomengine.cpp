@@ -67,6 +67,9 @@ bool RoomEngine::testsResult(uint32_t a) const {
 RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0), _app(0), _config(0), _hero(0), _player(0), _talk(0), _currentRoom(0), _view(0), _scene(0),
 	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0), _shop(0), _heroClass(Hero::kFighter) {
 	_difficulty = combat::kDefaultDifficulty;
+	_film = 0;
+	_filmDone = 0;
+	_autosave = false;
 	newGame();
 }
 
@@ -427,6 +430,7 @@ void RoomEngine::leaveRoom() {
 	_choices.clear();
 	_shops.clear();
 	_shop = 0;
+	_film = 0;
 	_exits.clear();
 	for (size_t i = 0; i < _objects.size(); i++)
 		engineFree(_objects[i]);
@@ -466,6 +470,7 @@ RoomEngine::Later RoomEngine::later(uint32_t delayMs) const {
 void RoomEngine::update(uint32_t ms) {
 	if (!_room)
 		return;
+	filmEnded();   // nobody showed it
 	_clock += ms;
 	for (_heroTickMs += ms; _heroTickMs >= 3000; _heroTickMs -= 3000)
 		heroTick();
@@ -507,6 +512,18 @@ void RoomEngine::update(uint32_t ms) {
 			continue;
 		if (!updateScript(running[i], ms))
 			deleteScript(running[i]);
+	}
+}
+
+void RoomEngine::filmEnded() {
+	if (!_film)
+		return;
+	_film = 0;
+	if (_filmDone && isCode(_filmDone)) {
+		Later l = Later();
+		l.dueMs = _clock;
+		l.fn = _filmDone;
+		_later.push_back(l);
 	}
 }
 
@@ -1284,6 +1301,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmCharSub:
 		return charCall(cls, offset, self, a, n);
 	case kVmApp:
+		if (offset == 0x10) {   // Autosave
+			_autosave = true;
+			return 0;
+		}
 		if (offset == 0x08)
 			return random(a[0]);
 		if (offset == 0x0C)
@@ -1551,6 +1572,10 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		_graphics[o] = _world->newGraphic(a[0]);
 		return o;
 	}
+	case 0x238:   // PlayMovie(number, whenDone)
+		_film = (int)a[0];
+		_filmDone = a[1];
+		return 1;
 	case 0x1D8:   // Pay(amount)
 		return _inventory.pay((int)a[0]) ? 1 : 0;
 	case 0x1DC:   // GetMoney

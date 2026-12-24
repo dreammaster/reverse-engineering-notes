@@ -12,6 +12,7 @@
 #include "movie.h"
 #include "qgm.h"
 #include "spk.h"
+#include "import.h"
 #include <map>
 #include <memory>
 #include <string>
@@ -22,6 +23,8 @@ struct NewHero {
 	uint32_t heroClass;      ///< Hero::kFighter ...
 	int stats[16];
 	std::string name;
+	std::vector<int> spells;     ///< of a character brought over: indices from Force Bolt's item
+	std::vector<int> items;      ///< carried besides the starting kit
 };
 
 /// What the bar below the view and the hero's sheet show.
@@ -45,6 +48,11 @@ public:
 	}
 	/// Start over as class `index`: 0 fighter, 1 wizard, 2 thief.
 	void reset(int index);
+	/// Take on a character brought over from Quest for Glory IV: its figures, rounded up to tens, are the start; a paladin has no points.
+	void import(const ImportedHero &imported);
+	bool imported() const {
+		return _imported.heroClass != 0;
+	}
 	int classIndex() const {
 		return _class;
 	}
@@ -66,12 +74,14 @@ public:
 private:
 	int _class, _points;
 	int _stats[16];
+	int _start[16];              ///< what cannot be taken back
+	ImportedHero _imported;      ///< heroClass 0 if the character is new
 };
 
 class FrontEnd {
 public:
 	enum { kWidth = 640, kHeight = 480, kViewHeight = 416 };
-	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kQuit };
+	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit };
 	/// What a click on the bar asks for.
 	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
 	enum Key { kEscape = 27, kEnter = 13, kErase = 8, kUp = 0x100, kDown, kLeft, kRight };
@@ -88,6 +98,8 @@ public:
 	/// List the saved games of the folder `dir`.
 	void showLoad(const std::string &dir);
 	bool playFilm(int number, int then);
+	/// A film in the middle of the game; the result is kFilmOver when it has run or been skipped. False if it cannot be read.
+	bool showFilm(int number);
 	/// The panel of a game under way, over the view `view` (640x416, R, G, B, A).
 	void showPanel(const std::vector<uint8_t> &view, const HeroStatus &status);
 	/// The hero's figures, over the view.
@@ -134,8 +146,8 @@ public:
 	void silence();
 
 private:
-	enum Screen { kFilm, kMenu, kCreation, kLoad, kPanel, kSave, kSheet };
-	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm };
+	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet };
+	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm, kAfterGame };
 	struct Button {
 		int id;
 		uint32_t graphic;
@@ -151,6 +163,7 @@ private:
 	void addButton(int id, uint32_t graphic, int x, int y, const std::string &label);
 	void layout();
 	void listSaves(const std::string &dir);
+	void showImport();
 	void showSave();
 	void drawBar(const HeroStatus &status);
 	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);
@@ -192,7 +205,8 @@ private:
 	std::string _notice;                      ///< why the last change was refused
 	NewHero _hero;
 
-	std::vector<std::string> _saves;          ///< names of the files in `_saveDir`
+	std::vector<std::string> _saves;          ///< names of the files in `_saveDir`, or of the characters to import
+	std::vector<std::string> _imports;        ///< the files those characters are in
 	std::string _saveDir, _loadPath, _savePath;
 
 	bool _inGame;
