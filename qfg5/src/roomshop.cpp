@@ -1,6 +1,6 @@
 /*
  * The shop windows of RoomEngine (QGGame +0x80, QGMenuDlg): a room says whether the hero buys or sells, adds the wares with their prices and shows
- * the window. The port lists them as the choices of a menu; each pick trades one item (QGMenuDlg's confirm, QGMenuDlg_ConfirmTrade, 0x434380) and "Done" closes it.
+ * the window. The port lists them as the choices of a menu; each pick trades one item (QGMenuDlg_ConfirmTrade, 0x434380) and "Done" closes it.
  */
 #include "hero.h"
 #include "roomengine.h"
