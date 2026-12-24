@@ -1,6 +1,7 @@
 # Plan for the C++ engine
 
-Written 2026-12-25 from the tables in `reversing/analysis` and from trying Shannara's file readers on Death Gate's files. No engine code exists yet.
+Written 2026-12-25 from the tables in `reversing/analysis` and from trying Shannara's file readers on Death Gate's files.
+Progress is in `../src/docs/milestones.md`; milestone 0 is done, and what it showed has been worked in here.
 The SVGA version comes first; the VGA version is the last milestone, but the layout is kept apart from the start so that it stays small.
 
 Addresses are of the SVGA `DGATE.EXE`. `?` after a name and "(unconfirmed)" mean the same as in the other documents.
@@ -40,9 +41,9 @@ A throwaway program linked with `shannara/src/legend` and `shannara/datafiles` r
 | `DGATE001.MUS` | 153 tunes, all valid XMIDI | same | unchanged reader |
 | `.FLI` | 21, every frame decodes | none | unchanged reader |
 | `.Q` | 18 + `TEST.Q`, 640x288 | 14, 320x200 | **see below** |
-| `DGATE001.VOC` | 2,585 sounds | not in the folder | new reader: u16 count, u32 offsets, then raw 8 bit samples, played at 22,050 Hz by `make_voice?` |
+| `DGATE001.VOC` | 2,584 sounds | not in the folder | new reader: u16 count, u32 offsets, then raw 8 bit samples, played at 22,050 Hz by `make_voice?` |
 
-"Decodes" means that the reader accepts the file and the sizes add up. Pictures weren't looked at.
+"Decodes" means that the reader accepts the file and the sizes add up. One room picture was compared with the screen of the original and is right.
 
 - **VGA `.Q` files are ordinary FLIC animations** and play with the FLI reader.
 - **SVGA `.Q` files are version 3 of Shannara's video format** (that one has version 4). The header counts pixels instead of 4x4 blocks and has no audio
@@ -166,17 +167,14 @@ Each one ends with a check against the original and its own commit.
 - **Emulator (rules).** `verify_digest.py` and `verify_dialogs.py` already run single functions of the program. For milestones 1-3 this grows into a small program that
   keeps the state between calls and runs whole commands, with the drawing and sound functions replaced. The engine's `play` front end reads the same script and
   writes the same list of calls and states; a `diff` is the test.
-- **DOSBox (screens).** `c:\dev\dosbox-0.74-3` has our patches from Gateway for scripted keys, mouse and screenshots. Death Gate reads keyboard and mouse
-  through interrupts as well, but from protected mode, and runs in VESA mode 101h. **Whether the patches work there hasn't been tried**; that is the first
-  thing to find out in milestone 0. Its screenshots have only 5-6-5 bits of colour, good enough for finding differences.
-- **If DOSBox doesn't work out**, the way Shannara went is open: recompile the whole program with the tools in `shannara/port`. Much more work, but proven.
+- **DOSBox (screens, whole runs).** A DOSBox with a time-driven script (`../oracle`) starts the original, clicks and types, and saves exact screenshots and the variables.
+  Runs repeat exactly. Recompiling the program as for Shannara isn't needed.
 - **Never compared**: time and the exact speed of animations.
 
 ## Risks
 
 | Risk | What we do |
 |---|---|
-| The original can't be controlled in DOSBox | tried first; otherwise recompile |
 | The generated C++ repeats itself, because the digest writes out both ways of a condition (median 20 lines, but `objh_359` 1,122) | join equal endings when generating; anything still over about 150 lines by hand |
 | The digest looks at functions one at a time, so an effect of a called function on a later condition isn't covered | milestone 2 runs whole commands, not single functions |
 | The conversation screen hides rules that were only read, not run | milestone 3 before milestone 5 |

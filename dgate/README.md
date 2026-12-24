@@ -11,6 +11,8 @@ Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`gam
 | `Dgate.LE`, `DgateVGA.LE` | the input files of the databases, cut out of the game's EXE; git-ignored |
 | `Dgate.asm`, `DgateVGA.asm` | full text listings; git-ignored |
 | `docs/engine_plan.md` | **plan for the C++ engine**: decisions, structure, milestones, risks |
+| `src/` | **the engine**: `src/README.md`, progress in `src/docs/milestones.md` |
+| `oracle/` | the original game, run from scripts in DOSBox, to compare with: `oracle/README.md` |
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/object_model.md` | **objects, handlers, verbs, exits**: the tables, the attributes, and how a command runs |
 | `reversing/analysis/handler_digest.md` | **what the handlers do**: how to read `handler_digest.txt`, `handler_features.tsv` and `variables.tsv` |

@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.10)
+project(DeathGateEngine CXX)
+
+# C++11 at most (ScummVM's limit), no exceptions, no RTTI - the rules of xanth/src/README.md
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+	set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+if(MINGW)
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")      # not whatever libstdc++ is first on the PATH (Git has its own)
+endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+	add_compile_options(-Wall -Wextra -pedantic -fno-exceptions -fno-rtti)
+endif()
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
+# common/ + legend/: shared by the Later-engine games, copied from shannara/src (see README.md)
+add_library(legend STATIC
+	common/files.cpp
+	legend/dcl.cpp
+	legend/draw.cpp
+	legend/flic.cpp
+	legend/font.cpp
+	legend/messages.cpp
+	legend/pic.cpp
+	legend/qvideo.cpp
+	legend/rgn.cpp
+	legend/surface.cpp
+	legend/textwindow.cpp
+	legend/xmidi.cpp
+)
+
+add_library(dgate_engine STATIC
+	dgate/datafiles.cpp
+)
+target_link_libraries(dgate_engine legend)
+
+add_executable(export tools/export.cpp)
+target_link_libraries(export dgate_engine)
+
+# Tests; those that need the game's files are skipped (exit code 77) without them
+enable_testing()
+set(DGATE_GAME "${CMAKE_CURRENT_SOURCE_DIR}/../game" CACHE PATH "folder with the CD's DGATE and DGATEVGA")
+set(DGATE_ANALYSIS "${CMAKE_CURRENT_SOURCE_DIR}/../reversing/analysis")
+foreach(test test_formats test_references)
+	add_executable(${test} tests/${test}.cpp)
+	target_link_libraries(${test} dgate_engine)
+endforeach()
+add_test(NAME formats_svga COMMAND test_formats ${DGATE_GAME}/DGATE svga)
+add_test(NAME formats_vga COMMAND test_formats ${DGATE_GAME}/DGATEVGA vga)
+add_test(NAME references_svga COMMAND test_references ${DGATE_GAME}/DGATE ${DGATE_ANALYSIS} svga)
+add_test(NAME references_vga COMMAND test_references ${DGATE_GAME}/DGATEVGA ${DGATE_ANALYSIS} vga)
+set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)
