@@ -1,0 +1,381 @@
+address	name	bytes	saved	set_by	tested_by	used_by_undigested
+0x83e28	dword_83E28	4			objh_133; objh_339; objh_447; objh_448; objh_465; sub_5922D; sub_5A502	main_; run_animation_or_wait?; sub_1265D; sub_12B9B
+0x83e38	dword_83E38	4			event_05; event_17; sub_294E5	describe_room; main_; redraw_screen?; run_animation_or_wait?; sub_10816; sub_11109; sub_1247B; sub_12B9B; sub_12FB4; sub_12FFF
+0x83e5c	dword_83E5C	4		objh_180=1		party_add?; party_remove?; redraw_screen?; sub_1265D; sub_12A25; sub_12B9B; verb_offered?
+0x84058	word_84058	2		objname_259=../0	objname_259	sub_14592; sub_147E6
+0x8405a	word_8405A	2			objname_259	sub_1424C; sub_1454D; sub_147E6
+0x8405c	word_8405C	2		objname_259=19	objname_259	sub_147E6
+0x84062	word_84062	2		objname_259=..	objname_259	sub_147E6
+0x84064	word_84064	2		objname_259=..	objname_259	sub_14592; sub_147E6
+0x84156	current_room	2	yes	exit_fn_48=437:Cave Entrance/previous_room; objh_054=66:Ship Deck/previous_room; objh_080=../66:Ship Deck; objh_109=105:Trian's Room/previous_room; objh_194=418:Vortex Entrance/previous_room; objh_347=368:Dungeon/previous_room	event_01; event_02; event_03; event_04; event_05; event_07; event_08; event_11; event_12; event_13; event_14; event_15; event_17; event_18; event_19; event_20; event_21; event_22; event_25; event_26; event_27; event_28; event_29; event_32; event_33; event_37; event_39; event_40; exit_fn_48; exit_fn_56; objh_001; objh_009; objh_018; objh_034; objh_035; objh_036; objh_044; objh_045; objh_054; objh_057; objh_065; objh_080; objh_081; objh_088; objh_093; objh_094; objh_095; objh_108; objh_109; objh_110; objh_113; objh_114; objh_133; objh_142; objh_154; objh_159; objh_168; objh_173; objh_175; objh_180; objh_189; objh_193; objh_194; objh_197; objh_198; objh_199; objh_200; objh_201; objh_202; objh_205; objh_212; objh_213; objh_220; objh_229; objh_233; objh_249; objh_259; objh_260; objh_275; objh_281; objh_283; objh_292; objh_296; objh_298; objh_299; objh_300; objh_301; objh_304; objh_305; objh_308; objh_311; objh_313; objh_319; objh_320; objh_339; objh_347; objh_354; objh_355; objh_359; objh_360; objh_362; objh_363; objh_366; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_384; objh_387; objh_389; objh_390; objh_396; objh_401; objh_402; objh_424; objh_428; objh_433; objh_434; objh_436; objh_437; objh_438; objh_441; objh_451; objh_454; objh_459; objh_463; objh_464; objh_466; objh_467; objh_469; room_music_466; sub_5034E; verbdef_01_Take; verbdef_03_Look_at; verbdef_04_Open; verbdef_16_Wait; verbdef_47_Use_Magic_on; verbdef_78_Shoot	describe_contents?; go_direction; go_to_room; load_game?; move_to_player; object_contents_reachable; run_command; sub_121DF; sub_12360; sub_1737D; sub_174E5; sub_17835; sub_1B3BC; sub_1D421; sub_3CB75; sub_3CB9F; sub_3CBC9; sub_3CC05; sub_3CC22; sub_3CC3F; sub_42CE8
+0x84167	dword_84167	4		run_verb_prehandler=0; verbdef_16_Wait=0		advance_time?; process_command
+0x8416b	score	4	yes	add_score=..	add_score	sub_1BF75
+0x8467e	byte_8467E	1	yes	sub_5CCAD=1		sub_5C99C
+0x84680	byte_84680	1	yes	sub_5CCAD=1		sub_5CA87
+0x84681	byte_84681	1	yes	sub_5CCAD=1		sub_5C9D6
+0x84682	byte_84682	1	yes	sub_5CCAD=1		sub_5C9F1
+0x84683	byte_84683	1	yes	sub_5CCAD=1		sub_5CA0C
+0x84685	byte_84685	1	yes	sub_5CCAD=1		sub_5CA42; sub_5CA87
+0x84686	dword_84686	4		sub_5AFCE=..; sub_5B340=1	sub_5AFCE	
+0x8468a	dword_8468A	4		sub_5B340=..	sub_5B340	
+0x8468e	dword_8468E	4		sub_5BEDD=..	sub_5BDD2	
+0x846b6	byte_846B6	1	yes	objh_038=1	objh_038	
+0x846b7	byte_846B7	1	yes	objh_103=1	objh_103	
+0x846b8	byte_846B8	1	yes	objh_133=1	objh_133	
+0x846ba	byte_846BA	1	yes	objh_325=1	objh_325	
+0x846bb	byte_846BB	1	yes	objh_356=1	objh_356	
+0x846bc	byte_846BC	1	yes	objh_359=1	objh_359	
+0x846bd	byte_846BD	1	yes	objh_345=1	objh_345	
+0x846be	byte_846BE	1	yes	objh_305=1; objh_320=1	objh_305; objh_320	
+0x846bf	byte_846BF	1	yes	objh_310=1	objh_310	
+0x846c0	byte_846C0	1	yes	objh_469=1	objh_469	
+0x846c1	byte_846C1	1	yes	objh_351=1	objh_351	
+0x846c2	byte_846C2	1	yes	objh_451=1	objh_451	
+0x846c3	byte_846C3	1	yes	objh_080=1	objh_080	
+0x846c4	byte_846C4	1	yes	objh_423=1	objh_423	
+0x846c5	byte_846C5	1	yes	objh_418=1	objh_418	
+0x846c6	byte_846C6	1	yes	objh_461=1	objh_461	
+0x846c7	byte_846C7	1		event_15=1; event_17=1; event_29=1; objh_054=1; objh_080=1; objh_109=1; objh_147=1; objh_162=1; objh_200=1; objh_265=1; objh_347=1; objh_453=1; objh_455=1	objh_107	__full_io_exit; go_to_room
+0x91718	byte_91718	1		objh_080=0; objh_109=0; objh_194=0; play_scene?=../1	play_scene?	sub_1F01E
+0x937cc	dword_937CC	4	yes	run_verb_prehandler=..; verbdef_30_Use_Magic_on=0	run_verb_prehandler	sub_549D3; sub_54F2B; sub_5527E; sub_552D4; sub_55540
+0x937d0	dword_937D0	4	yes	objh_016=0; objh_050=0; objh_051=../3	objh_016; objh_048; objh_050; objh_051	
+0x937d4	byte_937D4	1	yes	objh_027=..	objh_020; objh_022; objh_024; objh_027; objh_028; objh_029; objname_030; sub_294E5; sub_58AD4	sub_293FC; sub_29424; sub_2944C; sub_29454; sub_2946C
+0x937d5	byte_937D5	1	yes	objh_029=1	objh_014; objh_022; objh_024; objh_029	sub_293F4
+0x937d6	byte_937D6	1	yes	event_01=0; objh_036=1; objh_038=0/1	exit_fn_01; exit_fn_02; objh_036; objh_038	sub_27435; sub_27450; sub_2A289; sub_2A291; sub_2A29D; sub_2A2BD
+0x937d7	byte_937D7	1	yes	objh_014=1	objh_014; objh_024	
+0x937d8	byte_937D8	1	yes	objh_026=1	exit_fn_00	sub_27473
+0x937db	byte_937DB	1	yes		objh_024	sub_1EE4D
+0x937dc	dword_937DC	4		objh_022=0/1; objh_027=0; objh_029=0	objh_022	
+0x937e0	byte_937E0	1		objh_022=0; objh_027=1; sub_294E5=1	sub_294E5	sub_29460
+0x937e1	byte_937E1	1		sub_294E5=1	sub_294E5	sub_2946C
+0x937e2	byte_937E2	1		objh_022=0/1; objh_027=0; objh_029=0	objh_022	
+0x93a03	byte_93A03	1	yes	objh_050=0/1	objh_047; objh_050; objh_051	
+0x93a04	byte_93A04	1		event_01=0; objh_032=0/1; objh_038=0/1	objh_032	
+0x93a05	byte_93A05	1	yes		objh_046	sub_1E767
+0x93a12	dword_93A12	4		objh_041=0/1	objh_041	
+0x93b36	dword_93B36	4		objh_003=0/1	objh_003	
+0x93bca	dword_93BCA	4		objh_010=0/1	objh_010	
+0x93ddc	byte_93DDC	1	yes	event_03=1	exit_fn_05; exit_fn_06; objh_080	
+0x93ddd	byte_93DDD	1	yes	objh_080=1	event_01; exit_fn_03; exit_fn_06; objh_004; objh_005; objh_006; objh_007; objh_032; objh_046; objh_072; objh_080; objh_084; room_music_066	sub_2AEEB
+0x93dde	byte_93DDE	1	yes	objh_080=1; objh_147=0	exit_fn_02; exit_fn_04; objh_063; objh_064; objh_467	get_room_pic_id; sub_2B316; sub_2B322
+0x93ddf	byte_93DDF	1	yes	objh_082=1; objh_167=1	objh_168; objh_175	
+0x93de0	byte_93DE0	1	yes		objh_070	sub_1F01E
+0x93de1	byte_93DE1	1	yes	objh_054=1	objh_016; objh_036; objh_038; room_music_066	sub_27425; sub_27435; sub_27450; sub_2746B; sub_2AEEB; sub_2AF16; sub_2AF36; sub_2D04A; sub_2D056
+0x93de2	byte_93DE2	1	yes		objh_070	sub_1EFDE; sub_1F00A
+0x93e4f	dword_93E4F	4		objh_068=0/1	objh_068	
+0x94004	byte_94004	1	yes	objh_109=1	objh_109	sub_2ED29; sub_2ED39
+0x94005	byte_94005	1	yes	objh_092=1	exit_fn_08; objh_070; objh_092	
+0x94006	byte_94006	1	yes	objh_100=1	exit_fn_09; objh_099	
+0x94007	byte_94007	1	yes	event_02=0; objh_103=1; objh_107=0; objh_109=0	exit_fn_10; objh_103	sub_2E79A; sub_2E7B5; sub_2E7D0
+0x94008	byte_94008	1	yes	objh_099=1	objh_099	
+0x94009	byte_94009	1	yes		objh_103; objh_109	sub_1F1D9; sub_2E79A; sub_2E7B5; sub_2E7D0
+0x9400a	byte_9400A	1		objh_107=0/1; objh_109=0	objh_107	
+0x9416c	byte_9416C	1	yes	sub_31DEB=1	exit_fn_11; objh_112; objh_113; objname_117; sub_31DEB	sub_2F5D3; sub_2F5FB; sub_2F623
+0x9416d	byte_9416D	1	yes	objh_180=1	exit_fn_13; objh_127; objh_180	sub_2F633; sub_2F63B
+0x9416e	byte_9416E	1	yes	objh_130=1	objh_129; objh_130; objh_133	sub_3028D; sub_30295
+0x9416f	dword_9416F	4	yes	objh_135=..; objh_136=..	objh_135; objh_136; sub_31DEB	sub_30E24; sub_30E4B; sub_30E73; sub_30E9B; sub_30EC3
+0x94173	byte_94173	1	yes	objh_133=0/1	objh_133	sub_31540
+0x94174	dword_94174	4	yes	objh_057=..; objh_142=..; objh_143=..	objh_057; objh_142; objh_143	
+0x94178	byte_94178	1	yes	objh_133=1	exit_fn_12; objh_063; objh_133; objh_147	
+0x94179	dword_94179	4	yes	sub_31DEB=../0/1	sub_31DEB	
+0x9417d	byte_9417D	1		objh_133=0/1; objh_139=0		
+0x944bc	byte_944BC	1	yes	event_05=1; event_06=0; objh_147=1	objh_172; objh_175	
+0x944bd	byte_944BD	1	yes	event_06=1	event_06; objh_172; objh_174	sub_32104; sub_3212C
+0x944be	word_944BE	2	yes	event_06=..; objh_359=..	event_06; objh_174; objh_359; objh_360; objh_399	
+0x944c0	byte_944C0	1	yes	event_06=0/1		
+0x944c1	byte_944C1	1	yes	objh_174=1	exit_fn_17; objh_147; objh_172	sub_34982; sub_3498A
+0x944c2	byte_944C2	1	yes	event_06=0/1	event_06	
+0x944c3	byte_944C3	1	yes	event_07=1; objh_176=0	objh_176	
+0x944c4	dword_944C4	4	yes	objh_180=../0	objh_180	
+0x944c8	byte_944C8	1	yes	objh_180=1	exit_fn_15; objh_154; objh_155; objh_180	
+0x944ca	byte_944CA	1	yes		objh_161	sub_1F3AE; sub_334F2; sub_3351A; sub_33542
+0x944cb	dword_944CB	4	yes	objh_180=../0	objh_180	
+0x944cf	byte_944CF	1	yes	objh_114=byte_94726	objh_114	
+0x944d0	byte_944D0	1	yes	objh_180=1		
+0x944d1	byte_944D1	1	yes	objh_147=1	exit_fn_01	sub_2AF06
+0x944d2	byte_944D2	1	yes	objh_170=1	objh_175	sub_1F21B
+0x944d3	byte_944D3	1	yes	objh_175=1	objh_175	
+0x944d4	byte_944D4	1	yes		objh_167	sub_1F490
+0x944d5	byte_944D5	1	yes		objh_168	sub_1F619
+0x944d6	dword_944D6	4		event_05=0; objh_147=0/1	objh_147	
+0x94636	dword_94636	4		objh_165=0/1	objh_165	
+0x94708	byte_94708	1	yes	objh_196=1	exit_fn_21	
+0x9470d	dword_9470D	4	yes	event_11=..	event_11; objh_227	sub_38D7D; sub_38D99; sub_38DB5
+0x94711	word_94711	2	yes	objh_233=1/221/current_room	objh_232; objh_233	
+0x94713	word_94713	2	yes	exit_fn_19=202; exit_fn_20=191; objh_200=191/202	exit_fn_19; exit_fn_20; objh_200	__full_io_exit; sub_35EE7; sub_35F11
+0x94715	byte_94715	1	yes	objh_051=1; objh_253=1	objh_114; objh_215; objh_221; objh_222; objh_223; objh_224; objh_226	sub_37F20; sub_37F30; sub_37F38; sub_37F71
+0x94716	byte_94716	1	yes	objh_253=1	objh_051; objh_215; objh_225; objh_250; objh_252	sub_37F60; sub_37F69; sub_37F71
+0x94717	dword_94717	4	yes	event_14=..; objh_215=0	event_14	
+0x9471b	byte_9471B	1	yes	event_17=0; objh_213=1	exit_fn_19; exit_fn_20; objh_196; objh_200; objh_213; objh_229; objh_233; objh_264	__full_io_exit
+0x9471c	dword_9471C	4	yes	objh_229=..	objh_229	
+0x94720	byte_94720	1	yes	objh_202=0	objh_202	sub_1F6C7; sub_1F6D4
+0x94721	byte_94721	1	yes	objh_213=0/byte_9471B/byte_94722	objh_213	sub_1F7BC; sub_1F7F5
+0x94722	byte_94722	1	yes	objh_213=0/byte_9471B	objh_213	sub_1F779
+0x94725	byte_94725	1	yes	event_17=0	exit_fn_19; exit_fn_20; objh_196; objh_200; objh_213; objh_229; objh_233	__full_io_exit; sub_202B2
+0x94726	byte_94726	1	yes	event_14=1; objh_114=0; objh_206=1	objh_114	
+0x94727	byte_94727	1		event_10=0/1		sub_37651
+0x94728	byte_94728	1	yes	objh_219=1	objh_219	
+0x9480d	dword_9480D	4		objh_202=0/1	objh_202	
+0x949d9	dword_949D9	4		objh_227=0/1	objh_227	
+0x94b9c	byte_94B9C	1	yes		objh_192; objh_194	sub_20887
+0x94b9d	byte_94B9D	1	yes	objh_194=1	objh_194	
+0x94b9e	byte_94B9E	1	yes	objh_232=1	objh_232	
+0x94b9f	byte_94B9F	1	yes	objh_189=1	objh_189	
+0x94c54	byte_94C54	1	yes	event_15=0; objh_256=0; objh_265=0	exit_fn_25; objh_229; objh_260; objh_265; objh_272; room_music_466	sub_202B2; sub_20381; sub_203A6
+0x94c55	byte_94C55	1	yes	objh_229=1	objh_114; objh_229	sub_202B2; sub_203A6
+0x94c56	byte_94C56	1	yes	objh_265=1	objh_257; objh_261; objh_265; objh_266	sub_3CBC9; sub_3CC05; sub_3CC22
+0x94c57	byte_94C57	1	yes	event_17=1	exit_fn_22; objh_256; objh_259; objh_272	sub_3B583; sub_3B593; sub_3CB75; sub_3CB9F
+0x94c58	byte_94C58	1	yes	event_18=1		sub_20A17
+0x94c59	byte_94C59	1	yes	objh_250=1		
+0x94c5a	byte_94C5A	1	yes	objh_213=0	objh_213	sub_20120
+0x94c5b	byte_94C5B	1	yes	objh_250=1	objh_251	
+0x94c5d	byte_94C5D	1	yes	objh_262=0; objh_265=0/1/byte_94C56		sub_3CBC9
+0x94cfa	dword_94CFA	4		objh_247=0/1	objh_247	
+0x9506c	dword_9506C	4	yes	objh_320=..	objh_305; objh_320	go_to_room; sub_3E58F
+0x95070	byte_95070	1	yes	event_20=0; objh_325=1	exit_fn_29; objh_316; objh_317	
+0x95071	byte_95071	1	yes	objh_296=0; objh_319=0/1; objh_320=0	exit_fn_26; objh_283; objh_296; objh_298; objh_305; objh_320; objh_359; objh_360	go_to_room
+0x95072	byte_95072	1	yes	objh_320=0/1	objh_298; objh_305; objh_319	go_to_room; sub_3E58F
+0x95073	byte_95073	1	yes	objh_319=0	objh_319	sub_20D35
+0x95074	byte_95074	1	yes	objh_319=0	objh_319	sub_20D6C
+0x95075	byte_95075	1	yes	objh_319=byte_95074	objh_319	sub_20D6C
+0x95076	byte_95076	1	yes	objh_319=byte_95074	objh_319	sub_20D6C
+0x95077	byte_95077	1	yes	objh_313=1	objh_313	
+0x95078	byte_95078	1		objh_318=0/1; objh_319=0; objh_320=0	objh_318	
+0x95079	byte_95079	1	yes	objh_328=1	objh_328	
+0x9507a	byte_9507A	1	yes	objh_328=1	objh_328	
+0x951d0	byte_951D0	1	yes	exit_fn_28=1	exit_fn_28; objh_306	sub_404A0; sub_404A8
+0x951d1	byte_951D1	1	yes	event_21=0; exit_fn_28=0; objh_298=0/1; objh_305=1; objh_320=1	exit_fn_28; objh_298; objh_305; objh_306; objh_307; objh_320	sub_20D20; sub_20DA1; sub_4040C; sub_40414; sub_404DD; sub_40513
+0x951d2	byte_951D2	1	yes	event_21=0; event_22=0/1; exit_fn_26=0; exit_fn_28=0; objh_296=0; objh_298=0; objh_305=0; objh_320=0	event_22	go_to_room
+0x951d3	byte_951D3	1	yes	event_21=0; event_22=0; exit_fn_26=0; objh_296=0; objh_298=0/1; objh_305=0; objh_320=0	event_21; exit_fn_26; objh_296; objh_298; objh_305; objh_320	go_to_room; sub_20D0B
+0x951d4	byte_951D4	1	yes	objh_298=0	objh_298	sub_20CCC
+0x951d5	byte_951D5	1	yes	objh_298=byte_951D4	objh_298	sub_20CCC
+0x951d6	byte_951D6	1	yes	exit_fn_33=playing_as_dog	exit_fn_26; exit_fn_33; objh_298; objh_310; objh_320; objh_345; objh_348; objh_359; objh_360	sub_219F0
+0x951d7	dword_951D7	4		objh_297=0/1; objh_298=0; objh_299=0	objh_297	
+0x951db	dword_951DB	4		objh_298=0; objh_305=0/1; objh_320=0	objh_305	
+0x95a7d	dword_95A7D	4	yes	event_19=../1; objh_288=../1	event_19; objh_288	sub_411EB; sub_41218; sub_41245; sub_41272; sub_4129F; sub_412CC; sub_412F9; sub_41326; sub_41353; sub_41380; sub_413AD; sub_413DA; sub_41407; sub_41434; sub_41461; sub_4148E; sub_414AB; sub_414C6; sub_414E1; sub_414FC; sub_41517; sub_41532; sub_4154D; sub_41568; sub_41583; sub_4159E; sub_415B9; sub_415D4; sub_415EF; sub_4160A; sub_41625; sub_41640; sub_4165B; sub_41678; sub_41693; sub_416AE; sub_416C9; sub_416E4; sub_416FF; sub_4171A; sub_41735; sub_41750; sub_4176B; sub_41786; sub_417A1; sub_417BC; sub_417D7
+0x95a81	byte_95A81	1	yes	objh_290=0; objh_293=1; objh_299=1; objh_308=1	objh_278; objh_289; objh_299	
+0x95a82	byte_95A82	1	yes	objh_290=0; objh_293=1	exit_fn_27; objh_289; objh_290; objh_292; objh_293	sub_42095; sub_4209D; sub_420AD; sub_420E8; sub_42110
+0x95a83	byte_95A83	1	yes	objh_299=0/1	objh_292	
+0x95a84	byte_95A84	1	yes	event_19=0/1; objh_288=1	event_19; objh_280; objh_287; objh_288; objh_293; objh_299; objh_308	sub_411EB; sub_41218; sub_41245; sub_41272; sub_4129F; sub_412CC; sub_412F9; sub_41326; sub_41353; sub_41380; sub_413AD; sub_413DA; sub_41407; sub_41434; sub_41461; sub_4148E; sub_414AB; sub_414C6; sub_414E1; sub_414FC; sub_41517; sub_41532; sub_4154D; sub_41568; sub_41583; sub_4159E; sub_415B9; sub_415D4; sub_415EF; sub_4160A; sub_41625; sub_41640; sub_4165B; sub_41678; sub_41693; sub_416AE; sub_416C9; sub_416E4; sub_416FF; sub_4171A; sub_41735; sub_41750; sub_4176B; sub_41786; sub_417A1; sub_417BC; sub_417D7
+0x95a85	byte_95A85	1	yes	objh_355=1	objh_295; objh_355	sub_4215D; sub_42185
+0x95a86	byte_95A86	1	yes	event_19=1; objh_312=0	objh_312	
+0x9607b	dword_9607B	4		event_19=dword_95A7D		sub_42CE8
+0x96080	byte_96080	1	yes		event_26; exit_fn_30; objh_331; objh_333; objh_337; objh_359	sub_214B1
+0x96081	dword_96081	4	yes	event_26=..; objh_331=0	event_26	
+0x96085	byte_96085	1	yes	objh_345=1	objh_345	
+0x96086	byte_96086	1	yes		objh_333	sub_21613
+0x96088	byte_96088	1	yes	objh_331=1	objh_331	
+0x961c8	byte_961C8	1	yes	objh_347=1; objh_363=0; objh_373=0	objh_355; objh_359; objh_361; objh_363; objh_364; objh_372; objh_373	go_to_room
+0x961c9	dword_961C9	4	yes	event_23=..; objh_347=0	event_23	
+0x961cd	playing_as_dog	1	yes	objh_359=1; objh_360=0; objh_399=0	event_22; event_23; event_26; event_27; event_28; exit_fn_26; exit_fn_28; exit_fn_29; exit_fn_30; exit_fn_33; exit_fn_35; exit_fn_38; exit_fn_39; exit_fn_56; objh_307; objh_311; objh_314; objh_331; objh_337; objh_348; objh_351; objh_355; objh_358; objh_359; objh_360; objh_361; objh_363; objh_364; objh_365; objh_372; objh_373; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_424; objh_453; objh_455; objh_457; objh_468; objname_387; objname_388; objname_389; objname_390; objname_391; objname_392; run_verb_prehandler; sub_1751E	get_room_pic_id; go_to_room; load_display?; main_; sub_10872; sub_10B43; sub_42F86; sub_44E10; sub_44E38; sub_44EEE; sub_44EF6; sub_44F1E; sub_44F46; sub_44F6E; sub_44FAC; sub_44FD4; sub_44FFC; sub_45024; sub_4504C; sub_4505C; sub_45097; sub_496B8; sub_496E0
+0x961ce	byte_961CE	1	yes	objh_356=1; objh_359=1	objh_359	sub_44E73; sub_44E9C; sub_44EC5
+0x961cf	byte_961CF	1	yes	objh_359=1	objh_356; objh_359	sub_44E9C; sub_44EC5
+0x961d0	dword_961D0	4	yes	event_24=..	event_24	sub_44E73; sub_450BF
+0x961e0	byte_961E0	1	yes	objh_348=1	exit_fn_31; exit_fn_32; exit_fn_34; objh_348; objh_371	
+0x961e1	byte_961E1	1	yes	event_25=1; objh_365=1	objh_364; objh_365; objh_372	
+0x961e2	dword_961E2	4	yes	event_25=..	event_25	
+0x961e6	byte_961E6	1	yes	objh_364=1	objh_114; objh_363; objh_364; objh_372; objh_377	sub_213F1
+0x961e7	byte_961E7	1	yes	objh_364=1; objh_377=1; objh_386=0	objh_377; objh_386	
+0x961e8	byte_961E8	1	yes	objh_360=1; objh_399=0	exit_fn_26; exit_fn_56; objh_359; objh_360; objh_383; objh_468	
+0x961e9	byte_961E9	1	yes	objh_295=0; objh_331=0; objh_348=1	event_25; objh_331; objh_347; objh_348; objh_359; objh_360; objh_453; objh_455	sub_210B0
+0x961ea	byte_961EA	1	yes	objh_295=1	exit_fn_33; exit_fn_35; objh_331; objh_333; objh_354; objh_359	
+0x961eb	byte_961EB	1	yes	objh_359=1	objh_359	
+0x961ec	byte_961EC	1	yes	exit_fn_35=1	exit_fn_35	
+0x961ed	byte_961ED	1	yes	objh_347=1		sub_2129B; sub_21424
+0x961ee	byte_961EE	1	yes	objh_348=1	objh_331; objh_453; objh_455	
+0x961ef	word_961EF	2	yes	objh_359=..	objh_359; objh_360; objh_399	
+0x961f1	byte_961F1	1	yes	objh_377=0/1	objh_364	
+0x961f2	byte_961F2	1	yes	objh_114=0; objh_347=1	objh_114	
+0x966d3	byte_966D3	1		objh_360=0/1	objh_360	
+0x967fc	dword_967FC	4	yes	exit_fn_38=0; exit_fn_39=0; objh_339=3; objh_383=0/1/2; objh_387=../2; objh_389=1; objh_390=../1/2; objh_395=1; objh_399=0; objh_425=0/1/3	objh_387; objh_389; objh_390	
+0x96800	byte_96800	1	yes	objh_339=1	exit_fn_39; objh_339; objh_390; objh_397; objh_453; objh_454; objh_457; objname_466	sub_4968B; sub_496A6; sub_4F10A; sub_4F12E; sub_50FF6; sub_5101E; sub_510E7
+0x96801	byte_96801	1	yes	objh_339=1		sub_49694
+0x96802	dword_96802	4	yes	event_30=..	event_30	
+0x96806	byte_96806	1	yes	objh_377=1	objh_377	
+0x96807	byte_96807	1	yes	objh_339=1; objh_389=0/1	objh_395	sub_49653; sub_4967B
+0x96808	byte_96808	1	yes	objh_457=1	objh_402	sub_49209; sub_49FD8; sub_4A052; sub_4A07A; sub_4FD39; sub_4FD61
+0x96809	byte_96809	1	yes	objh_389=1	objh_389	
+0x9680a	byte_9680A	1		objh_359=0; objh_390=0/1	objh_390	
+0x96a28	byte_96A28	1	yes	verbdef_47_Use_Magic_on=1	exit_fn_42; objh_001; objh_414; objh_415; objname_427; verbdef_47_Use_Magic_on	sub_4B620; sub_4B628
+0x96a29	byte_96A29	1	yes	objh_415=1	objh_415	
+0x96a2a	dword_96A2A	4	yes	event_34=..; exit_fn_43=../1; objh_417=0; objh_418=..	event_34; exit_fn_43; objh_417; objh_418	sub_4BCB1; sub_4BCD3; sub_4BCF7; sub_4BD19; sub_4BD3D; sub_4BD61
+0x96a2e	byte_96A2E	1	yes	objh_418=1	exit_fn_43; objh_418	sub_4BCB1; sub_4BCD3; sub_4BCF7; sub_4BD19; sub_4BD3D; sub_4BD61; sub_4BD85
+0x96a2f	dword_96A2F	4	yes	objh_417=0; objh_418=../0	objh_418	
+0x96a33	dword_96A33	4	yes	objh_418=..	objh_418	sub_4BCB1; sub_4BCD3; sub_4BCF7; sub_4BD19; sub_4BD3D; sub_4BD61
+0x96a37	dword_96A37	4	yes	objh_411=2; objh_412=3; objh_413=4; objh_419=0/1	event_35; objh_411; objh_412; objh_413; objh_420; objh_424	sub_4C1AA; sub_4C1C7; sub_4C1EA; sub_4C222; sub_4C22E; sub_4C24B; sub_4C266; sub_4C281; sub_4C29C; sub_4C2A8; sub_4C2B4; sub_4C2C0
+0x96a3b	byte_96A3B	1	yes	objh_419=1	objh_461	sub_4C19E; sub_4C1AA; sub_4C1C7; sub_4C1E2; sub_4C1EA; sub_4C207
+0x96a3c	dword_96A3C	4	yes	event_35=..; objh_411=0; objh_412=0; objh_413=0; objh_419=-1/0	event_35	sub_4C22E; sub_4C24B; sub_4C266; sub_4C281
+0x96a40	byte_96A40	1	yes	objh_410=..	objh_460	
+0x96a41	dword_96A41	4	yes	objh_410=..	objh_410; objh_460	
+0x96a45	byte_96A45	1		run_verb_prehandler=0/1	objh_414	
+0x96a46	dword_96A46	4		run_verb_prehandler=dword_937CC	objh_414; run_verb_prehandler	
+0x96b8e	word_96B8E	2		objh_411=2570; objh_412=2571; objh_413=2572; objh_419=2569; objh_420=2569/2570/2571/2572	objh_420	
+0x96d08	byte_96D08	1	yes	exit_fn_48=0	exit_fn_48; objh_432	sub_22241
+0x96d09	byte_96D09	1	yes	objh_114=1	objh_431; objh_432	sub_221E8
+0x96d0a	byte_96D0A	1	yes	objh_220=1	exit_fn_46; objh_220; objh_426	sub_4D668; sub_4D670
+0x96d0b	dword_96D0B	4	yes	event_36=..	event_36	
+0x96d0f	byte_96D0F	1	yes		objh_431	sub_221C7
+0x96d10	byte_96D10	1		objh_389=0; objh_423=0/1	objh_423	
+0x96e1c	byte_96E1C	1	yes	objh_451=0/1	exit_fn_51; exit_fn_52; objh_080; objh_220; objh_447; objh_448; objh_449; objh_450; objh_451; objh_452; objh_466	sub_4EEE0; sub_4EEE8; sub_4EF30; sub_4EF6B; sub_4EFA6; sub_4EFE1; sub_4F029; sub_4F064; sub_4F09F; sub_4F0DA; sub_4F0FA
+0x96e1d	byte_96E1D	1		objh_447=0/1; objh_451=byte_96E1C	objh_447; objh_451	
+0x96e1e	byte_96E1E	1		objh_448=0/1; objh_451=byte_96E1D	objh_448	
+0x970fc	byte_970FC	1	yes	objh_457=1	objh_457	sub_4FD19
+0x970fd	byte_970FD	1	yes	objh_457=1	objh_457	sub_4FD21
+0x970fe	byte_970FE	1	yes	objh_457=1	objh_457	sub_4FD29
+0x970ff	byte_970FF	1	yes	objh_457=1	objh_457	sub_4FD31
+0x97100	byte_97100	1	yes	objh_457=1	objh_401; objh_457	
+0x97101	byte_97101	1	yes	objh_457=1	objh_457; objh_461	
+0x97102	byte_97102	1	yes	objh_457=1	objh_457	
+0x97103	byte_97103	1	yes	objh_457=1	objh_457	
+0x97104	byte_97104	1	yes	objh_457=1	objh_457	
+0x97105	byte_97105	1	yes	objh_461=1	objh_461	sub_4C207
+0x97106	byte_97106	1	yes	objh_461=1		
+0x97107	byte_97107	1	yes	objh_453=1; objh_463=0	objh_453	get_room_pic_id; sub_4FC91
+0x97108	byte_97108	1	yes	objh_457=0/playing_as_dog; objh_461=1	objh_457; objh_461	
+0x971f9	word_971F9	2	yes	objh_453=../338; objh_455=..; objh_457=251/303/394/43/471	exit_fn_53; objh_453; objh_455; objh_457; room_music_466	sub_5C518; sub_5CA87
+0x9722d	dword_9722D	4		objh_465=0/1	objh_465	
+0x97285	dword_97285	4		objh_459=0/1	objh_459	
+0x972f8	byte_972F8	1	yes	objh_351=0; objh_469=1	exit_fn_56; objh_359; objh_468	
+0x972f9	dword_972F9	4	yes	event_27=..	event_27	
+0x972fd	byte_972FD	1	yes	objh_351=0; objh_469=1	exit_fn_56; objh_468	
+0x972fe	dword_972FE	4	yes	event_28=..	event_28	
+0x97302	byte_97302	1	yes	event_28=1	exit_fn_33	
+0x97548	byte_97548	1		objh_351=1		
+0x97628	word_97628	2		objh_080=0; sub_53B55=1	sub_53B55	
+0x98830	word_98830	2		objh_328=0; sub_5A502=1	sub_5A502	
+0x99180	dword_99180	4			sub_5D235	
+0x99184	dword_99184	4		sub_5D235=0; sub_5D3CB=-1/../0/1	sub_5D235; sub_5D3CB	
+0x99ebc	dword_99EBC	4			sub_5DD82	load_palette; sub_5D82F; sub_60250
+0x99ed0	dword_99ED0	4		sub_1751E=1		display_palette; init_palette?; load_font_palette?; load_palette
+0x99f10	dword_99F10	4		sub_5922D=../0; sub_59FC2=../0; sub_5A31B=../0	sub_59FC2	sub_62C74; write_window_cr
+0x9bf38	byte_9BF38	1			sub_5CCAD	sub_105CE; sub_107BD; sub_541F2; sub_5C8A3
+0x9bf90	dword_9BF90	4		sub_5034E=..		describe_room; redraw_screen?; setup_pic_regions?; sub_11109
+0x9c8c8	dword_9C8C8	4			objname_259	sub_1424C; sub_1454D; sub_147E6
+0x9c8d4	dword_9C8D4	4			objname_259	sub_1424C; sub_1454D; sub_147E6
+0x9c8d8	dword_9C8D8	4			objname_259	sub_1424C; sub_1454D; sub_147E6
+0x9c8e0	dword_9C8E0	4			objname_259	sub_1424C; sub_1454D; sub_14592; sub_147E6
+0x9c8e6	word_9C8E6	2			objname_259	sub_1424C
+0x9c8e8	word_9C8E8	2			objname_259	sub_1424C; sub_147E6
+0x9c8ea	word_9C8EA	2			objname_259	sub_1424C; sub_147E6
+0x9c8ec	word_9C8EC	2		objname_259=..	objname_259	sub_1424C; sub_14592; sub_147E6
+0x9c8f4	dobj_type	4			verbdef_03_Look_at; verbdef_04_Open; verbdef_06_Talk_to; verbdef_42_Cast_Hunger_on; verbdef_44_Cast_Resurrection_on	process_command; run_command
+0x9ce98	dword_9CE98	4	yes	objh_377=0		party_remove?; sub_10872; sub_10B43
+0x9ce9c	dword_9CE9C	4	yes	objh_377=0		sub_10872; sub_10B43
+0x9cecc	current_verb	4		run_verb_prehandler=77:Transfer	objh_414	process_command; run_command; sub_541F2; sub_5527E; verb_offered?
+0x9ced0	start_room?	2	yes	update_room_light=word_9E148	update_room_light	sub_17835
+0x9ced6	previous_room	2	yes	exit_fn_48=current_room; exit_fn_56=current_room; objh_054=current_room; objh_109=current_room; objh_194=current_room; objh_347=current_room	exit_fn_48; objh_054; objh_063; objh_109; objh_194; objh_245; objh_256; objh_331; objh_347	go_to_room
+0x9ceda	current_iobj	2			objh_012; objh_013; objh_014; objh_020; objh_021; objh_025; objh_026; objh_027; objh_031; objh_051; objh_052; objh_053; objh_054; objh_057; objh_071; objh_078; objh_080; objh_082; objh_083; objh_100; objh_101; objh_114; objh_128; objh_133; objh_142; objh_155; objh_162; objh_164; objh_170; objh_173; objh_180; objh_189; objh_190; objh_200; objh_220; objh_224; objh_233; objh_237; objh_253; objh_272; objh_295; objh_299; objh_308; objh_317; objh_320; objh_323; objh_328; objh_339; objh_340; objh_341; objh_342; objh_345; objh_355; objh_356; objh_363; objh_365; objh_372; objh_373; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_389; objh_401; objh_402; objh_414; objh_418; objh_421; objh_441; objh_445; objh_457; objh_460; objh_462; objh_469; run_verb_prehandler; verbdef_02_Put; verbdef_10_Give; verbdef_58_Apply; verbdef_77_Transfer; verbdef_78_Shoot	process_command; run_command; sub_241EA; sub_541F2; verb_offered?
+0x9cedc	current_dobj	2			objh_007; objh_013; objh_016; objh_018; objh_019; objh_024; objh_027; objh_046; objh_048; objh_050; objh_056; objh_058; objh_070; objh_077; objh_080; objh_085; objh_086; objh_092; objh_094; objh_104; objh_105; objh_106; objh_109; objh_110; objh_127; objh_128; objh_130; objh_141; objh_142; objh_143; objh_154; objh_155; objh_163; objh_164; objh_166; objh_167; objh_168; objh_169; objh_175; objh_187; objh_188; objh_191; objh_198; objh_201; objh_205; objh_213; objh_214; objh_216; objh_217; objh_221; objh_222; objh_225; objh_228; objh_229; objh_241; objh_243; objh_250; objh_252; objh_253; objh_254; objh_257; objh_260; objh_265; objh_285; objh_294; objh_299; objh_307; objh_308; objh_313; objh_319; objh_320; objh_322; objh_326; objh_328; objh_332; objh_334; objh_344; objh_346; objh_350; objh_352; objh_353; objh_354; objh_357; objh_359; objh_360; objh_361; objh_364; objh_365; objh_369; objh_375; objh_376; objh_377; objh_378; objh_379; objh_380; objh_381; objh_392; objh_395; objh_396; objh_398; objh_400; objh_401; objh_403; objh_410; objh_411; objh_412; objh_413; objh_414; objh_418; objh_424; objh_432; objh_435; objh_442; objh_449; objh_451; objh_456; objh_457; objh_461; objh_470; run_verb_prehandler; verbdef_01_Take; verbdef_02_Put; verbdef_03_Look_at; verbdef_04_Open; verbdef_05_Close; verbdef_15_Remove; verbdef_18_Wear; verbdef_32_Cast_Heat_on; verbdef_33_Cast_Cold_on; verbdef_44_Cast_Resurrection_on	process_command; run_command; sub_241EA; verb_offered?
+0x9cede	exit_direction	1			exit_fn_53; exit_fn_56; objh_068; objh_157; objh_245; objh_256; objh_296; objh_331; objh_347; objh_348; objh_417; objh_425; objh_447; objh_448; verbdef_17_unlisted	draw_map; get_exit_directions; go_direction; process_command; sub_1978B; sub_1D421
+0x9e144	dword_9E144	4		update_room_light=9999		light_source_callback
+0x9e148	word_9E148	2		update_room_light=0	update_room_light	light_source_callback
+0x9e768	byte_9E768	1		sub_1E3A0=0		
+0x9e7b0	word_9E7B0	2			play_scene?	
+0x9e7c0	dword_9E7C0	4		play_scene?=../0; sub_22318=../0	sub_22318	
+0x9e7c4	dword_9E7C4	4		play_scene?=../0; sub_22318=../0	sub_22318	
+0x9e7c8	dword_9E7C8	4		play_scene?=../0	play_scene?; sub_22318	
+0x9e7cc	word_9E7CC	2		play_scene?=../0/1; sub_22318=0/1	play_scene?; sub_22318	options_dialog?; sub_2242B
+0x9e7ce	word_9E7CE	2			play_scene?	init_graphics?; options_dialog?; sub_1B90E
+0x9e7d0	word_9E7D0	2		play_scene?=-1/..	play_scene?	sub_1EC08; sub_20148; sub_21036; sub_21073; sub_213F1; sub_21424; sub_21AC2
+0x9e7d2	word_9E7D2	2			play_scene?	init_graphics?
+0x9e7e4	dword_9E7E4	4		sub_28080=../0/1	sub_27F47	sub_28002
+0x9e7e8	dword_9E7E8	4		objh_010=0; sub_28080=0	sub_27F47	sub_28002
+0x9e7ec	dword_9E7EC	4		sub_28080=..		sub_28002
+0x9e7f0	dword_9E7F0	4		objh_022=-1; sub_294E5=-1/..	sub_294E5	sub_2946C
+0x9e7f4	dword_9E7F4	4		objh_010=0; sub_27F47=../0; sub_28080=0		sub_28002
+0x9e7f8	dword_9E7F8	4		sub_28080=../16/20		sub_28002
+0x9e7fc	dword_9E7FC	4		objh_022=..; sub_294E5=-1	sub_294E5	sub_2946C
+0x9e804	dword_9E804	4		objh_068=..		sub_2B32A; sub_2B384
+0x9e808	dword_9E808	4		event_05=-1; objh_147=-1/..		sub_32134
+0x9e80c	byte_9E80C	1		objh_161=byte_944CA	objh_161	sub_1F2BF
+0x9e80d	byte_9E80D	1		event_05=0/1	event_05	sub_35B14
+0x9e80e	byte_9E80E	1		event_05=1; objh_147=0	event_05	sub_32134
+0x9e810	dword_9E810	4		objh_202=..		
+0x9e814	dword_9E814	4		objh_459=..		sub_515D4
+0x9e818	dword_9E818	4		objh_459=0/4	objh_459	sub_515D4; sub_517C7; sub_517E2
+0x9e81c	dword_9E81C	4	yes	exit_fn_36=1; exit_fn_56=..; objh_348=4	exit_fn_56; objh_359; objh_468; objh_469	sub_157B9; sub_52792; sub_527B5; sub_527D8; sub_527FB; sub_52831; sub_52867; sub_5289F; sub_528D7; sub_5290F; sub_52947; sub_5297D; sub_529B3; sub_529EB; sub_52A23; sub_52A5B; sub_52A93; sub_52D14; sub_52D31
+0x9e820	dword_9E820	4	yes	exit_fn_36=8; exit_fn_56=..; objh_348=1	exit_fn_56; objh_359; objh_468; objh_469	sub_157B9; sub_52792; sub_527B5; sub_527D8; sub_527FB; sub_52831; sub_52867; sub_5289F; sub_528D7; sub_5290F; sub_52947; sub_5297D; sub_529B3; sub_529EB; sub_52A23; sub_52A5B; sub_52A93; sub_52D14; sub_52D31
+0x9e8ac	byte_9E8AC	1			sub_55B62	
+0x9f220	dword_9F220	4		sub_55B62=..; sub_56284=-1	sub_55B62; sub_56284	
+0x9f224	dword_9F224	4		sub_56237=../0; sub_56284=..	sub_56237; sub_56284	
+0x9f228	dword_9F228	4		sub_56237=1; sub_56284=..	sub_56284	
+0x9f22c	dword_9F22C	4		sub_56237=1; sub_56284=../0	sub_56284	
+0x9f230	dword_9F230	4		sub_56284=..	sub_56284	
+0x9f234	dword_9F234	4			sub_58AD4	
+0x9f238	dword_9F238	4			sub_57411; sub_57B19	
+0x9f23c	dword_9F23C	4			sub_57411; sub_57B19	
+0x9f240	dword_9F240	4		sub_58AD4=..	sub_58AD4	
+0x9f244	dword_9F244	4		sub_569B5=../dword_9F244	sub_569B5; sub_56DAC	
+0x9f248	dword_9F248	4		sub_569B5=../dword_9F248	sub_569B5; sub_56DAC	
+0x9f33c	dword_9F33C	4		sub_56E8E=..; sub_5714F=..	sub_569B5; sub_5714F	
+0x9f340	dword_9F340	4		sub_569B5=..	sub_56914	
+0x9f344	dword_9F344	4		sub_56E8E=0; sub_5714F=0/1	sub_569B5; sub_56DAC	
+0x9f348	dword_9F348	4		sub_56914=..; sub_569B5=..	sub_56914; sub_57B19	
+0x9f34c	dword_9F34C	4		sub_569B5=..	sub_56DAC	
+0x9f350	dword_9F350	4		sub_569B5=..	sub_568EC; sub_569B5	
+0x9f354	dword_9F354	4		sub_57411=dword_9F358; sub_5773A=-1; sub_58AD4=-1	sub_580A2	
+0x9f358	dword_9F358	4		sub_57B19=..; sub_583FE=..	sub_56DAC; sub_56E8E; sub_5714F; sub_57411; sub_57B19; sub_580A2; sub_583FE	sub_575E6
+0x9f35c	dword_9F35C	4		sub_569B5=../dword_9F35C; sub_57B19=..	sub_569B5; sub_56E8E; sub_5714F; sub_5729E; sub_57B19	
+0x9f360	dword_9F360	4		sub_57411=0/1/2/3/4; sub_5773A=../0/1; sub_580A2=../dword_9F360; sub_588B1=../0/5; sub_58AD4=../0	sub_56E8E; sub_5714F; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_588B1; sub_58AD4	sub_56779
+0x9f364	dword_9F364	4		sub_569B5=../0/dword_9F364; sub_56DAC=..; sub_5729E=..; sub_57411=..; sub_5773A=../0/1; sub_57B19=../dword_9F238; sub_583FE=../0/1; sub_5898C=../266; sub_58AD4=..	sub_569B5; sub_56DAC; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_583FE; sub_5898C; sub_58AD4	sub_56779; sub_575E6
+0x9f368	dword_9F368	4		sub_569B5=../0/dword_9F368; sub_56DAC=..; sub_5729E=..; sub_57411=..; sub_5773A=../0/10; sub_57B19=../dword_9F23C; sub_583FE=../0/5/dword_9F364; sub_5898C=95; sub_58AD4=..	sub_569B5; sub_56DAC; sub_5729E; sub_57411; sub_5773A; sub_57B19; sub_580A2; sub_583FE; sub_58AD4	sub_56779; sub_575E6
+0x9f36c	dword_9F36C	4		sub_5729E=..; sub_57411=..; sub_5773A=0; sub_58AD4=../0	sub_5729E; sub_57411; sub_58AD4	
+0x9f370	dword_9F370	4		sub_58AD4=../256/dword_9F374	sub_57411; sub_58AD4	
+0x9f374	dword_9F374	4		sub_58AD4=..	sub_5729E; sub_58AD4	
+0x9f378	dword_9F378	4		sub_58AD4=..	sub_580A2; sub_58AD4	
+0x9f37c	dword_9F37C	4		sub_56E8E=..; sub_5714F=..; sub_57411=..	sub_56E8E; sub_5714F; sub_5729E	
+0x9f380	dword_9F380	4		sub_56E8E=..; sub_5714F=..; sub_57411=..	sub_5714F; sub_5729E	
+0x9f384	dword_9F384	4		sub_569B5=../dword_9F384; sub_57B19=..	sub_569B5; sub_56E8E; sub_5714F; sub_5729E; sub_57B19	
+0x9f388	dword_9F388	4		sub_568C9=..; sub_568EC=..; sub_569B5=../0	sub_568C9; sub_568EC; sub_56914; sub_569B5; sub_57B19	sub_56779
+0x9f38c	dword_9F38C	4		sub_569B5=..	sub_56914; sub_569B5; sub_56DAC; sub_57B19	sub_56779
+0x9f390	byte_9F390	1		sub_569B5=1; sub_56DAC=0	sub_57B19; sub_58AD4	
+0x9f391	byte_9F391	1		sub_5729E=0; sub_57411=1; sub_58AD4=0	sub_58AD4	
+0x9f55c	dword_9F55C	4		sub_5922D=../17/35; sub_5A502=35	sub_5922D	
+0x9f560	dword_9F560	4		sub_59FC2=..	sub_59FC2	
+0x9f564	dword_9F564	4		sub_5A502=0/1	sub_5A31B	
+0x9f568	dword_9F568	4		sub_59DA8=1; sub_5A502=../0/1/2/3	sub_5A502	
+0x9f56c	dword_9F56C	4		sub_5A502=..	sub_5A502	
+0x9f570	dword_9F570	4		sub_5922D=0/1; sub_5A502=0	sub_5922D	
+0x9f574	dword_9F574	4		sub_59FC2=..	sub_59DA8; sub_59FC2; sub_5A502	
+0x9f578	dword_9F578	4		sub_59FC2=..	sub_5922D; sub_59FC2; sub_5A31B	
+0x9f57c	dword_9F57C	4		sub_5A502=..	sub_5922D; sub_59FC2; sub_5A502	
+0x9f580	dword_9F580	4		sub_5A31B=..	sub_5A502	
+0x9f584	dword_9F584	4		sub_5A31B=..	sub_5A502	
+0x9f588	dword_9F588	4		sub_5A502=..		
+0x9f58c	dword_9F58C	4		sub_5922D=..; sub_5A31B=-1/..; sub_5A502=..	sub_5922D; sub_59DA8; sub_5A31B; sub_5A502	
+0x9fa28	dword_9FA28	4		sub_5B340=0/1		sub_5AB8F
+0x9fa2c	dword_9FA2C	4		sub_5AFCE=1; sub_5B340=0/1	sub_5B340	
+0x9fa30	dword_9FA30	4		sub_5B2E8=0; sub_5B340=..	sub_5AFCE; sub_5B340	sub_5AB8F
+0x9fa34	dword_9FA34	4		sub_5B340=..	sub_5B340	sub_5AB8F
+0x9fa38	dword_9FA38	4		sub_5B340=../256/dword_9FA34	sub_5B340	sub_5AB8F
+0x9fa3c	dword_9FA3C	4		sub_5AFCE=0; sub_5B340=0/1	sub_5AFCE	
+0x9fa6e	word_9FA6E	2		sub_5B909=-72/..		
+0x9fa70	word_9FA70	2		sub_5B909=-44/..		
+0x9fa98	dword_9FA98	4		sub_5B909=../0; sub_5BDD2=..	sub_5B909; sub_5BDD2; sub_5BEDD	
+0x9fa9c	dword_9FA9C	4		sub_5B909=0/dword_9FA98; sub_5BDD2=..	sub_5B909; sub_5BDD2; sub_5BEDD	
+0x9faa0	dword_9FAA0	4		sub_5BA52=..; sub_5BABA=..; sub_5BBEC=..; sub_5BDD2=dword_9FA98	sub_5B909; sub_5BA52; sub_5BABA	
+0x9faa4	dword_9FAA4	4		sub_5BA52=..; sub_5BABA=..; sub_5BBEC=..; sub_5BDD2=dword_9FA9C	sub_5B909; sub_5BA52; sub_5BABA	
+0x9fb0d	byte_9FB0D	1		sub_5BDD2=4		
+0x9fb0e	word_9FB0E	2		sub_5B909=../0	sub_5B909	
+0x9fb10	word_9FB10	2		sub_5B909=0/word_9FB0E	sub_5B909	
+0x9fb12	word_9FB12	2			sub_5BABA; sub_5BBEC	
+0x9fb14	word_9FB14	2			sub_5BABA; sub_5BBEC	
+0x9fb20	dword_9FB20	4		sub_5BABA=..; sub_5BDD2=..; sub_5BEDD=../0	sub_5BABA; sub_5BDD2; sub_5BEDD	
+0x9fb24	dword_9FB24	4		sub_5BDD2=..	sub_5BEDD	
+0x9fb28	dword_9FB28	4		sub_5BEDD=../256/dword_9FB30	sub_5BEDD	
+0x9fb2c	dword_9FB2C	4		sub_5BEDD=..	sub_5BDD2; sub_5BEDD	
+0x9fb30	dword_9FB30	4		sub_5BEDD=..	sub_5BABA; sub_5BEDD	
+0x9fb34	byte_9FB34	1		sub_5BA52=1; sub_5BABA=0; sub_5BEDD=0	sub_5BEDD	
+0x9fb38	dword_9FB38	4		sub_5CCAD=..	sub_5C6D1	sub_5C518; sub_5C99C; sub_5C9B9; sub_5C9D6; sub_5C9F1; sub_5CA0C; sub_5CA27; sub_5CA42; sub_5CA87
+0x9fb3c	dword_9FB3C	4		sub_5C6D1=-1/201/251/303/338/357/43/93; sub_5CCAD=-1	sub_5C6D1; sub_5CCAD	sub_5C518
+0x9fb40	dword_9FB40	4		sub_5C6D1=dword_9FB3C	sub_5C6D1	
+0x9fb44	dword_9FB44	4		sub_5CCAD=..		sub_5CA87
+0x9fe4c	dword_9FE4C	4		sub_5D235=../0/63; sub_5D3CB=0/63	sub_5D235	
+0x9fe50	dword_9FE50	4		sub_5DD82=..	sub_5DD82	sub_5DD1F
+0xa46ec	dword_A46EC	4			play_scene?; sub_59FC2	_clear_window; clear_region_; clear_window; get_window_y2; make_xwindow; print_list_; redraw_screen?; save_restore_dialog?; select_from_list_; set_font?; set_window_pause; sub_11479; sub_1198B; sub_1C081; write_window; write_window_cr
+0xa46f0	dword_A46F0	4			play_scene?; sub_5A502	_AIL_API_destroy_wave_synthesizer?; display_list_; get_window_y2; make_list_; pop_up; print_font_char?; print_list_; save_restore_dialog?; select_from_list_; set_font?; show_help_page?; sub_10360; sub_105CE; sub_11479; sub_1189D; sub_1198B; sub_19B67; sub_1B86B; sub_1C081; sub_541F2; sub_54351; sub_5C8A3; toggle_cursor; write_window; write_window_cr
+0xa46f8	dword_A46F8	4			play_scene?; sub_5DD82	display_list_; enable_button_; make_list_; pop_up; print_list_; save_restore_dialog?; set_font?; set_window_margins; show_help_page?; sub_11479; sub_1198B; sub_1C081; sub_62C74; toggle_cursor; winput
+0xa4a3c	dword_A4A3C	4			play_scene?; sub_56284; sub_569B5; sub_5729E; sub_57B19; sub_58AD4; sub_5A502; sub_5B340; sub_5BEDD; sub_5CCAD; sub_5DD82	graphics_mode?; gxVirtualDisplay; hidden_inside; pop_up; print_font_char?; redraw_screen?; reset_mouse_limits; save_restore_dialog?; show_help_page?; sub_11479; sub_1198B; sub_19B67; sub_541F2; sub_54351; sub_55540; sub_5C35B; sub_5DB1F; sub_61500; sub_65D94; sub_65EE0; sub_66480; sub_6BE40
+0xa4a40	dword_A4A40	4			sub_56284; sub_569B5; sub_5729E; sub_57B19; sub_58AD4; sub_5A502; sub_5B340; sub_5BEDD; sub_5CCAD	graphics_mode?; gxVirtualDisplay; hidden_inside; pop_up; redraw_screen?; reset_mouse_limits; save_restore_dialog?; show_help_page?; sub_11479; sub_1198B; sub_19B67; sub_541F2; sub_55540; sub_5C35B; sub_5DB1F; sub_61500; sub_65D94; sub_65EE0; sub_66480; sub_6BE40; write_window
+0xb394c	dword_B394C	4			sub_5D3CB	sub_6C988; sub_6CA44
+0xb3964	byte_B3964	1		sub_5D3CB=../10	sub_5D3CB	sub_6C988

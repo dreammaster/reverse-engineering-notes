@@ -2,6 +2,11 @@ address	name	comment
 0x108a3	party_contains?	(obj)
 0x108d4	party_add?	(obj)
 0x10928	party_remove?	(obj)
+0x10d2f	redraw_screen?	(parts)
+0x1126b	wait_for_input	(ticks, 0 = no limit)
+0x112c7	run_animation_or_wait?	(ticks)
+0x11368	post_command	(verb, direct object, indirect object)
+0x1139e	handle_event	
 0x133fa	event_clear_all	
 0x13418	event_set	(event id, turns); replaces a pending one
 0x13486	event_remove	(event id)
@@ -45,6 +50,7 @@ address	name	comment
 0x14d11	walk_object_tree?	
 0x14e98	run_command	(verb, direct object, indirect object)
 0x150ac	process_command	
+0x15389	disable_hidden_overlays?	(overlay table, count)
 0x15af3	print_obj	(format, obj, verb...); format & 7: 2 the, 3 a/some, 4 he, 5 his, 6 him, 7 himself; 0x10 capitalise
 0x16910	save_regions	see object_model.md
 0x16ff8	save_region_count	see object_model.md
@@ -60,6 +66,7 @@ address	name	comment
 0x180ee	run_default_verb_handler	
 0x18113	verb_get_name	
 0x1813b	object_get_display_name	
+0x18179	verb_offered?	menu code; is this command offered?
 0x18d8e	objh_001	object handler, called with the phase; 1:you
 0x18ea8	objh_081	object handler, called with the phase; 84:door
 0x1907a	describe_room	handler phase 8, 9, 10, 11 or 12, see object_model.md
@@ -67,6 +74,8 @@ address	name	comment
 0x19695	go_direction	
 0x19881	add_score	(points, leading space, new line)
 0x198c8	move_to_player	
+0x1995e	game_over_question?	
+0x1998b	game_over	
 0x19a7e	fire_timed_event	(event id, arg)
 0x1a17b	room_music_066	chooses the music of room 66:Ship Deck, 87:Wizard Quarters, 71:Galley, 77:Storage Room
 0x1a1ae	room_music_401	chooses the music of room 401:Outside City
@@ -85,10 +94,16 @@ address	name	comment
 0x1c2f0	serialize_state?	
 0x1d2e8	map_direction_steps	8 x {direction, dx, dy}
 0x1da63	draw_map	
+0x1e029	restart_game?	
 0x1e165	verb_menu_remove	(obj, verb)
 0x1e190	verb_menu_clear	
 0x1e1a6	verb_menu_add	(obj, verb)
 0x22278	get_id_string_or_function?	
+0x22295	dialog_get_flag_ptr	(dialogue, item); item < 0 = the dialogue itself
+0x222f2	dialog_flag_is_set	(dialogue, item)
+0x22303	dialog_set_flag	(dialogue, item, on)
+0x22480	play_scene?	(scene id)
+0x238cc	show_text_window	(text)
 0x23abc	verbdef_17_unlisted	default action of verb 17
 0x23ae6	verbdef_16_Wait	default action of verb 16:Wait
 0x23b6b	verbdef_05_Close	default action of verb 5:Close
@@ -664,6 +679,7 @@ address	name	comment
 0x4b945	objh_415	object handler, called with the phase; 427:double
 0x4bbfa	objh_416	object handler, called with the phase; 428:arch
 0x4bd91	objh_417	object handler, called with the phase; 429:Path
+0x4be46	fade_in_sound	(sound)
 0x4becb	objh_419	object handler, called with the phase; 431:Vortex
 0x4c2de	objh_420	object handler, called with the phase; 432:Circle
 0x4c463	objh_410	object handler, called with the phase; 422:focus
@@ -748,6 +764,12 @@ address	name	comment
 0x53852	event_27	timed event 27
 0x53931	event_28	timed event 28
 0x53a3c	objh_470	object handler, called with the phase; 485:arch, 486:arch, 487:arch
+0x5418e	learn_spell	(spell = its verb id)
+0x5fe88	sound_is_playing	(sound)
+0x61920	set_animation_callback?	(slot, function)
+0x61980	run_animation_until_input	(slot)
+0x63c08	post_event	(event record)
+0x63c40	post_event_value	(type, value); 0x800 = speak voice line
 0x84049	skip_time_once	
 0x8404a	event_count	
 0x8404e	event_current	
@@ -758,6 +780,8 @@ address	name	comment
 0x8416b	score	
 0x8416f	player_obj	the object the player is at the moment
 0x84171	player_body?	
+0x8464b	runes_known	one byte per rune
+0x8466d	spells_known	17 bytes, spells 31-47
 0x846ca	follower_obj	moves with the player, gets phase 0x1A
 0x846e0	timed_events	see object_model.md
 0x84800	room_music	see object_model.md
@@ -765,6 +789,8 @@ address	name	comment
 0x85280	exit_handlers	see object_model.md
 0x85368	computed_names	see object_model.md
 0x853bc	object_handlers	see object_model.md
+0x961cd	playing_as_dog	1 while the player is the dog
+0x9763c	spell_table	17 x 40 bytes {spell, name, rune count, runes...}
 0x9bf98	events	{u8 id; s16 time left}
 0x9c8f0	iobj_type	
 0x9c8f4	dobj_type	

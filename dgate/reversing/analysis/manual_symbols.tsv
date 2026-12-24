@@ -97,3 +97,29 @@ address	name	comment
 0x13418	event_set	(event id, turns); replaces a pending one
 0x133fa	event_clear_all	
 0x19a7e	fire_timed_event	(event id, arg)
+0x112c7	run_animation_or_wait?	(ticks)
+0x1126b	wait_for_input	(ticks, 0 = no limit)
+0x11368	post_command	(verb, direct object, indirect object)
+0x1139e	handle_event	
+0x10d2f	redraw_screen?	(parts)
+0x15389	disable_hidden_overlays?	(overlay table, count)
+0x18179	verb_offered?	menu code; is this command offered?
+0x1995e	game_over_question?	
+0x1998b	game_over	
+0x1e029	restart_game?	
+0x22295	dialog_get_flag_ptr	(dialogue, item); item < 0 = the dialogue itself
+0x222f2	dialog_flag_is_set	(dialogue, item)
+0x22303	dialog_set_flag	(dialogue, item, on)
+0x22480	play_scene?	(scene id)
+0x238cc	show_text_window	(text)
+0x5418e	learn_spell	(spell = its verb id)
+0x5fe88	sound_is_playing	(sound)
+0x61920	set_animation_callback?	(slot, function)
+0x61980	run_animation_until_input	(slot)
+0x4be46	fade_in_sound	(sound)
+0x63c08	post_event	(event record)
+0x63c40	post_event_value	(type, value); 0x800 = speak voice line
+0x8464b	runes_known	one byte per rune
+0x8466d	spells_known	17 bytes, spells 31-47
+0x9763c	spell_table	17 x 40 bytes {spell, name, rune count, runes...}
+0x961cd	playing_as_dog	1 while the player is the dog

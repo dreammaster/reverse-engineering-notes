@@ -12,6 +12,7 @@ Work concentrates on the Super VGA version (`game/DGATE`); the VGA version (`gam
 | `Dgate.asm`, `DgateVGA.asm` | full text listings; git-ignored |
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/object_model.md` | **objects, handlers, verbs, exits**: the tables, the attributes, and how a command runs |
+| `reversing/analysis/handler_digest.md` | **what the handlers do**: how to read `handler_digest.txt`, `handler_features.tsv` and `variables.tsv` |
 | `reversing/analysis/*.tsv` | the extracted tables, listed in `object_model.md` |
 | `reversing/analysis/names_*.tsv` | function names carried over with BinDiff, with similarity and source address |
 | `game/` | contents of the CD; git-ignored |
@@ -62,6 +63,7 @@ the VGA addresses by itself, and repeat the last two commands:
 
 ```
 python reversing/scripts/dump_tables.py
+python reversing/scripts/digest_handlers.py
 ```
 
 The name tables were made with `bindiff.sh` and `make_bindiff_names.py`: Shannara -> Dgate -> DgateVGA. A trailing `?` marks a name that is
@@ -79,7 +81,8 @@ likely but not confirmed by reading the code. `survey_code.py` lists suspicious 
 
 2,475 functions in `Dgate.idb`, all code belongs to a function. Named are most engine and library functions, and the game layer's
 470 object handlers (`objh_NNN`), 57 computed exits, default verb actions (`verbdef_NN_Name`), 40 timed events, object accessors and command
-processing. What the handlers do hasn't been read yet, and most global variables have no names.
+processing. What the handlers do is tabulated in `handler_digest.txt`, checked against the machine code with an emulator. Most of the 380 variables
+they use have no names yet.
 
 The text in `DGATESTR.DAT` has Shannara's format; `../shannara/reversing/scripts/shanstr.py` reads it unchanged (48 blocks, 5,450 strings).
 A message id is 0xF0BBIIII, block and index; the blocks correspond to the game's source files.

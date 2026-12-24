@@ -119,6 +119,8 @@ This is the order of Xanth and Shannara. Afterwards `process_command` calls the 
 | 1B | a turn passes |
 | 1D, 1E | to the first and second object while a menu is built: is this command offered? |
 
+No object handler reacts to 01, 02, 03, 05, 07, 1A, 1D or 1E. What the handlers do is in `handler_digest.txt`, see `handler_digest.md`.
+
 ## Exits
 
 `exit_table` 0x1AD12, 172 x `{u8 direction; u8 kind; u32 value}`. Directions: 1 north and on clockwise to 8 northwest, 9 up, 10 down.
