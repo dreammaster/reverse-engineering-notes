@@ -3842,7 +3842,7 @@ room	noun	verb	init	result	change	calls
 690	57	1	ok	default		
 690	57	4	ok	default		
 691	1	1	ok	default		
-691	1	4	ok	handled	680.0.22	NewScript;QGScript_SetCallback;QGScript_Add_27;QGScript_Add_2C;QGScript_AppCall;QGScript_Start
+691	1	4	ok	handled	681.0.22	NewScript;QGScript_SetCallback;QGScript_Add_27;QGScript_AppCall;QGScript_Start
 691	2	1	ok	default		
 691	2	4	ok	default		
 691	3	1	ok	default		
@@ -3876,7 +3876,7 @@ room	noun	verb	init	result	change	calls
 691	17	1	ok	default		
 691	17	4	ok	default		
 691	18	1	ok	default		
-691	18	4	ok	handled	680.0.23	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_Add_27;QGScript_Add_2C;QGScript_PostCmd102_EntryPoint;QGScript_SetFlag;QGScript_SetFlag;QGScript_Say;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
+691	18	4	ok	handled	681.0.23	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_Add_27;QGScript_Add_2C;QGScript_PostCmd102_EntryPoint;QGScript_SetFlag;QGScript_SetFlag;QGScript_Say;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
 691	19	1	ok	default		
 691	19	4	ok	default		
 691	20	1	ok	default		
@@ -3902,7 +3902,7 @@ room	noun	verb	init	result	change	calls
 691	32	1	ok	default		
 691	32	4	ok	default		
 691	33	1	ok	default		
-691	33	4	ok	handled	680.0.22	NewScript;QGScript_SetCallback;QGScript_Add_27;QGScript_Add_2C;QGScript_AppCall;QGScript_Start
+691	33	4	ok	handled	681.0.22	NewScript;QGScript_SetCallback;QGScript_Add_27;QGScript_AppCall;QGScript_Start
 691	46	1	ok	default		
 691	46	4	ok	default		
 691	47	1	ok	default		
@@ -4271,114 +4271,114 @@ room	noun	verb	init	result	change	calls
 750	17	4	ok	crash		
 750	19	1	ok	crash		
 750	19	4	ok	crash		
-760	1	1	partial	default		
-760	1	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
-760	2	1	partial	default		
-760	2	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
-760	3	1	partial	default		
-760	3	4	partial	handled	900.0.0	ChangeRoom
-760	4	1	partial	default		
-760	4	4	partial	default		
-760	6	1	partial	default		
-760	6	4	partial	default		
-760	7	1	partial	default		
-760	7	4	partial	default		
-760	8	1	partial	default		
-760	8	4	partial	default		
-760	9	1	partial	default		
-760	9	4	partial	default		
-760	10	1	partial	default		
-760	10	4	partial	default		
-760	11	1	partial	default		
-760	11	4	partial	default		
-760	12	1	partial	default		
-760	12	4	partial	default		
-760	13	1	partial	default		
-760	13	4	partial	default		
-760	14	1	partial	default		
-760	14	4	partial	default		
-760	15	1	partial	default		
-760	15	4	partial	default		
-760	16	1	partial	default		
-760	16	4	partial	default		
-760	17	1	partial	default		
-760	17	4	partial	default		
-760	18	1	partial	default		
-760	18	4	partial	default		
-760	19	1	partial	default		
-760	19	4	partial	default		
-761	2	1	partial	default		
-761	2	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;sub_4B7CD0;QGScript_AddAtom;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
-761	3	1	partial	default		
-761	3	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-761	4	1	partial	default		
-761	4	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-761	5	1	partial	default		
-761	5	4	partial	default		
-761	6	1	partial	default		
-761	6	4	partial	default		
-761	7	1	partial	default		
-761	7	4	partial	default		
-761	9	1	partial	default		
-761	9	4	partial	default		
-761	10	1	partial	default		
-761	10	4	partial	default		
-761	11	1	partial	default		
-761	11	4	partial	default		
-761	12	1	partial	default		
-761	12	4	partial	default		
-761	13	1	partial	default		
-761	13	4	partial	default		
-761	14	1	partial	default		
-761	14	4	partial	default		
-761	15	1	partial	default		
-761	15	4	partial	default		
-761	16	1	partial	default		
-761	16	4	partial	default		
-761	17	1	partial	default		
-761	17	4	partial	default		
-761	18	1	partial	default		
-761	18	4	partial	default		
-761	19	1	partial	default		
-761	19	4	partial	default		
-762	1	1	partial	default		
-762	1	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-762	2	1	partial	default		
-762	2	4	partial	default		Impl
-762	3	1	partial	default		
-762	3	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-762	5	1	partial	default		
-762	5	4	partial	default		Impl
-762	6	1	partial	default		
-762	6	4	partial	default		Impl
-762	7	1	partial	default		
-762	7	4	partial	default		Impl
-762	8	1	partial	default		
-762	8	4	partial	default		Impl
-762	9	1	partial	default		
-762	9	4	partial	default		Impl
-762	10	1	partial	default		
-762	10	4	partial	default		Impl
-762	11	1	partial	default		
-762	11	4	partial	default		Impl
-762	12	1	partial	default		
-762	12	4	partial	default		Impl
-762	13	1	partial	default		
-762	13	4	partial	default		Impl
-762	14	1	partial	default		
-762	14	4	partial	default		Impl
-762	15	1	partial	default		
-762	15	4	partial	default		Impl
-762	16	1	partial	default		
-762	16	4	partial	default		Impl
-762	17	1	partial	default		
-762	17	4	partial	default		Impl
-762	18	1	partial	default		
-762	18	4	partial	default		Impl
-762	19	1	partial	default		
-762	19	4	partial	default		Impl
-762	20	1	partial	default		
-762	20	4	partial	default		Impl
+760	1	1	ok	default		
+760	1	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
+760	2	1	ok	default		
+760	2	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
+760	3	1	ok	default		
+760	3	4	ok	handled	900.0.0	ChangeRoom
+760	4	1	ok	default		
+760	4	4	ok	default		
+760	6	1	ok	default		
+760	6	4	ok	default		
+760	7	1	ok	default		
+760	7	4	ok	default		
+760	8	1	ok	default		
+760	8	4	ok	default		
+760	9	1	ok	default		
+760	9	4	ok	default		
+760	10	1	ok	default		
+760	10	4	ok	default		
+760	11	1	ok	default		
+760	11	4	ok	default		
+760	12	1	ok	default		
+760	12	4	ok	default		
+760	13	1	ok	default		
+760	13	4	ok	default		
+760	14	1	ok	default		
+760	14	4	ok	default		
+760	15	1	ok	default		
+760	15	4	ok	default		
+760	16	1	ok	default		
+760	16	4	ok	default		
+760	17	1	ok	default		
+760	17	4	ok	default		
+760	18	1	ok	default		
+760	18	4	ok	default		
+760	19	1	ok	default		
+760	19	4	ok	default		
+761	2	1	ok	default		
+761	2	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;sub_4B7CD0;QGScript_AddAtom;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
+761	3	1	ok	default		
+761	3	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+761	4	1	ok	default		
+761	4	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+761	5	1	ok	default		
+761	5	4	ok	default		
+761	6	1	ok	default		
+761	6	4	ok	default		
+761	7	1	ok	default		
+761	7	4	ok	default		
+761	9	1	ok	default		
+761	9	4	ok	default		
+761	10	1	ok	default		
+761	10	4	ok	default		
+761	11	1	ok	default		
+761	11	4	ok	default		
+761	12	1	ok	default		
+761	12	4	ok	default		
+761	13	1	ok	default		
+761	13	4	ok	default		
+761	14	1	ok	default		
+761	14	4	ok	default		
+761	15	1	ok	default		
+761	15	4	ok	default		
+761	16	1	ok	default		
+761	16	4	ok	default		
+761	17	1	ok	default		
+761	17	4	ok	default		
+761	18	1	ok	default		
+761	18	4	ok	default		
+761	19	1	ok	default		
+761	19	4	ok	default		
+762	1	1	ok	default		
+762	1	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+762	2	1	ok	default		
+762	2	4	ok	default		Impl
+762	3	1	ok	default		
+762	3	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+762	5	1	ok	default		
+762	5	4	ok	default		Impl
+762	6	1	ok	default		
+762	6	4	ok	default		Impl
+762	7	1	ok	default		
+762	7	4	ok	default		Impl
+762	8	1	ok	default		
+762	8	4	ok	default		Impl
+762	9	1	ok	default		
+762	9	4	ok	default		Impl
+762	10	1	ok	default		
+762	10	4	ok	default		Impl
+762	11	1	ok	default		
+762	11	4	ok	default		Impl
+762	12	1	ok	default		
+762	12	4	ok	default		Impl
+762	13	1	ok	default		
+762	13	4	ok	default		Impl
+762	14	1	ok	default		
+762	14	4	ok	default		Impl
+762	15	1	ok	default		
+762	15	4	ok	default		Impl
+762	16	1	ok	default		
+762	16	4	ok	default		Impl
+762	17	1	ok	default		
+762	17	4	ok	default		Impl
+762	18	1	ok	default		
+762	18	4	ok	default		Impl
+762	19	1	ok	default		
+762	19	4	ok	default		Impl
+762	20	1	ok	default		
+762	20	4	ok	default		Impl
 770	1	1	ok	default		
 770	1	4	ok	default		
 770	2	1	ok	default		
@@ -4488,7 +4488,7 @@ room	noun	verb	init	result	change	calls
 790	23	1	ok	default		
 790	23	4	ok	default		
 790	24	1	ok	default		
-790	24	4	ok	default		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
+790	24	4	ok	default		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
 790	25	1	ok	default		
 790	25	4	ok	default		
 790	26	1	ok	default		

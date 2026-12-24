@@ -371,12 +371,12 @@ room	id	class	init	result	change	calls	hour
 570	2	0	ok	crash			12
 570	2	1	ok	crash			12
 570	2	2	ok	crash			12
-680	69	0	ok	ran	691.0.0	ChangeRoom	12
-680	69	1	ok	ran	691.0.0	ChangeRoom	12
-680	69	2	ok	ran	691.0.0	ChangeRoom	12
-690	100	0	ok	crash			12
-690	100	1	ok	crash			12
-690	100	2	ok	crash			12
+680	69	0	ok	ran	690.0.0	ChangeRoom	12
+680	69	1	ok	ran	690.0.0	ChangeRoom	12
+680	69	2	ok	ran	690.0.0	ChangeRoom	12
+690	100	0	ok	ran			12
+690	100	1	ok	ran			12
+690	100	2	ok	ran			12
 690	102	0	ok	ran			12
 690	102	1	ok	ran			12
 690	102	2	ok	ran			12
@@ -458,24 +458,24 @@ room	id	class	init	result	change	calls	hour
 750	0	0	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
 750	0	1	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
 750	0	2	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
-760	0	0	partial	ran			12
-760	0	1	partial	ran			12
-760	0	2	partial	ran			12
-760	8	0	partial	ran			12
-760	8	1	partial	ran			12
-760	8	2	partial	ran			12
-762	0	0	partial	ran			12
-762	0	1	partial	ran			12
-762	0	2	partial	ran			12
+760	0	0	ok	ran			12
+760	0	1	ok	ran			12
+760	0	2	ok	ran			12
+760	8	0	ok	ran			12
+760	8	1	ok	ran			12
+760	8	2	ok	ran			12
+762	0	0	ok	ran			12
+762	0	1	ok	ran			12
+762	0	2	ok	ran			12
 770	1	0	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
 770	1	1	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
 770	1	2	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
-790	0	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
-790	0	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
-790	0	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
-790	1	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
-790	1	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
-790	1	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	0	0	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	0	1	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	0	2	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	0	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	1	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	2	ok	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
 791	0	0	ok	crash			12
 791	0	1	ok	crash			12
 791	0	2	ok	crash			12

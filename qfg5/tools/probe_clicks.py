@@ -33,7 +33,7 @@ def room_changes(log):
 
 def probe(job):
     room, dll, noun, verb, etype = job
-    env = dict(os.environ, QFG5_CLICK="%d,%d,%d" % (noun, verb, etype))
+    env = dict(os.environ, QFG5_CLICK="%d,%d,%d" % (noun, verb, etype), QFG5_ROOM=str(room))
     try:
         out = subprocess.run([HOST, os.path.join(GAME, "WData", "Rooms", "Room%03d.dll" % dll), "1"], env=env, capture_output=True,
                              timeout=20).stdout.decode("latin1")

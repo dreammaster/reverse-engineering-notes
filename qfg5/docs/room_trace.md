@@ -114,7 +114,7 @@ another hour, `QFG5_RESTORING=1` takes the saved-game path of `Init`).
 
 `python tools/probe_triggers.py` does the same for the script trigger polygons of the region data (the room object's vtbl +0x24, called with
 the hero and the trigger id), once per hero class at noon and again at 22:00 where noon leads nowhere (some ways open only at night, such
-as room 210 to 250), into `docs/room_trigger_probe.tsv`: 495 probes, 402 ran. Both sweeps record the room changes a handler asks for
+as room 210 to 250), into `docs/room_trigger_probe.tsv`: 495 probes, 405 ran. Both sweeps record the room changes a handler asks for
 (column `change`: `room.view.entry`), either the engine call or the script step that makes it later.
 
 ## Running the room code without an x86 processor

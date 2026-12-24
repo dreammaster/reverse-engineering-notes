@@ -23,7 +23,7 @@ def triggers(data):
 
 def probe(job, hour=12):
     room, dll, ident, cls = job
-    env = dict(os.environ, QFG5_TRIGGER=str(ident), QFG5_HERO_CLASS=str(cls), QFG5_HOUR=str(hour))
+    env = dict(os.environ, QFG5_TRIGGER=str(ident), QFG5_HERO_CLASS=str(cls), QFG5_HOUR=str(hour), QFG5_ROOM=str(room))
     try:
         out = subprocess.run([HOST, os.path.join(GAME, "WData", "Rooms", "Room%03d.dll" % dll), "1"], env=env, capture_output=True,
                              timeout=20).stdout.decode("latin1")
