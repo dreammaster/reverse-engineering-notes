@@ -108,6 +108,13 @@ public:
 	bool click(int noun, int verb, int event);
 	/// A click on people()[index] (event 9 look, 13 talk). Speaks the character's line if its callback leaves the click alone.
 	bool clickPerson(size_t index, int event);
+	/// An item of the pack used on scenery noun `noun` or on people()[index]: event 14 (15 for key items) with the item's verb. True if the room
+	/// took it; otherwise useItem() says nothing (the caller has the scenery's lines) and useItemOn() speaks the character's.
+	bool useItem(int item, int noun);
+	bool useItemOn(size_t index, int item);
+	/// The verb a click with this item carries, and its name.
+	static int itemVerb(int item);
+	std::string itemName(int item);
 	/// The hero stepped into script spot `id`.
 	void trigger(int id);
 
@@ -285,11 +292,11 @@ private:
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;
 	void setHeroPosition(const NavPoint &pos);
+	bool clickPersonAs(size_t index, int event, int verb);
 	bool characterQuery(int offset, uint32_t self, const uint32_t *a);
 	bool spaceQuery(int offset, const uint32_t *a);
 
 	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);
-	std::string itemName(int item);
 	void listShop();
 	void trade(size_t row);
 

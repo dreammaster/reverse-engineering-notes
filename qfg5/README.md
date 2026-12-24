@@ -50,7 +50,9 @@ talks, the arrow keys or dragging turn, Page Up / Page Down change the view, C h
 and lists every way out with a number, the number keys take them (also those the hero cannot yet get to), Backspace goes back. Exits to the
 world map (or the M key) show it: click a location to go there, or a landmark to read about it. T plays the next recorded line of the room
 (character dialogue, with its caption; V turns the voice off). The game has no recordings for almost all look and act descriptions. The
-rooms' sound effects and the music are played; S turns all sound off. Shops list their wares as a menu; G hands the hero 100 drachmas to try them. The hero is a fighter unless
+rooms' sound effects and the music are played; S turns all sound off. Shops list their wares as a menu, for buying and
+selling; G hands the hero 100 drachmas to try them. I opens the pack: pick an item, then left click a character or thing to use it
+(right click puts it away). F5 saves and F9 loads (`roomwin.sav`). The hero is a fighter unless
 `--class mage`, `thief` or `paladin` says otherwise; rooms offer and allow different things to each.
 
 ```powershell

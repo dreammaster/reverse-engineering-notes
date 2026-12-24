@@ -505,11 +505,36 @@ bool RoomEngine::click(int noun, int verb, int event) {
 	return (call(method(_room, 8), _room, 2, (uint32_t)event, msg) & 0xFF) == 0;
 }
 
+namespace {
+/// What a click with an item in hand says: the item is a key item (type 10) or not (QGClick_Dispatch).
+int itemEvent(int item) {
+	const ItemInfo *info = Inventory::info(item);
+	return info && info->type == 10 ? 15 : 14;
+}
+const int kAnyItemVerb = 0xB5;   // the line for items nothing particular is said about
+} // End of anonymous namespace
+
+int RoomEngine::itemVerb(int item) {
+	const ItemInfo *info = Inventory::info(item);
+	return info ? info->name : 0;
+}
+
+bool RoomEngine::useItem(int item, int noun) {
+	return click(noun, itemVerb(item), itemEvent(item));
+}
+
+bool RoomEngine::useItemOn(size_t index, int item) {
+	return clickPersonAs(index, itemEvent(item), itemVerb(item));
+}
+
 bool RoomEngine::clickPerson(size_t index, int event) {
+	return clickPersonAs(index, event, event == 9 ? 1 : 4);
+}
+
+bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 	if (!_room || index >= _people.size())
 		return false;
 	const RoomPerson p = _people[index];
-	const int verb = event == 9 ? 1 : 4;
 	const uint32_t tree = p.tree ? _treeObjects[p.tree] : 0;
 	if (p.callback) {
 		const uint32_t msg = make(kVmNull, 0x40);
@@ -522,8 +547,11 @@ bool RoomEngine::clickPerson(size_t index, int event) {
 		if (!call(p.callback, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
 			return true;
 	}
-	if (tree)
-		speak(tree, p.noun, verb, 0, later(0));
+	if (tree) {
+		const QgmTree *t = _client->tree(p.tree);
+		const bool item = event == 14 || event == 15;
+		speak(tree, p.noun, item && (!t || !qgmFind(*t, p.noun, verb, 0, 1)) ? kAnyItemVerb : verb, 0, later(0));
+	}
 	return false;
 }
 

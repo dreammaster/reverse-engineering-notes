@@ -6,7 +6,8 @@
 // inventory are kept from room to room. Of the graphics the views carry themselves, the looping patches (water, fires, torches, flags) are
 // animated and water ripples.
 // Click a character to look at or talk to them (C hides them). Talking can open a conversation menu: click a choice; a click elsewhere or
-// Escape drops the menu. Shops list their wares the same way; G gives the hero 100 drachmas to try them with. While a room holds the input for a scene, clicks do nothing.
+// Escape drops the menu. I opens the pack: picking an item takes it in hand, the next left click uses it on a character or thing
+// (right click or Escape puts it away). F5 saves the game (roomwin.sav in the current directory) and F9 loads it. Shops list their wares as a menu too; G gives the hero 100 drachmas to try them with. While a room holds the input for a scene, clicks do nothing.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue). The rooms' sound effects and the music are played; S turns all sound off and on.
 //
@@ -19,7 +20,8 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops),
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "pack",
+// "use id x y" (that item on what is at x y), "save file", "load file",
 // "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../audio.h"
 #include "../caption.h"
@@ -57,6 +59,7 @@ enum {
 	kMaxStep = 200        // the most the clock advances in one go, ms
 };
 
+const char *const kSaveFile = "roomwin.sav";
 const size_t kOnMap = (size_t) -1;  // a history entry for the world map
 const uint32_t kVoiceChannel = 3;   // of the mixer; the engine uses 1 and 2 for music and its objects' addresses for sounds
 
@@ -133,9 +136,15 @@ struct Viewer {
 	std::vector<std::string> menuItems;  // the choices of the conversation menu on screen, empty none
 	Caption menuBox;                     // their layout
 	int menuMarked;                      // the one under the pointer, -1 none
+	bool packOpen;                       // the menu shows the hero's pack
+	std::vector<int> packItems;          // the items of its rows
+	size_t packFirst;                    // the first item of the page shown
+	int held;                            // the item taken in hand, 0 none
+	int entry;                           // the entry point the hero came in by
+	bool restoring;                      // the room about to start is that of a saved game
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false) {
 	}
 
 	~Viewer() {
@@ -242,11 +251,12 @@ struct Viewer {
 		std::string msg;
 		if (!readFile(dllDir + name, &dll))
 			fprintf(stderr, "cannot read %s%s\n", dllDir.c_str(), name);
-		else if (!engine->enterRoom(assets->room, dll.data(), dll.size(), game.get(), false, &msg))
+		else if (!engine->enterRoom(assets->room, dll.data(), dll.size(), game.get(), restoring, &msg))
 			fprintf(stderr, "room %d: %s\n", assets->room, msg.c_str());
 		else
 			liveRoom = assets->room;
-		engine->placeHero(0);   // follow() knows better when there is a way in
+		entry = 0;
+		engine->placeHero(entry);   // follow() knows better when there is a way in
 		engine->update(0);
 		if (game->dialog().empty())
 			game->enterRoom(assets->contextTree);   // the engine speaks this only when a game option is set
@@ -270,8 +280,12 @@ struct Viewer {
 			changed = true;
 		}
 		std::vector<std::string> items;
+		if (!engine->choices().empty())
+			packOpen = false;   // the room has something to ask
 		for (size_t i = 0; i < engine->choices().size(); i++)
 			items.push_back(engine->choices()[i].label);
+		if (packOpen)
+			items = packRows();
 		if (items != menuItems) {
 			menuItems = items;
 			menuMarked = -1;
@@ -438,14 +452,62 @@ struct Viewer {
 		if (!enter(it - panos.begin()))
 			return false;
 		history.push_back(from);
-		if (w.entry >= 0)
-			engine->placeHero(w.entry);
+		if (w.entry >= 0) {
+			entry = w.entry;
+			engine->placeHero(entry);
+		}
 		if (w.sameRoom) {
 			heading = before;
 			turn(0);
 		} else if (assets->hasRgd && w.entry >= 0 && (size_t)w.entry < assets->rgd.entries.size()) {
 			face(assets->rgd.entries[w.entry].pos);   // look at where the hero comes in
 		}
+		return true;
+	}
+
+	/* A saved game: "QG5V", the view, the entry point, the heading, then the story as the engine writes it. */
+	bool saveGame(const char *path) {
+		if (onMap)
+			return false;
+		const std::vector<uint8_t> state = engine->saveState();
+		FILE *f = fopen(path, "wb");
+		if (!f)
+			return false;
+		const uint32_t head[3] = {0x56354751, panos[index], (uint32_t)entry};
+		const bool ok = fwrite(head, sizeof head, 1, f) == 1 && fwrite(&heading, sizeof heading, 1, f) == 1 &&
+		                fwrite(state.data(), 1, state.size(), f) == state.size();
+		return fclose(f) == 0 && ok;
+	}
+
+	bool loadGame(const char *path) {
+		std::vector<uint8_t> data;
+		uint32_t head[3];
+		double saved;
+		const size_t kHead = sizeof head + sizeof saved;
+		if (!readFile(path, &data) || data.size() < kHead)
+			return false;
+		memcpy(head, data.data(), sizeof head);
+		memcpy(&saved, data.data() + sizeof head, sizeof saved);
+		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), head[1]);
+		if (head[0] != 0x56354751 || it == panos.end())
+			return false;
+		closeMenu();
+		held = 0;
+		silence();
+		if (!engine->restoreState(std::vector<uint8_t>(data.begin() + kHead, data.end())))
+			return false;
+		liveRoom = -1;   // the room starts over, knowing it is a saved game
+		onMap = false;
+		restoring = true;
+		const bool entered = enter(it - panos.begin());
+		restoring = false;
+		if (!entered)
+			return false;
+		history.clear();
+		entry = (int)head[2];
+		engine->placeHero(entry);
+		heading = saved;
+		turn(0);
 		return true;
 	}
 
@@ -812,7 +874,75 @@ struct Viewer {
 		return !menuItems.empty();
 	}
 
+	/// The rows of the pack's menu: a page of what the hero carries, "More" when there is more, "Close".
+	std::vector<std::string> packRows() {
+		const size_t kRows = 20;
+		const std::vector<ItemStack> &carried = engine->inventory().items();
+		std::vector<std::string> rows;
+		packItems.clear();
+		if (packFirst >= carried.size())
+			packFirst = 0;
+		for (size_t i = packFirst; i < carried.size() && rows.size() < kRows; i++) {
+			char count[24] = "";
+			if (carried[i].count > 1)
+				snprintf(count, sizeof count, " (%d)", carried[i].count);
+			rows.push_back(engine->itemName(carried[i].id) + count);
+			packItems.push_back(carried[i].id);
+		}
+		if (carried.size() > kRows)
+			rows.push_back("More...");
+		rows.push_back(carried.empty() ? "Close (you carry nothing)" : "Close");
+		return rows;
+	}
+
+	void openPack() {
+		if (menuOpen() || onMap || (engine->inRoom() && engine->locked()))
+			return;
+		held = 0;
+		packOpen = true;
+		packFirst = 0;
+		captionEnd = 0;
+		hear();
+	}
+
+	void takeInHand(int item) {
+		held = item;
+		if (!item)
+			return;
+		caption = captionLayout(*font, "Using: " + engine->itemName(item) + " - click on something (right click puts it away)");
+		captionEnd = game->now() + 3000;
+	}
+
+	/// A click with an item in hand.
+	void use(int x, int y) {
+		const int item = held;
+		const int person = personAt(x, y);
+		const int noun = nounAt(x, y);
+		captionEnd = 0;
+		if (person >= 0) {
+			engine->useItemOn(people[person].index, item);
+		} else if (noun > 0) {
+			if (!engine->inRoom() || !engine->useItem(item, noun)) {
+				const int tree = engine->contextTree();
+				const QgmTree *t = tree ? trees->tree(tree) : NULL;
+				if (t)
+					game->addTree(tree, *t);
+				const size_t before = game->dialog().size();
+				game->clickNoun(t ? tree : assets->contextTree, noun, RoomEngine::itemVerb(item));
+				if (game->dialog().size() == before)
+					game->clickNoun(t ? tree : assets->contextTree, noun, 0xB5);   // the line for any other item
+			}
+		} else {
+			held = 0;
+		}
+		if (held && !engine->inventory().find(held))
+			held = 0;   // used up
+		engine->update(0);
+		sync();
+	}
+
 	void closeMenu() {
+		packOpen = false;
 		if (engine)
 			engine->closeMenu();
 		menuItems.clear();
@@ -830,6 +960,18 @@ struct Viewer {
 	void choose(int i) {
 		captionEnd = 0;
 		menuItems.clear();
+		if (packOpen) {
+			if ((size_t)i < packItems.size()) {
+				packOpen = false;
+				takeInHand(packItems[i]);
+			} else if ((size_t)i == packItems.size() && engine->inventory().items().size() > packItems.size()) {
+				packFirst += packItems.size();   // "More"
+			} else {
+				packOpen = false;
+			}
+			hear();
+			return;
+		}
 		engine->choose(i);
 		engine->update(0);
 		sync();
@@ -846,6 +988,15 @@ struct Viewer {
 		}
 		if (!onMap && engine->inRoom() && engine->locked())
 			return;   // a scene is playing
+		if (held) {
+			if (verb == kVerbAct) {
+				held = 0;
+				captionEnd = 0;
+			} else if (!onMap) {
+				use(x, y);
+			}
+			return;
+		}
 		const int event = verb == kVerbLook ? 9 : 13;
 		const int person = personAt(x, y);
 		if (person >= 0) {   // in front of everything
@@ -1047,7 +1198,7 @@ bool runScript(Viewer &v, const std::string &script) {
 		const std::string cmd = script.substr(pos, end - pos);
 		pos = end + 1;
 		char word[16] = "", file[512] = "";
-		int x = 0, y = 0;
+		int x = 0, y = 0, item = 0;
 		double deg = 0;
 		if (sscanf(cmd.c_str(), "%15s", word) != 1)
 			continue;
@@ -1161,6 +1312,24 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "money") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
 			v.engine->inventory().add(Inventory::kDrachmas, x);
 			printf("money: %d drachmas\n", v.engine->inventory().money());
+		} else if (!strcmp(word, "give") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
+			v.engine->inventory().add(x, 1);
+			printf("give: item %X\n", x);
+		} else if ((!strcmp(word, "save") || !strcmp(word, "load")) && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
+			const bool ok = word[0] == 's' ? v.saveGame(file) : v.loadGame(file);
+			printf("%s %s: %s\n", word, file, ok ? "done" : "failed");
+		} else if (!strcmp(word, "pack")) {
+			v.openPack();
+			v.printMenu();
+		} else if (!strcmp(word, "use") && sscanf(cmd.c_str(), "%*s %x %d %d", (unsigned *)&item, &x, &y) == 3) {
+			const int said = v.said;
+			const int person = v.personAt(x, y), noun = v.nounAt(x, y);
+			v.takeInHand(item);
+			v.click(x, y, kVerbLook);
+			printf("use %X %d %d: %s %d: %s\n", item, x, y, person >= 0 ? "person" : "noun", person >= 0 ? person : noun,
+			       v.said > said ? (v.lastLine.text + v.recording()).c_str() : "(nothing)");
+			v.held = 0;
+			v.printMenu();
 		} else if (!strcmp(word, "talk")) {
 			if (v.talk()) {
 				const Recorded &line = v.recorded[(v.nextRecorded - 1) % v.recorded.size()];
@@ -1312,6 +1481,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				SetCursor(LoadCursor(NULL, l ? IDC_UPARROW : v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
 				return TRUE;
 			}
+			if (v.held) {
+				SetCursor(LoadCursor(NULL, IDC_CROSS));
+				return TRUE;
+			}
 			const int person = v.personAt(p.x, p.y);
 			if (person >= 0) {
 				const std::string title = "Quest for Glory V - " + (v.people[person].name.empty() ? std::string("someone") : v.people[person].name);
@@ -1343,6 +1516,21 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			v.audible = !v.audible;
 			if (!v.audible)
 				v.silence();
+		} else if (wparam == VK_F5) {
+			printf("save: %s\n", v.saveGame(kSaveFile) ? "done" : "failed");
+		} else if (wparam == VK_F9) {
+			printf("load: %s\n", v.loadGame(kSaveFile) ? "done" : "failed");
+			redraw(hwnd);
+		} else if (wparam == 'I') {
+			if (v.packOpen)
+				v.closeMenu();
+			else
+				v.openPack();
+			redraw(hwnd);
+		} else if (wparam == VK_ESCAPE && v.held) {
+			v.held = 0;
+			v.captionEnd = 0;
+			redraw(hwnd);
 		} else if (wparam == 'S') {
 			g_window.output.muted = !g_window.output.muted;
 		} else if (wparam == 'G') {
