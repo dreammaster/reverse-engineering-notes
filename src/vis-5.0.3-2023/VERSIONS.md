@@ -195,3 +195,14 @@ password of `data.vis` is `TRWqb2ogoAoXJ7` (a narrow string, `tools/find_vis_pas
 `python tools/tbuild.py renderscene.cpp --game 5.0.3`). It needs no change of this tree: `sys_main_menu` draws (77 objects), New Game goes to the first scene `D101` (the tutorial
 text "Use a RIGHT CLICK to look at the hammer and a LEFT CLICK to pick it up") and 1,200 frames with random clicks run. The log has the original's own messages (the failed assertion
 `visLua.cpp:533`, 13 times; `table.cpp:650`). Only the first scene was looked at.
+
+## Boxes and lines take their opacity from `alpha` alone (25 Dec 2026)
+
+`DrawBox()` and `DrawLine()` of both renderers multiplied `alpha` by the top byte of the colour. The fades of the scene changes draw their boxes with the colour 0, so a fade showed one black frame instead of
+fading. Found with The Whispered World (2009) in `src/vis-5.0.1-2017`; corrected here.
+
+- E (`build/nrida/rabbit.asm`): `TGraphicsInterface::DrawBox(rect, colour, alpha)`, the one of four floats and `DrawLine` take red, green and blue from the three low bytes, multiply them by `alpha` and hand `alpha` to the shader
+  as the fourth value; the box of two colours clears the top bytes. `FadeIn` draws with `DrawBox`, and the scripts' `drawBox` passes the colour as it is with `alpha` (1 when not given) beside it. Only
+  `DrawBoxPremultiplied`, which the sprite drawing calls, reads the top byte; this tree has no such function.
+- R (`renderscene`, `RENDER_FADE=3:8000`, from the main menu to the options): the brightness of the shown frames goes 140 -> 0 -> 148 in steps (before, with 1500 ms: one black frame). Anna's Quest and Chains of Satinav
+  were not looked at.

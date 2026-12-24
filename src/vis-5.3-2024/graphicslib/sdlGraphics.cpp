@@ -352,11 +352,14 @@ void TSdlGraphics::Draw(TSpriteHandle *sprite, const wxRect &sourceRect, const F
 	                  mirrored ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
+// The opacity of a box or a line is the argument `alpha` alone, the colour gives only red, green and blue (TGraphicsInterface::DrawBox
+// and DrawLine in the executables of Not Another Weekend and Nine Noir Lives do the same): the fades of the scene changes draw
+// their black boxes with the colour 0.
 void TSdlGraphics::DrawBox(const wxRect &rect, unsigned int color, float alpha) {
 	if (!_renderer)
 		return;
 
-	float a = static_cast<float>((color >> 24) & 0xFF) / 255.0f * alpha;
+	float a = alpha; // (the top byte of the colour is not read: see the comment above DrawBox())
 
 	a = std::max(0.0f, std::min(1.0f, a));
 	float scale = _premultiplied ? a : 1.0f;
@@ -379,7 +382,7 @@ void TSdlGraphics::DrawLine(const wxPoint &from, const wxPoint &to, unsigned int
 	if (!_renderer)
 		return;
 
-	float a = static_cast<float>((color >> 24) & 0xFF) / 255.0f * alpha;
+	float a = alpha; // (the top byte of the colour is not read: see the comment above DrawBox())
 
 	a = std::max(0.0f, std::min(1.0f, a));
 	float scale = _premultiplied ? a : 1.0f;

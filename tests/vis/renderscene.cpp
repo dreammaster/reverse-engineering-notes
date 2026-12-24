@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -15,6 +16,7 @@
 #include "TGAction.h"
 #include "TGScene.h"
 #include "TGCharacter.h"
+#include "TMovie.h"
 #include "graphicslib/softwareGraphics.h"
 #include "soundengine/audioMixer.h"
 #include "vscommon/scripting/command.h"
@@ -52,6 +54,9 @@ int main(int argc, char **argv) {
 	wxString file(getenv("RENDER_FILE") ? getenv("RENDER_FILE") : "data.vis");
 	wxString warning;
 
+	// RENDER_NOMOVIES=1: no movie player, every movie is over at once (a way past the long movies that cannot be skipped)
+	if (getenv("RENDER_NOMOVIES"))
+		g_createMoviePlayer = nullptr;
 	if (!control->PreLoad(file, warning, true))
 		return 1;
 	// the directory of the settings and savegames of the player (a new one for each run: the game starts as it does for a
@@ -213,6 +218,25 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 
+	if (getenv("RENDER_COMMANDS")) {
+		// the script commands the game uses (of every action part, after UpdateVersion()): number, how often, one example
+		std::map<int, std::pair<int, std::string>> used;
+		TVList parts;
+
+		control->GetVisionaire()->GetList(8, parts, false);
+		for (TVisionaireObject *part : parts) {
+			std::pair<int, std::string> &entry = used[part->GetInt(kActionPartCommand)];
+
+			if (entry.first++ == 0)
+				entry.second = static_cast<const char *>(wxString(part->GetName()).mb_str());
+		}
+		for (const auto &entry : used) {
+			printf("command %d used %d times, e.g. '%s'", entry.first, entry.second.first, entry.second.second.c_str());
+			putchar(10);
+		}
+		return 0;
+	}
+
 	if (getenv("RENDER_DUMP")) {
 		std::string wanted = getenv("RENDER_DUMP");
 		TVList scenes;
@@ -245,8 +269,47 @@ int main(int argc, char **argv) {
 
 				TVisObjRef(object).GetLinks(kObjectActions, TypeOrder::kValue1, objectActions);
 				printf("  object '%s' condition %d, %d actions", static_cast<const char *>(wxString(object->GetName()).mb_str()), (int)object->GetInt(kObjectCondition), (int)objectActions.size());
+
+				std::vector<wxPoint> polygon;
+
+				TVisObjRef(object).GetPoints(kObjectPolygon, polygon);
+				// (the parts of a polygon are separated by a point at -10000,-10000)
+				polygon.erase(std::remove_if(polygon.begin(), polygon.end(), [](const wxPoint &point) { return point.x == -10000; }), polygon.end());
+				if (!polygon.empty()) {
+					int left = polygon[0].x, right = polygon[0].x, top = polygon[0].y, bottom = polygon[0].y;
+
+					for (const wxPoint &point : polygon) {
+						left = std::min(left, point.x);
+						right = std::max(right, point.x);
+						top = std::min(top, point.y);
+						bottom = std::max(bottom, point.y);
+					}
+					printf(", area %d,%d - %d,%d", left, top, right, bottom);
+				}
 				putchar(10);
+				for (TVisionaireObject *action : objectActions) {
+					printf("    action '%s' type %d", static_cast<const char *>(wxString(action->GetName()).mb_str()), action->GetInt(kActionExecutionType));
+					putchar(10);
+				}
 			}
+		}
+		// the characters that are in such a scene at the start (the scene of the object they start at)
+		TVList characters;
+
+		control->GetVisionaire()->GetList(0, characters, false);
+		for (TVisionaireObject *character : characters) {
+			TVisObjRef start = TVisObjRef(character).GetLink(kCharacterStartObject);
+			std::string at(static_cast<const char *>(wxString(start.GetParent().GetName()).mb_str()));
+
+			// (RENDER_DUMP=characters lists every one)
+			if (wanted != "characters" && (at.empty() || at.compare(0, wanted.size(), wanted) != 0))
+				continue;
+
+			const wxPoint &position = *start.GetPoint(kObjectPosition);
+
+			printf("character '%s' starts at object '%s' in '%s' at %d,%d", static_cast<const char *>(wxString(character->GetName()).mb_str()),
+			       static_cast<const char *>(wxString(start.GetName()).mb_str()), at.c_str(), position.x, position.y);
+			putchar(10);
 		}
 		return 0;
 	}
@@ -261,7 +324,20 @@ int main(int argc, char **argv) {
 	int swapsLeft = getenv("RENDER_SWAPS") ? atoi(getenv("RENDER_SWAPS")) : 0;
 	int swapNumber = 0;
 
+	// RENDER_SWAPLOG=<frame>: from that frame on, the average brightness of every picture shown is printed (a fade is a dip)
+	int currentFrame = 0;
+	int swapLogFrom = getenv("RENDER_SWAPLOG") ? atoi(getenv("RENDER_SWAPLOG")) : -1;
+
 	backend->SetShownCallback([&](const TSoftwareGraphics &shown) {
+		if (swapLogFrom >= 0 && currentFrame >= swapLogFrom) {
+			const std::vector<uint8_t> &pixels = shown.GetFrame();
+			long long total = 0, count = 0;
+
+			for (size_t i = 0; i + 3 < pixels.size(); i += 4 * 61, count += 3)
+				total += pixels[i] + pixels[i + 1] + pixels[i + 2];
+			printf("swap %d of frame %d: mean %d", swapNumber, currentFrame, (int)(total / (count ? count : 1)));
+			putchar(10);
+		}
 		if (swapsLeft > 0) {
 			swapsLeft--;
 			shown.SavePNG((outDir + "/swap_" + std::to_string(swapNumber) + ".png").c_str(), reduce);
@@ -283,6 +359,7 @@ int main(int argc, char **argv) {
 	control->ExecuteStartingAction();
 
 	for (int frame = 0; frame < frames; frame++) {
+		currentFrame = frame;
 		if (frame == (getenv("RENDER_SCENE_FRAME") ? atoi(getenv("RENDER_SCENE_FRAME")) : 10) && getenv("RENDER_SCENE")) {
 			// goes to the first object of the scene that has this name (the first characters of it)
 			std::string wanted = getenv("RENDER_SCENE");
@@ -310,6 +387,39 @@ int main(int argc, char **argv) {
 				break;
 			}
 		}
+		if (getenv("RENDER_SWEEP")) {
+			// RENDER_SWEEP=start:length - from the frame `start` on, every scene of the game is entered in turn, for `length`
+			// frames each, and a picture of each is written at the end of its time: a way to find scenes that do not load
+			static int start = 0, length = 10;
+			TVList scenes;
+
+			if (frame == 0)
+				sscanf(getenv("RENDER_SWEEP"), "%d:%d", &start, &length);
+			control->GetVisionaire()->GetList(4, scenes, false);
+
+			int index = (frame - start) / length;
+
+			if (frame >= start && index < static_cast<int>(scenes.size())) {
+				TVisObjRef scene(scenes.at(index));
+
+				if ((frame - start) % length == 0) {
+					TVList objects;
+
+					scene.GetLinks(kSceneObjects, TypeOrder::kValue0, objects);
+					printf("sweep: frame %d enters '%s' (%d objects)", frame, static_cast<const char *>(wxString(scene.GetName()).mb_str()), static_cast<int>(objects.size()));
+					putchar(10);
+					fflush(stdout);
+					if (!objects.empty()) {
+						control->GetSceneControl()->ChangeScene(control->GetCurrentCharacter()->GetRef(), TVisObjRef(objects.front()), true, 0);
+						scene.SetValue(kSceneBrightness, 100, TSendEventEnum::kSendEvent);
+					}
+				} else if ((frame - start) % length == length - 1) {
+					printf("sweep: '%s' shows %d drawn", static_cast<const char *>(wxString(control->GetScene()->GetRef().GetName()).mb_str()), backend->GetDrawnCount());
+					putchar(10);
+					backend->SavePNG((outDir + "/sweep_" + std::to_string(index) + ".png").c_str(), 4);
+				}
+			}
+		}
 		if (frame == 3 && getenv("RENDER_GAMEINT")) {
 			// RENDER_GAMEINT=id,id... (hexadecimal ids of fields of the game) prints their integer values
 			std::string ids = getenv("RENDER_GAMEINT");
@@ -323,10 +433,22 @@ int main(int argc, char **argv) {
 				at = (end == std::string::npos) ? ids.size() : end + 1;
 			}
 		}
+		int fadeEffect = 0, fadeDelay = 0, fadeFrame = 20;
+
+		if (getenv("RENDER_FADE"))
+			sscanf(getenv("RENDER_FADE"), "%d:%d:%d", &fadeEffect, &fadeDelay, &fadeFrame);
+		if (frame == fadeFrame && getenv("RENDER_FADE")) {
+			// RENDER_FADE=effect:milliseconds[:frame] sets the transition between scenes at that frame (20 if not given), as
+			// the game's own action part does; a game's scripts may set it again later
+			control->GetVisionaire()->GetGame().SetValue(kGameFadeEffect, fadeEffect, TSendEventEnum::kSendEvent);
+			control->GetVisionaire()->GetGame().SetValue(kGameFadeDelay, fadeDelay, TSendEventEnum::kSendEvent);
+			printf("fade effect %d, %d ms", control->GetVisionaire()->GetGame().GetInt(kGameFadeEffect), control->GetVisionaire()->GetGame().GetInt(kGameFadeDelay));
+			putchar(10);
+		}
 		if (frame == (getenv("RENDER_LUA_FRAME") ? atoi(getenv("RENDER_LUA_FRAME")) : 3) && getenv("RENDER_LUA"))
 			LuaDoString(getenv("RENDER_LUA"), "render");
-		if (frame == 5 && getenv("RENDER_RUN")) {
-			// starts the action with this id
+		if (frame == (getenv("RENDER_RUN_FRAME") ? atoi(getenv("RENDER_RUN_FRAME")) : 5) && getenv("RENDER_RUN")) {
+			// starts the action with this id (in the frame RENDER_RUN_FRAME)
 			TVisObjRef action(control->GetVisionaire()->GetObjectById(TId(atoi(getenv("RENDER_RUN")), 7)));
 
 			printf("running action '%s'\n", static_cast<const char *>(wxString(action.GetName()).mb_str()));
@@ -365,7 +487,7 @@ int main(int argc, char **argv) {
 		if (getenv("RENDER_KEYS")) {
 			// RENDER_KEYS=frame[:code:name],frame... presses and releases a key at those frames: the space key without the
 			// code and name (a title that waits for any key), or the SDL key code and the name SDL gives it (13:Return,
-			// 1073741905:Down, 27:Escape)
+			// 1073741905:Down, 27:Escape; 32:Space:d holds it and 32:Space:u lets go)
 			std::string keys = getenv("RENDER_KEYS");
 			size_t at = 0;
 
@@ -388,15 +510,28 @@ int main(int argc, char **argv) {
 						name = entry.substr(second + 1);
 				}
 
+				// (":d" after the name: the key only goes down and stays held; ":u": it only goes up)
+				char only = 0;
+
+				if (name.size() > 2 && name[name.size() - 2] == ':') {
+					only = name[name.size() - 1];
+					name.resize(name.size() - 2);
+				}
+
 				if (keyFrame == frame) {
 					printf("key %s at frame %d\n", name.c_str(), frame);
-					control->HandleKeyEvent(TKeyboardMessageEnum::kKeyDown, wxString(name.c_str()), code, 0);
-					control->HandleKeyEvent(TKeyboardMessageEnum::kKeyUp, wxString(name.c_str()), code, 0);
+					if (only != 'u')
+						control->HandleKeyEvent(TKeyboardMessageEnum::kKeyDown, wxString(name.c_str()), code, 0);
+					if (only != 'd')
+						control->HandleKeyEvent(TKeyboardMessageEnum::kKeyUp, wxString(name.c_str()), code, 0);
 				}
 			}
 		}
 		if (getenv("RENDER_CLICK")) {
-			// RENDER_CLICK=frame:x:y,frame:x:y... clicks with the left button at the position (of the 1920x1080 frame)
+			// RENDER_CLICK=frame:x:y[:r|:m|:h|:u],frame:x:y... clicks with the left button (":r": the right one; ":m": the
+			// mouse only moves there; ":h": the left button goes down and is held (what the main loop sends after the
+			// game's hold time: a menu that opens on a held button); ":u": the mouse moves there and the held button goes
+			// up) at the position (of the 1920x1080 frame)
 			std::string clicks = getenv("RENDER_CLICK");
 			size_t at = 0;
 
@@ -406,10 +541,17 @@ int main(int argc, char **argv) {
 				if (sscanf(clicks.c_str() + at, "%d:%d:%d%n", &clickFrame, &x, &y, &used) < 3)
 					break;
 				at += used;
+
+				char button = 'l';
+
+				if (at + 1 < clicks.size() && clicks[at] == ':') {
+					button = clicks[at + 1];
+					at += 2;
+				}
 				if (at < clicks.size() && clicks[at] == ',')
 					at++;
 				if (clickFrame == frame) {
-					printf("click %d, %d\n", x, y);
+					printf("click %d, %d (%c)\n", x, y, button);
 					wxPoint point;
 
 					point.x = x;
@@ -418,10 +560,33 @@ int main(int argc, char **argv) {
 					// registerEventHandler("mouseEvent", ...), which is what a menu made in Lua, such as Pillars of the Earth's,
 					// hovers and clicks with, and then HandleMouseMove() or HandleMouseUp() for the game itself)
 					control->ProcessMessage(TMouseMessageEnum::kMove, point);
-					control->ProcessMessage(TMouseMessageEnum::kLeftDown, point);
-					control->ProcessMessage(TMouseMessageEnum::kLeftUp, point);
+					if (button == 'h') {
+						control->ProcessMessage(TMouseMessageEnum::kLeftDown, point);
+						control->ProcessMessage(TMouseMessageEnum::kLeftHold, point);
+					} else if (button == 'u') {
+						control->ProcessMessage(TMouseMessageEnum::kLeftLongClick, point);
+					} else if (button != 'm') {
+						control->ProcessMessage(button == 'r' ? TMouseMessageEnum::kRightDown : TMouseMessageEnum::kLeftDown, point);
+						control->ProcessMessage(button == 'r' ? TMouseMessageEnum::kRightUp : TMouseMessageEnum::kLeftUp, point);
+					}
 				}
 			}
+		}
+		// RENDER_SAVE=frame:slot and RENDER_LOAD=frame:slot save the game in that slot and load it again
+		for (const char *variable : {"RENDER_SAVE", "RENDER_LOAD"}) {
+			int at = 0, slot = 0;
+
+			if (!getenv(variable) || sscanf(getenv(variable), "%d:%d", &at, &slot) != 2 || at != frame)
+				continue;
+			if (variable[7] == 'S') {
+				control->SaveGame(slot);
+				printf("saved in slot %d at frame %d", slot, frame);
+			} else {
+				bool loaded = control->LoadGame(slot);
+
+				printf("load of slot %d at frame %d: %s", slot, frame, loaded ? "done" : "failed");
+			}
+			putchar(10);
 		}
 		if (control->IsVideoPlaying()) {
 			// (the main loop only runs the movie while one plays; without a player it ends at once)
@@ -453,7 +618,10 @@ int main(int argc, char **argv) {
 		control->Update();
 		control->Draw(true);
 
-		if (getenv("RENDER_RUNNING") && frame % every == every - 1) {
+		// (RENDER_RUNNING=1: with each picture; a frame number above 1: also in each of the 40 frames from that one on)
+		int runningFrom = getenv("RENDER_RUNNING") ? atoi(getenv("RENDER_RUNNING")) : 0;
+
+		if (getenv("RENDER_RUNNING") && (frame % every == every - 1 || (runningFrom > 1 && frame >= runningFrom && frame < runningFrom + 40))) {
 			std::list<wxString> lines;
 
 			TGAction::PrintRunningActions(lines);
@@ -467,6 +635,22 @@ int main(int argc, char **argv) {
 
 			printf("frame %d: brightness %.2f, scene '%s', %d drawn -> %s\n", frame + 1, scene ? scene->GetBrightness() : -1.0f, scene ? static_cast<const char *>(scene->GetRef().GetName().mb_str()) : "(none)", backend->GetDrawnCount(), name.c_str());
 			backend->SavePNG(name.c_str(), reduce);
+			if (getenv("RENDER_POS") && control->GetCurrentCharacter()) {
+				// RENDER_POS=1: where the current character is, the command it has in hand and what it carries
+				TVisObjRef character = control->GetCurrentCharacter()->GetRef();
+				const wxPoint &at = *character.GetPoint(kCharacterPosition);
+
+				printf("character at %d,%d, command '%s'", at.x, at.y,
+				       static_cast<const char *>(wxString(character.GetLink(kCharacterActiveCommand).GetName()).mb_str()));
+				putchar(10);
+				TVList items;
+
+				character.GetLinks(kCharacterItems, TypeOrder::kValue1, items);
+				printf("items:");
+				for (TVisionaireObject *item : items)
+					printf(" '%s'", static_cast<const char *>(wxString(item->GetName()).mb_str()));
+				putchar(10);
+			}
 		}
 		wxMilliSleep(16);
 	}

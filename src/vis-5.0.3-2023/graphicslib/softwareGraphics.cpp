@@ -200,6 +200,9 @@ void TSoftwareGraphics::DrawWithLightMap(TSpriteHandle *sprite, const wxRect &so
 	Draw(sprite, sourceRect, destRect, alpha, mirrored, white, -1, 0.0f, wxPoint{-1, -1}, 1.0f, 1.0f, 0);
 }
 
+// The opacity of a box or a line is the argument `alpha` alone, the colour gives only red, green and blue (TGraphicsInterface::DrawBox
+// and DrawLine in the Night of the Rabbit's executable do the same): the fades of the scene changes draw their black boxes with
+// the colour 0.
 void TSoftwareGraphics::DrawBox(const wxRect &rect, unsigned int color, float alpha) {
 	if (!_rendering) {
 		_drawn++;
@@ -207,7 +210,7 @@ void TSoftwareGraphics::DrawBox(const wxRect &rect, unsigned int color, float al
 		return;
 	}
 
-	float a = (float)((color >> 24) & 0xFF) / 255.0f * alpha;
+	float a = alpha; // (the top byte of the colour is not read: see the comment above DrawBox())
 	float r = (float)(color & 0xFF) / 255.0f * a;
 	float g = (float)((color >> 8) & 0xFF) / 255.0f * a;
 	float b = (float)((color >> 16) & 0xFF) / 255.0f * a;
@@ -227,7 +230,7 @@ void TSoftwareGraphics::DrawLine(const wxPoint &from, const wxPoint &to, unsigne
 		return;
 	}
 
-	float a = (float)((color >> 24) & 0xFF) / 255.0f * alpha;
+	float a = alpha; // (the top byte of the colour is not read: see the comment above DrawBox())
 	float r = (float)(color & 0xFF) / 255.0f * a;
 	float g = (float)((color >> 8) & 0xFF) / 255.0f * a;
 	float b = (float)((color >> 16) & 0xFF) / 255.0f * a;

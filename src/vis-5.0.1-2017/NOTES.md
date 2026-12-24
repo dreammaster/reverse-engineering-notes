@@ -3948,8 +3948,10 @@ and haptics were not tried (no device), the savegame screenshots (`CaptureScreen
 `TGraphicsOGL::Draw` (asm 716179-716230) gives the shader the uniform "color" from the bytes 0, 1 and 2 of the colour, each divided by 255 and
 multiplied by the alpha argument; the top byte is never read. The data keeps the colours of fonts as 00RRGGBB (the inactive dialog font of Rufus
 is 00ABAFB1, the active one FFFFFFFF), so a backend that multiplies the alpha by the top byte draws all of that text invisible: the lines of a
-dialog showed only under the mouse. TSdlGraphics and TSoftwareGraphics use the alpha argument only. (DrawBox and DrawLine do use the top byte:
-their colour is the whole of what they draw, as the fades of the effects use them.)
+dialog showed only under the mouse. TSdlGraphics and TSoftwareGraphics use the alpha argument only, for DrawBox and DrawLine too. (A note here said that those two use the
+top byte; they do not: `TGraphicsOGL::DrawBox` and `DrawLine` take red, green and blue from the colour and the opacity from the argument,
+in both Deponia executables. With the top byte in it, the black boxes of the fades, colour 0, were drawn with no opacity: a fade out and in
+was one black frame. Found with The Whispered World of 2009, 25 Dec 2026.)
 
 ## The cursor and the text of the action line over an object (found by the standalone player)
 

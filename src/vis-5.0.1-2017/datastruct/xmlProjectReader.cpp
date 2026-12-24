@@ -5,6 +5,7 @@
 
 #include "Diagnostics.h"
 #include <EventHandler.h>
+#include "AppGlobals.h"
 #include "LoadSaveProgressEvent.h"
 #include "TMemoryBuffer.h"
 #include "TSignalData.h"
@@ -237,7 +238,9 @@ static void openTable(XmlNode *node, int nr, UserData *ud) {
 	// (the first table has to be the Loadings, any other is read over; a second pass leaves the Loadings alone)
 	bool readTable;
 
-	if (previous == -1)
+	if (g_engineBuild == EngineBuild::k2009)
+		readTable = true; // (its project has the Fonts first and the Loadings further down, and it is read only once)
+	else if (previous == -1)
 		readTable = table == 0x15;
 	else
 		readTable = !(ud->loadingType == 1 && table == 0x15);

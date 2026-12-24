@@ -4,6 +4,7 @@
 
 #include "Diagnostics.h"
 #include <EventHandler.h>
+#include "AppGlobals.h"
 #include "LoadSaveProgressEvent.h"
 #include "TXMLNames.h"
 #include "datastruct/xmlProjectReader.h"
@@ -987,6 +988,14 @@ bool TVisionaire::Load(const wxFileName &file, const wxString &extra, eSaveGame 
 	TVedFile ved;
 	if (!TComposedFileManager::Open(ved, file))
 		return false;
+
+	// (the build of 2009, known once the container is open, reads its project once (TVisionaireGame::LoadDataGame()), so the
+	// first read is the whole one: the parents and the order of the links are set up, and the fields of older formats
+	// stay for UpdateVersion())
+	if (g_engineBuild == EngineBuild::k2009 && type == TLoadingTypeEnum::kValue0) {
+		type = TLoadingTypeEnum::kValue2;
+		loadType = (int)type;
+	}
 
 	ved.CheckBinary();
 	ved.SetSaveGame(isSaveGame);

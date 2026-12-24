@@ -39,6 +39,20 @@ namespace {
 // std::string>>::push_back()'s own inlined codegen exactly.
 wxCriticalSection EngineEventLock;
 std::vector<std::pair<std::string, std::string>> EngineEvents;
+
+/**
+ * EngineBuild::k2009: the key codes of The Whispered World's data are those of SDL 1.2, which gives the arrows 273 to 276
+ * and F1 to F12 282 to 293. The other keys its actions use have the same codes in SDL 2.
+ */
+int keyCodeFromSdl12(int code) {
+	static const int kArrows[] = { SDLK_UP, SDLK_DOWN, SDLK_RIGHT, SDLK_LEFT };
+
+	if (code >= 273 && code <= 276)
+		return kArrows[code - 273];
+	if (code >= 282 && code <= 293)
+		return SDLK_F1 + (code - 282);
+	return code;
+}
 }  // namespace
 
 TTimer TGameControl::s_stopTime;
@@ -128,7 +142,9 @@ bool TGameControl::Update() {
 	TGAction::ContinueRunningActions(false);
 
 	debugger.BeginArea(ProfileArea::kValue4, "DeleteActions", -1);
-	TGAction::DeleteFinishedActions();
+	// (EngineBuild::k2009: the finished actions stay while a change of scene is under way, as in sub_4474A0 of The Whispered World)
+	if (g_engineBuild != EngineBuild::k2009 || !_ownedSceneControl.FadingToNewScene())
+		TGAction::DeleteFinishedActions();
 	debugger.EndArea(ProfileArea::kValue4, -1);
 
 	if (!EngineUpdatePaused)
@@ -2227,6 +2243,11 @@ void TGameControl::InitGameActions() {
 		TVisObjRef actionRef(object);
 		int keyCode = actionRef.GetInt(kActionExecutionType);
 
+		if (g_engineBuild == EngineBuild::k2009) {
+			const int release = (keyCode >= 10000 && keyCode < 1000000) ? 10000 : 0;
+			keyCode = release + keyCodeFromSdl12(keyCode - release);
+		}
+
 		// The message of the action: kControllerButtonHit if it is a
 		// controller-button pseudo-code, else kKeyDown; or, if (keyCode - 10000)
 		// names a valid key/button instead, kControllerButtonRelease/kKeyUp.
@@ -2524,6 +2545,13 @@ void TGameControl::HandleKeyEvent(TKeyboardMessageEnum msg, const wxString &key,
 		return;
 	if (_console.HandleKeyEvent(msg, key, a, b))
 		return;
+
+	// (EngineBuild::k2009: the plus and minus keys of the number pad are those of the main keys, as in the event loop of
+	// The Whispered World, sub_450F20)
+	if (g_engineBuild == EngineBuild::k2009 && a == SDLK_KP_PLUS)
+		a = '+';
+	else if (g_engineBuild == EngineBuild::k2009 && a == SDLK_KP_MINUS)
+		a = '-';
 
 	// Confirmed (asm lines 471068-471230): each function registered for the keys is called with the message, the name
 	// of the key (the text given for the messages 3 and 6, the name SDL has for the key code otherwise), the key code

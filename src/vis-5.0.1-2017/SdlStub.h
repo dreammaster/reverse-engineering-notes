@@ -243,6 +243,8 @@ constexpr Sint32 SDLK_RIGHT = 79 | SDLK_SCANCODE_MASK;
 constexpr Sint32 SDLK_LEFT = 80 | SDLK_SCANCODE_MASK;
 constexpr Sint32 SDLK_DOWN = 81 | SDLK_SCANCODE_MASK;
 constexpr Sint32 SDLK_UP = 82 | SDLK_SCANCODE_MASK;
+constexpr Sint32 SDLK_KP_MINUS = 86 | SDLK_SCANCODE_MASK;
+constexpr Sint32 SDLK_KP_PLUS = 87 | SDLK_SCANCODE_MASK;
 
 // The events that the commands of the scripts make (real SDL2 values and layouts).
 constexpr Uint32 SDL_KEYDOWN = 0x300u;

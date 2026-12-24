@@ -130,3 +130,13 @@ The libraries that the executable carries (from `strings`, to be checked against
 Spine, libcurl, Lua, Opus, Ogg/Vorbis, WebP, libpng, and FFmpeg as shared libraries in `libs64` (libavcodec 56, libavformat 56, libavutil 54, libswscale 3, libswresample 1: the movies as in
 Deponia 1) with libwebm. The tree has Opus, Vorbis, WebP, FreeType, HarfBuzz and Box2D; it has nothing yet of Assimp (3D models), antlr4, curl, or Spine's runtime beyond the notes (`grep -ri spine`).
 That is the list to work through for this build (the note of 4 Dec 2026 says: for a build without symbols every library is to be implemented, not only those the first scenes use).
+
+## Boxes and lines take their opacity from `alpha` alone (25 Dec 2026)
+
+`DrawBox()` and `DrawLine()` of both renderers multiplied `alpha` by the top byte of the colour. The fades of the scene changes draw their boxes with the colour 0, so a fade showed one black frame instead of
+fading. Found with The Whispered World (2009) in `src/vis-5.0.1-2017`; corrected here.
+
+- E (`build/naw53/visplayer_naw.asm` and `build/nn53/visplayer_nn.asm`): `TGraphicsInterface::DrawBox(rect, colour, alpha)` (and Nine Noir Lives' one with a matrix), the one of four floats and `DrawLine` take red, green and
+  blue from the three low bytes, and `alpha` is the opacity; the box of two colours clears the top bytes. `FadeIn` draws with `DrawBox` and the colour 0. Only the sprite drawing calls `DrawBoxPremultiplied`.
+- R (`renderscene` on Not Another Weekend, `RENDER_FADE=3:8000:59 RENDER_SWEEP=30:30`): the brightness of the shown frames goes 130 -> 0 -> 144 in steps (before: one black frame). The game's scripts set the fade
+  themselves, hence the frame in `RENDER_FADE`. Dude, Where Is My Beer? (stripped) was not looked at.

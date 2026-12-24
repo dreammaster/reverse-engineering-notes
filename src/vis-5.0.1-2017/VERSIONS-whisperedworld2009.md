@@ -29,6 +29,8 @@ carry into it.)
 | The XML project: the entry is compressed as a whole (flag 1), so it is inflated before it is parsed | `datastruct/xmlProjectReader.cpp`, `TFile::GetUncompressedLength` |
 | `T<id>` of 52 and up is the id + 48 | `TXMLNames.cpp` |
 | The project is read once (a second read of the XML tables would duplicate the objects); `UpdateVersion` is given the version of the first read | `gameControl.cpp` `PreLoad` (`g_projectVersion`), `visionaireGame.cpp` `LoadDataGame` |
+| **That one read is a whole one** (`type` all, not the preload): without it the parents were never set up (every character had no scene, so Ben and Grandpa were nowhere), the links were never sorted (**the parts of every action ran in the order of the file**) and the fields of older formats were dropped before `UpdateVersion` read them (the 5 "empty field" lines; the game's "holding the left button" action was then thrown away, so there was no verb menu) (24 Dec 2026) | `datastruct/visionaire.cpp` `Load` |
+| Every table is read, whatever comes first: the project starts with the **Fonts** (table 3), which the first-table rule (Loadings) skipped, so no subtitles were drawn (24 Dec 2026) | `datastruct/xmlProjectReader.cpp` `openTable` |
 | `fixa6` read the sound of a text language with the wrong accessor (a path, not a string): 26,245 "Cannot find field" lines, and no sound; `fix99` reads two fields that the files of that age do not have | `visionaireGameUpgrade.cpp` |
 | The Lua globals `T<id>` (the ids of the 2009 build) for the fields | `vscommon/scripting/luaGlobals.cpp` `SetField` |
 | **PNG pictures** (libpng is not linked: the decoder of `src/vis-5.3-2024/TPicturePNG.cpp`, which is the same code, with the header decryption of this tree's WebP reader) | `TPicturePNG.cpp`, `TPictureFormat.h`; test `pngtest` |
@@ -59,14 +61,49 @@ the bytes `29 02 54 61` (`OggS` XORed with `fe32af6405d4c825`).
   `sub_4369E0` and cleared at its end) and its `FadeIn` (`sub_5452F0`) updates the game as well (signal 0x100C, which calls the virtual `Update()` of the game control, `sub_4474A0`, which continues the running actions), so it cannot have run the
   action in a fade: `TGameControl::Load` now shows the scene **without the fade** under `k2009` (a WORKAROUND in `gameControl.cpp`: that the 2009 load has no fade is the explanation that fits, it was not read from its `Load()`). The other
   way, to let "Change scene" run during the fade (tried), also reaches `1001_wagen` but changes scenes inside the change of scene.
-- The 2009 `Update()` (`sub_4474A0`) calls the continuing of the actions without a condition and the deleting of the finished ones only when the scene control is not fading (`sub_408470`, `sub_408270`); this tree's `Update()` deletes them always (not looked at).
+- The 2009 `Update()` (`sub_4474A0`) calls the continuing of the actions without a condition and the deleting of the finished ones only when the scene control is not fading (`sub_408470`, `sub_408270`; E). `Update()` does the same under `k2009`
+  now (25 Dec 2026).
 - The picture is drawn 1024x768 at the top left of the 1920x1080 test frame (the game's own window size), not scaled to the frame.
 - A run of `renderscene` leaves `userdata_local` (autosave) in the game's folder; delete it between runs: with the old autosave a run starts from the state it had.
 
+## The first chapter's start, played (24 Dec 2026, R; movies off with `RENDER_NOMOVIES=1`)
+
+- New Game: the wake-up cutscene `cutscene_C01` in `1001_wagen` (all its lines, spoken and subtitled; about 270 frames of the test player, during which input does nothing).
+- **The verb menu** opens on a held left button (the game's "holding" action, 49, shows the interface "Sadwick - Interface": eye, hand, mouth); releasing on a symbol runs it. The eye on the door: Sadwick walks over and comments. The hand opens the door. **A right click opens the inventory.**
+- The exit is active only while the door is open (condition `Tür_offen`; the clickable part is the strip below the open door). Through it: `cutscene_C07`, the scene **`1003_platz`**, `cutscene_C06` (Ben and Grandpa are there).
+- **A dialog with choices**: the mouth on Ben: his lines, Sadwick's, and four choices on the scroll at the bottom.
+- **Save and load** (slot 3 in the same run): the position of the character and the state of the door come back.
+- Test recipe (frames as counted by `renderscene`, from the game folder, `GAME_PASSW=VSADV3PL`):
+  `RENDER_CLICK=150:540:450,450:150:350:m,470:150:350:h,520:173:363:m,550:173:363:u,750:110:645:m,770:110:645,1220:585:450:m,1250:585:450:h,1330:563:463:m,1360:563:463:u`.
+  `:h` holds the left button (the message the main loop sends after the game's hold time of 150 ms), `:u` releases it, `:m` only moves, `:r` is the right button. The menu and the walks run on the wall clock, so leave a margin between the steps.
+- Harness options added for this: `RENDER_NOMOVIES`, `RENDER_POS`, `RENDER_SAVE=frame:slot`, `RENDER_LOAD=frame:slot`, `RENDER_RUNNING=frame` (the running actions in each of 40 frames), `RENDER_DUMP` (object areas, the characters' start scenes), `RENDER_COMMANDS` (the script commands the game uses), `RENDER_SWEEP=frame:length` (every scene in turn).
+- Script commands: of those the project uses only 6 (End If, a marker) and 130 ("keep the scene in memory", a hint for loading) have no handler.
+- **All 79 scenes** can be entered and draw their picture (`RENDER_SWEEP=10:8`, one run): no asserts, no empty fields, no missing files. The pictures were looked at, not played. The sweep jumps from scene to scene, so what one scene's actions leave behind
+  (the German text of the dice scene) stays over the ones after it.
+- The engine tests (14 of them, `containertest` ... `datatest`) pass with these changes; both changes apply to `k2009` only.
+- "Invalid polygon for object" in the log is harmless: 527 of the project's 1,912 object polygons end with a separator, which the check counts as a last part with no points (one polygon really has a part of fewer than 3 points). The polygons are built the same.
+
+## Items, Spot's menu, the map, fades, menus and keys (25 Dec 2026, R; movies off unless said)
+
+- **Items**: the bear claw is picked up (hand), is listed in the inventory, goes on the cursor with a left click, and used on the stove Sadwick comments and keeps it. Combining items was not tried.
+- **Spot's menu**: with Spot in the party (`1003_platz`, set up by the title screen's developer action 7605), pointing at the top right corner unrolls the scroll with its form icons; a click on the fire icon turns Spot into fire and the menu rolls up. The
+  other forms were not tried.
+- **The map** (`1004_map`): the Autumn Forest with two destinations, their names on hover, a click travels (`cutscene_C05a`, then `1015_ufer`). Leaving `1003_platz` by the map's exit first runs `cutscene_C08a` (Ben calls Sadwick back), as the data says.
+  Of the developer actions, 7608 (the map) does nothing from the title screen; it works when run in a loaded game.
+- **Fades**: they drew black for one frame instead of fading. `DrawBox()` and `DrawLine()` multiplied their alpha by the top byte of the colour, and a fade's colour is 0. The originals take only red, green and blue from the colour (E:
+  `Deponia_Linux.asm` and `Deponia4_Linux.asm`, `TGraphicsOGL::DrawBox` / `DrawLine`); corrected in both renderers, for every build. The effect 3 ("fade out and in") steps down to black and up again.
+- **Menus**: Options (subtitles and voices switches, which turn the other on rather than leave both off; the three volume sliders), Continue Game, the Save screen (a click on a slot writes `savegame00.dat`), and Load from the title screen (the slot shows its
+  picture and date, and the game comes back).
+- **The F-keys and arrow keys did not work** (by the code, D; the letter keys have the same codes in both and matched already): the shortcuts are actions of the data (execution type: the key code, plus 10000 for its release) with the **key codes of SDL 1.2** (arrows 273 to 276, F1 to F12 282 to 293), and the tree matches SDL 2's. Under `k2009`
+  `InitGameActions()` translates them, and the number pad's plus and minus count as the main ones (E: `sub_450F20`, the event loop). Tried after that: Escape, Space (markers on the objects while held), T (voices only), F1, F5, F8, F9 and F12 (quick save
+  and load bring the character back), M (all volumes to zero), -, Q ("Quit Game?"), Up and Down (the save slots move by one: the scroll step of the two screens is -1, so Up goes to later slots). Not tried: +, Enter, the period, H.
+- **The windowed player** (`SDL=1 tools/build.sh 5.0.1-2017`) starts the game, plays the logo movies and draws the title screen (seen in pictures of its window). It only updates while its window has the focus, so it was not clicked through by a script, and it
+  was run with `-ns`: **its sound is unheard**. From the game's folder, with `C:\mingw64\bin` on the path: `vis-5.0.1-2017_sdl.exe -w -p VSADV3PL data.vis`. It writes its saves to `userdata\` there.
+- Harness options added: `RENDER_RUN_FRAME=n` (the frame of `RENDER_RUN`), `RENDER_SWAPLOG=frame` (the brightness of every shown frame), `RENDER_FADE=effect:ms`, `:d` and `:u` after a key of `RENDER_KEYS` (held, let go), and `RENDER_POS` also lists what the
+  character carries.
+
 ## Not done / not known
 
-- Only a few steps of a play-through: see "What plays past the intro" above. The dialogs, the other scenes, the savegames and the inventory have not been seen.
-- The log still has 5 `TDataGroup::GetValue: empty field` with `value for int is NULL` (some int field with no value; not looked at), and "Invalid polygon for object" for eleven objects of the water and fire rooms (`wasser`, `normal`, `feuer` ... of one scene; why is not looked at).
-- The action commands of the 2009 build (`eIndividualAction`, `eActivateStandardCommand` ... the five constants that only this build has) are not looked at; nor is how the 2009 build decides what a script command means (the project is
-  version 0x7F, so `UpdateVersion` applies the fixes up to 0xBA; that they give what the 2009 engine did is not known).
-- The savegames, the options (`config.ini`), the subtitles and the other languages of the movies (the 2009 files have one audio track).
+- Past the start of chapter 1 the puzzles and later chapters are untried (their scenes draw, see the sweep above).
+- Whether `UpdateVersion`'s fixes (the project is version 0x7F, so those up to 0xBA apply) give what the 2009 engine did is not known. The five Lua constants that only this build has (`eIndividualAction`, `eActivateStandardCommand` ...) are not looked at.
+- `config.ini` of the game's folder (the options of the original's launcher), and the other languages of the movies (the 2009 files have one audio track).
