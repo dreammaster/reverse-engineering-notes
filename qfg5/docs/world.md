@@ -6,7 +6,7 @@
 keeps one list of objects for each room number, with:
 
 * 163 pictures (`QG2DObject`),
-* 91 characters and actors, named from message trees,
+* 72 characters, named from message trees, and 19 items lying in rooms,
 * 41 plain objects holding a number,
 * the stock of the other owners: `AddItem(id, count, owner)` with owners 2 to 10, apart from what the hero carries (owner 0).
 
@@ -17,7 +17,7 @@ the pictures, the characters and the stock. One item of the stock depends on a w
 
 ## Characters
 
-91 characters belong to the world: townsfolk, spectators, invaders, the creatures of the sea floor. Each has an id, a model, the number of the
+72 characters belong to the world: townsfolk, spectators, invaders, the creatures of the sea floor. Each has an id, a model, the number of the
 entry point it stands at (`QGCharacter` slot +0x34 of its second vtable stores it where a position goes, and the position is taken from the
 navigation data when the room is entered) and a name from a message tree. A room never makes these; it looks them up and gives them their lines.
 
