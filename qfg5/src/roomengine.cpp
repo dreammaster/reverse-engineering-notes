@@ -64,7 +64,7 @@ bool RoomEngine::testsResult(uint32_t a) const {
 }
 
 RoomEngine::RoomEngine(RoomClient *client) : _client(client), _world(0), _game(0), _app(0), _config(0), _hero(0), _player(0), _talk(0), _currentRoom(0), _view(0), _scene(0),
-	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0) {
+	_room(0), _number(0), _contextTree(0), _inputLocks(0), _heroEntry(-1), _menuTree(0), _clock(0), _nextId(1000), _menuFn(0), _menuSerial(0), _shop(0) {
 	newGame();
 }
 
@@ -349,6 +349,8 @@ void RoomEngine::leaveRoom() {
 	_later.clear();
 	_sequences.clear();
 	_choices.clear();
+	_shops.clear();
+	_shop = 0;
 	_exits.clear();
 	for (size_t i = 0; i < _objects.size(); i++)
 		engineFree(_objects[i]);
@@ -656,6 +658,7 @@ void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
 		choices.push_back(c);
 	}
 	_choices = choices;
+	_shop = 0;
 	_menuTree = tree;
 	_menuFn = fn;
 	_menuSerial++;
@@ -664,6 +667,10 @@ void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
 void RoomEngine::choose(size_t index) {
 	if (index >= _choices.size())
 		return;
+	if (_shop) {
+		trade(index);   // the last row is past the wares: it closes the window
+		return;
+	}
 	const RoomDialogChoice c = _choices[index];
 	const int tree = _menuTree;
 	const uint32_t fn = _menuFn, serial = _menuSerial;
@@ -1169,6 +1176,8 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		if (offset == 0x10)
 			return trap(kVmFunction, 0);
 		break;
+	case kVmMenuDlg:
+		return shopCall(offset, self, a);
 	case kVmSound:
 		return soundCall(offset, self, a, n);
 	case kVmNodeSub:
@@ -1500,8 +1509,12 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		return o;
 	}
 	// further factories: pages, interface elements and other objects nothing is done with yet
-	case 0x80:    // NewMenuDlg(mode, owner): an item list, not modelled
-		return make(kVmMenuDlg, 0x100);
+	case 0x80: {  // NewMenuDlg(buying, owner): a shop window
+		const uint32_t o = make(kVmMenuDlg, 0x100);
+		const ShopDialog shop = {a[0] != 0, std::vector<Ware>(), 0, 0};
+		_shops[o] = shop;
+		return o;
+	}
 	case 0x54:
 	case 0x68:
 	case 0x6C:

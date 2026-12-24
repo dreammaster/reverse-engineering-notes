@@ -6,7 +6,7 @@
 // inventory are kept from room to room. Of the graphics the views carry themselves, the looping patches (water, fires, torches, flags) are
 // animated and water ripples.
 // Click a character to look at or talk to them (C hides them). Talking can open a conversation menu: click a choice; a click elsewhere or
-// Escape drops the menu. While a room holds the input for a scene, clicks do nothing.
+// Escape drops the menu. Shops list their wares the same way; G gives the hero 100 drachmas to try them with. While a room holds the input for a scene, clicks do nothing.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue). The rooms' sound effects and the music are played; S turns all sound off and on.
 //
@@ -19,7 +19,8 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops),
+// "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
@@ -1154,6 +1155,9 @@ bool runScript(Viewer &v, const std::string &script) {
 			for (uint32_t id : v.engine->playingSounds())
 				printf(" %u%s", id, v.trees->sound(id) ? "" : " (missing)");
 			printf("; %zu mixer channels\n", v.mixer.playingCount());
+		} else if (!strcmp(word, "money") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
+			v.engine->inventory().add(Inventory::kDrachmas, x);
+			printf("money: %d drachmas\n", v.engine->inventory().money());
 		} else if (!strcmp(word, "talk")) {
 			if (v.talk()) {
 				const Recorded &line = v.recorded[(v.nextRecorded - 1) % v.recorded.size()];
@@ -1338,6 +1342,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				v.silence();
 		} else if (wparam == 'S') {
 			g_window.output.muted = !g_window.output.muted;
+		} else if (wparam == 'G') {
+			v.engine->inventory().add(Inventory::kDrachmas, 100);   // to try the shops with
+			printf("money: %d drachmas\n", v.engine->inventory().money());
 		} else if (wparam == 'M') {
 			if (v.openMap())
 				redraw(hwnd);

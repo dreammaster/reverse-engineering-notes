@@ -50,7 +50,7 @@ talks, the arrow keys or dragging turn, Page Up / Page Down change the view, C h
 and lists every way out with a number, the number keys take them (also those the hero cannot yet get to), Backspace goes back. Exits to the
 world map (or the M key) show it: click a location to go there, or a landmark to read about it. T plays the next recorded line of the room
 (character dialogue, with its caption; V turns the voice off). The game has no recordings for almost all look and act descriptions. The
-rooms' sound effects and the music are played; S turns all sound off.
+rooms' sound effects and the music are played; S turns all sound off. Shops list their wares as a menu; G hands the hero 100 drachmas to try them.
 
 ```powershell
 build\vmcheck "D:\GOG Games\Quest for Glory 5\DATA"    # run every room and report faults

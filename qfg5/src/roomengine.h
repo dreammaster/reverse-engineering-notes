@@ -6,7 +6,7 @@
  * story flags the rooms keep in QGGame are simply there the next time a room looks. enterRoom() loads a room DLL and gives it a fresh Game (the
  * room's world); what it creates is released by leaveRoom().
  *
- * What is not modelled: the hero's walking (the hero is simply there), combat, trading, and the hero's statistics (every test of the hero answers as for a
+ * What is not modelled: the hero's walking (the hero is simply there), combat, and the hero's statistics (every test of the hero answers as for a
  * fighter). Sounds are not placed in the room: each is heard at the volume the room sets, wherever it comes from.
  */
 #ifndef QFG5_ROOMENGINE_H
@@ -126,9 +126,8 @@ public:
 		return _choices;
 	}
 	void choose(size_t index);
-	void closeMenu() {
-		_choices.clear();
-	}
+	/// Drop the conversation menu or shop window.
+	void closeMenu();
 	/// The room change asked for since the last call, if any.
 	bool takeExit(RoomExitRequest *exit);
 	/// Entry point the hero was last sent to by the room, -1 none since the last call.
@@ -168,6 +167,14 @@ private:
 	};
 	struct NodeCallback {
 		uint32_t fn, arg;
+	};
+	struct Ware {
+		int item, price, count, aux;     ///< count -1: as many as are wanted
+	};
+	struct ShopDialog {
+		bool buying;
+		std::vector<Ware> wares;
+		uint32_t fn, arg;                ///< called when it is closed
 	};
 	struct SoundState {
 		uint32_t id, next;                   ///< resource, and the one chained after it
@@ -211,6 +218,9 @@ private:
 	std::vector<Later> _later;
 	std::vector<Sequence> _sequences;
 	std::vector<RoomDialogChoice> _choices;
+	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
+	uint32_t _shop;                          ///< the one that is open, 0 none
+	std::vector<size_t> _shopRows;           ///< the ware of each of its choices
 	std::vector<RoomExitRequest> _exits;
 	std::map<std::vector<int>, int> _cursors;   ///< message sequence cursors, kept from world to world
 	Inventory _inventory;
@@ -257,6 +267,11 @@ private:
 
 	uint32_t random(uint32_t n);
 	uint32_t jitter(uint32_t spec);
+
+	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);
+	std::string itemName(int item);
+	void listShop();
+	void trade(size_t row);
 
 	uint32_t newSound(uint32_t id);
 	uint32_t soundCall(int offset, uint32_t self, const uint32_t *a, int n);
