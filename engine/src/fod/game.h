@@ -41,6 +41,11 @@ public:
 	void ending(int n) override;
 	void showPortrait(int pictureId) override;
 	void hidePortrait() override;
+	void openShop(int pictureId, const std::string &name) override;
+	void closeShop() override;
+	int shopMenu(const std::string &cash, int member) override;
+	int shopPick(const std::string &cash, int member, const ShopList &list, int &top) override;
+	void shopMessage(const std::string &text, int member) override;
 	Combat::Outcome runFight(Combat &cb, bool useMaxRange);   // portraits up while Combat::run plays
 	void showCombatPortraits(const std::vector<int> &pictureIds);
 	void sound(int n) override;
@@ -109,6 +114,17 @@ private:
 	Screen _portraitCanvas;
 	bool loadPortrait(int pictureId, int ox, int oy);
 	std::string _npcName;          // shown under the portrait during a conversation
+	int _npcPicture = -1;
+	// what the shop screen is showing (KEH window10 and window7)
+	struct ShopView {
+		bool open = false;
+		std::string name, cash, message;
+		bool menu = false;
+		const ShopList *list = nullptr;
+		int top = 0, member = 0;
+	};
+	ShopView _shop;
+	void drawShop();
 	bool _npcMode = false;         // a monster conversation is open (KEH npcDialogMode)
 };
 

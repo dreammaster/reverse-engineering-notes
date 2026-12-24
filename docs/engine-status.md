@@ -46,8 +46,11 @@ fodrun fod/game savesim ours.png R        # our engine from the same save with t
 
 Keys are `scancode<<8 | ascii` in hex for `fodemu` (4800 up, 5000 down, 4b00 left, 4d00 right). In VGA, the start screen
 and one step in each direction from the shipped save match pixel for pixel, as does the first conversation (Ignatz Krebs) and the screen after it; where
-pages differ it is only the portrait's animation frame. Nothing else has been compared yet. Shop and service screens
-still use the old layout, although KEH opens them with the same routines.
+pages differ it is only the portrait's animation frame. Nothing else has been compared yet. Shop and service screens match
+too: entering, the buy, sell and service lists, a purchase, a sale, both refusals tried and leaving. Not compared: a list
+of more than eight items, switching member with F1-F5, the equipped and jammed marks, and messages too long for one line
+(ours wraps them by words; the wrap point is not checked against KEH). To start the original next to a shop, copy the game
+directory and change the map position (DISK1-3 offsets 0x0A/0x0C, map number at 0x12 + the byte at 0x30).
 
 Video modes in this copy of the game: `FOD.EXE` draws in CGA, Tandy, EGA (640x200) and VGA. `KEH.EXE` has drawing
 routines for Tandy, EGA and VGA only; its table gives mode 0 (CGA) the EGA routine, so in the emulator nothing appears

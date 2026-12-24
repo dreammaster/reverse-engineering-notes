@@ -58,7 +58,12 @@ Game::Game(const GameData &data, const Assets &assets, Platform &platform, Disk1
 void Game::redraw() {
 	// a conversation has a screen of its own, with the party's status below the portrait and the text
 	const bool talking = _npcMode && !_combatView && _portraits.size() == 1 && !_rosterActive && !_sheetActive;
-	if (talking) renderEncounterScreen(_screen, _assets, _w);
+	if (_shop.open) { drawShop(); _platform.present(_screen); return; }
+	if (talking) {
+		int first = 0;
+		while (first + 1 < _w.partyCount() && World::conState(_w.party(first)) >= 1) ++first;
+		renderEncounterScreen(_screen, _assets, _w, first);
+	}
 	else if (_rosterActive) drawRoster(_screen, _assets, _w);
 	else if (_sheetActive && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
 	else if (_welcome) renderMainScreen(_screen, _assets, _w, {"Welcome to the beautiful island", "of Florida!"});
@@ -182,7 +187,109 @@ void Game::beginEncounter(int monsterIndex) {
 	if (size_t(monsterIndex) >= _w.map->monsters().size()) return;
 	const Monster &m = _w.map->monsters()[size_t(monsterIndex)];
 	_npcName = m.name();
-	showPortrait(m.raw[0x63]);
+	_npcPicture = m.raw[0x63];
+	showPortrait(_npcPicture);
+}
+
+// ---------------------------------------------------------------- shop and service screens
+void Game::openShop(int pictureId, const std::string &name) {
+	_dialogOpen = false;
+	showPortrait(pictureId);
+	_shop = ShopView{};
+	_shop.open = true;
+	_shop.name = name;
+}
+
+void Game::closeShop() {
+	_shop = ShopView{};
+	hidePortrait();
+	if (_npcMode && _npcPicture >= 0) showPortrait(_npcPicture);
+}
+
+void Game::drawShop() {
+	renderEncounterScreen(_screen, _assets, _w, _shop.member);
+	for (const Portrait &p : _portraits)
+		for (int y = 0; y < 96; ++y)
+			for (int x = 0; x < 96; ++x) _screen.put(p.ox + x, p.oy + y, _portraitCanvas.get(p.ox + x, p.oy + y));
+	drawPortraitName(_screen, _assets, _shop.name);
+	// window10 (rows 14-17): a message, or the cash line and the menu
+	auto centred = [&](int row, const std::string &t) {
+		drawTextAt(_screen, _assets, std::max(0, (40 - int(t.size())) / 2) * 8, (14 + row) * 8, t);
+	};
+	if (!_shop.message.empty()) {
+		if (_shop.message.size() < 39) centred(1, _shop.message);
+		else {   // longer messages start at the left and wrap by words
+			std::string rest = _shop.message;
+			for (int row = 1; !rest.empty() && row < 4; ++row) {
+				size_t cut = rest.size() <= 40 ? rest.size() : rest.rfind(' ', 40);
+				if (cut == std::string::npos || cut == 0) cut = 40;
+				drawTextAt(_screen, _assets, 0, (14 + row) * 8, rest.substr(0, cut));
+				rest.erase(0, std::min(rest.size(), cut + 1));
+			}
+		}
+	} else if (!_shop.cash.empty()) {
+		centred(_shop.menu ? 0 : 1, _shop.cash);
+		if (_shop.menu) centred(2, "B)uy    S)ell    L)eave");
+	}
+	// window7: the list beside the portrait
+	const ShopList *l = _shop.list;
+	if (!l) return;
+	const int wx = 14, wy = 1, count = int(l->rows.size()), top = _shop.top, shown = std::min(8, count - top);
+	if (count > 8) drawGlyph(_screen, _assets, wx * 8, wy * 8, top == 0 ? 0x19 : top + shown >= count ? 0x18 : 0x1A);
+	int col = 2, row = 0;
+	for (char c : l->title) {
+		if (c == '\r') { col = 0; ++row; continue; }
+		drawGlyph(_screen, _assets, (wx + col++) * 8, (wy + row) * 8, uint8_t(c));
+	}
+	for (int i = 0; i < shown; ++i) {
+		const std::string &t = l->rows[size_t(top + i)];
+		const std::string number = std::to_string(i + 1) + ">";
+		const bool inverse = size_t(top + i) < l->inverse.size() && l->inverse[size_t(top + i)];
+		const size_t plain = l->equippedColumn ? 1 : 0;   // the marker is never highlighted
+		drawText(_screen, _assets, wx, wy + l->firstRow + i, number + t.substr(0, plain));
+		drawText(_screen, _assets, wx + 2 + int(plain), wy + l->firstRow + i, t.substr(plain), inverse);
+	}
+}
+
+int Game::shopMenu(const std::string &cash, int member) {
+	_shop.cash = cash;
+	_shop.member = member;
+	_shop.menu = true;
+	_shop.list = nullptr;
+	return readKey();
+}
+
+int Game::shopPick(const std::string &cash, int member, const ShopList &list, int &top) {
+	const int count = int(list.rows.size());
+	if (top >= count) top = std::max(0, top - 8);
+	_shop.cash = cash;
+	_shop.member = member;
+	_shop.menu = false;
+	for (;;) {
+		_shop.list = &list;
+		_shop.top = top;
+		const int k = readKey();
+		int pick = -100;
+		if (k >= '1' && k <= '8' && top + (k - '1') < count) pick = top + (k - '1');
+		else if (k == 0xFD && top >= 8) top -= 8;
+		else if (k == 0xFC && top + 8 < count) top += 8;
+		else if (k >= 0x3B && k <= 0x3F) pick = shopFKey(k - 0x3B);
+		else if (k == 0xFF || _quit) pick = kShopCancel;
+		if (pick == -100) continue;
+		if (pick == kShopCancel) _shop.list = nullptr, _shop.cash.clear();
+		return pick;   // the list stays on screen behind a message
+	}
+}
+
+void Game::shopMessage(const std::string &text, int member) {
+	_shop.member = member;
+	_shop.message = text;
+	redraw();
+	const int k = nextKey();   // any key
+	if (k < 0) _quit = true;
+	_shop.message.clear();
+	_shop.cash.clear();
+	redraw();
 }
 
 int Game::pickFromList(const std::string &title, const std::vector<std::string> &items) {

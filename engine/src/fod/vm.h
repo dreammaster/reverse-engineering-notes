@@ -9,6 +9,17 @@ enum EventClass { kEvEnter = 0, kEvUseItem = 3, kEvSkill = 4, kEvMonster = 6, kE
 
 // Key codes returned by Host::readKey (KEH getKeypress): ASCII upper-case, F1-F5 = 0x3B..0x3F,
 // cursor keys 0xFD up / 0xFC down / 0xFB left / 0xFA right, ESC 0xFF, Enter/Space 0xFE.
+// One page-able list of a shop or service screen (KEH listMenuSelect).
+struct ShopList {
+	std::string title;               // drawn from column 2 of the list window; '\r' returns to column 0
+	std::vector<std::string> rows;   // without the "1>" numbering
+	std::vector<bool> inverse;       // rows to highlight (jammed weapons), may be empty
+	int firstRow = 3;                // window row of the first entry
+	bool equippedColumn = false;     // rows start with a '*' / ' ' marker
+};
+constexpr int kShopCancel = -1;
+inline int shopFKey(int n) { return -2 - n; }   // F1..F5 pressed in a list: n = 0..4
+
 class Host {
 public:
 	virtual ~Host() = default;
@@ -30,6 +41,14 @@ public:
 	// monster conversations (KEH npcDialogMode)
 	virtual void showPortrait(int /*pictureId*/) {}              // KANI picture set shown beside the dialog (shops, NPCs)
 	virtual void hidePortrait() {}
+	// shop and service screens (KEH showShopHeader .. restoreAfterShop); the defaults are for console hosts
+	virtual void openShop(int pictureId, const std::string &name) { showPortrait(pictureId); print("\r" + name + "\r"); }
+	virtual void closeShop() { hidePortrait(); }
+	virtual int shopMenu(const std::string &cash, int /*member*/) { showMenu(cash + "\rB)uy    S)ell    L)eave", false); return readKey(); }
+	virtual int shopPick(const std::string &cash, int /*member*/, const ShopList &list, int & /*top*/) {
+		return pickFromList(cash + "\r" + list.title, list.rows);
+	}
+	virtual void shopMessage(const std::string &text, int /*member*/) { message(text); }
 	virtual void beginEncounter(int /*monsterIndex*/) {}
 	virtual void useCommandInCombat(int /*slot*/) {}           // combat commands 0Ah/0Bh: use skill/item/weapon on the party cell
 	virtual bool npcMode() const { return false; }
