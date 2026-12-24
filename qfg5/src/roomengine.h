@@ -20,6 +20,7 @@
 #include "music.h"
 #include "roomvm.h"
 #include <map>
+#include <set>
 #include <memory>
 #include <set>
 #include <string>
@@ -335,6 +336,9 @@ private:
 	bool movePicture(uint32_t object, int frame, uint32_t sound, int soundDelayMs, uint32_t script, uint32_t atom);
 	void updatePictures();
 	void addWorldStock();
+	void addWorldPeople();
+	void rememberDeath(uint32_t object);
+	std::set<int> _fallen;                           ///< the world's characters that are dead
 	std::vector<RoomPerson> _people;
 	std::map<uint32_t, int> _trees;          ///< tree object to number
 	std::map<int, uint32_t> _treeObjects;

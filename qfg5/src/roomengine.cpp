@@ -170,6 +170,7 @@ void RoomEngine::newGame() {
 	_heroTickMs = 0;
 	_heroName.clear();
 	_pictureFrames.clear();
+	_fallen.clear();
 	memset(_worn, 0, sizeof _worn);
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
@@ -232,7 +233,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(9);
+	put(10);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -278,6 +279,9 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		put((uint32_t)p.first);
 		put((uint32_t)p.second);
 	}
+	put((uint32_t)_fallen.size());
+	for (int id : _fallen)
+		put((uint32_t)id);
 	return out;
 }
 
@@ -295,7 +299,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 9)
+	if (magic != 0x53354751 || version < 5 || version > 10)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -336,6 +340,9 @@ const uint32_t magic = get(), version = get();
 		const int id = (int)get();
 		pictures[id] = (int)get();
 	}
+	std::set<int> fallen;
+	for (uint32_t i = 0, n = version >= 10 ? get() : 0; i < n && ok; i++)
+		fallen.insert((int)get());
 	if (!ok)
 		return false;
 	newGame();
@@ -348,6 +355,7 @@ const uint32_t magic = get(), version = get();
 		inventory.setStock(_inventory.stock());   // saved before the others had their stock
 	_inventory = inventory;
 	_pictureFrames = pictures;
+	_fallen = fallen;
 	memcpy(_worn, worn, sizeof _worn);
 	_poison = poison;
 	_poisonDose = poisonDose;
@@ -387,6 +395,7 @@ bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *wo
 		return false;
 	}
 	write32(_currentRoom + 0x14, _room);
+	addWorldPeople();
 	call(method(_room, 2), _room, 1, restoring ? 1 : 0);
 	showView();
 	return true;

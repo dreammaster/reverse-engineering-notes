@@ -3,8 +3,8 @@
 
 QGWorldMgr's builder (0x4D8830) is one long run of constructor calls. This runs it under the unicorn
 emulator with the constructors replaced by recorders, and writes what it made to src/world_data.inc:
-the pictures rooms move (QG2DObject) and the stock the new game puts in the inventory. No game text is
-recorded. Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
+the pictures rooms move (QG2DObject), the characters standing in rooms and the stock the new game puts
+in the inventory. No game text is recorded. Usage: python tools/worlddata.py [-v] (QFG5_EXE names the executable).
 """
 import os, struct, sys
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe
 
 BUILDER = 0x4D8830
+NAMES_TREE = 10             # QGTalkMgr's own tree (+0xC68)
 STACK, HEAP, HOOKS, STOP = 0x10000000, 0x20000000, 0x30000000, 0x30000FF0
 
 mu = Uc(UC_ARCH_X86, UC_MODE_32)
@@ -202,6 +203,15 @@ def main():
         f.write("static const WorldPicture kWorldPictures[] = {\n")
         for p in sorted(pics):
             f.write("\t{%d, %d, %d, %d, %d, %d},\n" % p)
+        f.write("};\n\n")
+        # characters: the model, the entry point they stand at and where their name is (message tree, noun, verb, cond, seq)
+        f.write("// {room, id, model, entry, tree, noun, verb, cond, seq}\n")
+        f.write("static const WorldPerson kWorldPeople[] = {\n")
+        for p in sorted((p for p in people if p["kind"] == "character"), key=lambda p: (p["room"], p["a1"])):
+            # a few are named by a word in the program itself, which is not recorded
+            tree, noun, verb, cond, seq = p["name"] if isinstance(p["name"], tuple) else (-1, 0, 0, 0, 0)
+            f.write("\t{%d, %d, %d, %d, %d, %d, %d, %d, %d},\n" %
+                    (p["room"], p["a1"], p["a2"], p["tree"], max(tree, -1) or NAMES_TREE, noun, verb, cond, seq))
         f.write("};\n\n// {owner, item, count}\n")
         f.write("static const WorldStock kWorldStock[] = {\n")
         for (owner, item), count in sorted(totals.items()):

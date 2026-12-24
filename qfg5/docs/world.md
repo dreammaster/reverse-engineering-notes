@@ -13,7 +13,17 @@ keeps one list of objects for each room number, with:
 Saves hold the whole world. A room finds an object with `WorldLookup(room, id)` (QGGame slot +0).
 
 `tools/worlddata.py` runs the function under the unicorn emulator with its constructors replaced by recorders and writes `src/world_data.inc`:
-the pictures and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
+the pictures, the characters and the stock. One item of the stock depends on a word of the player object (18AF1 or 18AFB, owner 2); the table has the first.
+
+## Characters
+
+91 characters belong to the world: townsfolk, spectators, invaders, the creatures of the sea floor. Each has an id, a model, the number of the
+entry point it stands at (`QGCharacter` slot +0x34 of its second vtable stores it where a position goes, and the position is taken from the
+navigation data when the room is entered) and a name from a message tree. A room never makes these; it looks them up and gives them their lines.
+
+The port makes them on entering the room, before the room's code runs. One that is killed stays dead (saved from state version 10 on). That is
+the port's reading of a persistent world; it has not been checked against the original. The actors the same function adds with
+`QGWorldMgr_NewActor` are items lying in rooms (their second number is an item id); the port does not show them.
 
 ## Pictures
 

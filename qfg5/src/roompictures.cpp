@@ -3,6 +3,7 @@
  * its sub-frames until a room moves it. The world builder of a new game (0x4D8830) makes them all; tools/worlddata.py records what it makes.
  * A room finds one with WorldLookup and either sets its frame (slot +0x3C) or has it play up or down to a frame, with a sound (slot +0x38), which may start a little later.
  */
+#include "qgm.h"
 #include "roomengine.h"
 #include <algorithm>
 #include <stdlib.h>
@@ -11,6 +12,9 @@ namespace {
 
 struct WorldPicture {
 	int room, id, graphic, views, frame, heading;
+};
+struct WorldPerson {
+	int room, id, model, entry, tree, noun, verb, cond, seq;
 };
 struct WorldStock {
 	int owner, item, count;
@@ -33,6 +37,33 @@ uint32_t graphicOf(const WorldPicture &p, int view) {
 }
 
 } // End of anonymous namespace
+
+/* The characters the world builder put in the room: they stand at their entry points when it is entered, before its code looks them up. */
+void RoomEngine::addWorldPeople() {
+	for (const WorldPerson &w : kWorldPeople) {
+		if (w.room != _number || _fallen.count(w.id))
+			continue;
+		const uint32_t o = newPerson((uint32_t)w.id, w.model, 0, w.entry, 0);
+		const QgmTree *t = w.tree > 0 ? _client->tree(w.tree) : 0;
+		const QgmNode *node = t ? qgmFind(*t, w.noun, w.verb, w.cond, w.seq) : 0;
+		if (!node)
+			continue;
+		if (RoomPerson *person = personAt(o)) {
+			person->name = node->text;
+			writeString(o + 0xC0, person->name.substr(0, 31));
+		}
+	}
+}
+
+/* One of them that has been killed does not come back. */
+void RoomEngine::rememberDeath(uint32_t object) {
+	const RoomPerson *p = personAt(object);
+	if (!p)
+		return;
+	for (const WorldPerson &w : kWorldPeople)
+		if (w.room == _number && (uint32_t)w.id == p->id)
+			_fallen.insert(w.id);
+}
 
 void RoomEngine::addWorldStock() {
 	for (const WorldStock &s : kWorldStock)
