@@ -198,6 +198,14 @@ private:
 	int _journalPage;                // 0: closed
 	uint32_t _book = Game::kJournalBook;      // the book in the viewer
 	bool _journalPending;            // the journal was just picked up: the next click opens it
+	enum JournalEdit { kNoEdit, kFind, kNote, kNotFound };     // the box that is being typed into
+	JournalEdit _edit = kNoEdit;
+	std::string _editText, _sought;
+	int _found = 0;                  // the record the last Find showed, 0 for none
+	bool _inNotes = false;           // the Notes tab has been taken (Index goes back)
+	void journalTab(int x, int y);
+	bool journalType(int key);
+	void findStep(int dir);
 	Screen::JournalArt _journalArt;
 	bool _journalArtLoaded;
 	Legend::Font _font102;

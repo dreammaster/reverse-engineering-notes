@@ -283,6 +283,14 @@ int main(int argc, char **argv) {
 			int k;
 			while (is >> k)
 				answers.push_back(k);
+		} else if (op == "book") {         // book: opens the journal
+			ui.openBook(Shannara::Game::kJournalBook);
+		} else if (op == "type") {         // type TEXT: the keys of TEXT, then Enter
+			std::string text;
+			std::getline(is >> std::ws, text);
+			for (size_t i = 0; i < text.size(); i++)
+				ui.keyPressed((unsigned char)text[i]);
+			ui.keyPressed(13);
 		} else if (op == "key") {          // key C|NUMBER: a key of the main screen (menus)
 			std::string tok;
 			is >> tok;

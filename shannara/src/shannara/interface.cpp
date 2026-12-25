@@ -418,6 +418,11 @@ void Interface::pointerClicked(int x, int y) {
 		return;
 	}
 	if (journalOpen()) {
+		if (_edit != kNoEdit) {
+			if (_edit == kNotFound)
+				_edit = kNoEdit;
+			return;
+		}
 		const int pages = (int)_game.rd16(_game.rd32(0xC6688) + 2);
 		bool link = false;
 		for (size_t i = 0; i < _journalLinks.size() && !link; i++)
@@ -435,15 +440,13 @@ void Interface::pointerClicked(int x, int y) {
 				_journalPage--;
 			else
 				closeJournal();
-		} else if (journal && x >= 478 && x < 510 && y >= 53 && y < 79)
-			journalKey('-');                    // (the arrow tabs above and below Find)
-		else if (journal && x >= 478 && x < 510 && y >= 156 && y < 183)
-			journalKey('+');
+		} else if (journal && x >= 480 && x < 632)
+			journalTab(x, y);
 		else if (rows && x < rightEnd) {
 			if (_journalPage < pages)
 				_journalPage++;
 		} else if (!journal || x < 478)
-			closeJournal();                     // (outside the book; the journal's other tabs, not written, keep it open)
+			closeJournal();                     // (outside the book)
 		return;
 	}
 	if (x >= 545 && x < 635 && y >= 385 && y < 475 && (int16_t)_game.rd16(0xA7E54) == 48) {
@@ -580,7 +583,15 @@ void Interface::runRoutine(const std::function<void()> &routine) {
 }
 
 bool Interface::keyPressed(int key) {
-	if (_cutActive || dialogActive() || journalOpen())
+	if (journalOpen()) {
+		if (_edit != kNoEdit)
+			return journalType(key);
+		if (key != '+' && key != '-')
+			return false;
+		journalKey(key);
+		return true;
+	}
+	if (_cutActive || dialogActive())
 		return false;
 	if (key >= 0x147 && key <= 0x151 && _game.onMap()) {        // the arrows and the keypad walk the party
 		mapStep([this, key]() { _game.mapKey(key); });
@@ -617,6 +628,9 @@ void Interface::closeJournal() {
 	if (!journalOpen())
 		return;
 	_journalPage = 0;
+	_edit = kNoEdit;
+	_found = 0;
+	_inNotes = false;
 	if (_book != Game::kJournalBook) {
 		_book = Game::kJournalBook;
 		_game.wr32(0xC6688, _game.rd32(_book + 0x16));
@@ -688,6 +702,73 @@ std::vector<Screen::JournalText> Interface::journalEntries(int page) {
 	return out;
 }
 
+// The journal's right side (sub_73C60's regions, sub_741E4): the tabs at x 480..510 - the arrow before, Find, the arrow after, Notes, Index - and the feather, which writes a note.
+void Interface::journalTab(int x, int y) {
+	if (x >= 510) {
+		if (y >= 35 && y < 313) {
+			_edit = kNote;
+			_editText.clear();
+		}
+		return;
+	}
+	if (y >= 51 && y < 80)
+		findStep(-1);
+	else if (y >= 80 && y < 156) {
+		_edit = kFind;
+		_editText.clear();
+	} else if (y >= 156 && y < 184)
+		findStep(1);
+	else if (y >= 304 && y < 380 && !_inNotes) {
+		_inNotes = true;
+		if (const int page = _game.journalPageOf((int)_game.journal_find_entry_(0xE7, 0)))
+			_journalPage = page;
+	} else if (y >= 380 && y < 452 && _inNotes) {
+		_inNotes = false;
+		if (const int page = _game.journalPageOf((int)_game.journal_find_entry_(1, 0)))
+			_journalPage = page;
+	}
+}
+
+void Interface::findStep(int dir) {
+	if (!_found)
+		return;
+	if (const int r = _game.journalSearch(_sought, _found, dir)) {
+		_found = r;
+		if (const int page = _game.journalPageOf(r))
+			_journalPage = page;
+	}
+}
+
+// A key for the box being typed into (sub_762A8: Enter takes the words, Escape leaves them).
+bool Interface::journalType(int key) {
+	if (_edit == kNotFound) {
+		_edit = kNoEdit;
+		return true;
+	}
+	if (key == 27)
+		_edit = kNoEdit;
+	else if (key == 8) {
+		if (!_editText.empty())
+			_editText.erase(_editText.size() - 1);
+	} else if (key == 13) {
+		if (_editText.empty())
+			_edit = kNoEdit;
+		else if (_edit == kNote) {
+			_edit = kNoEdit;
+			if (const int page = _game.journalAddNote(_editText))
+				_journalPage = page;
+		} else {
+			_sought = _editText;
+			_found = _game.journalSearch(_sought, 0, 1);
+			_edit = _found ? kNoEdit : kNotFound;
+			if (const int page = _game.journalPageOf(_found))
+				_journalPage = page;
+		}
+	} else if (key >= 32 && key < 127 && _editText.size() < (_edit == kFind ? 13u : 247u))
+		_editText += (char)key;
+	return true;
+}
+
 void Interface::journalKey(int ch) {
 	if (!journalOpen())
 		return;
@@ -720,6 +801,11 @@ bool Interface::render(Screen &screen) {
 		Common::Bytes opening;
 		const bool haveOpening = _pics.file("1910.FLC", opening);
 		screen.showJournalPage(_journalArt, _font102, entries, _journalPage, haveOpening && !_journalArt.bare ? &opening : NULL);
+		if (_edit != kNoEdit) {                     // (SHAN007 entries 27 and 28; where sub_75334 and sub_75CB0 put their windows)
+			const bool note = _edit == kNote;
+			if (const Legend::PicImage *box = _pics.get(note ? 0x071C : 0x071B))
+				screen.drawJournalEntry(*box, _font102, note ? 150 : 474, note ? 124 : 86, note ? 270 : 139, _editText, _edit == kNotFound ? "Not found..." : "");
+		}
 		return true;
 	}
 	if (dialogActive() && !_dialogWait && _dialog[_dialogPos].narration)

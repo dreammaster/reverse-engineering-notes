@@ -132,6 +132,45 @@ int Game::journalRender(int idx, int page, uint32_t pen) {
 
 static const int kFileFields[6] = {2, 10, 12, 14, 16, 18};      // the words of a record that the journal file holds
 
+// A note's record at `idx`, which becomes the last but the end marker.
+void Game::journalNoteRecord(int idx, const std::string &text) {
+	const uint32_t rec = journalRec(idx);
+	for (uint32_t i = 0; i < 22; i++)
+		wr8(rec + i, 0);
+	wr16(rec, 0xE7);
+	wr16(rec + 2, (uint32_t)idx + 0x14);
+	wr32(rec + 4, 0x88000000u | (uint32_t)_notes.size());
+	wr16(rec + 18, 2);
+	wr16(journalRec(idx + 1) + 2, 0xFFFF);
+	_notes.push_back(text);
+}
+
+int Game::journalAddNote(const std::string &text) {
+	const int head = (int)journal_find_entry_(0xE7, 0);
+	if (!head || _notes.size() >= 100)
+		return 0;
+	int idx = head;
+	while (rd16(journalRec(idx) + 2) != 0xFFFF)
+		idx++;
+	journalNoteRecord(idx, text);
+	journal_add_entry_((uint32_t)idx + 0x14, 0, 0);
+	return journalPageOf(idx);
+}
+
+int Game::journalSearch(const std::string &what, int from, int dir) {
+	auto lower = [](std::string s) {
+		for (size_t i = 0; i < s.size(); i++)
+			if (s[i] >= 'A' && s[i] <= 'Z')
+				s[i] = (char)(s[i] + 32);
+		return s;
+	};
+	const std::string w = lower(what);
+	for (int i = from + dir; i > 0 && rd16(journalRec(i) + 2) != 0xFFFF; i += dir)
+		if ((rd16(journalRec(i) + 18) & 1) && lower(str(rd32(journalRec(i) + 4))).find(w) != std::string::npos)
+			return i;
+	return 0;
+}
+
 std::vector<byte> Game::saveJournal() {
 	std::vector<byte> out;
 	for (int i = 0; i < 2000; i++) {
@@ -143,6 +182,16 @@ std::vector<byte> Game::saveJournal() {
 		if (rd16(journalRec(i) + 2) == 0xFFFF)
 			break;
 	}
+	// after the table the notes' words: how many, then each with its length
+	if (!_notes.empty()) {
+		out.push_back((byte)_notes.size());
+		out.push_back(0);
+		for (size_t n = 0; n < _notes.size(); n++) {
+			out.push_back((byte)_notes[n].size());
+			out.push_back((byte)(_notes[n].size() >> 8));
+			out.insert(out.end(), _notes[n].begin(), _notes[n].end());
+		}
+	}
 	return out;
 }
 
@@ -152,6 +201,24 @@ bool Game::loadJournal(const std::vector<byte> &data) {
 		records++;
 	if (12 * records + 12 > data.size())
 		return false;
+	// the notes of the present journal go, those of the file take their place
+	const int head = (int)journal_find_entry_(0xE7, 0);
+	if (head && !_notes.empty())
+		wr16(journalRec(head + 1) + 2, 0xFFFF);
+	_notes.clear();
+	size_t at = 12 * records + 12;
+	if (head && at + 2 <= data.size()) {
+		const size_t count = data[at] | (data[at + 1] << 8);
+		at += 2;
+		for (size_t n = 0; n < count && at + 2 <= data.size(); n++) {
+			const size_t len = data[at] | (data[at + 1] << 8);
+			at += 2;
+			if (at + len > data.size())
+				break;
+			journalNoteRecord(head + 1 + (int)n, std::string(data.begin() + at, data.begin() + at + len));
+			at += len;
+		}
+	}
 	for (size_t i = 0; i <= records; i++) {
 		const uint32_t rec = journalRec((int)i);
 		for (int f = 0; f < 6; f++) {
@@ -163,7 +230,11 @@ bool Game::loadJournal(const std::vector<byte> &data) {
 		}
 	}
 	wr16(kPen, 0);
-	const int page = journalRender((int)journal_find_entry_(1, 0), 1, kPen);
+	int page = journalRender((int)journal_find_entry_(1, 0), 1, kPen);
+	if (!_notes.empty()) {                  // (their pages follow the journal's, sub_73F80)
+		wr16(kPen, 0);
+		page = journalRender(head, page, kPen);
+	}
 	wr16(rd32(0xC6688) + 2, (uint32_t)page);
 	return true;
 }
@@ -183,7 +254,11 @@ uint32_t Game::journal_add_entries_(uint32_t, uint32_t s) {
 	for (uint32_t a = s; (int16_t)rd32(a) != 0; a += 4)
 		journalMark((int16_t)rd32(a));
 	wr16(kPen, 0);
-	const int page = journalRender((int)journal_find_entry_(1, 0), 1, kPen);
+	int page = journalRender((int)journal_find_entry_(1, 0), 1, kPen);
+	if (!_notes.empty()) {
+		wr16(kPen, 0);
+		page = journalRender((int)journal_find_entry_(0xE7, 0), page, kPen);
+	}
 	wr16(rd32(0xC6688) + 2, (uint32_t)page);
 	return 0;
 }

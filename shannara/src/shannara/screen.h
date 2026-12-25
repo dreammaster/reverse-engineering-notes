@@ -103,6 +103,8 @@ public:
 	void showJournalPage(const JournalArt &art, const Legend::Font &font, const std::vector<JournalText> &entries, int pageNumber, const Common::Bytes *opening = NULL);
 	/** The Find box (click on the feather; SHAN007 entry 28, 302x154 at its own position 133,109) with the text caret: a 1 pixel wide, 13 pixel high bar of colour 251 at (150,124). */
 	void drawJournalFind(const Legend::PicImage &box);
+	/** A box of the journal being typed into: the picture, the words from (x, y) wrapped at `width`, and the caret after them; `below` is a message in red under them. */
+	void drawJournalEntry(const Legend::PicImage &box, const Legend::Font &font, int x, int y, int width, const std::string &text, const std::string &below);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawJournalBook(const JournalArt &art);

@@ -245,6 +245,8 @@ std::string Game::str(uint32_t v) {
 		return _messages.string((size_t)((v >> 16) & 0xFF), (size_t)(v & 0xFFFF));
 	if ((v & 0xC0000000u) == 0x80000000u) {
 		size_t i = v & 0x3FFFFFFFu;
+		if (i >= 0x08000000u)
+			return i - 0x08000000u < _notes.size() ? _notes[i - 0x08000000u] : std::string("(null)");
 		return i < _strings.size() ? _strings[i] : std::string("(null)");
 	}
 	std::string s;

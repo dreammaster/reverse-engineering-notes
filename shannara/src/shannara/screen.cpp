@@ -307,6 +307,34 @@ void Screen::drawJournalFind(const Legend::PicImage &box) {
 		_s.put(150, y, 251);
 }
 
+void Screen::drawJournalEntry(const Legend::PicImage &box, const Legend::Font &font, int x, int y, int width, const std::string &text, const std::string &below) {
+	drawPicture(box, box.x, box.y);
+	size_t at = 0;
+	int line = y;
+	std::string part;
+	while (true) {
+		size_t end = at, last = at;
+		while (end < text.size() && font.textWidth(text.substr(at, end + 1 - at)) <= width) {
+			if (text[end] == ' ')
+				last = end + 1;
+			end++;
+		}
+		if (end < text.size() && last > at)
+			end = last;
+		part = text.substr(at, end - at);
+		font.drawText(_s, x, line, part, 0);
+		at = end;
+		if (at >= text.size())
+			break;
+		line += 13;
+	}
+	const int caret = x + font.textWidth(part);
+	for (int yy = line; yy < line + 13; yy++)
+		_s.put(caret, yy, 251);
+	if (!below.empty())
+		font.drawText(_s, x + 1, y + 48, below, 254);
+}
+
 void Screen::showFullPicture(const Legend::PicImage &pic) {
 	if (pic.hasPalette) {
 		_s.setPalette(pic.palette);

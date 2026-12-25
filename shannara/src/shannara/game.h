@@ -309,6 +309,12 @@ public:
 	bool loadJournal(const std::vector<byte> &data);
 	int journalRender(int idx, int page, uint32_t pen);
 	int journalHeight(const std::string &text) const;
+	/** A note the player wrote (sub_75C14): a record of its own under "Player Notes" (entry 0E7h). Returns its page, 0 if it cannot be added. */
+	int journalAddNote(const std::string &text);
+	/** Find (sub_75480 and the arrows): the next record in direction `dir` from `from` that the player has seen and whose text holds `what`, whatever the case; 0 for none. */
+	int journalSearch(const std::string &what, int from, int dir);
+	/** The page a record stands on, 0 if it has none. */
+	int journalPageOf(int idx) { return idx ? (int)(rd16(journalRec(idx) + 18) >> 2) : 0; }
 	uint32_t journalRec(int idx) { return rd32(0xC6688) + (uint32_t)idx * 22u; }
 	/* The books read with the journal's viewer. A book's descriptor (kJournalBook is the journal's): word 0 the picture of the open book, 0x16 its table of entries. */
 	static const uint32_t kJournalBook = 0xC9260;
@@ -591,6 +597,8 @@ private:
 	std::map<int, ObjectHandler> _objectHandlers;
 	std::map<int, VerbHandler> _verbDefaults;
 	VerbHandler _commonCheck;
+	std::vector<std::string> _notes;          // the player's journal notes (handles 0x88000000 | n)
+	void journalNoteRecord(int idx, const std::string &text);
 	std::vector<std::string> _output;
 	std::map<uint32_t, byte> _scratch;
 	std::vector<std::string> _strings;
