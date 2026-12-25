@@ -131,7 +131,8 @@ All the art is stored in 16 colours and every mode shows the same pixels, so a m
 | CGA | `FOD.EXE` only: each colour is a 2x2 dither of black/cyan/magenta/grey (palette 1) | that dither on every screen |
 
 Compared in Tandy, EGA and VGA: the title, creator menu, profession list, creation screen, full party, map and character
-sheet. Other screens go through the same mapping and were not captured in Tandy or EGA.
+sheet, and every list and level-up screen under "Member menus and level-up" and "Loot, ammo and roster lists" (same
+results as VGA). Other screens go through the same mapping and were not captured in Tandy or EGA.
 
 CGA differences from the original, both deliberate:
 
