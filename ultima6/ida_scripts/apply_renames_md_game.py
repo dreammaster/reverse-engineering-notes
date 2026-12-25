@@ -29,6 +29,7 @@ FUNCTIONS = [
     (0x20A4F, "can_actor_move_to", 'may the actor step on the square (terrain, then the things on it)'),
     (0x2B99B, "thing_on_screen", 'is the thing within the part of the map that is shown'),
     (0x507F3, "dream_squares_faster", 'the animation of the terrain 0x6F goes twice as fast ("...faster!")'),
+    (0x2CAAD, "clear_temporaries", "temporary creatures and things go; with a place, those farther than twenty squares from it"),
     (0x30435, "set_background_sound", 'the repeating effect of the surroundings: starts, stops or restarts it'),
     (0x3058D, "door_sound", 'sound effect 19 five times: an automatic door moving'),
     (0x2CFE2, "move_actor_to_place", 'puts a person on a square (the party coming out somewhere)'),

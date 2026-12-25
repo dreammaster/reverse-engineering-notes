@@ -46961,7 +46961,7 @@ loc_257B1:                              ; CODE XREF: sub_2561C+190↑j
                 and     ax, 3FFh
                 push    ax
                 push    word_41130
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     ax, [bp+var_8]
                 mov     word_40DEE, ax
                 mov     word_40DF0, di
@@ -47908,7 +47908,7 @@ loc_25EEB:                              ; CODE XREF: teleport_pad+14E↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     byte_41153, 6
                 mov     word_40EA0, 1
 
@@ -52458,7 +52458,7 @@ loc_2805C:                              ; CODE XREF: step_on_square+16B↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     bx, si
                 shl     bx, 1
                 mov     al, [bx+54BBh]
@@ -62462,7 +62462,7 @@ remove_creature endp
 
 ; Attributes: bp-based frame
 
-sub_2CAAD       proc far                ; CODE XREF: sub_2561C+1BD↑P
+clear_temporaries proc far              ; CODE XREF: sub_2561C+1BD↑P
                                         ; teleport_pad+25B↑P ...
 
 var_A           = word ptr -0Ah
@@ -62485,12 +62485,12 @@ arg_4           = word ptr  0Ah
                 and     [bp+arg_4], ax
                 and     [bp+arg_2], ax
 
-loc_2CAC4:                              ; CODE XREF: sub_2CAAD+C↑j
+loc_2CAC4:                              ; CODE XREF: clear_temporaries+C↑j
                 mov     si, 0C0h
                 jmp     loc_2CBA5
 ; ---------------------------------------------------------------------------
 
-loc_2CACA:                              ; CODE XREF: sub_2CAAD+FE↓j
+loc_2CACA:                              ; CODE XREF: clear_temporaries+FE↓j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-633Ch], 0
@@ -62498,7 +62498,7 @@ loc_2CACA:                              ; CODE XREF: sub_2CAAD+FE↓j
                 jmp     loc_2CBA4
 ; ---------------------------------------------------------------------------
 
-loc_2CAD8:                              ; CODE XREF: sub_2CAAD+26↑j
+loc_2CAD8:                              ; CODE XREF: clear_temporaries+26↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -62540,8 +62540,8 @@ loc_2CAD8:                              ; CODE XREF: sub_2CAAD+26↑j
                 cmp     ax, [bp+arg_0]
                 jz      short loc_2CBA4
 
-loc_2CB46:                              ; CODE XREF: sub_2CAAD+6F↑j
-                                        ; sub_2CAAD+7F↑j ...
+loc_2CB46:                              ; CODE XREF: clear_temporaries+6F↑j
+                                        ; clear_temporaries+7F↑j ...
                 test    byte ptr [si+3266h], 20h
                 jz      short loc_2CBA4
                 mov     bx, si
@@ -62554,7 +62554,7 @@ loc_2CB46:                              ; CODE XREF: sub_2CAAD+6F↑j
                 jmp     short loc_2CB9B
 ; ---------------------------------------------------------------------------
 
-loc_2CB63:                              ; CODE XREF: sub_2CAAD+F0↓j
+loc_2CB63:                              ; CODE XREF: clear_temporaries+F0↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -62565,7 +62565,7 @@ loc_2CB63:                              ; CODE XREF: sub_2CAAD+F0↓j
                 cmp     ax, 172h
                 jnz     short loc_2CB93
 
-loc_2CB7B:                              ; CODE XREF: sub_2CAAD+C7↑j
+loc_2CB7B:                              ; CODE XREF: clear_temporaries+C7↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     al, [bx+54BBh]
@@ -62576,37 +62576,37 @@ loc_2CB7B:                              ; CODE XREF: sub_2CAAD+C7↑j
                 shl     bx, 1
                 mov     word ptr [bx-633Ch], 0
 
-loc_2CB93:                              ; CODE XREF: sub_2CAAD+CC↑j
-                                        ; sub_2CAAD+DA↑j
+loc_2CB93:                              ; CODE XREF: clear_temporaries+CC↑j
+                                        ; clear_temporaries+DA↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     di, [bx-3A64h]
 
-loc_2CB9B:                              ; CODE XREF: sub_2CAAD+B4↑j
+loc_2CB9B:                              ; CODE XREF: clear_temporaries+B4↑j
                 or      di, di
                 jge     short loc_2CB63
 
-loc_2CB9F:                              ; CODE XREF: sub_2CAAD+AE↑j
+loc_2CB9F:                              ; CODE XREF: clear_temporaries+AE↑j
                 push    si
                 push    cs
                 call    near ptr remove_creature
 
-loc_2CBA4:                              ; CODE XREF: sub_2CAAD+28↑j
-                                        ; sub_2CAAD+97↑j ...
+loc_2CBA4:                              ; CODE XREF: clear_temporaries+28↑j
+                                        ; clear_temporaries+97↑j ...
                 inc     si
 
-loc_2CBA5:                              ; CODE XREF: sub_2CAAD+1A↑j
+loc_2CBA5:                              ; CODE XREF: clear_temporaries+1A↑j
                 cmp     si, 100h
                 jge     short loc_2CBAE
                 jmp     loc_2CACA
 ; ---------------------------------------------------------------------------
 
-loc_2CBAE:                              ; CODE XREF: sub_2CAAD+FC↑j
+loc_2CBAE:                              ; CODE XREF: clear_temporaries+FC↑j
                 mov     si, word_4C24C
                 jmp     loc_2CCC4
 ; ---------------------------------------------------------------------------
 
-loc_2CBB5:                              ; CODE XREF: sub_2CAAD+21B↓j
+loc_2CBB5:                              ; CODE XREF: clear_temporaries+21B↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     di, [bx-3A64h]
@@ -62620,7 +62620,7 @@ loc_2CBB5:                              ; CODE XREF: sub_2CAAD+21B↓j
                 jmp     loc_2CCC2
 ; ---------------------------------------------------------------------------
 
-loc_2CBD5:                              ; CODE XREF: sub_2CAAD+123↑j
+loc_2CBD5:                              ; CODE XREF: clear_temporaries+123↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -62666,20 +62666,20 @@ loc_2CBD5:                              ; CODE XREF: sub_2CAAD+123↑j
                 cmp     ax, [bp+arg_0]
                 jz      short loc_2CCC2
 
-loc_2CC4E:                              ; CODE XREF: sub_2CAAD+171↑j
-                                        ; sub_2CAAD+177↑j ...
+loc_2CC4E:                              ; CODE XREF: clear_temporaries+171↑j
+                                        ; clear_temporaries+177↑j ...
                 test    byte ptr [si+3266h], 20h
                 jz      short loc_2CC5C
                 cmp     [bp+var_2], 1CDh
                 jnz     short loc_2CC67
 
-loc_2CC5C:                              ; CODE XREF: sub_2CAAD+1A6↑j
+loc_2CC5C:                              ; CODE XREF: clear_temporaries+1A6↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-633Ch], 0
                 jnz     short loc_2CCAA
 
-loc_2CC67:                              ; CODE XREF: sub_2CAAD+1AD↑j
+loc_2CC67:                              ; CODE XREF: clear_temporaries+1AD↑j
                 cmp     [bp+var_2], 173h
                 jnz     short loc_2CC8C
                 mov     bx, si
@@ -62694,13 +62694,13 @@ loc_2CC67:                              ; CODE XREF: sub_2CAAD+1AD↑j
                 cmp     word ptr [bx-633Ch], 174h
                 jz      short loc_2CCC2
 
-loc_2CC8C:                              ; CODE XREF: sub_2CAAD+1BF↑j
-                                        ; sub_2CAAD+1D0↑j
+loc_2CC8C:                              ; CODE XREF: clear_temporaries+1BF↑j
+                                        ; clear_temporaries+1D0↑j
                 cmp     si, word_4E6FA
                 jnz     short loc_2CC98
                 mov     word_4E6FA, 0
 
-loc_2CC98:                              ; CODE XREF: sub_2CAAD+1E3↑j
+loc_2CC98:                              ; CODE XREF: clear_temporaries+1E3↑j
                 push    si
                 push    cs
                 call    near ptr remove_creature
@@ -62710,7 +62710,7 @@ loc_2CC98:                              ; CODE XREF: sub_2CAAD+1E3↑j
                 jmp     short loc_2CCC2
 ; ---------------------------------------------------------------------------
 
-loc_2CCAA:                              ; CODE XREF: sub_2CAAD+1B8↑j
+loc_2CCAA:                              ; CODE XREF: clear_temporaries+1B8↑j
                 cmp     [bp+var_2], 1D2h
                 jnz     short loc_2CCC2
                 test    byte ptr [si+3266h], 40h
@@ -62719,23 +62719,23 @@ loc_2CCAA:                              ; CODE XREF: sub_2CAAD+1B8↑j
                 and     al, 0BFh
                 mov     [si+3266h], al
 
-loc_2CCC2:                              ; CODE XREF: sub_2CAAD+125↑j
-                                        ; sub_2CAAD+19F↑j ...
+loc_2CCC2:                              ; CODE XREF: clear_temporaries+125↑j
+                                        ; clear_temporaries+19F↑j ...
                 mov     si, di
 
-loc_2CCC4:                              ; CODE XREF: sub_2CAAD+105↑j
+loc_2CCC4:                              ; CODE XREF: clear_temporaries+105↑j
                 or      si, si
                 jl      short loc_2CCCB
                 jmp     loc_2CBB5
 ; ---------------------------------------------------------------------------
 
-loc_2CCCB:                              ; CODE XREF: sub_2CAAD+219↑j
+loc_2CCCB:                              ; CODE XREF: clear_temporaries+219↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    6
-sub_2CAAD       endp
+clear_temporaries endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -66642,7 +66642,7 @@ arg_4           = word ptr  0Ah
                 push    [bp+arg_2]
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_2CAAD
+                call    near ptr clear_temporaries
                 push    word_4103C
                 push    cs
                 call    near ptr sub_2E727
@@ -66818,7 +66818,7 @@ loc_2EA4E:                              ; CODE XREF: sub_2E8E1+165↑j
                 push    [bp+arg_2]
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_2CAAD
+                call    near ptr clear_temporaries
 
 loc_2EA71:                              ; CODE XREF: sub_2E8E1+181↑j
                 mov     bx, si
@@ -151741,7 +151741,7 @@ byte_4BE5A      db 0                    ; DATA XREF: sub_2ECCD:loc_2ED38↑r
                 db    0
 word_4C24A      dw 0                    ; DATA XREF: sub_2F66A+2A↑w
 word_4C24C      dw 0                    ; DATA XREF: sub_25F91:loc_25FCB↑r
-                                        ; sub_2CAAD+B0↑r ...
+                                        ; clear_temporaries+B0↑r ...
                 db    0
                 db    0
                 db    0
@@ -165655,7 +165655,7 @@ loc_504FC:                              ; CODE XREF: sub_50218+A4↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     byte_41153, 0
 
 loc_50513:                              ; CODE XREF: sub_50218+2E9↑j
@@ -178631,7 +178631,7 @@ loc_56E2C:                              ; CODE XREF: story_event+2ED↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     ax, 9Eh
                 push    ax
                 mov     ax, 10h
@@ -179183,7 +179183,7 @@ loc_572B1:                              ; CODE XREF: story_event+E7↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     ax, 6Ah ; 'j'
                 push    ax
                 mov     ax, 2Ch ; ','
@@ -179212,7 +179212,7 @@ loc_57304:                              ; CODE XREF: story_event+7C3↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     word_40EA0, 1
                 mov     ax, 6Eh ; 'n'
                 push    ax
@@ -179273,7 +179273,7 @@ loc_5738A:                              ; CODE XREF: story_event+849↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     ax, 7Ah ; 'z'
                 push    ax
                 mov     ax, 0Dh
@@ -179342,7 +179342,7 @@ loc_5741E:                              ; CODE XREF: story_event+8DD↑j
                 push    ax
                 push    ax
                 push    ax
-                call    sub_2CAAD
+                call    clear_temporaries
                 mov     ax, 82h
                 push    ax
                 mov     ax, 18h

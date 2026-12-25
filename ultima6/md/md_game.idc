@@ -22292,6 +22292,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2CA8F);
 	op_stkvar	(x,	0);
 	create_insn	(0X2CAAD);
+	set_name	(0X2CAAD,	"clear_temporaries");
 	create_insn	(x=0X2CAB0);
 	op_hex		(x,	1);
 	create_insn	(x=0X2CAB5);
@@ -26133,10 +26134,6 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X31E85);
 	op_stkvar	(x,	1);
-	create_insn	(0X31E8E);
-	create_insn	(0X31E9C);
-	create_insn	(x=0X31E9F);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -26146,6 +26143,10 @@ static Bytes_4(void) {
         auto x;
 #define id x
 
+	create_insn	(0X31E8E);
+	create_insn	(0X31E9C);
+	create_insn	(x=0X31E9F);
+	op_hex		(x,	1);
 	create_insn	(x=0X31EAE);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X31EB5);
@@ -32004,8 +32005,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3ADE3);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X3ADE6);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -32015,6 +32014,8 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X3ADE6);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X3ADF1);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3ADFE);
@@ -37047,8 +37048,6 @@ static Bytes_5(void) {
 	create_insn	(0X51D7F);
 	create_insn	(x=0X51D9A);
 	op_hex		(x,	1);
-	create_insn	(x=0X51DA3);
-	op_seg		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -37058,6 +37057,8 @@ static Bytes_6(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X51DA3);
+	op_seg		(x,	1);
 	create_insn	(0X51DB5);
 	create_insn	(x=0X51DB8);
 	op_stkvar	(x,	0);
@@ -43748,8 +43749,6 @@ static Bytes_6(void) {
 	create_insn	(x=0X5C11F);
 	op_seg		(x,	1);
 	create_insn	(0X5C129);
-	create_insn	(x=0X5C12B);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -43759,6 +43758,8 @@ static Bytes_7(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X5C12B);
+	op_hex		(x,	1);
 	create_insn	(x=0X5C131);
 	op_hex		(x,	1);
 	create_insn	(x=0X5C139);
