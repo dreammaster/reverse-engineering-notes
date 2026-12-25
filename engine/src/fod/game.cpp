@@ -358,8 +358,8 @@ void Game::startPendingFight(int monsterIndex) {
 	c.command = 0x0E;
 	c.distance = uint8_t(cb.distanceToParty(int8_t(mo.raw[0x60]), int8_t(mo.raw[0x61])));
 	cb.list.push_back(c);
-	const unsigned speedAttr = (_data.hdspct.at(0x3E8) | (_data.hdspct.at(0x3E9) << 8)) & 7;
-	cb.maxSpeed = mo.raw[0x18 + speedAttr];
+	const unsigned speedAttr = _data.hdspct.at(0x3E8) | (_data.hdspct.at(0x3E9) << 8);
+	cb.maxSpeed = mo.raw.at(0x18 + speedAttr);
 	const Combat::Outcome o = runFight(cb, false);
 	if (o.wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
 	redraw();

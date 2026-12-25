@@ -579,7 +579,7 @@ int Combat::buildCombatants(bool useMaxRange) {
 		if (useMaxRange && band > partyRange) reach = band;
 		const int tx = int8_t(m.raw[0x60]), ty = int8_t(m.raw[0x61]);
 		if (!withinRadiusOfParty(m.raw[0x5F], tx, ty) || !withinRadiusOfParty(reach, tx, ty)) { m.raw[0x60] = 0xFF; continue; }
-		maxSpeed = std::max<unsigned>(maxSpeed, m.raw[0x18 + (speedAttr & 7)]);
+		maxSpeed = std::max<unsigned>(maxSpeed, m.raw.at(0x18 + speedAttr));
 		Combatant c;
 		c.type = 1; c.index = uint8_t(i); c.sub = 0;
 		c.speed = uint8_t(m.raw[0x1A] * 2); c.attacks = 1; c.b11 = m.raw[0x63];

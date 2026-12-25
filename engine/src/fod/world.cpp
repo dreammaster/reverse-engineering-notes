@@ -374,10 +374,10 @@ void World::moveEntityStep(uint8_t &px, uint8_t &py, int reach, int detect, int 
 void World::moveMapEntities() {
 	if (!map) return;
 	const int unit = partyLevelUnit();
-	const unsigned speedAttr = (data.hdspct.at(0x3E8) | (data.hdspct.at(0x3E9) << 8)) & 7;
+	const unsigned speedAttr = data.hdspct.at(0x3E8) | (data.hdspct.at(0x3E9) << 8);
 	for (Monster &m : map->monsters()) {
 		if (m.raw[0x5D] < 0x79 || m.raw[0x60] == 0xFF) continue;
-		m.raw[0x64] = uint8_t(m.raw[0x64] + m.raw[0x18 + speedAttr]);
+		m.raw[0x64] = uint8_t(m.raw[0x64] + m.raw.at(0x18 + speedAttr));
 		while (m.raw[0x64] >= unit) {
 			moveEntityStep(m.raw[0x5B], m.raw[0x5C], m.raw[0x5E], m.raw[0x5F], m.hp(), m.raw[0x65]);
 			m.raw[0x64] = uint8_t(m.raw[0x64] - unit);

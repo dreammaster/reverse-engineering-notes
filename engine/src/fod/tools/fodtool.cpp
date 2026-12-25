@@ -18,6 +18,7 @@
 #include "fod/lzss.h"
 #include "fod/savegame.h"
 #include "texthost.h"
+#include <memory>
 #include <cstdio>
 #include <fstream>
 #include <set>
@@ -59,6 +60,15 @@ int main(int argc, char **argv) {
 				std::printf("map %2d (%s) %3dx%-3d monsters=%zu groups=%zu items=%zu encounter=%d%% step=%dmin\n", n,
 				            mapFilePrefix(n), m.width(), m.height(), m.monsters().size(), m.groups().size(),
 				            m.groundItems().size(), m.encounterPct(), m.minutesPerStep());
+			}
+		} else if (cmd == "monsters") {   // every single monster: map, index, position, attitude, range, name
+			for (int n = 1; n <= 31; ++n) {
+				std::unique_ptr<Map> m;
+				try { m = std::make_unique<Map>(openSet(dir, n, "map").chunk(n - 1)); } catch (const std::exception &) { continue; }
+				for (size_t i = 0; i < m->monsters().size(); ++i) {
+					const Monster &o = m->monsters()[i];
+					std::printf("%d %zu %d %d %u %u %s\n", n, i, o.x(), o.y(), o.raw[0x5D], o.raw[0x5F], o.name().c_str());
+				}
 			}
 		} else if (cmd == "render" && argc >= 5) {
 			const int n = std::atoi(argv[3]);
@@ -307,9 +317,11 @@ int main(int argc, char **argv) {
 			World w(gd, d);
 			w.importMaps(maps);
 			w.loadMap(w.disk.maps[w.disk.mapIndex]);
-			const size_t groupsAt = farPtr(0x2E41E), monstersAt = farPtr(0x2E446);
+			size_t groupsAt = farPtr(0x2E41E);   // moves down when a monster record is removed
+			const size_t monstersAt = farPtr(0x2E446);
 			auto &groups = w.map->groups();
 			auto &monsters = w.map->monsters();
+			monsters.resize(std::min<size_t>(monsters.size(), before.at(farPtr(kDs + 0x1A2E) + 9)));   // dead ones are gone
 			auto memberAt = [&](int i) { return kDs + word(before, kDs + 0xDAE8 + 2 * size_t(i)); };
 			for (size_t i = 0; i < groups.size(); ++i)
 				for (size_t k = 0; k < groups[i].raw.size(); ++k) groups[i].raw[k] = before.at(groupsAt + i * 0x66 + k);
@@ -375,6 +387,7 @@ int main(int argc, char **argv) {
 				const int n = cb.endRound(false);
 				const unsigned theirs = word(next, kDs + word(before, 0x15390 + 17));
 				diffs = 0;
+				groupsAt = size_t(word(next, 0x2E41E)) + 16 * size_t(word(next, 0x2E41E + 2));
 				auto same = [&](const char *what, size_t id, const uint8_t *ours, size_t at, size_t len) {
 					for (size_t k = 0; k < len; ++k)
 						if (ours[k] != next.at(at + k) && !stray(what, k)) {

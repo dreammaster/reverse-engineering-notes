@@ -27,10 +27,12 @@ KEY = {'A': 0x1E61, 'B': 0x3062, 'C': 0x2E63, 'D': 0x2064, 'E': 0x1265, 'F': 0x2
 
 DIGIT = [0x0231, 0x0332, 0x0433, 0x0534, 0x0635, 0x0736, 0x0837, 0x0938]
 RIGHT, CANTEEN = 0x4D00, 55
+MONSTERS_AT = 0x2E446                                        # far pointer to the loaded map's monster records
+MONSTER_MAPS = {1: 6, 2: 12, 28: 3}                          # map: how many single monsters it has
 FKEY = [0x3B00, 0x3C00, 0x3D00, 0x3E00, 0x3F00]              # members are picked with F1-F5
 
 
-def make_party(game, work, seed):
+def make_party(game, work, seed, monsters=False):
     """Copies the game into work, places the party next to enemies and rolls it.
     Returns the random generator and what each member carries."""
     rnd = random.Random(seed)
@@ -38,6 +40,8 @@ def make_party(game, work, seed):
     shutil.copytree(game, work, ignore=shutil.ignore_patterns('*.zip'))
     disk = bytearray(open(os.path.join(work, 'DISK1'), 'rb').read())
     where, x, y = PLACES[seed % len(PLACES)]
+    if monsters:
+        where, x, y = [(1, 17, 13), (2, 12, 12), (28, 9, 6)][seed % 3]
     struct.pack_into('<hh', disk, 0xA, x, y)
     disk[0x12 + disk[0x30]] = where
     proto = bytes(disk[ROSTER:ROSTER + MEMBER])
@@ -147,14 +151,36 @@ def orders(rnd, party, first_round):
     return keys + [KEY['E']] * len(party) + [KEY['Y']]
 
 
+def monster_pokes(rnd, emu, work, seed):
+    """fodemu commands that bring some of the map's monsters next to the party and anger them."""
+    mem = os.path.join(work, 'loaded.mem')
+    subprocess.run(emu + ['dump', mem], capture_output=True)
+    with open(mem, 'rb') as f:
+        data = f.read()
+    off, seg = struct.unpack_from('<HH', data, MONSTERS_AT)
+    base = seg * 16 + off
+    disk = open(os.path.join(work, 'DISK1'), 'rb').read()
+    where = disk[0x12 + disk[0x30]]
+    x, y = struct.unpack_from('<hh', disk, 0xA)
+    pokes = []
+    for i in rnd.sample(range(MONSTER_MAPS[where]), rnd.randint(1, 3)):
+        at = base + 0x68 * i
+        dx, dy = rnd.choice([(1, 0), (-1, 0), (0, 1), (0, -1), (2, 1), (-3, 0), (0, 4)])
+        for field, value in ((0x5B, x + dx), (0x5C, y + dy), (0x5D, rnd.randint(0x3D, 0xB0)), (0x60, 0xFF)):
+            pokes += ['poke', '%04x:%04x' % ((at + field) >> 4, (at + field) & 15), '%02x' % (value & 0xFF)]
+    return pokes
+
+
 def run_seed(args, seed):
     work = os.path.abspath(os.path.join(args.work, 'seed%d' % seed))
-    rnd, party = make_party(args.game, work, seed)
+    rnd, party = make_party(args.game, work, seed, args.monsters)
     saves = os.path.join(work, 'emu')
 
     emu = [os.path.join(args.build, 'fodemu'), os.path.join(work, 'FOD.EXE'), work, saves, 'gfx', '3', 'run', '60']
     for _ in range(25):                                          # skip the title screens
         emu += ['key', '%04x' % ESC, 'run', '3']
+    if args.monsters:
+        emu += monster_pokes(rnd, emu, work, seed)
     emu += ['key', '%04x' % SPACE, 'run', '20']
     # stop on entry to sortCombatants, at the end of a round, and once the next round's table is built
     emu += ['bp', '1000:5390', 'bp', '1000:6707', 'bp', '1000:67C7']
@@ -209,6 +235,7 @@ def main():
     p.add_argument('last', type=int, nargs='?')
     p.add_argument('--rounds', type=int, default=3)
     p.add_argument('--build', default='engine/build/src/fod')
+    p.add_argument('--monsters', action='store_true', help='fight the single monsters of a map')
     p.add_argument('--keep', action='store_true', help='keep the files of seeds that match')
     args = p.parse_args()
     args.build = os.path.abspath(args.build)
