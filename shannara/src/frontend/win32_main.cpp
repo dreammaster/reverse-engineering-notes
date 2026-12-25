@@ -250,9 +250,10 @@ public:
 		if (_screen)                          // (outside a fight the caller draws the screen again)
 			show(hwnd, *_screen);
 	}
-	void picture(uint32_t id, int x, int y) override { _view->picture(id, x, y); }
-	void rect(int x1, int y1, int x2, int y2, int color, bool fill) override { _view->rect(x1, y1, x2, y2, color, fill); }
-	void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) override { _view->video(file, frame, x1, y1, x2, y2); }
+	// The game also draws and waits for events outside a fight (a handler that goes on after a death, say): there is no fight screen then
+	void picture(uint32_t id, int x, int y) override { if (_view) _view->picture(id, x, y); }
+	void rect(int x1, int y1, int x2, int y2, int color, bool fill) override { if (_view) _view->rect(x1, y1, x2, y2, color, fill); }
+	void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) override { if (_view) _view->video(file, frame, x1, y1, x2, y2); }
 	void pump(uint32_t ms) override {
 		MSG m;
 		while (PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
@@ -262,7 +263,7 @@ public:
 			DispatchMessage(&m);
 		}
 		const DWORD now = GetTickCount();
-		if (now - _shown >= 30) {
+		if (_screen && now - _shown >= 30) {
 			_shown = now;
 			show(hwnd, *_screen);
 			UpdateWindow(hwnd);
