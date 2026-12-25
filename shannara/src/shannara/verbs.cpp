@@ -5,6 +5,9 @@
 
 namespace Shannara {
 
+uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t);
+uint32_t advance_time_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
+
 // The verbs' default handlers (the code at 0x2A214 .. of the original, one function per verb; the verb number is in the name). `po` = print_obj, `msg` = a
 // SHANSTR message, `exe` = a string of the engine; wprintf's arguments are listed in the order the original substitutes them. Generated from the decoded
 // instructions with tools/verb_gen.py, then verified against the oracle matrix.
@@ -1364,7 +1367,61 @@ static int commonCheck(Game &g) {
 	}
 }
 
+// Wait: rest until the next queued event that concerns this room is due, five turns when there is none
+int verb_15_Wait(Game &g) {
+	const uint32 id = g.rd32(0xC474C), room = g.rd16(0xC4750);
+	int turns = 0;
+	for (int i = 0; i < (int)g.rd32(0xADDEC) && !turns; i++)
+		if (g.rd8(0xCCBB8 + 3 * i) == (id & 0xFF) && (room == 0 || (int)room == g.currentRoom()))
+			turns = (int16_t)g.rd16(0xCCBB9 + 3 * i) + 1;
+	if (!turns)
+		turns = 5;
+	g.wr32(0xADEA8, 0);
+	std::string r1 = g.po(0x51, g.subject(), g.exe(Str::aRest).c_str());
+	g.print(g.exe(Str::aSAWhile).c_str(), r1);
+	advance_time_(g, 1, (uint32_t)turns, 0, (uint32_t)turns, 0);
+	return 1;
+}
+
+// Put on / in: the default only says why it cannot be done; whatever can really be put somewhere has a handler of its own
+int verb_02_Put(Game &g) {
+	World &w = g.world();
+	const int actor = g.subject() ? g.subject() : 3, d = g.dobj(), i = g.iobj();
+	const std::string on(1, w.hasAttr(i, 0xB) || w.hasAttr(i, 1) ? 'i' : 'o');
+	if (w.hasAttr(d, 0x10)) {
+		std::string obj = g.po(0x22, d);
+		if (g.subject() == 3)
+			g.print(g.msg(2, 0x4), obj);
+		else
+			g.print(g.msg(2, 0x5), g.po(0x11, g.subject()), obj);
+	} else if (!w.isWithin(d, actor)) {
+		if (actor == 3)
+			g.print(g.msg(2, 0x19), g.po(2, d));
+		else
+			g.print(g.msg(2, 0x1A), g.str(object_get_display_name_(g, (uint32_t)actor, 0)), g.po(2, d));
+	} else if (!w.hasAttr(d, 0xA)) {
+		std::string r1 = g.po(2, i), r2 = g.po(2, d), r3 = g.po(0x12, g.subject());
+		g.print(g.msg(2, 0x1B), r3, r2, on, r1);
+	} else if (w.type(i) == kRoom) {
+		std::string r1 = g.po(2, d), r2 = g.po(4, g.subject()), r3 = g.po(0x11, g.subject()), r4 = g.po(0x12, i);
+		g.print(g.msg(2, 0x1C), r4, r3, r2, r1);
+	} else if (w.hasAttr(i, 0xB) && !w.hasAttr(i, 0xC)) {
+		g.print(g.exe(Str::aSnTOpen_0).c_str(), g.po(0x52, i, g.exe(Str::aAre_0).c_str()));
+	} else if (i >= 0x212 && i <= 0x215) {
+		std::string r1 = g.po(6, d), r2 = g.po(2, d);
+		g.print(g.msg(2, 0x1D), r2, r1);
+	} else {
+		const int s = g.subject();
+		std::string r1 = g.po(6, d), r2 = g.po(0x40, s, g.exe(Str::aRetrieve).c_str()), r3 = g.po(6, d), r4 = g.po(4, s),
+		            r5 = g.po(0x40, s, g.exe(Str::aDecide_3).c_str()), r6 = g.po(2, i), r8 = g.po(2, d), r9 = g.po(0x51, s, g.exe(Str::aStart_0).c_str());
+		g.print(g.msg(2, 0x20), r9, r8, on, r6, r5, r4, r3, r2, r1);
+	}
+	return 1;
+}
+
 void registerVerbs(Game &g) {
+	g.setVerbDefault(2, verb_02_Put);
+	g.setVerbDefault(15, verb_15_Wait);
 	g.setVerbDefault(1, verb_01_Take);
 	g.setVerbDefault(16, verb_16);
 	g.setVerbDefault(5, verb_05_Close);
