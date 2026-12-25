@@ -184,7 +184,8 @@ uint32_t Game::choose(uint32_t title, uint32_t list) {
 		items.push_back("Yes");
 		items.push_back("No");
 	}
-	int k = chooser ? chooser(readText(load_string_(title, 0, 0)), items) : 0;
+	// (the original leaves the help menu for the tutorial by a long jump: here the menu is answered with its way out)
+	int k = chooser && hostRequest != kTutorial ? chooser(readText(load_string_(title, 0, 0)), items) : 0;
 	return k >= 1 && k <= (int)items.size() ? (uint32_t)k : (uint32_t)items.size();
 }
 

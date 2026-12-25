@@ -97,6 +97,8 @@ public:
 	void runRoutine(const std::function<void()> &routine);
 	/** The UNDO button: back to the state before the last command. */
 	void undoLast();
+	/** The tutorial's starting place (sub_1F720), on a new game. */
+	void tutorialSetup();
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
 	std::string commandText(int obj, int iobj = 0, int verb = 0);

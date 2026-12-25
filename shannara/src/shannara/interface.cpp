@@ -12,6 +12,7 @@ uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t build_command_line_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
 
 uint32_t sub_221C4(Game &g, uint32_t ecx, uint32_t argp);
+uint32_t sub_1F720(Game &g, uint32_t argp);
 uint32_t sub_2544C(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t sub_2A1F0(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t help_menu_(Game &g, uint32_t argp);
@@ -545,6 +546,11 @@ bool Interface::keyPressed(int key) {
 	else
 		return false;
 	return true;
+}
+
+void Interface::tutorialSetup() {
+	// sub_1F720: the party the tutorial shows, standing in Leah
+	runRoutine([this]() { sub_1F720(_game, 0); });
 }
 
 void Interface::openBook(uint32_t book) {

@@ -671,6 +671,9 @@ uint32_t tolower_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("t
 #ifndef HAVE_toupper_
 uint32_t toupper_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("toupper_"); }
 #endif
+#ifndef HAVE_tutorial_start_
+uint32_t tutorial_start_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("tutorial_start_"); }
+#endif
 #ifndef HAVE_unknown_libname_1
 uint32_t unknown_libname_1(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("unknown_libname_1"); }
 #endif

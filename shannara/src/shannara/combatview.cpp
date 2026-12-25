@@ -123,21 +123,17 @@ void CombatView::video(const std::string &file, int frame, int x1, int y1, int x
 				_screen.surface().put(x1 + x, y1 + y, pixels[y * pitch + x]);
 }
 
-void CombatView::drawChoices(const std::string &title, const std::vector<std::string> &items) {
-	_choices.clear();
-	if (!_haveFont)
-		return;
-	const int width = 420, left = (Screen::kWidth - width) / 2, line = _font.lineHeight();
-	std::vector<std::string> lines;                  // the title, wrapped (a help page is long)
+std::vector<std::string> CombatView::wrap(const std::string &text, int width) const {
+	std::vector<std::string> lines;
 	std::string cur;
-	for (size_t i = 0; i <= title.size(); i++) {
-		const char ch = i < title.size() ? title[i] : '\n';
+	for (size_t i = 0; i <= text.size(); i++) {
+		const char ch = i < text.size() ? text[i] : '\n';
 		if (ch != ' ' && ch != '\n' && ch != '\r' && ch != '\f') {
 			cur += ch;
 			continue;
 		}
 		const size_t space = cur.rfind(' ');
-		if (space != std::string::npos && _font.textWidth(cur) > width - 24) {
+		if (space != std::string::npos && _font.textWidth(cur) > width) {
 			lines.push_back(cur.substr(0, space));
 			cur.erase(0, space + 1);
 		}
@@ -149,6 +145,30 @@ void CombatView::drawChoices(const std::string &title, const std::vector<std::st
 			cur.clear();
 		}
 	}
+	return lines;
+}
+
+// (show_help_page?: the box of a tutorial caption, at the place the recording gives; x 0 = centred)
+void CombatView::drawCaption(int x, int y, int width, const std::string &text) {
+	if (!_haveFont)
+		return;
+	const std::vector<std::string> lines = wrap(text, width - 24);
+	const int line = _font.lineHeight(), height = 24 + (int)lines.size() * line;
+	width = std::min(width, (int)Screen::kWidth);
+	const int left = x > 0 ? std::min(x, Screen::kWidth - width) : (Screen::kWidth - width) / 2;
+	y = std::max(0, std::min(y, Screen::kHeight - height - 1));
+	rect(left, y, left + width - 1, y + height, _screen.style.min + 2, true);
+	_screen.bevel(left, y, left + width - 1, y + height, Screen::kBevelRaised);
+	for (size_t i = 0; i < lines.size(); i++)
+		_font.drawText(_screen.surface(), left + 12, y + 12 + (int)i * line, lines[i], 255);
+}
+
+void CombatView::drawChoices(const std::string &title, const std::vector<std::string> &items) {
+	_choices.clear();
+	if (!_haveFont)
+		return;
+	const int width = 420, left = (Screen::kWidth - width) / 2, line = _font.lineHeight();
+	const std::vector<std::string> lines = wrap(title, width - 24);
 	const int height = 24 + (int)lines.size() * line + (int)items.size() * (line + 10);
 	int y = (Screen::kHeight - height) / 2;
 	rect(left, y, left + width, y + height, _screen.style.min + 2, true);       // a colour of the bevel ramp, so that the edges show

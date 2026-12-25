@@ -13,6 +13,7 @@
 #include "shannara/game.h"
 #include "shannara/interface.h"
 #include "shannara/music.h"
+#include "shannara/tutorial.h"
 #include "shannara/verbs.h"
 
 namespace Shannara {
@@ -138,6 +139,32 @@ public:
 	}
 	/** The save slot used last (the quick load key takes it). */
 	std::string lastSlot(const std::string &savePath) const { return slotPath(savePath, _slot); }
+	/** The on-line tutorial: its recording (empty when SHAN000.HLP is missing). The game played so far is put aside, a new one set up where the tutorial starts. */
+	std::vector<Shannara::TutorialEvent> beginTutorial() {
+		Common::Bytes rec;
+		if (!_files.load("SHAN000.HLP", rec))
+			return std::vector<Shannara::TutorialEvent>();
+		_beforeTutorial = _state.save();
+		_beforeTutorialJournal = _game->saveJournal();
+		_beforeTutorialWalk = walkRoute();
+		if (_state.load(_start)) {
+			_game->loadJournal(_startJournal);
+			_ui->stateReplaced();
+			_ui->tutorialSetup();
+		}
+		return Shannara::parseTutorial(rec);
+	}
+	/** Back to the game that was put aside. */
+	void endTutorial() {
+		if (_beforeTutorial.empty() || !_state.load(_beforeTutorial))
+			return;
+		_game->loadJournal(_beforeTutorialJournal);
+		_ui->stateReplaced();
+		if (_game->rd32(0xC6048))
+			setWalkRoute(_beforeTutorialWalk);
+		_beforeTutorial.clear();
+		_undo.clear();
+	}
 	Shannara::Music &music() { return _music; }
 	/** Time passes for the music. */
 	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }
@@ -210,6 +237,8 @@ private:
 		return s._rgn[n].get();
 	}
 	static GameSession *_self;
+	Common::Bytes _beforeTutorial;
+	std::vector<byte> _beforeTutorialJournal, _beforeTutorialWalk;
 	int _slot = 0;
 	Common::GameFiles _files, _picFiles, _vidFiles;
 	Common::Bytes _objDat, _start, _undo;

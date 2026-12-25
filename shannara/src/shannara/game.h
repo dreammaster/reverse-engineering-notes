@@ -327,6 +327,8 @@ public:
 	void effect(int id, int loops) { if (soundOn && sound) sound->playSound(id, loops); }
 	void voice(int id) { if (voiceOn && sound) sound->playVoice(id); }
 	uint32_t options_dialog_(uint32_t argp = 0);
+	/** tutorial_start?: the front end plays the recording (shannara/tutorial.h). */
+	uint32_t tutorial_start_(uint32_t, uint32_t, uint32_t = 0) { hostRequest = kTutorial; return 0; }
 	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Sound, "", (int16_t)eax, (int)edx); else effect((int16_t)eax, (int)edx); return 0; }
 	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Voice, "", (uint16_t)eax, 0); else voice((uint16_t)eax); return 0; }
 	uint32_t stop_sound(uint32_t eax, uint32_t) { if (!cutRecording && sound) sound->stopSound((int16_t)eax); return 0; }
@@ -407,7 +409,7 @@ public:
 	uint32_t fightsStarted = 0, lastFight = 0;         // for tools
 	bool restoreWanted = false;                          // the player chose to restore after a lost fight: the front end loads
 	// What the menus asked of the front end (it takes and clears it); saving and restoring are the front end's.
-	enum HostRequest { kNoRequest, kSave, kRestore, kRestart, kQuit, kUndo };
+	enum HostRequest { kNoRequest, kSave, kRestore, kRestart, kQuit, kUndo, kTutorial };
 	HostRequest hostRequest = kNoRequest;
 	std::function<bool()> undoLoad;                     // puts back the state from before the last command (false: there is none)
 	uint32_t load_game_(uint32_t eax, uint32_t);        // load_game?(1 new game, 2 restore, 3 undo)
@@ -497,6 +499,7 @@ public:
 #define HAVE_update_music_volume
 #define HAVE_play_music_entry_
 #define HAVE_options_dialog_
+#define HAVE_tutorial_start_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_
 #define HAVE_sub_750A8

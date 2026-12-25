@@ -279,7 +279,84 @@ private:
 static WinFight g_fight;
 
 // after a click or a key: what the menus asked for
+// The tutorial: the recording's pointer and clicks drive the game, with its captions. Space goes on at once, Esc ends it; other input is ignored.
+static void playTutorial(HWND hwnd) {
+	const std::vector<Shannara::TutorialEvent> events = g_session.beginTutorial();
+	if (events.empty())
+		return;
+	g_modal = true;
+	bool quit = false;
+	// waits `ms` (or until Space when `skippable`) while the animations and the music go on; false = Esc
+	auto pause = [&](DWORD ms, bool skippable, bool animate) -> bool {
+		DWORD last = GetTickCount(), spent = 0;
+		while (spent < ms) {
+			MSG m;
+			while (PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
+				if (m.message == WM_QUIT)
+					exit(0);
+				if (m.message == WM_KEYDOWN && m.wParam == VK_ESCAPE)
+					return false;
+				if (m.message == WM_KEYDOWN && m.wParam == VK_SPACE && skippable)
+					return true;
+				if (m.message != WM_KEYDOWN && m.message != WM_LBUTTONDOWN)
+					DispatchMessage(&m);
+			}
+			Sleep(5);
+			const DWORD now = GetTickCount();
+			if (now - last >= 30) {
+				spent += now - last;
+				g_session.advanceMusic((now - last) / 1000.0);
+				if (animate) {
+					g_session.ui().advance(now - last);
+					redraw(hwnd);
+				}
+				last = now;
+			}
+		}
+		return true;
+	};
+	redraw(hwnd);
+	for (size_t i = 0; !quit && i < events.size(); i++) {
+		const Shannara::TutorialEvent &e = events[i];
+		quit = !pause((DWORD)e.delay, false, true);
+		if (quit)
+			break;
+		if (e.kind == Shannara::TutorialEvent::Caption) {
+			Shannara::Screen s;
+			if (g_session.ui().render(s)) {
+				Shannara::CombatView view(s, g_session.pictures(), false);
+				view.drawCaption(e.x, e.y, e.width, e.text);
+				show(hwnd, s);
+			}
+			quit = !pause((DWORD)(e.text.size() * 50 + 1500), true, false);
+			redraw(hwnd);
+			continue;
+		}
+		g_session.ui().pointerMoved(e.x, e.y);
+		redraw(hwnd);
+		if (e.kind == Shannara::TutorialEvent::Click) {
+			Shannara::Screen s;
+			if (g_session.ui().render(s)) {
+				Shannara::CombatView view(s, g_session.pictures(), false);
+				view.drawCaption(e.x + 72 < Shannara::Screen::kWidth ? e.x + 10 : e.x - 70, e.y + 6, 62, "Click");
+				show(hwnd, s);
+			}
+			quit = !pause(350, false, false);
+			g_session.ui().pointerClicked(e.x, e.y);
+			redraw(hwnd);
+		}
+	}
+	g_session.endTutorial();
+	g_modal = false;
+}
+
 static void serve(HWND hwnd) {
+	if (g_session.game().hostRequest == Shannara::Game::kTutorial) {
+		g_session.game().hostRequest = Shannara::Game::kNoRequest;
+		playTutorial(hwnd);
+		redraw(hwnd);
+		return;
+	}
 	if (!g_session.serveRequest("shannara.sav"))
 		DestroyWindow(hwnd);
 	else

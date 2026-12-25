@@ -27,6 +27,9 @@ public:
 	static uint32_t frameCount(const std::string &file);
 	/** A box over the fight screen with the title and one button per item; choiceAt gives the item (from 1) under a point, 0 outside. */
 	void drawChoices(const std::string &title, const std::vector<std::string> &items);
+	void drawCaption(int x, int y, int width, const std::string &text);
+	/** `text` broken into lines no wider than `width` pixels (at spaces and line breaks). */
+	std::vector<std::string> wrap(const std::string &text, int width) const;
 	/** A conversation's topic menu over the picture: one line a topic, the ones said before darker; choiceAt() answers clicks on them. */
 	void drawTopics(const std::vector<std::string> &topics, const std::vector<bool> &said);
 	int choiceAt(int x, int y) const;

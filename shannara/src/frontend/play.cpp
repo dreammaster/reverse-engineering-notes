@@ -184,9 +184,40 @@ int main(int argc, char **argv) {
 	};
 	while (std::getline(sf, line)) {
 		if (session.game().hostRequest != Shannara::Game::kNoRequest) {
-			static const char *names[] = {"", "save", "restore", "restart", "quit", "undo"};
+			static const char *names[] = {"", "save", "restore", "restart", "quit", "undo", "tutorial"};
 			printf("request: %s\n", names[session.game().hostRequest]);
-			if (!session.serveRequest("play.sav"))
+			if (session.game().hostRequest == Shannara::Game::kTutorial) {      // play it through at once, telling what it does
+				session.game().hostRequest = Shannara::Game::kNoRequest;
+				const std::vector<Shannara::TutorialEvent> events = session.beginTutorial();
+				for (size_t i = 0; i < events.size(); i++) {
+					const Shannara::TutorialEvent &e = events[i];
+					for (int t = 0; t < e.delay; t += 40)
+						ui.advance(40);
+					if (e.kind == Shannara::TutorialEvent::Caption)
+						printf("caption: %s\n", e.text.c_str());
+					else {
+						ui.pointerMoved(e.x, e.y);
+						if (e.kind == Shannara::TutorialEvent::Click) {
+							printf("tutorial click %d %d\n", e.x, e.y);
+							if (const char *prefix = getenv("SHANNARA_TUTORIAL_SHOT")) {
+								Shannara::Screen s;
+								if (ui.render(s)) {
+									std::vector<unsigned char> rgb(640 * 480 * 3);
+									s.surface().toRgb(&rgb[0]);
+									if (FILE *f = fopen((std::string(prefix) + std::to_string(i) + ".ppm").c_str(), "wb")) {
+										fprintf(f, "P6 640 480 255\n");
+										fwrite(&rgb[0], 1, rgb.size(), f);
+										fclose(f);
+									}
+								}
+							}
+							ui.pointerClicked(e.x, e.y);
+							printf("  room %d: %s\n", ui.room(), ui.message().c_str());
+						}
+					}
+				}
+				session.endTutorial();
+			} else if (!session.serveRequest("play.sav"))
 				break;
 		}
 		std::istringstream is(line);
