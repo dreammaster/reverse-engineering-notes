@@ -75,9 +75,8 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 		if (passes(x + 1, y))
 			enqueue(x + 1, y);
 		_cell += 39;
-		if (!passes(x, y + 1))
-			return;
-		enqueue(x, y + 1);
+		if (passes(x, y + 1))
+			enqueue(x, y + 1); // (when it does not, what the east square queued is still spread from: 18E20, 216F9, 19F55)
 	}
 	while (_tail != _head) {
 		int px = _queueX[_head], py = _queueY[_head];

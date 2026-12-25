@@ -60,6 +60,10 @@ public:
 	}
 
 	/** The time of day (byte_4049D hour, byte_4049C minute) for the hands of Ultima VI's clock tile (sub_128E1) and Martian Dreams' pocketwatch. */
+	/** The member in control: in Martian Dreams what is seen of invisible things goes by their psychic numbers (byte_4112A). */
+	void setViewer(int actor) {
+		_viewer = actor;
+	}
 	void setClock(int hour, int minute) {
 		_hour = hour;
 		_minute = minute;
@@ -96,6 +100,8 @@ private:
 	unsigned _frame = 0;
 	int _turn = 0;
 	int _hour = 0, _minute = 0;
+	int _viewer = 1;
+	uint32_t _flicker = 1; // (Savage Empire picks the outline of three kinds of people at random at every drawing)
 	uint16_t _remap[TileSet::COUNT];
 };
 

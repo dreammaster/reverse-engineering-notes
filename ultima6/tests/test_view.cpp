@@ -52,6 +52,18 @@ int main() {
 		unseen += day.tile[r][10] == ViewGrid::UNSEEN;
 	CHECK(unseen > 0 || day.tile[5][10] != ViewGrid::UNSEEN);
 
+	// Savage Empire: a torch in a wall whose square to the south blocks still lights from the square to the east (sub_18DB1 goes on with its queue); the original's own light grid for this room
+	static World se;
+	se.game = GameId::SavageEmpire;
+	if (se.load("se/game/SAVAGE")) {
+		ViewBuilder sb(se);
+		static ViewGrid room;
+		sb.build(410, 291, 0, 1, room);
+		static const int ROW6[11] = {0, 0, 0, 7, 8, 7, 6, 4, 2, 1, 0};
+		for (int c = 0; c < ViewGrid::CELLS; ++c)
+			CHECK(room.light[6][c] == ROW6[c]);
+	}
+
 	std::printf(failures ? "FAILED\n" : "ok\n");
 	return failures ? 1 : 0;
 }

@@ -139,7 +139,6 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	if (world.game == GameId::SavageEmpire)
 		seChooseSong(); // the game starts: music_choose
 	_rules.questFlag = !world.actors.globals.empty() && world.actors.globals[0] != 0;
-	prompt();
 	const std::vector<uint8_t> &g = world.actors.globals;
 	// objlist +0x1BF3: minute, hour, day, month, year (u16)
 	gameClock.minute = g[2];
@@ -155,6 +154,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		if (world.game == GameId::MartianDreams)
 			mdBlocksLoaded();
 	}
+	prompt(); // (after what the start's advance of time had to say: Savage Empire's sub_14FF5 prints the prompt after advance_time(0))
 	if (world.game != GameId::MartianDreams) // (a loaded Martian Dreams game has not looked at its eggs: the original does that when the map cache is made again, which its moves do when the party leaves the 8 x 8 block)
 		_creatures.checkEggs(x, y, z, gameClock.hour);
 	else
@@ -472,10 +472,20 @@ void Game::runTurns() {
 }
 
 void Game::continueFrom(const TextWindow &window, const std::vector<std::string> &lines) {
+	std::vector<std::string> said; // what Savage Empire's advance_time(0) said after the loading (sub_160A2): this session's start already ran it
+	if (_world.game == GameId::SavageEmpire) {
+		said = log;
+		if (_promptLast && !said.empty())
+			said.pop_back();
+	}
 	scroll = window;
 	log = lines;
-	if (_world.game == GameId::MartianDreams)
+	if (_world.game == GameId::MartianDreams) {
 		scroll.wipe(); // the screen is painted again: the text is gone, the cursor keeps its row (compared with the running original)
+		mdMinute(0);   // (sub_32796: advance_time(0) after the loading)
+	}
+	for (const std::string &line : said)
+		message(line);
 	_firstPrompt = false; // (the prompt follows the blank line, as after any command)
 	prompt();
 }
@@ -2772,6 +2782,7 @@ void Game::drawScreen(Framebuffer &screen) {
 		light = 7;
 	_renderer.setTurn(_world.game == GameId::MartianDreams ? _mdTurn : 0);
 	_renderer.setClock(gameClock.hour, gameClock.minute);
+	_renderer.setViewer(_world.actors.partyRoster[_member]);
 	if (_world.game == GameId::MartianDreams)
 		light = mdLight(); // byte_4112B: Mars's own day and the lamps in hand
 	else if (_world.game == GameId::SavageEmpire)

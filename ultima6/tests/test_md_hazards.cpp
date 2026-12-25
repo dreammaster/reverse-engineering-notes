@@ -88,6 +88,18 @@ int main() {
 		al.status[al.partyRoster[i]] &= 0xFE;
 	}
 
+	// the game starts and goes on after a restore with advance_time(0): the cold is told of, no minute passes and it hurts nobody
+	g.gameClock.hour = 23;
+	g.gameClock.minute = 0;
+	g.log.clear();
+	g.mdStart();
+	CHECK(logText(g).find("is freezing!") != std::string::npos);
+	CHECK(g.gameClock.minute == 0);
+	for (int i = 0; i < al.partySize; ++i) {
+		CHECK(al.hp[al.partyRoster[i]] == 200);
+		al.status[al.partyRoster[i]] &= 0xFE;
+	}
+
 	// the thin air: without a tank a member gasps, with one he breathes again; the hour takes a charge
 	g.gameClock.hour = 12;
 	g.gameClock.minute = 0;

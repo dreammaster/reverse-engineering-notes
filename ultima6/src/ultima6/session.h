@@ -350,7 +350,7 @@ public:
 	bool mdWorktype(int actor);
 	bool mdWorktypeInner(int actor);                    // sub_29CE2's own worktypes
 	void mdHazard(int actor);                      // sub_22780 / sub_22382
-	void mdMinute();                               // sub_22B27(1)
+	void mdMinute(int minutes = 1);                // sub_22B27(n) for n = 0 or 1: with 0 the cold is looked at and what is on the squares, no time passes
 	void mdHour();                                 // its hour loop
 	void mdStreetLamps();                          // the street lamps (0xE4) follow the hour
 	void mdBlocksLoaded();                         // sub_2E283: the things that run on the power, as the map's things are loaded
@@ -397,6 +397,7 @@ public:
 	void mdExitCode(int code);                     // sub_55F77: what the exit code of a conversation does
 	std::vector<int> mdContents(int box) const;    // the things inside a container
 	void mdLoadState();                            // reads it back (main, after the save directory is set)
+	void mdStart();                                // command_loop begins with advance_time(0), before the first prompt (main, after mdLoadState)
 	void mdStepOn();                               // sub_27EE6's part for the squares of the dream
 	void mdFaster();                               // sub_507F3: the animation of the terrain 0x6F speeds up
 	int _mdPace = 0;                               // word_418FA

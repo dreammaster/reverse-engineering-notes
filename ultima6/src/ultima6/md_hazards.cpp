@@ -191,12 +191,33 @@ void Game::mdHazard(int actor) {
 	}
 }
 
+// command_loop: advance_time(0) comes before the first prompt, which is printed again if that said something (compared with the running original, loaded at night)
+void Game::mdStart() {
+	const bool shown = _promptLast && !log.empty();
+	if (shown) {
+		scroll = _beforePrompt;
+		log.pop_back();
+		_promptLast = false;
+		_firstPrompt = true;
+	}
+	const std::vector<std::string> before = log;
+	mdMinute(0);
+	if (shown) {
+		const bool said = log != before;
+		prompt();
+		if (said)
+			prompt();
+	}
+}
+
 // sub_22B27(1): one minute of the hazards (the clock itself is the engine's)
-void Game::mdMinute() {
+void Game::mdMinute(int minutes) {
 	ObjList &al = _world.actors;
-	mdThings();
-	mdBarges();
-	mdSegments();
+	if (minutes) {
+		mdThings();
+		mdBarges();
+		mdSegments();
+	}
 	const bool airless = (al.talkFlags[0x10] & 0x20) != 0;
 	auto bare = [&](const World::Obj &t) { // the name without its article
 		std::string n = Describe::object(_world, t);
@@ -219,7 +240,7 @@ void Game::mdMinute() {
 			if (s == 0)
 				continue;
 			int warmth = 0;
-			if (!(al.status[s] & 4) && mdInView(s))
+			if (minutes && !(al.status[s] & 4) && mdInView(s))
 				mdGasp(s, s != 6 && airless && mdFindCarried(s, 0x83) < 0);
 			std::vector<int> inv;
 			_world.inventory(s, inv, false);
@@ -231,8 +252,8 @@ void Game::mdMinute() {
 				bool fuel = o.type == 0x6E || o.type == 0x70 || o.type == 0x72 || o.type == 0x74 || o.type == 0x76;
 				if (!fuel || seRoll(0, 1) == 0)
 					continue;
-				if (o.quality > 1) { // burns down a minute
-					--o.quality;
+				if (o.quality > minutes) { // burns down a minute
+					o.quality = (uint8_t)(o.quality - minutes);
 				} else if (o.type == 0x74 || o.type == 0x76) {
 					o.type = (uint16_t)(o.type - 1); // an oil lamp is out of fuel (0x73, 0x75)
 					o.quality = 0;
@@ -257,7 +278,9 @@ void Game::mdMinute() {
 					message(mdMemberName(s) + " is freezing!\n");
 					al.status[s] |= 1;
 				}
-				if (seRoll(0, 1)) {
+				if (!minutes) {
+					// (the damage is by the minute)
+				} else if (seRoll(0, 1)) {
 					message(mdMemberName(s) + " is freezing!\n");
 					_combat.applyDamage(s, s, seRoll(1, 2));
 					if (severity > 1)
@@ -273,6 +296,8 @@ void Game::mdMinute() {
 		}
 		// what happens to everybody each minute
 		mdHazard(s);
+		if (!minutes)
+			continue;
 		if ((me.status & 0x80) && !_combatMode)
 			me.status &= 0x7F;
 		if ((al.status[s] & 8) && seRoll(0, 0x19) == 0)

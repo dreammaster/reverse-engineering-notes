@@ -219,6 +219,12 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 		return false;
 	};
 
+	// Martian Dreams' psychic numbers of the member in control (ds:16B0 = globals[0x3E], two bytes a member): the second shows what is marked (status bit 0), the third the invisible
+	const bool md = _world.game == GameId::MartianDreams, se = _world.game == GameId::SavageEmpire;
+	const std::vector<uint8_t> &g = _world.actors.globals;
+	const size_t psychic = 0x3E + 2 * (size_t)std::max(0, std::min(15, _viewer));
+	const bool seesMarks = md && psychic + 1 < g.size() && (g[psychic] >> 4) != 0;
+	const bool seesInvisible = md && psychic + 1 < g.size() && (g[psychic + 1] & 15) != 0;
 	std::vector<int> here;
 	for (int ty = 0; ty <= CELLS; ++ty)
 		for (int tx = 0; tx <= CELLS; ++tx) {
@@ -228,8 +234,8 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 					continue;
 				const World::Obj &o = _world.objects[here[k]];
 				const bool person = o.actor >= 0 && o.actor < 0x100;
-				if (o.invisible() && !(person && (_world.actors.status[o.actor] & 0x80)))
-					continue; // what is invisible shows only when it is a person of the party
+				if (o.invisible() && !(person && (_world.actors.status[o.actor] & 0x80)) && !seesInvisible)
+					continue; // what is invisible shows only when it is a person of the party (or to Martian Dreams' psychic sight)
 				if (person && (_world.actors.movementFlags[o.actor] & 0x10))
 					continue; // somebody dragged under
 				int frame = o.frame;
@@ -237,13 +243,42 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 					frame = livingActorAt(o.x, o.y + 1) ? 1 : 0;
 				const int tile = _world.baseTile.firstTile[o.type] + frame;
 				int halo = 0;
-				if (o.invisible() && o.type < 0x1AA)
-					halo = 0x800;
-				if (person) {
-					if (_world.actors.status[o.actor] & 0x01)
+				if (u6) { // draw_map_view 1CD1D-1CD3B
+					if (o.invisible() && o.type < 0x1AA)
+						halo = 0x800;
+					if (person) {
+						if (_world.actors.status[o.actor] & 0x01)
+							halo = 0x1000;
+						if (o.status & 0x40)
+							halo = 0x1800;
+					}
+				} else if (md) { // Martian Dreams' draw_map_view (2F443-2F495): the status bits of the thing, not of the actor (whose bit 0 is the cold)
+					if (o.invisible())
 						halo = 0x1000;
-					if (o.status & 0x40)
+					if ((o.status & 0x01) && seesMarks)
 						halo = 0x1800;
+					if (person && (o.status & 0x04))
+						halo = 0x800;
+				} else if (se) { // Savage Empire's draw_map_view (1DC32-1DCBC)
+					if (o.invisible())
+						halo = 0x800;
+					if (person) {
+						const int st = _world.actors.status[o.actor];
+						if (st & 0x01)
+							halo = 0x800;
+						if (o.status & 0x40)
+							halo = 0x1800;
+						if (o.status & 0x04)
+							halo = 0x800;
+						if (g.size() > 0x13 && g[0x13] && (st & 0x20)) // byte_4225B
+							halo = 0x1000;
+						if (o.status & 0x80)
+							halo = 0x1800;
+						if ((o.actor == 0x2F || o.actor == 0x37 || o.actor == 0x1F) && !(_world.actors.talkFlags[1] & 0x04)) {
+							_flicker = _flicker * 1103515245u + 12345u;
+							halo = (_flicker >> 16) & 1 ? 0x1800 : 0x800;
+						}
+					}
 				}
 				if (halo)
 					putObject(ty, tx, halo, tile);

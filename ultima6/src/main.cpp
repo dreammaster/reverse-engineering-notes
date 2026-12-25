@@ -520,6 +520,8 @@ int main(int argc, char **argv) {
 		session->animationFrame = flightFrame;
 	if (id == Ultima6::GameId::MartianDreams && !created && haveSave)
 		session->mdLoadState();
+	if (id == Ultima6::GameId::MartianDreams)
+		session->mdStart();
 
 	bool running = true;
 	unsigned lastTick = backend->ticks();
