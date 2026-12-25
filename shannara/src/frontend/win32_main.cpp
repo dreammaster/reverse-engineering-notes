@@ -149,6 +149,48 @@ static int chooseOverScreen(HWND hwnd, const std::string &title, const std::vect
 }
 
 // A choice inside a cutscene: the steps so far play (the game stands still around them), then a click on the frame or an arrow key picks.
+static HCURSOR g_choiceCursor;      // the arrow over a video's choice, NULL for the usual pointer
+
+// The original's four arrows (sub_281A4): 16x16 shapes of the DOS mouse (screen mask, then cursor mask) with their hot spots; up, down, left, right.
+static HCURSOR choiceCursor(int choice) {
+	static HCURSOR cursors[4];
+	static const uint32_t kShape[4] = {0xC4674, 0xC46B4, 0xC66DC, 0xC671C};
+	static const int kHot[4][2] = {{7, 1}, {7, 14}, {1, 4}, {12, 4}};
+	if (choice < 1 || choice > 4)
+		return NULL;
+	HCURSOR &c = cursors[choice - 1];
+	if (!c) {
+		BYTE andMask[32 * 4], xorMask[32 * 4];
+		memset(andMask, 0xFF, sizeof andMask);
+		memset(xorMask, 0, sizeof xorMask);
+		Shannara::Game &g = g_session.game();
+		for (int y = 0; y < 16; y++) {
+			const uint32_t screen = g.rd16(kShape[choice - 1] + 2 * y), cursor = g.rd16(kShape[choice - 1] + 32 + 2 * y);
+			andMask[4 * y] = (BYTE)(screen >> 8);
+			andMask[4 * y + 1] = (BYTE)screen;
+			xorMask[4 * y] = (BYTE)(cursor >> 8);
+			xorMask[4 * y + 1] = (BYTE)cursor;
+		}
+		c = CreateCursor(GetModuleHandle(NULL), kHot[choice - 1][0], kHot[choice - 1][1], 32, 32, andMask, xorMask);
+	}
+	return c;
+}
+
+// The pointer for the mouse where it is now.
+static void pointChoice(HWND hwnd, int choice) {
+	HCURSOR c = choiceCursor(choice);
+	if (c == g_choiceCursor)
+		return;
+	g_choiceCursor = c;
+	if (getenv("SHANNARA_TRACE_CURSOR"))
+		fprintf(stderr, "choice pointer %d%s\n", choice, choice && !c ? " (not made)" : "");
+	POINT p;
+	RECT r;
+	GetCursorPos(&p);
+	if (WindowFromPoint(p) == hwnd && ScreenToClient(hwnd, &p) && GetClientRect(hwnd, &r) && PtInRect(&r, p))
+		SetCursor(c ? c : LoadCursor(NULL, IDC_ARROW));
+}
+
 static int cutChoiceOnWindow(HWND hwnd, int mode) {
 	const bool was = g_modal;
 	g_modal = true;
@@ -171,8 +213,11 @@ static int cutChoiceOnWindow(HWND hwnd, int mode) {
 					pick = m.wParam == VK_UP ? 1 : m.wParam == VK_DOWN ? 2 : 0;
 				else if (ui.cutHeld())
 					pick = m.wParam == VK_LEFT ? 3 : m.wParam == VK_RIGHT ? 4 : 0;
-			} else
+			} else {
+				if (m.message == WM_MOUSEMOVE)
+					pointChoice(hwnd, ui.cutHeld() ? Shannara::Interface::cutChoiceAt(mode, LOWORD(m.lParam), HIWORD(m.lParam)) : 0);
 				DispatchMessage(&m);
+			}
 		}
 		const DWORD now = GetTickCount();
 		if (!pick && now - last >= 30) {
@@ -182,6 +227,7 @@ static int cutChoiceOnWindow(HWND hwnd, int mode) {
 		}
 		Sleep(5);
 	}
+	pointChoice(hwnd, 0);
 	ui.cutRelease();
 	g_modal = was;
 	return pick;
@@ -392,6 +438,10 @@ static void serve(HWND hwnd) {
 }
 
 static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+	if (msg == WM_SETCURSOR && g_choiceCursor && LOWORD(lp) == HTCLIENT) {
+		SetCursor(g_choiceCursor);
+		return TRUE;
+	}
 	if (g_modal && (msg == WM_TIMER || msg == WM_MOUSEMOVE))
 		return 0;
 	if (g_fight.active()) {                        // during a fight the clicks and keys are the fight's
