@@ -340,11 +340,7 @@ static void drawBackpackPage(Framebuffer &screen, const World &world, int member
 			x = 0xF8 + (n & 3) * 16;
 			y = 0x20 + (n >> 2) * 16;
 		}
-		for (int i = 0; i < 16; ++i)
-			for (int j : {0, 15}) {
-				screen.pixels()[(y + j) * Framebuffer::WIDTH + x + i] = 0x0F;
-				screen.pixels()[(y + i) * Framebuffer::WIDTH + x + j] = 0x0F;
-			}
+		Ui::drawTile(screen, world, Ui::crossTile(world), x, y); // (seen on the chosen cell in the running originals)
 	}
 	// rows 9 and 10: what is readied and everything carried against the strength (adjusted_strength, sub_31566 rounds as the stones of the party list)
 	char buf[40];
@@ -527,7 +523,7 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 			x = 248 + (n & 3) * 16;
 			y = 32 + (n >> 2) * 16;
 		}
-		Ui::drawTile(screen, world, 0x16D, x, y);
+		Ui::drawTile(screen, world, Ui::crossTile(world), x, y);
 		const World::Obj &o = world.objects[items[selected]];
 		std::string d = Describe::object(world, o);
 		Ui::drawText(screen, world.font, 176, 88, d.substr(0, 17), FG);

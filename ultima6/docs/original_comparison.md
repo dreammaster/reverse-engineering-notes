@@ -90,6 +90,8 @@ Compared later by walking the party (control-S before the first key, then the sa
 | Savage Empire: a knife dropped or a blowgun pushed into water is gone | the same in both (compared with the running original) |
 | Savage Empire, Martian Dreams: Get, Use and Move show the arrows and wait as Ultima VI's do (the command's own key or Enter is the member's square, Escape or space takes the arrows away, the next key gives "what?") | **fixed** (compared with the running originals) |
 | Savage Empire, Martian Dreams: the two crosses of the map are tiles 0x17C/0x17D and 0x108/0x109 | **fixed** (compared with the running originals) |
+| Martian Dreams: the pocketwatch shows the hour; the canals are dry, or full once they work, and their tiles do not move; the machines stand still until the underground has power | **fixed** (watch and both canal states compared with the running original; the machines read from `sub_32831`) |
+| Savage Empire, Martian Dreams: the keyboard's cross on a cell of the pack is the game's cross tile, not a white frame | **fixed** (compared with the running originals) |
 | All three games: word wrap does not move what was on the screen at the last input ("with bare hands-", then "what?" on the next line) and can break after a hyphen, as `scroll_put_char` does | **fixed** (compared with the running originals; read from `scroll_put_char`) |
 
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.

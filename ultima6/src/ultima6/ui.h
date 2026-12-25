@@ -16,6 +16,11 @@ namespace Ui {
 /** Draws a 16 x 16 tile directly on the screen (driver entry 15). */
 void drawTile(Framebuffer &screen, const World &world, int tile, int x, int y);
 
+/** The tile of the originals' cross, which marks the square or the cell that is being chosen (each game has its own set); the tile before it is the arrows of a command waiting for a direction. */
+inline int crossTile(const World &world) {
+	return world.game == GameId::Ultima6 ? 0x16D : world.game == GameId::SavageEmpire ? 0x17D : 0x109;
+}
+
 /** Draws text in the 8 x 8 font at a pixel position; bg < 0 leaves the background alone. */
 void drawText(Framebuffer &screen, const Font &font, int x, int y, const std::string &text, int fg, int bg = -1);
 

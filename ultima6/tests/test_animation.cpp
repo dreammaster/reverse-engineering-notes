@@ -65,6 +65,30 @@ int main() {
 		turned |= r0 != r1 || g0 != g1 || b0 != b1;
 	}
 	CHECK(turned);
+
+	// Martian Dreams (sub_32831): the canals' water stands still and fills by the story flags, the machines move only with the power underground on, the pocketwatch shows the hour
+	static World m;
+	m.game = ::Ultima6::GameId::MartianDreams;
+	if (m.load("md/game/MARTIAN")) {
+		MapRenderer mr(m);
+		auto at = [&](unsigned counter) {
+			mr.setFrame(counter);
+			mr.setClock(8, 0);
+			mr.draw(a, 0x66, 0x95, 0);
+		};
+		m.actors.talkFlags[0x73] = m.actors.talkFlags[0x76] = 0;
+		at(0x10);
+		CHECK(mr.shownTile(0x16) == 0x17C && mr.shownTile(0x1) == 0x158);
+		CHECK(mr.shownTile(0x7BC) == 0x1BD && mr.shownTile(0x268) == 0x1A8);
+		m.actors.talkFlags[0x73] = 4;
+		m.actors.talkFlags[0x76] = 0x20;
+		at(0x10);
+		CHECK(mr.shownTile(0x16) == 0x17C && mr.shownTile(0x1) == 0x159);
+		CHECK(mr.shownTile(0x7BC) == 0x1BE);
+		m.actors.talkFlags[0x76] = 0x60;
+		at(0x11);
+		CHECK(mr.shownTile(0x16) == 0x17D);
+	}
 	std::printf(failures ? "FAILED\n" : "ok\n");
 	return failures ? 1 : 0;
 }

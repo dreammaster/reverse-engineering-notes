@@ -21,8 +21,28 @@ void MapRenderer::buildRemap() {
 		if (_world.game == GameId::Ultima6)
 			for (int type : {0x125, 0x120, 0xEC})
 				still |= tile == _world.baseTile.firstTile[type] && !(type == 0xEC && bellSwings);
-		int frame = still ? 0 : (int)((a.andMasks[i] & _frame) >> a.shiftValues[i]);
-		_remap[tile] = (uint16_t)((a.firstFrame[i] + frame) & (TileSet::COUNT - 1));
+		int first = a.firstFrame[i], mask = a.andMasks[i];
+		if (_world.game == GameId::MartianDreams) {
+			// sub_32831 (on loading a game), sub_14722 (the power panel's levers), sub_1F39A (the hour) and the underground power's on and off change the entries: without the power underground
+			// (bit 4 of the flags of actor 0x73) the machines of the types 0xBC, 0xBF, 0x1B0 and 0x1B3 stand still; the canals' water (tiles 0x10-0x17 and 0xC0-0xC3) does not move and shows its next
+			// frame once the lenses are aligned and the canals work (0x20 and 0x40 of actor 0x76), tiles 1-4 once the lenses are aligned; the pocketwatch (0x62) shows the hour
+			const auto &t = _world.actors.talkFlags;
+			auto of = [&](int type) { return tile >= _world.baseTile.firstTile[type] && tile < _world.baseTile.firstTile[type + 1]; };
+			if (!(t[0x73] & 4) && (of(0xBC) || of(0xBF) || of(0x1B0) || of(0x1B3)))
+				still = true;
+			else if ((tile >= 0x10 && tile <= 0x17) || (tile >= 0xC0 && tile <= 0xC3)) {
+				mask = 0;
+				first += (t[0x76] & 0x60) == 0x60;
+			} else if (tile >= 1 && tile <= 4) {
+				mask = 0;
+				first += (t[0x76] & 0x20) != 0;
+			} else if (tile == _world.baseTile.firstTile[0x62]) {
+				mask = 0;
+				first = 0x1A0 + _hour % 12;
+			}
+		}
+		int frame = still ? 0 : (int)((mask & _frame) >> a.shiftValues[i]);
+		_remap[tile] = (uint16_t)((first + frame) & (TileSet::COUNT - 1));
 	}
 	if (_extraTile >= 0 && _extraTile < TileSet::COUNT)
 		_remap[_extraTile] = (uint16_t)(_extraShown & (TileSet::COUNT - 1));

@@ -2843,7 +2843,7 @@ void Game::drawScreen(Framebuffer &screen) {
 		if (dropCross && !_cursorHidden && !_tabMap) { // the cross on the page's grid (dropCursorKey)
 			int cx, cy;
 			crossPoint(cx, cy);
-			Ui::drawTile(screen, _world, 0x16D, cx, cy); // (the tile sub_16125 draws at its cursor)
+			Ui::drawTile(screen, _world, Ui::crossTile(_world), cx, cy); // (the tile sub_16125 draws at its cursor)
 		}
 		if (_world.game != GameId::Ultima6) { // sub_16A53 / sub_334A7 make a quantity of 0 one as they draw the cell of the pack (the weights above were counted before)
 			for (int i : _items) {
@@ -2864,14 +2864,14 @@ void Game::drawScreen(Framebuffer &screen) {
 	} else
 		drawStatsView(screen, _world, std::min(_panelMember, _world.actors.partySize - 1), gameClock.hour * 60 + gameClock.minute);
 	if (_inventory && _dropPending && _dropView == 1 && !_cursorHidden && !_tabMap) // the choice's cross on the buttons of the stats
-		Ui::drawTile(screen, _world, 0x16D, 176 + std::min(_dropCol, 3) * 16, 88);
+		Ui::drawTile(screen, _world, Ui::crossTile(_world), 176 + std::min(_dropCol, 3) * 16, 88);
 	if (_tabPanel && !_inventory && (_invShown || _panelStats)) { // Tab's cross on the page, or on the buttons under the stats
 		int cx, cy;
 		crossPoint(cx, cy);
-		Ui::drawTile(screen, _world, 0x16D, cx, cy);
+		Ui::drawTile(screen, _world, Ui::crossTile(_world), cx, cy);
 	}
 	if (_tabMap && _cx >= 1 && _cx <= 9 && _cy >= 1 && _cy <= 9)
-		Ui::drawTile(screen, _world, 0x16D, _cx * 16, _cy * 16);
+		Ui::drawTile(screen, _world, Ui::crossTile(_world), _cx * 16, _cy * 16);
 	if (_dreamShow) // a picture of a dream (sub_1F771): MDREAM.LZC's 128 x 118 shape in the right panel
 		screen.blit(0xB8, 2, &_dreamPixels[0], 128, 118, 128, 255);
 	if (_mapShow) // a map of Martian Dreams (sub_53C8D): a 160 x 144 picture of MDMAP.LZC in the middle of the screen
@@ -2911,7 +2911,7 @@ void Game::drawScreen(Framebuffer &screen) {
 		scroll.drawCursor(screen, _world.font, _world.game == GameId::MartianDreams ? 0 : _cursorGlyph, (unsigned)_cursorTick / 6 * 2654435761u); // Martian Dreams: a sparkle (glyph 0)
 	}
 	// the two crosses of the map (tiles of the game's own set, seen in the frames of the running originals): the arrows while Get, Use and Move wait for a direction, the other while a square is chosen
-	const int crossTile = _world.game == GameId::Ultima6 ? 0x16D : _world.game == GameId::SavageEmpire ? 0x17D : 0x109, arrowsTile = crossTile - 1;
+	const int crossTile = Ui::crossTile(_world), arrowsTile = crossTile - 1;
 	if (_cursor && !_cursorHidden && !_tabPanel && (_world.game != GameId::Ultima6 || (_cx >= 1 && _cx <= 9 && _cy >= 1 && _cy <= 9))) {
 		const bool arrows = _world.game == GameId::MartianDreams && _pending == 'g'; // (Martian Dreams' Get takes an arrow as the direction)
 		Ui::drawTile(screen, _world, arrows ? arrowsTile : crossTile, _cx * 16, _cy * 16);

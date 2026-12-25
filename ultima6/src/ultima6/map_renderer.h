@@ -59,7 +59,7 @@ public:
 		_turn = turn;
 	}
 
-	/** The time of day (byte_4049D hour, byte_4049C minute) for the hands of Ultima VI's clock tile (sub_128E1). */
+	/** The time of day (byte_4049D hour, byte_4049C minute) for the hands of Ultima VI's clock tile (sub_128E1) and Martian Dreams' pocketwatch. */
 	void setClock(int hour, int minute) {
 		_hour = hour;
 		_minute = minute;
