@@ -447,6 +447,7 @@ int main(int argc, char **argv) {
 		auto dos = std::make_unique<Dos>(argv[2], argv[3]);
 		dos->boot(argv[1]);
 		x86::Cpu &c = dos->cpu;
+		uint16_t anyKey = 0x3920;
 		for (int i = 4; i < argc; ++i) {
 			const std::string cmd = argv[i];
 			const bool one = i + 1 < argc, two = i + 2 < argc;
@@ -458,10 +459,11 @@ int main(int argc, char **argv) {
 				std::string why;
 				for (int n = std::atoi(argv[++i]); n > 0 && why != "bp"; --n) {
 					why = dos->run(5000000);
-					if (why == "key") dos->keys.push_back(0x3920);
+					if (why == "key") dos->keys.push_back(n % 2 ? anyKey : uint16_t(0x3920));   // space for messages, anyKey for menus
 				}
 				std::printf("finish: %s\n", why.c_str());
-			} else if (cmd == "key" && one) dos->keys.push_back(uint16_t(std::strtoul(argv[++i], nullptr, 16)));
+			} else if (cmd == "anykey" && one) anyKey = uint16_t(std::strtoul(argv[++i], nullptr, 16));   // what finish presses
+			else if (cmd == "key" && one) dos->keys.push_back(uint16_t(std::strtoul(argv[++i], nullptr, 16)));
 			else if (cmd == "keyrep" && two) {
 				const uint16_t k = uint16_t(std::strtoul(argv[++i], nullptr, 16));
 				for (int n = std::atoi(argv[++i]); n > 0; --n) dos->keys.push_back(k);

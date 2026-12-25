@@ -456,6 +456,11 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 		if (fled) { out.fled = true; break; }
 		if (n == 0) break;
 	}
+	finishFight();
+	return out;
+}
+
+void Combat::finishFight() {
 	awardExperience();
 	if (fightOver) fightOver();
 	checkLevelUps(_w, _h);
@@ -466,7 +471,6 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 		if (st < 0x51) st = uint8_t(st - 0x3C);
 		else if (st < 0x79) st = uint8_t(st + 0x3C);
 	}
-	return out;
 }
 
 } // namespace fod

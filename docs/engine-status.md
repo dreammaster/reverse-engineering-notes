@@ -38,13 +38,20 @@ enemy blasts were not compared on screen.
 ### Combat rules in lockstep (`tools/lockstep.py`)
 
 `python engine/src/fod/tools/lockstep.py fod/game <workdir> 1 1000` makes a random party per seed, starts a fight in
-KEH, gives random orders, and lets the engine play the same round from KEH's memory with the same dice. It compares the
-party, enemies, map, save block and random number state at the end of the round and again when the next round's table
-is built. Seeds 1-1000 matched.
+KEH, gives random orders for up to three rounds (`--rounds`), and lets the engine play each round from KEH's memory with
+the same dice. It compares the party, enemies, map, save block and random number state at the end of each round and again
+when the next round's table is built. `--monsters` puts single monsters (NPC records) next to the party and angers them.
+`--levelup` starts the party near its next rank, runs away in the last round and also compares the experience awards,
+level-ups and attribute points.
 
-Covered: attack (single, burst, full auto), evade, load, ready another weapon, get closer, flee, one to four members,
-enemy groups at five places. Not covered: Use (skills and items), unjamming, single monsters (NPC records) as attackers,
-experience and level-ups after a fight, and anything only a later round reaches.
+Last results: enemy groups 189 of 189 fights; single monsters 174 of 176; with `--levelup` 151 of 151 fights (129 of
+them to the end of the level-ups), and 38 of 38 with monsters (32 to the end). The two monster misses are fights where
+KEH reads an item number past the end of its item table.
+
+Covered: attack (single, burst, full auto), evade, load, unjam, ready another weapon, get closer, flee, use / drop /
+trade an item, field and active skills including heal and cure, one to four members, enemy groups at five places, single
+monsters on three maps. Not covered: losing experience for attacking a peaceful monster, fights that end with every
+enemy dead in a `--levelup` run that had rounds left, and more than three rounds.
 
 KEH's own quirks are reproduced, because they change the outcome:
 
@@ -53,7 +60,16 @@ KEH's own quirks are reproduced, because they change the outcome:
   rounds-left count can also wrap below zero.
 - Armour and damage sums are unsigned, so a negative strength bonus can get through armour.
 - A fallen member of an enemy group is marked "must reload" if the last attack was full auto.
-- One quirk is not reproduced: after a bare-handed attack KEH decrements a byte far outside the member's record.
+- A monster's range comes from item [readied slot], but its AI is handed item [2 x readied slot].
+- Using something redraws the map, which stamps monsters killed earlier in the round back onto it.
+- Losing the even roll to run away still leaves the luck roll.
+
+Not reproduced:
+
+- After a bare-handed attack KEH decrements a byte far outside the member's record.
+- Experience lost for killing a bystander is added to the next-rank figure of the last member who acted, not of the one
+  who lost it.
+- After the attribute points are spent KEH shows the list once more and waits for a key.
 
 ## Comparing with the original (`fodemu`)
 

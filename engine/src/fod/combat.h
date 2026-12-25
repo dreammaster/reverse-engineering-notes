@@ -53,6 +53,7 @@ public:
 	std::function<void()> fightOver;        // the last round has been played, before level-ups
 	struct Outcome { bool fled = false, wiped = false; };
 	Outcome run(bool useMaxRange);              // list must already hold the enemies (buildCombatants)
+	void finishFight();                 // what KEH runCombat does once the last round is over
 	int endRound(bool useMaxRange);             // the combatants of the next round, or -1 if the party is wiped out
 	bool playRound(bool &fled);                 // sort and execute the current table; false if the party is wiped out
 	void autoCommand(int slot, Combatant &rec); // default policy: shoot the first living enemy

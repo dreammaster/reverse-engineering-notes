@@ -382,7 +382,7 @@ int main(int argc, char **argv) {
 			check("rng", 0, w.rng.state(), 0x22A64, 16);
 			std::copy(cb.xpAccum, cb.xpAccum + 5, earned);
 			std::printf("round %d: combatants %u, differences %d\n", round, count, diffs);
-			if (at + 2 < argc && !fled) {
+			if (at + 2 < argc) {
 				const Bytes next = readFile(argv[at + 2]);
 				// KEH runCombat's second argument, on its stack: lockstep.py passes it along, one character per round
 				const char *wide = std::getenv("FOD_MAXRANGE");
@@ -417,6 +417,30 @@ int main(int argc, char **argv) {
 					}
 				}
 				std::printf("round %d: next %d/%u, differences %d\n", round, n, theirs, diffs);
+				// the fight is over: FOD_END is a dump taken after the experience and level-ups, FOD_DIGIT the key the
+				// original was given (over and over) to spend attribute points
+				const char *end = std::getenv("FOD_END"), *digit = std::getenv("FOD_DIGIT");
+				if (end && digit && at + 3 >= argc && (n == 0 || fled)) {
+					const Bytes last = readFile(end);
+					host.keys.assign(2000, digit[0]);
+					std::copy(earned, earned + 5, cb.xpAccum);
+					cb.finishFight();
+					diffs = 0;
+					auto done = [&](const char *what, size_t id, const uint8_t *ours, size_t at, size_t len) {
+						for (size_t k = 0; k < len; ++k)
+							if (ours[k] != last.at(at + k) && !stray(what, k)) {
+								std::printf("END %s %zu +%02zX: ours %02X, original %02X (was %02X)\n", what, id, k, ours[k], last.at(at + k), next.at(at + k));
+								++diffs;
+							}
+					};
+					for (int i = 0; i < w.partyCount(); ++i) done("member", size_t(i), w.party(i).b.data(), memberAt(i), Member::kSize);
+					const Bytes save = w.disk.serialize();
+					done("disk1", 0, save.data(), kDisk, save.size());
+					for (size_t i = 0; i < groups.size(); ++i) done("group", i, groups[i].raw.data(), groupsAt + i * 0x66, groups[i].raw.size());
+					for (size_t i = 0; i < monsters.size(); ++i) done("monster", i, monsters[i].raw.data(), monstersAt + i * 0x68, monsters[i].raw.size());
+					done("rng", 0, w.rng.state(), 0x22A64, 16);
+					std::printf("round %d: end, differences %d\n", round, diffs);
+				}
 			}
 			}
 		} else if (cmd == "scriptall") {   // run every cell/monster script of every map once, looking for crashes

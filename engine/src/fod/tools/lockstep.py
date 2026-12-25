@@ -30,10 +30,11 @@ RIGHT, CANTEEN = 0x4D00, 55
 MONSTERS_AT = 0x2E446                                        # far pointer to the loaded map's monster records
 MONSTER_MAPS = {1: 6, 2: 12, 28: 3}                          # map: how many single monsters it has
 DS = 0x21240
+DIGIT_KEYS = {str(n): '%04x' % (0x0231 + 0x101 * (n - 1)) for n in range(1, 10)}
 FKEY = [0x3B00, 0x3C00, 0x3D00, 0x3E00, 0x3F00]              # members are picked with F1-F5
 
 
-def make_party(game, work, seed, monsters=False):
+def make_party(game, work, seed, monsters=False, levelup=False):
     """Copies the game into work, places the party next to enemies and rolls it.
     Returns the random generator and what each member carries."""
     rnd = random.Random(seed)
@@ -48,7 +49,7 @@ def make_party(game, work, seed, monsters=False):
     proto = bytes(disk[ROSTER:ROSTER + MEMBER])
 
     party = []
-    count = rnd.randint(1, 4)
+    count = rnd.randint(3 if levelup else 1, 4)
     for k in range(count):
         m = bytearray(proto)
         name = [b'Maya', b'Bo', b'Cid', b'Dee'][k]
@@ -82,6 +83,10 @@ def make_party(game, work, seed, monsters=False):
         for i, item in enumerate(items):
             m[0x62 + 6 * i:0x68 + 6 * i] = bytes(item)
         m[0x52] = len(items)
+        if levelup:                                             # at or close to the next rank
+            m[0x4E] = 1
+            m[0x1A], m[0x1E] = rnd.randint(22, 25), 25          # quick and lucky, so that running away works
+            struct.pack_into('<II', m, 0x5A, 1500 + rnd.randint(-60, 1600), 1500)
         m[0x4A] = 0 if weapon is not None else 0xFF
         disk[ROSTER + k * MEMBER:ROSTER + (k + 1) * MEMBER] = m
         party.append({'weapon': weapon, 'spare': weapon is not None and ammo[0] != weapon,
@@ -174,7 +179,7 @@ def monster_pokes(rnd, emu, work, seed):
 
 def run_seed(args, seed):
     work = os.path.abspath(os.path.join(args.work, 'seed%d' % seed))
-    rnd, party = make_party(args.game, work, seed, args.monsters)
+    rnd, party = make_party(args.game, work, seed, args.monsters, args.levelup)
     saves = os.path.join(work, 'emu')
 
     emu = [os.path.join(args.build, 'fodemu'), os.path.join(work, 'FOD.EXE'), work, saves, 'gfx', '3', 'run', '60']
@@ -185,17 +190,28 @@ def run_seed(args, seed):
     emu += ['key', '%04x' % SPACE, 'run', '20']
     # stop on entry to sortCombatants, at the end of a round, and once the next round's table is built
     emu += ['bp', '1000:5390', 'bp', '1000:6707', 'bp', '1000:67C7']
-    dumps, given = [], []
+    dumps, given, rounds_keys = [], [], []
     for n in range(args.rounds):
         keys = orders(rnd, party, n == 0)
+        if args.levelup and n == args.rounds - 1:                # end the fight by running away
+            keys = [KEY['R'], KEY['F'], UP] + [KEY['E']] * len(party) + [KEY['Y']]
+        rounds_keys.append(keys)
         given.append(' '.join('%04x' % k for k in keys))
-        for key in keys:
-            emu += ['key', '%04x' % key, 'run', '30']
-        names = [os.path.join(work, '%s%d.mem' % (s, n)) for s in ('before', 'after', 'next')]
-        dumps.append(names)
-        emu += ['regs', 'dump', names[0], 'finish', '60', 'regs', 'dump', names[1],
-                'finish', '60', 'regs', 'dump', names[2], 'run', '30']
-    log = subprocess.run(emu, capture_output=True, text=True, errors='replace').stdout
+        dumps.append([os.path.join(work, '%s%d.mem' % (s, n)) for s in ('before', 'after', 'next')])
+
+    def commands(count):
+        cmds = []
+        for keys, names in zip(rounds_keys[:count], dumps):
+            for key in keys:
+                cmds += ['key', '%04x' % key, 'run', '30']
+            cmds += ['regs', 'dump', names[0], 'finish', '60', 'regs', 'dump', names[1],
+                     'finish', '60', 'regs', 'dump', names[2]]
+            if keys is not rounds_keys[count - 1]:
+                cmds += ['run', '30']
+        return cmds
+
+    log = subprocess.run(emu + commands(args.rounds), capture_output=True, text=True, errors='replace').stdout
+    end, digit = os.path.join(work, 'end.mem'), rnd.choice('1234567')
     stops = re.findall(r' IP=([0-9A-F]{4})', log)                # where each dump was taken
     finished = re.findall(r'^finish: (\w+)', log, re.M)
 
@@ -210,6 +226,22 @@ def run_seed(args, seed):
         if at[2:] != ['67C7']:                                   # fled or wiped out
             break
         files.append(names[2])
+    env = dict(os.environ)
+    if args.levelup and rounds and len(files) == 3 * rounds:
+        # Was that the last round? Then run it again, give the experience messages and point prompts the same digit
+        # over and over, and stop when checkLevelUps returns.
+        with open(files[-1], 'rb') as f:
+            data = f.read()
+        count = struct.unpack_from('<H', data, DS + struct.unpack_from('<H', data, 0x15390 + 17)[0])[0]
+        fled = rounds == args.rounds or len(stops) <= 3 * rounds or stops[3 * rounds] != '5390'
+        if count == 0 or fled:
+            if os.path.exists(end):
+                os.remove(end)
+            again = subprocess.run(emu + commands(rounds) + ['bp', '1000:6940', 'anykey', DIGIT_KEYS[digit], 'finish', '400',
+                                                             'regs', 'dump', end],
+                                   capture_output=True, text=True, errors='replace').stdout
+            if re.findall(r' IP=([0-9A-F]{4})', again)[-1:] == ['6940']:
+                env.update(FOD_END=end, FOD_DIGIT=digit)
     if not rounds:
         return 'seed %d: no fight' % seed, None, 0
 
@@ -222,14 +254,15 @@ def run_seed(args, seed):
             f.seek(DS + int(frames[3 * n], 16) + 6)
             wide += '1' if f.read(1) != b'\0' else '0'
     run = subprocess.run([os.path.join(args.build, 'fodrun'), work, 'round'] + files, capture_output=True, text=True,
-                         errors='replace', env=dict(os.environ, FOD_MAXRANGE=wide))
+                         errors='replace', env=dict(env, FOD_MAXRANGE=wide))
     found = re.findall(r'differences (\d+)', run.stdout)
     ok = run.returncode == 0 and bool(found) and all(n == '0' for n in found)
     report = 'seed %d, %d rounds' % (seed, rounds)
+    args.ends += 'FOD_END' in env
     if not ok:
         lines = run.stdout.splitlines()
         bad = [l for l in lines if l.startswith('round') and not l.endswith(' 0')]
-        bad += [l for l in lines if l.startswith(('DIFF', 'NEXT')) and ' rng ' not in l]
+        bad += [l for l in lines if l.startswith(('DIFF', 'NEXT', 'END')) and ' rng ' not in l]
         report += '\n' + '\n'.join(bad[:8] + run.stderr.splitlines()[-3:] + ['orders: ' + g for g in given[:rounds]])
     elif not args.keep:
         shutil.rmtree(work, ignore_errors=True)
@@ -244,9 +277,11 @@ def main():
     p.add_argument('last', type=int, nargs='?')
     p.add_argument('--rounds', type=int, default=3)
     p.add_argument('--build', default='engine/build/src/fod')
+    p.add_argument('--levelup', action='store_true', help='also compare experience and level-ups after the fight')
     p.add_argument('--monsters', action='store_true', help='fight the single monsters of a map')
     p.add_argument('--keep', action='store_true', help='keep the files of seeds that match')
     args = p.parse_args()
+    args.ends = 0
     args.build = os.path.abspath(args.build)
     last = args.last if args.last is not None else args.first
     good = fights = total = 0
@@ -259,6 +294,8 @@ def main():
             print(report, flush=True)
     print('%d of %d fights match (%d rounds, %d seeds without a fight)'
           % (good, fights, total, last - args.first + 1 - fights))
+    if args.levelup:
+        print('%d fights compared to the end' % args.ends)
     return 0 if good == fights else 1
 
 

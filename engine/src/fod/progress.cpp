@@ -35,14 +35,13 @@ void checkLevelUps(World &w, Host &h) {
 		while (points > 0) {
 			std::vector<std::string> names;
 			for (int a = 0; a < 7; ++a) {
-				const char *n = reinterpret_cast<const char *>(w.data.hdspct.data() + 6 + 22 * size_t(a));
-				names.push_back(std::string(n, strnlen(n, 22)) + "  " + std::to_string(m.attr(a)));
+				names.push_back(w.attributeName(a) + "  " + std::to_string(m.attr(a)));
 			}
 			std::snprintf(buf, sizeof buf, "Distribute %d points:", points);
 			const int pick = h.pickFromList(buf, names);
 			if (pick < 0 && ++cancels < 20) continue;
-			if (pick < 0) { for (int a = 0; a < 7 && points > 0; ++a) if (m.attr(a) < p.attrMax[a]) { ++m.attr(a); --points; } break; }
-			if (m.attr(pick) < p.attrMax[pick]) { ++m.attr(pick); --points; }
+			if (pick < 0) { for (int a = 0; a < 7 && points > 0; ++a) if (m.attr(a) < p.raw[0x2C + size_t(a)]) { ++m.attr(a); --points; } break; }
+			if (m.attr(pick) < p.raw[0x2C + size_t(pick)]) { ++m.attr(pick); --points; }   // +2Ch: the cap for levelling
 			else h.message("You have attained the highest level for that attribute.");
 		}
 	}
