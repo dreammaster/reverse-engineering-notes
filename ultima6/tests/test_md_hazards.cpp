@@ -100,6 +100,19 @@ int main() {
 		al.status[al.partyRoster[i]] &= 0xFE;
 	}
 
+	// the party's combat modes are at objlist +0x13F1 in the spin-offs (the running original, saved game of a new party: Spector and Nellie Bly fight from the rear, 4)
+	{
+		static World fight;
+		fight.game = GameId::MartianDreams;
+		CHECK(fight.load("md/game/MARTIAN"));
+		Game f(fight);
+		for (int i = 1; i < fight.actors.partySize; ++i)
+			fight.actors.unknown13f1[fight.actors.partyRoster[i]] = 4;
+		f.handleKey('B');
+		for (int i = 1; i < fight.actors.partySize; ++i)
+			CHECK(fight.actors.worktype[fight.actors.partyRoster[i]] == 4);
+	}
+
 	// the thin air: without a tank a member gasps, with one he breathes again; the hour takes a charge
 	g.gameClock.hour = 12;
 	g.gameClock.minute = 0;

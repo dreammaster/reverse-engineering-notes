@@ -1863,7 +1863,8 @@ void Game::restHeal(int member, bool say) {
 		if (say)
 			message(std::string((const char *)a.partyNames[member]) + " has healed.\n");
 	}
-	a.unknown13f1[actor] = (uint8_t)ActorStats::maxMagic(_world, actor);
+	if (_world.game == GameId::Ultima6) // (the spin-offs keep the combat mode there)
+		a.unknown13f1[actor] = (uint8_t)ActorStats::maxMagic(_world, actor);
 }
 
 // cmd_rest 3A42C-3A8AF, after the hours and the guard have been chosen (`guard` is an actor, or 0x100 for none): a campfire (0xFD) is lit where the party stands and the members gather

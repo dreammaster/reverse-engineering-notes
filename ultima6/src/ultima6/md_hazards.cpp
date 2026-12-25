@@ -918,8 +918,8 @@ bool Game::mdWorktypeInner(int actor) {
 			int most = ActorStats::maxHealth(_world, actor);
 			if (al.hp[actor] < most)
 				++al.hp[actor];
-			if (most > 0 && al.hp[actor] * 4 / most > 0 && al.unknown12f1[actor])
-				al.worktype[actor] = al.unknown12f1[actor];
+			if (most > 0 && al.hp[actor] * 4 / most > 0 && _world.keptWorktype(actor))
+				al.worktype[actor] = _world.keptWorktype(actor);
 		}
 		return true;
 	}
@@ -1080,7 +1080,7 @@ bool Game::mdWorktypeInner(int actor) {
 		if (nearest(d) >= 0 && d >= 8 && o.type != 0x16A) {
 			o.status |= 2;
 			al.worktype[actor] = 0x12;
-			al.unknown12f1[actor] = 0x12;
+			_world.keptWorktype(actor) = 0x12;
 			_world.spendMoves(actor, 5);
 			return true;
 		}
@@ -1096,7 +1096,7 @@ bool Game::mdWorktypeInner(int actor) {
 		}
 		message("Suddenly, something bursts up through the sand!\n");
 		al.worktype[actor] = 0x0E;
-		al.unknown12f1[actor] = 0x0E;
+		_world.keptWorktype(actor) = 0x0E;
 		o.status &= 0xFD;
 		if (o.type == 0x175) {
 			int n = seRoll(0, 10) + seRoll(0, 10) + 10;
@@ -1208,7 +1208,7 @@ bool Game::mdWorktypeInner(int actor) {
 		_world.spendMoves(actor, 10);
 		if (seRoll(0, 0x32) <= kept) {
 			al.worktype[actor] = 0x1B;
-			al.unknown12f1[actor] = 0x1B;
+			_world.keptWorktype(actor) = 0x1B;
 		}
 		return true;
 	}
@@ -1337,7 +1337,7 @@ bool Game::mdWorktypeInner(int actor) {
 				}
 				if (made >= 0) {
 					int ck = _world.actorObject(made);
-					al.unknown12f1[made] = 0x0D;
+					_world.keptWorktype(made) = 0x0D;
 					o.frame = (uint8_t)(use >> 1);
 					_world.objects[ck].frame = (uint8_t)(use + seRoll(0, 1));
 					_world.spendMoves(made, 5);
@@ -1411,7 +1411,7 @@ bool Game::mdWorktypeInner(int actor) {
 		// APPROX(97): the lamps and the switch's frame (sub_3F540, sub_3F74A, sub_3F793) are not done, the walk is the engine's `step`
 		auto setWt = [&](int n) {
 			al.worktype[actor] = (uint8_t)n;
-			al.unknown12f1[actor] = (uint8_t)n;
+			_world.keptWorktype(actor) = (uint8_t)n;
 		};
 		auto blocked = [&]() {
 			if (mdInView(actor)) {

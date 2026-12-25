@@ -1968,7 +1968,7 @@ void Game::toggleCombat() {
 			a.worktype[actor] = 0;
 		else
 		{
-			const uint8_t kept = _world.game == GameId::SavageEmpire ? a.unknown13f1[actor] : a.unknown12f1[actor]; // (Savage Empire's sub_2822A copies the array at dword_44E44, the one its end_charm restores from)
+			const uint8_t kept = _world.keptWorktype(actor); // (sub_2822A of Savage Empire, sub_17ECB of Martian Dreams)
 			a.worktype[actor] = _combatMode ? (kept ? kept : 3) : 1;
 		}
 	}

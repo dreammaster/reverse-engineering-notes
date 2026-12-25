@@ -78,6 +78,11 @@ public:
 	/** can_actor_enter (set by the game): whether the object may stand on a square; resurrect (Ultima VI) uses it to look for a free square round the body. */
 	std::function<bool(int obj, int x, int y, int z)> canEnter;
 	/** sub_1EF66 (join_party): 0 when the actor has joined (last in the roster, with the name from its script, on the party's side as a follower), 2 when the party is full, 3 if it is in it already. */
+	/** The worktype a person goes back to after fleeing, a charm or in a fight (the party's combat mode): objlist +0x12F1 in Ultima VI, +0x13F1 in Martian Dreams (ds:44E5E) and Savage
+	 *  Empire (ds:44E44), where +0x12F1 holds flags and there are no magic points. */
+	uint8_t &keptWorktype(int actor) {
+		return game == GameId::Ultima6 ? actors.unknown12f1[actor] : actors.unknown13f1[actor];
+	}
 	int joinParty(int actor);
 	Bytes book;
 

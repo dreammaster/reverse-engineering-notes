@@ -608,7 +608,12 @@ int World::joinParty(int actor) {
 	if (!(actors.status[actor] & 0x60))
 		actors.status[actor] = (uint8_t)((actors.status[actor] & 0x9F) | 0x40);
 	actors.worktype[actor] = 1;
-	actors.unknown12f1[actor] = 3;
+	if (game == GameId::Ultima6) {
+		actors.unknown12f1[actor] = 3;
+	} else { // the spin-offs' join (sub_56895, sub_1FB60): the flag goes, the combat mode is Assault
+		actors.unknown12f1[actor] &= 0x7F;
+		actors.unknown13f1[actor] = 8;
+	}
 	int k = actorObject(actor);
 	if (k >= 0 && objects[k].type == 0x188)
 		objects[k].type = 0x182;

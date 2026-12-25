@@ -211,7 +211,7 @@ void Creatures::makeU6Creature(int actor, int typeWordIn) {
 	a.unknown13f1[actor] = (uint8_t)ActorStats::maxMagic(_world, actor);
 	a.moves[actor] = a.dexterity[actor];
 	a.exp[actor] = 100;
-	a.unknown12f1[actor] = 8;
+	_world.keptWorktype(actor) = 8;
 	a.worktype[actor] = 8;
 	const int x = _world.objects[k].x, y = _world.objects[k].y, z = _world.objects[k].z;
 	// the big ones are made of pieces: things of their own about the square
@@ -464,7 +464,7 @@ void Creatures::hatchU6(int egg, int hour) {
 					_world.objects[tk].frame = (uint8_t)((v & 2) ? 0 : 1);
 					al.status[tail] = (uint8_t)((al.status[tail] & 0x9F) | (al.status[actor] & 0x60));
 					al.worktype[tail] = 0xD;
-					al.unknown12f1[tail] = 0xD;
+					_world.keptWorktype(tail) = 0xD;
 				}
 			}
 			if (actor < 0)
@@ -472,7 +472,7 @@ void Creatures::hatchU6(int egg, int hour) {
 			if (workKept == 0)
 				workKept = co.quality;
 			al.worktype[actor] = (uint8_t)workKept;
-			al.unknown12f1[actor] = (uint8_t)workKept;
+			_world.keptWorktype(actor) = (uint8_t)workKept;
 			if (workKept == 0xF)
 				al.movementFlags[actor] = (uint8_t)((al.movementFlags[actor] & 0xF8) | 2);
 			else if (workKept == 0x10)
@@ -1151,7 +1151,7 @@ void Creatures::turnInner(int actor, int px, int py) {
 			if (most > a.hp[actor])
 				++a.hp[actor];
 			if (a.hp[actor] * 4 / most > 0)
-				a.worktype[actor] = a.unknown12f1[actor];
+				a.worktype[actor] = _world.keptWorktype(actor);
 		}
 		return;
 	}

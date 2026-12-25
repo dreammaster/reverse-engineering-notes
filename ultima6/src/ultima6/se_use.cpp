@@ -2450,8 +2450,8 @@ bool Game::seWorktype(int actor) {
 		int most = ActorStats::maxHealth(_world, actor);
 		if (al.hp[actor] < most)
 			++al.hp[actor];
-		if (most > 0 && al.hp[actor] * 4 / most > 0 && al.unknown12f1[actor])
-			al.worktype[actor] = al.unknown12f1[actor];
+		if (most > 0 && al.hp[actor] * 4 / most > 0 && _world.keptWorktype(actor))
+			al.worktype[actor] = _world.keptWorktype(actor);
 	}
 	return true;
 }
