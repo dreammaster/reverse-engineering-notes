@@ -15866,7 +15866,7 @@ cmd_get         endp
 ; Attributes: bp-based frame
 
 sub_16AEC       proc far                ; CODE XREF: cmd_move+598↓p
-                                        ; sub_20A4F+7D8↓P
+                                        ; can_actor_move_to+7D8↓P
 
 var_26          = word ptr -26h
 var_24          = word ptr -24h
@@ -29804,7 +29804,7 @@ loc_1D686:                              ; CODE XREF: worktype_vine+425↑j
                 push    [bp+arg_0]
                 push    di
                 push    si
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_1D6C3
                 push    di
@@ -30442,7 +30442,7 @@ loc_1DB4A:                              ; CODE XREF: sub_1DAC2+33↑j
                 push    word_4B480
                 call    remove_creature
                 push    di
-                call    sub_2B99B
+                call    thing_on_screen
                 or      ax, ax
                 jnz     short loc_1DB66
                 jmp     loc_1DC2D
@@ -35956,7 +35956,7 @@ sub_202AB       endp
 ; Attributes: bp-based frame
 
 sub_202D2       proc far                ; CODE XREF: sub_16AEC+221↑P
-                                        ; sub_20A4F+6B6↓P
+                                        ; can_actor_move_to+6B6↓P
 
 arg_0           = word ptr  6
 
@@ -37191,7 +37191,7 @@ sub_206B8       endp
 
 ; Attributes: bp-based frame
 
-sub_20A4F       proc far                ; CODE XREF: worktype_vine+46C↑P
+can_actor_move_to proc far              ; CODE XREF: worktype_vine+46C↑P
                                         ; sub_27968+B6↓P ...
 
 var_3A          = word ptr -3Ah
@@ -37243,12 +37243,12 @@ arg_4           = word ptr  0Ah
                 cmp     di, 0FFFFh
                 jnz     short loc_20A87
 
-loc_20A82:                              ; CODE XREF: sub_20A4F+2AC↓j
+loc_20A82:                              ; CODE XREF: can_actor_move_to+2AC↓j
                 xor     ax, ax
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20A87:                              ; CODE XREF: sub_20A4F+31↑j
+loc_20A87:                              ; CODE XREF: can_actor_move_to+31↑j
                 mov     al, byte_4112A
                 mov     ah, 0
                 mov     bx, ax
@@ -37262,8 +37262,8 @@ loc_20A87:                              ; CODE XREF: sub_20A4F+31↑j
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20AA5:                              ; CODE XREF: sub_20A4F+47↑j
-                                        ; sub_20A4F+4E↑j
+loc_20AA5:                              ; CODE XREF: can_actor_move_to+47↑j
+                                        ; can_actor_move_to+4E↑j
                 push    [bp+arg_2]
                 push    [bp+arg_0]
                 push    word_41130
@@ -37289,19 +37289,19 @@ loc_20AA5:                              ; CODE XREF: sub_20A4F+47↑j
                 or      ax, ax
                 jge     short loc_20AEE
 
-loc_20AE8:                              ; CODE XREF: sub_20A4F+D4↓j
-                                        ; sub_20A4F+B04↓j
+loc_20AE8:                              ; CODE XREF: can_actor_move_to+D4↓j
+                                        ; can_actor_move_to+B04↓j
                 mov     ax, 1
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20AEE:                              ; CODE XREF: sub_20A4F+97↑j
+loc_20AEE:                              ; CODE XREF: can_actor_move_to+97↑j
                 jmp     loc_21556
 ; ---------------------------------------------------------------------------
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20AF4:                              ; CODE XREF: sub_20A4F+84↑j
+loc_20AF4:                              ; CODE XREF: can_actor_move_to+84↑j
                 mov     ax, di
                 mov     dx, 3
                 imul    dx
@@ -37324,21 +37324,21 @@ loc_20AF4:                              ; CODE XREF: sub_20A4F+84↑j
                 jmp     short loc_20AE8
 ; ---------------------------------------------------------------------------
 
-loc_20B25:                              ; CODE XREF: sub_20A4F+B8↑j
-                                        ; sub_20A4F+D2↑j
+loc_20B25:                              ; CODE XREF: can_actor_move_to+B8↑j
+                                        ; can_actor_move_to+D2↑j
                 jmp     loc_21556
 ; ---------------------------------------------------------------------------
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20B2B:                              ; CODE XREF: sub_20A4F+6C↑j
-                                        ; sub_20A4F+71↑j
+loc_20B2B:                              ; CODE XREF: can_actor_move_to+6C↑j
+                                        ; can_actor_move_to+71↑j
                 cmp     di, 100h
                 jge     short loc_20B35
                 or      di, di
                 jge     short loc_20B4B
 
-loc_20B35:                              ; CODE XREF: sub_20A4F+E0↑j
+loc_20B35:                              ; CODE XREF: can_actor_move_to+E0↑j
                 mov     [bp+var_2], 0
                 mov     [bp+var_4], 0
                 mov     [bp+var_6], 0
@@ -37346,7 +37346,7 @@ loc_20B35:                              ; CODE XREF: sub_20A4F+E0↑j
                 jmp     short loc_20BB8
 ; ---------------------------------------------------------------------------
 
-loc_20B4B:                              ; CODE XREF: sub_20A4F+E4↑j
+loc_20B4B:                              ; CODE XREF: can_actor_move_to+E4↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -37385,14 +37385,14 @@ loc_20B4B:                              ; CODE XREF: sub_20A4F+E4↑j
                 jmp     short loc_20BB5
 ; ---------------------------------------------------------------------------
 
-loc_20BB3:                              ; CODE XREF: sub_20A4F+153↑j
-                                        ; sub_20A4F+159↑j ...
+loc_20BB3:                              ; CODE XREF: can_actor_move_to+153↑j
+                                        ; can_actor_move_to+159↑j ...
                 xor     ax, ax
 
-loc_20BB5:                              ; CODE XREF: sub_20A4F+162↑j
+loc_20BB5:                              ; CODE XREF: can_actor_move_to+162↑j
                 mov     [bp+var_8], ax
 
-loc_20BB8:                              ; CODE XREF: sub_20A4F+FA↑j
+loc_20BB8:                              ; CODE XREF: can_actor_move_to+FA↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -37424,11 +37424,11 @@ loc_20BB8:                              ; CODE XREF: sub_20A4F+FA↑j
                 jmp     short loc_20C05
 ; ---------------------------------------------------------------------------
 
-loc_20C03:                              ; CODE XREF: sub_20A4F+19A↑j
-                                        ; sub_20A4F+1AD↑j
+loc_20C03:                              ; CODE XREF: can_actor_move_to+19A↑j
+                                        ; can_actor_move_to+1AD↑j
                 xor     ax, ax
 
-loc_20C05:                              ; CODE XREF: sub_20A4F+1B2↑j
+loc_20C05:                              ; CODE XREF: can_actor_move_to+1B2↑j
                 mov     [bp+var_26], ax
                 mov     ax, di
                 mov     dx, 3
@@ -37443,13 +37443,13 @@ loc_20C05:                              ; CODE XREF: sub_20A4F+1B2↑j
                 jmp     loc_20D64
 ; ---------------------------------------------------------------------------
 
-loc_20C24:                              ; CODE XREF: sub_20A4F+1D0↑j
+loc_20C24:                              ; CODE XREF: can_actor_move_to+1D0↑j
                 test    byte ptr [di+3266h], 18h
                 jz      short loc_20C2E
                 jmp     loc_20D64
 ; ---------------------------------------------------------------------------
 
-loc_20C2E:                              ; CODE XREF: sub_20A4F+1DA↑j
+loc_20C2E:                              ; CODE XREF: can_actor_move_to+1DA↑j
                 cmp     word_4094A, 0
                 jnz     short loc_20C5F
                 mov     ax, di
@@ -37469,7 +37469,7 @@ loc_20C2E:                              ; CODE XREF: sub_20A4F+1DA↑j
                 and     ax, 3FFh
                 mov     word_40948, ax
 
-loc_20C5F:                              ; CODE XREF: sub_20A4F+1E4↑j
+loc_20C5F:                              ; CODE XREF: can_actor_move_to+1E4↑j
                 mov     ax, word_40946
                 sub     ax, [bp+arg_2]
                 push    ax
@@ -37480,10 +37480,10 @@ loc_20C5F:                              ; CODE XREF: sub_20A4F+1E4↑j
                 jmp     short loc_20C76
 ; ---------------------------------------------------------------------------
 
-loc_20C74:                              ; CODE XREF: sub_20A4F+21E↑j
+loc_20C74:                              ; CODE XREF: can_actor_move_to+21E↑j
                 xor     ax, ax
 
-loc_20C76:                              ; CODE XREF: sub_20A4F+223↑j
+loc_20C76:                              ; CODE XREF: can_actor_move_to+223↑j
                 mov     [bp+var_C], ax
                 mov     ax, word_40946
                 sub     ax, [bp+arg_2]
@@ -37495,10 +37495,10 @@ loc_20C76:                              ; CODE XREF: sub_20A4F+223↑j
                 jmp     short loc_20C90
 ; ---------------------------------------------------------------------------
 
-loc_20C8E:                              ; CODE XREF: sub_20A4F+238↑j
+loc_20C8E:                              ; CODE XREF: can_actor_move_to+238↑j
                 xor     ax, ax
 
-loc_20C90:                              ; CODE XREF: sub_20A4F+23D↑j
+loc_20C90:                              ; CODE XREF: can_actor_move_to+23D↑j
                 mov     [bp+var_E], ax
                 mov     ax, word_40948
                 sub     ax, [bp+arg_0]
@@ -37510,10 +37510,10 @@ loc_20C90:                              ; CODE XREF: sub_20A4F+23D↑j
                 jmp     short loc_20CAA
 ; ---------------------------------------------------------------------------
 
-loc_20CA8:                              ; CODE XREF: sub_20A4F+252↑j
+loc_20CA8:                              ; CODE XREF: can_actor_move_to+252↑j
                 xor     ax, ax
 
-loc_20CAA:                              ; CODE XREF: sub_20A4F+257↑j
+loc_20CAA:                              ; CODE XREF: can_actor_move_to+257↑j
                 mov     [bp+var_10], ax
                 mov     ax, word_40948
                 sub     ax, [bp+arg_0]
@@ -37525,10 +37525,10 @@ loc_20CAA:                              ; CODE XREF: sub_20A4F+257↑j
                 jmp     short loc_20CC4
 ; ---------------------------------------------------------------------------
 
-loc_20CC2:                              ; CODE XREF: sub_20A4F+26C↑j
+loc_20CC2:                              ; CODE XREF: can_actor_move_to+26C↑j
                 xor     ax, ax
 
-loc_20CC4:                              ; CODE XREF: sub_20A4F+271↑j
+loc_20CC4:                              ; CODE XREF: can_actor_move_to+271↑j
                 mov     [bp+var_12], ax
                 mov     ax, [bp+var_C]
                 test    [bp+var_10], ax
@@ -37543,16 +37543,16 @@ loc_20CC4:                              ; CODE XREF: sub_20A4F+271↑j
                 test    [bp+var_12], ax
                 jz      short loc_20CEC
 
-loc_20CE7:                              ; CODE XREF: sub_20A4F+27E↑j
-                                        ; sub_20A4F+286↑j ...
+loc_20CE7:                              ; CODE XREF: can_actor_move_to+27E↑j
+                                        ; can_actor_move_to+286↑j ...
                 mov     ax, 1
                 jmp     short loc_20CEE
 ; ---------------------------------------------------------------------------
 
-loc_20CEC:                              ; CODE XREF: sub_20A4F+296↑j
+loc_20CEC:                              ; CODE XREF: can_actor_move_to+296↑j
                 xor     ax, ax
 
-loc_20CEE:                              ; CODE XREF: sub_20A4F+29B↑j
+loc_20CEE:                              ; CODE XREF: can_actor_move_to+29B↑j
                 mov     [bp+var_14], ax
                 cmp     [bp+var_26], 0
                 jz      short loc_20D32
@@ -37561,7 +37561,7 @@ loc_20CEE:                              ; CODE XREF: sub_20A4F+29B↑j
                 jmp     loc_20A82
 ; ---------------------------------------------------------------------------
 
-loc_20CFE:                              ; CODE XREF: sub_20A4F+2AA↑j
+loc_20CFE:                              ; CODE XREF: can_actor_move_to+2AA↑j
                 cmp     [bp+var_E], 0
                 jz      short loc_20D18
                 mov     ax, word_40946
@@ -37573,7 +37573,7 @@ loc_20CFE:                              ; CODE XREF: sub_20A4F+2AA↑j
                 and     ax, 3FFh
                 mov     [bp+arg_2], ax
 
-loc_20D18:                              ; CODE XREF: sub_20A4F+2B3↑j
+loc_20D18:                              ; CODE XREF: can_actor_move_to+2B3↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_20D32
                 mov     ax, word_40948
@@ -37585,8 +37585,8 @@ loc_20D18:                              ; CODE XREF: sub_20A4F+2B3↑j
                 and     ax, 3FFh
                 mov     [bp+arg_0], ax
 
-loc_20D32:                              ; CODE XREF: sub_20A4F+2A6↑j
-                                        ; sub_20A4F+2CD↑j
+loc_20D32:                              ; CODE XREF: can_actor_move_to+2A6↑j
+                                        ; can_actor_move_to+2CD↑j
                 les     bx, dword_4AF74
                 add     bx, [bp+var_24]
                 mov     al, es:[bx]
@@ -37605,8 +37605,8 @@ loc_20D32:                              ; CODE XREF: sub_20A4F+2A6↑j
                 jmp     short loc_20D72
 ; ---------------------------------------------------------------------------
 
-loc_20D64:                              ; CODE XREF: sub_20A4F+1D2↑j
-                                        ; sub_20A4F+1DC↑j
+loc_20D64:                              ; CODE XREF: can_actor_move_to+1D2↑j
+                                        ; can_actor_move_to+1DC↑j
                 push    di
                 push    [bp+arg_2]
                 push    [bp+arg_0]
@@ -37615,7 +37615,7 @@ loc_20D64:                              ; CODE XREF: sub_20A4F+1D2↑j
                 jmp     loc_21558
 ; ---------------------------------------------------------------------------
 
-loc_20D72:                              ; CODE XREF: sub_20A4F+313↑j
+loc_20D72:                              ; CODE XREF: can_actor_move_to+313↑j
                 mov     ax, 0AFh
                 push    ax
                 push    [bp+arg_2]
@@ -37625,7 +37625,7 @@ loc_20D72:                              ; CODE XREF: sub_20A4F+313↑j
                 jz      short loc_20D8B
                 mov     [bp+var_38], 1
 
-loc_20D8B:                              ; CODE XREF: sub_20A4F+335↑j
+loc_20D8B:                              ; CODE XREF: can_actor_move_to+335↑j
                 xor     ax, ax
                 mov     [bp+var_22], ax
                 mov     [bp+var_20], ax
@@ -37637,7 +37637,7 @@ loc_20D8B:                              ; CODE XREF: sub_20A4F+335↑j
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DA5:                              ; CODE XREF: sub_20A4F+348↑j
+loc_20DA5:                              ; CODE XREF: can_actor_move_to+348↑j
                 cmp     [bp+var_2], 0
                 jz      short loc_20DC7
                 mov     [bp+var_20], 1
@@ -37647,12 +37647,12 @@ loc_20DA5:                              ; CODE XREF: sub_20A4F+348↑j
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DBF:                              ; CODE XREF: sub_20A4F+366↑j
+loc_20DBF:                              ; CODE XREF: can_actor_move_to+366↑j
                 mov     [bp+var_22], 1
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DC7:                              ; CODE XREF: sub_20A4F+35A↑j
+loc_20DC7:                              ; CODE XREF: can_actor_move_to+35A↑j
                 cmp     [bp+var_4], 0
                 jz      short loc_20E12
                 mov     [bp+var_20], 1
@@ -37661,19 +37661,19 @@ loc_20DC7:                              ; CODE XREF: sub_20A4F+35A↑j
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DDC:                              ; CODE XREF: sub_20A4F+388↑j
+loc_20DDC:                              ; CODE XREF: can_actor_move_to+388↑j
                 test    [bp+var_18], 2
                 jnz     short loc_20DE6
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DE6:                              ; CODE XREF: sub_20A4F+392↑j
+loc_20DE6:                              ; CODE XREF: can_actor_move_to+392↑j
                 test    [bp+var_18], 1
                 jnz     short loc_20DF0
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20DF0:                              ; CODE XREF: sub_20A4F+39C↑j
+loc_20DF0:                              ; CODE XREF: can_actor_move_to+39C↑j
                 cmp     [bp+var_24], 8
                 jz      short loc_20E0A
                 test    byte_469EC, 20h
@@ -37681,25 +37681,25 @@ loc_20DF0:                              ; CODE XREF: sub_20A4F+39C↑j
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20E00:                              ; CODE XREF: sub_20A4F+3AC↑j
+loc_20E00:                              ; CODE XREF: can_actor_move_to+3AC↑j
                 test    byte_469EC, 40h
                 jnz     short loc_20E0A
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20E0A:                              ; CODE XREF: sub_20A4F+3A5↑j
-                                        ; sub_20A4F+3B6↑j
+loc_20E0A:                              ; CODE XREF: can_actor_move_to+3A5↑j
+                                        ; can_actor_move_to+3B6↑j
                 mov     [bp+var_22], 1
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20E12:                              ; CODE XREF: sub_20A4F+37C↑j
+loc_20E12:                              ; CODE XREF: can_actor_move_to+37C↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_20E1B
                 jmp     loc_20EDD
 ; ---------------------------------------------------------------------------
 
-loc_20E1B:                              ; CODE XREF: sub_20A4F+3C7↑j
+loc_20E1B:                              ; CODE XREF: can_actor_move_to+3C7↑j
                 mov     ax, 1
                 mov     [bp+var_22], ax
                 mov     [bp+var_20], ax
@@ -37708,7 +37708,7 @@ loc_20E1B:                              ; CODE XREF: sub_20A4F+3C7↑j
                 jmp     short loc_20E98
 ; ---------------------------------------------------------------------------
 
-loc_20E2D:                              ; CODE XREF: sub_20A4F+3DA↑j
+loc_20E2D:                              ; CODE XREF: can_actor_move_to+3DA↑j
                 test    [bp+var_18], 2
                 jz      short loc_20E6F
                 cmp     [bp+var_E], 0
@@ -37716,31 +37716,31 @@ loc_20E2D:                              ; CODE XREF: sub_20A4F+3DA↑j
                 test    [bp+var_18], 40h
                 jz      short loc_20E68
 
-loc_20E41:                              ; CODE XREF: sub_20A4F+3E9↑j
+loc_20E41:                              ; CODE XREF: can_actor_move_to+3E9↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_20E4E
                 test    [bp+var_18], 10h
                 jz      short loc_20E68
 
-loc_20E4E:                              ; CODE XREF: sub_20A4F+3F6↑j
+loc_20E4E:                              ; CODE XREF: can_actor_move_to+3F6↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_20E5B
                 test    [bp+var_18], 20h
                 jz      short loc_20E68
 
-loc_20E5B:                              ; CODE XREF: sub_20A4F+403↑j
+loc_20E5B:                              ; CODE XREF: can_actor_move_to+403↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_20E9D
                 test    [bp+var_18], 80h
                 jnz     short loc_20E9D
 
-loc_20E68:                              ; CODE XREF: sub_20A4F+3F0↑j
-                                        ; sub_20A4F+3FD↑j ...
+loc_20E68:                              ; CODE XREF: can_actor_move_to+3F0↑j
+                                        ; can_actor_move_to+3FD↑j ...
                 mov     [bp+var_22], 0
                 jmp     short loc_20E9D
 ; ---------------------------------------------------------------------------
 
-loc_20E6F:                              ; CODE XREF: sub_20A4F+3E3↑j
+loc_20E6F:                              ; CODE XREF: can_actor_move_to+3E3↑j
                 cmp     di, 100h
                 jge     short loc_20E9D
                 or      di, di
@@ -37757,11 +37757,11 @@ loc_20E6F:                              ; CODE XREF: sub_20A4F+3E3↑j
                 test    word ptr es:[bx+1C6h], 8000h
                 jz      short loc_20E9D
 
-loc_20E98:                              ; CODE XREF: sub_20A4F+3DC↑j
+loc_20E98:                              ; CODE XREF: can_actor_move_to+3DC↑j
                 mov     [bp+var_22], 0
 
-loc_20E9D:                              ; CODE XREF: sub_20A4F+410↑j
-                                        ; sub_20A4F+417↑j ...
+loc_20E9D:                              ; CODE XREF: can_actor_move_to+410↑j
+                                        ; can_actor_move_to+417↑j ...
                 test    [bp+var_1A], 2
                 jz      short loc_20EDD
                 cmp     [bp+var_E], 0
@@ -37769,30 +37769,30 @@ loc_20E9D:                              ; CODE XREF: sub_20A4F+410↑j
                 test    [bp+var_1A], 10h
                 jz      short loc_20ED8
 
-loc_20EB1:                              ; CODE XREF: sub_20A4F+459↑j
+loc_20EB1:                              ; CODE XREF: can_actor_move_to+459↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_20EBE
                 test    [bp+var_1A], 40h
                 jz      short loc_20ED8
 
-loc_20EBE:                              ; CODE XREF: sub_20A4F+466↑j
+loc_20EBE:                              ; CODE XREF: can_actor_move_to+466↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_20ECB
                 test    [bp+var_1A], 80h
                 jz      short loc_20ED8
 
-loc_20ECB:                              ; CODE XREF: sub_20A4F+473↑j
+loc_20ECB:                              ; CODE XREF: can_actor_move_to+473↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_20EDD
                 test    [bp+var_1A], 20h
                 jnz     short loc_20EDD
 
-loc_20ED8:                              ; CODE XREF: sub_20A4F+460↑j
-                                        ; sub_20A4F+46D↑j ...
+loc_20ED8:                              ; CODE XREF: can_actor_move_to+460↑j
+                                        ; can_actor_move_to+46D↑j ...
                 mov     [bp+var_20], 0
 
-loc_20EDD:                              ; CODE XREF: sub_20A4F+353↑j
-                                        ; sub_20A4F+36D↑j ...
+loc_20EDD:                              ; CODE XREF: can_actor_move_to+353↑j
+                                        ; can_actor_move_to+36D↑j ...
                 test    [bp+var_18], 8
                 jz      short loc_20F04
                 cmp     [bp+var_2], 0
@@ -37806,18 +37806,18 @@ loc_20EDD:                              ; CODE XREF: sub_20A4F+353↑j
                 jmp     short loc_20F0A
 ; ---------------------------------------------------------------------------
 
-loc_20F04:                              ; CODE XREF: sub_20A4F+493↑j
-                                        ; sub_20A4F+499↑j ...
+loc_20F04:                              ; CODE XREF: can_actor_move_to+493↑j
+                                        ; can_actor_move_to+499↑j ...
                 mov     word_40EDA, 0
 
-loc_20F0A:                              ; CODE XREF: sub_20A4F+4AC↑j
-                                        ; sub_20A4F+4B3↑j
+loc_20F0A:                              ; CODE XREF: can_actor_move_to+4AC↑j
+                                        ; can_actor_move_to+4B3↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_20F13
                 jmp     loc_2104A
 ; ---------------------------------------------------------------------------
 
-loc_20F13:                              ; CODE XREF: sub_20A4F+4BF↑j
+loc_20F13:                              ; CODE XREF: can_actor_move_to+4BF↑j
                 push    word_40946
                 push    word_40948
                 push    word_41130
@@ -37825,13 +37825,13 @@ loc_20F13:                              ; CODE XREF: sub_20A4F+4BF↑j
                 jmp     loc_21041
 ; ---------------------------------------------------------------------------
 
-loc_20F27:                              ; CODE XREF: sub_20A4F+5F8↓j
+loc_20F27:                              ; CODE XREF: can_actor_move_to+5F8↓j
                 cmp     si, di
                 jnz     short loc_20F2E
                 jmp     loc_2103C
 ; ---------------------------------------------------------------------------
 
-loc_20F2E:                              ; CODE XREF: sub_20A4F+4DA↑j
+loc_20F2E:                              ; CODE XREF: can_actor_move_to+4DA↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -37840,7 +37840,7 @@ loc_20F2E:                              ; CODE XREF: sub_20A4F+4DA↑j
                 jnz     short loc_20F43
                 mov     [bp+var_38], 2
 
-loc_20F43:                              ; CODE XREF: sub_20A4F+4ED↑j
+loc_20F43:                              ; CODE XREF: can_actor_move_to+4ED↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -37877,8 +37877,8 @@ loc_20F43:                              ; CODE XREF: sub_20A4F+4ED↑j
                 jmp     loc_2103C
 ; ---------------------------------------------------------------------------
 
-loc_20F9E:                              ; CODE XREF: sub_20A4F+529↑j
-                                        ; sub_20A4F+539↑j ...
+loc_20F9E:                              ; CODE XREF: can_actor_move_to+529↑j
+                                        ; can_actor_move_to+539↑j ...
                 les     bx, dword_4AF74
                 add     bx, [bp+var_24]
                 mov     al, es:[bx]
@@ -37891,7 +37891,7 @@ loc_20F9E:                              ; CODE XREF: sub_20A4F+529↑j
                 jmp     loc_2103C
 ; ---------------------------------------------------------------------------
 
-loc_20FBD:                              ; CODE XREF: sub_20A4F+569↑j
+loc_20FBD:                              ; CODE XREF: can_actor_move_to+569↑j
                 cmp     di, 100h
                 jge     short loc_20FE6
                 or      di, di
@@ -37908,11 +37908,11 @@ loc_20FBD:                              ; CODE XREF: sub_20A4F+569↑j
                 or      ax, ax
                 jz      short loc_20FEB
 
-loc_20FE6:                              ; CODE XREF: sub_20A4F+572↑j
-                                        ; sub_20A4F+576↑j ...
+loc_20FE6:                              ; CODE XREF: can_actor_move_to+572↑j
+                                        ; can_actor_move_to+576↑j ...
                 mov     [bp+var_20], 1
 
-loc_20FEB:                              ; CODE XREF: sub_20A4F+595↑j
+loc_20FEB:                              ; CODE XREF: can_actor_move_to+595↑j
                 test    [bp+var_1E], 2
                 jz      short loc_2102B
                 cmp     [bp+var_E], 0
@@ -37920,30 +37920,30 @@ loc_20FEB:                              ; CODE XREF: sub_20A4F+595↑j
                 test    [bp+var_1E], 10h
                 jz      short loc_21026
 
-loc_20FFF:                              ; CODE XREF: sub_20A4F+5A7↑j
+loc_20FFF:                              ; CODE XREF: can_actor_move_to+5A7↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_2100C
                 test    [bp+var_1E], 40h
                 jz      short loc_21026
 
-loc_2100C:                              ; CODE XREF: sub_20A4F+5B4↑j
+loc_2100C:                              ; CODE XREF: can_actor_move_to+5B4↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_21019
                 test    [bp+var_1E], 80h
                 jz      short loc_21026
 
-loc_21019:                              ; CODE XREF: sub_20A4F+5C1↑j
+loc_21019:                              ; CODE XREF: can_actor_move_to+5C1↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_2102B
                 test    [bp+var_1E], 20h
                 jnz     short loc_2102B
 
-loc_21026:                              ; CODE XREF: sub_20A4F+5AE↑j
-                                        ; sub_20A4F+5BB↑j ...
+loc_21026:                              ; CODE XREF: can_actor_move_to+5AE↑j
+                                        ; can_actor_move_to+5BB↑j ...
                 mov     [bp+var_20], 0
 
-loc_2102B:                              ; CODE XREF: sub_20A4F+5A1↑j
-                                        ; sub_20A4F+5CE↑j ...
+loc_2102B:                              ; CODE XREF: can_actor_move_to+5A1↑j
+                                        ; can_actor_move_to+5CE↑j ...
                 les     bx, dword_470BA
                 assume es:nothing
                 add     bx, [bp+var_24]
@@ -37952,25 +37952,25 @@ loc_2102B:                              ; CODE XREF: sub_20A4F+5A1↑j
                 test    ax, 10h
                 jz      short loc_2104A
 
-loc_2103C:                              ; CODE XREF: sub_20A4F+4DC↑j
-                                        ; sub_20A4F+54C↑j ...
+loc_2103C:                              ; CODE XREF: can_actor_move_to+4DC↑j
+                                        ; can_actor_move_to+54C↑j ...
                 call    sub_2B3BA
 
-loc_21041:                              ; CODE XREF: sub_20A4F+4D5↑j
+loc_21041:                              ; CODE XREF: can_actor_move_to+4D5↑j
                 mov     si, ax
                 or      si, si
                 jl      short loc_2104A
                 jmp     loc_20F27
 ; ---------------------------------------------------------------------------
 
-loc_2104A:                              ; CODE XREF: sub_20A4F+4C1↑j
-                                        ; sub_20A4F+5EB↑j ...
+loc_2104A:                              ; CODE XREF: can_actor_move_to+4C1↑j
+                                        ; can_actor_move_to+5EB↑j ...
                 cmp     [bp+var_20], 0
                 jnz     short loc_21053
                 jmp     loc_214AE
 ; ---------------------------------------------------------------------------
 
-loc_21053:                              ; CODE XREF: sub_20A4F+5FF↑j
+loc_21053:                              ; CODE XREF: can_actor_move_to+5FF↑j
                 push    [bp+arg_2]
                 push    [bp+arg_0]
                 push    word_41130
@@ -37978,13 +37978,13 @@ loc_21053:                              ; CODE XREF: sub_20A4F+5FF↑j
                 jmp     loc_214A5
 ; ---------------------------------------------------------------------------
 
-loc_21065:                              ; CODE XREF: sub_20A4F+A5C↓j
+loc_21065:                              ; CODE XREF: can_actor_move_to+A5C↓j
                 cmp     si, di
                 jnz     short loc_2106C
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_2106C:                              ; CODE XREF: sub_20A4F+618↑j
+loc_2106C:                              ; CODE XREF: can_actor_move_to+618↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -37994,7 +37994,7 @@ loc_2106C:                              ; CODE XREF: sub_20A4F+618↑j
                 jnz     short loc_21084
                 mov     [bp+var_3A], 1
 
-loc_21084:                              ; CODE XREF: sub_20A4F+62E↑j
+loc_21084:                              ; CODE XREF: can_actor_move_to+62E↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -38030,8 +38030,8 @@ loc_21084:                              ; CODE XREF: sub_20A4F+62E↑j
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_210DF:                              ; CODE XREF: sub_20A4F+66A↑j
-                                        ; sub_20A4F+67A↑j ...
+loc_210DF:                              ; CODE XREF: can_actor_move_to+66A↑j
+                                        ; can_actor_move_to+67A↑j ...
                 les     bx, dword_4AF74
                 add     bx, [bp+var_24]
                 mov     al, es:[bx]
@@ -38047,7 +38047,7 @@ loc_210DF:                              ; CODE XREF: sub_20A4F+66A↑j
                 jmp     loc_2129D
 ; ---------------------------------------------------------------------------
 
-loc_21102:                              ; CODE XREF: sub_20A4F+6AE↑j
+loc_21102:                              ; CODE XREF: can_actor_move_to+6AE↑j
                 push    [bp+var_1C]
                 call    sub_202D2
                 or      ax, ax
@@ -38055,7 +38055,7 @@ loc_21102:                              ; CODE XREF: sub_20A4F+6AE↑j
                 jmp     loc_2129D
 ; ---------------------------------------------------------------------------
 
-loc_21111:                              ; CODE XREF: sub_20A4F+6BD↑j
+loc_21111:                              ; CODE XREF: can_actor_move_to+6BD↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_21138
                 cmp     [bp+var_E], 0
@@ -38064,19 +38064,19 @@ loc_21111:                              ; CODE XREF: sub_20A4F+6BD↑j
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_21124:                              ; CODE XREF: sub_20A4F+6CC↑j
+loc_21124:                              ; CODE XREF: can_actor_move_to+6CC↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_21131
                 mov     [bp+var_28], 1
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_21131:                              ; CODE XREF: sub_20A4F+6D9↑j
+loc_21131:                              ; CODE XREF: can_actor_move_to+6D9↑j
                 mov     [bp+var_28], 0
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_21138:                              ; CODE XREF: sub_20A4F+6C6↑j
+loc_21138:                              ; CODE XREF: can_actor_move_to+6C6↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_2115F
                 cmp     [bp+var_E], 0
@@ -38085,36 +38085,36 @@ loc_21138:                              ; CODE XREF: sub_20A4F+6C6↑j
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_2114B:                              ; CODE XREF: sub_20A4F+6F3↑j
+loc_2114B:                              ; CODE XREF: can_actor_move_to+6F3↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_21158
                 mov     [bp+var_28], 3
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_21158:                              ; CODE XREF: sub_20A4F+700↑j
+loc_21158:                              ; CODE XREF: can_actor_move_to+700↑j
                 mov     [bp+var_28], 4
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_2115F:                              ; CODE XREF: sub_20A4F+6ED↑j
+loc_2115F:                              ; CODE XREF: can_actor_move_to+6ED↑j
                 cmp     [bp+var_E], 0
                 jz      short loc_2116C
                 mov     [bp+var_28], 6
                 jmp     short loc_21171
 ; ---------------------------------------------------------------------------
 
-loc_2116C:                              ; CODE XREF: sub_20A4F+714↑j
+loc_2116C:                              ; CODE XREF: can_actor_move_to+714↑j
                 mov     [bp+var_28], 2
 
-loc_21171:                              ; CODE XREF: sub_20A4F+6D3↑j
-                                        ; sub_20A4F+6E0↑j ...
+loc_21171:                              ; CODE XREF: can_actor_move_to+6D3↑j
+                                        ; can_actor_move_to+6E0↑j ...
                 cmp     [bp+var_1C], 19Ah
                 jnz     short loc_2117B
                 jmp     loc_211FA
 ; ---------------------------------------------------------------------------
 
-loc_2117B:                              ; CODE XREF: sub_20A4F+727↑j
+loc_2117B:                              ; CODE XREF: can_actor_move_to+727↑j
                 cmp     [bp+var_1C], 10Ch
                 jnz     short loc_211A8
                 mov     bx, [bp+var_28]
@@ -38124,35 +38124,35 @@ loc_2117B:                              ; CODE XREF: sub_20A4F+727↑j
                 jmp     cs:jpt_2118C[bx] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_21191:                              ; CODE XREF: sub_20A4F+73D↑j
+loc_21191:                              ; CODE XREF: can_actor_move_to+73D↑j
                                         ; DATA XREF: seg009:jpt_2118C↓o
                 mov     [bp+var_34], 0  ; jumptable 0002118C case 0
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-loc_21198:                              ; CODE XREF: sub_20A4F+73D↑j
+loc_21198:                              ; CODE XREF: can_actor_move_to+73D↑j
                                         ; DATA XREF: seg009:jpt_2118C↓o
                 jmp     short def_211BA ; jumptable 0002118C cases 1-3
 ; ---------------------------------------------------------------------------
 
-loc_2119A:                              ; CODE XREF: sub_20A4F+73D↑j
+loc_2119A:                              ; CODE XREF: can_actor_move_to+73D↑j
                                         ; DATA XREF: seg009:jpt_2118C↓o
                 mov     [bp+var_34], 2  ; jumptable 0002118C case 4
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-def_2118C:                              ; CODE XREF: sub_20A4F+739↑j
+def_2118C:                              ; CODE XREF: can_actor_move_to+739↑j
                 mov     [bp+var_34], 3  ; jumptable 0002118C default case
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-loc_211A8:                              ; CODE XREF: sub_20A4F+731↑j
+loc_211A8:                              ; CODE XREF: can_actor_move_to+731↑j
                 cmp     [bp+var_38], 0
                 jz      short loc_211B0
                 jmp     short loc_211CD ; jumptable 000211BA cases 3,4
 ; ---------------------------------------------------------------------------
 
-loc_211B0:                              ; CODE XREF: sub_20A4F+75D↑j
+loc_211B0:                              ; CODE XREF: can_actor_move_to+75D↑j
                 mov     bx, [bp+var_28]
                 cmp     bx, 7           ; switch 8 cases
                 ja      short def_211BA ; jumptable 000211BA default case, cases 5,6
@@ -38160,31 +38160,31 @@ loc_211B0:                              ; CODE XREF: sub_20A4F+75D↑j
                 jmp     cs:jpt_211BA[bx] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_211BF:                              ; CODE XREF: sub_20A4F+76B↑j
+loc_211BF:                              ; CODE XREF: can_actor_move_to+76B↑j
                                         ; DATA XREF: seg009:jpt_211BA↓o
                 mov     [bp+var_34], 3  ; jumptable 000211BA cases 0,7
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-loc_211C6:                              ; CODE XREF: sub_20A4F+76B↑j
+loc_211C6:                              ; CODE XREF: can_actor_move_to+76B↑j
                                         ; DATA XREF: seg009:jpt_211BA↓o
                 mov     [bp+var_34], 4  ; jumptable 000211BA cases 1,2
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-loc_211CD:                              ; CODE XREF: sub_20A4F+75F↑j
-                                        ; sub_20A4F+76B↑j
+loc_211CD:                              ; CODE XREF: can_actor_move_to+75F↑j
+                                        ; can_actor_move_to+76B↑j
                                         ; DATA XREF: ...
                 mov     [bp+var_34], 5  ; jumptable 000211BA cases 3,4
                 jmp     short loc_211D9
 ; ---------------------------------------------------------------------------
 
-def_211BA:                              ; CODE XREF: sub_20A4F:loc_21198↑j
-                                        ; sub_20A4F+767↑j ...
+def_211BA:                              ; CODE XREF: can_actor_move_to:loc_21198↑j
+                                        ; can_actor_move_to+767↑j ...
                 mov     [bp+var_34], 1  ; jumptable 000211BA default case, cases 5,6
 
-loc_211D9:                              ; CODE XREF: sub_20A4F+747↑j
-                                        ; sub_20A4F+750↑j ...
+loc_211D9:                              ; CODE XREF: can_actor_move_to+747↑j
+                                        ; can_actor_move_to+750↑j ...
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -38198,7 +38198,7 @@ loc_211D9:                              ; CODE XREF: sub_20A4F+747↑j
                 mov     [bx-633Ch], ax
                 call    draw_map_view
 
-loc_211FA:                              ; CODE XREF: sub_20A4F+729↑j
+loc_211FA:                              ; CODE XREF: can_actor_move_to+729↑j
                 mov     bx, [bp+var_28]
                 mov     al, [bx+0AEh]
                 cbw
@@ -38243,14 +38243,14 @@ loc_211FA:                              ; CODE XREF: sub_20A4F+729↑j
                 cmp     ax, 0FFFFh
                 jnz     short loc_21280
 
-loc_21275:                              ; CODE XREF: sub_20A4F+7E2↑j
+loc_21275:                              ; CODE XREF: can_actor_move_to+7E2↑j
                 mov     [bp+var_2A], si
                 mov     [bp+var_22], 1
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_21280:                              ; CODE XREF: sub_20A4F+801↑j
-                                        ; sub_20A4F+811↑j ...
+loc_21280:                              ; CODE XREF: can_actor_move_to+801↑j
+                                        ; can_actor_move_to+811↑j ...
                 cmp     [bp+var_36], 2
                 jnz     short loc_21295
                 mov     ax, seg seg057
@@ -38261,13 +38261,13 @@ loc_21280:                              ; CODE XREF: sub_20A4F+801↑j
                 pop     cx
                 pop     cx
 
-loc_21295:                              ; CODE XREF: sub_20A4F+835↑j
+loc_21295:                              ; CODE XREF: can_actor_move_to+835↑j
                 mov     [bp+var_22], 0
                 jmp     loc_214AE
 ; ---------------------------------------------------------------------------
 
-loc_2129D:                              ; CODE XREF: sub_20A4F+6B0↑j
-                                        ; sub_20A4F+6BF↑j
+loc_2129D:                              ; CODE XREF: can_actor_move_to+6B0↑j
+                                        ; can_actor_move_to+6BF↑j
                 les     bx, dword_470BA
                 add     bx, [bp+var_24]
                 test    byte ptr es:[bx], 4
@@ -38275,13 +38275,13 @@ loc_2129D:                              ; CODE XREF: sub_20A4F+6B0↑j
                 jmp     loc_21358
 ; ---------------------------------------------------------------------------
 
-loc_212AD:                              ; CODE XREF: sub_20A4F+859↑j
+loc_212AD:                              ; CODE XREF: can_actor_move_to+859↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_212B6
                 jmp     loc_21347
 ; ---------------------------------------------------------------------------
 
-loc_212B6:                              ; CODE XREF: sub_20A4F+862↑j
+loc_212B6:                              ; CODE XREF: can_actor_move_to+862↑j
                 cmp     di, 100h
                 jge     short loc_212DF
                 or      di, di
@@ -38298,11 +38298,11 @@ loc_212B6:                              ; CODE XREF: sub_20A4F+862↑j
                 or      ax, ax
                 jz      short loc_212E4
 
-loc_212DF:                              ; CODE XREF: sub_20A4F+86B↑j
-                                        ; sub_20A4F+86F↑j ...
+loc_212DF:                              ; CODE XREF: can_actor_move_to+86B↑j
+                                        ; can_actor_move_to+86F↑j ...
                 mov     [bp+var_22], 1
 
-loc_212E4:                              ; CODE XREF: sub_20A4F+88E↑j
+loc_212E4:                              ; CODE XREF: can_actor_move_to+88E↑j
                 test    [bp+var_1E], 2
                 jz      short loc_21324
                 cmp     [bp+var_E], 0
@@ -38310,35 +38310,35 @@ loc_212E4:                              ; CODE XREF: sub_20A4F+88E↑j
                 test    [bp+var_1E], 10h
                 jz      short loc_2131F
 
-loc_212F8:                              ; CODE XREF: sub_20A4F+8A0↑j
+loc_212F8:                              ; CODE XREF: can_actor_move_to+8A0↑j
                 cmp     [bp+var_C], 0
                 jz      short loc_21305
                 test    [bp+var_1E], 40h
                 jz      short loc_2131F
 
-loc_21305:                              ; CODE XREF: sub_20A4F+8AD↑j
+loc_21305:                              ; CODE XREF: can_actor_move_to+8AD↑j
                 cmp     [bp+var_10], 0
                 jz      short loc_21312
                 test    [bp+var_1E], 80h
                 jz      short loc_2131F
 
-loc_21312:                              ; CODE XREF: sub_20A4F+8BA↑j
+loc_21312:                              ; CODE XREF: can_actor_move_to+8BA↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_21324
                 test    [bp+var_1E], 20h
                 jnz     short loc_21324
 
-loc_2131F:                              ; CODE XREF: sub_20A4F+8A7↑j
-                                        ; sub_20A4F+8B4↑j ...
+loc_2131F:                              ; CODE XREF: can_actor_move_to+8A7↑j
+                                        ; can_actor_move_to+8B4↑j ...
                 mov     [bp+var_22], 0
 
-loc_21324:                              ; CODE XREF: sub_20A4F+89A↑j
-                                        ; sub_20A4F+8C7↑j ...
+loc_21324:                              ; CODE XREF: can_actor_move_to+89A↑j
+                                        ; can_actor_move_to+8C7↑j ...
                 cmp     [bp+var_22], 1
                 jnz     short loc_21330
                 mov     word_40EDA, 0
 
-loc_21330:                              ; CODE XREF: sub_20A4F+8D9↑j
+loc_21330:                              ; CODE XREF: can_actor_move_to+8D9↑j
                 les     bx, dword_470BA
                 assume es:nothing
                 add     bx, [bp+var_24]
@@ -38349,22 +38349,22 @@ loc_21330:                              ; CODE XREF: sub_20A4F+8D9↑j
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_21344:                              ; CODE XREF: sub_20A4F+8F0↑j
+loc_21344:                              ; CODE XREF: can_actor_move_to+8F0↑j
                 jmp     loc_214AE
 ; ---------------------------------------------------------------------------
 
-loc_21347:                              ; CODE XREF: sub_20A4F+864↑j
+loc_21347:                              ; CODE XREF: can_actor_move_to+864↑j
                 cmp     [bp+var_4], 0
                 jnz     short loc_21350
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_21350:                              ; CODE XREF: sub_20A4F+8FC↑j
+loc_21350:                              ; CODE XREF: can_actor_move_to+8FC↑j
                 mov     [bp+var_22], 0
                 jmp     loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_21358:                              ; CODE XREF: sub_20A4F+85B↑j
+loc_21358:                              ; CODE XREF: can_actor_move_to+85B↑j
                 cmp     [bp+var_8], 0
                 jz      short loc_2138F
                 test    [bp+var_1E], 2
@@ -38372,7 +38372,7 @@ loc_21358:                              ; CODE XREF: sub_20A4F+85B↑j
                 jmp     loc_21428
 ; ---------------------------------------------------------------------------
 
-loc_21368:                              ; CODE XREF: sub_20A4F+914↑j
+loc_21368:                              ; CODE XREF: can_actor_move_to+914↑j
                 cmp     si, 100h
                 jge     short loc_2138F
                 or      si, si
@@ -38389,8 +38389,8 @@ loc_21368:                              ; CODE XREF: sub_20A4F+914↑j
                 jmp     loc_21428
 ; ---------------------------------------------------------------------------
 
-loc_2138F:                              ; CODE XREF: sub_20A4F+90D↑j
-                                        ; sub_20A4F+91D↑j ...
+loc_2138F:                              ; CODE XREF: can_actor_move_to+90D↑j
+                                        ; can_actor_move_to+91D↑j ...
                 cmp     [bp+var_4], 0
                 jz      short loc_213E7
                 test    [bp+var_1E], 2
@@ -38398,13 +38398,13 @@ loc_2138F:                              ; CODE XREF: sub_20A4F+90D↑j
                 jmp     loc_21428
 ; ---------------------------------------------------------------------------
 
-loc_2139F:                              ; CODE XREF: sub_20A4F+94B↑j
+loc_2139F:                              ; CODE XREF: can_actor_move_to+94B↑j
                 test    [bp+var_1E], 1
                 jnz     short loc_213A9
                 jmp     loc_21428
 ; ---------------------------------------------------------------------------
 
-loc_213A9:                              ; CODE XREF: sub_20A4F+955↑j
+loc_213A9:                              ; CODE XREF: can_actor_move_to+955↑j
                 cmp     [bp+var_24], 8
                 jz      short loc_213C3
                 mov     al, byte_469EC
@@ -38416,7 +38416,7 @@ loc_213A9:                              ; CODE XREF: sub_20A4F+955↑j
                 test    ax, 40h
                 jz      short loc_21428
 
-loc_213C3:                              ; CODE XREF: sub_20A4F+95E↑j
+loc_213C3:                              ; CODE XREF: can_actor_move_to+95E↑j
                 cmp     si, 100h
                 jge     short loc_213E7
                 or      si, si
@@ -38430,8 +38430,8 @@ loc_213C3:                              ; CODE XREF: sub_20A4F+95E↑j
                 test    word ptr es:[bx+1C6h], 100h
                 jz      short loc_21428
 
-loc_213E7:                              ; CODE XREF: sub_20A4F+944↑j
-                                        ; sub_20A4F+978↑j ...
+loc_213E7:                              ; CODE XREF: can_actor_move_to+944↑j
+                                        ; can_actor_move_to+978↑j ...
                 cmp     [bp+var_2], 0
                 jz      short loc_21418
                 test    [bp+var_1E], 4
@@ -38449,8 +38449,8 @@ loc_213E7:                              ; CODE XREF: sub_20A4F+944↑j
                 test    word ptr es:[bx+1C6h], 100h
                 jnz     short loc_21428
 
-loc_21418:                              ; CODE XREF: sub_20A4F+99C↑j
-                                        ; sub_20A4F+9A9↑j ...
+loc_21418:                              ; CODE XREF: can_actor_move_to+99C↑j
+                                        ; can_actor_move_to+9A9↑j ...
                 cmp     [bp+var_6], 0
                 jz      short loc_2147B
                 cmp     si, 100h
@@ -38458,8 +38458,8 @@ loc_21418:                              ; CODE XREF: sub_20A4F+99C↑j
                 or      si, si
                 jl      short loc_2147B
 
-loc_21428:                              ; CODE XREF: sub_20A4F+916↑j
-                                        ; sub_20A4F+93D↑j ...
+loc_21428:                              ; CODE XREF: can_actor_move_to+916↑j
+                                        ; can_actor_move_to+93D↑j ...
                 test    byte ptr [di+6CBAh], 80h
                 jz      short loc_21474
                 mov     al, byte_4112A
@@ -38486,19 +38486,19 @@ loc_21428:                              ; CODE XREF: sub_20A4F+916↑j
                 test    byte ptr es:[bx+si], 10h
                 jz      short loc_214A0
 
-loc_2146D:                              ; CODE XREF: sub_20A4F+9EF↑j
-                                        ; sub_20A4F+9F6↑j ...
+loc_2146D:                              ; CODE XREF: can_actor_move_to+9EF↑j
+                                        ; can_actor_move_to+9F6↑j ...
                 mov     [bp+var_22], 0
                 jmp     short loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_21474:                              ; CODE XREF: sub_20A4F+9DE↑j
+loc_21474:                              ; CODE XREF: can_actor_move_to+9DE↑j
                 mov     [bp+var_22], 0
                 jmp     short loc_214A0
 ; ---------------------------------------------------------------------------
 
-loc_2147B:                              ; CODE XREF: sub_20A4F+9CD↑j
-                                        ; sub_20A4F+9D3↑j ...
+loc_2147B:                              ; CODE XREF: can_actor_move_to+9CD↑j
+                                        ; can_actor_move_to+9D3↑j ...
                 test    [bp+var_1E], 8
                 jz      short loc_214A0
                 cmp     [bp+var_2], 0
@@ -38509,22 +38509,22 @@ loc_2147B:                              ; CODE XREF: sub_20A4F+9CD↑j
                 jz      short loc_2149A
                 mov     [bp+var_22], 0
 
-loc_2149A:                              ; CODE XREF: sub_20A4F+A44↑j
+loc_2149A:                              ; CODE XREF: can_actor_move_to+A44↑j
                 mov     word_40EDA, 1
 
-loc_214A0:                              ; CODE XREF: sub_20A4F+61A↑j
-                                        ; sub_20A4F+68D↑j ...
+loc_214A0:                              ; CODE XREF: can_actor_move_to+61A↑j
+                                        ; can_actor_move_to+68D↑j ...
                 call    sub_2B3BA
 
-loc_214A5:                              ; CODE XREF: sub_20A4F+613↑j
+loc_214A5:                              ; CODE XREF: can_actor_move_to+613↑j
                 mov     si, ax
                 or      si, si
                 jl      short loc_214AE
                 jmp     loc_21065
 ; ---------------------------------------------------------------------------
 
-loc_214AE:                              ; CODE XREF: sub_20A4F+601↑j
-                                        ; sub_20A4F+84B↑j ...
+loc_214AE:                              ; CODE XREF: can_actor_move_to+601↑j
+                                        ; can_actor_move_to+84B↑j ...
                 cmp     [bp+var_2A], 0FFFFh
                 jz      short loc_2150B
                 push    [bp+var_2A]
@@ -38559,8 +38559,8 @@ loc_214AE:                              ; CODE XREF: sub_20A4F+601↑j
                 push    ax
                 call    play_sound_effect
 
-loc_2150B:                              ; CODE XREF: sub_20A4F+A63↑j
-                                        ; sub_20A4F+A86↑j ...
+loc_2150B:                              ; CODE XREF: can_actor_move_to+A63↑j
+                                        ; can_actor_move_to+A86↑j ...
                 cmp     word_4094A, 0
                 jnz     short loc_21547
                 cmp     di, 1
@@ -38572,8 +38572,8 @@ loc_2150B:                              ; CODE XREF: sub_20A4F+A63↑j
                 mov     ax, [bp+var_3A]
                 mov     word_4094C, ax
 
-loc_21529:                              ; CODE XREF: sub_20A4F+AC6↑j
-                                        ; sub_20A4F+ACC↑j ...
+loc_21529:                              ; CODE XREF: can_actor_move_to+AC6↑j
+                                        ; can_actor_move_to+ACC↑j ...
                 cmp     di, 1
                 jz      short loc_21547
                 test    byte ptr [di+6CBAh], 80h
@@ -38585,8 +38585,8 @@ loc_21529:                              ; CODE XREF: sub_20A4F+AC6↑j
                 mov     ax, [bp+var_3A]
                 mov     word_4094E, ax
 
-loc_21547:                              ; CODE XREF: sub_20A4F+AC1↑j
-                                        ; sub_20A4F+ADD↑j ...
+loc_21547:                              ; CODE XREF: can_actor_move_to+AC1↑j
+                                        ; can_actor_move_to+ADD↑j ...
                 cmp     [bp+var_20], 0
                 jz      short loc_21556
                 cmp     [bp+var_22], 0
@@ -38594,21 +38594,21 @@ loc_21547:                              ; CODE XREF: sub_20A4F+AC1↑j
                 jmp     loc_20AE8
 ; ---------------------------------------------------------------------------
 
-loc_21556:                              ; CODE XREF: sub_20A4F:loc_20AEE↑j
-                                        ; sub_20A4F:loc_20B25↑j ...
+loc_21556:                              ; CODE XREF: can_actor_move_to:loc_20AEE↑j
+                                        ; can_actor_move_to:loc_20B25↑j ...
                 xor     ax, ax
 
-loc_21558:                              ; CODE XREF: sub_20A4F+35↑j
-                                        ; sub_20A4F+53↑j ...
+loc_21558:                              ; CODE XREF: can_actor_move_to+35↑j
+                                        ; can_actor_move_to+53↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    6
-sub_20A4F       endp
+can_actor_move_to endp
 
 ; ---------------------------------------------------------------------------
-jpt_211BA       dw offset loc_211BF     ; DATA XREF: sub_20A4F+76B↑r
+jpt_211BA       dw offset loc_211BF     ; DATA XREF: can_actor_move_to+76B↑r
                 dw offset loc_211C6     ; jump table for switch statement
                 dw offset loc_211C6
                 dw offset loc_211CD
@@ -38616,7 +38616,7 @@ jpt_211BA       dw offset loc_211BF     ; DATA XREF: sub_20A4F+76B↑r
                 dw offset def_211BA
                 dw offset def_211BA
                 dw offset loc_211BF
-jpt_2118C       dw offset loc_21191     ; DATA XREF: sub_20A4F+73D↑r
+jpt_2118C       dw offset loc_21191     ; DATA XREF: can_actor_move_to+73D↑r
                                         ; seg061:0116↓o
                 dw offset loc_21198     ; jump table for switch statement
                 dw offset loc_21198
@@ -45297,7 +45297,7 @@ loc_24A0B:                              ; CODE XREF: command_loop+DEC↑j
 loc_24A2F:                              ; CODE XREF: command_loop+E0B↑j
                 cmp     [bp+var_C], 13h
                 jnz     short loc_24A3D
-                call    sub_3058D
+                call    door_sound
                 jmp     loc_25191
 ; ---------------------------------------------------------------------------
 
@@ -51662,7 +51662,7 @@ loc_279E6:                              ; CODE XREF: sub_27968+71↑j
                 add     ax, di
                 and     ax, 3FFh
                 push    ax
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_27A2C
                 mov     [bp+var_8], 1
@@ -52096,7 +52096,7 @@ loc_27D66:                              ; CODE XREF: sub_27A46+419↓j
                 push    si
                 push    [bp+var_C]
                 push    dx
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jnz     short loc_27D9C
                 jmp     loc_27E56
@@ -52682,7 +52682,7 @@ loc_281E8:                              ; CODE XREF: sub_28167+4F↑j
                 push    si
                 push    [bp+var_4]
                 push    dx
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_28225
                 jmp     loc_282D4
@@ -52722,7 +52722,7 @@ loc_2824C:                              ; CODE XREF: sub_28167+E0↑j
                 push    si
                 push    [bp+var_4]
                 push    word_4112E
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_2827F
                 jmp     short loc_282CA
@@ -52732,7 +52732,7 @@ loc_2827F:                              ; CODE XREF: sub_28167+114↑j
                 push    si
                 push    word_4112C
                 push    di
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_282D4
                 mov     word_40EDF, 0
@@ -52745,7 +52745,7 @@ loc_2829C:                              ; CODE XREF: sub_28167+103↑j
                 push    si
                 push    word_4112C
                 push    di
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_282B9
                 mov     word_40EDF, 0
@@ -52758,7 +52758,7 @@ loc_282B9:                              ; CODE XREF: sub_28167+142↑j
                 push    si
                 push    [bp+var_4]
                 push    word_4112E
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_282D4
 
@@ -54900,7 +54900,7 @@ loc_293F8:                              ; CODE XREF: actor_step+B6↑j
                 push    si
                 push    [bp+var_2]
                 push    [bp+var_4]
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jnz     short loc_2940B
                 jmp     loc_294F8
@@ -55238,7 +55238,7 @@ loc_295EA:                              ; CODE XREF: sub_295C1+1C↑j
                 push    si
                 push    [bp+var_4]
                 push    dx
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_29695
                 mov     word_40ED4, 1
@@ -56575,7 +56575,7 @@ loc_29F21:                              ; CODE XREF: actor_worktype_act+23A↑j
 
 loc_29F5D:                              ; CODE XREF: actor_worktype_act+276↑j
                 push    si
-                call    sub_2B99B
+                call    thing_on_screen
                 or      ax, ax
                 jz      short loc_29F70
                 mov     ax, 10h
@@ -56800,7 +56800,7 @@ loc_2A119:                              ; CODE XREF: actor_worktype_act+42A↑j
 
 loc_2A12D:                              ; CODE XREF: actor_worktype_act+446↑j
                 push    si
-                call    sub_2B99B
+                call    thing_on_screen
                 or      ax, ax
                 jnz     short loc_2A13A
                 jmp     loc_2A37E
@@ -57007,7 +57007,7 @@ loc_2A2E1:                              ; CODE XREF: actor_worktype_act+59E↑j
 
 loc_2A2EC:                              ; CODE XREF: actor_worktype_act+585↑j
                 push    si
-                call    sub_2B99B
+                call    thing_on_screen
                 or      ax, ax
                 jnz     short loc_2A2F9
                 jmp     loc_2A37E
@@ -59999,7 +59999,7 @@ sub_2B868       endp
 
 ; Attributes: bp-based frame
 
-sub_2B94C       proc far                ; CODE XREF: sub_20A4F+819↑P
+sub_2B94C       proc far                ; CODE XREF: can_actor_move_to+819↑P
                                         ; move_actor_to_place+3EC↓p ...
 
 arg_0           = word ptr  6
@@ -60051,7 +60051,7 @@ sub_2B94C       endp
 
 ; Attributes: bp-based frame
 
-sub_2B99B       proc far                ; CODE XREF: sub_1DAC2+98↑P
+thing_on_screen proc far                ; CODE XREF: sub_1DAC2+98↑P
                                         ; actor_worktype_act+27C↑P ...
 
 var_2           = word ptr -2
@@ -60105,14 +60105,14 @@ arg_0           = word ptr  6
                 cmp     ax, 4
                 jg      short loc_2BA1A
 
-loc_2BA15:                              ; CODE XREF: sub_2B99B+97↓j
-                                        ; sub_2B99B+B0↓j
+loc_2BA15:                              ; CODE XREF: thing_on_screen+97↓j
+                                        ; thing_on_screen+B0↓j
                 mov     ax, 1
                 jmp     short loc_2BA4F
 ; ---------------------------------------------------------------------------
 
-loc_2BA1A:                              ; CODE XREF: sub_2B99B+69↑j
-                                        ; sub_2B99B+78↑j
+loc_2BA1A:                              ; CODE XREF: thing_on_screen+69↑j
+                                        ; thing_on_screen+78↑j
                 les     bx, dword_4686A
                 test    byte ptr es:[bx+si], 80h
                 jz      short loc_2BA34
@@ -60124,8 +60124,8 @@ loc_2BA1A:                              ; CODE XREF: sub_2B99B+69↑j
                 jmp     short loc_2BA15
 ; ---------------------------------------------------------------------------
 
-loc_2BA34:                              ; CODE XREF: sub_2B99B+87↑j
-                                        ; sub_2B99B+95↑j
+loc_2BA34:                              ; CODE XREF: thing_on_screen+87↑j
+                                        ; thing_on_screen+95↑j
                 les     bx, dword_4686A
                 test    byte ptr es:[bx+si], 40h
                 jz      short loc_2BA4D
@@ -60137,17 +60137,17 @@ loc_2BA34:                              ; CODE XREF: sub_2B99B+87↑j
                 jmp     short loc_2BA15
 ; ---------------------------------------------------------------------------
 
-loc_2BA4D:                              ; CODE XREF: sub_2B99B+A1↑j
-                                        ; sub_2B99B+AE↑j
+loc_2BA4D:                              ; CODE XREF: thing_on_screen+A1↑j
+                                        ; thing_on_screen+AE↑j
                 xor     ax, ax
 
-loc_2BA4F:                              ; CODE XREF: sub_2B99B+7D↑j
+loc_2BA4F:                              ; CODE XREF: thing_on_screen+7D↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_2B99B       endp
+thing_on_screen endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -65426,8 +65426,8 @@ sub_2DF12       endp
 
 ; Attributes: bp-based frame
 
-sub_2E079       proc far                ; CODE XREF: sub_2E283+22E↓p
-                                        ; sub_2E283+260↓p ...
+sub_2E079       proc far                ; CODE XREF: blocks_apply_power+22E↓p
+                                        ; blocks_apply_power+260↓p ...
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -65723,7 +65723,7 @@ sub_2E1DA       endp
 
 ; Attributes: bp-based frame
 
-sub_2E283       proc far                ; CODE XREF: sub_2E561+C5↓p
+blocks_apply_power proc far             ; CODE XREF: sub_2E561+C5↓p
                                         ; sub_2E824+B3↓p
 
 var_C           = word ptr -0Ch
@@ -65746,16 +65746,16 @@ arg_0           = word ptr  6
                 cmp     byte_41125, 11h
                 jbe     short loc_2E2A5
 
-loc_2E2A0:                              ; CODE XREF: sub_2E283+14↑j
+loc_2E2A0:                              ; CODE XREF: blocks_apply_power+14↑j
                 mov     ax, 7
                 jmp     short loc_2E2A8
 ; ---------------------------------------------------------------------------
 
-loc_2E2A5:                              ; CODE XREF: sub_2E283+D↑j
-                                        ; sub_2E283+1B↑j
+loc_2E2A5:                              ; CODE XREF: blocks_apply_power+D↑j
+                                        ; blocks_apply_power+1B↑j
                 mov     ax, 3
 
-loc_2E2A8:                              ; CODE XREF: sub_2E283+20↑j
+loc_2E2A8:                              ; CODE XREF: blocks_apply_power+20↑j
                 mov     [bp+var_A], ax
                 test    byte_469E9, 4
                 jz      short loc_2E2B7
@@ -65763,16 +65763,16 @@ loc_2E2A8:                              ; CODE XREF: sub_2E283+20↑j
                 jmp     short loc_2E2B9
 ; ---------------------------------------------------------------------------
 
-loc_2E2B7:                              ; CODE XREF: sub_2E283+2D↑j
+loc_2E2B7:                              ; CODE XREF: blocks_apply_power+2D↑j
                 xor     ax, ax
 
-loc_2E2B9:                              ; CODE XREF: sub_2E283+32↑j
+loc_2E2B9:                              ; CODE XREF: blocks_apply_power+32↑j
                 mov     [bp+var_C], ax
                 mov     [bp+var_2], 0
                 jmp     loc_2E465
 ; ---------------------------------------------------------------------------
 
-loc_2E2C4:                              ; CODE XREF: sub_2E283+1EA↓j
+loc_2E2C4:                              ; CODE XREF: blocks_apply_power+1EA↓j
                 cmp     word_4E4FC, 0
                 jnz     short loc_2E302
                 mov     bx, [bp+var_2]
@@ -65785,7 +65785,7 @@ loc_2E2C4:                              ; CODE XREF: sub_2E283+1EA↓j
                 jmp     loc_2E470
 ; ---------------------------------------------------------------------------
 
-loc_2E2E8:                              ; CODE XREF: sub_2E283+60↑j
+loc_2E2E8:                              ; CODE XREF: blocks_apply_power+60↑j
                 mov     bx, [bp+var_2]
                 dec     bx
                 shl     bx, 1
@@ -65796,7 +65796,7 @@ loc_2E2E8:                              ; CODE XREF: sub_2E283+60↑j
                 jmp     loc_2E470
 ; ---------------------------------------------------------------------------
 
-loc_2E302:                              ; CODE XREF: sub_2E283+46↑j
+loc_2E302:                              ; CODE XREF: blocks_apply_power+46↑j
                 mov     bx, [bp+var_2]
                 shl     bx, 1
                 mov     es, word ptr dword_44B70+2
@@ -65873,7 +65873,7 @@ loc_2E302:                              ; CODE XREF: sub_2E283+46↑j
                 pop     ax
                 mov     [bx+78AEh], ax
 
-loc_2E3D2:                              ; CODE XREF: sub_2E283+126↑j
+loc_2E3D2:                              ; CODE XREF: blocks_apply_power+126↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -65887,7 +65887,7 @@ loc_2E3D2:                              ; CODE XREF: sub_2E283+126↑j
                 and     ax, 3FFh
                 mov     dx, [bp+var_A]
 
-loc_2E3F3:                              ; CODE XREF: sub_2E283+195↓j
+loc_2E3F3:                              ; CODE XREF: blocks_apply_power+195↓j
                 mov     cl, 0Ah
                 shl     dx, cl
                 add     ax, dx
@@ -65897,7 +65897,7 @@ loc_2E3F3:                              ; CODE XREF: sub_2E283+195↓j
                 jmp     short loc_2E462
 ; ---------------------------------------------------------------------------
 
-loc_2E403:                              ; CODE XREF: sub_2E283+160↑j
+loc_2E403:                              ; CODE XREF: blocks_apply_power+160↑j
                 cmp     [bp+var_8], 9Ah
                 jnz     short loc_2E41A
                 mov     bx, si
@@ -65908,7 +65908,7 @@ loc_2E403:                              ; CODE XREF: sub_2E283+160↑j
                 jmp     short loc_2E3F3
 ; ---------------------------------------------------------------------------
 
-loc_2E41A:                              ; CODE XREF: sub_2E283+185↑j
+loc_2E41A:                              ; CODE XREF: blocks_apply_power+185↑j
                 cmp     [bp+var_8], 0C9h
                 jnz     short loc_2E462
                 test    byte_469E9, 4
@@ -65922,7 +65922,7 @@ loc_2E41A:                              ; CODE XREF: sub_2E283+185↑j
                 jmp     short loc_2E448
 ; ---------------------------------------------------------------------------
 
-loc_2E439:                              ; CODE XREF: sub_2E283+1A3↑j
+loc_2E439:                              ; CODE XREF: blocks_apply_power+1A3↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -65930,7 +65930,7 @@ loc_2E439:                              ; CODE XREF: sub_2E283+1A3↑j
                 shr     ax, cl
                 and     ax, 0FBh
 
-loc_2E448:                              ; CODE XREF: sub_2E283+1B4↑j
+loc_2E448:                              ; CODE XREF: blocks_apply_power+1B4↑j
                 mov     cl, 0Ah
                 shl     ax, cl
                 mov     bx, si
@@ -65942,19 +65942,19 @@ loc_2E448:                              ; CODE XREF: sub_2E283+1B4↑j
                 shl     bx, 1
                 mov     [bx-633Ch], dx
 
-loc_2E462:                              ; CODE XREF: sub_2E283+17E↑j
-                                        ; sub_2E283+19C↑j
+loc_2E462:                              ; CODE XREF: blocks_apply_power+17E↑j
+                                        ; blocks_apply_power+19C↑j
                 inc     [bp+var_2]
 
-loc_2E465:                              ; CODE XREF: sub_2E283+3E↑j
+loc_2E465:                              ; CODE XREF: blocks_apply_power+3E↑j
                 mov     ax, [bp+var_2]
                 cmp     ax, [bp+arg_0]
                 jge     short loc_2E470
                 jmp     loc_2E2C4
 ; ---------------------------------------------------------------------------
 
-loc_2E470:                              ; CODE XREF: sub_2E283+62↑j
-                                        ; sub_2E283+7C↑j ...
+loc_2E470:                              ; CODE XREF: blocks_apply_power+62↑j
+                                        ; blocks_apply_power+7C↑j ...
                 mov     ax, [bp+var_2]
                 cmp     ax, [bp+arg_0]
                 jnz     short loc_2E493
@@ -65967,18 +65967,18 @@ loc_2E470:                              ; CODE XREF: sub_2E283+62↑j
                 shl     bx, 1
                 mov     word ptr [bx-3A64h], 0FFFFh
 
-loc_2E493:                              ; CODE XREF: sub_2E283+1F3↑j
+loc_2E493:                              ; CODE XREF: blocks_apply_power+1F3↑j
                 mov     si, 100h
                 les     bx, dword_44B70
                 assume es:nothing
                 mov     di, es:[bx+4000h]
 
-loc_2E49F:                              ; CODE XREF: sub_2E283+2B2↓j
+loc_2E49F:                              ; CODE XREF: blocks_apply_power+2B2↓j
                 mov     [bp+var_6], 0
                 jmp     loc_2E54E
 ; ---------------------------------------------------------------------------
 
-loc_2E4A7:                              ; CODE XREF: sub_2E283+2D3↓j
+loc_2E4A7:                              ; CODE XREF: blocks_apply_power+2D3↓j
                 mov     bx, si
                 shl     bx, 1
                 push    word ptr [bx-3A64h]
@@ -65993,7 +65993,7 @@ loc_2E4A7:                              ; CODE XREF: sub_2E283+2D3↓j
                 jmp     short loc_2E538
 ; ---------------------------------------------------------------------------
 
-loc_2E4C2:                              ; CODE XREF: sub_2E283+233↑j
+loc_2E4C2:                              ; CODE XREF: blocks_apply_power+233↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-3A64h]
@@ -66005,7 +66005,7 @@ loc_2E4C2:                              ; CODE XREF: sub_2E283+233↑j
                 jmp     short loc_2E4FB
 ; ---------------------------------------------------------------------------
 
-loc_2E4D9:                              ; CODE XREF: sub_2E283+292↓j
+loc_2E4D9:                              ; CODE XREF: blocks_apply_power+292↓j
                 push    di
                 mov     bx, di
                 shl     bx, 1
@@ -66020,13 +66020,13 @@ loc_2E4D9:                              ; CODE XREF: sub_2E283+292↓j
                 jmp     short loc_2E4FB
 ; ---------------------------------------------------------------------------
 
-loc_2E4F4:                              ; CODE XREF: sub_2E283+265↑j
+loc_2E4F4:                              ; CODE XREF: blocks_apply_power+265↑j
                 mov     [bp+var_6], 1
                 jmp     short loc_2E517
 ; ---------------------------------------------------------------------------
 
-loc_2E4FB:                              ; CODE XREF: sub_2E283+254↑j
-                                        ; sub_2E283+26F↑j
+loc_2E4FB:                              ; CODE XREF: blocks_apply_power+254↑j
+                                        ; blocks_apply_power+26F↑j
                 mov     bx, di
                 shl     bx, 1
                 cmp     word ptr [bx-3A64h], 0
@@ -66040,8 +66040,8 @@ loc_2E4FB:                              ; CODE XREF: sub_2E283+254↑j
                 or      ax, ax
                 jg      short loc_2E4D9
 
-loc_2E517:                              ; CODE XREF: sub_2E283+276↑j
-                                        ; sub_2E283+281↑j
+loc_2E517:                              ; CODE XREF: blocks_apply_power+276↑j
+                                        ; blocks_apply_power+281↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-3A64h]
@@ -66056,8 +66056,8 @@ loc_2E517:                              ; CODE XREF: sub_2E283+276↑j
                 jmp     loc_2E49F
 ; ---------------------------------------------------------------------------
 
-loc_2E538:                              ; CODE XREF: sub_2E283+23D↑j
-                                        ; sub_2E283+2AD↑j
+loc_2E538:                              ; CODE XREF: blocks_apply_power+23D↑j
+                                        ; blocks_apply_power+2AD↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-3A64h], 0
@@ -66067,8 +66067,8 @@ loc_2E538:                              ; CODE XREF: sub_2E283+23D↑j
                 mov     [bx-3A64h], di
                 mov     si, 0FFFFh
 
-loc_2E54E:                              ; CODE XREF: sub_2E283+221↑j
-                                        ; sub_2E283+2BE↑j
+loc_2E54E:                              ; CODE XREF: blocks_apply_power+221↑j
+                                        ; blocks_apply_power+2BE↑j
                 or      si, si
                 jl      short loc_2E559
                 or      di, di
@@ -66076,14 +66076,14 @@ loc_2E54E:                              ; CODE XREF: sub_2E283+221↑j
                 jmp     loc_2E4A7
 ; ---------------------------------------------------------------------------
 
-loc_2E559:                              ; CODE XREF: sub_2E283+2CD↑j
-                                        ; sub_2E283+2D1↑j
+loc_2E559:                              ; CODE XREF: blocks_apply_power+2CD↑j
+                                        ; blocks_apply_power+2D1↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_2E283       endp
+blocks_apply_power endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -66189,7 +66189,7 @@ loc_2E616:                              ; CODE XREF: sub_2E561+90↑j
                 jz      short loc_2E629
                 push    [bp+var_2]
                 push    cs
-                call    near ptr sub_2E283
+                call    near ptr blocks_apply_power
 
 loc_2E629:                              ; CODE XREF: sub_2E561+C↑j
                                         ; sub_2E561+16↑j ...
@@ -66593,7 +66593,7 @@ loc_2E8C7:                              ; CODE XREF: sub_2E824+7E↑j
                 jz      short loc_2E8DA
                 push    [bp+var_2]
                 push    cs
-                call    near ptr sub_2E283
+                call    near ptr blocks_apply_power
 
 loc_2E8DA:                              ; CODE XREF: sub_2E824+C↑j
                                         ; sub_2E824+15↑j ...
@@ -67773,10 +67773,10 @@ loc_2F0D4:                              ; CODE XREF: draw_map_view+227↑j
                 jz      short loc_2F136
                 push    si
                 push    cs
-                call    near ptr sub_2B99B
+                call    near ptr thing_on_screen
                 or      ax, ax
                 jz      short loc_2F136
-                call    sub_3058D
+                call    door_sound
 
 loc_2F136:                              ; CODE XREF: draw_map_view+27E↑j
                                         ; draw_map_view+287↑j
@@ -67899,14 +67899,14 @@ loc_2F20A:                              ; CODE XREF: draw_map_view+305↑j
 loc_2F219:                              ; CODE XREF: draw_map_view+36C↑j
                 push    si
                 push    cs
-                call    near ptr sub_2B99B
+                call    near ptr thing_on_screen
                 or      ax, ax
                 jnz     short loc_2F225
                 jmp     loc_2F3CA
 ; ---------------------------------------------------------------------------
 
 loc_2F225:                              ; CODE XREF: draw_map_view+378↑j
-                call    sub_3058D
+                call    door_sound
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -67933,14 +67933,14 @@ loc_2F24C:                              ; CODE XREF: draw_map_view+366↑j
 loc_2F25B:                              ; CODE XREF: draw_map_view+3AE↑j
                 push    si
                 push    cs
-                call    near ptr sub_2B99B
+                call    near ptr thing_on_screen
                 or      ax, ax
                 jnz     short loc_2F267
                 jmp     loc_2F3CA
 ; ---------------------------------------------------------------------------
 
 loc_2F267:                              ; CODE XREF: draw_map_view+3BA↑j
-                call    sub_3058D
+                call    door_sound
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -67965,14 +67965,14 @@ loc_2F28C:                              ; CODE XREF: draw_map_view+3A8↑j
 loc_2F295:                              ; CODE XREF: draw_map_view+3E8↑j
                 push    si
                 push    cs
-                call    near ptr sub_2B99B
+                call    near ptr thing_on_screen
                 or      ax, ax
                 jnz     short loc_2F2A1
                 jmp     loc_2F3CA
 ; ---------------------------------------------------------------------------
 
 loc_2F2A1:                              ; CODE XREF: draw_map_view+3F4↑j
-                call    sub_3058D
+                call    door_sound
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -70586,7 +70586,7 @@ sub_3051A       endp
 
 ; Attributes: bp-based frame
 
-sub_3058D       proc far                ; CODE XREF: command_loop+E1B↑P
+door_sound      proc far                ; CODE XREF: command_loop+E1B↑P
                                         ; draw_map_view+289↑P ...
                 push    bp
                 mov     bp, sp
@@ -70595,7 +70595,7 @@ sub_3058D       proc far                ; CODE XREF: command_loop+E1B↑P
                 jmp     loc_30672
 ; ---------------------------------------------------------------------------
 
-loc_3059A:                              ; CODE XREF: sub_3058D+8↑j
+loc_3059A:                              ; CODE XREF: door_sound+8↑j
                 mov     ax, 0Ch
                 push    ax
                 mov     ax, 1
@@ -70700,10 +70700,10 @@ loc_3059A:                              ; CODE XREF: sub_3058D+8↑j
                 call    sub_375FB
                 add     sp, 0Eh
 
-loc_30672:                              ; CODE XREF: sub_3058D+A↑j
+loc_30672:                              ; CODE XREF: door_sound+A↑j
                 pop     bp
                 retf
-sub_3058D       endp
+door_sound      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -106332,15 +106332,15 @@ aG              db 'G',0
                 db    1
                 db  2Bh ; +
                 db    1
-word_40946      dw 0FFFFh               ; DATA XREF: sub_20A4F+1F6↑w
-                                        ; sub_20A4F:loc_20C5F↑r ...
-word_40948      dw 0FFFFh               ; DATA XREF: sub_20A4F+20D↑w
-                                        ; sub_20A4F+244↑r ...
-word_4094A      dw 0                    ; DATA XREF: sub_20A4F:loc_20C2E↑r
-                                        ; sub_20A4F:loc_2150B↑r ...
-word_4094C      dw 0                    ; DATA XREF: sub_20A4F+AD7↑w
+word_40946      dw 0FFFFh               ; DATA XREF: can_actor_move_to+1F6↑w
+                                        ; can_actor_move_to:loc_20C5F↑r ...
+word_40948      dw 0FFFFh               ; DATA XREF: can_actor_move_to+20D↑w
+                                        ; can_actor_move_to+244↑r ...
+word_4094A      dw 0                    ; DATA XREF: can_actor_move_to:loc_20C2E↑r
+                                        ; can_actor_move_to:loc_2150B↑r ...
+word_4094C      dw 0                    ; DATA XREF: can_actor_move_to+AD7↑w
                                         ; sub_27A46+375↑r ...
-word_4094E      dw 0                    ; DATA XREF: sub_20A4F+AF5↑w
+word_4094E      dw 0                    ; DATA XREF: can_actor_move_to+AF5↑w
                                         ; sub_27A46+37C↑r ...
 word_40950      dw 0Ch                  ; DATA XREF: sub_1FC52+6B↑r
                                         ; sub_1FC52+2D1↑r ...
@@ -107734,8 +107734,8 @@ word_40ED6      dw 0                    ; DATA XREF: sub_289DF+DD↑w
                                         ; sub_28D1B:loc_28E0D↑r ...
 word_40ED8      dw 0                    ; DATA XREF: sub_28D1B:loc_28EA4↑w
                                         ; sub_2A755+1B↑w ...
-word_40EDA      dw 0                    ; DATA XREF: sub_20A4F+4A1↑w
-                                        ; sub_20A4F:loc_20F04↑w ...
+word_40EDA      dw 0                    ; DATA XREF: can_actor_move_to+4A1↑w
+                                        ; can_actor_move_to:loc_20F04↑w ...
 word_40EDC      dw 0                    ; DATA XREF: sub_296A5+B↑r
 byte_40EDE      db 0                    ; DATA XREF: sub_28167+8↑w
                                         ; sub_28167+337↑w ...
@@ -107743,10 +107743,10 @@ word_40EDF      dw 0                    ; DATA XREF: cmd_move+2E5↑w
                                         ; sub_28167+44↑w ...
 word_40EE1      dw 0                    ; DATA XREF: canal_barges_update+19C↑w
                                         ; sub_183D1+17A↑w ...
-word_40EE3      dw 1                    ; DATA XREF: sub_20A4F+9F1↑r
+word_40EE3      dw 1                    ; DATA XREF: can_actor_move_to+9F1↑r
                                         ; sub_295C1+77↑w ...
-word_40EE5      dw 0                    ; DATA XREF: sub_20A4F+4A7↑r
-                                        ; sub_20A4F+A3F↑r ...
+word_40EE5      dw 0                    ; DATA XREF: can_actor_move_to+4A7↑r
+                                        ; can_actor_move_to+A3F↑r ...
 word_40EE7      dw 0                    ; DATA XREF: sub_17FD4+9↑w
                                         ; egg_place_thing:loc_267BA↑w ...
                 align 2
@@ -108263,7 +108263,7 @@ dizzy_counter   db 0                    ; DATA XREF: advance_time+D72↑r
                                         ; advance_time+D79↑w ...
 word_41137      dw 1                    ; DATA XREF: sub_1353B+6A↑w
                                         ; sub_1353B:loc_135D5↑w ...
-word_41139      dw 0                    ; DATA XREF: sub_20A4F+49↑r
+word_41139      dw 0                    ; DATA XREF: can_actor_move_to+49↑r
                                         ; command_loop:loc_248DC↑r ...
                 db    0
                 db    0
@@ -166898,14 +166898,14 @@ loc_50F10:                              ; CODE XREF: worm_step_score+36↑j
                 push    [bp+arg_8]
                 push    [bp+arg_6]
                 push    [bp+arg_4]
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jnz     short loc_50F84
                 mov     word_40EE5, 0
                 push    [bp+arg_8]
                 push    [bp+arg_6]
                 push    [bp+arg_4]
-                call    sub_20A4F
+                call    can_actor_move_to
                 or      ax, ax
                 jz      short loc_50F4C
                 jmp     short loc_50F81
@@ -171251,7 +171251,7 @@ loc_530F7:                              ; CODE XREF: dream_maze_check+12B↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     [bx-633Ch], ax
-                call    sub_3058D
+                call    door_sound
                 call    draw_map_view
                 cmp     [bp+var_14], 4
                 jge     short loc_53162
@@ -171372,7 +171372,7 @@ loc_5322F:                              ; CODE XREF: dream_maze_check+1ED↑j
 
 loc_53238:                              ; CODE XREF: dream_maze_check+1A9↑j
                                         ; dream_maze_check+1DD↑j ...
-                call    sub_3058D
+                call    door_sound
 
 loc_5323D:                              ; CODE XREF: dream_maze_check+F4↑j
                                         ; dream_maze_check+109↑j ...
@@ -176606,7 +176606,7 @@ arg_0           = word ptr  6
 
 loc_55EA7:                              ; CODE XREF: sub_55E10+AA↓j
                 push    si
-                call    sub_2B99B
+                call    thing_on_screen
                 or      ax, ax
                 jz      short loc_55EB5
                 inc     word_4E666
