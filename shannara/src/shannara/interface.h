@@ -123,6 +123,12 @@ public:
 	};
 	/** A cutscene plays (what play_cutscene? recorded, see cutscene.cpp): videos (FLC), voices, pauses and conversations in order; a click skips the step. */
 	bool cutsceneActive() const { return _cutActive; }
+	/** A choice inside a cutscene (Game::cutChoice): plays the recorded steps and then stays on the last frame until cutRelease(). */
+	void cutHold();
+	bool cutHeld() const { return _cutHeld; }
+	void cutRelease();
+	/** The choice under a click on the held frame, 0 for none: mode 1 up (1) or down (2), mode 2 left (3) or right (4). */
+	static int cutChoiceAt(int mode, int x, int y);
 	void startCutscene();
 	/** The line on show is spoken. */
 	void speakLine() {
@@ -188,6 +194,7 @@ private:
 	void cutLoadVideo(const std::string &name);
 	void cutTick(uint32_t ms);
 	bool _cutActive = false;
+	bool _cutHold = false, _cutHeld = false;
 	std::vector<Game::CutEvent> _cut;
 	size_t _cutPos = 0;
 	int _cutWait = 0;                // ms the current step still takes (Delay, Voice)

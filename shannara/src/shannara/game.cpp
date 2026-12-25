@@ -60,8 +60,10 @@ uint32_t Game::stub(const char *name) {
 	_stubCalls[name]++;
 	if (getenv("SHANNARA_TRACE_STUBS"))
 		fprintf(stderr, "stub %s\n", name);
-	if (--_stubBudget < 0 && _depth > 0)
+	if (--_stubBudget < 0 && _depth > 0) {
+		fprintf(stderr, "command %d %d %d abandoned: it waits on %s\n", _verb, _dobj, _iobj, name);
 		longjmp(_abort, 1);
+	}
 	return 0;
 }
 

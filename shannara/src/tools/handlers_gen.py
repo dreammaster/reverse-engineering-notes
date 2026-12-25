@@ -27,7 +27,7 @@ SETCC = {k.replace("j", "set", 1): v for k, v in JCC.items()}
 ORACLE_STUBBED = {"refresh_room?"}
 HAND_ONLY = set("""load_game? save_game? serialize_state? save_io_block? start_encounter? combat_loop? combat_hook_notify? delay? delay_animate? wait_ticks? show_dialog? make_voice?
 make_sound refresh_room? send_event? send_event_code? dispatch_event? play_music_entry? set_room_music? journal_render_page? setup_pic_regions? disable_pic_regions? load_pic_sequence?
-play_cutscene? video_open? video_play? video_close? load_string_ sub_73D1C sub_101A0 sub_22D50 sub_10FA0 wprintf wputchar sprintf_ print_obj bitset_test bitset_set bitset_clear object_has_attr object_set_attr object_clear_attr
+play_cutscene? video_open? video_play? video_close? load_string_ sub_286C8 sub_73D1C sub_101A0 sub_22D50 sub_10FA0 wprintf wputchar sprintf_ print_obj bitset_test bitset_set bitset_clear object_has_attr object_set_attr object_clear_attr
 object_parent_is object_is_within object_move? run_command? call_object_handler? object_carrier? party_has_member? add_score? object_get_location? object_get_default_verb?
 sub_254F4 sub_68EAC object_set_default_verb? object_get_points? object_set_points? object_get_list_head? object_get_next_sibling?""".split())
 GAME_LIMIT = 0x75000     # the game layer ends here, the engine / C library start

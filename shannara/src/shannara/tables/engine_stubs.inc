@@ -53,9 +53,6 @@ uint32_t disable_pic_object_(uint32_t eax, uint32_t s) { (void)eax; (void)s; ret
 #ifndef HAVE_disable_pic_region_
 uint32_t disable_pic_region_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("disable_pic_region_"); }
 #endif
-#ifndef HAVE_dispatch_event_
-uint32_t dispatch_event_(uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)ebx; (void)ecx; (void)s; return stub("dispatch_event_"); }
-#endif
 #ifndef HAVE_display_palette
 uint32_t display_palette(uint32_t s) { (void)s; return stub("display_palette"); }
 #endif
@@ -502,6 +499,9 @@ uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)ed
 #endif
 #ifndef HAVE_sub_254F4
 uint32_t sub_254F4(uint32_t s) { (void)s; return stub("sub_254F4"); }
+#endif
+#ifndef HAVE_sub_286C8
+uint32_t sub_286C8(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("sub_286C8"); }
 #endif
 #ifndef HAVE_sub_68EAC
 uint32_t sub_68EAC(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_68EAC"); }

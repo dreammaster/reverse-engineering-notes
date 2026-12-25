@@ -1002,6 +1002,34 @@ void Interface::startCutscene() {
 	cutNext();
 }
 
+void Interface::cutHold() {
+	_cutHold = true;
+	_cutHeld = false;
+	startCutscene();
+	if (!_cutActive)                      // nothing was recorded
+		_cutActive = _cutHeld = true;
+}
+
+void Interface::cutRelease() {
+	_cutHold = _cutHeld = _cutActive = false;
+	_cutFlicOk = false;
+	_cut.clear();
+	_cutPos = 0;
+}
+
+int Interface::cutChoiceAt(int mode, int x, int y) {
+	const Common::Rect pw = Screen::pictureWindow();
+	const int px = x - pw.left, py = y - pw.top;
+	if (mode == 1) {
+		if (px >= 181 && px <= 344 && py >= 0 && py <= 215)
+			return 1;
+		return px >= 0 && px <= 527 && py >= 230 && py <= 292 ? 2 : 0;
+	}
+	if (px >= 0 && px <= 180 && py >= 0 && py <= 229)
+		return 3;
+	return px >= 345 && px <= 527 && py >= 0 && py <= 229 ? 4 : 0;
+}
+
 void Interface::cutLoadVideo(const std::string &name) {
 	std::string up;
 	for (size_t i = 0; i < name.size(); i++)
@@ -1063,12 +1091,18 @@ void Interface::cutNext() {
 			return;                                      // the conversation runs; cutTick goes on when it is over
 		}
 	}
+	if (_cutHold) {
+		_cutHeld = true;                  // a choice follows: the last frame stays
+		return;
+	}
 	_cutActive = false;
 	_cutFlicOk = false;
 	enterRoom();                          // the room is drawn again
 }
 
 void Interface::cutTick(uint32_t ms) {
+	if (_cutHeld)
+		return;
 	if (_cutFlicOk) {
 		_cutAcc += (int)ms;
 		const int delay = _cutIsQ ? 1000 / _cutQ.fps() : (_cutFlic.frameDelay() > 0 ? _cutFlic.frameDelay() : 70);

@@ -142,6 +142,45 @@ static int chooseOverScreen(HWND hwnd, const std::string &title, const std::vect
 	return k;
 }
 
+// A choice inside a cutscene: the steps so far play (the game stands still around them), then a click on the frame or an arrow key picks.
+static int cutChoiceOnWindow(HWND hwnd, int mode) {
+	const bool was = g_modal;
+	g_modal = true;
+	Shannara::Interface &ui = g_session.ui();
+	ui.cutHold();
+	DWORD last = GetTickCount();
+	int pick = 0;
+	while (!pick) {
+		MSG m;
+		while (!pick && PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
+			if (m.message == WM_QUIT)
+				exit(0);
+			if (m.message == WM_LBUTTONDOWN) {
+				if (ui.cutHeld())
+					pick = Shannara::Interface::cutChoiceAt(mode, LOWORD(m.lParam), HIWORD(m.lParam));
+				else
+					ui.pointerClicked(LOWORD(m.lParam), HIWORD(m.lParam));  // skips the step or moves the conversation on
+			} else if (m.message == WM_KEYDOWN) {
+				if (ui.cutHeld() && mode == 1)
+					pick = m.wParam == VK_UP ? 1 : m.wParam == VK_DOWN ? 2 : 0;
+				else if (ui.cutHeld())
+					pick = m.wParam == VK_LEFT ? 3 : m.wParam == VK_RIGHT ? 4 : 0;
+			} else
+				DispatchMessage(&m);
+		}
+		const DWORD now = GetTickCount();
+		if (!pick && now - last >= 30) {
+			ui.advance(now - last);
+			last = now;
+			redraw(hwnd);
+		}
+		Sleep(5);
+	}
+	ui.cutRelease();
+	g_modal = was;
+	return pick;
+}
+
 // A conversation: the lines said so far one at a time (a click or a key goes on), then the topics to pick from.
 static int converseOnWindow(HWND hwnd, const std::vector<Shannara::Game::Dialog> &queued, const std::vector<Shannara::Game::Topic> &topics) {
 	const std::vector<Shannara::Interface::DialogLine> lines = g_session.ui().linesFor(queued);
@@ -348,6 +387,7 @@ int main(int argc, char **argv) {
 	g_session.game().converse = [hwnd](const std::vector<Shannara::Game::Dialog> &lines, const std::vector<Shannara::Game::Topic> &topics) {
 		return converseOnWindow(hwnd, lines, topics);
 	};
+	g_session.game().cutChoice = [hwnd](int mode) { return cutChoiceOnWindow(hwnd, mode); };
 	redraw(hwnd);
 	if (const char *f = getenv("SHANNARA_FIGHT"))          // try a fight at once
 		g_session.game().start_encounter_((uint32_t)atoi(f), 0);

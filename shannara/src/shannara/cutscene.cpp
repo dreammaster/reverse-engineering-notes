@@ -24,6 +24,18 @@ uint32_t Game::play_cutscene_(uint32_t eax, uint32_t ecx, uint32_t s) {
 }
 
 // video_open?: the file name is a C string in the exe's data
+uint32_t Game::sub_286C8(uint32_t eax, uint32_t s) {
+	(void)s;
+	const int mode = (int)eax, first = mode == 1 ? 1 : 3;
+	int r = cutChoice ? cutChoice(mode) : first;
+	if (r != first && r != first + 1)
+		r = first;
+	static const uint32_t kVideo[4] = {0xA3F7C, 0xA3F88, 0xA3F94, 0xA3FA0};     // 9510, 9505, 9530, 9520.flc
+	wr32(0xC4644, (uint32_t)r);
+	wr32(0xCFC28, kVideo[r - 1]);
+	return (uint32_t)r;
+}
+
 uint32_t Game::video_open_(uint32_t, uint32_t edx, uint32_t, uint32_t, uint32_t) {
 	_curVideo.clear();
 	for (uint32_t i = 0; i < 64; i++) {

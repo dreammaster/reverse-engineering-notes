@@ -127,6 +127,31 @@ int main(int argc, char **argv) {
 		printf(" -> %d\n", k);
 		return k;
 	};
+	session.game().cutChoice = [&answers, &answered, &shots, &session](int mode) -> int {
+		session.ui().cutHold();
+		for (int i = 0; i < 100000 && !session.ui().cutHeld(); i++) {
+			session.ui().advance(100);
+			if (i % 20 == 19 && !session.ui().cutHeld())
+				session.ui().pointerClicked(300, 200);  // a conversation or a long step: on
+		}
+		if (const char *prefix = getenv("SHANNARA_CHOICE_SHOT")) {
+			Shannara::Screen s;
+			if (session.ui().render(s)) {
+				std::vector<unsigned char> rgb(640 * 480 * 3);
+				s.surface().toRgb(&rgb[0]);
+				if (FILE *f = fopen((std::string(prefix) + std::to_string(shots++) + ".ppm").c_str(), "wb")) {
+					fprintf(f, "P6\n640 480\n255\n");
+					fwrite(&rgb[0], 1, rgb.size(), f);
+					fclose(f);
+				}
+			}
+		}
+		session.ui().cutRelease();
+		const int pick = answered < answers.size() ? answers[answered++] : 1;
+		const int r = (mode == 1 ? 0 : 2) + (pick == 2 ? 2 : 1);
+		printf("cut choice %d -> %d\n", mode, r);
+		return r;
+	};
 	session.game().converse = [&answers, &answered, &shots, &session](const std::vector<Shannara::Game::Dialog> &queued, const std::vector<Shannara::Game::Topic> &topics) -> int {
 		const std::vector<Shannara::Interface::DialogLine> lines = session.ui().linesFor(queued);
 		for (size_t i = 0; i < lines.size(); i++)

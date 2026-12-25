@@ -339,6 +339,10 @@ public:
 	std::vector<CutEvent> cutEvents;
 	void cutAdd(CutEvent::Kind k, const std::string &f, int a, int b) { CutEvent e; e.kind = k; e.file = f; e.a = a; e.b = b; cutEvents.push_back(e); }
 	uint32_t play_cutscene_(uint32_t eax, uint32_t ecx, uint32_t s);
+	// The two-way choices inside a cutscene (a vision: up or down, then left or right). The front end plays what has been recorded so far, waits for the
+	// pick and returns it: mode 1 gives 1 (up) or 2 (down), mode 2 gives 3 (left) or 4 (right). Without a front end the first is taken.
+	std::function<int(int mode)> cutChoice;
+	uint32_t sub_286C8(uint32_t eax, uint32_t s);
 	// combat (shannara/combat.cpp)
 	uint32_t start_encounter_(uint32_t eax, uint32_t s);
 	uint32_t rand_(uint32_t edx, uint32_t s);
@@ -440,6 +444,7 @@ public:
 #define HAVE_sprintf_
 #define HAVE_delay_
 #define HAVE_play_cutscene_
+#define HAVE_sub_286C8
 #define HAVE_video_open_
 #define HAVE_video_play_
 #define HAVE_video_close_
