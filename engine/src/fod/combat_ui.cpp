@@ -375,6 +375,7 @@ std::function<Combat::GroupAction(Combat &, int, Combatant &)> Game::combatComma
 				if (k2 == 'F') {
 					int dx, dy;
 					if (!askDirection(dx, dy)) continue;
+					_fleeDir = dx > 0 ? 3 : dx < 0 ? 4 : dy < 0 ? 1 : dy > 0 ? 2 : 5;
 				}
 				for (int i = 0; i < _w.partyCount(); ++i) {
 					Combatant all;
@@ -432,6 +433,7 @@ Combat::Outcome Game::runFight(Combat &cb, bool useMaxRange) {
 	const Combat::Outcome o = cb.run(useMaxRange);
 	_combatView = false;
 	hidePortrait();
+	if (o.fled && !_quit) movePartyStep(_fleeDir, true);   // KEH: a party that got away steps off the way it chose
 	return o;
 }
 

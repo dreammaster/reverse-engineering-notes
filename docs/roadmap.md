@@ -43,6 +43,8 @@ as probably right until confirmed.
       Win32 front-end and headless test tool.
 - [x] Combat screen and command menu (checked against KEH; see [engine-status.md](engine-status.md) for what was not).
 - [x] Blast weapons (plastic explosives checked against KEH).
+- [x] Combat rules match KEH for one round in 1000 random fights (`fod/tools/lockstep.py`).
+- [ ] Lockstep coverage of Use, unjam, monster attackers, experience and level-ups.
 - [x] Party creator screens and new-game record (checked against FOD.EXE).
 - [x] CGA, Tandy and EGA video modes (the main game has no CGA original; see
       [engine-status.md](engine-status.md#video-modes)).

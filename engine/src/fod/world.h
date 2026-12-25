@@ -30,6 +30,7 @@ public:
 	void reseed(uint32_t seed);
 	uint8_t next();                         // KEH rngByte: 16-byte additive-carry generator
 	int range(int lo, int hi);              // KEH randomRange: rejection sampling on bytes
+	uint8_t *state() { return _s; }         // the 16 state bytes (KEH _rngState), for comparing with the original
 private:
 	uint8_t _s[16];
 };

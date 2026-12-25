@@ -1,5 +1,7 @@
 // Ports of the KEH.EXE combat primitives. Names in comments refer to the IDB function names.
 #include "fod/combat.h"
+#include "fod/msqsort.h"
+#include "fod/party.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -124,6 +126,7 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 		const uint8_t readied = m.b[0x4A];
 		weaponItem = readied != 0xFF ? m.b[0x62 + 6 * readied] : 0xFF;
 		ammoType = weaponItem != 0xFF ? m.b[0x63 + 6 * readied] : 0;
+		shots = m.b[0x146];   // KEH reads the rounds left to fire on every roll
 		const Profession &p = profs.at(m.profession());
 		dmgMin = p.dmgMin; dmgMax = p.dmgMax;
 		strBonus = World::attrBonus(m.attr(0)) * 2;
@@ -142,7 +145,7 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 		const EnemyGroup &g = _w.map->groups().at(c.index);
 		const uint8_t *slot = &g.raw[0xE + 0x16 * c.sub];
 		weaponItem = slot[0x13];
-		tx = g.x(); ty = g.y();
+		tx = int8_t(slot[0x10]); ty = int8_t(slot[0x11]);
 		enemyId = slot[0];
 		const EnemyDef &e = enemies.at(enemyId);
 		dmgMin = e.dmgMin; dmgMax = e.dmgMax;
@@ -169,7 +172,7 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 		const EnemyDef &e = enemies.at(slot[0]);
 		defBaseAC = e.armor;
 		evasion = e.evasion;
-		tx = g.x(); ty = g.y();
+		tx = int8_t(slot[0x10]); ty = int8_t(slot[0x11]);
 	}
 
 	// ---- weapon ----
@@ -195,10 +198,11 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 			hit += wd.raw[0x22] * World::attrBonus(attackerRaw[0x1E]);
 			for (int i = 0; i < 16; ++i) hit += wd.raw[0x28 + i] * attackerRaw[0x34 + i];
 		}
+		// KEH: bare-handed attackers skip these too
+		if (c.type == 2) hit += enemies.at(enemyId).evasion;
+		if (fireMode == 1) hit += 10;
+		else if (fireMode == 2) hit += 20;
 	}
-	if (c.type == 2) hit += enemies.at(enemyId).evasion;
-	if (fireMode == 1) hit += 10;
-	else if (fireMode == 2) hit += 20;
 	hit -= evasion;
 	if (hit < 0) hit = 0;
 	if (calcOnly) return hit;
@@ -209,7 +213,8 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 	if (c.tType == 0) ac = _w.armorClass(_w.party(c.tIndex));
 	else if (defArmorItem != 0xFF) ac = _w.item(defArmorItem).weaponDef;
 	else ac = defBaseAC;
-	if (ac * aScale >= dmgMax + strBonus) return 3;     // cannot penetrate
+	// KEH does this arithmetic unsigned: a negative strength bonus larger than the damage wraps to a huge number
+	if (uint16_t(ac * aScale) >= uint16_t(dmgMax + strBonus)) return 3;   // cannot penetrate
 
 	totalDamage = 0;
 	int hits = 0;
@@ -217,29 +222,33 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 		if (c.type == 0 && weaponItem != 0xFF && sureHit == 0) {
 			useUpAmmo(c.index, _w.party(c.index).b[0x4A]);
 			uint8_t &left = _w.party(c.index).b[0x146];
-			if (left > 0) --left;
+			--left;   // as KEH: can pass zero, when the shot counter bug keeps a burst going
 		}
 		if (hit < _w.rng.range(1, 100)) continue;       // missed this shot
 		if (c.type == 0) {
 			Member &m = _w.party(c.index);
 			if (weaponItem == 0xFF) {
-					if (trySkillImprove(c.index, 0x14)) { m.b[0x22] = 1; m.b[0x23] = 0x14; }
+				m.b[0x22] = trySkillImprove(c.index, 0x14);
+				m.b[0x23] = 0x14;
 			} else {
 				const WeaponDef &wd = _w.weaponOf(weaponItem);
 				for (int i = 0; i < 16; ++i)
 					if (m.b[0x34 + i] && wd.raw[0x28 + i]) {
-						if (trySkillImprove(c.index, i + 0x10)) { m.b[0x22] = 1; m.b[0x23] = uint8_t(i + 0x10); }
+						m.b[0x22] = trySkillImprove(c.index, i + 0x10);
+						m.b[0x23] = uint8_t(i + 0x10);
 					}
+				// KEH bug: the loop above reuses the shot counter, so after a hit only shots past the 17th remain
+				shot = 16;
 			}
 		}
 		++hits;
 		const int absorb = _w.rng.range(aScale * ac, bScale * ac);
-		int dmg = (_w.rng.range(dmgMin, dmgMax) + strBonus) / std::max(divisor, 1) - absorb;
+		int dmg = int16_t(uint16_t(uint16_t(_w.rng.range(dmgMin, dmgMax) + strBonus) / std::max(divisor, 1) - absorb));
 		if (dmg < 0) dmg = 0;
 		if (dmg > 0) {
 			if (woundChance >= _w.rng.range(1, 100)) wound = woundType + 1;
 			totalDamage += dmg;
-			if (targetHpValue() - totalDamage <= deathThreshold) { shots = std::max(0, shots - (shot + 1)); return 4; }
+			if (targetHpValue() - totalDamage <= deathThreshold) return 4;
 		}
 	}
 	if (hits == 0) return 0;
@@ -255,7 +264,7 @@ void Combat::useUpAmmo(int slot, int itemSlot) {
 	const WeaponDef &wd = _w.weaponOf(item);
 	if (wd.flags() & 2) {
 		if (wd.flags() & 1) {
-			if (m.b[0x64 + 6 * itemSlot] > 0) --m.b[0x64 + 6 * itemSlot];
+			--m.b[0x64 + 6 * itemSlot];
 		} else {
 			int next = 0xFF;
 			if (m.b[0x4A] != 0xFF) next = m.b[0x62 + 6 * m.b[0x4A]];
@@ -290,16 +299,17 @@ int Combat::resolveAttack(const Combatant &c) {
 		_h.print(line);
 		if (c.tType == 0) {
 			Member &t = _w.party(c.tIndex);
-			t.setHp(t.hp() - damage);
-			t.setU16(0x122, uint16_t(t.hp()));
-			if (t.hp() <= -60) _w.disk.tail[t.rosterId()] |= 2;
+			_w.damageMember(t, damage);
 			if (result == 4) {
 				_h.print(std::string(" and kills ") + kWhom[t.u8(0x50) & 3] + "!\r\r");
 			} else {
 				_h.print(" for " + std::to_string(damage) + " pts damage.\r\r");
 				if (wound) {
 					--wound;
-					if (wound == 7) _h.print(t.name() + " has been exposed to mutagens!\r");
+					if (wound == 7) {
+						exposeToMutagens(_w, t, 100);
+						_h.print(t.name() + " has been exposed to mutagens!\r");
+					}
 					else if (!(t.status() & (1u << wound))) {
 						t.status() |= uint8_t(1u << wound);
 						_h.print(t.name() + " has become afflicted!\r");
@@ -378,13 +388,13 @@ void Combat::hitReaction(Monster &m) {
 void Combat::memberAttack(int slot, const Combatant &rec) {
 	Member &m = _w.party(slot);
 	if (!_w.isActive(m)) return;
-	setupAttack(rec);
 	selectTarget(rec);
 	if (targetHpValue() <= 0) {
 		_h.print(targetName(rec) + " manages to hold back.\r\r");
-		return;
+		return;   // the fire mode of the last attack stays in force (it decides who must reload)
 	}
 	if (rec.tType == 1) hitReaction(_w.map->monsters().at(rec.tIndex));
+	setupAttack(rec);
 	const std::string line = attackerName(rec) + " " + _verb + " " + targetName(rec);
 	if (checkWeaponMalfunction(slot, line)) return;
 	auto spend = [&]() {
@@ -409,10 +419,8 @@ void Combat::memberAttack(int slot, const Combatant &rec) {
 		if (res != 4 || m.b[0x146] == 0 || !retarget(r)) break;
 		_verb = "also fires at";
 	}
-	while (m.b[0x146] > 0) {   // the rest of a burst is wasted
-		--m.b[0x146];
-		spend();
-	}
+	// (bare-handed, KEH goes on to decrement a byte far outside the record; that is not reproduced)
+	for (int i = 0; i < m.b[0x146]; ++i) spend();   // the rest of a burst is wasted; KEH leaves the count as it is
 }
 
 // KEH attackNearbyTargets: the rest of the target's group slot, then every enemy within the blast radius of the target.
@@ -527,6 +535,16 @@ void Combat::chooseEnemyAction(size_t idx, int weaponItem, int hp, int hpMax, in
 		c.command = 1; c.tType = 1; c.tIndex = 1; c.tSub = 1;
 		return;
 	}
+	if (band > 1 && weaponItem != 0xFF) {
+		// the distance it would rather shoot from: where its hit chance peaks, or here if that is just as good
+		const auto &pct10 = _w.weaponOf(weaponItem).modes[0].hitPct;
+		int best = 0;
+		for (int i = 1; i < _w.data.globals.rangeBands() && i < 10; ++i)
+			if (pct10[i] >= pct10[best]) best = i;
+		const int here = std::clamp(int(c.distance) - 1, 0, 9);
+		if (pct10[best] == pct10[here]) best = here;
+		band = best + 1;
+	}
 	if (c.distance == band || _w.rng.range(1, 100) <= kAttackPct[bucket]) {
 		for (;;) {
 			const int pick = cands[size_t(_w.rng.range(0, int(cands.size()) - 1))];
@@ -601,17 +619,31 @@ int Combat::buildCombatants(bool useMaxRange) {
 			chooseEnemyAction(list.size() - 1, slot[0x13], 1, 100, 0x79, int8_t(slot[0x10]), int8_t(slot[0x11]));
 		}
 	}
+	msQsort(list.data(), list.size(), [](const Combatant &x, const Combatant &y) { return x.distance - y.distance; });
 	return int(list.size());
 }
 
 // KEH sortCombatants: by command, then speed (descending), then type/index.
+// KEH sortCombatants: by command, then by speed within a command, then by type and index within a speed. Each step is
+// its own qsort of that run, so combatants equal in all of these (the slots of one group) keep the order qsort leaves.
 void Combat::sortCombatants() {
-	std::stable_sort(list.begin(), list.end(), [](const Combatant &a, const Combatant &b) {
-		if (a.command != b.command) return a.command < b.command;
-		if (a.speed != b.speed) return a.speed > b.speed;
-		if (a.type != b.type) return a.type < b.type;
-		return a.index < b.index;
-	});
+	msQsort(list.data(), list.size(), [](const Combatant &a, const Combatant &b) { return a.command - b.command; });
+	size_t start = 0;
+	while (start < list.size()) {
+		size_t end = start + 1;
+		while (end < list.size() && list[end].command == list[start].command) ++end;
+		msQsort(&list[start], end - start, [](const Combatant &a, const Combatant &b) { return b.speed - a.speed; });
+		for (size_t run = start; run < end;) {
+			size_t next = run + 1;
+			while (next < end && list[next].speed == list[run].speed) ++next;
+			if (next - run > 1)
+				msQsort(&list[run], next - run, [](const Combatant &a, const Combatant &b) {
+					return (a.type << 8) + a.index - ((b.type << 8) + b.index);
+				});
+			run = next;
+		}
+		start = end;
+	}
 }
 
 } // namespace fod

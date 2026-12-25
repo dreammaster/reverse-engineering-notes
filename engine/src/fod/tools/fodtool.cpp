@@ -290,6 +290,113 @@ int main(int argc, char **argv) {
 			std::printf("played=%d party=%d\n", played, d.partyCount);
 			if (played) { const Bytes rec = d.serialize(); std::ofstream(std::string(argv[3]) + ".disk1", std::ios::binary).write(reinterpret_cast<const char *>(rec.data()), std::streamsize(rec.size())); }
 			for (int i = 0; i < d.partyCount; ++i) std::printf("  %s prof=%d hp=%d ST=%d\n", d.roster[size_t(i)].name().c_str(), d.roster[size_t(i)].profession(), d.roster[size_t(i)].hp(), d.roster[size_t(i)].attr(0));
+		} else if (cmd == "round" && argc >= 5) {
+			// round <dumpBefore> <dumpAfter> [dumpNext]: dumpNext is taken once the next round's table is built (linear 167C7h).
+			//  play one combat round from a fodemu memory dump of the original taken on entry to
+			// sortCombatants, and compare the result with a dump taken when the round is over (linear 16707h).
+			GameData gd(dir);
+			Disk1 d; std::vector<std::pair<int, Bytes>> maps;
+			if (!loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
+			const Bytes before = readFile(argv[3]), after = readFile(argv[4]);
+			constexpr size_t kDs = 0x21240;
+			auto word = [](const Bytes &m, size_t at) { return unsigned(m.at(at) | (m.at(at + 1) << 8)); };
+			auto farPtr = [&](size_t at) { return size_t(word(before, at)) + 16 * size_t(word(before, at + 2)); };
+			World w(gd, d);
+			w.importMaps(maps);
+			w.loadMap(w.disk.maps[w.disk.mapIndex]);
+			const size_t groupsAt = farPtr(0x2E41E), monstersAt = farPtr(0x2E446);
+			auto &groups = w.map->groups();
+			auto &monsters = w.map->monsters();
+			auto memberAt = [&](int i) { return kDs + word(before, kDs + 0xDAE8 + 2 * size_t(i)); };
+			for (size_t i = 0; i < groups.size(); ++i)
+				for (size_t k = 0; k < groups[i].raw.size(); ++k) groups[i].raw[k] = before.at(groupsAt + i * 0x66 + k);
+			for (size_t i = 0; i < monsters.size(); ++i)
+				for (size_t k = 0; k < monsters[i].raw.size(); ++k) monsters[i].raw[k] = before.at(monstersAt + i * 0x68 + k);
+			constexpr size_t kDisk = kDs + 0xBEEA;           // KEH _disk1, the live save block
+			w.disk = Disk1::parse(Bytes(before.begin() + kDisk, before.begin() + kDisk + Disk1::kSize));
+			w.timeTicks = uint16_t(word(before, kDs + 0xCFC4));
+			const size_t cellsAt = farPtr(kDs + 0x1A2E) + 0x414;
+			auto &cells = w.map->cells();
+			auto packCell = [](const MapCell &c, uint8_t *o) {
+				o[0] = uint8_t(c.tile); o[1] = uint8_t(c.tile >> 8); o[2] = c.flags; o[3] = c.b3;
+				o[4] = uint8_t(c.w4); o[5] = uint8_t(c.w4 >> 8); o[6] = uint8_t(c.script); o[7] = uint8_t(c.script >> 8);
+			};
+			for (size_t i = 0; i < cells.size(); ++i) {
+				const size_t at = cellsAt + 8 * i;
+				cells[i] = MapCell{uint16_t(word(before, at)), before.at(at + 2), before.at(at + 3),
+				                   uint16_t(word(before, at + 4)), uint16_t(word(before, at + 6))};
+			}
+			std::memcpy(w.rng.state(), &before.at(0x22A64), 16);
+			TextHost host;
+			Combat cb(w, host);
+			const unsigned count = word(before, kDs + word(before, 0x15390 + 17));
+			for (unsigned i = 0; i < count; ++i) {
+				const uint8_t *r = &before.at(kDs + 0xD494 + 12 * size_t(i));
+				cb.list.push_back(Combatant{r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11]});
+			}
+			for (int i = 0; i < 5; ++i) cb.defence[i] = int(word(before, kDs + 0xD48A + 2 * size_t(i)));
+			for (int i = 0; i < 5; ++i) cb.attackCounts[i] = int(word(before, kDs + 0xCFCA + 2 * size_t(i)));
+			cb.maxSpeed = word(before, 0x2EC0A);
+			bool fled = false;
+			if (!cb.playRound(fled))   // KEH checkPartyWipeAndQuit puts everyone at -65 before quitting
+				for (int i = 0; i < w.partyCount(); ++i) w.party(i).setHp(-65);
+			int diffs = 0;
+			// KEH bug, not reproduced: after a bare-handed attack it "uses up" item slot FFh, 65Eh past the member record
+			auto stray = [&](const char *what, size_t k) {
+				for (int i = 0; i < w.partyCount(); ++i)
+					if (std::strcmp(what, "disk1") == 0 && w.party(i).b[0x4A] == 0xFF && k == 0x3A + size_t(w.disk.partyIds[i]) * Member::kSize + 0x65E)
+						return true;
+				return false;
+			};
+			auto check = [&](const char *what, size_t n, const uint8_t *ours, size_t at, size_t len) {
+				for (size_t k = 0; k < len; ++k)
+					if (ours[k] != after.at(at + k) && !stray(what, k)) {
+						std::printf("DIFF %s %zu +%02zX: ours %02X, original %02X (was %02X)\n", what, n, k, ours[k], after.at(at + k), before.at(at + k));
+						++diffs;
+					}
+			};
+			for (int i = 0; i < w.partyCount(); ++i) check("member", size_t(i), w.party(i).b.data(), memberAt(i), Member::kSize);
+			for (size_t i = 0; i < groups.size(); ++i) check("group", i, groups[i].raw.data(), groupsAt + i * 0x66, groups[i].raw.size());
+			for (size_t i = 0; i < monsters.size(); ++i) check("monster", i, monsters[i].raw.data(), monstersAt + i * 0x68, monsters[i].raw.size());
+			{
+				const Bytes save = w.disk.serialize();
+				check("disk1", 0, save.data(), kDisk, save.size());
+			}
+			check("rng", 0, w.rng.state(), 0x22A64, 16);
+			std::printf("combatants %u, differences %d\n", count, diffs);
+			if (argc >= 6 && !fled) {
+				const Bytes next = readFile(argv[5]);
+				const int n = cb.endRound(false);
+				const unsigned theirs = word(next, kDs + word(before, 0x15390 + 17));
+				diffs = 0;
+				auto same = [&](const char *what, size_t id, const uint8_t *ours, size_t at, size_t len) {
+					for (size_t k = 0; k < len; ++k)
+						if (ours[k] != next.at(at + k) && !stray(what, k)) {
+							std::printf("NEXT %s %zu +%02zX: ours %02X, original %02X (was %02X)\n", what, id, k, ours[k], next.at(at + k), after.at(at + k));
+							++diffs;
+						}
+				};
+				if (n >= 0) {
+					const Bytes save = w.disk.serialize();
+					same("disk1", 0, save.data(), kDisk, save.size());
+					for (size_t i = 0; i < groups.size(); ++i) same("group", i, groups[i].raw.data(), groupsAt + i * 0x66, groups[i].raw.size());
+					for (size_t i = 0; i < monsters.size(); ++i) same("monster", i, monsters[i].raw.data(), monstersAt + i * 0x68, monsters[i].raw.size());
+					for (size_t i = 0; i < cells.size(); ++i) {
+						uint8_t o[8];
+						packCell(cells[i], o);
+						same("cell", i, o, cellsAt + 8 * i, 8);
+					}
+					same("rng", 0, w.rng.state(), 0x22A64, 16);
+					for (unsigned i = 0; i < unsigned(n); ++i) {
+						const Combatant &c = cb.list[i];
+						// KEH leaves tSub as it was for an attack (nothing reads it)
+						const uint8_t tSub = c.command == 4 ? next.at(kDs + 0xD494 + 12 * size_t(i) + 5) : c.tSub;
+						const uint8_t o[9] = {c.type, c.index, c.sub, c.tType, c.tIndex, tSub, c.command, c.speed, c.distance};
+						same("table", i, o, kDs + 0xD494 + 12 * size_t(i), 9);
+					}
+				}
+				std::printf("next %d/%u, differences %d\n", n, theirs, diffs);
+			}
 		} else if (cmd == "scriptall") {   // run every cell/monster script of every map once, looking for crashes
 			GameData gd(dir);
 			int runs = 0, failures = 0;

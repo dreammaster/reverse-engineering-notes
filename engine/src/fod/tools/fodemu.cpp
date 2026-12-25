@@ -8,6 +8,7 @@
 // commands: gfx <0-3>       (CGA, Tandy, EGA, VGA: patches the video mode byte of <savedir>/DISK1..3; before run)
 //           run <millions> | key <hex scan+ascii> | type <text> | keyrep <hex> <n> | idle on|off | log
 //           shot <png> | dump <file> | regs | peek <seg:off> <len> | poke <seg:off> <byte> | bp <seg:off> | trace <n>
+//           watch <seg:off> (print args at a routine) | finish <n> (run to a breakpoint, pressing space)
 // Segments are those of the running program: its load module starts at 1000h. Start with FOD.EXE and press P to reach
 // KEH.EXE: FOD sets the video mode and fills video memory tables that KEH's drawing code uses.
 #include "shared/bytes.h"
@@ -56,6 +57,7 @@ struct Dos {
 	int idlePolls = 0;
 	uint64_t nextTick = 0;
 	std::set<uint32_t> breaks;
+	std::set<uint32_t> watches;
 
 	Dos(const std::string &game, const std::string &save) : gameDir(game), saveDir(save) {
 		fs::create_directories(saveDir);
@@ -365,6 +367,10 @@ struct Dos {
 				cpu.ww(0x40, 0x6C, uint16_t(t)); cpu.ww(0x40, 0x6E, uint16_t(t >> 16));
 				if (cpu.flag(x86::IF)) cpu.interrupt(8, false);
 			}
+			if (!watches.empty() && watches.count(x86::Cpu::lin(cpu.cs, cpu.ip)))   // near entry: return offset, then arguments
+				std::printf("watch %04X:%04X ret=%04X args=%d,%d ax=%d var22=%d var30=%d\n", cpu.cs, cpu.ip, cpu.rw(cpu.ss, cpu.sp),
+				            int16_t(cpu.rw(cpu.ss, uint16_t(cpu.sp + 2))), int16_t(cpu.rw(cpu.ss, uint16_t(cpu.sp + 4))), int16_t(cpu.ax),
+				            int16_t(cpu.rw(cpu.ss, uint16_t(cpu.bp - 0x22))), int16_t(cpu.rw(cpu.ss, uint16_t(cpu.bp - 0x30))));
 			if (!breaks.empty() && breaks.count(x86::Cpu::lin(cpu.cs, cpu.ip))) return "bp";
 		}
 		return "steps";
@@ -448,6 +454,13 @@ int main(int argc, char **argv) {
 			else if (cmd == "run" && one) {
 				const std::string why = dos->run(uint64_t(std::atof(argv[++i]) * 1e6));
 				std::printf("run: %s at %04X:%04X (%llu steps)\n", why.c_str(), c.cs, c.ip, (unsigned long long)c.steps);
+			} else if (cmd == "finish" && one) {
+				std::string why;
+				for (int n = std::atoi(argv[++i]); n > 0 && why != "bp"; --n) {
+					why = dos->run(5000000);
+					if (why == "key") dos->keys.push_back(0x3920);
+				}
+				std::printf("finish: %s\n", why.c_str());
 			} else if (cmd == "key" && one) dos->keys.push_back(uint16_t(std::strtoul(argv[++i], nullptr, 16)));
 			else if (cmd == "keyrep" && two) {
 				const uint16_t k = uint16_t(std::strtoul(argv[++i], nullptr, 16));
@@ -465,6 +478,9 @@ int main(int argc, char **argv) {
 			} else if (cmd == "bp" && one) {
 				uint16_t s, o;
 				if (parseAddr(argv[++i], s, o)) dos->breaks.insert(x86::Cpu::lin(s, o));
+			} else if (cmd == "watch" && one) {
+				uint16_t s, o;
+				if (parseAddr(argv[++i], s, o)) dos->watches.insert(x86::Cpu::lin(s, o));
 			} else if (cmd == "trace" && one) {
 				for (int n = std::atoi(argv[++i]); n > 0; --n) {
 					std::printf("%04X:%04X ax=%04X bx=%04X cx=%04X dx=%04X si=%04X di=%04X\n", c.cs, c.ip, c.ax, c.bx, c.cx, c.dx, c.si, c.di);

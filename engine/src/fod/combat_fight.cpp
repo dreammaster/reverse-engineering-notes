@@ -65,8 +65,8 @@ void Combat::setupAttack(const Combatant &c) {
 }
 
 // KEH attackMultiShot (0x13E7B): an enemy attacks a party member `rec.attacks` times; blast weapons splash the whole party.
-void Combat::multiShot(const Combatant &attack) {
-	if (attack.tType != 0) return;
+void Combat::multiShot(const Combatant &attack, int hp) {
+	if (hp <= 0 || attack.tType != 0) return;
 	if (World::conState(_w.party(attack.tIndex)) == 5) return;
 	Combatant rec = attack;
 	for (int a = 0; a < rec.attacks; ++a) {
@@ -148,6 +148,27 @@ void Combat::autoCommand(int slot, Combatant &rec) {
 }
 
 // ---------------------------------------------------------------- the fight
+// KEH runCombat after the last combatant: time passes, the fallen leave the map, enemies move and the next table is built.
+int Combat::endRound(bool useMaxRange) {
+	if (!_w.passTime(true)) return -1;
+	removeDeadMonsters();
+	postCombatCleanup();
+	_w.moveMapEntities();
+	_w.placeEntitiesOnMap();
+	return buildCombatants(useMaxRange);
+}
+
+// KEH runCombat, execution half: sort the table, then everyone acts in turn.
+bool Combat::playRound(bool &fled) {
+	sortCombatants();
+	fled = false;
+	for (size_t i = 0; i < list.size() && !fled; ++i) {
+		executeCombatant(i, fled);
+		if (_w.partyWiped()) return false;
+	}
+	return true;
+}
+
 void Combat::rechooseEnemyActions() {
 	for (size_t i = 0; i < list.size(); ++i) {
 		const Combatant &c = list[i];
@@ -210,9 +231,9 @@ void Combat::executeCombatant(size_t idx, bool &fled) {
 			if (rd16(&mo.raw[0x44]) > 0 && (mo.raw[0x50] & 4)) {
 				_h.print(mo.name() + " reloads.\r\r");
 				mo.raw[0x50] &= 0xFB;
-			} else if (rd16(&mo.raw[0x44]) > 0) {
-				multiShot(c);
-				setupAttack(c);
+			} else {
+				// KEH: a fallen enemy does not shoot, but is still marked empty if the last attack was a full clip
+				multiShot(c, rd16(&mo.raw[0x44]));
 				if (fireMode == 2) mo.raw[0x50] |= 4;
 			}
 		} else {
@@ -223,9 +244,8 @@ void Combat::executeCombatant(size_t idx, bool &fled) {
 				if (hp > 0 && (slot[0xA + i] & 1)) {
 					_h.print(_w.data.archetypes.enemies().at(slot[0]).name + " reloads.\r\r");
 					slot[0xA + i] &= 0xFE;
-				} else if (hp > 0) {
-					multiShot(c);
-					setupAttack(c);
+				} else {
+					multiShot(c, hp);
 					if (fireMode == 2) slot[0xA + i] |= 1;
 				}
 			}
@@ -423,19 +443,10 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 			party.push_back(rec);
 		}
 		list.insert(list.end(), party.begin(), party.end());
-		sortCombatants();
-
 		bool fled = false;
-		for (size_t i = 0; i < list.size() && !fled; ++i) {
-			executeCombatant(i, fled);
-			if (_w.partyWiped()) { out.wiped = true; return out; }
-		}
-		if (!_w.passTime(true)) { out.wiped = true; return out; }
-		removeDeadMonsters();
-		postCombatCleanup();
-		_w.moveMapEntities();
-		_w.placeEntitiesOnMap();
-		const int n = buildCombatants(useMaxRange);
+		if (!playRound(fled)) { out.wiped = true; return out; }
+		const int n = endRound(useMaxRange);
+		if (n < 0) { out.wiped = true; return out; }
 		if (fled) { out.fled = true; break; }
 		if (n == 0) break;
 	}

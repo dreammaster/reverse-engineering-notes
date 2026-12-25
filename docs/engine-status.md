@@ -33,7 +33,27 @@ screens (op 74), the GANI welcome portrait, hourly mutation events, combat-time 
 Blast weapons (grenade, plastic explosives, TNT, enemy equivalents) cannot miss, may halve their damage on a good
 roll (as KEH does), then hit the rest of the target's group and every enemy within their radius. Plastic explosives thrown
 at three clowns give the same messages and targets as the original; grenades, TNT, radii that leave someone out and
-enemy blasts were not compared.
+enemy blasts were not compared on screen.
+
+### Combat rules in lockstep (`tools/lockstep.py`)
+
+`python engine/src/fod/tools/lockstep.py fod/game <workdir> 1 1000` makes a random party per seed, starts a fight in
+KEH, gives random orders, and lets the engine play the same round from KEH's memory with the same dice. It compares the
+party, enemies, map, save block and random number state at the end of the round and again when the next round's table
+is built. Seeds 1-1000 matched.
+
+Covered: attack (single, burst, full auto), evade, load, ready another weapon, get closer, flee, one to four members,
+enemy groups at five places. Not covered: Use (skills and items), unjamming, single monsters (NPC records) as attackers,
+experience and level-ups after a fight, and anything only a later round reaches.
+
+KEH's own quirks are reproduced, because they change the outcome:
+
+- Ties in turn order follow the Microsoft C `qsort` (`msqsort.h`).
+- A member's burst usually stops at its first hit: the shot counter doubles as the loop variable for weapon skills. The
+  rounds-left count can also wrap below zero.
+- Armour and damage sums are unsigned, so a negative strength bonus can get through armour.
+- A fallen member of an enemy group is marked "must reload" if the last attack was full auto.
+- One quirk is not reproduced: after a bare-handed attack KEH decrements a byte far outside the member's record.
 
 ## Comparing with the original (`fodemu`)
 

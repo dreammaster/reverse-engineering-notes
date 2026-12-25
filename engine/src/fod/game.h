@@ -131,6 +131,7 @@ private:
 	bool _rosterActive = false;
 	bool _sheetActive = false;
 	bool _whichWay = false;       // asking for a direction on the map screen
+	int _fleeDir = 5;             // direction picked with R)un, F)lee
 	SheetState _sheet;
 	int _sheetMember = 0;
 	std::string _saveDir;
