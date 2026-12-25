@@ -52299,7 +52299,7 @@ var_2           = word ptr -2
                 call    sub_263B2
                 cmp     al, 6Fh ; 'o'
                 jnz     short loc_27F0D
-                call    sub_3F673
+                call    j_dream_squares_faster
 
 loc_27F0D:                              ; CODE XREF: step_on_square+20↑j
                 push    word_4112C
@@ -102497,18 +102497,7 @@ sub_3F66E       proc far                ; CODE XREF: recipe_fire_on_thing+1B↓P
                 jmp     sub_511C3
 sub_3F66E       endp
 
-
-; =============== S U B R O U T I N E =======================================
-
-; Attributes: thunk
-
-sub_3F673       proc far                ; CODE XREF: step_on_square+22↑P
-                                        ; dream_scene_0x40+9F↓P
-                jmp     sub_507F3
-sub_3F673       endp
-
-stub084         ends
-
+; [00000005 BYTES: COLLAPSED FUNCTION j_dream_squares_faster. PRESS NUMPAD+ TO EXPAND]
 ; ===========================================================================
 
 ; Segment type: Pure code
@@ -109992,10 +109981,10 @@ word_41866      dw 20h                  ; DATA XREF: command_loop+157D↑r
                 db  0Ah
                 db    0
                 db    0
-word_418F8      dw 0FFFFh               ; DATA XREF: sub_507F3+1A↓r
+word_418F8      dw 0FFFFh               ; DATA XREF: dream_squares_faster+1A↓r
                                         ; dream_scene_0x25+4↓r ...
-word_418FA      dw 0                    ; DATA XREF: sub_507F3+3↓w
-                                        ; sub_507F3+7↓r ...
+word_418FA      dw 0                    ; DATA XREF: dream_squares_faster+3↓w
+                                        ; dream_squares_faster+7↓r ...
 aSDreamsUntilDa db '%s dreams until dawn while the party waits.',0Ah,0
 aYouWakeUp      db 'You wake up.',0Ah,0
                 align 2
@@ -166003,7 +165992,7 @@ sub_507B0       endp
 
 ; Attributes: bp-based frame
 
-sub_507F3       proc far                ; CODE XREF: sub_3F673↑J
+dream_squares_faster proc far           ; CODE XREF: j_dream_squares_faster↑J
                 push    bp
                 mov     bp, sp
                 inc     word_418FA
@@ -166011,7 +166000,7 @@ sub_507F3       proc far                ; CODE XREF: sub_3F673↑J
                 jle     short loc_50807
                 mov     word_418FA, 4
 
-loc_50807:                              ; CODE XREF: sub_507F3+C↑j
+loc_50807:                              ; CODE XREF: dream_squares_faster+C↑j
                 mov     al, 4
                 sub     al, byte ptr word_418FA
                 mov     bx, word_418F8
@@ -166029,10 +166018,10 @@ loc_50807:                              ; CODE XREF: sub_507F3+C↑j
                 pop     cx
                 pop     cx
 
-loc_50834:                              ; CODE XREF: sub_507F3+33↑j
+loc_50834:                              ; CODE XREF: dream_squares_faster+33↑j
                 pop     bp
                 retf
-sub_507F3       endp
+dream_squares_faster endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -168245,7 +168234,7 @@ loc_51930:                              ; CODE XREF: dream_scene_0x40+6A↑j
 
 loc_51936:                              ; CODE XREF: dream_scene_0x40+8C↑j
                 mov     word_418FA, 0
-                call    sub_3F673
+                call    j_dream_squares_faster
                 pop     si
                 pop     bp
                 retf

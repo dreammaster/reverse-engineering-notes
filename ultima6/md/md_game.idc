@@ -33833,6 +33833,7 @@ static Bytes_5(void) {
 	create_insn	(0X3F669);
 	create_insn	(0X3F66E);
 	create_insn	(0X3F673);
+	set_name	(0X3F673,	"j_dream_squares_faster");
 	MakeStruct	(0X3F680,	"_stub_descr");
 	create_insn	(0X3F6A0);
 	set_name	(0X3F6A0,	"j_dream_scene_0x40");
@@ -36194,6 +36195,7 @@ static Bytes_5(void) {
 	create_insn	(x=0X507E6);
 	op_hex		(x,	1);
 	create_insn	(0X507F3);
+	set_name	(0X507F3,	"dream_squares_faster");
 	create_insn	(0X50836);
 	create_insn	(x=0X50839);
 	op_hex		(x,	1);
@@ -37047,15 +37049,6 @@ static Bytes_5(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X51DA3);
 	op_seg		(x,	1);
-	create_insn	(0X51DB5);
-	create_insn	(x=0X51DB8);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X51DBF);
-	op_hex		(x,	1);
-	create_insn	(x=0X51DC5);
-	op_hex		(x,	1);
-	create_insn	(x=0X51DCD);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -37065,6 +37058,15 @@ static Bytes_6(void) {
         auto x;
 #define id x
 
+	create_insn	(0X51DB5);
+	create_insn	(x=0X51DB8);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X51DBF);
+	op_hex		(x,	1);
+	create_insn	(x=0X51DC5);
+	op_hex		(x,	1);
+	create_insn	(x=0X51DCD);
+	op_hex		(x,	1);
 	create_insn	(0X51DDB);
 	create_insn	(x=0X51DE0);
 	op_stkvar	(x,	0);
@@ -43748,6 +43750,15 @@ static Bytes_6(void) {
 	create_insn	(0X5C129);
 	create_insn	(x=0X5C12B);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_7(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X5C131);
 	op_hex		(x,	1);
 	create_insn	(x=0X5C139);
@@ -43758,15 +43769,6 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	create_insn	(0X5C183);
 	set_name	(0X5C183,	"cabinet_lenses");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_7(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X5C186);
 	op_hex		(x,	1);
 	create_insn	(x=0X5C18B);
@@ -48229,7 +48231,7 @@ static Functions_0(void) {
 	set_func_flags(0X3F66E,0x5482);
 	set_frame_size(0X3F66E, 0, 0, 0X2);
 	add_func    (0X3F673,0X3F678);
-	set_func_flags(0X3F673,0x5482);
+	set_func_flags(0X3F673,0x54c2);
 	set_frame_size(0X3F673, 0, 0, 0);
 	add_func    (0X3F6A0,0X3F6A5);
 	set_func_flags(0X3F6A0,0x54c2);
