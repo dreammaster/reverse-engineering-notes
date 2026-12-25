@@ -22,6 +22,8 @@ GameSession *GameSession::_self = NULL;
 
 // the sounds the game asks for are printed
 struct PrintSound : Shannara::Game::SoundHost {
+	bool talking = false;          // (op `talking 0|1`: as if a voice were playing)
+	bool voicePlaying() override { return talking; }
 	void playSound(int id, int loops) override { printf("sound %d loops %d\n", id, loops); }
 	void stopSound(int id) override { printf("stop sound %d\n", id); }
 	bool soundPlaying(int) override { return false; }
@@ -227,7 +229,34 @@ int main(int argc, char **argv) {
 		std::istringstream is(line);
 		std::string op;
 		is >> op;
-		if (op == "move") {
+		if (op == "talking") {
+			int on = 0;
+			is >> on;
+			printSound.talking = on != 0;
+		} else if (op == "face") {     // face DIALOG N PREFIX: the line's portrait every 200 ms, N screens to PREFIXk.ppm
+			unsigned id = 0, count = 0;
+			std::string prefix;
+			is >> id >> count >> prefix;
+			Shannara::Game::Dialog d;
+			d.id = id;
+			d.flags = 0;
+			d.single = true;
+			const std::vector<Shannara::Interface::DialogLine> lines = ui.linesFor(std::vector<Shannara::Game::Dialog>(1, d));
+			for (unsigned k = 0; !lines.empty() && k < count; k++) {
+				const bool changed = ui.animatePortrait(lines[0], 200);
+				Shannara::Screen s;
+				if (!ui.renderDialogLine(s, lines[0]))
+					break;
+				std::vector<unsigned char> rgb(640 * 480 * 3);
+				s.surface().toRgb(&rgb[0]);
+				if (FILE *f = fopen((prefix + std::to_string(k) + ".ppm").c_str(), "wb")) {
+					fprintf(f, "P6 640 480 255\n");
+					fwrite(&rgb[0], 1, rgb.size(), f);
+					fclose(f);
+				}
+				printf("face %u: record %X changed %d\n", k, lines[0].record, (int)changed);
+			}
+		} else if (op == "move") {
 			int x, y;
 			is >> x >> y;
 			ui.pointerMoved(x, y);

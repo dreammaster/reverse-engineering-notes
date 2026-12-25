@@ -39,6 +39,12 @@ public:
 				++it;
 		}
 	}
+	bool voicePlaying() override {
+		for (std::set<int>::iterator it = _open.begin(); it != _open.end(); ++it)
+			if (*it >= 100000)
+				return soundPlaying(*it);
+		return false;
+	}
 	bool soundPlaying(int id) override {
 		if (!_open.count(id))
 			return false;
@@ -181,21 +187,49 @@ static int cutChoiceOnWindow(HWND hwnd, int mode) {
 	return pick;
 }
 
+// One line of a conversation until a click or a key (printed text with a pause: at most that long), the speaker's face alive meanwhile. False if it can't be shown.
+static bool sayOnWindow(HWND hwnd, const Shannara::Interface::DialogLine &line) {
+	Shannara::Screen s;
+	if (!g_session.ui().renderDialogLine(s, line))
+		return false;
+	if (!line.narration)
+		g_session.game().voice((int)line.voice);
+	show(hwnd, s);
+	UpdateWindow(hwnd);
+	const bool was = g_modal;
+	g_modal = true;
+	const DWORD began = GetTickCount();
+	DWORD last = began;
+	for (bool done = false; !done && !(line.pause > 0 && GetTickCount() - began >= (DWORD)line.pause);) {
+		MSG m;
+		while (!done && PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
+			if (m.message == WM_QUIT)
+				exit(0);
+			if (m.message == WM_LBUTTONDOWN || m.message == WM_KEYDOWN)
+				done = true;
+			else
+				DispatchMessage(&m);
+		}
+		const DWORD now = GetTickCount();
+		if (!done && now - last >= 30) {
+			g_session.advanceMusic((now - last) / 1000.0);
+			if (g_session.ui().animatePortrait(line, now - last) && g_session.ui().renderDialogLine(s, line))
+				show(hwnd, s);
+			last = now;
+		}
+		Sleep(5);
+	}
+	g_modal = was;
+	if (g_session.game().sound)
+		g_session.game().sound->stopSound(-2);
+	return true;
+}
+
 // A conversation: the lines said so far one at a time (a click or a key goes on), then the topics to pick from.
 static int converseOnWindow(HWND hwnd, const std::vector<Shannara::Game::Dialog> &queued, const std::vector<Shannara::Game::Topic> &topics) {
 	const std::vector<Shannara::Interface::DialogLine> lines = g_session.ui().linesFor(queued);
-	for (size_t i = 0; i < lines.size(); i++) {
-		Shannara::Screen s;
-		if (!g_session.ui().renderDialogLine(s, lines[i]))
-			continue;
-		if (g_session.game().sound && !lines[i].narration)
-			g_session.game().voice((int)lines[i].voice);
-		show(hwnd, s);
-		UpdateWindow(hwnd);
-		modal([](const MSG &) { return 1; });
-		if (g_session.game().sound)
-			g_session.game().sound->stopSound(-2);
-	}
+	for (size_t i = 0; i < lines.size(); i++)
+		sayOnWindow(hwnd, lines[i]);
 	std::vector<std::string> items;
 	std::vector<bool> said;
 	for (size_t i = 0; i < topics.size(); i++) {
@@ -235,18 +269,8 @@ public:
 	// The lines of a conversation during the fight, one at a time; a click or a key goes on.
 	void say(const std::vector<Shannara::Game::Dialog> &queued) override {
 		const std::vector<Shannara::Interface::DialogLine> lines = g_session.ui().linesFor(queued);
-		for (size_t i = 0; i < lines.size(); i++) {
-			Shannara::Screen s;
-			if (!g_session.ui().renderDialogLine(s, lines[i]))
-				continue;
-			if (g_session.game().sound)
-				g_session.game().voice((int)lines[i].voice);
-			show(hwnd, s);
-			UpdateWindow(hwnd);
-			modal([](const MSG &) { return 1; });
-			if (g_session.game().sound)
-				g_session.game().sound->stopSound(-2);
-		}
+		for (size_t i = 0; i < lines.size(); i++)
+			sayOnWindow(hwnd, lines[i]);
 		if (_screen)                          // (outside a fight the caller draws the screen again)
 			show(hwnd, *_screen);
 	}
@@ -444,7 +468,6 @@ int main(int argc, char **argv) {
 	}
 	if (!getenv("SHANNARA_NOMUSIC") && midiOutOpen(&g_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR)       // the music: XMIDI through the system's General MIDI synthesizer
 		g_session.music().setSink([](uint32 m) { midiOutShortMsg(g_midi, m); });
-	g_session.music().setVolumeControl([](int v) { if (g_midi) midiOutSetVolume(g_midi, (DWORD)(v * 0xFFFF / 10) * 0x10001u); });
 	if (argc > 3 && !getenv("SHANNARA_NOSOUND")) {                 // the third argument: the folder with the numbered MP3 files
 		g_sound.dir = argv[3];
 		g_session.game().sound = &g_sound;

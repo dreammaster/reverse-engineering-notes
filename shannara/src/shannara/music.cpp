@@ -64,7 +64,7 @@ uint32_t Game::play_music_entry_(uint32_t eax, uint32_t edx, uint32_t) {
 		return 0;
 	if (edx || (rd16(rec + 16) & 0x10)) {          // fade out what plays (the original sleeps 1 s for it)
 		if (music)
-			music->stop();
+			music->fadeOut();
 		if (cur) {
 			wr16(cur + 16, (rd16(cur + 16) & 0xF1) | 1);
 			wr32(kPlaying, 0);

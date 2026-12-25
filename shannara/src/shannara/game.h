@@ -196,7 +196,21 @@ public:
 	uint32_t object_get_list_head_(uint32_t eax, uint32_t edx, uint32_t ) { return (uint32_t)_world.listHead((int16_t)eax, (int)edx); }
 	uint32_t object_get_next_sibling_(uint32_t eax, uint32_t ) { return (uint32_t)_world.nextSibling((int16_t)eax); }
 	uint32_t sprintf_(uint32_t s);
-	uint32_t delay_(uint32_t eax, uint32_t s) { (void)s; if (cutRecording) cutAdd(CutEvent::Delay, "", (int)eax, 0); return 0; }
+	/** delay_animate?: a pause in the telling. What was printed before it is shown that long (a click cuts it short; 0: until a click) before the rest. */
+	uint32_t delay_animate_(uint32_t eax, uint32_t) {
+		const int ms = (int32_t)eax < 0 ? -(int32_t)eax : (int32_t)eax;
+		if (cutRecording)
+			cutAdd(CutEvent::Delay, "", ms, 0);
+		else if (!textAfterDialogs().empty()) {
+			Dialog d;
+			d.id = 0xFFFF;
+			d.flags = 0;
+			d.pause = ms ? ms : -1;
+			queueDialog(d);
+		}
+		return 0;
+	}
+	uint32_t delay_(uint32_t eax, uint32_t s) { return delay_animate_(eax, s); }      // (delay?: the same without the animations)
 	// the picture regions (window 1 of the original's region library)
 	uint32_t init_pic_regions_(uint32_t eax, uint32_t ) { return eax; }
 	// the overland map (map.cpp)
@@ -308,6 +322,8 @@ public:
 		virtual void stop() = 0;
 		virtual bool playing() = 0;
 		virtual void setVolume(int) {}                        // 0..10
+		/** The tune dies away over a second (fade_music); one asked for meanwhile follows it. */
+		virtual void fadeOut() { stop(); }
 	};
 	MusicHost *music = nullptr;
 	uint32_t _musicRand = 12345;
@@ -319,6 +335,7 @@ public:
 		virtual bool soundPlaying(int id) = 0;
 		virtual void setSoundVolume(int id, int vol) = 0;    // 0..127
 		virtual void playVoice(int id) = 0;
+		virtual bool voicePlaying() { return false; }        // (the portrait's mouth moves meanwhile)
 	};
 	SoundHost *sound = nullptr;
 	/** The player's choices in the Music/Voice dialog of the disk menu (options_dialog?, see music.cpp). */
@@ -376,6 +393,7 @@ public:
 	struct Dialog {
 		uint32_t id, flags;
 		bool single = false;          // the chain of lines after it has been walked already
+		int pause = 0;                // not a spoken line: `before` stays up this long (ms; -1: until a click), then the next comes (delay_animate?)
 		std::string before;           // what was printed between the conversation queued before and this one
 	};
 	struct CombatHost {
@@ -499,6 +517,7 @@ public:
 #define HAVE_update_music_volume
 #define HAVE_play_music_entry_
 #define HAVE_options_dialog_
+#define HAVE_delay_animate_
 #define HAVE_tutorial_start_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_

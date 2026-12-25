@@ -13,6 +13,7 @@
 #include "legend/pic.h"
 #include "legend/qvideo.h"
 #include "shannara/game.h"
+#include "shannara/portrait.h"
 #include "shannara/screen.h"
 
 namespace Shannara {
@@ -125,6 +126,8 @@ public:
 		bool narration = false;  // printed text between spoken lines: shown in the message window
 		std::string text;
 		uint32_t portrait;       // the portrait picture (SHANxxx.PIC id)
+		uint32_t record = 0;     // the speaker's record (0xC2876...), 0 for none
+		int pause = 0;           // printed text that moves on by itself after this long (ms)
 		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
 	};
 	/** A cutscene plays (what play_cutscene? recorded, see cutscene.cpp): videos (FLC), voices, pauses and conversations in order; a click skips the step. */
@@ -140,7 +143,7 @@ public:
 	/** The line on show is spoken. */
 	void speakLine() {
 		if (_game.sound && dialogActive() && !_dialogWait && _dialog[_dialogPos].voice)
-			_game.sound->playVoice((int)_dialog[_dialogPos].voice);
+			_game.voice((int)_dialog[_dialogPos].voice);
 	}
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
 	void startDialog(unsigned id, unsigned speaker);
@@ -148,6 +151,8 @@ public:
 	/** The lines of queued conversations, and one of them as the screen showing it; used by a front end for the lines spoken during a fight. */
 	std::vector<DialogLine> linesFor(const std::vector<Game::Dialog> &dialogs);
 	bool renderDialogLine(Screen &screen, const DialogLine &line);
+	/** Time passes for the speaker of `line` (the mouth, the eyes); true when the picture changed. */
+	bool animatePortrait(const DialogLine &line, uint32_t ms);
 	/** A key of the main screen (handle_key_event?'s menus): H / ? / F1 help, Q / Esc quit, S / F5 save, R / F6 restore; a character, or 0x13B.. for F1.. . */
 	bool keyPressed(int key);
 	/** Called before a command changes the game (the front end keeps the state for UNDO). */
@@ -159,6 +164,10 @@ public:
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 
 private:
+	void nextLine();
+	PortraitAnimator _portrait;
+	bool _saidBeforeCut = false;     // the running command's text so far was shown before its video
+	int _pauseSpent = 0;             // of a line that moves on by itself
 	std::string _afterDialog;        // what was printed after the conversation: the message when it ends
 	void setMessage(const std::string &text);
 	Game &_game;

@@ -285,26 +285,44 @@ bool Interface::begin() {
 }
 
 void Interface::collectDialogs() {
-	const std::vector<Game::Dialog> &d = _game.dialogs();
+	std::vector<Game::Dialog> d = _game.dialogs();
+	std::string after = _game.textAfterDialogs();
+	// a pause with nothing after it changes nothing on the screen
+	while (!d.empty() && d.back().pause && after.empty()) {
+		after = d.back().before;
+		d.pop_back();
+		if (d.empty()) {
+			_game.clearDialogs();
+			_game.conversed = false;
+			return;                      // (the message has all of it already)
+		}
+	}
 	if (d.empty()) {
-		if (_game.conversed)
+		if (_game.conversed || _saidBeforeCut)
 			setMessage(_game.textAfterDialogs());       // (the lines and the text between them have been shown)
 		_game.conversed = false;
+		if (!_cutActive)                  // (a line of the video's own with nothing to say leaves it for the command's end)
+			_saidBeforeCut = false;
 		return;
 	}
 	// text printed between and after the conversations: the message is only what came first
 	std::vector<Game::Dialog> queued = d;
-	bool between = _game.conversed;
+	const bool paused = queued[0].pause != 0;
+	bool between = _game.conversed || paused;
 	for (size_t i = 1; i < queued.size(); i++)
 		between = between || !queued[i].before.empty();
-	const std::string after = _game.textAfterDialogs();
 	_afterDialog.clear();
-	if (between || !after.empty()) {
+	if (paused) {
+		setMessage(std::string());
+		_afterDialog = after;
+	} else if (between || !after.empty()) {
 		setMessage(queued[0].before);
 		_afterDialog = after;
 	}
-	queued[0].before.clear();
+	if (!paused)
+		queued[0].before.clear();
 	_game.conversed = false;
+	_pauseSpent = 0;
 	_dialog = linesFor(queued);
 	_dialogPos = 0;
 	_dialogWait = !_message.empty();
@@ -323,6 +341,10 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 			told.text = d[i].before;
 			told.portrait = 0;
 			told.voice = 0;
+			told.pause = d[i].pause;
+			// printing goes on in the same window until a page break (\v): what has not been broken off stays above what follows
+			if (!lines.empty() && lines.back().pause && lines.back().text[lines.back().text.size() - 1] != 11)
+				told.text = lines.back().text + told.text;
 			lines.push_back(told);
 		}
 		for (int guard = 0; id < 3403 && guard < (d[i].single ? 1 : 64); guard++) {         // the chain of descriptors: layout/speaker, text, next
@@ -339,6 +361,7 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 			for (unsigned k = 0; k < 0x61; k++)
 				if (_game.rd16(0xC2876u + k * 0x4E) == key) {
 					line.portrait = _game.rd16(0xC2876u + k * 0x4E + 2);
+					line.record = 0xC2876u + k * 0x4E;
 					break;
 				}
 			if (!line.portrait)                     // (a voice with no portrait: the original draws no frame; picture 0 is the compass)
@@ -370,6 +393,8 @@ bool Interface::renderDialogLine(Screen &screen, const DialogLine &line) {
 		return true;
 	}
 	const Legend::PicImage *p = _pics.get(line.portrait);
+	if (p && line.record && _portrait.record() == line.record)
+		p = &_portrait.image();
 	Common::Bytes pic0;
 	if (!p || !_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
@@ -434,14 +459,8 @@ void Interface::pointerClicked(int x, int y) {
 		if (_dialogWait) {
 			_dialogWait = false;
 			speakLine();
-		} else {
-			_dialogPos++;
-			speakLine();
-			if (!dialogActive()) {
-				setMessage(_afterDialog);   // the conversation's end redraws the whole main screen: no leftover strip, only what was printed after it
-				_afterDialog.clear();
-			}
-		}
+		} else
+			nextLine();
 		return;
 	}
 	if (y >= 8 && y < 48 && x >= 550 && x < 632) {        // the two buttons at the top right: UNDO and the disk menu
@@ -462,6 +481,31 @@ void Interface::rightClicked() {
 	_selVerb = 0;
 	_actor = 0;
 	_menuWords.clear();
+}
+
+void Interface::nextLine() {
+	const bool paused = _dialog[_dialogPos].pause != 0;
+	const std::string shown = _dialog[_dialogPos].text;
+	_dialogPos++;
+	_pauseSpent = 0;
+	_portrait.clear();
+	speakLine();
+	if (!dialogActive()) {
+		// the conversation's end redraws the whole main screen: no leftover strip, only what was printed after it (a paused line with nothing after it stays)
+		setMessage(_afterDialog.empty() && paused ? shown : _afterDialog);
+		_afterDialog.clear();
+	}
+}
+
+bool Interface::animatePortrait(const DialogLine &line, uint32_t ms) {
+	if (line.narration || !line.record)
+		return false;
+	const Legend::PicImage *p = _pics.get(line.portrait);
+	if (!p)
+		return false;
+	_portrait.show(line.record, *p);
+	const bool talking = _game.voiceOn && _game.sound && _game.sound->voicePlaying();
+	return _portrait.advance(_game, ms, talking, [this](uint32_t id) { return _pics.get(id); });
 }
 
 void Interface::perform(const ClickResult &r) {
@@ -963,6 +1007,15 @@ void Interface::mapStep(const std::function<void()> &step) {
 }
 
 void Interface::advance(uint32_t ms) {
+	if (dialogActive() && !_dialogWait) {
+		const DialogLine &line = _dialog[_dialogPos];
+		if (line.pause > 0) {
+			_pauseSpent += (int)ms;
+			if (_pauseSpent >= line.pause)
+				nextLine();
+		} else
+			animatePortrait(line, ms);
+	}
 	if (_game.onMap() && !_cutActive && !dialogActive() && !journalOpen()) {
 		for (_mapTime += ms; _mapTime >= 100; _mapTime -= 100)
 			mapStep([this]() { _game.mapTick(); });
@@ -1019,6 +1072,11 @@ void Interface::updateAnimations() {
 void Interface::startCutscene() {
 	if (_cutActive || _game.cutEvents.empty())
 		return;
+	// what was printed and said before the video is shown first (a choice in the video is asked while the command still runs)
+	if (!_game.dialogs().empty()) {
+		collectDialogs();
+		_saidBeforeCut = true;            // (when the command ends, only what it printed afterwards stays)
+	}
 	_cut.swap(_game.cutEvents);
 	_game.cutEvents.clear();
 	_cutPos = 0;
@@ -1026,7 +1084,8 @@ void Interface::startCutscene() {
 	_cutFlicOk = false;
 	_cutWait = _cutSound = 0;
 	_cutVideoFg = false;
-	cutNext();
+	if (!dialogActive())                  // (else cutTick begins when the lines are over)
+		cutNext();
 }
 
 void Interface::cutHold() {

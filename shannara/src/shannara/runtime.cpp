@@ -161,7 +161,6 @@ uint32_t dispatch_by_address(Game &g, uint32_t addr, uint32_t eax, uint32_t edx,
 // its flag byte (0xBACC2) is set; bit 1 marks what has been said. From 0x8000 on it is a menu of topics (0xC1FA8: count, first entry, what to call with the
 // choice); an entry (0xC0DE0) is a text and what comes next, its flags are at 0xC09D2. The conversation ends at 0xFFFF.
 void Game::runConversation(uint32_t id, uint32_t speaker) {
-	std::vector<Dialog> lines;                     // spoken since the last menu
 	for (int guard = 0; guard < 200 && id != 0xFFFF; guard++) {
 		if (id < 0x8000) {
 			if (id >= rd16(0xC09D0))
@@ -173,7 +172,6 @@ void Game::runConversation(uint32_t id, uint32_t speaker) {
 				d.flags = speaker;
 				d.single = true;
 				queueDialog(d);
-				lines.push_back(_dialogs.back());
 				if (getenv("SHANNARA_TRACE_DIALOG"))
 					fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
 			}
@@ -200,10 +198,9 @@ void Game::runConversation(uint32_t id, uint32_t speaker) {
 		}
 		if (topics.empty())
 			break;
-		int k = converse(lines, topics);
-		for (size_t i = 0; i < lines.size() && !_dialogs.empty(); i++)
-			_dialogs.pop_back();                       // (the front end has shown them)
-		lines.clear();
+		const std::vector<Dialog> spoken = _dialogs;        // (with the pauses between printed lines, if any)
+		_dialogs.clear();
+		int k = converse(spoken, topics);
 		conversed = true;
 		if (k < 0 || k >= (int)topics.size())
 			k = (int)topics.size() - 1;
