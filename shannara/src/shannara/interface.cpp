@@ -340,6 +340,8 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 					line.portrait = _game.rd16(0xC2876u + k * 0x4E + 2);
 					break;
 				}
+			if (!line.portrait)                     // (a voice with no portrait: the original draws no frame; picture 0 is the compass)
+				line.narration = true;
 			if (!line.text.empty())                 // (a line with no words is passed over, as in the original)
 				lines.push_back(line);
 			uint32_t next = _game.rd16(rec + 4);
@@ -877,7 +879,7 @@ void Interface::drawMap(Screen &screen) {
 
 void Interface::drawRoom(Screen &screen) {
 	Common::Rect pw = Screen::pictureWindow();
-	const Legend::PicImage *room = _pics.get(_game.roomPicture());
+	const Legend::PicImage *room = _game.roomPicture() ? _pics.get(_game.roomPicture()) : NULL;    // (0: a dark room; picture 0 is the compass)
 	if (room)
 		screen.showRoomPicture(*room);
 	const std::vector<uint32_t> &ov = _game.overlays();
@@ -912,7 +914,7 @@ void Interface::syncAnimations() {
 	_builtOverlays = _game.overlays();
 	// the plain room into the canvas
 	Screen tmp;
-	const Legend::PicImage *room = _pics.get(_game.roomPicture());
+	const Legend::PicImage *room = _game.roomPicture() ? _pics.get(_game.roomPicture()) : NULL;    // (0: a dark room; picture 0 is the compass)
 	if (room)
 		tmp.showRoomPicture(*room);
 	const std::vector<uint32_t> &ov = _game.overlays();

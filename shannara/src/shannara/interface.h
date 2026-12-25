@@ -133,7 +133,7 @@ public:
 	void startCutscene();
 	/** The line on show is spoken. */
 	void speakLine() {
-		if (_game.sound && dialogActive() && !_dialogWait && !_dialog[_dialogPos].narration)
+		if (_game.sound && dialogActive() && !_dialogWait && _dialog[_dialogPos].voice)
 			_game.sound->playVoice((int)_dialog[_dialogPos].voice);
 	}
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */

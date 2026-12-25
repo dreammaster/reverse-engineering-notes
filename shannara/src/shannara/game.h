@@ -243,6 +243,8 @@ public:
 	// which reads roomPicture() / overlays(). The picture object itself (magic 0xA712 at +0, "active" byte at +4) is what the game logic checks.
 	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); if (inFight) { _cbPic = edx; return 1; } _roomPic = edx; _overlays.clear(); return 1; }
 	// Releasing a picture frees it; what it put on the screen stays there (the dark mirror's scene draws XOR pictures onto it).
+	// refresh_room? blanks the picture window of a room with no light (picture 0x32) and loads nothing; its other calls only blank before a new picture
+	uint32_t _clear_window(uint32_t, uint32_t, uint32_t) { if (!inFight && rd32(0xCC738) == 0x32) { _roomPic = 0; _overlays.clear(); } return 0; }
 	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); return eax; }
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
 	// Picture animations: a sequence is `count` consecutive pictures from `first`, shown one after the other (XORed onto the picture); the pictures' own delays pace them.
@@ -495,6 +497,7 @@ public:
 #define HAVE_journal_add_entries_
 #define HAVE_load_pic
 #define HAVE_clear_pic
+#define HAVE__clear_window
 #define HAVE_load_pic_in
 #define HAVE_load_pic_sequence_
 #define HAVE_sub_79660
