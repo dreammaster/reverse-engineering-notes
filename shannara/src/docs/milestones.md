@@ -212,3 +212,4 @@ keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinf
 
 - Pouring oil or wine on the Arborlon clay prints a garbled sentence. The translated handler (objh 021, verb 49) pushes the three words in an order the game string does not expect, so it looks like the original's own bug; confirm on the original.
 - The narration after filling the cooking pot with clay shows a compass picture inside an otherwise empty portrait frame. Not compared with the original; it may be a fault in the dialog display here.
+- The canyon ambush north of room 379 (encounter 4): the leader dies to ordinary attacks but replacements keep coming. enc_hook_04 stops them only when the leader is finished off by the member with combatant template 15 (action 4). The headless player could not select that member, so whether the fight controls allow winning it is not verified; try it in the desktop front end.

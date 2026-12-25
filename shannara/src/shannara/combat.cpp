@@ -67,6 +67,10 @@ uint32_t Game::msleep(uint32_t eax, uint32_t, uint32_t) {
 			}
 		fprintf(stderr, "\n");
 	}
+	// A fight goes on as long as the player lets it, and every frame of it calls placeholder services: the budget that ends a command which waits for
+	// something that cannot come (Game::stub) is per wait here, not per command
+	if (inFight && _fightSteps < fightStepLimit)
+		_stubBudget = 200000;
 	if (++_fightSteps > fightStepLimit) {
 		for (uint32_t i = 0; i < 23; i++) {
 			uint32_t c = rd32(0xCCA44u + 4 * i);

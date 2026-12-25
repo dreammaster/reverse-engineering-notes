@@ -383,6 +383,7 @@ int main(int argc, char **argv) {
 	HWND hwnd = CreateWindowA("ShannaraWin", "Shannara", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
 	g_fight.hwnd = hwnd;
 	g_session.game().combatHost = &g_fight;
+	g_session.game().fightStepLimit = 0xFFFFFFFFu;        // (a player is there to finish the fight)
 	g_session.game().chooser = [hwnd](const std::string &title, const std::vector<std::string> &items) { return chooseOverScreen(hwnd, title, items); };
 	g_session.game().converse = [hwnd](const std::vector<Shannara::Game::Dialog> &lines, const std::vector<Shannara::Game::Topic> &topics) {
 		return converseOnWindow(hwnd, lines, topics);
