@@ -24,6 +24,7 @@ std::vector<int> learnedSkills(const World &w, const Member &m, bool passive);
 void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, const SheetState &st);
 
 // The roster screen (KEH rosterScreen / drawRosterRow / drawRosterFooter).
-void drawRoster(Screen &s, const Assets &a, const World &w);
+// rows: the member to show on each line, when it isn't the party order (KEH empties the list to reorder it)
+void drawRoster(Screen &s, const Assets &a, const World &w, const std::vector<int> *rows = nullptr);
 
 } // namespace fod

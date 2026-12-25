@@ -111,8 +111,12 @@ directory and change the map position (DISK1-3 offsets 0x0A/0x0C, map number at 
 Member menus and level-up (VGA): the item menu, trade, ingest, heal and cure member lists, the affliction list, the
 healing message, returning to the item menu, the level-up message, the attribute list at each point and the closing
 "Good work!" list all match pixel for pixel. The only difference in the level-up captures is the clock, which the
-emulator's title-skipping keys advance. The loot list and the other `listMenuSelect` menus share the list layout but
-were not captured.
+emulator's title-skipping keys advance.
+
+Loot, ammo and roster lists (VGA) also match apart from the clock and, on the roster, one member's condition number
+(again the extra time): the loot list with its two pages, F1-F5, taking items and closing; "Load Which Ammo?" from the
+item menu; "Pick a Player:" and "Banish whom:" with "Really banish". The combat version of the ammo list was not
+captured.
 
 ## Video modes
 

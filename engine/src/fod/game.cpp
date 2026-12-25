@@ -66,10 +66,31 @@ void Game::redraw() {
 		while (first + 1 < _w.partyCount() && World::conState(_w.party(first)) >= 1) ++first;
 		renderEncounterScreen(_screen, _assets, _w, first);
 	}
-	else if (_rosterActive) drawRoster(_screen, _assets, _w);
+	else if (_rosterActive) {
+		drawRoster(_screen, _assets, _w, _reordering ? &_rosterRows : nullptr);
+		if (!_rosterBox.empty()) {   // between the lines above and below the fourth and fifth members
+			for (int y = 21 * 8; y < 24 * 8; ++y)   // the footer goes
+				for (int x = 20 * 8; x < 39 * 8; ++x) _screen.put(x, y, 0);
+			for (int y = 17; y <= 23; ++y) {
+				for (int x = 8 * 8; x < 32 * 8; ++x)
+					for (int py = 0; py < 8; ++py) _screen.put(x, y * 8 + py, 0);
+				const int bar = y == 17 || y == 23 ? 0x82 : 0x83;
+				drawGlyph(_screen, _assets, 7 * 8, y * 8, bar);
+				drawGlyph(_screen, _assets, 32 * 8, y * 8, bar);
+			}
+			int line = 17;
+			size_t at = 0;
+			while (at <= _rosterBox.size()) {
+				const size_t end = std::min(_rosterBox.find('\r', at), _rosterBox.size());
+				drawText(_screen, _assets, 8, line++, _rosterBox.substr(at, end - at));
+				at = end + 1;
+			}
+		}
+	}
 	else if (_sheetActive && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
 	else if (_welcome) renderMainScreen(_screen, _assets, _w, {"Welcome to the beautiful island", "of Florida!"});
 	else renderMainScreen(_screen, _assets, _w, {});
+	if (_lootTaker >= 0) drawText(_screen, _assets, 3 + 7 * _lootTaker, 0, "F" + std::to_string(_lootTaker + 1), true);
 	// dialog frame (KEH _dialogBorder*): corners 84, edges 80/81 (top/bottom), 82/B5 (sides)
 	auto drawFrame = [&](int fx0, int fy0, int fx1, int fy1) {
 		for (int y = fy0; y <= fy1; ++y)
@@ -652,7 +673,9 @@ int Game::characterInfo(int partyNum, bool inCombat) {
 				const int slot = _sheet.invOffset + n - 1;
 				m.b[0x145] = uint8_t(slot);
 				if (_npcMode) { finish(partyNum); break; }
-				if (!itemActionMenu(_w, *this, partyNum, slot, inCombat)) continue;
+				const bool chosen = itemActionMenu(_w, *this, partyNum, slot, inCombat);
+				_dialogOpen = false;   // the sheet is redrawn whole
+				if (!chosen) continue;
 				if (inCombat && (m.b[0x144] == 0x0D || m.b[0x144] == 0x0C)) { finish(partyNum); break; }
 				if (m.b[0x144] == 6) { finish(partyNum); break; }
 				finish(chooseCommandTarget(partyNum) ? partyNum : -1);
@@ -688,33 +711,59 @@ int Game::characterInfo(int partyNum, bool inCombat) {
 	return result;
 }
 
+// every member keeps their number and line; those already picked leave theirs blank
+void Game::rosterList(const std::string &title, const std::vector<bool> &shown) {
+	_rosterBox = "  " + title + "\r";
+	for (int i = 0; i < _w.partyCount(); ++i)
+		_rosterBox += "\r" + (shown[size_t(i)] ? std::to_string(i + 1) + "> " + _w.party(i).name() : std::string());
+}
+
+int Game::rosterPick(const std::vector<bool> &shown) {
+	for (;;) {
+		const int k = readKey();
+		if (k == 0xFF || _quit) return -1;
+		const int i = k - '1';
+		if (i >= 0 && i < int(shown.size()) && shown[size_t(i)]) return i;
+	}
+}
+
 void Game::reorderRoster() {
 	if (_w.partyCount() < 2) return;
-	std::vector<int> remaining, chosen;
-	for (int i = 0; i < _w.partyCount(); ++i) remaining.push_back(i);
-	while (!remaining.empty()) {
-		std::vector<std::string> names;
-		for (int i : remaining) names.push_back(_w.party(i).name());
-		const int pick = pickFromList("Pick a Player:", names);
+	std::vector<bool> remaining(size_t(_w.partyCount()), true);
+	_rosterRows.clear();
+	_reordering = true;
+	while (int(_rosterRows.size()) < _w.partyCount() - 1) {   // the last one needs no choosing
+		rosterList("Pick a Player:", remaining);
+		const int pick = rosterPick(remaining);
 		if (pick < 0) break;
-		chosen.push_back(remaining[size_t(pick)]);
-		remaining.erase(remaining.begin() + pick);
+		_rosterRows.push_back(pick);
+		remaining[size_t(pick)] = false;
 	}
-	for (int i : remaining) chosen.push_back(i);
-	uint8_t ids[5];
-	for (size_t i = 0; i < chosen.size(); ++i) ids[i] = _w.disk.partyIds[chosen[i]];
-	for (size_t i = 0; i < chosen.size(); ++i) _w.disk.partyIds[i] = ids[i];
-	_dialogOpen = false;
+	if (int(_rosterRows.size()) == _w.partyCount() - 1) {   // Esc leaves the order alone
+		for (int i = 0; i < _w.partyCount(); ++i)
+			if (remaining[size_t(i)]) _rosterRows.push_back(i);
+		uint8_t ids[5];
+		for (size_t i = 0; i < _rosterRows.size(); ++i) ids[i] = _w.disk.partyIds[_rosterRows[i]];
+		for (size_t i = 0; i < _rosterRows.size(); ++i) _w.disk.partyIds[i] = ids[i];
+	}
+	_reordering = false;
+	_rosterBox.clear();
 }
 
 void Game::banishMember() {
 	if (_w.partyCount() == 1) { message("Hey! I'm all you've got!!"); return; }
-	std::vector<std::string> names;
-	for (int i = 0; i < _w.partyCount(); ++i) names.push_back(_w.party(i).name());
-	const int pick = pickFromList("Banish whom:", names);
-	if (pick < 0) return;
-	if (yesNo("Really banish\r" + _w.party(pick).name() + "?")) _w.removeMemberFromParty(pick);
-	_dialogOpen = false;
+	const std::vector<bool> all(size_t(_w.partyCount()), true);
+	rosterList("Banish whom:", all);
+	const int pick = rosterPick(all);
+	if (pick >= 0) {
+		_rosterBox = "Really banish\r" + _w.party(pick).name() + "?\r\r   Y)es  N)o";
+		for (;;) {
+			const int k = readKey();
+			if (k == 'Y') _w.removeMemberFromParty(pick);
+			if (k == 'Y' || k == 'N' || k == 0xFF || _quit) break;
+		}
+	}
+	_rosterBox.clear();
 }
 
 int Game::rosterScreen() {
@@ -756,12 +805,34 @@ void Game::quitMenu() {
 	redraw();
 }
 
+// eight to a page; the corner shows which way there is more
+int Game::lootPick(const std::vector<std::string> &rows, int &top) {
+	const int count = int(rows.size());
+	if (top >= count) top = std::max(0, top - 8);
+	for (;;) {
+		const int shown = std::min(8, count - top);
+		clearWindow();
+		openDialog();
+		const char marker = count <= 8 ? ' ' : char(top == 0 ? 0x19 : top + shown >= count ? 0x18 : 0x1A);
+		_dialog = std::string(1, marker) + " You find these items:\r\r";
+		for (int i = 0; i < shown; ++i)
+			_dialog += (std::to_string(i + 1) + "> " + rows[size_t(top + i)]).substr(0, 24) + "\r";
+		const int k = readKey();
+		if (k >= '1' && k < '1' + shown) { clearWindow(); return top + k - '1'; }
+		if (k >= 0x3B && k <= 0x3F) { clearWindow(); return shopFKey(k - 0x3B); }
+		if (k == 0xFF || _quit) { clearWindow(); return -1; }
+		if (k == 0xFD && top >= 8) top -= 8;
+		else if (k == 0xFC && top + 8 < count) top += 8;
+	}
+}
+
 void Game::lootCell(int x, int y) {
 	if (!_w.map->inBounds(x, y) || !(_w.map->cell(x, y).flags & 0x80)) return;
 	int member = 0;
 	for (int i = 0; i < _w.partyCount(); ++i)
 		if (World::conState(_w.party(i)) < 1) { member = i; break; }
 	bool emptied = false;
+	int top = 0;
 	for (;;) {
 		auto &items = _w.map->groundItems();
 		std::vector<size_t> here;
@@ -771,9 +842,13 @@ void Game::lootCell(int x, int y) {
 		std::vector<std::string> names;
 		for (size_t i : here) {
 			const GroundItem &g = items[i];
-			names.push_back(std::to_string(g.qty) + (g.item == 1 ? " dollars" : " " + _w.item(g.item).name));
+			char row[48];
+			if (g.item == 1) std::snprintf(row, sizeof row, "%4u Dollars", unsigned(g.qty));
+			else std::snprintf(row, sizeof row, "%2u %s", unsigned(g.qty), _w.item(g.item).name.c_str());
+			names.push_back(row);
 		}
-		const int pick = pickFromList("You find these items:", names);
+		_lootTaker = member;
+		const int pick = lootPick(names, top);
 		if (pick <= shopFKey(0)) {   // F1-F5: who takes the next item
 			const int n = shopFKey(0) - pick;
 			if (n < _w.partyCount()) {
@@ -783,6 +858,7 @@ void Game::lootCell(int x, int y) {
 			continue;
 		}
 		if (pick < 0) break;
+		_lootTaker = -1;
 		GroundItem &g = items[here[size_t(pick)]];
 		Member &m = _w.party(member);
 		bool remove = false;
@@ -804,6 +880,8 @@ void Game::lootCell(int x, int y) {
 		}
 		if (remove) items.erase(items.begin() + long(here[size_t(pick)]));
 	}
+	_lootTaker = -1;
+	_dialogOpen = false;   // Esc, or nothing left: the list goes
 	bool any = false;
 	for (const GroundItem &g : _w.map->groundItems()) if (g.x == x && g.y == y) any = true;
 	if (!any) {

@@ -139,8 +139,9 @@ void drawPartyNames(Screen &s, const Assets &a, const World &w) {
 		const int x1 = i == 0 ? 1 : 1 + 7 * i;
 		std::string name = i < w.partyCount() ? w.party(i).name() : "";
 		if (name.size() > 6) name.resize(6);
-		const int pad = (6 - int(name.size())) / 2;
-		drawText(s, a, x1 + pad, 1, name, i < w.partyCount() && w.party(i).u8(0x58) != 0);
+		name = std::string(size_t(6 - int(name.size())) / 2, ' ') + name;
+		name.resize(6, ' ');   // an afflicted member's whole tab is highlighted
+		drawText(s, a, x1, 1, name, i < w.partyCount() && w.party(i).u8(0x58) != 0);
 	}
 }
 

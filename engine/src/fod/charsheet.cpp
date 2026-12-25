@@ -117,14 +117,14 @@ void drawCharacterSheet(Screen &s, const Assets &a, const World &w, int member, 
 	             [&](int n, int idx) { const int k = passive[size_t(idx)]; return fmt("%1d>%2d ", n, m.b[0x34 + size_t(k)]) + w.skillName(16 + k); }, shown);
 }
 
-void drawRoster(Screen &s, const Assets &a, const World &w) {
+void drawRoster(Screen &s, const Assets &a, const World &w, const std::vector<int> *rows) {
 	s.clear();
 	drawBorders(s, a, 2);
 	static const char *kState[6] = {"OK ", "UNC", "SER", "CRT", "COM", "DED"};
 	for (int i = 0; i < 5; ++i) {
 		const Win row{1, 1 + 4 * i, 38, 3 + 4 * i};
-		if (i >= w.partyCount()) continue;
-		const Member &m = w.party(i);
+		if (i >= (rows ? int(rows->size()) : w.partyCount())) continue;
+		const Member &m = w.party(rows ? (*rows)[size_t(i)] : i);
 		winWrite(s, a, row, 0, 0, fmt("F%1d>%-19.19s", i + 1, m.name().c_str()));
 		winWrite(s, a, row, 25, 0, std::string("(") + (m.b[0x58] ? "Afflicted" : "Unafflicted") + ")");
 		const int cond = World::conState(m);

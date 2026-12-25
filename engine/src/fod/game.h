@@ -60,6 +60,8 @@ public:
 	void clearWindow() override { _dialogStale = true; }
 	void openList(const std::string &title, int firstRow);
 	void showList(const std::string &title, const std::vector<std::string> &items) override;
+	int _lootTaker = -1;           // who the loot list gives things to: their F key is highlighted
+	int lootPick(const std::vector<std::string> &rows, int &top);
 	int pickMember(const std::string &title, const std::vector<std::pair<int, std::string>> &rows, bool untilFKey) override;
 	int chooseUseItem(int member, int &slot) override;
 
@@ -130,6 +132,11 @@ private:
 	std::vector<std::string> _log;
 	std::string _dialog;           // pending dialog text ('\r' = newline)
 	bool _dialogOpen = false;
+	std::string _rosterBox;        // the roster screen's own window: reorder and banish
+	std::vector<int> _rosterRows;  // the members picked so far while reordering
+	bool _reordering = false;
+	void rosterList(const std::string &title, const std::vector<bool> &shown);
+	int rosterPick(const std::vector<bool> &shown);
 	bool _dialogStale = false;     // the next text replaces what the window shows
 	bool _quit = false;
 	int _targetX[5] = {}, _targetY[5] = {};   // per-member command target cell
