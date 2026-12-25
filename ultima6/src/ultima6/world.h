@@ -146,6 +146,7 @@ public:
 
 	/** Whether objects of this type stack: their description has a plural form. */
 	bool isStackable(int type) const;
+	bool seLostAt(int z, int x, int y) const; // sub_2F4CD of Savage Empire: a thing that lands there is lost (water, a pit, an empty square of a hole)
 	/** The object's quantity (gold has a word, the other stackable types a byte). */
 	int quantityOf(const Obj &o) const {
 		if (o.type == 0x58)

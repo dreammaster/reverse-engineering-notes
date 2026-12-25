@@ -151,7 +151,6 @@ public:
 	bool hitCheck(int attacker, int defender, int weapon);
 
 private:
-	bool seLostAt(int z, int x, int y) const;                          // sub_2F4CD: a thing that lands there is lost (water, a pit, an empty square of a hole)
 	void dieInner(int actor);
 	int roll(int lo, int hi) {
 		return lo + _rng.next() % (hi - lo + 1);

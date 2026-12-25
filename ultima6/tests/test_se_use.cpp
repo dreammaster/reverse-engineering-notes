@@ -1393,6 +1393,53 @@ int main() {
 				}
 			}
 		}
+		// sub_2F4CD: into water or a pit with nothing on it a dropped thing and a pushed one are gone
+		int wx = -1, wy = -1;
+		for (int cy = 2; cy < 0x3FE && wx < 0; ++cy)
+			for (int cx = 3; cx < 0x3FE; ++cx) {
+				std::vector<int> a, b;
+				if (!w.seLostAt(0, cx, cy) || !g.canWalk(cx - 1, cy, 0) || !g.canWalk(cx - 2, cy, 0))
+					continue;
+				w.objectsAt(cx - 1, cy, 0, a);
+				w.objectsAt(cx - 2, cy, 0, b);
+				if (a.empty() && b.empty()) {
+					wx = cx;
+					wy = cy;
+					break;
+				}
+			}
+		CHECK(wx >= 0);
+		if (wx >= 0) {
+			int plain = 0x2D;
+			for (int t = 0x20; t < 0x80; ++t)
+				if (!w.isStackable(t) && t != 0x58 && t != 0x6E && w.baseTile.firstTile[t] && w.weightOfType(t, 1) > 0) {
+					plain = t;
+					break;
+				}
+			w.moveObject(w.actorObject(1), wx - 1, wy, 0);
+			g.x = wx - 1;
+			g.y = wy;
+			std::vector<int> pack;
+			w.inventory(1, pack, false);
+			for (int i : pack)
+				w.deleteObject(i);
+			int item = w.addToInventory(1, plain, 0, 1);
+			g.log.clear();
+			g.handleKey('d');
+			g.handleKey(KEY_ENTER);
+			g.handleKey(KEY_RIGHT);
+			g.handleKey(KEY_ENTER);
+			CHECK(w.objects[item].deleted);
+			w.moveObject(w.actorObject(1), wx - 2, wy, 0);
+			g.x = wx - 2;
+			g.y = wy;
+			int pushed = put(w, plain, 0, wx - 1, wy, 0);
+			g.log.clear();
+			g.handleKey('m');
+			g.handleKey(KEY_RIGHT);
+			g.handleKey(KEY_RIGHT);
+			CHECK(w.objects[pushed].deleted && logText(g).find("Blocked") == std::string::npos);
+		}
 		w.moveObject(w.actorObject(1), px, py, 0);
 		g.x = px;
 		g.y = py;

@@ -541,7 +541,7 @@ void Creatures::hatch(int egg, int hour) {
 					if (type != 0xA7) {
 						nx = (e.x + (int)(_rng.next() % 6) - 3) & mask;
 						ny = (e.y + (int)(_rng.next() % 6) - 3) & mask;
-						if (_world.flags.flags1[_world.map.tile(e.z, nx, ny) & (TileFlags::TILES - 1)] & 6)
+						if (_world.seLostAt(e.z, nx, ny) || (_world.flags.flags1[_world.map.tile(e.z, nx, ny) & (TileFlags::TILES - 1)] & 6))
 							continue;
 					}
 					World::Obj t;

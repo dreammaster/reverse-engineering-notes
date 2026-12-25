@@ -1129,30 +1129,6 @@ int Combat::seTargetObject(int attacker, int x, int y, int &victim) const {
 	return thing;
 }
 
-// sub_2F4CD: whether something that lands on the square is lost: the terrain is water (tiles 0xF-0x1B, 0xAA, 0xAB, sub_2E61C) or one of the 68 of the table at ds:0F80 (sub_29071), or
-// impassable (flags 1 and 2), and nothing at all lies there
-bool Combat::seLostAt(int z, int x, int y) const {
-	static const uint16_t HOLES[68] = {0x5,  0x6,  0x8,  0x9,  0xa,  0xb,  0xd,  0xe,  0x1e, 0x31, 0x32, 0x35, 0x36, 0x37, 0x3d, 0x3e, 0x3f, 0x62, 0x63, 0x64, 0x65, 0x67, 0x68, 0x69, 0x70, 0x71, 0x73, 0x74, 0x75, 0x76,
-									   0x77, 0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x7f, 0x80, 0x83, 0x84, 0x85, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f, 0x93, 0x94, 0x96, 0xd1, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6,
-									   0xd7, 0xd9, 0xda, 0xdb, 0xdc, 0xdd, 0xde, 0xdf};
-	int tile = _world.map.tile(z, x, y) & 0xFF;
-	int f1 = _world.flags.flags1[tile & (TileFlags::TILES - 1)];
-	bool pit = (f1 & 1) && (f1 & 2);
-	if (!pit) {
-		pit = (tile >= 0xF && tile <= 0x1B) || tile == 0xAA || tile == 0xAB;
-		for (uint16_t h : HOLES)
-			pit |= h == tile;
-	}
-	if (!pit)
-		return false;
-	std::vector<int> there;
-	_world.objectsAt(x, y, z, there);
-	for (int i : there)
-		if (!_world.objects[i].deleted)
-			return false;
-	return true;
-}
-
 // Savage Empire's attack_with_weapon (sub_2B47D) with the flight and the leavings of sub_29B5A. A blow at a square: what stands there is found (a person, else a thing); the black staff (0x15) is
 // charged (quality 1) against the kinds 0x143 and 0x148; beyond the weapon's reach 2 is the answer ("Out of range!"); a web is struck only by the lit torch (0xD1) or a grenade (0x89, 0x8A), a tree
 // (0x107) only by the fire axe (0x76) or a grenade, else 3 ("Not possible."); the weapons that want ammunition do nothing without it (a flintlock that is not loaded either). The weapons that shoot or
@@ -1299,7 +1275,7 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 			if (spare >= 0) {
 				if (_world.objects[spare].quantity > 1 && _world.isStackable(_world.objects[spare].type))
 					--_world.objects[spare].quantity;
-				else if (weapon == 0x25 && !seLostAt(az, lx, ly))
+				else if (weapon == 0x25 && !_world.seLostAt(az, lx, ly))
 					place(spare, lx, ly);
 				else
 					_world.deleteObject(spare);
@@ -1316,7 +1292,7 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 		case 0x2C:
 			if (widx >= 0) {
 				rearm(weapon);
-				if (tobj >= 0 || !seLostAt(az, lx, ly)) {
+				if (tobj >= 0 || !_world.seLostAt(az, lx, ly)) {
 					place(widx, lx, ly);
 					thrown = widx;
 				} else {
