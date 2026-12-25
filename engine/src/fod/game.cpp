@@ -123,7 +123,9 @@ void Game::redraw() {
 	_platform.present(_screen);
 }
 
-void Game::openDialog() { if (!_dialogOpen) { _dialogOpen = true; _dialog.clear(); } }
+void Game::openDialog() {
+	if (!_dialogOpen || _dialogStale) { _dialogOpen = true; _dialogStale = false; _dialog.clear(); }
+}
 
 // ---------------------------------------------------------------- Host
 void Game::sound(int n) { _platform.playPcm(renderSoundEffect(n), 22050); }
@@ -304,27 +306,40 @@ void Game::shopMessage(const std::string &text, int member) {
 	redraw();
 }
 
-int Game::pickFromList(const std::string &title, const std::vector<std::string> &items) {
+// KEH's list menus clear the window and put the title two columns in
+void Game::openList(const std::string &title, int firstRow) {
+	clearWindow();
 	openDialog();
-	_dialog += title + "\r";
-	for (size_t i = 0; i < items.size() && i < 9; ++i) _dialog += std::to_string(i + 1) + ". " + items[i] + "\r";
+	const int used = int(std::count(title.begin(), title.end(), '\r'));
+	_dialog = "  " + title + std::string(size_t(std::max(1, firstRow - used)), '\r');
+}
+
+int Game::pickFromList(const std::string &title, const std::vector<std::string> &items) {
+	openList(title, int(std::count(title.begin(), title.end(), '\r')) + 2);   // one blank line under the title
+	for (size_t i = 0; i < items.size() && i < 9; ++i) _dialog += std::to_string(i + 1) + "> " + items[i] + "\r";
 	for (;;) {
 		const int k = readKey();
-		if (k >= '1' && k < '1' + int(std::min<size_t>(items.size(), 9))) return k - '1';
-		if (k >= 0x3B && k <= 0x3F) return shopFKey(k - 0x3B);
-		if (k == 0xFF) return -1;
+		if (k >= '1' && k < '1' + int(std::min<size_t>(items.size(), 9))) { clearWindow(); return k - '1'; }
+		if (k >= 0x3B && k <= 0x3F) { clearWindow(); return shopFKey(k - 0x3B); }
+		if (k == 0xFF) { clearWindow(); return -1; }
 	}
 }
 
+void Game::showList(const std::string &title, const std::vector<std::string> &items) {
+	openList(title, 2);
+	for (size_t i = 0; i < items.size() && i < 9; ++i) _dialog += std::to_string(i + 1) + "> " + items[i] + "\r";
+	readKey();
+	clearWindow();
+}
+
 int Game::pickMember(const std::string &title, const std::vector<std::pair<int, std::string>> &rows, bool untilFKey) {
-	openDialog();
-	_dialog += title + "\r";
+	openList(title, 3);
 	for (const auto &r : rows) _dialog += "F" + std::to_string(r.first + 1) + "> " + r.second + "\r";
 	for (;;) {
 		const int k = readKey();
-		if (k >= 0x3B && k <= 0x3F) return k - 0x3B;
-		if (k == 0xFF || _quit) return -1;
-		if (!untilFKey) return -2;
+		if (k >= 0x3B && k <= 0x3F) { clearWindow(); return k - 0x3B; }
+		if (k == 0xFF || _quit) { clearWindow(); return -1; }
+		if (!untilFKey) { clearWindow(); return -2; }
 	}
 }
 

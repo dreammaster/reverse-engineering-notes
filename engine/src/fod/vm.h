@@ -57,6 +57,8 @@ public:
 	// one), -1 for Esc, or -2 for any other key. With untilFKey other keys are ignored.
 	virtual int pickMember(const std::string & /*title*/, const std::vector<std::pair<int, std::string>> & /*rows*/,
 	                       bool /*untilFKey*/) { return -1; }
+	virtual void clearWindow() {}   // the next menu or message starts on an empty dialog window
+	virtual void showList(const std::string & /*title*/, const std::vector<std::string> & /*items*/) {}   // then wait for a key
 	virtual int chooseUseItem(int /*member*/, int & /*slot*/) { return -1; }   // returns the member index, or -1 to cancel
 };
 

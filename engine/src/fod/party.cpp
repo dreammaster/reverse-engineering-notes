@@ -141,6 +141,7 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 			}
 			if (!inCombat && reloadable) menu += "L)oad/unjam";
 		}
+		h.clearWindow();
 		h.showMenu(menu, false);
 		const int k = h.readKey();
 		if (k == 0xFF) return false;

@@ -57,6 +57,9 @@ public:
 	void useCommandInCombat(int slot) override;
 	bool npcMode() const override { return _npcMode; }
 	int pickFromList(const std::string &title, const std::vector<std::string> &items) override;
+	void clearWindow() override { _dialogStale = true; }
+	void openList(const std::string &title, int firstRow);
+	void showList(const std::string &title, const std::vector<std::string> &items) override;
 	int pickMember(const std::string &title, const std::vector<std::pair<int, std::string>> &rows, bool untilFKey) override;
 	int chooseUseItem(int member, int &slot) override;
 
@@ -127,6 +130,7 @@ private:
 	std::vector<std::string> _log;
 	std::string _dialog;           // pending dialog text ('\r' = newline)
 	bool _dialogOpen = false;
+	bool _dialogStale = false;     // the next text replaces what the window shows
 	bool _quit = false;
 	int _targetX[5] = {}, _targetY[5] = {};   // per-member command target cell
 	bool _rosterActive = false;

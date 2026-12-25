@@ -69,7 +69,6 @@ Not reproduced:
 - After a bare-handed attack KEH decrements a byte far outside the member's record.
 - Experience lost for killing a bystander is added to the next-rank figure of the last member who acted, not of the one
   who lost it.
-- After the attribute points are spent KEH shows the list once more and waits for a key.
 
 ## Comparing with the original (`fodemu`)
 
@@ -88,7 +87,7 @@ since the two programs roll different encounters (`^X` in the keys types the let
 used, an encounter starts after waiting (ESC) on maps 16 and 1.
 
 Combat not compared: the firing-mode and ammunition menus, unjamming, the range / empty / no-ammunition notices, stun,
-heal and other skill commands, the wording of the round messages (the rolls differ), experience and level-up lines,
+stun and other skill commands in combat, the wording of the round messages (the rolls differ), experience and level-up lines,
 parties of more than one (ESC back to the previous member), and two kinds of enemy at once. The message scroll speed is
 an estimate (250 ms a line).
 
@@ -108,6 +107,12 @@ too: entering, the buy, sell and service lists, a purchase, a sale, both refusal
 of more than eight items, switching member with F1-F5, the equipped and jammed marks, and messages too long for one line
 (ours wraps them by words; the wrap point is not checked against KEH). To start the original next to a shop, copy the game
 directory and change the map position (DISK1-3 offsets 0x0A/0x0C, map number at 0x12 + the byte at 0x30).
+
+Member menus and level-up (VGA): the item menu, trade, ingest, heal and cure member lists, the affliction list, the
+healing message, returning to the item menu, the level-up message, the attribute list at each point and the closing
+"Good work!" list all match pixel for pixel. The only difference in the level-up captures is the clock, which the
+emulator's title-skipping keys advance. The loot list and the other `listMenuSelect` menus share the list layout but
+were not captured.
 
 ## Video modes
 

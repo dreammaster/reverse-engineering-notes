@@ -32,18 +32,24 @@ void checkLevelUps(World &w, Host &h) {
 		std::snprintf(buf, sizeof buf, "%s, you have gained %d hit points and you are elevated to the rank of %d", m.name().c_str(), gained, m.b[0x4E]);
 		h.message(buf);
 		int cancels = 0;
-		while (points > 0) {
-			std::vector<std::string> names;
+		auto attributes = [&]() {   // value, then name
+			std::vector<std::string> rows;
 			for (int a = 0; a < 7; ++a) {
-				names.push_back(w.attributeName(a) + "  " + std::to_string(m.attr(a)));
+				char row[40];
+				std::snprintf(row, sizeof row, "%3d %s", m.attr(a), w.attributeName(a).c_str());
+				rows.push_back(row);
 			}
+			return rows;
+		};
+		while (points > 0) {
 			std::snprintf(buf, sizeof buf, "Distribute %d points:", points);
-			const int pick = h.pickFromList(buf, names);
+			const int pick = h.pickFromList(buf, attributes());
 			if (pick < 0 && ++cancels < 20) continue;
 			if (pick < 0) { for (int a = 0; a < 7 && points > 0; ++a) if (m.attr(a) < p.raw[0x2C + size_t(a)]) { ++m.attr(a); --points; } break; }
 			if (m.attr(pick) < p.raw[0x2C + size_t(pick)]) { ++m.attr(pick); --points; }   // +2Ch: the cap for levelling
 			else h.message("You have attained the highest level for that attribute.");
 		}
+		h.showList("Good work!", attributes());
 	}
 }
 
