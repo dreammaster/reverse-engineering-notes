@@ -22,6 +22,10 @@ FUNCTIONS = [
     (0x104E1, "file_rename", "= Ultima VI file_rename"),
     (0x368FA, "lzw_decode", "LZW: 9-12 bit codes, 100h reset, 101h end (same algorithm as Ultima VI 3ACB4)"),
     # -- named by the port (what each routine does is in the note; the C++ comments still quote the sub_ numbers) --
+    (0x21688, "light_spread", 'light or sight spreads from a square (the brightest of the lights counts)'),
+    (0x21882, "compute_visibility", 'what the party sees of the squares round it and how they are lit'),
+    (0x2EEA8, "draw_map_view", 'the map view: things, people and the shade tiles (0x10C on) over the squares'),
+    (0x2CFE2, "move_actor_to_place", 'puts a person on a square (the party coming out somewhere)'),
     (0x13F41, "canal_barges_update", 'the barges of the canals (once a minute)'),
     (0x141C7, "barge_may_go", 'may the barge go?'),
     (0x14378, "barge_load", 'the load of a barge'),

@@ -5801,6 +5801,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X19ED6);
 	op_stkvar	(x,	1);
 	create_insn	(0X19EE4);
+	set_name	(0X19EE4,	"light_spread");
 	create_insn	(x=0X19EE7);
 	op_hex		(x,	1);
 	create_insn	(x=0X19EEC);
@@ -6201,8 +6202,6 @@ static Bytes_0(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1A4DE);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X1A4EC);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -6212,6 +6211,8 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X1A4EC);
+	op_hex		(x,	1);
 	create_insn	(x=0X1A4EF);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X1A4F7);

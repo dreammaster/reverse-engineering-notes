@@ -21797,8 +21797,8 @@ seg005          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_19DAE       proc far                ; CODE XREF: sub_19EE4+28↓p
-                                        ; sub_19EE4+49↓p ...
+sub_19DAE       proc far                ; CODE XREF: light_spread+28↓p
+                                        ; light_spread+49↓p ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -21928,8 +21928,8 @@ loc_19E6E:                              ; CODE XREF: seg005:00CA↑j
 
 ; Attributes: bp-based frame
 
-sub_19E72       proc far                ; CODE XREF: sub_19EE4+36↓p
-                                        ; sub_19EE4+59↓p ...
+sub_19E72       proc far                ; CODE XREF: light_spread+36↓p
+                                        ; light_spread+59↓p ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -21992,7 +21992,7 @@ sub_19E72       endp
 
 ; Attributes: bp-based frame
 
-sub_19EE4       proc far                ; CODE XREF: refresh_view+21B↓p
+light_spread    proc far                ; CODE XREF: refresh_view+21B↓p
                                         ; refresh_view+2EA↓p ...
 
 var_4           = word ptr -4
@@ -22026,13 +22026,13 @@ arg_6           = word ptr  0Ch
                 push    [bp+arg_6]
                 push    [bp+arg_4]
 
-loc_19F19:                              ; CODE XREF: sub_19EE4+7C↓j
+loc_19F19:                              ; CODE XREF: light_spread+7C↓j
                 push    cs
                 call    near ptr sub_19E72
                 jmp     loc_1A0B3
 ; ---------------------------------------------------------------------------
 
-loc_19F20:                              ; CODE XREF: sub_19EE4+2D↑j
+loc_19F20:                              ; CODE XREF: light_spread+2D↑j
                 inc     word_4B562
                 mov     ax, [bp+arg_6]
                 inc     ax
@@ -22049,7 +22049,7 @@ loc_19F20:                              ; CODE XREF: sub_19EE4+2D↑j
                 push    cs
                 call    near ptr sub_19E72
 
-loc_19F40:                              ; CODE XREF: sub_19EE4+4E↑j
+loc_19F40:                              ; CODE XREF: light_spread+4E↑j
                 add     word_4B562, 27h ; '''
                 push    [bp+arg_6]
                 mov     ax, [bp+arg_4]
@@ -22062,7 +22062,7 @@ loc_19F40:                              ; CODE XREF: sub_19EE4+4E↑j
                 jmp     loc_1A0B3
 ; ---------------------------------------------------------------------------
 
-loc_19F58:                              ; CODE XREF: sub_19EE4+6F↑j
+loc_19F58:                              ; CODE XREF: light_spread+6F↑j
                 push    [bp+arg_6]
                 mov     ax, [bp+arg_4]
                 inc     ax
@@ -22070,7 +22070,7 @@ loc_19F58:                              ; CODE XREF: sub_19EE4+6F↑j
                 jmp     short loc_19F19
 ; ---------------------------------------------------------------------------
 
-loc_19F62:                              ; CODE XREF: sub_19EE4+1D8↓j
+loc_19F62:                              ; CODE XREF: light_spread+1D8↓j
                 mov     al, byte_40143
                 mov     ah, 0
                 mov     bx, ax
@@ -22120,13 +22120,13 @@ loc_19F62:                              ; CODE XREF: sub_19EE4+1D8↓j
                 jmp     short loc_19FDD
 ; ---------------------------------------------------------------------------
 
-loc_19FD2:                              ; CODE XREF: sub_19EE4+E5↑j
+loc_19FD2:                              ; CODE XREF: light_spread+E5↑j
                 cmp     [bp+var_4], 4
                 jle     short loc_19FDD
                 mov     [bp+var_4], 4
 
-loc_19FDD:                              ; CODE XREF: sub_19EE4+EC↑j
-                                        ; sub_19EE4+F2↑j
+loc_19FDD:                              ; CODE XREF: light_spread+EC↑j
+                                        ; light_spread+F2↑j
                 mov     bx, word_4B562
                 mov     al, [bx+6FFCh]
                 add     al, byte ptr [bp+var_4]
@@ -22137,7 +22137,7 @@ loc_19FDD:                              ; CODE XREF: sub_19EE4+EC↑j
                 or      al, 80h
                 mov     [bx+3EBAh], al
 
-loc_19FFC:                              ; CODE XREF: sub_19EE4+10C↑j
+loc_19FFC:                              ; CODE XREF: light_spread+10C↑j
                 push    di
                 push    si
                 push    cs
@@ -22147,12 +22147,12 @@ loc_19FFC:                              ; CODE XREF: sub_19EE4+10C↑j
                 jmp     loc_1A0B3
 ; ---------------------------------------------------------------------------
 
-loc_1A009:                              ; CODE XREF: sub_19EE4+120↑j
+loc_1A009:                              ; CODE XREF: light_spread+120↑j
                 mov     [bp+var_2], 0
                 jmp     loc_1A0AA
 ; ---------------------------------------------------------------------------
 
-loc_1A011:                              ; CODE XREF: sub_19EE4+1CC↓j
+loc_1A011:                              ; CODE XREF: light_spread+1CC↓j
                 mov     bx, [bp+var_2]
                 mov     al, [bx+6E4h]
                 cbw
@@ -22193,13 +22193,13 @@ loc_1A011:                              ; CODE XREF: sub_19EE4+1CC↓j
                 jmp     short loc_1A0A7
 ; ---------------------------------------------------------------------------
 
-loc_1A06C:                              ; CODE XREF: sub_19EE4+15A↑j
+loc_1A06C:                              ; CODE XREF: light_spread+15A↑j
                 cmp     [bp+arg_0], 2
                 jnz     short loc_1A074
                 jmp     short loc_1A0A1
 ; ---------------------------------------------------------------------------
 
-loc_1A074:                              ; CODE XREF: sub_19EE4+18C↑j
+loc_1A074:                              ; CODE XREF: light_spread+18C↑j
                 mov     ax, di
                 sub     ax, [bp+arg_6]
                 cwd
@@ -22223,37 +22223,37 @@ loc_1A074:                              ; CODE XREF: sub_19EE4+18C↑j
                 cmp     ax, dx
                 jg      short loc_1A0A7
 
-loc_1A0A1:                              ; CODE XREF: sub_19EE4+18E↑j
+loc_1A0A1:                              ; CODE XREF: light_spread+18E↑j
                 push    di
                 push    si
                 push    cs
                 call    near ptr sub_19E72
 
-loc_1A0A7:                              ; CODE XREF: sub_19EE4+154↑j
-                                        ; sub_19EE4+162↑j ...
+loc_1A0A7:                              ; CODE XREF: light_spread+154↑j
+                                        ; light_spread+162↑j ...
                 inc     [bp+var_2]
 
-loc_1A0AA:                              ; CODE XREF: sub_19EE4+12A↑j
+loc_1A0AA:                              ; CODE XREF: light_spread+12A↑j
                 cmp     [bp+var_2], 8
                 jge     short loc_1A0B3
                 jmp     loc_1A011
 ; ---------------------------------------------------------------------------
 
-loc_1A0B3:                              ; CODE XREF: sub_19EE4+39↑j
-                                        ; sub_19EE4+71↑j ...
+loc_1A0B3:                              ; CODE XREF: light_spread+39↑j
+                                        ; light_spread+71↑j ...
                 mov     al, byte_40142
                 cmp     al, byte_40143
                 jz      short loc_1A0BF
                 jmp     loc_19F62
 ; ---------------------------------------------------------------------------
 
-loc_1A0BF:                              ; CODE XREF: sub_19EE4+1D6↑j
+loc_1A0BF:                              ; CODE XREF: light_spread+1D6↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_19EE4       endp
+light_spread    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -22528,7 +22528,7 @@ loc_1A2CA:                              ; CODE XREF: refresh_view+1FE↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_19EE4
+                call    near ptr light_spread
                 cmp     light_level, 7
                 jl      short loc_1A2EF
                 jmp     loc_1A3D4
@@ -22637,7 +22637,7 @@ loc_1A397:                              ; CODE XREF: refresh_view+28E↑j
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_19EE4
+                call    near ptr light_spread
 
 loc_1A3B4:                              ; CODE XREF: refresh_view+243↑j
                                         ; refresh_view+24B↑j
@@ -90408,7 +90408,7 @@ loc_39707:                              ; CODE XREF: sub_396B8+22↑j
                 push    ax
                 mov     ax, 2
                 push    ax
-                call    sub_19EE4
+                call    light_spread
                 jmp     short loc_39793
 ; ---------------------------------------------------------------------------
 
@@ -106067,7 +106067,7 @@ word_400FE      dw 0Ch                  ; DATA XREF: sub_18FAA+3F↑w
 byte_40142      db 0                    ; DATA XREF: sub_19E72+1B↑r
                                         ; sub_19E72+29↑r ...
 byte_40143      db 0                    ; DATA XREF: sub_19E72+3E↑r
-                                        ; sub_19EE4:loc_19F62↑r ...
+                                        ; light_spread:loc_19F62↑r ...
                 db    0
                 db    1
                 db    0
@@ -149509,7 +149509,7 @@ word_4B55E      dw 0                    ; DATA XREF: sub_18FAA+14↑w
 word_4B560      dw 0                    ; DATA XREF: sub_18FAA+31↑w
                                         ; sub_18FAA+5D↑r ...
 word_4B562      dw 0                    ; DATA XREF: sub_19DAE+5↑r
-                                        ; sub_19EE4+11↑w ...
+                                        ; light_spread+11↑w ...
                 db    0
                 db    0
                 db    0
