@@ -35,6 +35,16 @@ static Archive openSet(const std::string &dir, int mapNo, const char *kind) {
 
 
 int main(int argc, char **argv) {
+	// --video cga|tandy|ega|vga overrides the mode byte of the save for sim, savesim, fightsim and creator
+	bool forceVideo = false;
+	VideoMode video = VideoMode::Vga;
+	for (int i = 1; i + 1 < argc; ++i)
+		if (std::string(argv[i]) == "--video") {
+			forceVideo = parseVideoMode(argv[i + 1], video);
+			for (int k = i; k + 2 < argc; ++k) argv[k] = argv[k + 2];
+			argc -= 2;
+			break;
+		}
 	if (argc < 3) {
 		std::fprintf(stderr, "usage: fodtool <gamedir> <maps|render|script|items|weapons|professions|enemies> ...\n");
 		return 2;
@@ -118,6 +128,7 @@ int main(int argc, char **argv) {
 			Disk1 d = Game::defaultParty(gd);
 			std::vector<std::pair<int, Bytes>> maps;
 			if (cmd != "sim" && !loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
+			if (forceVideo) d.gfxMode = uint8_t(video);
 			Game game(gd, assets, plat, d, maps);
 			if (cmd == "fightsim") {
 				const Bytes mem = readFile(argv[5]);
@@ -273,6 +284,7 @@ int main(int argc, char **argv) {
 			} plat;
 			plat.keys = argv[4];
 			Disk1 d = emptyRoster();
+			if (forceVideo) d.gfxMode = uint8_t(video);
 			const bool played = runPartyCreator(gd, assets, plat, d);
 			(plat.snapped ? plat.snap : plat.last).toImage().writePng(argv[3]);
 			std::printf("played=%d party=%d\n", played, d.partyCount);

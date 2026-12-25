@@ -35,6 +35,7 @@ public:
 	}
 
 	bool run() {
+		_s.mode = VideoMode(_disk.gfxMode & 3);
 		// title picture, any key
 		const Bytes pic = lzssDecode(readFile(_d.dir + "/TPICT"));
 		for (int y = 0; y < 200; ++y)

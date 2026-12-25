@@ -7,9 +7,8 @@ namespace fod {
 
 Image Screen::toImage() const {
 	Image img(W, H);
-	const Rgb *pal = masterPalette();
 	for (int y = 0; y < H; ++y)
-		for (int x = 0; x < W; ++x) img.set(x, y, pal[_px[size_t(y) * W + x] & 15]);
+		for (int x = 0; x < W; ++x) img.set(x, y, videoColour(mode, get(x, y), x, y));
 	return img;
 }
 

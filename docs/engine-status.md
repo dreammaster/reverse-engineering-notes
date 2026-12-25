@@ -30,7 +30,7 @@ Test commands (`fodrun <gamedir> ...`): `maps`, `render`, `script`, `run`, `scre
 Also done: animated KANI/FANI/DANI portraits (shops, services, NPC talk, combat with up to three enemies), ending
 screens (op 74), the GANI welcome portrait, hourly mutation events, combat-time skill/item use.
 
-Not done yet: blast-weapon party attacks, the Tandy/CGA/EGA video modes.
+Not done yet: blast-weapon party attacks.
 
 ## Comparing with the original (`fodemu`)
 
@@ -70,9 +70,28 @@ of more than eight items, switching member with F1-F5, the equipped and jammed m
 (ours wraps them by words; the wrap point is not checked against KEH). To start the original next to a shop, copy the game
 directory and change the map position (DISK1-3 offsets 0x0A/0x0C, map number at 0x12 + the byte at 0x30).
 
-Video modes in this copy of the game: `FOD.EXE` draws in CGA, Tandy, EGA (640x200) and VGA. `KEH.EXE` has drawing
-routines for Tandy, EGA and VGA only; its table gives mode 0 (CGA) the EGA routine, so in the emulator nothing appears
-after the launch. EGA also relies on pattern tables that `FOD.EXE` leaves in video memory.
+## Video modes
+
+All the art is stored in 16 colours and every mode shows the same pixels, so a mode is only a colour mapping
+(`videoColour` in `gfx.cpp`). The save's video mode byte selects it (0 CGA, 1 Tandy, 2 EGA, 3 VGA);
+`fodplay --video cga|tandy|ega|vga` overrides it.
+
+| Mode | Original | Ours |
+|---|---|---|
+| VGA | own 16-colour palette | same |
+| Tandy | standard RGBI colours, 320x200 | same; matches |
+| EGA | standard RGBI colours, 640x200 with pixels doubled | same, output at 320x200; matches |
+| CGA | `FOD.EXE` only: each colour is a 2x2 dither of black/cyan/magenta/grey (palette 1) | that dither on every screen |
+
+Compared in Tandy, EGA and VGA: the title, creator menu, profession list, creation screen, full party, map and character
+sheet. Other screens go through the same mapping and were not captured in Tandy or EGA.
+
+CGA differences from the original, both deliberate:
+
+- `KEH.EXE` has no CGA drawing code (its table gives mode 0 the EGA routine, so nothing appears after the launch). Our
+  CGA main game is `FOD.EXE`'s dither applied to KEH's screens; there is nothing to compare it with.
+- `FOD.EXE`'s CGA screen copy places each window at half its horizontal position, which cuts the welcome picture in half.
+  We draw it in the right place. The title and the windows at the left edge match.
 
 Note: this machine's antivirus deletes freshly linked dynamically linked test
 executables; the CMake files link statically and use neutral target names.

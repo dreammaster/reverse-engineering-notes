@@ -77,10 +77,9 @@ public:
 	}
 
 	void present(const Screen &s) override {
-		const Rgb *pal = masterPalette();
 		const Bytes &px = s.pixels();
 		for (size_t i = 0; i < px.size(); ++i) {
-			const Rgb c = pal[px[i] & 15];
+			const Rgb c = videoColour(s.mode, px[i], int(i % Screen::W), int(i / Screen::W));
 			_bits[i] = (uint32_t(c.r) << 16) | (uint32_t(c.g) << 8) | c.b;
 		}
 		InvalidateRect(_hwnd, nullptr, FALSE);
@@ -175,10 +174,12 @@ int main(int argc, char **argv) {
 		Win32Platform platform;
 		const std::string saveDir = argc >= 3 && std::string(argv[2]).rfind("--", 0) != 0 ? argv[2] : "saves";
 		CreateDirectoryA(saveDir.c_str(), nullptr);
-		bool forceNew = false, useDefault = false;
+		bool forceNew = false, useDefault = false, forceVideo = false;
+		VideoMode video = VideoMode::Vga;
 		for (int i = 1; i < argc; ++i) {
 			if (std::string(argv[i]) == "--new") forceNew = true;
 			if (std::string(argv[i]) == "--default-party") useDefault = true;
+			if (std::string(argv[i]) == "--video" && i + 1 < argc) forceVideo = parseVideoMode(argv[++i], video);
 		}
 		Disk1 disk;
 		std::vector<std::pair<int, Bytes>> maps;
@@ -189,8 +190,10 @@ int main(int argc, char **argv) {
 			disk = Game::defaultParty(data);
 		} else {
 			disk = emptyRoster();
+			if (forceVideo) disk.gfxMode = uint8_t(video);
 			if (!runPartyCreator(data, assets, platform, disk)) return 0;
 		}
+		if (forceVideo) disk.gfxMode = uint8_t(video);   // otherwise the mode saved with the game
 		Game game(data, assets, platform, disk, maps, saveDir);
 		game.run();
 	} catch (const std::exception &e) {

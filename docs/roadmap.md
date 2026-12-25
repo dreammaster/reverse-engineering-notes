@@ -44,8 +44,8 @@ as probably right until confirmed.
 - [x] Combat screen and command menu (checked against KEH; see [engine-status.md](engine-status.md) for what was not).
 - [ ] Blast-weapon party attacks.
 - [x] Party creator screens and new-game record (checked against FOD.EXE).
-- [ ] CGA, Tandy and EGA video modes (CGA exists only in `FOD.EXE`; see
-      [engine-status.md](engine-status.md)).
+- [x] CGA, Tandy and EGA video modes (the main game has no CGA original; see
+      [engine-status.md](engine-status.md#video-modes)).
 - [x] Conversation screen layout (name under the portrait, party status window).
 - [x] Shop and service screens (checked against KEH; long lists, F-key switching and long messages unchecked).
 - [ ] Screen-by-screen comparison with the original using `fodemu`: started;

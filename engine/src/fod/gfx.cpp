@@ -21,6 +21,31 @@ const Rgb *masterPalette() {
 	return pal;
 }
 
+Rgb videoColour(VideoMode mode, uint8_t index, int x, int y) {
+	static const Rgb kRgbi[16] = {
+		{0, 0, 0},    {0, 0, 170},    {0, 170, 0},    {0, 170, 170},  {170, 0, 0},    {170, 0, 170},  {170, 85, 0},   {170, 170, 170},
+		{85, 85, 85}, {85, 85, 255},  {85, 255, 85},  {85, 255, 255}, {255, 85, 85},  {255, 85, 255}, {255, 255, 85}, {255, 255, 255}};
+	// FOD buildCgaPixelTables: per colour, the dither for even and odd rows; bits 2-3 = even column, bits 0-1 = odd
+	static const uint8_t kDither[16][2] = {{0, 0},  {1, 4},  {4, 1},   {4, 1},   {8, 2},   {2, 8},   {8, 2},   {12, 3},
+	                                       {0, 0},  {13, 7}, {5, 5},   {13, 7},  {10, 10}, {14, 11}, {14, 11}, {15, 15}};
+	static const Rgb kCga[4] = {{0, 0, 0}, {0, 170, 170}, {170, 0, 170}, {170, 170, 170}};   // mode 4, palette 1
+	index &= 15;
+	switch (mode) {
+	case VideoMode::Cga: return kCga[(kDither[index][y & 1] >> ((x & 1) ? 0 : 2)) & 3];
+	case VideoMode::Tandy:
+	case VideoMode::Ega: return kRgbi[index];   // EGA draws 640x200 with every pixel doubled
+	case VideoMode::Vga: break;
+	}
+	return masterPalette()[index];
+}
+
+bool parseVideoMode(const std::string &name, VideoMode &mode) {
+	static const char *kNames[4] = {"cga", "tandy", "ega", "vga"};
+	for (int i = 0; i < 4; ++i)
+		if (name == kNames[i]) { mode = VideoMode(i); return true; }
+	return false;
+}
+
 Tiles::Tiles(const Bytes &file) : _d(lzssDecode(file)) {}
 
 void Tiles::blit(Image &img, int x, int y, int tile) const {

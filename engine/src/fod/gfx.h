@@ -7,6 +7,16 @@ namespace fod {
 // The 16-colour master palette (FOD MASTER_PALETTE, 6-bit VGA values scaled to 8 bit).
 const Rgb *masterPalette();
 
+// The video modes of the original, numbered as in the save's video mode byte (Disk1::gfxMode).
+enum class VideoMode : uint8_t { Cga = 0, Tandy = 1, Ega = 2, Vga = 3 };
+
+// The colour shown at (x, y) for a pixel of the given 16-colour index. All art is stored in 16 colours: VGA loads its
+// own palette, Tandy and EGA show the standard RGBI colours, and CGA dithers each colour into its four.
+Rgb videoColour(VideoMode mode, uint8_t index, int x, int y);
+
+// "cga", "tandy", "ega" or "vga".
+bool parseVideoMode(const std::string &name, VideoMode &mode);
+
 // TILES: LZSS -> 1000 tiles of 16x16, 4bpp (high nibble = left pixel).
 class Tiles {
 public:

@@ -9,6 +9,7 @@ class Screen {
 public:
 	static constexpr int W = 320, H = 200;
 	Screen() : _px(size_t(W) * H, 0) {}
+	VideoMode mode = VideoMode::Vga;   // how the colour indices are shown; clear() keeps it
 	void clear(uint8_t c = 0) { std::fill(_px.begin(), _px.end(), c); }
 	void put(int x, int y, uint8_t c) { if (x >= 0 && y >= 0 && x < W && y < H) _px[size_t(y) * W + x] = c; }
 	uint8_t get(int x, int y) const { return _px[size_t(y) * W + x]; }
