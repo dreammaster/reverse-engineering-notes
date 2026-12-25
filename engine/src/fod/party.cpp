@@ -78,11 +78,12 @@ void tryUnjamWeapon(World &w, Host &h, int member) {
 }
 
 void ingestItem(World &w, Host &h, int member, int ingestType, int itemSlot) {
-	std::vector<std::string> names;
-	for (int i = 0; i < w.partyCount(); ++i) names.push_back(w.party(i).name());
+	std::vector<std::pair<int, std::string>> rows;
+	for (int i = 0; i < w.partyCount(); ++i) rows.emplace_back(i, w.party(i).name());
 	for (;;) {
-		const int pick = h.pickFromList("Who will ingest this?", names);
+		const int pick = h.pickMember("Who will ingest this?", rows, true);
 		if (pick < 0) return;
+		if (pick >= w.partyCount()) continue;
 		Member &t = w.party(pick);
 		if (t.hp() < 1) { h.message(t.name() + " is incapacitated."); continue; }
 		w.removeItemSlot(w.party(member), itemSlot, 0xFF);
@@ -179,14 +180,13 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 		}
 		if (k == 'T') {
 			if (others <= 0) continue;
-			std::vector<int> idx;
-			std::vector<std::string> names;
+			std::vector<std::pair<int, std::string>> rows;
 			for (int i = 0; i < w.partyCount(); ++i)
-				if (i != member && w.party(i).hp() > 0) { idx.push_back(i); names.push_back(w.party(i).name()); }
-			const int pick = h.pickFromList("Who will take your\r" + item.name.substr(0, 19) + "?", names);
-			if (pick < 0) continue;
-			const int to = idx[size_t(pick)];
+				if (i != member && w.party(i).hp() > 0) rows.emplace_back(i, w.party(i).name());
+			const int to = h.pickMember("Who will take your\r" + item.name.substr(0, 19) + "?", rows, false);
+			if (to < 0 || to >= w.partyCount()) continue;
 			if (w.party(to).hp() < 1) { h.message(w.party(to).name() + " is incapacitated."); continue; }
+			if (to == member) continue;
 			if (!giveItemToMember(w, h, member, to, itemSlot, true, true)) continue;
 			if (inCombat) {
 				m.b[0x144] = 0x0C;
@@ -222,9 +222,10 @@ bool doctorTreat(World &w, Host &h, int doctor, bool interactive, bool perform) 
 		if (interactive) {
 			target = 0;
 			if (w.partyCount() > 1) {
-				std::vector<std::string> names;
-				for (int i = 0; i < w.partyCount(); ++i) names.push_back(w.party(i).name());
-				target = h.pickFromList(skill == 0 ? "Heal whom?" : "Cure whom?", names);
+				std::vector<std::pair<int, std::string>> rows;
+				for (int i = 0; i < w.partyCount(); ++i) rows.emplace_back(i, w.party(i).name());
+				do target = h.pickMember(skill == 0 ? "Heal whom?" : "Cure whom?", rows, true);
+				while (target >= w.partyCount());
 			}
 			if (target < 0) return false;
 			d.b[0x146] = uint8_t(target);

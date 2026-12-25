@@ -291,13 +291,16 @@ int main(int argc, char **argv) {
 			if (played) { const Bytes rec = d.serialize(); std::ofstream(std::string(argv[3]) + ".disk1", std::ios::binary).write(reinterpret_cast<const char *>(rec.data()), std::streamsize(rec.size())); }
 			for (int i = 0; i < d.partyCount; ++i) std::printf("  %s prof=%d hp=%d ST=%d\n", d.roster[size_t(i)].name().c_str(), d.roster[size_t(i)].profession(), d.roster[size_t(i)].hp(), d.roster[size_t(i)].attr(0));
 		} else if (cmd == "round" && argc >= 5) {
-			// round <dumpBefore> <dumpAfter> [dumpNext]: dumpNext is taken once the next round's table is built (linear 167C7h).
-			//  play one combat round from a fodemu memory dump of the original taken on entry to
-			// sortCombatants, and compare the result with a dump taken when the round is over (linear 16707h).
+			// round <before> <after> [<next> [<before> <after> [<next>] ...]]: play combat rounds from fodemu memory dumps of the
+			// original and compare. Each <before> is taken on entry to sortCombatants, <after> when the round is over (linear
+			// 16707h) and <next> once the next round's table is built (167C7h). Each round starts from its own dump; only the
+			// experience earned carries over.
 			GameData gd(dir);
 			Disk1 d; std::vector<std::pair<int, Bytes>> maps;
 			if (!loadGame(dir, newestSave(dir), d, maps)) throw std::runtime_error("no save in the game directory");
-			const Bytes before = readFile(argv[3]), after = readFile(argv[4]);
+			uint32_t earned[5] = {};
+			for (int at = 3, round = 1; at + 1 < argc; at += 3, ++round) {
+			const Bytes before = readFile(argv[at]), after = readFile(argv[at + 1]);
 			constexpr size_t kDs = 0x21240;
 			auto word = [](const Bytes &m, size_t at) { return unsigned(m.at(at) | (m.at(at + 1) << 8)); };
 			auto farPtr = [&](size_t at) { return size_t(word(before, at)) + 16 * size_t(word(before, at + 2)); };
@@ -337,7 +340,9 @@ int main(int argc, char **argv) {
 			for (int i = 0; i < 5; ++i) cb.defence[i] = int(word(before, kDs + 0xD48A + 2 * size_t(i)));
 			for (int i = 0; i < 5; ++i) cb.attackCounts[i] = int(word(before, kDs + 0xCFCA + 2 * size_t(i)));
 			cb.maxSpeed = word(before, 0x2EC0A);
+			cb.fireMode = before.at(0x2E442);   // left over from the last attack of the previous round
 			bool fled = false;
+			std::copy(earned, earned + 5, cb.xpAccum);
 			if (!cb.playRound(fled))   // KEH checkPartyWipeAndQuit puts everyone at -65 before quitting
 				for (int i = 0; i < w.partyCount(); ++i) w.party(i).setHp(-65);
 			int diffs = 0;
@@ -363,9 +368,10 @@ int main(int argc, char **argv) {
 				check("disk1", 0, save.data(), kDisk, save.size());
 			}
 			check("rng", 0, w.rng.state(), 0x22A64, 16);
-			std::printf("combatants %u, differences %d\n", count, diffs);
-			if (argc >= 6 && !fled) {
-				const Bytes next = readFile(argv[5]);
+			std::copy(cb.xpAccum, cb.xpAccum + 5, earned);
+			std::printf("round %d: combatants %u, differences %d\n", round, count, diffs);
+			if (at + 2 < argc && !fled) {
+				const Bytes next = readFile(argv[at + 2]);
 				const int n = cb.endRound(false);
 				const unsigned theirs = word(next, kDs + word(before, 0x15390 + 17));
 				diffs = 0;
@@ -395,7 +401,8 @@ int main(int argc, char **argv) {
 						same("table", i, o, kDs + 0xD494 + 12 * size_t(i), 9);
 					}
 				}
-				std::printf("next %d/%u, differences %d\n", n, theirs, diffs);
+				std::printf("round %d: next %d/%u, differences %d\n", round, n, theirs, diffs);
+			}
 			}
 		} else if (cmd == "scriptall") {   // run every cell/monster script of every map once, looking for crashes
 			GameData gd(dir);

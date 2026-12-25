@@ -57,6 +57,7 @@ public:
 	void useCommandInCombat(int slot) override;
 	bool npcMode() const override { return _npcMode; }
 	int pickFromList(const std::string &title, const std::vector<std::string> &items) override;
+	int pickMember(const std::string &title, const std::vector<std::pair<int, std::string>> &rows, bool untilFKey) override;
 	int chooseUseItem(int member, int &slot) override;
 
 	bool movePartyStep(int dir, bool forced = false);                    // KEH movePartyStep; false if the game should end

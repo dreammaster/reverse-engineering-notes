@@ -53,6 +53,10 @@ public:
 	virtual void useCommandInCombat(int /*slot*/) {}           // combat commands 0Ah/0Bh: use skill/item/weapon on the party cell
 	virtual bool npcMode() const { return false; }
 	virtual int pickFromList(const std::string & /*title*/, const std::vector<std::string> & /*items*/) { return -1; }
+	// Lists party members as "F<slot+1>> name" and reads keys: returns the slot of an F key (0-4; it need not be a listed
+	// one), -1 for Esc, or -2 for any other key. With untilFKey other keys are ignored.
+	virtual int pickMember(const std::string & /*title*/, const std::vector<std::pair<int, std::string>> & /*rows*/,
+	                       bool /*untilFKey*/) { return -1; }
 	virtual int chooseUseItem(int /*member*/, int & /*slot*/) { return -1; }   // returns the member index, or -1 to cancel
 };
 

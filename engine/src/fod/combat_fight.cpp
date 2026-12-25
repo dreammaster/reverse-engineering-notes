@@ -242,6 +242,7 @@ void Combat::executeCombatant(size_t idx, bool &fled) {
 			for (int i = 0; i < slot[0xF]; ++i) {
 				const int hp = rd16(slot + 2 + 2 * i);
 				if (hp > 0 && (slot[0xA + i] & 1)) {
+					setupAttack(c);   // KEH does this first: it rolls the dice and changes the fire mode in force
 					_h.print(_w.data.archetypes.enemies().at(slot[0]).name + " reloads.\r\r");
 					slot[0xA + i] &= 0xFE;
 				} else {

@@ -311,7 +311,20 @@ int Game::pickFromList(const std::string &title, const std::vector<std::string> 
 	for (;;) {
 		const int k = readKey();
 		if (k >= '1' && k < '1' + int(std::min<size_t>(items.size(), 9))) return k - '1';
+		if (k >= 0x3B && k <= 0x3F) return shopFKey(k - 0x3B);
 		if (k == 0xFF) return -1;
+	}
+}
+
+int Game::pickMember(const std::string &title, const std::vector<std::pair<int, std::string>> &rows, bool untilFKey) {
+	openDialog();
+	_dialog += title + "\r";
+	for (const auto &r : rows) _dialog += "F" + std::to_string(r.first + 1) + "> " + r.second + "\r";
+	for (;;) {
+		const int k = readKey();
+		if (k >= 0x3B && k <= 0x3F) return k - 0x3B;
+		if (k == 0xFF || _quit) return -1;
+		if (!untilFKey) return -2;
 	}
 }
 
@@ -746,6 +759,14 @@ void Game::lootCell(int x, int y) {
 			names.push_back(std::to_string(g.qty) + (g.item == 1 ? " dollars" : " " + _w.item(g.item).name));
 		}
 		const int pick = pickFromList("You find these items:", names);
+		if (pick <= shopFKey(0)) {   // F1-F5: who takes the next item
+			const int n = shopFKey(0) - pick;
+			if (n < _w.partyCount()) {
+				if (World::conState(_w.party(n)) < 1) member = n;
+				else message(_w.party(n).name() + " is incapacitated.");
+			}
+			continue;
+		}
 		if (pick < 0) break;
 		GroundItem &g = items[here[size_t(pick)]];
 		Member &m = _w.party(member);

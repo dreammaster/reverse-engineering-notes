@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Lockstep combat test: the original KEH.EXE (in fodemu) against the engine (fodrun round).
 
-Each seed makes a random party, walks into a fight in the original, gives random orders, and dumps the original's memory
-on entry to its combat sort. fodrun starts from that dump, plays the round with the same dice, and compares the party,
-enemies, map, save block and random number state with the original's at the end of the round, then again once the next
-round's combatant table is built.
+Each seed makes a random party, walks into a fight in the original and gives random orders for a few rounds, dumping the
+original's memory on entry to each round's combat sort. fodrun starts from each dump, plays the round with the same dice,
+and compares the party, enemies, map, save block and random number state with the original's at the end of the round,
+then again once the next round's combatant table is built.
 
-    python lockstep.py <fod gamedir> <workdir> [first [last]] [--build engine/build/src/fod] [--keep]
+    python lockstep.py <fod gamedir> <workdir> [first [last]] [--rounds 3] [--build engine/build/src/fod] [--keep]
 
 The game directory is only read. A line is printed for every seed that differs, and a summary at the end.
 """
@@ -21,12 +21,18 @@ WEAPONS = {2: ([12], [9], [1]), 4: ([22], [13], [1]), 5: ([20, 19], [18, 5], [2,
            27: ([27], [1], [1]), 28: ([28], [1], [1]), 30: ([31], [35], [1]), 32: ([32], [1], [1]), 37: ([37], [1], [1])}
 # BIOS key words (scan code << 8 | ASCII)
 ESC, SPACE, UP = 0x011B, 0x3920, 0x4800
-KEY = {'1': 0x0231, 'A': 0x1E61, 'B': 0x3062, 'E': 0x1265, 'F': 0x2166, 'G': 0x2267, 'L': 0x266C, 'R': 0x1372,
-       'S': 0x1F73, 'W': 0x1177, 'Y': 0x1579}
+KEY = {'A': 0x1E61, 'B': 0x3062, 'C': 0x2E63, 'D': 0x2064, 'E': 0x1265, 'F': 0x2166, 'G': 0x2267, 'I': 0x1769,
+       'L': 0x266C, 'R': 0x1372, 'S': 0x1F73, 'T': 0x1474, 'U': 0x1675, 'W': 0x1177, 'Y': 0x1579}
+
+
+DIGIT = [0x0231, 0x0332, 0x0433, 0x0534, 0x0635, 0x0736, 0x0837, 0x0938]
+RIGHT, CANTEEN = 0x4D00, 55
+FKEY = [0x3B00, 0x3C00, 0x3D00, 0x3E00, 0x3F00]              # members are picked with F1-F5
 
 
 def make_party(game, work, seed):
-    """Copies the game into work, places the party next to enemies and rolls it. Returns the keys for one round."""
+    """Copies the game into work, places the party next to enemies and rolls it.
+    Returns the random generator and what each member carries."""
     rnd = random.Random(seed)
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(game, work, ignore=shutil.ignore_patterns('*.zip'))
@@ -36,8 +42,8 @@ def make_party(game, work, seed):
     disk[0x12 + disk[0x30]] = where
     proto = bytes(disk[ROSTER:ROSTER + MEMBER])
 
+    party = []
     count = rnd.randint(1, 4)
-    keys, running = [], False
     for k in range(count):
         m = bytearray(proto)
         name = [b'Maya', b'Bo', b'Cid', b'Dee'][k]
@@ -48,76 +54,151 @@ def make_party(game, work, seed):
         for i in range(16):
             m[0x34 + i] = rnd.choice([0, 0, rnd.randint(1, 8)])  # passive skills
             m[0x24 + i] = rnd.choice([0, 0, rnd.randint(1, 8)])  # active skills
-        hp = rnd.choice([999, 999, 60, 20])
+        for i in (0, 4, 0x0B):                                  # doctoring needs some level to be offered at all
+            if m[0x24 + i]:
+                m[0x24 + i] = rnd.randint(8, 20)
+        hp = rnd.choice([999, 999, 999, 60, 20])
         struct.pack_into('<hh', m, 0x44, hp, hp)
+        if k and rnd.random() < 0.15:                           # knocked out, someone to heal
+            struct.pack_into('<h', m, 0x44, -rnd.randint(1, 12))
+        m[0x58] = rnd.choice([0, 0, 0, 1 << rnd.randint(0, 3)])  # poisoned, irradiated, rabid, envenomed
         m[0x62:0x62 + 36] = bytes([0xFF, 0, 0, 0, 0, 0]) * 6
         weapon = rnd.choice(list(WEAPONS) + [None])
         ammo, clips, burst = WEAPONS.get(weapon, ([], [0], [0]))
+        items = []
         if weapon is not None:
-            m[0x62:0x68] = bytes([weapon, 0, clips[0], 0, 0, 0])
+            jammed = 1 if ammo[0] != weapon and rnd.random() < 0.15 else 0
+            items.append([weapon, 0, clips[0], jammed, 0, 0])
             if ammo[0] != weapon:
-                m[0x68:0x6E] = bytes([ammo[0], 0, clips[0], 0, 0, 0])
+                items.append([ammo[0], 0, clips[0], 0, 0, 0])
+        else:
+            jammed = 0
+        items.append([CANTEEN, 0, 0, 0, 0, 0])
+        for i, item in enumerate(items):
+            m[0x62 + 6 * i:0x68 + 6 * i] = bytes(item)
+        m[0x52] = len(items)
         m[0x4A] = 0 if weapon is not None else 0xFF
         disk[ROSTER + k * MEMBER:ROSTER + (k + 1) * MEMBER] = m
-
-        # this member's orders
-        r = rnd.random()
-        if running:
-            continue
-        if k == 0 and r > 0.9:                                   # the whole party runs: get closer or flee
-            keys += [KEY['R'], KEY['G']] if r > 0.95 else [KEY['R'], KEY['F'], UP]
-            running = True
-        elif r > 0.8 and weapon is not None and ammo[0] != weapon:
-            keys.append(KEY['L'])                                # load
-        elif r > 0.72 and weapon is not None:
-            keys += [KEY['W'], KEY['1']]                         # ready bare hands
-        elif r < 0.12:
-            keys.append(KEY['E'])
-        else:
-            keys += [KEY['A'], KEY['1']]                         # attack the first target
-            if weapon is not None and burst[0] > 1:
-                keys.append(KEY[rnd.choice('SBF')])
+        party.append({'weapon': weapon, 'spare': weapon is not None and ammo[0] != weapon,
+                      'burst': burst[0] > 1, 'jammed': jammed, 'items': len(items),
+                      'skills': [i for i in range(16) if m[0x24 + i]],
+                      'hurt': struct.unpack_from('<h', m, 0x44)[0] < 1, 'sick': m[0x58]})
     for k in range(count, 5):
         disk[ROSTER + k * MEMBER] = 0
     disk[0x31] = count
     disk[0x32:0x37] = bytes(range(5))
     for slot in (1, 2, 3):
         open(os.path.join(work, 'DISK%d' % slot), 'wb').write(disk)
-    return keys + [KEY['Y']]
+    return rnd, party
+
+
+def use_order(rnd, m, k, party):
+    """Keys for U)se: an item or a skill picked from the character sheet."""
+    count = len(party)
+    kind = rnd.choice(['drop', 'trade' if count > 1 else 'drop', 'use', 'field', 'skill', 'skill', 'skill'])
+    item = rnd.randrange(m['items'])
+    if kind == 'drop':
+        return [KEY['U'], DIGIT[item], KEY['D']]
+    if kind == 'trade':
+        return [KEY['U'], DIGIT[item], KEY['T'], FKEY[rnd.choice([i for i in range(count) if i != k])]]
+    if kind == 'use':                                            # the canteen, on a neighbouring square
+        return [KEY['U'], DIGIT[m['items'] - 1], KEY['U'], UP]
+    if kind == 'field' or not m['skills']:
+        return [KEY['U'], KEY[rnd.choice('SIDWACL')], UP]
+    n = rnd.randrange(min(8, len(m['skills'])))
+    if 0 in m['skills'] and any(p['hurt'] for p in party):    # someone is down: doctor them
+        n = m['skills'].index(0)
+    keys = [KEY['U'], RIGHT, DIGIT[n]]
+    skill = m['skills'][n]
+    if skill in (0, 4, 0x0B):                                    # whom to treat, and for what
+        wanted = [i for i, p in enumerate(party) if (p['sick'] if skill else p['hurt'])] or list(range(count))
+        keys += [FKEY[rnd.choice(wanted)]] if count > 1 else []
+        keys += [DIGIT[0]] if skill else []
+    elif skill == 0x0E:                                          # stun whom
+        keys += [DIGIT[0]]
+    elif skill != 0x0D:
+        keys += [UP]
+    return keys
+
+
+def orders(rnd, party, first_round):
+    """Keys for one round of orders."""
+    keys = []
+    for k, m in enumerate(party):
+        r = rnd.random()
+        if m['jammed'] and first_round:
+            keys.append(KEY['L'])                                # unjam
+        elif k == 0 and r < 0.04:                                # the whole party runs: get closer or flee
+            keys += [KEY['R'], KEY['G']] if r < 0.02 else [KEY['R'], KEY['F'], UP]
+            break
+        elif r < 0.12:
+            keys.append(KEY['E'])
+        elif r < 0.20 and m['spare']:
+            keys.append(KEY['L'])                                # load
+        elif r < 0.27 and m['weapon'] is not None:
+            keys += [KEY['W'], DIGIT[0]]                         # ready bare hands
+        elif r < 0.50:
+            keys += use_order(rnd, m, k, party)
+        else:
+            keys += [KEY['A'], DIGIT[0]]                         # attack the first target
+            if m['burst']:
+                keys.append(KEY[rnd.choice('SBF')])
+    # an order can be refused (nothing in range, nothing to heal): evade whoever is still waiting, then confirm
+    return keys + [KEY['E']] * len(party) + [KEY['Y']]
 
 
 def run_seed(args, seed):
     work = os.path.abspath(os.path.join(args.work, 'seed%d' % seed))
-    keys = make_party(args.game, work, seed)
+    rnd, party = make_party(args.game, work, seed)
     saves = os.path.join(work, 'emu')
-    before, after, following = (os.path.join(work, n) for n in ('before.mem', 'after.mem', 'next.mem'))
 
     emu = [os.path.join(args.build, 'fodemu'), os.path.join(work, 'FOD.EXE'), work, saves, 'gfx', '3', 'run', '60']
     for _ in range(25):                                          # skip the title screens
         emu += ['key', '%04x' % ESC, 'run', '3']
-    emu += ['key', '%04x' % SPACE, 'run', '20',
-            'bp', '1000:5390', 'bp', '1000:6707']                # sortCombatants, end of round
-    for key in keys:
-        emu += ['key', '%04x' % key, 'run', '30']
-    emu += ['dump', before, 'finish', '60', 'dump', after,
-            'bp', '1000:67C7', 'finish', '60', 'dump', following]  # next table built
+    emu += ['key', '%04x' % SPACE, 'run', '20']
+    # stop on entry to sortCombatants, at the end of a round, and once the next round's table is built
+    emu += ['bp', '1000:5390', 'bp', '1000:6707', 'bp', '1000:67C7']
+    dumps, given = [], []
+    for n in range(args.rounds):
+        keys = orders(rnd, party, n == 0)
+        given.append(' '.join('%04x' % k for k in keys))
+        for key in keys:
+            emu += ['key', '%04x' % key, 'run', '30']
+        names = [os.path.join(work, '%s%d.mem' % (s, n)) for s in ('before', 'after', 'next')]
+        dumps.append(names)
+        emu += ['regs', 'dump', names[0], 'finish', '60', 'regs', 'dump', names[1],
+                'finish', '60', 'regs', 'dump', names[2], 'run', '30']
     log = subprocess.run(emu, capture_output=True, text=True, errors='replace').stdout
-    if log.count(': bp') < 1:
-        return 'seed %d: no fight' % seed, False
+    stops = re.findall(r' IP=([0-9A-F]{4})', log)                # where each dump was taken
+    finished = re.findall(r'^finish: (\w+)', log, re.M)
 
-    cmd = [os.path.join(args.build, 'fodrun'), work, 'round', before, after]
-    if re.findall(r'^finish: (\w+)', log, re.M)[1:] == ['bp']:   # not after a wipe, when the program quits
-        cmd.append(following)
-    run = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
-    found = re.findall(r'^(?:combatants \d+|next -?\d+/\d+), differences (\d+)', run.stdout, re.M)
-    ok = run.returncode == 0 and found and all(n == '0' for n in found)
-    report = 'seed %d: %s' % (seed, ' '.join('%04x' % k for k in keys))
+    files, rounds = [], 0
+    for n, names in enumerate(dumps):
+        at = stops[3 * n:3 * n + 3]
+        ended = finished[2 * n:2 * n + 1]                        # 'exit' when the whole party was wiped out
+        if at[:1] != ['5390'] or (at[1:2] != ['6707'] and ended != ['exit']):
+            break
+        files += names[:2]
+        rounds += 1
+        if at[2:] != ['67C7']:                                   # fled or wiped out
+            break
+        files.append(names[2])
+    if not rounds:
+        return 'seed %d: no fight' % seed, None, 0
+
+    run = subprocess.run([os.path.join(args.build, 'fodrun'), work, 'round'] + files, capture_output=True, text=True,
+                         errors='replace')
+    found = re.findall(r'differences (\d+)', run.stdout)
+    ok = run.returncode == 0 and bool(found) and all(n == '0' for n in found)
+    report = 'seed %d, %d rounds' % (seed, rounds)
     if not ok:
-        report += '\n' + '\n'.join([l for l in run.stdout.splitlines() if l.startswith(('DIFF', 'NEXT'))][:8]
-                                   + run.stderr.splitlines()[-3:])
+        lines = run.stdout.splitlines()
+        bad = [l for l in lines if l.startswith('round') and not l.endswith(' 0')]
+        bad += [l for l in lines if l.startswith(('DIFF', 'NEXT')) and ' rng ' not in l]
+        report += '\n' + '\n'.join(bad[:8] + run.stderr.splitlines()[-3:] + ['orders: ' + g for g in given[:rounds]])
     elif not args.keep:
         shutil.rmtree(work, ignore_errors=True)
-    return report, ok
+    return report, ok, rounds
 
 
 def main():
@@ -126,19 +207,23 @@ def main():
     p.add_argument('work')
     p.add_argument('first', type=int, nargs='?', default=1)
     p.add_argument('last', type=int, nargs='?')
+    p.add_argument('--rounds', type=int, default=3)
     p.add_argument('--build', default='engine/build/src/fod')
     p.add_argument('--keep', action='store_true', help='keep the files of seeds that match')
     args = p.parse_args()
     args.build = os.path.abspath(args.build)
     last = args.last if args.last is not None else args.first
-    good = 0
+    good = fights = total = 0
     for seed in range(args.first, last + 1):
-        report, ok = run_seed(args, seed)
-        good += ok
-        if not ok:
+        report, ok, rounds = run_seed(args, seed)
+        fights += ok is not None
+        good += bool(ok)
+        total += rounds
+        if ok is False:
             print(report, flush=True)
-    print('%d of %d seeds match' % (good, last - args.first + 1))
-    return 0 if good == last - args.first + 1 else 1
+    print('%d of %d fights match (%d rounds, %d seeds without a fight)'
+          % (good, fights, total, last - args.first + 1 - fights))
+    return 0 if good == fights else 1
 
 
 if __name__ == '__main__':
