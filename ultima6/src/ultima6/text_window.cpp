@@ -7,6 +7,7 @@ namespace Ultima6 {
 
 void TextWindow::newLine() {
 	_lines.push_back("");
+	_drawn = 0;
 	if ((int)_lines.size() > maxLines())
 		_lines.erase(_lines.begin());
 }
@@ -15,6 +16,7 @@ bool TextWindow::endLine(const std::string &rest) {
 	if (_paging && _left <= 1) { // the line is not drawn until a key has been pressed: the bottom row is left empty for the mark
 		_held = _lines.back() + "\n" + rest;
 		_lines.back().clear();
+		_drawn = 0;
 		_left = maxLines();
 		_paused = true;
 		return false;
@@ -86,13 +88,16 @@ void TextWindow::putChar(char c) {
 				carry = line.substr(from);
 				line.erase(from == start && space != std::string::npos ? space : from);
 			}
-		} else if (c != ' ' && space != std::string::npos) {
-			carry = line.substr(space + 1);
-			line.erase(space);
-		} else if (c != ' ' && _fresh > 0 && _fresh < line.size()) {
-			// no space on the line: the string being printed moves as a whole ("Move-" and then "shaman", compared with the running original of Savage Empire)
-			carry = line.substr(_fresh);
-			line.erase(_fresh);
+		} else if (c != ' ') {
+			// scroll_put_char (all three games): the split is looked for backwards from the new character, at a space or after a hyphen, but not into what was on the screen at the last input ("with bare
+			// hands-" and then, after the direction's key, "what?"; "Move-" and "shaman"); without one the line is broken where it is full
+			size_t at = line.size();
+			while (at > _drawn && line[at - 1] != '-' && !(at < line.size() && line[at] == ' '))
+				--at;
+			if (at > 0 && at < line.size()) {
+				carry = line.substr(line[at] == ' ' ? at + 1 : at);
+				line.erase(at);
+			}
 		}
 		_fresh = 0;
 		if (!endLine(c == ' ' ? carry : carry + c))

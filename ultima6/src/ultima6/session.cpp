@@ -2336,10 +2336,9 @@ bool Game::handleKeyInner(int key) {
 	if (_pending) {
 		int tx, ty;
 		int cmd = _pending;
-		// Savage Empire's Get, Use, Move, Talk, Look and Attack wait for a direction (Enter is the leader's own square): Escape and the space bar do nothing (every key tried in the running original)
-		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
-			return true;
-		if (_world.game == GameId::Ultima6 && (cmd == 'G' || cmd == 'U' || cmd == 'M') && key != KEY_MOUSE_LEFT && !_mouseMove)
+		// Get, Use and Move wait for a direction in all three games (compared with the running originals): the command's own key or Enter is the member's square, Escape or the space bar take the arrows
+		// away and the next key gives up with "what?"
+		if ((cmd == 'G' || cmd == 'U' || cmd == 'M') && key != KEY_MOUSE_LEFT && !_mouseMove)
 			return directionKey(cmd, key);
 		_pending = 0;
 		const int sx = _mouseMove && key == KEY_ENTER ? _clickTx : x, sy = _mouseMove && key == KEY_ENTER ? _clickTy : y; // (the square clicked, else the member's own)
@@ -2911,26 +2910,17 @@ void Game::drawScreen(Framebuffer &screen) {
 			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
 		scroll.drawCursor(screen, _world.font, _world.game == GameId::MartianDreams ? 0 : _cursorGlyph, (unsigned)_cursorTick / 6 * 2654435761u); // Martian Dreams: a sparkle (glyph 0)
 	}
-	if (_cursor && !_cursorHidden && _world.game != GameId::Ultima6) {
-		// the pointer the originals show on the square that Look, Get and the other commands ask for (a white cross with arrows from SECURSOR.PTR / MDCURSOR.PTR, whose format is not decoded here):
-		// its pixels were read from the frames of both running originals (APPROX 124); '#' black, 'g' grey (7), 'w' white (15)
-		static const char *const CROSS[16] = {".....#####......", ".....wwwww#.....", ".....#gwggg#....", "......#wg##.....", "......#wg#...#..", ".w#...#wg#..#w#.", "#wg###.#g#.##wg#", "#wwwww#.#wwwwwg#",
-		                                      "#wggggg#.#gggwg#", "#wg####w#.###wg#", ".#g#..#wg#....g#", "..#...#wg#....#.", ".....##wg#......", "....#wwwww#.....", ".....#ggggg#....", "......#####....."};
-		for (int py = 0; py < 16; ++py)
-			for (int px = 0; px < 16; ++px) {
-				const char c = CROSS[py][px];
-				if (c != '.')
-					screen.pixels()[(_cy * 16 + py) * Framebuffer::WIDTH + _cx * 16 + px] = (uint8_t)(c == 'w' ? 15 : c == 'g' ? 7 : 0);
-			}
-	} else if (_cursor && !_cursorHidden && !_tabPanel && (_world.game != GameId::Ultima6 || (_cx >= 1 && _cx <= 9 && _cy >= 1 && _cy <= 9))) {
-		Ui::drawTile(screen, _world, 0x16D, _cx * 16, _cy * 16);
-	} else if (_world.game == GameId::Ultima6 && !_cursorHidden && !_tabPanel && (_pending == 'G' || _pending == 'U' || _pending == 'M') && !_inventory) {
-		// Get, Use and Move wait for a direction with the other cross on the member's square (seen in the running original)
+	// the two crosses of the map (tiles of the game's own set, seen in the frames of the running originals): the arrows while Get, Use and Move wait for a direction, the other while a square is chosen
+	const int crossTile = _world.game == GameId::Ultima6 ? 0x16D : _world.game == GameId::SavageEmpire ? 0x17D : 0x109, arrowsTile = crossTile - 1;
+	if (_cursor && !_cursorHidden && !_tabPanel && (_world.game != GameId::Ultima6 || (_cx >= 1 && _cx <= 9 && _cy >= 1 && _cy <= 9))) {
+		const bool arrows = _world.game == GameId::MartianDreams && _pending == 'g'; // (Martian Dreams' Get takes an arrow as the direction)
+		Ui::drawTile(screen, _world, arrows ? arrowsTile : crossTile, _cx * 16, _cy * 16);
+	} else if (!_cursorHidden && !_tabPanel && (_pending == 'G' || _pending == 'U' || _pending == 'M') && !_inventory) {
 		const int k = _world.actorObject(actingActor()), size = z == 0 ? MapData::SURFACE_SIZE : MapData::DUNGEON_SIZE;
 		auto delta = [size](int d) { d = ((d % size) + size) % size; return d > size / 2 ? d - size : d; };
 		const int sx = k >= 0 ? 5 + delta((int)_world.objects[k].x - x) : 5, sy = k >= 0 ? 5 + delta((int)_world.objects[k].y - y) : 5;
 		if (sx >= 0 && sx <= 10 && sy >= 0 && sy <= 10)
-			Ui::drawTile(screen, _world, 0x16C, sx * 16, sy * 16);
+			Ui::drawTile(screen, _world, arrowsTile, sx * 16, sy * 16);
 	}
 }
 

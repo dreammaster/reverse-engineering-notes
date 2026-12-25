@@ -1348,7 +1348,9 @@ int main() {
 		g.log.clear();
 		g.handleKey('u');
 		CHECK(logText(g).find("Use") != std::string::npos);
-		g.handleKey(KEY_ESC);
+		g.handleKey(KEY_ESC); // the arrows are gone ...
+		g.handleKey(KEY_ESC); // ... and the next key gives the command up
+		CHECK(logText(g).find("what?") != std::string::npos);
 		w.deleteObject(map);
 		// the valve (0xDC, recipe 72) and a panel (0x1CA, recipe 45) on a cabinet (0x1C9)
 		int valve = put(w, 0xDC, 0, px + 1, py, 0);

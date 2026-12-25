@@ -57,6 +57,7 @@ public:
 	void resume();
 	/** The game has taken an input (poll_key, read_text_line): the count of lines starts again. */
 	void inputTaken() {
+		_drawn = _lines.back().size(); // what is on the screen while a key is waited for is not moved by the wrapping
 		if (!_paused)
 			_left = maxLines();
 	}
@@ -102,6 +103,7 @@ private:
 	bool endLine(const std::string &rest); // the line is complete: false when it and `rest` have to wait for a key
 	void reset() {
 		_paused = false;
+		_drawn = 0;
 		_held.clear();
 		_left = maxLines();
 	}
@@ -115,6 +117,7 @@ private:
 	int _col, _row, _cols, _rows, _fg, _bg, _alt = 1;
 	bool _bottom = false;
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
+	size_t _drawn = 0; // how much of the last line was on the screen at the last input
 	std::vector<std::string> _lines; // at most _rows
 	bool _paging = false, _paused = false;
 	int _left = 1 << 20;  // lines that may still be completed before a key is wanted (word_48F79)
