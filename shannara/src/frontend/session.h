@@ -78,6 +78,10 @@ public:
 			return false;
 		bool ok = fwrite(&b[0], 1, b.size(), f) == b.size();
 		fclose(f);
+		if (_game->rd32(0xC6048))
+			ok = writeFile(path + ".walk", walkRoute()) && ok;
+		else
+			remove((path + ".walk").c_str());
 		return ok && writeFile(path + ".jnl", _game->saveJournal());
 	}
 	bool loadGame(const std::string &path) {
@@ -92,6 +96,8 @@ public:
 		if (!_game->loadJournal(readFile(path + ".jnl")))
 			_game->loadJournal(_startJournal);      // (a save from before the journal was kept)
 		_ui->stateReplaced();
+		if (_game->rd32(0xC6048))
+			setWalkRoute(readFile(path + ".walk"));
 		return true;
 	}
 	/** Carries out what the menus asked for (Game::hostRequest); false when it was to quit. */
@@ -116,6 +122,24 @@ public:
 	const Legend::MessageFile &messages() const { return _messages; }
 
 private:
+	// A walk the game makes by itself over the overland map: its waypoints (words at 0xCFC74 and 0xCFCEC, then the one being walked to) are not in the
+	// original's save format, though the fact that it is walking is, so they go beside the save like the journal
+	std::vector<byte> walkRoute() {
+		std::vector<byte> r;
+		for (uint32_t a = 0xCFC74; a < 0xCFD64; a++)
+			r.push_back((byte)_game->rd8(a));
+		for (uint32_t a : {0xD02A2u, 0xD02A3u, 0xD02A4u, 0xD02A5u})
+			r.push_back((byte)_game->rd8(a));
+		return r;
+	}
+	void setWalkRoute(const std::vector<byte> &r) {
+		if (r.size() != 0xF4)
+			return;
+		for (uint32_t i = 0; i < 0xF0; i++)
+			_game->wr8(0xCFC74 + i, r[i]);
+		for (uint32_t i = 0; i < 4; i++)
+			_game->wr8(0xD02A2 + i, r[0xF0 + i]);
+	}
 	static bool writeFile(const std::string &path, const std::vector<byte> &data) {
 		FILE *f = fopen(path.c_str(), "wb");
 		if (!f)
