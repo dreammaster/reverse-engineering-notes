@@ -182,7 +182,7 @@ public:
 	uint32_t object_clear_attr(uint32_t eax, uint32_t edx, uint32_t ) { _world.clearAttr((int16_t)eax, (int16_t)edx); return eax; }
 	uint32_t object_parent_is(uint32_t eax, uint32_t edx, uint32_t ) { return _world.location((int16_t)eax) == (int16_t)edx ? 1 : 0; }
 	uint32_t object_is_within(uint32_t eax, uint32_t edx, uint32_t ) { return _world.isWithin((int16_t)eax, (int16_t)edx) ? 1 : 0; }
-	uint32_t object_move_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { _world.move((int16_t)eax, (int16_t)edx, (int)ebx); return eax; }
+	uint32_t object_move_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { _world.move((int16_t)eax, (int16_t)edx, (int)ebx); if (rd16(0xA7E54) == (eax & 0xFFFF)) wr16(0xA7E54, 0); return eax; }   // (what moves leaves the hand: sub_10F70)
 	uint32_t run_command_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { return (uint32_t)command((int)eax, (int16_t)edx, (int16_t)ebx); }
 	uint32_t call_object_handler_(uint32_t eax, uint32_t edx, uint32_t ) { return (uint32_t)callObjectHandler((int16_t)eax, (int)edx); }
 	uint32_t object_carrier_(uint32_t eax, uint32_t ) { return (uint32_t)carrier((int16_t)eax); }
