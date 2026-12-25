@@ -44,8 +44,18 @@ int Game::mdTake(int idx, int actor, int location) {
 void Game::mdGet(int tx, int ty) {
 	int actor = actingActor();
 	int pick = seTargetAt(tx, ty); // the cursor's target (sub_188F1, with the spill of wide and tall tiles); a person is replaced by the top thing on his square (top_thing_on_square)
-	if (pick >= 0 && _world.objects[pick].actor >= 0)
-		pick = mdThingAt(_world.objects[pick].x, _world.objects[pick].y);
+	if (pick >= 0 && _world.objects[pick].actor >= 0) { // top_thing_on_square goes through object_next_at, so what spills over the square counts too
+		std::vector<int> own;
+		seChain(_world.objects[pick].x, _world.objects[pick].y, own);
+		pick = -1;
+		for (int k : own) {
+			const World::Obj &thing = _world.objects[k];
+			if (thing.actor >= 0 || thing.invisible() || (_world.flags.flags3[(_world.baseTile.firstTile[thing.type] + thing.frame) & (TileFlags::TILES - 1)] & 0x10))
+				continue;
+			pick = k;
+			break;
+		}
+	}
 	auto end = [&]() { prompt(); };
 	if (pick < 0 || carriedObject(_world.objects[pick])) {
 		message("nothing!\n");

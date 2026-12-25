@@ -76,7 +76,7 @@ int main() {
 	{
 		::Ultima6::Ultima6::ViewGrid v;
 		::Ultima6::Ultima6::ViewBuilder(w).build(390, 49, 0, 7, v);
-		CHECK(v.hideThings[5][8]);
+		CHECK(v.unseenBeside[5][8]);
 	}
 
 	Game g(w);

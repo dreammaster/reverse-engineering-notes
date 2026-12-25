@@ -81,7 +81,7 @@ int main() {
 	bool ok = true;
 	for (int r = 0; r < ViewGrid::CELLS; ++r)
 		for (int c = 0; c < ViewGrid::CELLS; ++c)
-			ok = ok && view.light[r][c] == 4 && !view.hideThings[r][c] && view.tile[r][c] == (w.map.tile(0, 295 + c, 305 + r));
+			ok = ok && view.light[r][c] == 4 && !view.unseenBeside[r][c] && view.tile[r][c] == (w.map.tile(0, 295 + c, 305 + r));
 	CHECK(ok);
 	// the crystal ball hurts a dull user (sub_323F1: a roll of 1-30 below half of 45 less the intelligence) and shows the questions to a clever one
 	int ball = w.addToInventory(1, 0x9B, 0, 1);

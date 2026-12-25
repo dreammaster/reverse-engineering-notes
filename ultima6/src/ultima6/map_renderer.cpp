@@ -268,7 +268,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 	// 1CE97-1CF8E: a wall that has an unseen square east or south of it does not show what is on it, then the shade of a square that is lit 1 to 3
 	for (int cy = 0; cy < CELLS; ++cy)
 		for (int cx = 0; cx < CELLS; ++cx) {
-			if (view.hideThings[cy][cx]) {
+			if (view.unseenBeside[cy][cx] && (fl.flags1[terrain[cy][cx] & 0x7FF & (TileFlags::TILES - 1)] & 4)) {
 				nodes -= (int)chain[cy][cx].size();
 				chain[cy][cx].clear();
 			}
@@ -384,7 +384,7 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 						// sub_1C93C: nothing is put on a square that is not seen, nor on a dark one unless it is a warm thing and the party sees by infravision; sub_1CB82 takes
 						// the things off a wall that is not seen from the east or the south
 						int t = view->tile[cy][cx];
-						if (t == ViewGrid::UNSEEN || view->hideThings[cy][cx])
+						if (t == ViewGrid::UNSEEN || (view->unseenBeside[cy][cx] && (_world.flags.flags1[t & (TileSet::COUNT - 1)] & 4)))
 							continue;
 						if (t == view->dark && !(infravision && (_world.flags.flags3[tile & (TileSet::COUNT - 1)] & 1)))
 							continue;

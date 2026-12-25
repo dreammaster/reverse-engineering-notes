@@ -24,7 +24,7 @@ struct ViewGrid {
 	uint16_t dark = DARK; // darkTile() of the world the view was built of
 	uint16_t tile[CELLS][CELLS]; // what the terrain looks like: UNSEEN (black, nothing on it is drawn), DARK (seen, but black unless something warm stands there), else a tile
 	uint8_t light[CELLS][CELLS]; // the light on the square: 0 dark, 1 to 3 shaded (the overlay tile 0x1BC + n), 4 and over bright
-	bool hideThings[CELLS][CELLS]; // a wall whose east or south neighbour is not seen: what stands on it is not drawn
+	bool unseenBeside[CELLS][CELLS]; // the east or south neighbour (the spin-offs: or south-east) is not seen: if the square's terrain, as the things on it leave it, is a wall, what stands on it is not drawn
 };
 
 class ViewBuilder {

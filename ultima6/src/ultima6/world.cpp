@@ -286,7 +286,8 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 		std::reverse(_byPosition.begin() + a, _byPosition.begin() + b);
 		// the people are on top of what lies on their square when a game is loaded (the original's actors are the objects 0-255 and are put on their squares last, in front of the chain:
 		// the party in the throne room stands on the carpet, not under it; found by comparing with the original run, docs/original_comparison.md)
-		std::stable_partition(_byPosition.begin() + a, _byPosition.begin() + b, [this](const std::pair<uint32_t, int> &e) { return objects[e.second].actor < 0; });
+		auto people = std::stable_partition(_byPosition.begin() + a, _byPosition.begin() + b, [this](const std::pair<uint32_t, int> &e) { return objects[e.second].actor < 0; });
+		std::reverse(people, _byPosition.begin() + b); // (of people on one square the highest numbered was put there last: seen on a stacked party in the running originals)
 		a = b;
 	}
 	return true;

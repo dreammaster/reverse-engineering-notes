@@ -117,7 +117,7 @@ void ViewBuilder::buildAll(int px, int py, int pz, ViewGrid &out) {
 		for (int c = 0; c < ViewGrid::CELLS; ++c) {
 			out.tile[r][c] = (uint16_t)_world.map.tile(pz, (px - 5 + c) & mapMask, (py - 5 + r) & mapMask);
 			out.light[r][c] = 4;
-			out.hideThings[r][c] = false;
+			out.unseenBeside[r][c] = false;
 		}
 }
 
@@ -289,12 +289,11 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 		}
 	}
 	// sub_1CB82 1CE97-1CF8E: a wall that has an unseen square to its east or south does not show what is on it; Savage Empire (sub_1DB47) and Martian Dreams (sub_2EEA8) ask for the
-	// square to the south-east too
+	// square to the south-east too. The wall is asked for when the things have been put (MapRenderer::drawU6View): one with flags3 0x20 becomes the square's terrain
 	for (int r = 0; r < ViewGrid::CELLS; ++r)
 		for (int c = 0; c < ViewGrid::CELLS; ++c) {
 			int idx = (_oy + r) * WIDTH + _ox + c;
-			bool wall = fl.flags1[out.tile[r][c] & (TileFlags::TILES - 1)] & 4;
-			out.hideThings[r][c] = wall && (!(_flags[idx + 1] & 0x80) || !(_flags[idx + 40] & 0x80) || (_world.game != GameId::Ultima6 && !(_flags[idx + 41] & 0x80)));
+			out.unseenBeside[r][c] = (!(_flags[idx + 1] & 0x80) || !(_flags[idx + 40] & 0x80) || (_world.game != GameId::Ultima6 && !(_flags[idx + 41] & 0x80)));
 		}
 }
 

@@ -629,7 +629,7 @@ bool Game::step(int dir) {
 	y = ny;
 	_world.moveObject(_leaderObject, x, y, z);
 	_actors.face(_world.actors.partyRoster[_solo >= 0 ? _solo : 0], dir, true);
-	if (_world.game != GameId::Ultima6) { // the step leaves its direction in the movement flags of the stepper, by which the followers take their places (they do not change when it sits down on a chair)
+	{ // the step leaves its direction in the movement flags of the stepper, by which the followers take their places (they do not change when it sits down on a chair)
 		uint8_t &mf = _world.actors.movementFlags[_world.actors.partyRoster[_solo >= 0 ? _solo : 0]];
 		mf = (uint8_t)((mf & ~7) | dir);
 	}
