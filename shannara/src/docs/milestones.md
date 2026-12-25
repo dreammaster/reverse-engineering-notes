@@ -207,3 +207,8 @@ keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinf
 **Choices inside a cutscene.** The vision after the mirror breaks asks twice which way to go (forward or back, then left or right). The original waits for a click on the video (`sub_286C8`); translated, it waited for ever and the placeholder budget silently abandoned the command, leaving the room dark. It is now hand written and calls `Game::cutChoice`: the front end plays what was recorded so far, holds the last frame (`Interface::cutHold`) and takes a click on it or an arrow key. The budget now says on stderr when it abandons a command. The pointer shapes over the choices are not done. Needs `SHANNARA_VIDEOS` to show anything.
 
 **Who does a command.** As in the original, a click on a member's portrait with nothing picked names who acts ("Shella, Climb the oak tree"); a second click on a portrait picks the member as the thing acted on (to look at or talk to). A click on nothing drops the choice. Without it Shella could only act with things she carried, and Jak is too heavy for the mistletoe's branch.
+
+## To check further
+
+- Pouring oil or wine on the Arborlon clay prints a garbled sentence. The translated handler (objh 021, verb 49) pushes the three words in an order the game string does not expect, so it looks like the original's own bug; confirm on the original.
+- The narration after filling the cooking pot with clay shows a compass picture inside an otherwise empty portrait frame. Not compared with the original; it may be a fault in the dialog display here.
