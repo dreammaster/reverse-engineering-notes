@@ -27,6 +27,9 @@ public:
 	}
 	void stop() override { _player.stop(); }
 	bool playing() override { return _player.playing(); }
+	void setVolume(int v) override { if (_volume) _volume(v); }
+	/** How the front end's synthesizer is turned up or down (0..10). */
+	void setVolumeControl(const std::function<void(int)> &f) { _volume = f; }
 	int lastTrack() const { return _last; }
 	size_t trackCount() const { return _mus.trackCount(); }
 	/** Time passes (and the game's waiting tune may start). */
@@ -39,6 +42,7 @@ private:
 	MusFile _mus;
 	Legend::XmidiPlayer _player;
 	int _last = 0;
+	std::function<void(int)> _volume;
 };
 
 } // namespace Shannara

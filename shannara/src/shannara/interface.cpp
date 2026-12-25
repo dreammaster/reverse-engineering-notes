@@ -751,8 +751,6 @@ void Interface::refreshRoom() {
 }
 
 void Interface::enterRoom() {
-	// the disk menu leaves out the entries whose bit is set here; the Music/Voice dialog is not written yet (the translated one waits for input forever)
-	_game.wr16(0xC26F0, _game.rd16(0xC26F0) | 0x10);
 	_menuObj = 0;
 	_canvasDirty = true;
 	bool live = _game.liveRoomRefresh;
@@ -1088,9 +1086,9 @@ void Interface::cutNext() {
 			_cutSound = e.a;
 			if (_game.sound) {
 				if (e.kind == Game::CutEvent::Voice)
-					_game.sound->playVoice(e.a);
+					_game.voice(e.a);
 				else
-					_game.sound->playSound(e.a, e.b);
+					_game.effect(e.a, e.b);
 			}
 			_cutWait = 1500;                            // (without a front end that tells when it ends: a fixed time)
 			return;

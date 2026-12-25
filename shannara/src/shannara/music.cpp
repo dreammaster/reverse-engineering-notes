@@ -106,7 +106,7 @@ uint32_t Game::play_music_entry_(uint32_t eax, uint32_t edx, uint32_t) {
 	}
 	wr8(elem + 2, rd8(elem + 2) | 2);
 	wr32(rec + 24, elem);
-	if (music)
+	if (music && musicOn)
 		music->play((int16_t)rd16(elem));
 	return (uint32_t)(int32_t)(int16_t)rd16(rec + 16);
 }
@@ -125,8 +125,56 @@ uint32_t Game::set_room_music_(uint32_t eax, uint32_t) {
 	return eax;
 }
 
+// options_dialog?: the original draws its own window with switches for music, sound and voice and a volume bar; here the same settings are a box of buttons.
+uint32_t Game::options_dialog_(uint32_t) {
+	const bool wasMusic = musicOn, wasSound = soundOn, wasVoice = voiceOn;
+	const int wasVolume = musicVolume;
+	bool keep = false;
+	while (chooser) {
+		std::vector<std::string> items;
+		items.push_back(std::string("Music: ") + (musicOn ? "on" : "off"));
+		items.push_back(std::string("Sound: ") + (soundOn ? "on" : "off"));
+		items.push_back(std::string("Voice: ") + (voiceOn ? "on" : "off"));
+		items.push_back("Music volume: " + std::to_string(musicVolume));
+		items.push_back("Ok");
+		items.push_back("Cancel");
+		const int k = chooser("Music/Voice", items);
+		if (k == 1)
+			musicOn = !musicOn;
+		else if (k == 2)
+			soundOn = !soundOn;
+		else if (k == 3)
+			voiceOn = !voiceOn;
+		else if (k == 4)
+			musicVolume = musicVolume % 10 + 1;
+		else {
+			keep = k == 5;
+			break;
+		}
+		if (music)
+			music->setVolume(musicVolume);
+	}
+	if (!keep) {
+		musicOn = wasMusic;
+		soundOn = wasSound;
+		voiceOn = wasVoice;
+		musicVolume = wasVolume;
+	}
+	if (music)
+		music->setVolume(musicVolume);
+	if (!soundOn && wasSound && sound)
+		sound->stopSound(-1);
+	if (music && !musicOn) {
+		music->stop();
+		wr32(kPlaying, 0);
+		wr32(kWaiting, 0);
+	} else if (music && !wasMusic)
+		set_room_music_((uint32_t)currentRoom(), 0);
+	return 0;
+}
+
 void Game::musicTick() {
-	if (!music)
+	if (!music || !musicOn)
 		return;
 	uint32_t cur = musicRecord((int32_t)rd32(kPlaying));
 	if (cur && !music->playing()) {

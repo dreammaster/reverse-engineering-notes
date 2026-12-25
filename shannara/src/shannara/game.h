@@ -307,6 +307,7 @@ public:
 		virtual void play(int track) = 0;
 		virtual void stop() = 0;
 		virtual bool playing() = 0;
+		virtual void setVolume(int) {}                        // 0..10
 	};
 	MusicHost *music = nullptr;
 	uint32_t _musicRand = 12345;
@@ -320,8 +321,14 @@ public:
 		virtual void playVoice(int id) = 0;
 	};
 	SoundHost *sound = nullptr;
-	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Sound, "", (int16_t)eax, (int)edx); else if (sound) sound->playSound((int16_t)eax, (int)edx); return 0; }
-	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Voice, "", (uint16_t)eax, 0); else if (sound) sound->playVoice((uint16_t)eax); return 0; }
+	/** The player's choices in the Music/Voice dialog of the disk menu (options_dialog?, see music.cpp). */
+	bool musicOn = true, soundOn = true, voiceOn = true;
+	int musicVolume = 10;                                    // 0..10
+	void effect(int id, int loops) { if (soundOn && sound) sound->playSound(id, loops); }
+	void voice(int id) { if (voiceOn && sound) sound->playVoice(id); }
+	uint32_t options_dialog_(uint32_t argp = 0);
+	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Sound, "", (int16_t)eax, (int)edx); else effect((int16_t)eax, (int)edx); return 0; }
+	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Voice, "", (uint16_t)eax, 0); else voice((uint16_t)eax); return 0; }
 	uint32_t stop_sound(uint32_t eax, uint32_t) { if (!cutRecording && sound) sound->stopSound((int16_t)eax); return 0; }
 	uint32_t sub_77AE4(uint32_t eax, uint32_t) { return !cutRecording && sound && sound->soundPlaying((int16_t)eax) ? 1 : 0; }
 	uint32_t update_music_volume(uint32_t eax, uint32_t edx, uint32_t) { if (sound) sound->setSoundVolume((int16_t)eax, (int)edx); return 0; }
@@ -489,6 +496,7 @@ public:
 #define HAVE_sub_77AE4
 #define HAVE_update_music_volume
 #define HAVE_play_music_entry_
+#define HAVE_options_dialog_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_
 #define HAVE_sub_750A8

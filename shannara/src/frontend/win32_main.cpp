@@ -189,7 +189,7 @@ static int converseOnWindow(HWND hwnd, const std::vector<Shannara::Game::Dialog>
 		if (!g_session.ui().renderDialogLine(s, lines[i]))
 			continue;
 		if (g_session.game().sound && !lines[i].narration)
-			g_session.game().sound->playVoice((int)lines[i].voice);
+			g_session.game().voice((int)lines[i].voice);
 		show(hwnd, s);
 		UpdateWindow(hwnd);
 		modal([](const MSG &) { return 1; });
@@ -240,7 +240,7 @@ public:
 			if (!g_session.ui().renderDialogLine(s, lines[i]))
 				continue;
 			if (g_session.game().sound)
-				g_session.game().sound->playVoice((int)lines[i].voice);
+				g_session.game().voice((int)lines[i].voice);
 			show(hwnd, s);
 			UpdateWindow(hwnd);
 			modal([](const MSG &) { return 1; });
@@ -361,6 +361,7 @@ int main(int argc, char **argv) {
 	}
 	if (!getenv("SHANNARA_NOMUSIC") && midiOutOpen(&g_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR)       // the music: XMIDI through the system's General MIDI synthesizer
 		g_session.music().setSink([](uint32 m) { midiOutShortMsg(g_midi, m); });
+	g_session.music().setVolumeControl([](int v) { if (g_midi) midiOutSetVolume(g_midi, (DWORD)(v * 0xFFFF / 10) * 0x10001u); });
 	if (argc > 3 && !getenv("SHANNARA_NOSOUND")) {                 // the third argument: the folder with the numbered MP3 files
 		g_sound.dir = argv[3];
 		g_session.game().sound = &g_sound;
