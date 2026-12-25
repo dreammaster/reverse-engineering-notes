@@ -111,10 +111,23 @@ public:
 	bool serveRequest(const std::string &savePath) {
 		const Shannara::Game::HostRequest r = _game->hostRequest;
 		_game->hostRequest = Shannara::Game::kNoRequest;
-		if (r == Shannara::Game::kSave)
-			saveGame(savePath);
-		else if (r == Shannara::Game::kRestore)
-			loadGame(savePath);
+		if (r == Shannara::Game::kSave || r == Shannara::Game::kRestore) {
+			const bool save = r == Shannara::Game::kSave;
+			const int slot = chooseSlot(savePath, save);
+			if (slot < 0)
+				return true;
+			_slot = slot;
+			const std::string path = slotPath(savePath, slot);
+			if (!save)
+				loadGame(path);
+			else if (saveGame(path)) {
+				std::string name = _game->po(1, _game->currentRoom());
+				name.erase(0, name.find_first_not_of(' '));
+				if (!name.empty())
+					name[0] = (char)toupper((unsigned char)name[0]);
+				writeFile(path + ".name", std::vector<byte>(name.begin(), name.end()));
+			}
+		}
 		else if (r == Shannara::Game::kRestart && _state.load(_start)) {
 			_game->loadJournal(_startJournal);
 			_ui->stateReplaced();
@@ -123,6 +136,8 @@ public:
 			_ui->undoLast();
 		return r != Shannara::Game::kQuit;
 	}
+	/** The save slot used last (the quick load key takes it). */
+	std::string lastSlot(const std::string &savePath) const { return slotPath(savePath, _slot); }
 	Shannara::Music &music() { return _music; }
 	/** Time passes for the music. */
 	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }
@@ -146,6 +161,23 @@ private:
 			_game->wr8(0xCFC74 + i, r[i]);
 		for (uint32_t i = 0; i < 4; i++)
 			_game->wr8(0xD02A2 + i, r[0xF0 + i]);
+	}
+	// The save slots: the first is the file itself, the others have a number after it; beside each, PATH.name holds the place it was saved in
+	static const int kSlots = 8;
+	static std::string slotPath(const std::string &savePath, int slot) { return slot ? savePath + "." + std::to_string(slot + 1) : savePath; }
+	int chooseSlot(const std::string &savePath, bool save) {
+		if (!_game->chooser)
+			return 0;
+		std::vector<std::string> items;
+		for (int i = 0; i < kSlots; i++) {
+			const std::string path = slotPath(savePath, i);
+			const std::vector<byte> name = readFile(path + ".name");
+			std::string label = name.empty() ? (readFile(path).empty() ? "(empty)" : "Saved game") : std::string(name.begin(), name.end());
+			items.push_back(std::to_string(i + 1) + ". " + label);
+		}
+		items.push_back("Cancel");
+		const int k = _game->chooser(save ? "Save" : "Restore", items);
+		return k >= 1 && k <= kSlots ? k - 1 : -1;
 	}
 	static bool writeFile(const std::string &path, const std::vector<byte> &data) {
 		FILE *f = fopen(path.c_str(), "wb");
@@ -178,6 +210,7 @@ private:
 		return s._rgn[n].get();
 	}
 	static GameSession *_self;
+	int _slot = 0;
 	Common::GameFiles _files, _picFiles, _vidFiles;
 	Common::Bytes _objDat, _start, _undo;
 	std::vector<byte> _startJournal, _undoJournal;

@@ -321,7 +321,7 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		if (wp == VK_F1 || wp == VK_F5 || wp == VK_F6) {      // help, quick save, quick load (the original's keys)
 			g_session.ui().keyPressed(wp == VK_F1 ? 0x13B : wp == VK_F5 ? 0x13F : 0x140);
 			serve(hwnd);
-		} else if (wp == VK_F9 && g_session.loadGame("shannara.sav"))
+		} else if (wp == VK_F9 && g_session.loadGame(g_session.lastSlot("shannara.sav")))
 			redraw(hwnd);
 		return 0;
 	case WM_CHAR:                               // H / ? help, Q / Esc quit, S save, R restore
