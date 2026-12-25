@@ -941,7 +941,9 @@ void Interface::syncAnimations() {
 void Interface::mapStep(const std::function<void()> &step) {
 	runRoutine(step);
 	_menuWords.clear();
-	if (dialogActive())                  // someone speaks: the walk stops (a blocked step would otherwise repeat its warning before anything could be clicked)
+	// someone speaks: the walk stops (a blocked step would otherwise repeat its warning before anything could be clicked). Not a walk the game makes by
+	// itself (dword 0xC6048, clicks ignored: stopping it would leave the party unable to move): that one goes on when the talk is over
+	if (dialogActive() && !_game.rd32(0xC6048))
 		_game.wr16(0xC6044, 0);
 }
 

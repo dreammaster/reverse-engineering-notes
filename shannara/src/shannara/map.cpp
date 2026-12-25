@@ -84,6 +84,10 @@ void Game::countPicRegions() {
 
 uint32_t Game::send_event_code_(uint32_t eax, uint32_t, uint32_t, uint32_t) {
 	mapEvent(eax, 0);
+	// opening the map's window (event 0x10) is followed by its first redraw (0x40), which lays the map out: a route the game walks by itself is made of
+	// the map's regions and is set up straight after (sub_69F8C)
+	if (eax == 0x10)
+		mapEvent(0x40, 0);
 	return 0;
 }
 
