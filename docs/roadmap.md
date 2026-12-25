@@ -43,13 +43,13 @@ as probably right until confirmed.
       Win32 front-end and headless test tool.
 - [x] Combat screen and command menu (checked against KEH; see [engine-status.md](engine-status.md) for what was not).
 - [ ] Blast-weapon party attacks.
-- [ ] Animated welcome portrait in the party creator.
+- [x] Party creator screens and new-game record (checked against FOD.EXE).
 - [ ] CGA, Tandy and EGA video modes (CGA exists only in `FOD.EXE`; see
       [engine-status.md](engine-status.md)).
 - [x] Conversation screen layout (name under the portrait, party status window).
 - [x] Shop and service screens (checked against KEH; long lists, F-key switching and long messages unchecked).
 - [ ] Screen-by-screen comparison with the original using `fodemu`: started;
-      the VGA start screen, first steps, first conversation, shops, combat menus and character sheet match.
+      the VGA start screen, first steps, first conversation, shops, combat menus, character sheet and party creator match.
 
 ## 3. Wasteland 1 analysis
 

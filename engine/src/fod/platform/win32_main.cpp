@@ -44,6 +44,8 @@ public:
 		}
 	}
 
+	void textInput(bool on) override { _text = on; }
+
 	bool delay(int ms) override {
 		const ULONGLONG end = GetTickCount64() + ULONGLONG(ms);
 		MSG msg;
@@ -107,7 +109,8 @@ private:
 			case VK_LEFT: k = 0xFB; break;
 			case VK_RIGHT: k = 0xFA; break;
 			case VK_ESCAPE: k = 0xFF; break;
-			case VK_RETURN: case VK_SPACE: k = 0xFE; break;
+			case VK_RETURN: k = 0xFE; break;
+			case VK_SPACE: if (!self->_text) k = 0xFE; break;   // in a name it is a character (WM_CHAR)
 			case VK_F1: case VK_F2: case VK_F3: case VK_F4: case VK_F5: k = 0x3B + int(wp - VK_F1); break;
 			default: break;
 			}
@@ -116,7 +119,8 @@ private:
 		}
 		case WM_CHAR: {
 			const int c = int(wp);
-			if (c >= 'a' && c <= 'z') self->_keys.push_back(c - 32);
+			if (self->_text && c >= ' ' && c < 127) self->_keys.push_back(c);
+			else if (c >= 'a' && c <= 'z') self->_keys.push_back(c - 32);
 			else if (c >= '0' && c <= '9') self->_keys.push_back(c);
 			else if (c >= 'A' && c <= 'Z') self->_keys.push_back(c);
 			else if (c == 8) self->_keys.push_back(8);
@@ -156,6 +160,7 @@ private:
 	std::vector<uint8_t> _wav;
 	HWND _hwnd = nullptr;
 	bool _closed = false;
+	bool _text = false;
 	std::deque<int> _keys;
 	std::vector<uint32_t> _bits;
 };

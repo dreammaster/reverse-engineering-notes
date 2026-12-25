@@ -19,6 +19,7 @@
 #include "fod/savegame.h"
 #include "texthost.h"
 #include <cstdio>
+#include <fstream>
 #include <set>
 #include <iostream>
 
@@ -275,6 +276,7 @@ int main(int argc, char **argv) {
 			const bool played = runPartyCreator(gd, assets, plat, d);
 			(plat.snapped ? plat.snap : plat.last).toImage().writePng(argv[3]);
 			std::printf("played=%d party=%d\n", played, d.partyCount);
+			if (played) { const Bytes rec = d.serialize(); std::ofstream(std::string(argv[3]) + ".disk1", std::ios::binary).write(reinterpret_cast<const char *>(rec.data()), std::streamsize(rec.size())); }
 			for (int i = 0; i < d.partyCount; ++i) std::printf("  %s prof=%d hp=%d ST=%d\n", d.roster[size_t(i)].name().c_str(), d.roster[size_t(i)].profession(), d.roster[size_t(i)].hp(), d.roster[size_t(i)].attr(0));
 		} else if (cmd == "scriptall") {   // run every cell/monster script of every map once, looking for crashes
 			GameData gd(dir);

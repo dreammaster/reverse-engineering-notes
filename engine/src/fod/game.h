@@ -16,6 +16,8 @@ public:
 	virtual int waitKey() = 0;                      // KEH key codes (see vm.h); returns -1 when the window closes
 	virtual int waitKeyTimeout(int /*ms*/) { return waitKey(); }   // -2 when the time ran out with no key
 	virtual void present(const Screen &s) = 0;
+	// While on, waitKey reports printable characters as typed (case and space kept), for name entry.
+	virtual void textInput(bool /*on*/) {}
 	// Lets time pass while messages scroll; false when the window closes. Headless front-ends return at once.
 	virtual bool delay(int /*ms*/) { return true; }
 	virtual void playPcm(const std::vector<int16_t> & /*samples*/, int /*rate*/) {}   // fire-and-forget sound effect

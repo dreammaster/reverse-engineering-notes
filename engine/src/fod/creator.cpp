@@ -2,6 +2,7 @@
 #include <memory>
 #include "fod/creator.h"
 #include "fod/lzss.h"
+#include "fod/screen.h"
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
@@ -57,7 +58,7 @@ public:
 				if (count == 0) { notice("There's no one to remove!"); continue; }
 				current = removeMember(current);
 			} else if (k == 'E' || (k >= 0x3B && k <= 0x3D)) {
-				if (k >= 0x3B) { if (k - 0x3B >= count) continue; current = k - 0x3B; }
+				if (k != 'E') { if (k - 0x3B >= count) continue; current = k - 0x3B; }
 				if (count == 0) { notice("There's no one to edit!"); continue; }
 				if (!editMember(current)) return false;
 			} else if (k == 'P') {
@@ -109,17 +110,21 @@ private:
 	void drawParty(int highlight, bool showHighlight) {
 		for (int i = 0; i < _disk.partyCount; ++i) {
 			const Member &m = _disk.roster[size_t(i)];
-			winWrite(_s, _a, kParty, 0, i, fmt("F%1d>", i + 1), showHighlight && highlight == i);
+			partyText(0, i, fmt("F%1d>", i + 1), showHighlight && highlight == i);
 			const Profession &pr = _d.archetypes.professions().at(m.profession());
-			winWrite(_s, _a, kParty, 3, i, fmt("%-16.16s - %-16.16s", m.name().c_str(), pr.name.c_str()));
+			partyText(3, i, fmt("%-16.16s - %-16.16s", m.name().c_str(), pr.name.c_str()));
 		}
+	}
+
+	void partyText(int x, int y, const std::string &text, bool inverse = false) {
+		drawTextAt(_s, _a, (kParty.x0 + x) * 8, (kParty.y0 + y) * 8 + 4, text, inverse);
 	}
 
 	void drawEdit(int member, int hilite) {
 		const Member &m = _disk.roster[size_t(member)];
 		const auto &profs = _d.archetypes.professions();
 		for (int i = 0; i < 5 && i < int(profs.size()); ++i) winWrite(_s, _a, kMain, 0, 1 + i, fmt("%1d)%-13.13s", i + 1, profs[size_t(i)].name.c_str()));
-		winWrite(_s, _a, kMain, 19, 0, "Attribute Pts: <-");
+		drawTextAt(_s, _a, (kMain.x0 + 19) * 8, kMain.y0 * 8 + 4, "Attribute Pts: <-");
 		static const char *kLabel[7] = {"ST:", "IQ:", "DX:", "WP:", "AP:", "CH:", "LK:"};
 		static const int kX[7] = {21, 21, 21, 21, 30, 30, 30}, kY[7] = {2, 3, 4, 5, 2, 3, 4};
 		for (int i = 0; i < 7; ++i) {
@@ -130,7 +135,7 @@ private:
 		static const char *kSex[4] = {"Other", "Male", "Female", "Other"};
 		winWrite(_s, _a, kMain, 34, 5, kSex[m.b[0x50] & 3], hilite == 7);
 		winWrite(_s, _a, kSkills, 6, 11, fmt("Con:%d", m.hp()));
-		winWrite(_s, _a, kMain, 36, 0, fmt("%2.2d->", m.b[0x23]));
+		drawTextAt(_s, _a, (kMain.x0 + 36) * 8, kMain.y0 * 8 + 4, fmt("%2.2d->", m.b[0x23]));
 	}
 
 	// KEH drawWelcomePortraitFrames: the frames of the first script entry, at the portrait window (8,8)
@@ -146,26 +151,26 @@ private:
 	void draw(int current, int hilite = 0, bool editing = false) {
 		_s.clear();
 		drawBorders(_s, _a, 5);
-		if (_mode == Mode::Menu || _mode == Mode::Edit) drawWelcomePortrait();
+		// the picture window keeps its picture on every screen; only the creation screen retitles it
+		drawWelcomePortrait();
+		centered(_s, _a, kPortrait, 11, _mode == Mode::Edit ? prof().name : "Welcome");
 		(void)editing;
 		switch (_mode) {
 		case Mode::Menu:
-			centered(_s, _a, kPortrait, 10, "Welcome");
 			centered(_s, _a, kMain, 1, "Choose a function:");
 			winWrite(_s, _a, kMain, 5, 3, "A)dd member      R)emove member");
 			winWrite(_s, _a, kMain, 5, 4, "E)dit member     P)lay the game");
-			drawParty(current, false);
+			drawParty(current, true);
 			break;
 		case Mode::Choose: {
 			centered(_s, _a, kMain, 1, "Choose a Profession:");
 			const auto &profs = _d.archetypes.professions();
 			for (int i = 0; i < 3 && i < int(profs.size()); ++i) winWrite(_s, _a, kMain, 4, 3 + i, fmt("%1d)%-13.13s", i + 1, profs[size_t(i)].name.c_str()));
 			for (int i = 0; i < 2 && i + 3 < int(profs.size()); ++i) winWrite(_s, _a, kMain, 23, 3 + i, fmt("%1d)%-13.13s", i + 4, profs[size_t(i + 3)].name.c_str()));
-			drawParty(current, false);
+			drawParty(current, true);
 			break;
 		}
 		case Mode::Edit:
-			centered(_s, _a, kPortrait, 10, prof().name);
 			drawSkills();
 			drawEdit(current, hilite);
 			drawParty(current, true);
@@ -174,12 +179,12 @@ private:
 		case Mode::Remove:
 			centered(_s, _a, kMain, 1, "Really remove this member?");
 			centered(_s, _a, kMain, 3, "Y)es  N)o");
-			drawParty(current, false);
+			drawParty(current, true);
 			break;
 		case Mode::Notice:
 			if (!_notice1.empty()) centered(_s, _a, kMain, 1, _notice1);
 			centered(_s, _a, kMain, _notice1.empty() ? 2 : 3, _notice2);
-			drawParty(current, false);
+			drawParty(current, true);
 			break;
 		}
 		_p.present(_s);
@@ -229,7 +234,8 @@ private:
 		rollHitPoints(slot);
 		std::memset(_disk.roster[size_t(slot)].b.data(), 0, 24);
 		std::strcpy(reinterpret_cast<char *>(_disk.roster[size_t(slot)].b.data()), "Ojnab Bob");
-		return editMember(slot) ? slot : -1;
+		int edited = slot;
+		return editMember(edited) ? edited : -1;
 	}
 
 	int removeMember(int current) {
@@ -246,24 +252,28 @@ private:
 		return current;
 	}
 
-	bool editMember(int member) {
+	bool editMember(int &member) {
 		int hilite = 0;
 		_profession = _disk.roster[size_t(member)].profession();
 		std::string name = _disk.roster[size_t(member)].name();
 		bool editing = true;
 		_mode = Mode::Edit;
+		struct Typing { Platform &p; ~Typing() { p.textInput(false); } } typing{_p};
+		_p.textInput(true);
+		bool cursor = true;
 		while (editing) {
 			_profession = _disk.roster[size_t(member)].profession();
 			draw(member, hilite, true);
 			// the name line (with a cursor) replaces the party row for the member being edited
 			{
-				const Win row = kParty;
-				winClear(_s, Win{row.x0 + 3, row.y0 + member, row.x1, row.y0 + member});
-				winWrite(_s, _a, row, 3, member, name + ((_blink++ & 4) ? " " : "\x1b"));
+				// only the name field is rewritten: the profession stays beside it
+				partyText(3, member, fmt("%-16.16s", (name + (cursor ? "\x1b" : " ")).c_str()));
 				_p.present(_s);
 			}
-			const int k = _p.waitKey();
+			const int k = _p.waitKeyTimeout(220);   // KEH blinks the cursor every four timer ticks
+			if (k == -2) { cursor = !cursor; continue; }
 			if (k < 0) return false;
+			cursor = true;
 			Member &m = _disk.roster[size_t(member)];
 			const Profession &pr = prof();
 			if (k == 0xFD) hilite = (hilite + 7) % 8;
@@ -299,9 +309,10 @@ private:
 				if (to < _disk.partyCount) {
 					std::memset(m.b.data(), 0, 24);
 					std::memcpy(m.b.data(), name.data(), std::min<size_t>(name.size(), 12));
-					return editMember(to);
+					member = to;
+					return editMember(member);
 				}
-			} else if ((k >= 'A' && k <= 'Z') || (k >= 'a' && k <= 'z') || k == ' ' || (k > '5' && k < 127)) {
+			} else if ((k >= 'A' && k <= 'Z') || (k >= 'a' && k <= 'z') || k == ' ' || k == '0' || (k >= '6' && k <= '9')) {
 				if (name.size() < 12) name += char(k);
 			}
 		}
@@ -317,7 +328,6 @@ private:
 	Mode _mode = Mode::Menu;
 	int _profession = 0;
 	std::string _notice1, _notice2;
-	int _blink = 0;
 	Rng _rng{uint32_t(std::time(nullptr))};
 };
 
@@ -327,6 +337,8 @@ Disk1 emptyRoster() {
 	Disk1 d = Disk1::newGame();
 	for (auto &m : d.roster) std::memset(m.b.data(), 0, 24);
 	d.partyCount = 0;
+	d.gfxMode = 3;   // VGA, so the original can run the save too
+	for (int i = 0; i < 5; ++i) d.partyIds[i] = uint8_t(i);
 	return d;
 }
 
