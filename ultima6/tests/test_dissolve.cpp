@@ -49,13 +49,15 @@ int main() {
 				fb.savePng((std::string(out) + "/dissolve" + std::to_string(frames.size()) + ".png").c_str(), 2);
 	};
 	g.gateTravel(899, 499, 0);
-	CHECK(frames.size() == 2 * 32 + 1, "out, the far side empty, in");
-	if (frames.size() == 65) {
-		const std::vector<uint8_t> &gone = frames[31], &far = frames[32], &there = frames[64];
+	// the members walk into the gate and dissolve one by one, then the far side shows without them and the party dissolves in
+	CHECK(frames.size() > 66, "out, the far side empty, in");
+	if (frames.size() > 66) {
+		const size_t n = frames.size();
+		const std::vector<uint8_t> &gone = frames[n - 34], &far = frames[n - 33], &there = frames[n - 1];
 		CHECK(differ(before, gone) > 0 && differ(before, gone) < 3000, "the party has gone, the place stays");
 		CHECK(differ(gone, far) > 5000, "another place");
 		CHECK(differ(far, there) > 0 && differ(far, there) < 3000, "the party comes in");
-		const int whole = differ(gone, before), half = differ(frames[15], before);
+		const int half = differ(frames[16], before), whole = differ(frames[32], before);
 		CHECK(half > 0 && half < whole, "pixel by pixel");
 	}
 	std::printf("gate: %zu frames\n", frames.size());

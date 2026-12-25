@@ -135,8 +135,12 @@ public:
 	void dissolve();
 	/** teleport_party with its last argument set (the moongates): the party dissolves away, and in again where it comes out. */
 	void gateTravel(int nx, int ny, int nz);
-	/** The party dissolves away, `move` is done, and if `appear` it dissolves in again where it now stands. */
-	void vanishAndAppear(const std::function<void()> &move, bool appear);
+	/**
+	 * The party walks into the square (fromX, fromY) and leaves the map (gather_party), `move` is done, and it appears where it now stands. gather: 0 only `move`; 1 each member dissolves away
+	 * and the party dissolves in at the far side; 2 without either (ladders, ropes and holes).
+	 */
+	void travelParty(int gather, int fromX, int fromY, const std::function<void()> &move);
+	void gatherParty(int tx, int ty, bool dissolveEach);
 	void flyMissiles(int tile, int flags, int z, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach);
 	/**
 	 * Martian Dreams' music for the place and time (GAME.EXE sub_2FD00): level 2 or 3 song 3, any other level above the surface 2, combat 8, otherwise the day (hours 6 to 17) song 0 and the

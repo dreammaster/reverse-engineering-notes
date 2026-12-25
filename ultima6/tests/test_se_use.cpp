@@ -839,6 +839,11 @@ int main() {
 		CHECK(g.x == 0x19C && g.y == 0x123 && g.z == 0);
 		CHECK(g.gameClock.day == (day + 7 > 28 ? day + 7 - 28 : day + 7));
 		CHECK(logText(g).find("awaken in Intanya's hut") != std::string::npos);
+		for (int m = 1; m < al.partySize; ++m) { // (they have taken their places round the leader: the fights below want them on his square)
+			int k = w.actorObject(al.partyRoster[m]);
+			if (k >= 0)
+				w.moveObject(k, g.x, g.y, g.z);
+		}
 	}
 
 	// worktype 11 (sub_2D470): a creature with a member within three squares turns on the party sooner or later (worktype 8); worktype 7 far from the party does nothing
@@ -1094,7 +1099,8 @@ int main() {
 
 	// Rest (sub_3A28B): "Rest until ...", N and a digit of hours; a member whose experience asks for the next level dreams of the three animals and B raises his strength
 	{
-		w.moveObject(w.actorObject(1), px, py, 0);
+		for (int m = 0; m < w.actors.partySize; ++m)
+			w.moveObject(w.actorObject(w.actors.partyRoster[m]), px, py, 0);
 		g.x = px;
 		g.y = py;
 		g.z = 0;
@@ -1121,9 +1127,13 @@ int main() {
 		int after = g.gameClock.hour * 60 + g.gameClock.minute;
 		int spent = (after - minute + 1440) % 1440; // (the clock may stand a minute ahead from the turns before)
 		CHECK(spent >= 120 && spent <= 130); // (the turns after the rest: the members wake with as many moves as their dexterity, those who walked to the camp pay for it)
-		{ // the party gathered round the leader before it slept (the places of ds:28B6 / 28BE) and stands there still
+		{ // the party gathered round the leader's square before it slept (the places of ds:28B6 / 28BE) and stands there still
 			int k1 = w.actorObject(al.partyRoster[1]), k0 = w.actorObject(al.partyRoster[0]);
-			CHECK(k1 >= 0 && k0 >= 0 && std::abs((int)w.objects[k1].x - w.objects[k0].x) <= 1 && std::abs((int)w.objects[k1].y - w.objects[k0].y) <= 1 && (w.objects[k1].x != w.objects[k0].x || w.objects[k1].y != w.objects[k0].y));
+			CHECK(k1 >= 0 && k0 >= 0 && (w.objects[k1].x != w.objects[k0].x || w.objects[k1].y != w.objects[k0].y));
+			for (int m = 0; m < al.partySize; ++m) {
+				int k = w.actorObject(al.partyRoster[m]);
+				CHECK(k >= 0 && std::abs((int)w.objects[k].x - px) <= 1 && std::abs((int)w.objects[k].y - py) <= 1);
+			}
 		}
 	}
 

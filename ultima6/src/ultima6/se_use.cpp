@@ -1689,7 +1689,7 @@ void Game::seClimb(int idx) {
 		}
 	}
 	message("\n");
-	changeLevel(nx, ny, nz);
+	travelParty(2, o.x, o.y, [this, nx, ny, nz]() { changeLevel(nx, ny, nz); }); // (climb_between_levels: they walk to the rope or hole)
 	advanceTime(0);
 }
 
@@ -2588,7 +2588,7 @@ void Game::seStepOn() {
 			ny = 0x89;
 			nz = 3;
 		}
-		changeLevel(nx, ny, nz);
+		travelParty(o.type == 0xE3 ? 0 : 2, x, y, [this, nx, ny, nz]() { changeLevel(nx, ny, nz); }); // (climb_between_levels: up the 0xE3 nobody walks)
 		if (o.type == 0x103 && (_world.actors.talkFlags[1] & 4)) {
 			message("\nThe mechanism supporting the trap door fails just as you and your companions leave the stairwell, sealing the entrance to the underground city.\n");
 			int seal = seFind(0x1CC, 0xC0, 0xA0);

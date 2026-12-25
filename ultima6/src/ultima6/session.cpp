@@ -2607,25 +2607,77 @@ void Game::dissolve() {
 }
 
 void Game::gateTravel(int nx, int ny, int nz) {
-	vanishAndAppear([this, nx, ny, nz]() { changeLevel(nx, ny, nz); }, true);
+	travelParty(1, x, y, [this, nx, ny, nz]() { changeLevel(nx, ny, nz); });
 }
 
-void Game::vanishAndAppear(const std::function<void()> &move, bool appear) {
-	if (!animationFrame) {
+void Game::travelParty(int gather, int fromX, int fromY, const std::function<void()> &move) {
+	if (!animationFrame || !gather) {
 		move();
 		return;
 	}
-	const ObjList &a = _world.actors;
-	for (int i = 0; i < a.partySize; ++i)
-		_renderer.hidden.push_back(_world.actorObject(a.partyRoster[i]));
-	_renderer.hidden.push_back(_leaderObject);
-	dissolve();
+	gatherParty(fromX, fromY, gather == 1);
 	move();
-	if (appear)
+	if (gather == 1)
 		animationFrame(); // (refresh_map_view: the far side without them)
 	_renderer.hidden.clear();
-	if (appear)
+	if (gather == 1)
 		dissolve();
+}
+
+// gather_party (Ultima VI 183B2; Savage Empire's party_leave and Martian Dreams' sub_258D9 are the same): up to thirty rounds in which each member that is not yet gone walks a step towards the
+// square and, standing on it, goes off the map, dissolving. A member that cannot find a way is put there when it is a square away, else takes a step at random.
+void Game::gatherParty(int tx, int ty, bool dissolveEach) {
+	static const int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
+	ObjList &al = _world.actors;
+	auto gone = [&](int k) { return std::find(_renderer.hidden.begin(), _renderer.hidden.end(), k) != _renderer.hidden.end(); };
+	auto leave = [&](int k) {
+		_renderer.hidden.push_back(k);
+		if (dissolveEach)
+			dissolve();
+	};
+	animationFrame();
+	if (_solo >= al.partySize) { // (Martian Dreams' dream body goes alone)
+		leave(_leaderObject);
+		return;
+	}
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	MoveRules rules;
+	rules.partyMayShuffle = true;
+	for (int round = 0; round < 30; ++round) {
+		bool all = true;
+		for (int i = 0; i < al.partySize; ++i) {
+			const int si = al.partyRoster[i], k = _world.actorObject(si);
+			if (k < 0 || gone(k) || _world.objects[k].z != z || (al.status[si] & 0x16) || (al.movementFlags[si] & 0x10))
+				continue;
+			const int ox = _world.objects[k].x, oy = _world.objects[k].y;
+			if (ox == tx && oy == ty) {
+				leave(k);
+				continue;
+			}
+			all = false;
+			const uint8_t moves = al.moves[si];
+			int dx = (tx - ox) & mask, dy = (ty - oy) & mask;
+			dx = dx > mask / 2 ? dx - mask - 1 : dx;
+			dy = dy > mask / 2 ? dy - mask - 1 : dy;
+			if (std::abs(dx) <= 1 && std::abs(dy) <= 1) {
+				_actors.face(si, ActorManager::directionOf(dx, dy), true);
+				_world.moveObject(k, tx, ty, z);
+			} else if (!_actors.walkToward(si, k, tx, ty, z)) {
+				const int dir = (int)(_rng.next() % 4), nx = (ox + DX[dir]) & mask, ny = (oy + DY[dir]) & mask;
+				if (_movement.check(nx, ny, z, k, rules).passable) {
+					_actors.face(si, 2 * dir, true);
+					_world.moveObject(k, nx, ny, z);
+				}
+			}
+			al.moves[si] = moves;
+		}
+		animationFrame();
+		if (all)
+			break;
+	}
+	for (int i = 0; i < al.partySize; ++i) // those who did not get there go as well
+		if (!gone(_world.actorObject(al.partyRoster[i])))
+			_renderer.hidden.push_back(_world.actorObject(al.partyRoster[i]));
 }
 
 void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {

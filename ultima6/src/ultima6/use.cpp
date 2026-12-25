@@ -626,8 +626,8 @@ void Game::useLever(int idx) {
 	message(result == 1 ? "you hear a noise.\n" : result == 2 ? "can't close the portcullis.\n" : "strange, nothing happened.\n");
 }
 
-// climb_ladder (186DE): the squares come out exactly as the original computes them (surface chunk of the 4 x 4 around a dungeon ladder named by the quality bits); the sound, time
-// advance and the gathering of the party at the ladder before it goes (`sub_183B2`: the members walk to the leader) are not done; the arrival (`sub_185BE`: the followers take their places) is, in changeLevel
+// climb_ladder (186DE): the squares come out exactly as the original computes them (surface chunk of the 4 x 4 around a dungeon ladder named by the quality bits); the sound and time
+// advance are not done; the walking into the ladder (`gather_party`) is `travelParty`'s, the arrival (`arrive_party`: the followers take their places) changeLevel's
 void Game::useLadder(int idx) {
 	const World::Obj o = _world.objects[idx];
 	int nx = o.x, ny = o.y, nz = o.z;
@@ -646,7 +646,7 @@ void Game::useLadder(int idx) {
 		nz = o.z - 1;
 	}
 	message("\n");
-	changeLevel(nx, ny, nz);
+	travelParty(2, o.x, o.y, [this, nx, ny, nz]() { changeLevel(nx, ny, nz); }); // (gather_party 2: they walk into the ladder)
 }
 
 // The target of a key or lock pick (use_key_or_lockpick, 3241E): a door or a chest within one square.

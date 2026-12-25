@@ -1630,7 +1630,7 @@ void Game::changeLevel(int nx, int ny, int nz) {
 	x = nx;
 	y = ny;
 	z = nz;
-	if (_world.game == GameId::Ultima6) { // sub_185BE, after all are on the square: the followers take their places (followers_take_places five times, mode 1) and every member has its moves again
+	{ // arrive_party (185BE; place_party_at of Savage Empire, sub_25B56 of Martian Dreams): the followers take their places (followers_take_places five times, mode 1) and every member has its moves again
 		for (int pass = 0; pass < 5; ++pass)
 			followLeader(1);
 		ObjList &al = _world.actors;
