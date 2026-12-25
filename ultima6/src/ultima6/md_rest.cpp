@@ -190,6 +190,8 @@ bool Game::mdRestCamp() {
 		_mdTent[p] = seMake(0x86, (_mdRestX + PIECE[p][0]) & mask, (_mdRestY + PIECE[p][1]) & mask, z, 1, 0);
 		_world.objects[_mdTent[p]].frame = (uint8_t)PIECE[p][2];
 	}
+	// party_leave: they walk into the tent and are gone from sight until the night is over; then the flap (frame 8) closes
+	gatherParty(_mdRestX, _mdRestY, true);
 	_world.objects[_mdTent[4]].frame = 7;
 	// "Rest until sunrise? " (the hours 7-16 are day)
 	int hour = gameClock.hour;
@@ -247,6 +249,10 @@ bool Game::mdRestRun() {
 	while (_mdRestStep < steps) {
 		int s = _mdRestStep++;
 		advanceTime(20);
+		if (animationFrame) { // (the view is drawn at every step)
+			animationFrame();
+			animationFrame();
+		}
 		if (dreams && s < al.partySize && mdDream(al.partyRoster[s]))
 			return false;
 	}
@@ -263,9 +269,23 @@ bool Game::mdRestRun() {
 			al.hp[actor] = (uint8_t)(al.hp[actor] < lose + 5 ? 5 : al.hp[actor] - lose);
 		}
 	}
+	// party_arrive: they come out of the tent, dissolving in, and take their places behind the leader
+	_world.objects[_mdTent[4]].frame = 8;
+	for (int m = 0; m < al.partySize; ++m) {
+		int k = _world.actorObject(al.partyRoster[m]);
+		if (k >= 0)
+			_world.moveObject(k, _mdRestX, _mdRestY, z);
+	}
+	x = _mdRestX;
+	y = _mdRestY;
+	_renderer.hidden.clear();
+	dissolve();
+	for (int pass = 0; pass < 5; ++pass)
+		followLeader(1);
+	for (int m = 0; m < al.partySize; ++m)
+		al.moves[al.partyRoster[m]] = al.dexterity[al.partyRoster[m]];
 	// the tent comes down
 	_mdSleeping = false;
-	_world.objects[_mdTent[4]].frame = 8;
 	for (int p = 0; p < 5; ++p)
 		_world.deleteObject(_mdTent[p]);
 	return true;

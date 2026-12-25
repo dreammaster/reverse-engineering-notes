@@ -62,7 +62,8 @@ void ViewBuilder::enqueue(int x, int y) {
 }
 
 // sub_18DB1: light (or, in mode 1, the party's sight) spreads out from (x, y). The first squares are the one it starts on or, if that blocks, the ones east and south of it; each square
-// taken from the queue gets 4 less its distance plus the strength of the light (at least 0 and at most 4) added to its light, is marked as seen if it is a view (mode 1 and 2), and if
+// taken from the queue gets 4 less its distance plus the strength of the light (at least 0 and at most 4) added to its light (Martian Dreams, sub_21688: the light is the brightest
+// of them, not their sum, and a light's squares go out to the strength plus 4), is marked as seen if it is a view (mode 1 and 2), and if
 // light passes it gives its eight neighbours that are not queued yet to the queue: in a view (1) those within one square of the window, in mode 2 all, for a light (0) those no farther
 // than the strength plus 3 from where it started
 void ViewBuilder::spread(int mode, int level, int y, int x) {
@@ -84,7 +85,7 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 		_cell = py * WIDTH + px;
 		int lv = 4 - distance(px - x, py - y) + level;
 		lv = std::max(0, std::min(4, lv));
-		_light[_cell] = (uint8_t)(_light[_cell] + lv);
+		_light[_cell] = (uint8_t)(_world.game == GameId::MartianDreams ? std::max<int>(_light[_cell], lv) : _light[_cell] + lv);
 		if (mode)
 			_flags[_cell] |= 0x80;
 		if (!passes(px, py))
@@ -94,7 +95,7 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 			nx += STEP_X[k];
 			ny += STEP_Y[k];
 			_cell += STEP_CELL[k];
-			if (_flags[_cell] & 0x40)
+			if ((_flags[_cell] & 0x40) || nx < 1 || nx >= WIDTH - 1 || ny < 1 || ny >= WIDTH - 1) // (the port's guard: the distance table wraps past seven squares)
 				continue;
 			bool take;
 			if (mode == 1)
@@ -102,7 +103,7 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 			else if (mode == 2)
 				take = true;
 			else
-				take = !(distance(nx - x, ny - y) > level + 3);
+				take = !(distance(nx - x, ny - y) > level + (_world.game == GameId::MartianDreams ? 4 : 3));
 			if (take)
 				enqueue(nx, ny);
 		}
@@ -110,6 +111,7 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 }
 
 void ViewBuilder::buildAll(int px, int py, int pz, ViewGrid &out) {
+	out.dark = (uint16_t)ViewGrid::darkTile(_world.game);
 	const int mapMask = pz == 0 ? 0x3FF : 0xFF;
 	for (int r = 0; r < ViewGrid::CELLS; ++r)
 		for (int c = 0; c < ViewGrid::CELLS; ++c) {
@@ -120,6 +122,7 @@ void ViewBuilder::buildAll(int px, int py, int pz, ViewGrid &out) {
 }
 
 void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
+	out.dark = (uint16_t)ViewGrid::darkTile(_world.game);
 	const TileFlags &fl = _world.flags;
 	const int mapMask = pz == 0 ? 0x3FF : 0xFF;
 	std::memset(_flags, 0, sizeof _flags);
@@ -186,10 +189,15 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 					if ((fl.flags1[tile & (TileFlags::TILES - 1)] & 4) && !(_flags[si + 40] & 0x80)) {
 						skip = true; // the original goes on to the next column without moving its two pointers on
 					} else {
-						for (int xx = di - 3; xx <= di + 3; ++xx)
-							for (int yy = row - 3; yy <= row + 3; ++yy)
+						// Ultima VI clears three squares round the light and spreads it at its strength less 4; Savage Empire (sub_1A2xx) 2n - 1 squares at 2n - 5; Martian Dreams (sub_21882)
+						// n + 1 squares at n itself (n the strength, 1 to 3)
+						const int n = _flags[si] & 3;
+						const int reach = _world.game == GameId::MartianDreams ? n + 1 : _world.game == GameId::SavageEmpire ? 2 * n - 1 : 3;
+						const int level = _world.game == GameId::MartianDreams ? n : _world.game == GameId::SavageEmpire ? 2 * n - 5 : n - 4;
+						for (int xx = di - reach; xx <= di + reach; ++xx)
+							for (int yy = row - reach; yy <= row + reach; ++yy)
 								_flags[yy * WIDTH + xx] &= 0xBF;
-						spread(0, (_flags[si] & 3) - 4, row, di);
+						spread(0, level, row, di);
 					}
 				}
 				if (!skip) {
@@ -211,7 +219,7 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 			if (!(_flags[idx] & 0x80)) {
 				tile = ViewGrid::UNSEEN;
 			} else if (_light[idx] == 0) {
-				tile = ViewGrid::DARK;
+				tile = out.dark;
 			} else {
 				tile = _terrain[idx];
 				int tf = fl.flags1[tile & (TileFlags::TILES - 1)];

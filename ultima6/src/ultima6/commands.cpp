@@ -128,6 +128,7 @@ void Game::followLeader(int mode) {
 				}
 				if (best >= 0) {
 					_world.moveObject(k, (fx + DX[best]) & mask, (fy + DY[best]) & mask, z);
+					a.movementFlags[si] = (uint8_t)((a.movementFlags[si] & ~7) | best); // the way it faces
 					_actors.face(si, best, true);
 				}
 			}

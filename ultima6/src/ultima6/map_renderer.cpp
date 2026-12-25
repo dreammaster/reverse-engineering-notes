@@ -136,7 +136,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 		const uint16_t ter = terrain[cy][cx];
 		if (ter == ViewGrid::UNSEEN)
 			return;
-		if (ter == ViewGrid::DARK && (!infravision || !(fl.flags3[t & (TileFlags::TILES - 1)] & 1)))
+		if (ter == view.dark && (!infravision || !(fl.flags3[t & (TileFlags::TILES - 1)] & 1)))
 			return;
 		if (fl.flags3[t & (TileFlags::TILES - 1)] & 0x20) {
 			terrain[cy][cx] = (uint16_t)word;
@@ -254,7 +254,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 			}
 			const int l = view.light[cy][cx];
 			if (l > 0 && l < 4)
-				put(3, cy, cx, ViewGrid::DARK + l);
+				put(3, cy, cx, view.dark + l);
 		}
 	for (int cy = 0; cy < CELLS; ++cy)
 		for (int cx = 0; cx < CELLS; ++cx) {
@@ -297,7 +297,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 			for (uint16_t w : chain[cy][cx])
 				if (fl.flags2[(w & 0x7FF) & (TileFlags::TILES - 1)] & 0x10)
 					drawTile(w & 0x7FF, cx * CELL_SIZE, cy * CELL_SIZE);
-			if (terrain[cy][cx] == ViewGrid::UNSEEN || terrain[cy][cx] == ViewGrid::DARK)
+			if (terrain[cy][cx] == ViewGrid::UNSEEN || terrain[cy][cx] == view.dark)
 				drawTile(ViewGrid::UNSEEN, cx * CELL_SIZE, cy * CELL_SIZE);
 		}
 }
@@ -366,7 +366,7 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 						int t = view->tile[cy][cx];
 						if (t == ViewGrid::UNSEEN || view->hideThings[cy][cx])
 							continue;
-						if (t == ViewGrid::DARK && !(infravision && (_world.flags.flags3[tile & (TileSet::COUNT - 1)] & 1)))
+						if (t == view->dark && !(infravision && (_world.flags.flags3[tile & (TileSet::COUNT - 1)] & 1)))
 							continue;
 					}
 					bool topTile = _world.flags.flags2[tile & (TileSet::COUNT - 1)] & 0x10;
@@ -381,14 +381,14 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 	}
 
 	if (view) {
-		// the shade of a square that is lit only a little (sub_1CB82 1CF55-1CF8E): the overlay tile 0x1BC + the light, over what is there
+		// the shade of a square that is lit only a little (sub_1CB82 1CF55-1CF8E): the overlay tile after DARK by the light, over what is there
 		for (int cy = 0; cy < CELLS; ++cy)
 			for (int cx = 0; cx < CELLS; ++cx) {
 				int l = view->light[cy][cx];
-				if (l > 0 && l < 4 && view->tile[cy][cx] != ViewGrid::UNSEEN && view->tile[cy][cx] != ViewGrid::DARK) {
+				if (l > 0 && l < 4 && view->tile[cy][cx] != ViewGrid::UNSEEN && view->tile[cy][cx] != view->dark) {
 					int sx, sy;
 					screenCell(cx, cy, sx, sy);
-					drawTile(ViewGrid::DARK + l, sx * CELL_SIZE, sy * CELL_SIZE);
+					drawTile(view->dark + l, sx * CELL_SIZE, sy * CELL_SIZE);
 				}
 			}
 	}

@@ -2,6 +2,7 @@
 // (skipped without data).
 
 #include "ultima6/session.h"
+#include "ultima6/view.h"
 
 #include <cstdio>
 #include <string>
@@ -52,6 +53,22 @@ int main() {
 	g.gameClock.hour = 7;
 	g.gameClock.minute = 0;
 	CHECK(g.mdLight() == 4); // (7:00 is 420 minutes: (420 - 400) / 10 + 2)
+
+	// the ship's lamps by the landing place at dusk (ambient 2), square for square what the original has: a light is the brightest of its sources and reaches further than Ultima VI's
+	{
+		static World fresh;
+		fresh.game = GameId::MartianDreams;
+		CHECK(fresh.load("md/game/MARTIAN"));
+		::Ultima6::Ultima6::ViewGrid v;
+		::Ultima6::Ultima6::ViewBuilder(fresh).build(422, 633, 0, 2, v);
+		static const char *const ROWS[5] = {"44444310000", "44444321100", "44444332210", "34444443210", "23344444321"};
+		for (int r = 0; r < 5; ++r) {
+			std::string got;
+			for (int c = 0; c < 11; ++c)
+				got += (char)('0' + v.light[r][c]);
+			CHECK(got == ROWS[r]);
+		}
+	}
 
 	// the cold: at night a member of the party freezes, by day not
 	al.status[me] &= 0xFE;

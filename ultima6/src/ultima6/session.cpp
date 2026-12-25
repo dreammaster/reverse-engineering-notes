@@ -960,7 +960,7 @@ void Game::look(int tx, int ty, int thing) {
 	std::string text;
 	if (top < 0) {
 		int tile = _world.map.tile(z, tx, ty);
-		if (tile == 0xFF || tile == 0x1BC) { // cmd_look 30348: a blank cell (word_48F2F, set by sub_15747) is "darkness."
+		if (tile == 0xFF || tile == ViewGrid::darkTile(_world.game)) { // cmd_look 30348: a blank cell (word_48F2F, set by sub_15747) is "darkness."
 			text = "darkness.\n";
 		} else {
 			text = Describe::article(_world, tile) + Describe::tileName(_world, tile, false) + ".\n";
@@ -2627,6 +2627,8 @@ void Game::travelParty(int gather, int fromX, int fromY, const std::function<voi
 // gather_party (Ultima VI 183B2; Savage Empire's party_leave and Martian Dreams' sub_258D9 are the same): up to thirty rounds in which each member that is not yet gone walks a step towards the
 // square and, standing on it, goes off the map, dissolving. A member that cannot find a way is put there when it is a square away, else takes a step at random.
 void Game::gatherParty(int tx, int ty, bool dissolveEach) {
+	if (!animationFrame) // (nothing to show: the callers move the party themselves)
+		return;
 	static const int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 	ObjList &al = _world.actors;
 	auto gone = [&](int k) { return std::find(_renderer.hidden.begin(), _renderer.hidden.end(), k) != _renderer.hidden.end(); };
@@ -2660,11 +2662,13 @@ void Game::gatherParty(int tx, int ty, bool dissolveEach) {
 			dx = dx > mask / 2 ? dx - mask - 1 : dx;
 			dy = dy > mask / 2 ? dy - mask - 1 : dy;
 			if (std::abs(dx) <= 1 && std::abs(dy) <= 1) {
+				al.movementFlags[si] = (uint8_t)((al.movementFlags[si] & ~7) | (ActorManager::directionOf(dx, dy) & 7));
 				_actors.face(si, ActorManager::directionOf(dx, dy), true);
 				_world.moveObject(k, tx, ty, z);
 			} else if (!_actors.walkToward(si, k, tx, ty, z)) {
 				const int dir = (int)(_rng.next() % 4), nx = (ox + DX[dir]) & mask, ny = (oy + DY[dir]) & mask;
 				if (_movement.check(nx, ny, z, k, rules).passable) {
+					al.movementFlags[si] = (uint8_t)((al.movementFlags[si] & ~7) | 2 * dir);
 					_actors.face(si, 2 * dir, true);
 					_world.moveObject(k, nx, ny, z);
 				}

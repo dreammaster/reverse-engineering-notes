@@ -16,6 +16,12 @@ namespace Ultima6 {
 struct ViewGrid {
 	enum { CELLS = 11, UNSEEN = 0xFF, DARK = 0x1BC };
 
+	/** The DARK tile of a game: the shade overlays of light 1 to 3 follow it. Martian Dreams' are 0x10C on (sub_2EEA8), the other two games' 0x1BC on. */
+	static int darkTile(GameId game) {
+		return game == GameId::MartianDreams ? 0x10C : DARK;
+	}
+
+	uint16_t dark = DARK; // darkTile() of the world the view was built of
 	uint16_t tile[CELLS][CELLS]; // what the terrain looks like: UNSEEN (black, nothing on it is drawn), DARK (seen, but black unless something warm stands there), else a tile
 	uint8_t light[CELLS][CELLS]; // the light on the square: 0 dark, 1 to 3 shaded (the overlay tile 0x1BC + n), 4 and over bright
 	bool hideThings[CELLS][CELLS]; // a wall whose east or south neighbour is not seen: what stands on it is not drawn

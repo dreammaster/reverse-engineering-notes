@@ -312,6 +312,7 @@ public:
 	bool mdMale(int actor);
 	std::string mdMemberName(int actor) const;
 	std::string bareName(const World::Obj &o) const; // object_name (Savage Empire) / name_without_article (Martian Dreams): a member's name, else the tile's name, no article and no quantity
+	std::vector<int> _seBlankets; // the objects made over Savage Empire's sleepers
 	int _mdRestX = 0, _mdRestY = 0, _mdRestHours = 0, _mdRestStep = 0, _mdTent[5] = {0, 0, 0, 0, 0};
 	int mdReach() const;
 	bool mdInReach(int tx, int ty);

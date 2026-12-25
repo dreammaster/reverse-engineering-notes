@@ -2249,7 +2249,7 @@ void Game::mdAttackCommand(int attacker, int weapon, int tx, int ty) {
 		ViewBuilder builder(_world);
 		builder.build(x, y, z, mdLight(), view);
 		int cx = tx - x + 5, cy = ty - y + 5;
-		bool dark = cx < 0 || cx > 10 || cy < 0 || cy > 10 || view.tile[cy][cx] == ViewGrid::UNSEEN || view.tile[cy][cx] == ViewGrid::DARK;
+		bool dark = cx < 0 || cx > 10 || cy < 0 || cy > 10 || view.tile[cy][cx] == ViewGrid::UNSEEN || view.tile[cy][cx] == view.dark;
 		message(dark ? "nothing!\n" : Describe::tileName(_world, _world.map.tile(z, tx & (z == 0 ? 0x3FF : 0xFF), ty & (z == 0 ? 0x3FF : 0xFF)), false) + ".\n"); // (name_without_article: the ground without its article)
 	}
 	message("\n");

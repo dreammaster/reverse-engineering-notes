@@ -3197,8 +3197,8 @@ namespace Ultima6 {
 // when the rest has not been taken for twelve hours the fed gain 5 hit points (the cooldown byte_42249). The sleep is hours x 3 steps of twenty minutes; when there are more steps than members,
 // in the step of each member (the first of them) he whose experience has come to the level's number (ds:28A4) goes up a level and dreams of a bear, a jaguar and a monkey: B, J or M raise
 // strength, dexterity or intelligence by one (to 30), anything else the highest of the three.
-// APPROX(109): the party does not walk to its camp places (the tables at ds:28B6 / 28BE / 28C6), the members are not drawn asleep (the 0xF6 of frame 1 and `sub_28764`), the night's watch
-// of sub_39F78 is only the dream, the dream's answer is one key (the original reads a line and takes its first letter), the cursor and the view are not redrawn
+// The party walks to its camp places (ds:28B6 / 28BE, facing ds:28C6) and lies down under blankets until it wakes.
+// APPROX(109): the dream's answer is one key (the original reads a line and takes its first letter); the pace of the night on screen is the port's
 void Game::seRest() {
 	ObjList &al = _world.actors;
 	const std::string nl(1, (char)10);
@@ -3308,6 +3308,8 @@ bool Game::seRestSleep() {
 				else
 					_actors.face(actor, FACE[m & 7]);
 			}
+			if (animationFrame)
+				animationFrame();
 		}
 	}
 	if (_mdRestHours > 4) {
@@ -3336,6 +3338,23 @@ bool Game::seRestSleep() {
 		if (healed)
 			_restCooldown = 12;
 	}
+	// cmd_rest 3A5F0: they lie down: each but actor 0x0B takes the shape become_corpse gives a body, under a blanket (0xF6 of frame 1)
+	_seBlankets.clear();
+	for (int m = 0; m < al.partySize; ++m) {
+		const int actor = al.partyRoster[m], k = _world.actorObject(actor);
+		if (k < 0 || actor == 0x0B)
+			continue;
+		const int word = actor == 0x1F || actor == 0x2F || actor == 0x37 ? -1 : Combat::seBodyWord(_world.objects[k].type);
+		if (word >= 0) {
+			_world.objects[k].type = (uint16_t)(word & 0x3FF);
+			_world.objects[k].frame = (uint8_t)(word >> 10);
+		}
+		const int blanket = seMake(0xF6, _world.objects[k].x, _world.objects[k].y, _world.objects[k].z, 0, 0);
+		_world.objects[blanket].frame = 1;
+		_seBlankets.push_back(blanket);
+	}
+	if (animationFrame)
+		animationFrame();
 	_mdRestStep = 0;
 	return seRestRun();
 }
@@ -3347,6 +3366,10 @@ bool Game::seRestRun() {
 	while (_mdRestStep < steps) {
 		int s = _mdRestStep++;
 		advanceTime(20);
+		if (animationFrame) { // (the view is drawn at every step: the night goes by over the sleepers)
+			animationFrame();
+			animationFrame();
+		}
 		if (dreams && s < al.partySize && seDream(al.partyRoster[s]))
 			return false;
 	}
@@ -3359,6 +3382,10 @@ bool Game::seRestRun() {
 		_world.objects[k].frame = (uint8_t)(al.baseObjFrame[actor] >> 10);
 		al.moves[actor] = al.dexterity[actor];
 	}
+	for (int b : _seBlankets)
+		if (!_world.objects[b].deleted && _world.objects[b].type == 0xF6)
+			_world.deleteObject(b);
+	_seBlankets.clear();
 	{
 		int k = _world.actorObject(al.partyRoster[_member < al.partySize ? _member : 0]);
 		if (k >= 0) {
@@ -3619,7 +3646,7 @@ void Game::seAttackCommand(int attacker, int weapon, int tx, int ty) {
 		ViewBuilder builder(_world);
 		builder.build(x, y, z, _seLight, view);
 		int cx = tx - x + 5, cy = ty - y + 5;
-		bool dark = cx < 0 || cx > 10 || cy < 0 || cy > 10 || view.tile[cy][cx] == ViewGrid::UNSEEN || view.tile[cy][cx] == ViewGrid::DARK;
+		bool dark = cx < 0 || cx > 10 || cy < 0 || cy > 10 || view.tile[cy][cx] == ViewGrid::UNSEEN || view.tile[cy][cx] == view.dark;
 		if (dark) {
 			message("nothing!\n");
 		} else {

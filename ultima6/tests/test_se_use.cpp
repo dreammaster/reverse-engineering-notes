@@ -1117,13 +1117,25 @@ int main() {
 		al.strength[who] = (uint8_t)str;
 		int minute = g.gameClock.hour * 60 + g.gameClock.minute;
 		g.log.clear();
+		auto blanket = [&]() { // a blanket (0xF6 of frame 1) over the leader
+			const World::Obj &l = w.objects[w.actorObject(who)];
+			for (const World::Obj &o : w.objects)
+				if (!o.deleted && o.type == 0xF6 && o.frame == 1 && o.x == l.x && o.y == l.y && o.z == l.z)
+					return true;
+			return false;
+		};
+		bool slept = false;
+		g.animationFrame = [&]() { slept = slept || (blanket() && w.objects[w.actorObject(who)].type == 0xF9); };
 		g.handleKey('R');
 		CHECK(logText(g).find("Rest until ") != std::string::npos);
 		g.handleKey('N');
 		g.handleKey('2');
+		CHECK(slept && blanket()); // (asleep while the dream is told)
+		g.animationFrame = nullptr;
 		CHECK(logText(g).find("has a dream...") != std::string::npos);
 		g.handleKey('B');
 		CHECK(al.level[who] == 2 && al.strength[who] == str + 1);
+		CHECK(!blanket() && w.objects[w.actorObject(who)].type != 0xF9);
 		int after = g.gameClock.hour * 60 + g.gameClock.minute;
 		int spent = (after - minute + 1440) % 1440; // (the clock may stand a minute ahead from the turns before)
 		CHECK(spent >= 120 && spent <= 130); // (the turns after the rest: the members wake with as many moves as their dexterity, those who walked to the camp pay for it)

@@ -75,6 +75,8 @@ public:
 	static int mdAmmo(int weapon);
 	/** Savage Empire's weapons that spend ammunition (sub_2B9E7): the type of the ammunition (0 for the others). */
 	static int seAmmo(int weapon);
+	/** The object word (type and frame << 10) a Savage Empire creature lies as, dead or asleep (ds:0EA3); -1 for none. */
+	static int seBodyWord(int type);
 	static int rangeOf(int type); // 1 for the weapons that are not in the range table
 
 	/** byte_404B9 (the storm cloak is worn): no spell charge or spellbook is used in a fight. Set by the game. */

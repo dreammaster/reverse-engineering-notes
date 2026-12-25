@@ -769,13 +769,21 @@ int main() {
 		};
 		sendAway();
 		int tent = put(w, 0x6A, 0, px + 1, py, 0);
+		std::vector<std::pair<int, std::pair<int, int>>> party; // (where the party stood: the camp leaves it at the tent)
+		for (int m = 0; m < w.actors.partySize; ++m) {
+			int k = w.actorObject(w.actors.partyRoster[m]);
+			party.push_back({k, {w.objects[k].x, w.objects[k].y}});
+		}
 		int me = g.actingActor();
 		w.actors.level[me] = 1;
 		w.actors.exp[me] = 150;
 		int str = w.actors.strength[me], dex = w.actors.dexterity[me];
 		g.gameClock.hour = 22;
 		g.log.clear();
+		int frames = 0;
+		g.animationFrame = [&]() { ++frames; };
 		useEast(w, g, px, py);
+		CHECK(frames >= 32); // (they walk into the tent and dissolve away)
 		std::string text = logText(g);
 		if (text.find("Rest until sunrise?") == std::string::npos)
 			std::printf("tent log: [%s]\n", text.c_str());
@@ -794,6 +802,8 @@ int main() {
 		CHECK(w.actors.strength[me] == str);
 		g.handleKey('S');
 		CHECK(w.actors.strength[me] == str + 1 && w.actors.dexterity[me] == dex);
+		g.animationFrame = nullptr;
+		CHECK(g.x == px + 1 && g.y == py && w.objects[w.actorObject(w.actors.partyRoster[0])].x == px + 1); // (they come out at the tent)
 		pieces = 0;
 		for (size_t i = 0; i < w.objects.size(); ++i)
 			if (!w.objects[i].deleted && w.objects[i].type == 0x86)
@@ -821,6 +831,8 @@ int main() {
 		g.mdSetPsychic(me, 2, 0);
 		w.deleteObject(tent);
 		w.actors.strength[me] = (uint8_t)str;
+		for (const auto &p : party)
+			w.moveObject(p.first, p.second.first, p.second.second, 0);
 		for (size_t i = moved.size(); i-- > 0;)
 			w.moveObject(moved[i].first, moved[i].second.first, moved[i].second.second, 0);
 	}
@@ -1302,7 +1314,7 @@ int main() {
 		g.log.clear();
 		useEast(w, g, px, py);
 		g.handleKey(KEY_RIGHT);
-		CHECK(logText(g).find("Push lever to ") != std::string::npos && logText(g).find("East.") != std::string::npos && w.objects[barge].frame == 1);
+		CHECK(logText(g).find("Push lever to ") != std::string::npos && logText(g).find("East.") != std::string::npos && (w.objects[barge].frame & 3) == 1); // (a minute may pass and the barge, finding its way blocked, stop: + 4)
 		useEast(w, g, px, py);
 		g.handleKey('x');
 		CHECK(w.objects[barge].frame == 4);

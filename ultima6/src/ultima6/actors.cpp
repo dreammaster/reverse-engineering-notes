@@ -340,6 +340,7 @@ bool ActorManager::step(int actor, int objIndex, int tx, int ty, int z) {
 	int nx = cx - R + c % W, ny = cy - R + c / W;
 	int dx = nx - o.x, dy = ny - o.y;
 	_world.moveObject(objIndex, nx & mask, ny & mask, z);
+	_world.actors.movementFlags[actor] = (uint8_t)((_world.actors.movementFlags[actor] & ~7) | (directionOf(dx, dy) & 7)); // the way it faces
 	face(actor, directionOf(dx, dy), true);
 	return true;
 }
