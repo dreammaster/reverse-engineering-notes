@@ -3410,7 +3410,23 @@ bool Game::seDream(int actor) {
 	message("The path branches, each animal going a separate way." + nl + nl);
 	message("Does " + name + " follow the bear, the jaguar or the monkey?" + nl);
 	message("Your choice:");
-	mdAskKey([this, actor, nl](int key) {
+	auto line = std::make_shared<std::string>();
+	mdAskKey([this, actor, nl, line](int key) { // level_dream reads a line of up to 13 characters (read_line) and takes its first letter; Escape leaves it empty
+		if (key == KEY_BACKSPACE) {
+			if (!line->empty()) {
+				line->pop_back();
+				message("\b");
+			}
+			return false;
+		}
+		if (key != KEY_ENTER && key != KEY_ESC) {
+			if (key >= ' ' && key < 127 && line->size() < 13) {
+				line->push_back((char)key);
+				message(std::string(1, (char)key));
+			}
+			return false;
+		}
+		const int first = key == KEY_ESC || line->empty() ? 0 : (*line)[0];
 		ObjList &a = _world.actors;
 		message(nl);
 		uint8_t &str = a.strength[actor], &dex = a.dexterity[actor], &intel = a.intelligence[actor];
@@ -3418,7 +3434,7 @@ bool Game::seDream(int actor) {
 			if (v < 0x1E)
 				++v;
 		};
-		int c = key >= 'a' && key <= 'z' ? key - 32 : key;
+		const int c = first >= 'a' && first <= 'z' ? first - 32 : first;
 		if (c == 'B') {
 			raise(str);
 		} else if (c == 'J') {

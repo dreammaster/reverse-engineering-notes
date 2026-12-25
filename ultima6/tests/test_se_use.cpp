@@ -1141,7 +1141,12 @@ int main() {
 		CHECK(slept && blanket()); // (asleep while the dream is told)
 		g.animationFrame = nullptr;
 		CHECK(logText(g).find("has a dream...") != std::string::npos);
-		g.handleKey('B');
+		g.handleKey('x');
+		g.handleKey(KEY_BACKSPACE);
+		g.handleKey('b');
+		g.handleKey('e');
+		CHECK(al.strength[who] == str); // (a line: nothing happens before Enter, and its first letter counts)
+		g.handleKey(KEY_ENTER);
 		CHECK(al.level[who] == 2 && al.strength[who] == str + 1);
 		CHECK(!blanket() && w.objects[w.actorObject(who)].type != 0xF9);
 		int after = g.gameClock.hour * 60 + g.gameClock.minute;
