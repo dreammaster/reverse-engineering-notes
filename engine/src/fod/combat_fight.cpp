@@ -18,7 +18,7 @@ void wr16(uint8_t *p, int v) { p[0] = uint8_t(v); p[1] = uint8_t(v >> 8); }
 // KEH resetAttackState (mis-split at 0x13900): decides fire mode, shot count, blast radius and verb.
 void Combat::setupAttack(const Combatant &c) {
 	fireMode = 0; shots = 1; divisor = 1; calcOnly = false;
-	_blast = 0; _attackerOverride.clear();
+	sureHit = 0; _attackerOverride.clear();
 	const auto &profs = _w.data.archetypes.professions();
 	const auto &enemies = _w.data.archetypes.enemies();
 	auto profVerb = [&](int prof) {
@@ -59,37 +59,37 @@ void Combat::setupAttack(const Combatant &c) {
 		if (pct < 50) { fireMode = 2; shots = _w.rng.range(1, std::max<int>(1, fm.clip)); }
 		else { fireMode = 1; shots = fm.burst; }
 	}
-	_blast = fm.b11;
+	sureHit = fm.b11;   // blast radius; a blast cannot miss
 	if (fireMode == 1) _verb = "triggers a burst at";
 	else if (fireMode == 2) _verb = "rips off a clip at";
 }
 
 // KEH attackMultiShot (0x13E7B): an enemy attacks a party member `rec.attacks` times; blast weapons splash the whole party.
-void Combat::multiShot(const Combatant &rec) {
-	if (rec.tType != 0) return;
-	Member &target = _w.party(rec.tIndex);
-	if (World::conState(target) == 5) return;
+void Combat::multiShot(const Combatant &attack) {
+	if (attack.tType != 0) return;
+	if (World::conState(_w.party(attack.tIndex)) == 5) return;
+	Combatant rec = attack;
 	for (int a = 0; a < rec.attacks; ++a) {
 		setupAttack(rec);
-		_hpPtr = &target.b[0x44];
-		if (_blast) {
+		_hpPtr = &_w.party(rec.tIndex).b[0x44];
+		if (sureHit > 0) {
 			calcOnly = true;
 			const int chance = resolveAttack(rec);
-			if (chance >= _w.rng.range(1, 100)) divisor = 2;
 			calcOnly = false;
+			if (chance >= _w.rng.range(1, 100)) divisor = 2;
 			const int saved = divisor;
 			resolveAttack(rec);
+			const int primary = rec.tIndex;
 			for (size_t j = 0; j < list.size(); ++j) {
 				const Combatant &o = list[j];
-				if (o.type != 0 || o.index == rec.tIndex) continue;
-				Combatant r2 = rec;
-				r2.tIndex = o.index;
-				setupAttack(r2);
+				if (o.type != 0 || o.index == primary) continue;
+				rec.tIndex = o.index;   // KEH leaves the attacker aimed at the last one caught
+				setupAttack(rec);
 				_attackerOverride = "The blast";
 				_verb = "also pounds";
 				divisor = saved;
 				_hpPtr = &_w.party(o.index).b[0x44];
-				resolveAttack(r2);
+				resolveAttack(rec);
 			}
 			_attackerOverride.clear();
 		} else {
@@ -403,6 +403,11 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 					continue;
 				}
 				if (ga != GroupAction::None) break;
+				defence[slot] = m.attr(2) * 2;
+				if (active && rec.command == 1) {
+					defence[slot] *= 2;
+					rec.speed = uint8_t(defence[slot]);
+				}
 				if (active) asked.push_back(slot);
 				party.push_back(rec);
 				++slot;
@@ -410,6 +415,7 @@ Combat::Outcome Combat::run(bool useMaxRange) {
 			if (!confirm || confirm()) break;
 		}
 		if (ga != GroupAction::None) {
+			for (int i = 0; i < _w.partyCount(); ++i) defence[i] = _w.party(i).attr(2) * (ga == GroupAction::Flee ? 4 : 2);
 			party.clear();
 			Combatant rec;
 			rec.type = 0; rec.index = 0; rec.speed = 0xFF;

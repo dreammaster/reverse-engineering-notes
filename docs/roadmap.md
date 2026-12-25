@@ -42,7 +42,7 @@ as probably right until confirmed.
       shops, party creation, main screens, portraits, endings, sound effects,
       Win32 front-end and headless test tool.
 - [x] Combat screen and command menu (checked against KEH; see [engine-status.md](engine-status.md) for what was not).
-- [ ] Blast-weapon party attacks.
+- [x] Blast weapons (plastic explosives checked against KEH).
 - [x] Party creator screens and new-game record (checked against FOD.EXE).
 - [x] CGA, Tandy and EGA video modes (the main game has no CGA original; see
       [engine-status.md](engine-status.md#video-modes)).

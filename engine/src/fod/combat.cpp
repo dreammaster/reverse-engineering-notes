@@ -72,7 +72,7 @@ bool Combat::combatantPos(const Combatant &c, int &x, int &y, int &hp) const {
 	if (c.type == 2) {
 		const EnemyGroup &g = _w.map->groups().at(c.index);
 		const uint8_t *slot = &g.raw[0xE + 0x16 * c.sub];
-		x = g.x(); y = g.y();
+		x = int8_t(slot[0x10]); y = int8_t(slot[0x11]);
 		hp = 0;
 		for (int i = 0; i < slot[0xF]; ++i) {
 			const int v = rd16(slot + 2 + 2 * i);
@@ -155,7 +155,7 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 	int evasion = 0, defArmorItem = 0xFF, defBaseAC = 0, deathThreshold = 0;
 	if (c.tType == 0) {
 		const Member &t = _w.party(c.tIndex);
-		evasion = (World::attrBonus(t.attr(2)) + World::attrBonus(t.attr(6))) * 2;
+		evasion = defence[c.tIndex] + 2 * (t.b[0x34 + 12] + t.b[0x34 + 15] + World::attrBonus(t.attr(6)));
 		deathThreshold = -60;
 	} else if (c.tType == 1) {
 		const Monster &t = _w.map->monsters().at(c.tIndex);
@@ -216,6 +216,8 @@ int Combat::rollAttack(const Combatant &c, int &totalDamage, int &wound) {
 	for (int shot = 0; shot < shots; ++shot) {
 		if (c.type == 0 && weaponItem != 0xFF && sureHit == 0) {
 			useUpAmmo(c.index, _w.party(c.index).b[0x4A]);
+			uint8_t &left = _w.party(c.index).b[0x146];
+			if (left > 0) --left;
 		}
 		if (hit < _w.rng.range(1, 100)) continue;       // missed this shot
 		if (c.type == 0) {
@@ -316,7 +318,7 @@ int Combat::resolveAttack(const Combatant &c) {
 		}
 		break;
 	case 3:
-		_h.print(attackerName(c) + "'s weapon is useless against " + targetName(c) + ".\r\r");
+		_h.print(attackerName(c) + " 's weapon is useless against " + targetName(c) + ".\r\r");
 		break;
 	}
 	return result;
@@ -334,7 +336,7 @@ void Combat::removeDefeated(const Combatant &c) {
 	}
 }
 
-bool Combat::checkWeaponMalfunction(int slot) {
+bool Combat::checkWeaponMalfunction(int slot, const std::string &attackLine) {
 	Member &m = _w.party(slot);
 	if (m.b[0x4A] == 0xFF) return false;
 	const int item = m.b[0x62 + 6 * m.b[0x4A]];
@@ -347,18 +349,32 @@ bool Combat::checkWeaponMalfunction(int slot) {
 			return true;
 		}
 		if (sureHit > 0) {
-			_h.print(" but it fails to detonate.\r\r");
+			_h.print(attackLine + " but it fails to detonate.\r\r");
 			useUpAmmo(slot, m.b[0x4A]);
-			return true;
 		}
-		return false;
+		return true;   // anything else thrown just does nothing
 	}
 	_h.print(m.name() + "'s weapon has broken!\r\r");
 	_w.removeItemSlot(m, m.b[0x4A], 0xFF);
 	return true;
 }
 
-// KEH memberAttack (0x1459F), without the blast-weapon branch.
+// KEH applyMonsterHitReaction: shooting a monster that was not hostile forfeits its experience (or costs it, for one
+// that never fights) and turns it hostile.
+void Combat::hitReaction(Monster &m) {
+	uint8_t &st = m.raw[0x5D];
+	if (st == 0 || st == 0xFF) {
+		_xpReward = uint32_t(0) - _xpReward;
+		st = 0xFF;
+	} else if (st < 0x3D) {
+		_xpReward = 0;
+		st = uint8_t(st + 0x3C);
+	} else if (st < 0x79) {
+		_xpReward = 0;
+	}
+}
+
+// KEH memberAttack (0x1459F).
 void Combat::memberAttack(int slot, const Combatant &rec) {
 	Member &m = _w.party(slot);
 	if (!_w.isActive(m)) return;
@@ -368,20 +384,70 @@ void Combat::memberAttack(int slot, const Combatant &rec) {
 		_h.print(targetName(rec) + " manages to hold back.\r\r");
 		return;
 	}
-	if (checkWeaponMalfunction(slot)) return;
-	Combatant r = rec;
-	bool again = true;
-	bool valid = true;
-	while (again) {
-		again = false;
-		if (!valid) break;
-		const int res = resolveAttack(r);
-		const bool killed = res == 4 && fireMode != 0 && shots > 0;
-		if (killed) {
-			again = retarget(r);
-			valid = again;
-		}
+	if (rec.tType == 1) hitReaction(_w.map->monsters().at(rec.tIndex));
+	const std::string line = attackerName(rec) + " " + _verb + " " + targetName(rec);
+	if (checkWeaponMalfunction(slot, line)) return;
+	auto spend = [&]() {
+		if (m.b[0x4A] != 0xFF) useUpAmmo(slot, m.b[0x4A]);
+	};
+	if (sureHit > 0) {   // a blast: one charge, the target and everything around it
+		calcOnly = true;
+		const int chance = resolveAttack(rec);
+		calcOnly = false;
+		if (chance >= _w.rng.range(1, 100)) divisor = 2;   // as KEH: a good roll halves the damage
+		resolveAttack(rec);
+		_attackerOverride = "The blast";
+		_verb = "also pounds";
+		attackNearby(rec);
+		_attackerOverride.clear();
+		spend();
+		return;
 	}
+	Combatant r = rec;
+	for (;;) {
+		const int res = resolveAttack(r);
+		if (res != 4 || m.b[0x146] == 0 || !retarget(r)) break;
+		_verb = "also fires at";
+	}
+	while (m.b[0x146] > 0) {   // the rest of a burst is wasted
+		--m.b[0x146];
+		spend();
+	}
+}
+
+// KEH attackNearbyTargets: the rest of the target's group slot, then every enemy within the blast radius of the target.
+void Combat::attackNearby(const Combatant &primary) {
+	auto groupSlot = [&](const Combatant &c) { return &_w.map->groups().at(c.tIndex).raw[0xE + 0x16 * c.tSub]; };
+	auto pound = [&](const Combatant &r, int skip) {
+		uint8_t *slot = groupSlot(r);
+		for (int i = 0; i < slot[0xF]; ++i)
+			if (i != skip && rd16(slot + 2 + 2 * i) > 0) {
+				_hpPtr = slot + 2 + 2 * i;
+				resolveAttack(r);
+			}
+	};
+	auto same = [](const Combatant &o, const Combatant &r) { return o.type == r.tType && o.index == r.tIndex && o.sub == r.tSub; };
+
+	Combatant at = primary;
+	at.type = primary.tType; at.index = primary.tIndex; at.sub = primary.tSub;
+	int cx = 0, cy = 0, hp = 0;
+	if (!combatantPos(at, cx, cy, hp)) return;
+	std::vector<bool> done(list.size());
+	for (size_t j = 0; j < list.size(); ++j) done[j] = same(list[j], primary);
+	if (primary.tType == 2) pound(primary, _weakestIdx);
+	for (int radius = 1; radius <= sureHit; ++radius)
+		for (size_t j = 0; j < list.size(); ++j) {
+			const Combatant o = list[j];
+			int x, y;
+			if (done[j] || o.type == 0 || !combatantPos(o, x, y, hp) || hp <= 0) continue;
+			if (std::abs(x - cx) > radius || std::abs(y - cy) > radius) continue;
+			done[j] = true;
+			Combatant r = primary;
+			r.tType = o.type; r.tIndex = o.index; r.tSub = o.sub;
+			selectTarget(r);
+			if (r.tType == 2) pound(r, -1);
+			else resolveAttack(r);
+		}
 }
 
 bool Combat::retarget(Combatant &r) {

@@ -30,7 +30,10 @@ Test commands (`fodrun <gamedir> ...`): `maps`, `render`, `script`, `run`, `scre
 Also done: animated KANI/FANI/DANI portraits (shops, services, NPC talk, combat with up to three enemies), ending
 screens (op 74), the GANI welcome portrait, hourly mutation events, combat-time skill/item use.
 
-Not done yet: blast-weapon party attacks.
+Blast weapons (grenade, plastic explosives, TNT, enemy equivalents) cannot miss, may halve their damage on a good
+roll (as KEH does), then hit the rest of the target's group and every enemy within their radius. Plastic explosives thrown
+at three clowns give the same messages and targets as the original; grenades, TNT, radii that leave someone out and
+enemy blasts were not compared.
 
 ## Comparing with the original (`fodemu`)
 

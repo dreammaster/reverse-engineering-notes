@@ -27,8 +27,9 @@ public:
 	int shots = 1;                // byte_2E443
 	int divisor = 1;              // word_2E43A
 	bool calcOnly = false;        // byte_2E43E: rollAttack returns the hit chance
+	int defence[5] = {};          // per party member, this round (word array at dseg D48A): twice DX, more when evading or fleeing
 	uint32_t xpAccum[5] = {};     // per party member xp gained this fight
-	int sureHit = 0;              // non-zero: attacks always hit (thrown/blast)
+	int sureHit = 0;              // blast radius of the current weapon (word_2E43C); attacks then always hit
 	std::vector<Combatant> list;  // the current combatant table
 
 	// target resolution (KEH selectTargetStats / pickWeakestInGroup): sets _targetHp/_xpReward/_targetNameType
@@ -41,7 +42,7 @@ public:
 	int resolveAttack(const Combatant &c);
 	void memberAttack(int slot, const Combatant &c);
 	void monsterAttack(const Combatant &c, int attacks);
-	bool checkWeaponMalfunction(int slot);
+	bool checkWeaponMalfunction(int slot, const std::string &attackLine);
 
 	// -- whole fight (KEH runCombat, see combat_fight.cpp) --
 	enum class GroupAction { None, GetCloser, Flee, Back };   // Back: choose the previous member again
@@ -79,6 +80,8 @@ private:
 	int armorClassOf(const Combatant &c) const;
 	int trySkillImprove(int slot, int skill);
 	void removeDefeated(const Combatant &c);
+	void hitReaction(Monster &m);
+	void attackNearby(const Combatant &primary);
 	bool retarget(Combatant &r);
 	bool findNearbyTarget(Combatant &r);
 
@@ -91,7 +94,6 @@ private:
 
 	std::string _verb;
 	std::string _attackerOverride;
-	int _blast = 0;
 	World &_w;
 	Host &_h;
 	// current target (filled by selectTarget)
