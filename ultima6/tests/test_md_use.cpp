@@ -1416,7 +1416,7 @@ int main() {
 		CHECK(logText(g).find("the lever seems stuck") != std::string::npos && w.objects[door7].frame == 0);
 		w.actors.talkFlags[0x73] = 0x10;
 		useEast(w, g, px, py);
-		CHECK(w.objects[door7].frame == 9 && w.objects[lever].frame == 1);
+		CHECK(w.objects[door7].frame == 5 && w.objects[lever].frame == 1); // opened (frame 9), and with nobody by it the turn's redraw starts it shutting again
 		useEast(w, g, px, py);
 		CHECK(w.objects[door7].frame == 1 && w.objects[lever].frame == 0);
 		w.objects[door7].quality = 0x7D;

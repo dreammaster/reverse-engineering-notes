@@ -153,6 +153,8 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	} else {
 		_actors.hourChanged(gameClock);
 		updateMoons();
+		if (world.game == GameId::MartianDreams)
+			mdBlocksLoaded();
 	}
 	if (world.game != GameId::MartianDreams) // (a loaded Martian Dreams game has not looked at its eggs: the original does that when the map cache is made again, which its moves do when the party leaves the 8 x 8 block)
 		_creatures.checkEggs(x, y, z, gameClock.hour);
@@ -197,6 +199,7 @@ void Game::minutePassed() {
 		mdMinute();
 		if (gameClock.minute == 0)
 			mdHour();
+		mdStreetLamps();
 	}
 	if (gameClock.minute == 0) {
 		_actors.hourChanged(gameClock);
@@ -387,6 +390,10 @@ void Game::runTurns() {
 	_actors.plans = 0;
 	_actors.scheduleUpdate(x, y, z);
 	_creatures.formation(x, y, z);
+	struct Redraw { // the map is drawn once when the player's turn comes round, and the things in view change themselves (the running original: a door moves one step a turn, none while it waits)
+		Game &game;
+		~Redraw() { game.mdViewThings(); }
+	} redraw{*this};
 	int mask = z == 0 ? 0x3FF : 0xFF;
 	int leader = a.partyRoster[0];
 	for (int guard = 0; guard < 4000 && !_dead; ++guard) {

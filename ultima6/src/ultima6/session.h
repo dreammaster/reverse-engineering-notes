@@ -349,6 +349,9 @@ public:
 	void mdHazard(int actor);                      // sub_22780 / sub_22382
 	void mdMinute();                               // sub_22B27(1)
 	void mdHour();                                 // its hour loop
+	void mdStreetLamps();                          // the street lamps (0xE4) follow the hour
+	void mdBlocksLoaded();                         // sub_2E283: the things that run on the power, as the map's things are loaded
+	void mdViewThings();                           // draw_map_view: the doors, the mirror and the 0xC9 in view change at the redraw of each turn
 	void mdLeverBridge(int lever);                 // sub_4F5A0
 	void mdLeverPanel(int lever);                  // sub_5328B
 	void mdLeverWorld(int lever);                  // sub_53496

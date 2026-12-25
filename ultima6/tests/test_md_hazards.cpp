@@ -656,6 +656,56 @@ int main() {
 		al.worktype[0x4D] = 0;
 	}
 
+	// draw_map_view (sub_2EEA8): an automatic door moves one step a turn, the mirror shows who stands south of it; sub_2E283: the things on the power as the map's things are loaded
+	{
+		for (int i = 0; i < al.partySize; ++i)
+			w.moveObject(w.actorObject(al.partyRoster[i]), g.x + 2, g.y + 9, 0);
+		auto make = [&](int type, int frame, int tx, int ty) {
+			World::Obj o;
+			o.status = 0;
+			o.x = (uint16_t)tx;
+			o.y = (uint16_t)ty;
+			o.z = 0;
+			o.type = (uint16_t)type;
+			o.frame = (uint8_t)frame;
+			o.quantity = o.quality = 0;
+			o.actor = -1;
+			o.parent = -1;
+			w.objects.push_back(o);
+			w.addToMap((int)w.objects.size() - 1);
+			return (int)w.objects.size() - 1;
+		};
+		const int av = w.actorObject(al.partyRoster[0]);
+		const int door = make(0xB3, 1, g.x, g.y - 3), mirror = make(0x12D, 0, g.x - 3, g.y - 3), lamp = make(0xE4, 7, g.x + 3, g.y - 3);
+		const uint8_t power = al.talkFlags[0x73];
+		al.talkFlags[0x73] = 0;
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 1); // no power
+		g.mdBlocksLoaded();
+		CHECK(w.objects[lamp].frame == 3);
+		al.talkFlags[0x73] = 0x10;
+		g.gameClock.hour = 22;
+		g.mdBlocksLoaded();
+		CHECK(w.objects[lamp].frame == 7);
+		w.moveObject(av, g.x, g.y - 2, 0);
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 5);
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 5); // half open while somebody stands by it
+		w.moveObject(av, g.x, g.y - 3, 0);
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 9);
+		w.moveObject(av, g.x - 3, g.y - 2, 0);
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 5);
+		CHECK(w.objects[mirror].frame == 1);
+		w.moveObject(av, g.x + 2, g.y + 9, 0);
+		g.mdViewThings();
+		CHECK(w.objects[door].frame == 1);
+		CHECK(w.objects[mirror].frame == 0);
+		al.talkFlags[0x73] = power;
+	}
+
 	// a teleporting pad takes the party to the place of its quality
 	{
 		g.x = 0x2B2 - 5;

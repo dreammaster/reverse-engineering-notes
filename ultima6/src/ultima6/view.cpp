@@ -288,12 +288,13 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 			out.light[r][c] = _light[idx];
 		}
 	}
-	// sub_1CB82 1CE97-1CF8E: a wall that has an unseen square to its east or south does not show what is on it
+	// sub_1CB82 1CE97-1CF8E: a wall that has an unseen square to its east or south does not show what is on it; Savage Empire (sub_1DB47) and Martian Dreams (sub_2EEA8) ask for the
+	// square to the south-east too
 	for (int r = 0; r < ViewGrid::CELLS; ++r)
 		for (int c = 0; c < ViewGrid::CELLS; ++c) {
 			int idx = (_oy + r) * WIDTH + _ox + c;
 			bool wall = fl.flags1[out.tile[r][c] & (TileFlags::TILES - 1)] & 4;
-			out.hideThings[r][c] = wall && (!(_flags[idx + 1] & 0x80) || !(_flags[idx + 40] & 0x80));
+			out.hideThings[r][c] = wall && (!(_flags[idx + 1] & 0x80) || !(_flags[idx + 40] & 0x80) || (_world.game != GameId::Ultima6 && !(_flags[idx + 41] & 0x80)));
 		}
 }
 

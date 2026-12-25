@@ -1670,12 +1670,105 @@ void Game::mdHour() {
 			mdGasp(a, mdFindCarried(a, 0x83) < 0);
 		}
 	}
-	if (al.talkFlags[0x73] & 0x10) {
-		int frame = (gameClock.hour < 6 || gameClock.hour > 0x11) ? 7 : 3;
-		for (size_t i = 0x101; i < _world.objects.size(); ++i)
-			if (!_world.objects[i].deleted && _world.objects[i].type == 0xE4)
-				_world.objects[i].frame = (uint8_t)frame;
+}
+
+// sub_2E283, as each block of the map's things is loaded (the port loads them all at once, with the game): what runs on the power takes the state of the grid (flags 0x73: bit 0x10 the surface's, bit 4 the
+// underground's): a street lamp (0xE4) burns by night with the power and is dark without it, a 0x9A has frame 1 with the power and 0 without, a 0xC9 the bit 4 of its frame
+void Game::mdBlocksLoaded() {
+	const int power = _world.actors.talkFlags[0x73];
+	const int lamp = (power & 0x10) && (gameClock.hour < 6 || gameClock.hour > 0x11) ? 7 : 3;
+	for (World::Obj &o : _world.objects) {
+		if (o.deleted)
+			continue;
+		if (o.type == 0xE4)
+			o.frame = (uint8_t)lamp;
+		else if (o.type == 0x9A)
+			o.frame = (uint8_t)((power & 4) ? 1 : 0);
+		else if (o.type == 0xC9)
+			o.frame = (uint8_t)((power & 4) ? o.frame | 4 : o.frame & ~4);
 	}
+}
+
+// draw_map_view (sub_2EEA8, 2F056-2F3C2): at every redraw of the map (once a turn) the things in view change themselves. APPROX(133)
+//  - the automatic doors (0xE3 with the underground's power, 0xB3 with the surface's; not one that is locked, quality 0x80) move one step: shut (frames 1, 3) to half open (5, 7) when somebody
+//    stands on either side; open (9, 11) as long as somebody stands in them; with nobody by them from open to half open to shut. They only move (but for one somebody stands in) while on screen,
+//    where they are heard (sub_3058D: effect 19)
+//  - with the surface's power a 0xC9 of a frame below 4 gets the bit 4 of its frame
+//  - the mirror (0x12D, frames 0 to 2) shows who stands south of it: nobody, a man or a woman
+void Game::mdViewThings() {
+	if (_world.game != GameId::MartianDreams)
+		return;
+	const int power = _world.actors.talkFlags[0x73];
+	const int cx = _eye ? _eyeX : x, cy = _eye ? _eyeY : y;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	auto apart = [&](int a, int b) {
+		const int d = (a - b) & mask;
+		return std::min(d, mask + 1 - d);
+	};
+	auto actorOn = [&](int ax, int ay) {
+		for (int n = 0; n < 0x100; ++n) {
+			const int k = _world.actorObject(n);
+			if (k < 0 || (_world.actors.status[n] & 0x10))
+				continue;
+			const World::Obj &a = _world.objects[k];
+			if (!a.deleted && a.onMap() && a.z == z && a.x == (ax & mask) && a.y == (ay & mask))
+				return n;
+		}
+		return -1;
+	};
+	for (World::Obj &o : _world.objects) {
+		if (o.type != 0xE3 && o.type != 0xB3 && o.type != 0xC9 && o.type != 0x12D)
+			continue;
+		if (o.deleted || !o.onMap() || o.z != z || (((int)o.x - cx + 5) & mask) > 11 || (((int)o.y - cy + 5) & mask) > 11)
+			continue;
+		const int frame = o.frame;
+		if ((o.type == 0xE3 && (power & 4)) || (o.type == 0xB3 && (power & 0x10))) {
+			if (o.quality & 0x80)
+				continue;
+			const int turned = frame & 2; // the door in a wall that runs east and west is walked through north and south
+			const int tile = (_world.baseTile.firstTile[o.type] + frame) & (TileFlags::TILES - 1);
+			const bool seen = (apart(o.x, cx) <= 5 && apart(o.y, cy) <= 4) || ((_world.flags.flags2[tile] & 0x80) && o.x == ((cx + 6) & mask)) ||
+							  ((_world.flags.flags2[tile] & 0x40) && o.y == ((cy + 5) & mask));
+			auto to = [&](int next) {
+				if (seen)
+					mdSfx(19);
+				o.frame = (uint8_t)(turned + next);
+			};
+			if (actorOn(o.x, o.y) >= 0) {
+				if (frame != turned + 9)
+					to(9);
+				continue;
+			}
+			const bool by = turned ? actorOn(o.x + 1, o.y) >= 0 || actorOn(o.x - 1, o.y) >= 0 : actorOn(o.x, o.y - 1) >= 0 || actorOn(o.x, o.y + 1) >= 0;
+			if (!seen)
+				continue;
+			if (frame < 4) {
+				if (by)
+					to(5);
+			} else if (!by) {
+				to(frame < 8 ? 1 : 5);
+			}
+		} else if (o.type == 0xC9) {
+			if ((power & 0x10) && frame < 4)
+				o.frame = (uint8_t)(frame | 4);
+		} else if (o.type == 0x12D && frame < 3) {
+			const int n = actorOn(o.x, o.y + 1);
+			int shows = 0;
+			if (n >= 0 && n < 0x70 && n != 0x5D && !(n >= 0x6A && n <= 0x6C))
+				shows = (n < 0x20 && n != 6) || (n >= 0x2A && n <= 0x5C) || n == 0x60 || n == 0x69 || n == 0x6D ? 1 : 2;
+			o.frame = (uint8_t)shows;
+		}
+	}
+}
+
+// advance_time 23845-23897, at every call of it (the one of no minutes at the start of a game too): with the power of the surface on the street lamps burn from six in the evening to six in the morning
+void Game::mdStreetLamps() {
+	if (!(_world.actors.talkFlags[0x73] & 0x10))
+		return;
+	const int frame = (gameClock.hour < 6 || gameClock.hour > 0x11) ? 7 : 3;
+	for (size_t i = 0x101; i < _world.objects.size(); ++i)
+		if (!_world.objects[i].deleted && _world.objects[i].type == 0xE4)
+			_world.objects[i].frame = (uint8_t)frame;
 }
 
 } // namespace Ultima6

@@ -3,6 +3,7 @@
 
 #include "ultima6/combat.h"
 #include "ultima6/session.h"
+#include "ultima6/view.h"
 
 #include <cstdio>
 #include <string>
@@ -71,6 +72,13 @@ int main() {
 		return 0;
 	}
 	w.objects.reserve(w.objects.size() + 64);
+	// sub_1DB47: in the spin-offs a wall does not show what is on it unless the square to its south-east is seen too (the wall of cell 5,8 here has its east and south seen)
+	{
+		::Ultima6::Ultima6::ViewGrid v;
+		::Ultima6::Ultima6::ViewBuilder(w).build(390, 49, 0, 7, v);
+		CHECK(v.hideThings[5][8]);
+	}
+
 	Game g(w);
 	int px = g.x, py = g.y;
 	for (int i = 0; i < w.actors.partySize; ++i)
