@@ -23,7 +23,9 @@ public:
 	/** The picture `id` = file number << 8 | entry (SHANxxx.PIC); NULL if it cannot be read. */
 	const Legend::PicImage *get(uint32_t id);
 	/** A file from the picture folder, else from the game folder (fonts). */
-	bool file(const char *name, Common::Bytes &out) { return _files.load(name, out) || (_other && _other->load(name, out)) || (_videos && _videos->load(name, out)); }
+	bool file(const char *name, Common::Bytes &out) { return _files.load(name, out) || (_other && _other->load(name, out)) || (_videos && _videos->load(name, out)) || (fallback && fallback(name, out)); }
+	/** Where else to look for a video (the animation folders). */
+	bool (*fallback)(const std::string &, std::vector<byte> &) = NULL;
 	/** A folder with the videos (NNNN.Q, NNNN.FLC). */
 	void setVideos(Common::GameFiles *v) { _videos = v; }
 

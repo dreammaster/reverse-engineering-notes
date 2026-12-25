@@ -45,6 +45,13 @@ public:
 		if (const char *v = getenv("SHANNARA_VIDEOS"))        // the folder with the cutscene videos
 			if (_vidFiles.setFolder(v))
 				_pics->setVideos(&_vidFiles);
+		// The animations of the fights and the cutscene videos lie in folders beside the pictures. The fights need them: a monster does its damage at a frame of its
+		// animation, so without the files nothing can hurt the party.
+		Shannara::CombatView::setAnimDirs(picDir + ";" + picDir + "/../flics/FLICS;" + picDir + "/../q;" + picDir + "/../vid");
+		_pics->fallback = &Shannara::CombatView::readFile;
+		std::vector<byte> probe;
+		if (!getenv("SHANNARA_ANIMDIRS") && !Shannara::CombatView::readFile("1910.FLC", probe))
+			fprintf(stderr, "warning: no animation files beside %s: fights and cutscenes will be wrong (set SHANNARA_ANIMDIRS)\n", picDir.c_str());
 		_ui.reset(new Interface(*_game, *_pics));
 		_game->animFrames = &Shannara::CombatView::frameCount;
 		if (_music.open(_files))                 // the music is optional

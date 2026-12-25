@@ -212,7 +212,8 @@ keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinf
 
 The whole story has been played headlessly with `shannara_play`, from the opening to the closing words: the last stretch is the Gnome camp, the pit, the Valley of Shale, the Hall of Kings, the chasm, the treasure room and the idol. Deaths and the ending raise the game-over question, whose queued lines the desktop front end shows first (`Game::speakQueued`). The desktop front end itself has not been played through.
 
-## To check further
+## Checked
 
-- Pouring oil or wine on the Arborlon clay prints a garbled sentence. The translated handler (objh 021, verb 49) pushes the three words in an order the game string does not expect, so it looks like the original's own bug; confirm on the original.
-- The canyon ambush north of room 379 (encounter 4): the leader dies to ordinary attacks but replacements keep coming. enc_hook_04 stops them only when the leader is finished off by the member with combatant template 15 (action 4). The headless player could not select that member, so whether the fight controls allow winning it is not verified; try it in the desktop front end.
+- Pouring oil or wine on the Arborlon clay prints a garbled sentence. The original does the same: its own code, run under the emulator (`retail_game.py`), builds the identical sentence from the same push order. Left as it is.
+- The canyon ambush north of room 379 (encounter 4) can be won: combatant template 15 is Davio, and replacements stop only after Davio has hurt the leader with the order "Use the Elfstones" (Orders, Davio). Headless: `fight 4 o c4 c7` wins, the same fight without the order is lost.
+- The animation files matter to the rules, not only the picture: a monster does its damage at a frame of its animation. The front ends now look for them beside the picture folder (`GameSession::open`); before, a program started from another folder had a party that nothing could hurt. The headless story playthrough was made like that, so its fights were not a test of winning them.

@@ -36,8 +36,14 @@ void CombatView::rect(int x1, int y1, int x2, int y2, int color, bool fill) {
 				_screen.surface().put(x, y, (byte)color);
 }
 
+static std::string s_animDirs = "game_out/flics/FLICS;game_out/pics;game_out/q;game_out/vid";
+
+void CombatView::setAnimDirs(const std::string &dirs) {
+	s_animDirs = dirs;
+}
+
 bool CombatView::readFile(const std::string &file, std::vector<byte> &data) {
-	const std::string dirs = getenv("SHANNARA_ANIMDIRS") ? getenv("SHANNARA_ANIMDIRS") : "game_out/flics/FLICS;game_out/pics;game_out/q;game_out/vid";
+	const std::string dirs = getenv("SHANNARA_ANIMDIRS") ? getenv("SHANNARA_ANIMDIRS") : s_animDirs;
 	size_t at = 0;
 	while (at <= dirs.size()) {
 		const size_t semi = dirs.find(';', at);
