@@ -187,13 +187,14 @@ static int cutChoiceOnWindow(HWND hwnd, int mode) {
 	return pick;
 }
 
-// One line of a conversation until a click or a key (printed text with a pause: at most that long), the speaker's face alive meanwhile. False if it can't be shown.
+// One line of a conversation until a click or a key, or the end of its recording (printed text with a pause: at most that long), the speaker's face alive meanwhile. False if it can't be shown.
 static bool sayOnWindow(HWND hwnd, const Shannara::Interface::DialogLine &line) {
 	Shannara::Screen s;
 	if (!g_session.ui().renderDialogLine(s, line))
 		return false;
-	if (!line.narration)
+	if (line.voice)
 		g_session.game().voice((int)line.voice);
+	bool heard = false;
 	show(hwnd, s);
 	UpdateWindow(hwnd);
 	const bool was = g_modal;
@@ -215,6 +216,7 @@ static bool sayOnWindow(HWND hwnd, const Shannara::Interface::DialogLine &line) 
 			g_session.advanceMusic((now - last) / 1000.0);
 			if (g_session.ui().animatePortrait(line, now - last) && g_session.ui().renderDialogLine(s, line))
 				show(hwnd, s);
+			done = g_session.ui().voiceOver(line, heard);
 			last = now;
 		}
 		Sleep(5);

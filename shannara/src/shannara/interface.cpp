@@ -1013,8 +1013,11 @@ void Interface::advance(uint32_t ms) {
 			_pauseSpent += (int)ms;
 			if (_pauseSpent >= line.pause)
 				nextLine();
-		} else
+		} else {
 			animatePortrait(line, ms);
+			if (voiceOver(line, _heard))
+				nextLine();
+		}
 	}
 	if (_game.onMap() && !_cutActive && !dialogActive() && !journalOpen()) {
 		for (_mapTime += ms; _mapTime >= 100; _mapTime -= 100)

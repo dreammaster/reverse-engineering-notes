@@ -142,6 +142,7 @@ public:
 	void startCutscene();
 	/** The line on show is spoken. */
 	void speakLine() {
+		_heard = false;
 		if (_game.sound && dialogActive() && !_dialogWait && _dialog[_dialogPos].voice)
 			_game.voice((int)_dialog[_dialogPos].voice);
 	}
@@ -153,6 +154,16 @@ public:
 	bool renderDialogLine(Screen &screen, const DialogLine &line);
 	/** Time passes for the speaker of `line` (the mouth, the eyes); true when the picture changed. */
 	bool animatePortrait(const DialogLine &line, uint32_t ms);
+	/** True once the line's recording has played to its end: the line then gives way by itself. `heard` (false to begin with) is the caller's;
+	 * a line whose recording never started (voice off, no file) waits for a click. */
+	bool voiceOver(const DialogLine &line, bool &heard) const {
+		if (!line.voice || !_game.voiceOn || !_game.sound)
+			return false;
+		if (!_game.sound->voicePlaying())
+			return heard;
+		heard = true;
+		return false;
+	}
 	/** A key of the main screen (handle_key_event?'s menus): H / ? / F1 help, Q / Esc quit, S / F5 save, R / F6 restore; a character, or 0x13B.. for F1.. . */
 	bool keyPressed(int key);
 	/** Called before a command changes the game (the front end keeps the state for UNDO). */
@@ -167,6 +178,7 @@ private:
 	void nextLine();
 	PortraitAnimator _portrait;
 	bool _saidBeforeCut = false;     // the running command's text so far was shown before its video
+	bool _heard = false;             // the line's recording has been playing
 	int _pauseSpent = 0;             // of a line that moves on by itself
 	std::string _afterDialog;        // what was printed after the conversation: the message when it ends
 	void setMessage(const std::string &text);

@@ -233,6 +233,18 @@ int main(int argc, char **argv) {
 			int on = 0;
 			is >> on;
 			printSound.talking = on != 0;
+		} else if (op == "converse") {  // converse ID: starts the conversation at descriptor ID and says where it stands
+			unsigned id = 0;
+			is >> id;
+			ui.startDialog(id, 0);
+			printf("converse %u: %d lines, active %d\n", id, (int)ui.dialogLines().size(), (int)ui.dialogActive());
+		} else if (op == "heard") {     // heard: the voice of the present line plays for half a second and ends
+			printSound.talking = true;
+			for (int t = 0; t < 500; t += 100)
+				ui.advance(100);
+			printSound.talking = false;
+			ui.advance(100);
+			printf("heard: active %d\n", (int)ui.dialogActive());
 		} else if (op == "face") {     // face DIALOG N PREFIX: the line's portrait every 200 ms, N screens to PREFIXk.ppm
 			unsigned id = 0, count = 0;
 			std::string prefix;
