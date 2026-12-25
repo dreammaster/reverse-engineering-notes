@@ -141,6 +141,10 @@ int main() {
 		CHECK(g2.mdDreaming());
 	}
 
+	// sub_2CAAD: the temporary things go when a dream square sends the body on; the others and the squares themselves stay
+	const int temp = put(w, 0x58, 0, 90, 59, 2), stays = put(w, 0x58, 0, 91, 59, 2);
+	w.objects[temp].status = 0x20;
+
 	// a square of type 0x1CD without flags leads to y = quantity, x = quality
 	int portal = put(w, 0x1CD, 0, 101, 59, 2);
 	w.objects[portal].quantity = 20;
@@ -151,6 +155,7 @@ int main() {
 	g.mdStepOn();
 	CHECK(g.x == 30 && g.y == 20 && g.z == 2);
 	CHECK(w.objects[body].x == 30 && w.objects[body].y == 20);
+	CHECK(w.objects[temp].deleted && !w.objects[stays].deleted && !w.objects[portal].deleted);
 
 	// a square of type 0x1CE gives the dreamer another body (with a quality) or his own (without)
 	{

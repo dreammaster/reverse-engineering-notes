@@ -164,6 +164,7 @@ void Game::mdEvent(int n) {
 		int k56 = _world.actorObject(0x56);
 		if (k56 >= 0)
 			mdPlace(k56, 0x56, 0x56, 6);
+		mdClearTemp(); // sub_2CAAD(-1, -1, -1)
 		_world.addToInventory(0, 0x9E, 0, 4);
 		_world.addToInventory(0, 0xF2, 0, 1);
 		int ice = _world.addToInventory(0, 0xA0, 0, 1);
@@ -254,6 +255,7 @@ void Game::mdEvent(int n) {
 		break;
 	case 0x6B: // to 0x6A,0x2C, which is kept as the place to come back to
 		mdSfx(4);
+		mdClearTemp();
 		changeLevel(0x6A, 0x2C, z);
 		if (al.globals.size() > 0x15) {
 			al.globals[0x14] = 0x6A;
@@ -267,6 +269,7 @@ void Game::mdEvent(int n) {
 			toggleCombat();
 		if (al.globals.size() > 0x33)
 			al.globals[0x33] = 6;
+		mdClearTemp();
 		if (n == 0x6C || n == 0x6D) {
 			int px = n == 0x6C ? 0x6E : 0x7A, py = n == 0x6C ? 0x17 : 0x0D, tx = n == 0x6C ? 0x75 : 0x7A, ty = n == 0x6C ? 0x17 : 0x12;
 			changeLevel(px, py, z);

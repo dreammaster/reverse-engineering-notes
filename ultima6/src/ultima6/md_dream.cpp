@@ -7,7 +7,7 @@
 // and the like finish a scene. Waking puts the body back, sets the clock to eight in the morning of the next day and calls the morning song.
 //
 // APPROX(95): the scenes of the dreams themselves (the routines sub_3F6A0 .. sub_3F6D7 = sub_5189D .. sub_52B0C that the flags 4, 0x40, 0x85, 0xA1 and the dream numbers 5, 0x20, 0x44 and
-// 0xA0 call), the dream picture panels (MDREAM.LZC), the fades and the shapes of the transitions (sub_258D9), the creatures the dream clears (sub_2CAAD), the stray flags (the array ds:6EC6,
+// 0xA0 call), the dream picture panels (MDREAM.LZC), the fades and the shapes of the transitions (sub_258D9), the stray flags (the array ds:6EC6,
 // byte_41153, 41134, 41154) and the state of a dream that is saved are not done.
 
 #include "ultima6/describe.h"
@@ -1113,6 +1113,8 @@ void Game::mdDreamTouch(int obj) {
 		_mdDreamFlag = 0;
 	for (int w = 0; w < 3; ++w)
 		mdSetPsychic(0, w, 0);
+	if (kind != 0xA5) // sub_50218 504FC: the creatures and things of the dream so far go
+		mdClearTemp();
 	mdDreamGo(frame, qual, qty);
 	switch (kind) {
 	case 0xC4:
@@ -1567,7 +1569,7 @@ namespace Ultima6 {
 // the party to the place the pad's quality names: the table of 24 places at ds:133E (x, y, level), for the alien device the four of ds:13D0 (on the surface, once actor 0x73's flag 0x10 says it
 // works; quality 0 "Nothing appears to happen."); a quality not in the table says "Aargh!". What stands on the square north of a 0xAF or 0xD2 (south of a 0xA3, two squares on) goes along.
 // In solo mode: "You must be in party mode to leave / enter." (sub_27EE6).
-// APPROX(97): the fades (sub_258D9), the sounds, the arrival's flourish (sub_25B56) and the dream level's creatures (level 3, quality 3: sub_2CAAD) are left out
+// APPROX(97): the fades (sub_258D9), the sounds and the arrival's flourish (sub_25B56) are left out
 void Game::mdTeleport(int pad) {
 	static const int PLACES[25][3] = {{0, 0, 0},         {0x43, 0x51, 1},   {0x80, 0x8D, 0},   {0x76, 0xF2, 3},   {0x7A, 0x0C, 3},   {0x9A, 0x40, 4},   {0x2B2, 0x1CC, 0},
 									  {0x73, 0x40, 4},   {0x29D, 0x1CE, 0}, {0xB3, 0xE1, 4},   {0x27B, 0x1F1, 0}, {0xC3, 0x70, 1},   {0xCB, 0x1D1, 0},   {0x24, 0xF1, 1},   {0x31A, 0x232, 0},
@@ -1616,7 +1618,11 @@ void Game::mdTeleport(int pad) {
 				_world.objects[i].frame = 3;
 		}
 	}
-	travelParty(type == 0xC5 ? 2 : 1, x, y, [this, dx, dy, dz]() { // (the alien device takes them without dissolving)
+	// 25EEB: from a pad of quality 3 on level 3 the temporary creatures and things go, until actor 0x66's flag 0x10
+	const bool clear = z == 3 && q == 3 && !(al.talkFlags[0x66] & 0x10);
+	travelParty(type == 0xC5 ? 2 : 1, x, y, [this, dx, dy, dz, clear]() { // (the alien device takes them without dissolving)
+		if (clear)
+			mdClearTemp();
 		changeLevel(dx, dy, dz);
 		_leaderObject = _world.actorObject(1);
 	});
@@ -1650,8 +1656,18 @@ void Game::mdClearTemp() {
 	}
 	for (size_t i = 0x101; i < _world.objects.size(); ++i) {
 		const World::Obj &o = _world.objects[i];
-		if (o.deleted || !o.onMap() || !(o.status & 0x20) || o.type == 0x1CD || o.actor >= 0)
+		if (o.deleted || !o.onMap() || o.actor >= 0)
 			continue;
+		if (!(o.status & 0x20) || o.type == 0x1CD) {
+			if (o.type == 0x1D2) // (its bit 0x40 is taken back)
+				_world.objects[i].status &= 0xBF;
+			continue;
+		}
+		if (o.type == 0x173 && o.quality) { // the trail of a 0x174 that stays
+			const int k = _world.actorObject(o.quality);
+			if (k >= 0 && !_world.objects[k].deleted && _world.objects[k].type == 0x174)
+				continue;
+		}
 		_world.deleteObject((int)i);
 	}
 }
