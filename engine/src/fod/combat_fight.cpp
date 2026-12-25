@@ -175,7 +175,7 @@ void Combat::rechooseEnemyActions() {
 		if (c.type == 1) {
 			const Monster &m = _w.map->monsters().at(c.index);
 			const uint8_t readied = m.raw[0x4A];
-			const int item = readied == 0xFF ? 0xFF : m.raw[std::min<size_t>(0x53 + 2 * size_t(readied), m.raw.size() - 1)];
+			const int item = readied == 0xFF ? 0xFF : m.raw[std::min<size_t>(0x53 + size_t(readied), m.raw.size() - 1)];
 			chooseEnemyAction(i, item, rd16(&m.raw[0x44]), rd16(&m.raw[0x46]), m.raw[0x5D], int8_t(m.raw[0x60]), int8_t(m.raw[0x61]));
 		} else if (c.type == 2) {
 			const uint8_t *slot = &_w.map->groups().at(c.index).raw[0xE + 0x16 * c.sub];
@@ -191,8 +191,8 @@ bool Combat::tryFlee() {
 	unit = std::max(1, unit / 5);
 	bool success;
 	if (unit == int(maxSpeed)) success = _w.rng.range(1, 100) <= 50;
-	else if (unit > int(maxSpeed)) success = true;
-	else {
+	else success = unit > int(maxSpeed);
+	if (!success) {   // a second chance on luck, also after losing the even roll
 		int chance = 0;
 		for (int i = 0; i < _w.partyCount(); ++i)
 			if (_w.isActive(_w.party(i))) chance += World::attrBonus(_w.party(i).attr(6)) * 3;
@@ -335,7 +335,12 @@ void Combat::executeCombatant(size_t idx, bool &fled) {
 		break;
 	}
 	case 10: case 11:
-		if (active) _h.useCommandInCombat(c.index);
+		if (active) {
+			// KEH redraws the game screen here, which stamps every monster record back onto the map, the ones killed
+			// earlier this round included
+			_w.placeEntitiesOnMap();
+			_h.useCommandInCombat(c.index);
+		}
 		break;
 	default:
 		break;

@@ -499,7 +499,7 @@ void World::removeMonster(size_t index, bool dropLoot) {
 		}
 		if (added && map->inBounds(x, y)) map->cell(x, y).flags |= 0x80;
 	}
-	if (map->inBounds(x, y)) map->cell(x, y).tile &= 0x07FF;
+	if (!dropLoot && map->inBounds(x, y)) map->cell(x, y).tile &= 0x07FF;   // KEH leaves a dead monster's mark
 	ms.erase(ms.begin() + long(index));
 }
 

@@ -384,7 +384,9 @@ int main(int argc, char **argv) {
 			std::printf("round %d: combatants %u, differences %d\n", round, count, diffs);
 			if (at + 2 < argc && !fled) {
 				const Bytes next = readFile(argv[at + 2]);
-				const int n = cb.endRound(false);
+				// KEH runCombat's second argument, on its stack: lockstep.py passes it along, one character per round
+				const char *wide = std::getenv("FOD_MAXRANGE");
+				const int n = cb.endRound(wide && std::strlen(wide) >= size_t(round) && wide[round - 1] == '1');
 				const unsigned theirs = word(next, kDs + word(before, 0x15390 + 17));
 				diffs = 0;
 				groupsAt = size_t(word(next, 0x2E41E)) + 16 * size_t(word(next, 0x2E41E + 2));

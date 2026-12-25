@@ -500,12 +500,19 @@ int Combat::rangeBand(int weaponItem) const {
 	return best + 1;
 }
 
+// KEH getMaxWeaponRange: unlike rangeBand, a loaded firearm counts, in its current fire mode, and nobody is left out
 int Combat::partyMaxRange() const {
 	int best = 1;
 	for (int i = 0; i < _w.partyCount(); ++i) {
 		const Member &m = _w.party(i);
-		if (m.hp() <= -60 || m.b[0x4A] == 0xFF) continue;
-		best = std::max(best, rangeBand(m.b[0x62 + 6 * m.b[0x4A]]));
+		if (m.b[0x4A] == 0xFF) continue;
+		const size_t at = 0x62 + 6 * size_t(m.b[0x4A]);
+		const WeaponDef &wd = _w.weaponOf(m.b[at]);
+		if (!(wd.flags() & 2) && (!(wd.flags() & 1) || m.b[at + 2] == 0) ) continue;
+		if (wd.modes.empty()) continue;
+		const auto &pct = wd.modes[(wd.flags() & 1) ? std::min<size_t>(m.b[at + 1], wd.modes.size() - 1) : 0].hitPct;
+		for (int r = 0; r < _w.data.globals.rangeBands() && r < 10; ++r)
+			if (pct[r]) best = std::max(best, r + 1);
 	}
 	return best;
 }
@@ -573,7 +580,7 @@ int Combat::buildCombatants(bool useMaxRange) {
 		if (m.raw[0x5D] <= 0x3C || list.size() >= 100) continue;
 		if (m.raw[0x60] == 0xFF) { m.raw[0x60] = m.raw[0x5B]; m.raw[0x61] = m.raw[0x5C]; }
 		const uint8_t readied = m.raw[0x4A];
-		const int item = readied == 0xFF ? 0xFF : m.raw[std::min<size_t>(0x53 + 2 * size_t(readied), m.raw.size() - 1)];
+		const int item = readied == 0xFF ? 0xFF : m.raw[std::min<size_t>(0x53 + size_t(readied), m.raw.size() - 1)];
 		const int band = item == 0xFF ? 1 : rangeBand(item);
 		int reach = useMaxRange ? partyRange : band;
 		if (useMaxRange && band > partyRange) reach = band;
@@ -584,7 +591,12 @@ int Combat::buildCombatants(bool useMaxRange) {
 		c.type = 1; c.index = uint8_t(i); c.sub = 0;
 		c.speed = uint8_t(m.raw[0x1A] * 2); c.attacks = 1; c.b11 = m.raw[0x63];
 		list.push_back(c);
-		chooseEnemyAction(list.size() - 1, item, rd16(&m.raw[0x44]), rd16(&m.raw[0x46]), m.raw[0x5D], tx, ty);
+		// KEH quirk: the range above comes from item [readied], but the AI is handed item [2 * readied] here
+		// (and item [readied] again when it rethinks during the fight)
+		int aiItem = readied == 0xFF ? 0xFF : m.raw[std::min<size_t>(0x53 + 2 * size_t(readied), m.raw.size() - 1)];
+		// Past the item table KEH reads whatever follows it in memory; that is not reproduced
+		if (aiItem != 0xFF && size_t(aiItem) >= _w.data.globals.items().size()) aiItem = item;
+		chooseEnemyAction(list.size() - 1, aiItem, rd16(&m.raw[0x44]), rd16(&m.raw[0x46]), m.raw[0x5D], tx, ty);
 	}
 	auto &groups = _w.map->groups();
 	for (size_t gi = 0; gi < groups.size(); ++gi) {

@@ -29,6 +29,7 @@ DIGIT = [0x0231, 0x0332, 0x0433, 0x0534, 0x0635, 0x0736, 0x0837, 0x0938]
 RIGHT, CANTEEN = 0x4D00, 55
 MONSTERS_AT = 0x2E446                                        # far pointer to the loaded map's monster records
 MONSTER_MAPS = {1: 6, 2: 12, 28: 3}                          # map: how many single monsters it has
+DS = 0x21240
 FKEY = [0x3B00, 0x3C00, 0x3D00, 0x3E00, 0x3F00]              # members are picked with F1-F5
 
 
@@ -212,8 +213,16 @@ def run_seed(args, seed):
     if not rounds:
         return 'seed %d: no fight' % seed, None, 0
 
+    # runCombat's second argument (whether enemies count from the party's weapon range): [BP+6] on entry to the sort,
+    # for each round
+    wide = ''
+    frames = re.findall(r' BP=([0-9A-F]{4})', log)
+    for n in range(rounds):
+        with open(os.path.join(work, 'before%d.mem' % n), 'rb') as f:
+            f.seek(DS + int(frames[3 * n], 16) + 6)
+            wide += '1' if f.read(1) != b'\0' else '0'
     run = subprocess.run([os.path.join(args.build, 'fodrun'), work, 'round'] + files, capture_output=True, text=True,
-                         errors='replace')
+                         errors='replace', env=dict(os.environ, FOD_MAXRANGE=wide))
     found = re.findall(r'differences (\d+)', run.stdout)
     ok = run.returncode == 0 and bool(found) and all(n == '0' for n in found)
     report = 'seed %d, %d rounds' % (seed, rounds)
