@@ -3435,6 +3435,7 @@ static Bytes_0(void) {
 	create_insn	(0X14F9C);
 	create_insn	(0X14FBE);
 	create_insn	(0X14FF5);
+	set_name	(0X14FF5,	"command_loop");
 	create_insn	(x=0X14FF8);
 	op_hex		(x,	1);
 	create_insn	(x=0X15002);
@@ -3888,6 +3889,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X16093);
 	op_stkvar	(x,	0);
 	create_insn	(0X160A2);
+	set_name	(0X160A2,	"restore_game");
 	create_insn	(0X160E2);
 	create_insn	(x=0X160E4);
 	op_hex		(x,	1);
@@ -5762,6 +5764,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X19D9D);
 	op_hex		(x,	1);
 	create_insn	(0X19DAE);
+	set_name	(0X19DAE,	"light_passes");
 	create_insn	(x=0X19DC7);
 	op_hex		(x,	1);
 	create_insn	(0X19DD0);
@@ -5787,6 +5790,7 @@ static Bytes_0(void) {
 	create_insn	(0X19E42);
 	create_insn	(0X19E6C);
 	create_insn	(0X19E72);
+	set_name	(0X19E72,	"light_queue_add");
 	create_insn	(x=0X19E75);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X19E78);
@@ -6186,6 +6190,15 @@ static Bytes_0(void) {
 	create_insn	(x=0X1A4A5);
 	op_stkvar	(x,	0);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X1A4AA);
 	op_hex		(x,	1);
 	create_insn	(x=0X1A4B0);
@@ -6198,15 +6211,6 @@ static Bytes_0(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1A4CE);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X1A4D1);
 	op_hex		(x,	1);
 	create_insn	(x=0X1A4D6);
@@ -10261,6 +10265,7 @@ static Bytes_1(void) {
 	create_insn	(0X1FB52);
 	create_insn	(0X1FB56);
 	create_insn	(0X1FB60);
+	set_name	(0X1FB60,	"join_party");
 	create_insn	(x=0X1FB63);
 	op_hex		(x,	1);
 	create_insn	(0X1FB6F);
@@ -12724,6 +12729,15 @@ static Bytes_1(void) {
 	create_insn	(0X22D62);
 	create_insn	(x=0X22D6D);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_2(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X22D6F);
 	op_hex		(x,	1);
 	create_insn	(x=0X22D71);
@@ -12738,15 +12752,6 @@ static Bytes_1(void) {
 	create_insn	(0X22DEF);
 	create_insn	(x=0X22E18);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_2(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X22E78);
 	op_stkvar	(x,	0);
 	create_insn	(0X22E83);
@@ -17082,6 +17087,7 @@ static Bytes_2(void) {
 	op_stkvar	(x,	1);
 	create_insn	(0X27FCF);
 	create_insn	(0X27FDF);
+	set_name	(0X27FDF,	"load_saved_game");
 	create_insn	(0X27FE7);
 	create_insn	(0X2800B);
 	set_name	(0X2800B,	"schedules_new_hour");
@@ -19244,6 +19250,15 @@ static Bytes_2(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X2ADC8);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_3(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X2ADD5);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X2ADED);
@@ -19260,15 +19275,6 @@ static Bytes_2(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X2AE22);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_3(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X2AE25);
 	op_hex		(x,	1);
 	create_insn	(x=0X2AE2B);
@@ -25783,6 +25789,15 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X347B1);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X347CF);
 	op_hex		(x,	1);
 	create_insn	(x=0X347D1);
@@ -25799,15 +25814,6 @@ static Bytes_3(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X347FE);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X34802);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X34805);
@@ -32007,6 +32013,15 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X3DC9D);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X3DCB3);
 	op_hex		(x,	1);
 	create_insn	(x=0X3DCB7);
@@ -32025,15 +32040,6 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X3DD11);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X3DD23);
 	create_insn	(0X3DD2E);
 	create_insn	(x=0X3DD3F);

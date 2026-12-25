@@ -18330,7 +18330,7 @@ sub_17E5C       endp
 
 ; Attributes: bp-based frame
 
-sub_17ECB       proc far                ; CODE XREF: command_loop+6ED↓P
+begin_combat    proc far                ; CODE XREF: command_loop+6ED↓P
                                         ; dream_scene_0x20+288↓P ...
                 push    bp
                 mov     bp, sp
@@ -18342,7 +18342,7 @@ sub_17ECB       proc far                ; CODE XREF: command_loop+6ED↓P
                 jmp     short loc_17F24
 ; ---------------------------------------------------------------------------
 
-loc_17EDF:                              ; CODE XREF: sub_17ECB+60↓j
+loc_17EDF:                              ; CODE XREF: begin_combat+60↓j
                 mov     al, [si+4EA4h]
                 mov     ah, 0
                 mov     bx, ax
@@ -18361,7 +18361,7 @@ loc_17EDF:                              ; CODE XREF: sub_17ECB+60↓j
                 add     bx, dx
                 mov     es:[bx], al
 
-loc_17F10:                              ; CODE XREF: sub_17ECB+25↑j
+loc_17F10:                              ; CODE XREF: begin_combat+25↑j
                 mov     al, [si+4EA4h]
                 mov     ah, 0
                 les     bx, dword_44B7A
@@ -18370,7 +18370,7 @@ loc_17F10:                              ; CODE XREF: sub_17ECB+25↑j
                 mov     es:[bx], al
                 inc     si
 
-loc_17F24:                              ; CODE XREF: sub_17ECB+12↑j
+loc_17F24:                              ; CODE XREF: begin_combat+12↑j
                 mov     al, byte_49770
                 mov     ah, 0
                 cmp     ax, si
@@ -18381,10 +18381,10 @@ loc_17F24:                              ; CODE XREF: sub_17ECB+12↑j
                 jmp     short loc_17F39
 ; ---------------------------------------------------------------------------
 
-loc_17F38:                              ; CODE XREF: sub_17ECB+96↓j
+loc_17F38:                              ; CODE XREF: begin_combat+96↓j
                 inc     si
 
-loc_17F39:                              ; CODE XREF: sub_17ECB+6B↑j
+loc_17F39:                              ; CODE XREF: begin_combat+6B↑j
                 mov     al, [si+4EA4h]
                 mov     ah, 0
                 mov     bx, ax
@@ -18397,7 +18397,7 @@ loc_17F39:                              ; CODE XREF: sub_17ECB+6B↑j
                 test    byte ptr es:[bx], 10h
                 jz      short loc_17F6B
 
-loc_17F5A:                              ; CODE XREF: sub_17ECB+7B↑j
+loc_17F5A:                              ; CODE XREF: begin_combat+7B↑j
                 mov     al, byte_49770
                 mov     ah, 0
                 cmp     ax, si
@@ -18405,13 +18405,13 @@ loc_17F5A:                              ; CODE XREF: sub_17ECB+7B↑j
                 jmp     short loc_17F6B
 ; ---------------------------------------------------------------------------
 
-loc_17F65:                              ; CODE XREF: sub_17ECB+67↑j
+loc_17F65:                              ; CODE XREF: begin_combat+67↑j
                 mov     al, byte_41155
                 cbw
                 mov     si, ax
 
-loc_17F6B:                              ; CODE XREF: sub_17ECB+8D↑j
-                                        ; sub_17ECB+98↑j
+loc_17F6B:                              ; CODE XREF: begin_combat+8D↑j
+                                        ; begin_combat+98↑j
                 mov     al, [si+4EA4h]
                 mov     ah, 0
                 les     bx, dword_44180
@@ -18452,7 +18452,7 @@ loc_17F6B:                              ; CODE XREF: sub_17ECB+8D↑j
                 pop     si
                 pop     bp
                 retf
-sub_17ECB       endp
+begin_combat    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -38636,7 +38636,7 @@ seg010          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_2157A       proc far                ; CODE XREF: light_spread+28↓p
+light_passes    proc far                ; CODE XREF: light_spread+28↓p
                                         ; light_spread+49↓p ...
 
 arg_0           = word ptr  6
@@ -38656,19 +38656,19 @@ arg_2           = word ptr  8
                 test    ax, 20h
                 jz      short loc_2159C
 
-loc_21598:                              ; CODE XREF: sub_2157A+91↓j
+loc_21598:                              ; CODE XREF: light_passes+91↓j
                 xor     ax, ax
                 jmp     short loc_21610
 ; ---------------------------------------------------------------------------
 
-loc_2159C:                              ; CODE XREF: sub_2157A+1C↑j
+loc_2159C:                              ; CODE XREF: light_passes+1C↑j
                 les     bx, dword_4686A
                 test    byte ptr es:[bx+di], 8
                 jnz     short loc_215AC
                 test    si, 10h
                 jz      short loc_215F9
 
-loc_215AC:                              ; CODE XREF: sub_2157A+2A↑j
+loc_215AC:                              ; CODE XREF: light_passes+2A↑j
                 mov     ax, word_40950
                 add     ax, 5
                 and     ax, 3FFh
@@ -38682,7 +38682,7 @@ loc_215AC:                              ; CODE XREF: sub_2157A+2A↑j
                 cmp     ax, 2
                 jl      short loc_215F0
 
-loc_215CE:                              ; CODE XREF: sub_2157A+3E↑j
+loc_215CE:                              ; CODE XREF: light_passes+3E↑j
                 mov     ax, word_40952
                 add     ax, 5
                 and     ax, 3FFh
@@ -38696,50 +38696,50 @@ loc_215CE:                              ; CODE XREF: sub_2157A+3E↑j
                 cmp     ax, 2
                 jge     short loc_215F5
 
-loc_215F0:                              ; CODE XREF: sub_2157A+52↑j
+loc_215F0:                              ; CODE XREF: light_passes+52↑j
                 mov     ax, 1
                 jmp     short loc_215F7
 ; ---------------------------------------------------------------------------
 
-loc_215F5:                              ; CODE XREF: sub_2157A+60↑j
-                                        ; sub_2157A+74↑j
+loc_215F5:                              ; CODE XREF: light_passes+60↑j
+                                        ; light_passes+74↑j
                 xor     ax, ax
 
-loc_215F7:                              ; CODE XREF: sub_2157A+79↑j
+loc_215F7:                              ; CODE XREF: light_passes+79↑j
                 jmp     short loc_21610
 ; ---------------------------------------------------------------------------
 
-loc_215F9:                              ; CODE XREF: sub_2157A+30↑j
+loc_215F9:                              ; CODE XREF: light_passes+30↑j
                 test    si, 4
                 jz      short loc_21601
                 jmp     short loc_2160D
 ; ---------------------------------------------------------------------------
 
-loc_21601:                              ; CODE XREF: sub_2157A+83↑j
+loc_21601:                              ; CODE XREF: light_passes+83↑j
                 les     bx, dword_4686A
                 test    byte ptr es:[bx+di], 4
                 jz      short loc_2160D
                 jmp     short loc_21598
 ; ---------------------------------------------------------------------------
 
-loc_2160D:                              ; CODE XREF: sub_2157A+85↑j
-                                        ; sub_2157A+8F↑j
+loc_2160D:                              ; CODE XREF: light_passes+85↑j
+                                        ; light_passes+8F↑j
                 mov     ax, 1
 
-loc_21610:                              ; CODE XREF: sub_2157A+20↑j
-                                        ; sub_2157A:loc_215F7↑j
+loc_21610:                              ; CODE XREF: light_passes+20↑j
+                                        ; light_passes:loc_215F7↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    4
-sub_2157A       endp
+light_passes    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_21616       proc far                ; CODE XREF: light_spread+36↓p
+light_queue_add proc far                ; CODE XREF: light_spread+36↓p
                                         ; light_spread+59↓p ...
 
 arg_0           = word ptr  6
@@ -38775,7 +38775,7 @@ arg_2           = word ptr  8
                 jmp     short loc_21684
 ; ---------------------------------------------------------------------------
 
-loc_21660:                              ; CODE XREF: sub_21616+42↑j
+loc_21660:                              ; CODE XREF: light_queue_add+42↑j
                 mov     ax, cx
                 mov     dx, 28h ; '('
                 imul    dx
@@ -38792,11 +38792,11 @@ loc_21660:                              ; CODE XREF: sub_21616+42↑j
                 pop     ax
                 mov     [bx+3E84h], al
 
-loc_21684:                              ; CODE XREF: sub_21616+A↑j
-                                        ; sub_21616+10↑j ...
+loc_21684:                              ; CODE XREF: light_queue_add+A↑j
+                                        ; light_queue_add+10↑j ...
                 pop     bp
                 retf    4
-sub_21616       endp
+light_queue_add endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -38831,7 +38831,7 @@ arg_6           = word ptr  0Ch
                 push    ax
                 push    [bp+arg_4]
                 push    cs
-                call    near ptr sub_2157A
+                call    near ptr light_passes
                 or      ax, ax
                 jz      short loc_216C4
                 push    [bp+arg_6]
@@ -38839,7 +38839,7 @@ arg_6           = word ptr  0Ch
 
 loc_216BD:                              ; CODE XREF: light_spread+7C↓j
                 push    cs
-                call    near ptr sub_21616
+                call    near ptr light_queue_add
                 jmp     loc_2186E
 ; ---------------------------------------------------------------------------
 
@@ -38850,7 +38850,7 @@ loc_216C4:                              ; CODE XREF: light_spread+2D↑j
                 push    ax
                 push    [bp+arg_4]
                 push    cs
-                call    near ptr sub_2157A
+                call    near ptr light_passes
                 or      ax, ax
                 jz      short loc_216E4
                 mov     ax, [bp+arg_6]
@@ -38858,7 +38858,7 @@ loc_216C4:                              ; CODE XREF: light_spread+2D↑j
                 push    ax
                 push    [bp+arg_4]
                 push    cs
-                call    near ptr sub_21616
+                call    near ptr light_queue_add
 
 loc_216E4:                              ; CODE XREF: light_spread+4E↑j
                 add     word_4B532, 27h ; '''
@@ -38867,7 +38867,7 @@ loc_216E4:                              ; CODE XREF: light_spread+4E↑j
                 inc     ax
                 push    ax
                 push    cs
-                call    near ptr sub_2157A
+                call    near ptr light_passes
                 or      ax, ax
                 jnz     short loc_216FC
                 jmp     loc_2186E
@@ -38954,7 +38954,7 @@ loc_217A9:                              ; CODE XREF: light_spread+111↑j
                 push    di
                 push    si
                 push    cs
-                call    near ptr sub_2157A
+                call    near ptr light_passes
                 or      ax, ax
                 jnz     short loc_217B6
                 jmp     loc_2186E
@@ -39006,7 +39006,7 @@ loc_217BE:                              ; CODE XREF: light_spread+1E3↓j
                 push    di
                 push    dx
                 push    cs
-                call    near ptr sub_21616
+                call    near ptr light_queue_add
                 jmp     short loc_21862
 ; ---------------------------------------------------------------------------
 
@@ -39040,7 +39040,7 @@ loc_2185C:                              ; CODE XREF: light_spread+1A7↑j
                 push    di
                 push    si
                 push    cs
-                call    near ptr sub_21616
+                call    near ptr light_queue_add
 
 loc_21862:                              ; CODE XREF: light_spread+165↑j
                                         ; light_spread+176↑j ...
@@ -44464,7 +44464,7 @@ loc_242F8:                              ; CODE XREF: command_loop+6D2↑j
                 call    print_string
                 pop     cx
                 pop     cx
-                call    sub_17ECB
+                call    begin_combat
                 jmp     loc_25191
 ; ---------------------------------------------------------------------------
                 mov     al, byte_41157
@@ -44706,7 +44706,7 @@ loc_244E6:                              ; CODE XREF: command_loop+8C5↑j
 
 loc_244FF:                              ; CODE XREF: command_loop+8E0↑j
                 call    sub_3303E
-                call    sub_32796
+                call    restore_game
                 xor     ax, ax
                 push    ax
                 call    sub_34097
@@ -44743,7 +44743,7 @@ loc_24542:                              ; CODE XREF: command_loop+921↑j
 ; ---------------------------------------------------------------------------
 
 loc_2455B:                              ; CODE XREF: command_loop+93C↑j
-                call    sub_32796
+                call    restore_game
                 xor     ax, ax
                 push    ax
                 call    sub_34097
@@ -46236,7 +46236,7 @@ loc_25191:                              ; CODE XREF: command_loop+3A5↑j
                 jz      short loc_251DB
                 cmp     word_41866, 52h ; 'R'
                 jnz     short loc_251A5
-                call    sub_32796
+                call    restore_game
                 jmp     short loc_251B1
 ; ---------------------------------------------------------------------------
 
@@ -47059,7 +47059,7 @@ sub_2561C       endp
 ; Attributes: bp-based frame
 
 sub_2588C       proc far                ; CODE XREF: sub_13611+61D↑P
-                                        ; sub_32796+49↓P
+                                        ; restore_game+49↓P
                 push    bp
                 mov     bp, sp
                 push    si
@@ -58437,7 +58437,7 @@ sub_2AB3D       endp
 ; Attributes: bp-based frame
 
 sub_2AE41       proc far                ; CODE XREF: command_loop+E↑P
-                                        ; sub_32796+6D↓P
+                                        ; restore_game+6D↓P
                 push    bp
                 mov     bp, sp
                 push    si
@@ -68442,7 +68442,7 @@ draw_map_view   endp
 ; Attributes: bp-based frame
 
 sub_2F66A       proc far                ; CODE XREF: sub_13611:loc_13C1A↑P
-                                        ; sub_32796+44↓P
+                                        ; restore_game+44↓P
                 push    bp
                 mov     bp, sp
                 push    si
@@ -69845,7 +69845,7 @@ combat_jingle   endp
 
 ; Attributes: bp-based frame
 
-sub_2FFE5       proc far                ; CODE XREF: sub_17ECB+100↑P
+sub_2FFE5       proc far                ; CODE XREF: begin_combat+100↑P
 
 var_2           = word ptr -2
 
@@ -74771,7 +74771,7 @@ seg020          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_32380       proc far                ; CODE XREF: sub_17ECB+D2↑P
+sub_32380       proc far                ; CODE XREF: begin_combat+D2↑P
                                         ; sub_17FD4+F0↑P ...
 
 arg_0           = word ptr  6
@@ -74820,7 +74820,7 @@ sub_32380       endp
 
 ; Attributes: bp-based frame
 
-sub_323C9       proc far                ; CODE XREF: sub_17ECB+FB↑P
+sub_323C9       proc far                ; CODE XREF: begin_combat+FB↑P
                                         ; sub_17FD4+11A↑P ...
 
 arg_0           = word ptr  6
@@ -75406,7 +75406,7 @@ sub_326F1       endp
 
 ; Attributes: bp-based frame
 
-sub_32796       proc far                ; CODE XREF: command_loop+8EA↑P
+restore_game    proc far                ; CODE XREF: command_loop+8EA↑P
                                         ; command_loop:loc_2455B↑P ...
                 push    bp
                 mov     bp, sp
@@ -75415,7 +75415,7 @@ sub_32796       proc far                ; CODE XREF: command_loop+8EA↑P
                 jz      short loc_327A6
                 call    sub_17FD4
 
-loc_327A6:                              ; CODE XREF: sub_32796+9↑j
+loc_327A6:                              ; CODE XREF: restore_game+9↑j
                 mov     no_save_flag, 0
                 mov     word_409C8, 1
                 mov     byte_41634, 0
@@ -75426,13 +75426,13 @@ loc_327A6:                              ; CODE XREF: sub_32796+9↑j
                 jmp     short loc_327D5
 ; ---------------------------------------------------------------------------
 
-loc_327CA:                              ; CODE XREF: sub_32796+42↓j
+loc_327CA:                              ; CODE XREF: restore_game+42↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     word ptr [bx+14F6h], 0
                 inc     si
 
-loc_327D5:                              ; CODE XREF: sub_32796+32↑j
+loc_327D5:                              ; CODE XREF: restore_game+32↑j
                 cmp     si, 45h ; 'E'
                 jl      short loc_327CA
                 call    sub_2F66A
@@ -75458,7 +75458,7 @@ loc_327D5:                              ; CODE XREF: sub_32796+32↑j
                 pop     si
                 pop     bp
                 retf
-sub_32796       endp
+restore_game    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -75466,7 +75466,7 @@ sub_32796       endp
 ; Attributes: bp-based frame
 
 load_saved_game proc far                ; CODE XREF: sub_13611+628↑P
-                                        ; sub_32796+62↑P
+                                        ; restore_game+62↑P
 
 var_6           = word ptr -6
 var_4           = word ptr -4
@@ -78223,7 +78223,7 @@ sub_33B2C       endp
 
 ; Attributes: bp-based frame
 
-sub_33DAE       proc far                ; CODE XREF: sub_32796+52↑P
+sub_33DAE       proc far                ; CODE XREF: restore_game+52↑P
                                         ; load_saved_game+5A2↑P ...
 
 arg_0           = byte ptr  6
@@ -102819,16 +102819,7 @@ sub_3F850       proc far
                 jmp     sub_55E10
 sub_3F850       endp
 
-
-; =============== S U B R O U T I N E =======================================
-
-; Attributes: thunk
-
-sub_3F855       proc far                ; CODE XREF: sub_4F360+217↓P
-                                        ; sub_575B5+2A4↓P
-                jmp     sub_56895
-sub_3F855       endp
-
+; [00000005 BYTES: COLLAPSED FUNCTION j_join_party. PRESS NUMPAD+ TO EXPAND]
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -104410,7 +104401,7 @@ word_4016A      dw 1                    ; DATA XREF: screen_flash+A↑r
                                         ; screen_flash:loc_1907A↑w ...
 word_4016C      dw 0FFFFh               ; DATA XREF: line_of_fire+8↑w
                                         ; line_of_fire+4C↑w ...
-word_4016E      dw 0                    ; DATA XREF: sub_17ECB+A↑w
+word_4016E      dw 0                    ; DATA XREF: begin_combat+A↑w
                                         ; sub_17FD4+11F↑r ...
                 db    0
                 db    1
@@ -106401,9 +106392,9 @@ word_40954      dw 0                    ; DATA XREF: compute_visibility+8↑r
                 db    9
                 db    9
                 db  0Ah
-byte_40996      db 0                    ; DATA XREF: sub_21616+1B↑r
-                                        ; sub_21616+29↑r ...
-byte_40997      db 0                    ; DATA XREF: sub_21616+3E↑r
+byte_40996      db 0                    ; DATA XREF: light_queue_add+1B↑r
+                                        ; light_queue_add+29↑r ...
+byte_40997      db 0                    ; DATA XREF: light_queue_add+3E↑r
                                         ; light_spread:loc_21706↑r ...
                 db    0
                 db    1
@@ -108281,10 +108272,10 @@ word_41139      dw 0                    ; DATA XREF: can_actor_move_to+49↑r
 byte_41153      db 0                    ; DATA XREF: actor_dies+54E↑r
                                         ; actor_dies+563↑r ...
 byte_41154      db 1                    ; DATA XREF: sub_17E5C:loc_17E96↑r
-                                        ; sub_17ECB+5↑w ...
+                                        ; begin_combat+5↑w ...
 byte_41155      db 0FFh                 ; DATA XREF: barge_may_go:loc_14348↑r
                                         ; sub_17E5C:loc_17EAD↑r ...
-byte_41156      db 0                    ; DATA XREF: sub_17ECB+AF↑w
+byte_41156      db 0                    ; DATA XREF: begin_combat+AF↑w
                                         ; sub_17FD4+CA↑w ...
 byte_41157      db 0FFh                 ; DATA XREF: command_loop+603↑r
                                         ; command_loop+65B↑r ...
@@ -118700,7 +118691,7 @@ dword_44074     dd 0                    ; DATA XREF: sub_18ECB+84↑r
 dword_44078     dd 0                    ; DATA XREF: sub_2865F+24↑r
                                         ; sub_2865F+104↑r ...
 dword_4407C     dd 0                    ; DATA XREF: sub_17E5C+11↑r
-                                        ; sub_17ECB+83↑r ...
+                                        ; begin_combat+83↑r ...
 byte_44080      db 0                    ; DATA XREF: sub_4FB90+A3↓r
                                         ; sub_4FE5E+58↓r
                 db    0
@@ -121501,7 +121492,7 @@ word_44B76      dw 0                    ; DATA XREF: sub_13611+2BF↑r
                                         ; sub_13611+2DF↑r ...
 word_44B78      dw 0                    ; DATA XREF: sub_13611+2BB↑r
                                         ; sub_13611:loc_138ED↑r ...
-dword_44B7A     dd 0                    ; DATA XREF: sub_17ECB+4B↑r
+dword_44B7A     dd 0                    ; DATA XREF: begin_combat+4B↑r
                                         ; sub_17FD4+8A↑r ...
                 db    0
                 db    0
@@ -122239,7 +122230,7 @@ word_44C60      dw 0                    ; DATA XREF: sub_55E10+19↓r
                 db    0
                 db    0
 dword_44E5E     dd 0                    ; DATA XREF: sub_17E5C+41↑r
-                                        ; sub_17ECB+2D↑r ...
+                                        ; begin_combat+2D↑r ...
                 db    0
                 db    0
                 db    0
@@ -140798,7 +140789,7 @@ word_4976C      dw 0                    ; DATA XREF: sub_12FA2+E9↑w
 word_4976E      dw 0                    ; DATA XREF: sub_12FA2+ED↑w
                                         ; sub_12FA2+F4↑r ...
 byte_49770      db 0                    ; DATA XREF: barge_may_go+199↑r
-                                        ; sub_17ECB:loc_17F24↑r ...
+                                        ; begin_combat:loc_17F24↑r ...
                 align 2
 word_49772      dw 0                    ; DATA XREF: fill_canals:loc_1475A↑r
                                         ; fill_canals:loc_14789↑r ...
@@ -148383,10 +148374,10 @@ word_4B52A      dw 0                    ; DATA XREF: sub_1F963+5E↑w
 word_4B52C      dw 0                    ; DATA XREF: sub_1F963:loc_1FA00↑w
                                         ; sub_1FA0B:loc_1FAD8↑r ...
 word_4B52E      dw 0                    ; DATA XREF: sub_131D9+98↑w
-                                        ; sub_17ECB+EF↑r ...
+                                        ; begin_combat+EF↑r ...
 word_4B530      dw 0                    ; DATA XREF: sub_131D9+9B↑w
-                                        ; sub_17ECB+EB↑r ...
-word_4B532      dw 0                    ; DATA XREF: sub_2157A+5↑r
+                                        ; begin_combat+EB↑r ...
+word_4B532      dw 0                    ; DATA XREF: light_passes+5↑r
                                         ; light_spread+11↑w ...
                 db    0
                 db    0
@@ -163733,7 +163724,7 @@ loc_4F56F:                              ; CODE XREF: sub_4F360+1DD↑j
                 test    byte ptr [si+6CBAh], 80h
                 jz      short loc_4F588
                 push    si
-                call    sub_3F855
+                call    j_join_party
                 mov     ax, 1
                 push    ax
                 xor     ax, ax
@@ -167960,7 +167951,7 @@ loc_5172E:                              ; CODE XREF: dream_scene_0x20+24F↑j
                 dec     [bp+var_2]
                 or      ax, ax
                 jg      short loc_51701
-                call    sub_17ECB
+                call    begin_combat
                 pop     di
                 pop     si
                 mov     sp, bp
@@ -177866,7 +177857,7 @@ sub_5679F       endp
 
 ; Attributes: bp-based frame
 
-sub_56895       proc far                ; CODE XREF: sub_3F855↑J
+join_party      proc far                ; CODE XREF: j_join_party↑J
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -177882,7 +177873,7 @@ arg_0           = word ptr  6
                 jmp     short loc_568B4
 ; ---------------------------------------------------------------------------
 
-loc_568A4:                              ; CODE XREF: sub_56895+26↓j
+loc_568A4:                              ; CODE XREF: join_party+26↓j
                 dec     di
                 mov     al, [si+4EA4h]
                 mov     ah, 0
@@ -177891,10 +177882,10 @@ loc_568A4:                              ; CODE XREF: sub_56895+26↓j
                 jmp     loc_56988
 ; ---------------------------------------------------------------------------
 
-loc_568B3:                              ; CODE XREF: sub_56895+19↑j
+loc_568B3:                              ; CODE XREF: join_party+19↑j
                 inc     si
 
-loc_568B4:                              ; CODE XREF: sub_56895+D↑j
+loc_568B4:                              ; CODE XREF: join_party+D↑j
                 mov     al, byte_49770
                 mov     ah, 0
                 cmp     ax, si
@@ -177905,7 +177896,7 @@ loc_568B4:                              ; CODE XREF: sub_56895+D↑j
                 jmp     loc_5698A
 ; ---------------------------------------------------------------------------
 
-loc_568C8:                              ; CODE XREF: sub_56895+2B↑j
+loc_568C8:                              ; CODE XREF: join_party+2B↑j
                 mov     al, byte_4112A
                 cmp     al, byte_49770
                 jnz     short loc_568D7
@@ -177913,7 +177904,7 @@ loc_568C8:                              ; CODE XREF: sub_56895+2B↑j
                 jmp     loc_5698A
 ; ---------------------------------------------------------------------------
 
-loc_568D7:                              ; CODE XREF: sub_56895+3A↑j
+loc_568D7:                              ; CODE XREF: join_party+3A↑j
                 inc     byte_49770
                 mov     al, byte_49770
                 mov     ah, 0
@@ -177944,7 +177935,7 @@ loc_568D7:                              ; CODE XREF: sub_56895+3A↑j
                 jmp     short loc_56939
 ; ---------------------------------------------------------------------------
 
-loc_56921:                              ; CODE XREF: sub_56895+6B↑j
+loc_56921:                              ; CODE XREF: join_party+6B↑j
                 push    [bp+var_2]
                 mov     al, byte_49770
                 mov     ah, 0
@@ -177956,7 +177947,7 @@ loc_56921:                              ; CODE XREF: sub_56895+6B↑j
                 pop     cx
                 pop     cx
 
-loc_56939:                              ; CODE XREF: sub_56895+8A↑j
+loc_56939:                              ; CODE XREF: join_party+8A↑j
                 mov     bx, [bp+arg_0]
                 mov     al, [bx+6CBAh]
                 or      al, 80h
@@ -177976,7 +177967,7 @@ loc_56939:                              ; CODE XREF: sub_56895+8A↑j
                 or      al, 40h
                 mov     [bx+6CBAh], al
 
-loc_56972:                              ; CODE XREF: sub_56895+CF↑j
+loc_56972:                              ; CODE XREF: join_party+CF↑j
                 les     bx, dword_44180
                 add     bx, [bp+arg_0]
                 mov     byte ptr es:[bx], 1
@@ -177984,17 +177975,17 @@ loc_56972:                              ; CODE XREF: sub_56895+CF↑j
                 add     bx, [bp+arg_0]
                 mov     byte ptr es:[bx], 8
 
-loc_56988:                              ; CODE XREF: sub_56895+1B↑j
+loc_56988:                              ; CODE XREF: join_party+1B↑j
                 xor     ax, ax
 
-loc_5698A:                              ; CODE XREF: sub_56895+30↑j
-                                        ; sub_56895+3F↑j
+loc_5698A:                              ; CODE XREF: join_party+30↑j
+                                        ; join_party+3F↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_56895       endp
+join_party      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -179204,7 +179195,7 @@ loc_572B1:                              ; CODE XREF: story_event+E7↑j
                 cbw
                 or      ax, ax
                 jnz     short loc_57304
-                call    sub_17ECB
+                call    begin_combat
 
 loc_57304:                              ; CODE XREF: story_event+7C3↑j
                 mov     byte_41153, 6
@@ -179264,7 +179255,7 @@ loc_57370:                              ; CODE XREF: story_event+831↑j
                 cbw
                 or      ax, ax
                 jnz     short loc_5738A
-                call    sub_17ECB
+                call    begin_combat
 
 loc_5738A:                              ; CODE XREF: story_event+849↑j
                 mov     byte_41153, 6
@@ -179334,7 +179325,7 @@ loc_57405:                              ; CODE XREF: story_event+8B7↑j
                 cbw
                 or      ax, ax
                 jnz     short loc_5741E
-                call    sub_17ECB
+                call    begin_combat
 
 loc_5741E:                              ; CODE XREF: story_event+8DD↑j
                 mov     word_40EA0, 1
@@ -179898,7 +179889,7 @@ loc_5783A:                              ; CODE XREF: sub_575B5+26E↑j
                 mov     ah, 0
                 mov     di, ax
                 push    ax
-                call    sub_3F855
+                call    j_join_party
 
 loc_5785E:                              ; CODE XREF: sub_575B5+348↓j
                                         ; sub_575B5+726↓j

@@ -182,6 +182,12 @@ FUNCTIONS = [
     (0x18262, "define_text_window", '= Ultima VI 17449 (matched by instruction signature)'),
     (0x135C0, "animate_tiles", "shows the frame of every entry of ANIMDATA by the redraw counter, and Savage Empire's compass needle"),
     (0x1834F, "scroll_put_char", 'buffers a line of the text window; a wrap moves only what is not drawn yet, at a space or after a hyphen'),
+    (0x14FF5, "command_loop", 'SE command loop'),
+    (0x160A2, "restore_game", 'the saved game is loaded again; advance_time(0)'),
+    (0x27FDF, "load_saved_game", "reads the saved game's files"),
+    (0x19DAE, "light_passes", 'whether light and sight pass a square'),
+    (0x19E72, "light_queue_add", 'a square joins the queue of light_spread'),
+    (0x1FB60, "join_party", 'a person joins: worktype 1, combat mode Assault'),
 ]
 
 # (ea, new_name, note): globals

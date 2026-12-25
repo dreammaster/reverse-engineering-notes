@@ -255,6 +255,11 @@ FUNCTIONS = [
     (0x1F39A, "hour_changed", "what changes with the hour; the pocketwatch's entry of ANIMDATA gets the frame 0x1A0 + hour % 12"),
     (0x322C8, "is_canal_water_tile", 'tiles 0x10-0x17 and 0xC0-0xC3'),
     (0x220E9, "animate_tiles", 'shows the frame of every entry of ANIMDATA by the redraw counter (mode 1 up, 2 down, else the first frame)'),
+    (0x17ECB, "begin_combat", 'combat modes (objlist 13F1) become the worktypes, the one in control 2'),
+    (0x56895, "join_party", 'a person joins: worktype 1, combat mode Assault'),
+    (0x32796, "restore_game", 'the saved game is loaded again; advance_time(0)'),
+    (0x2157A, "light_passes", 'whether light and sight pass a square'),
+    (0x21616, "light_queue_add", 'a square joins the queue of light_spread'),
 ]
 
 # (ea, new_name, note): globals
