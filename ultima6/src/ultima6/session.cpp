@@ -2186,12 +2186,12 @@ bool Game::handleKeyInner(int key) {
 			key = KEY_ENTER;
 		}
 		// the keys of the running originals' cursor (sub_17811 of Savage Empire; Martian Dreams answers the same): the command's own key (Look: L) is Enter, a digit is the party member of that number,
-		// Escape and the space bar take the cross away and the command goes on waiting (then every other key, Enter and the arrows included, gives up with "what?"), and so does any other key
-		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack, Drop's "Location:" and Move's "To " answer the same)
+		// Escape and the space bar take the cross away and the command goes on waiting (then any key, those two, Enter and the arrows included, gives up with "what?"), and so does any other key
+		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a' || _pending == 'd') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack, Drop's "Location:" and Move's "To " answer the same)
 		if (seCursor) {
-			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : _pending == 'd' || _pending == 'q' ? -1000 : 'a'; // (in Ultima VI 'a' is the Attack's own key; "Location:" has none)
-			if (_cursorHidden && (_world.game == GameId::Ultima6 || (key != KEY_ESC && key != KEY_SPACE)))
-				key = KEY_ESC + 1000; // (gives up below; Ultima VI's second Escape too, compared with the running original)
+			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : _pending == 'd' && _world.game != GameId::Ultima6 ? 'd' : _pending == 'd' || _pending == 'q' ? -1000 : 'a'; // (in Ultima VI 'a' is the Attack's own key and "Location:" has none; the spin-offs' Drop answers its own key)
+			if (_cursorHidden)
+				key = KEY_ESC + 1000; // (gives up below; a second Escape or space bar too, in all three running originals)
 			else if (!_cursorHidden && (key == own || key == own - 32))
 				key = KEY_ENTER;
 			else if (!_cursorHidden && key >= '1' && key <= '9') {
@@ -2217,13 +2217,16 @@ bool Game::handleKeyInner(int key) {
 		}
 		if (key == KEY_ESC + 1000) {
 			const bool location = _world.game == GameId::Ultima6 && _pending == 'd'; // cmd_drop: no square is "Not possible" (word_48EFF = -1)
+			const bool spinDrop = _world.game != GameId::Ultima6 && _pending == 'd';
+			if (spinDrop)
+				_dropItem = -1;
 			const bool to = _world.game == GameId::Ultima6 && _pending == 'q';
 			if (to)
 				_dropItem = -1;
 			_pending = 0;
 			_cursor = false;
 			_cursorHidden = false;
-			message(location ? "\n\nNot possible\n" : to ? "nobody.\n" : "what?\n");
+			message(location ? "\n\nNot possible\n" : to ? "nobody.\n" : spinDrop ? (_world.game == GameId::SavageEmpire ? "\nNot possible.\n" : "nowhere.\n") : "what?\n");
 			prompt();
 			return true;
 		}
@@ -2288,8 +2291,6 @@ bool Game::handleKeyInner(int key) {
 			break;
 		}
 		case KEY_ESC:
-			if (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd'))
-				break; // (taken above: the cross goes away and the command stays)
 			if (_pending == 'Y') { // Savage Empire's Use: no object chosen
 				_pending = 0;
 				_cursor = false;
@@ -2315,14 +2316,6 @@ bool Game::handleKeyInner(int key) {
 				_pending = 0;
 				_cursor = false;
 				message("nobody.\n");
-				prompt();
-				break;
-			}
-			if (_pending == 'd') { // cmd_drop: no place chosen is "Not possible"
-				_dropItem = -1;
-				_pending = 0;
-				_cursor = false;
-				message("\nNot possible\n");
 				prompt();
 				break;
 			}

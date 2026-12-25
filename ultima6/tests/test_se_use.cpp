@@ -1393,6 +1393,25 @@ int main() {
 				}
 			}
 		}
+		// the running original: a second Escape or space bar with the cross gone gives the command up; Drop's "Location:" says "Not possible."
+		g.log.clear();
+		g.handleKey('l');
+		g.handleKey(KEY_ESC);
+		g.handleKey(KEY_SPACE);
+		CHECK(logText(g).find("what?") != std::string::npos);
+		{
+			std::vector<int> pack;
+			w.inventory(1, pack, false);
+			for (int i : pack)
+				w.deleteObject(i);
+			w.addToInventory(1, 0x20, 0, 1);
+		}
+		g.log.clear();
+		g.handleKey('d');
+		g.handleKey(KEY_ENTER);
+		g.handleKey(KEY_ESC);
+		g.handleKey(KEY_ESC);
+		CHECK(logText(g).find("Location: \nNot possible.\n") != std::string::npos);
 		// sub_2F4CD: into water or a pit with nothing on it a dropped thing and a pushed one are gone
 		int wx = -1, wy = -1;
 		for (int cy = 2; cy < 0x3FE && wx < 0; ++cy)

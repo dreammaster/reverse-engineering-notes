@@ -1327,11 +1327,36 @@ void Game::dropAt(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	int target = here.empty() ? -1 : here.back(); // sub_19C1A: the top thing there
+	message("\n"); // cmd_drop ends the "Location: " line once the cursor has answered (all three games)
 	// cmd_drop 2F66B (Savage Empire): into water or a pit with nothing on it the thing flies and is gone
 	if (_world.game == GameId::SavageEmpire && idx >= 0 && mk >= 0 && _world.seLostAt(z, tx, ty)) {
 		std::vector<std::pair<int, int>> path;
 		if (_world.boltPath(z, _world.objects[mk].x, _world.objects[mk].y, tx, ty, 8, path)) {
 			World::Obj &thing = _world.objects[idx];
+			flyMissiles(_world.baseTile.firstTile[thing.type] + thing.frame, 0, z, _world.objects[mk].x, _world.objects[mk].y, {{tx, ty}}, 8);
+			const int have = _world.quantityOf(thing);
+			if (_world.isStackable(thing.type) && count < have)
+				_world.setQuantity(thing, have - count);
+			else
+				_world.deleteObject(idx);
+			prompt();
+			return;
+		}
+	}
+	if (_world.game == GameId::MartianDreams && idx >= 0 && mk >= 0) { // cmd_drop 15E1A-15F9C, in its order: a living person there, the line of fire, water
+		auto refuse = [this](const char *text) {
+			message(text);
+			sfx(5);
+			prompt();
+		};
+		for (int i : here)
+			if (_world.objects[i].actor >= 0)
+				return refuse("That is not possible.\n");
+		std::vector<std::pair<int, int>> path;
+		if (!_world.boltPath(z, _world.objects[mk].x, _world.objects[mk].y, tx, ty, 8, path))
+			return refuse("Blocked!\n");
+		World::Obj &thing = _world.objects[idx];
+		if (thing.type != 0x18B && _world.mdLostAt(z, tx, ty)) {
 			flyMissiles(_world.baseTile.firstTile[thing.type] + thing.frame, 0, z, _world.objects[mk].x, _world.objects[mk].y, {{tx, ty}}, 8);
 			const int have = _world.quantityOf(thing);
 			if (_world.isStackable(thing.type) && count < have)
@@ -1351,7 +1376,12 @@ void Game::dropAt(int tx, int ty) {
 			ok = _world.boltPath(z, _world.objects[mk].x, _world.objects[mk].y, tx, ty, 8, path);
 	}
 	if (!ok) {
-		message("\nNot possible\n");
+		if (_world.game == GameId::MartianDreams) {
+			message("That is not possible.\n");
+			sfx(5);
+		} else {
+			message(_world.game == GameId::SavageEmpire ? "Not possible.\n" : "\nNot possible\n");
+		}
 		prompt();
 		return;
 	}
@@ -2261,6 +2291,14 @@ void Game::moveTo(int key) {
 	int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
 	int ox = o.x, oy = o.y;
 	int nx = (ox + DX[dir]) & mask, ny = (oy + DY[dir]) & mask;
+	if (_world.game == GameId::MartianDreams && o.type != 0x18B && _world.mdLostAt(z, nx, ny)) { // cmd_move 1723D: the same for Martian Dreams
+		if (o.actor >= 0)
+			message("Failed.\n");
+		else
+			_world.deleteObject(idx);
+		prompt();
+		return;
+	}
 	if (_world.game == GameId::SavageEmpire && _world.seLostAt(z, nx, ny)) { // cmd_move 30565: a person will not go into water or a pit; a thing pushed in is gone
 		if (o.actor >= 0)
 			message("Failed.\n");

@@ -1511,6 +1511,58 @@ int main() {
 		w.deleteObject(watch);
 	}
 
+	// cmd_drop (compared with the running original): nobody's own square, a second Escape is "nowhere.", and into the water of a canal the thing is lost (thing_lost_at)
+	{
+		auto pack = [&]() {
+			std::vector<int> held;
+			w.inventory(1, held, false);
+			for (int i : held)
+				w.deleteObject(i);
+			return w.addToInventory(1, 0x5B, 0, 1);
+		};
+		pack();
+		g.log.clear();
+		g.handleKey('d');
+		g.handleKey(KEY_ENTER);
+		g.handleKey(KEY_ENTER);
+		CHECK(logText(g).find("That is not possible.") != std::string::npos);
+		g.log.clear();
+		g.handleKey('d');
+		g.handleKey(KEY_ENTER);
+		g.handleKey(KEY_ESC);
+		g.handleKey(KEY_ESC);
+		CHECK(logText(g).find("nowhere.") != std::string::npos);
+		int wx = -1, wy = -1;
+		for (int cy = 2; cy < 0x3FE && wx < 0; ++cy)
+			for (int cx = 2; cx < 0x3FE; ++cx) {
+				if (!w.mdLostAt(0, cx, cy) || !g.canWalk(cx - 1, cy, 0))
+					continue;
+				std::vector<int> there;
+				w.objectsAt(cx - 1, cy, 0, there);
+				if (there.empty()) {
+					wx = cx;
+					wy = cy;
+					break;
+				}
+			}
+		CHECK(wx >= 0);
+		if (wx >= 0) {
+			w.moveObject(w.actorObject(1), wx - 1, wy, 0);
+			g.x = wx - 1;
+			g.y = wy;
+			int item = pack();
+			g.log.clear();
+			g.handleKey('d');
+			g.handleKey(KEY_ENTER);
+			g.handleKey(KEY_RIGHT);
+			g.handleKey(KEY_ENTER);
+			CHECK(w.objects[item].deleted);
+			w.moveObject(w.actorObject(1), px, py, 0);
+			g.x = px;
+			g.y = py;
+		}
+	}
+
 	// a thing with no recipe (type 0x1FE has none)
 	int thing = put(w, 0x1FE, 0, px + 1, py, 0);
 	(void)thing;

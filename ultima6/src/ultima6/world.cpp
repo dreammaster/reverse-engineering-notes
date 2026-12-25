@@ -1179,5 +1179,21 @@ bool World::seLostAt(int z, int x, int y) const {
 	return true;
 }
 
+// thing_lost_at of Martian Dreams (the routine before cmd_drop): the terrain has both of the first two bits of its flags (water that cannot be walked on) and no thing on the square is a surface or
+// has the third bit of the third flags byte
+bool World::mdLostAt(int z, int x, int y) const {
+	const int tile = map.tile(z, x, y) & (TileFlags::TILES - 1);
+	if (!(flags.flags1[tile] & 1) || !(flags.flags1[tile] & 2))
+		return false;
+	std::vector<int> there;
+	objectsAt(x, y, z, there);
+	for (int i : there) {
+		const Obj &o = objects[i];
+		if (!o.deleted && (flags.flags3[(baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1)] & 6))
+			return false;
+	}
+	return true;
+}
+
 } // namespace Ultima6
 } // namespace Ultima6
