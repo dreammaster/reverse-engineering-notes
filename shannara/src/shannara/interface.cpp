@@ -321,7 +321,9 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 			uint32_t rec = 0xBBA0Eu + id * 6;
 			DialogLine line;
 			line.speaker = _game.rd16(rec);
-			line.text = _game.str(_game.rd32(0xB66F0u + (uint32_t)_game.rd16(rec + 2) * 4));        // (sub_25B60: the message id of the line's text from a table)
+			const uint32_t words = _game.rd32(0xB66F0u + (uint32_t)_game.rd16(rec + 2) * 4);        // (sub_25B60: the message id of the line's text from a table)
+			if (words)
+				line.text = _game.str(words);
 			line.portrait = 0;
 			line.voice = id;
 			// the speaker table: 0x4E-byte records keyed by the layout word, the portrait picture at +2; the layouts 0x100-0x300 keep the speaker the call named

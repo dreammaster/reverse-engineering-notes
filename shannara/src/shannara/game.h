@@ -242,7 +242,8 @@ public:
 	// The room picture: load_pic puts the base picture (file << 8 | entry), load_pic_in lays an overlay on it (a visible object's picture); drawing is the front end's,
 	// which reads roomPicture() / overlays(). The picture object itself (magic 0xA712 at +0, "active" byte at +4) is what the game logic checks.
 	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); if (inFight) { _cbPic = edx; return 1; } _roomPic = edx; _overlays.clear(); return 1; }
-	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); if (inFight) return eax; _roomPic = 0; _overlays.clear(); return eax; }      // (the fight's own pictures leave the room's alone)
+	// Releasing a picture frees it; what it put on the screen stays there (the dark mirror's scene draws XOR pictures onto it).
+	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); return eax; }
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
 	// Picture animations: a sequence is `count` consecutive pictures from `first`, shown one after the other (XORed onto the picture); the pictures' own delays pace them.
 	// The game only records the requests (load_pic_sequence?, sub_79660 = start, stop_animation, unload_pics); the front end's Animator runs them.

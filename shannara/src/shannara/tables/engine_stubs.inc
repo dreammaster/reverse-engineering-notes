@@ -98,12 +98,6 @@ uint32_t fp_open(uint32_t eax, uint32_t edx, uint32_t ecx, uint32_t s) { (void)e
 #ifndef HAVE_fp_printf
 uint32_t fp_printf(uint32_t s) { (void)s; return stub("fp_printf"); }
 #endif
-#ifndef HAVE_fp_read
-uint32_t fp_read(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("fp_read"); }
-#endif
-#ifndef HAVE_fp_seek
-uint32_t fp_seek(uint32_t s) { (void)s; return stub("fp_seek"); }
-#endif
 #ifndef HAVE_fp_tell
 uint32_t fp_tell(uint32_t s) { (void)s; return stub("fp_tell"); }
 #endif
@@ -233,6 +227,9 @@ uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (vo
 #ifndef HAVE_load_pic_sequence_
 uint32_t load_pic_sequence_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("load_pic_sequence_"); }
 #endif
+#ifndef HAVE_load_string_
+uint32_t load_string_(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (void)ecx; (void)s; return stub("load_string_"); }
+#endif
 #ifndef HAVE_make_button_
 uint32_t make_button_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("make_button_"); }
 #endif
@@ -314,9 +311,6 @@ uint32_t object_set_points_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax;
 #ifndef HAVE_party_has_member_
 uint32_t party_has_member_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("party_has_member_"); }
 #endif
-#ifndef HAVE_play_cutscene_
-uint32_t play_cutscene_(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (void)ecx; (void)s; return stub("play_cutscene_"); }
-#endif
 #ifndef HAVE_play_music_entry_
 uint32_t play_music_entry_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("play_music_entry_"); }
 #endif
@@ -331,9 +325,6 @@ uint32_t print_font(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (void)e
 #endif
 #ifndef HAVE_print_obj
 uint32_t print_obj(uint32_t s) { (void)s; return stub("print_obj"); }
-#endif
-#ifndef HAVE_printf_
-uint32_t printf_(uint32_t s) { (void)s; return stub("printf_"); }
 #endif
 #ifndef HAVE_purge_memory
 uint32_t purge_memory(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("purge_memory"); }
@@ -475,9 +466,6 @@ uint32_t sound_on(uint32_t s) { (void)s; return stub("sound_on"); }
 #endif
 #ifndef HAVE_sprintf_
 uint32_t sprintf_(uint32_t s) { (void)s; return stub("sprintf_"); }
-#endif
-#ifndef HAVE_start_encounter_
-uint32_t start_encounter_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("start_encounter_"); }
 #endif
 #ifndef HAVE_start_music
 uint32_t start_music(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("start_music"); }
