@@ -115,8 +115,7 @@ emulator's title-skipping keys advance.
 
 Loot, ammo and roster lists (VGA) also match apart from the clock and, on the roster, one member's condition number
 (again the extra time): the loot list with its two pages, F1-F5, taking items and closing; "Load Which Ammo?" from the
-item menu; "Pick a Player:" and "Banish whom:" with "Really banish". The combat version of the ammo list was not
-captured.
+item menu; "Pick a Player:" and "Banish whom:" with "Really banish". The combat ammo list matches too.
 
 ## Video modes
 
