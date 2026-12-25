@@ -152,6 +152,18 @@ int main() {
 	CHECK(g.x == 30 && g.y == 20 && g.z == 2);
 	CHECK(w.objects[body].x == 30 && w.objects[body].y == 20);
 
+	// a square of type 0x1CE gives the dreamer another body (with a quality) or his own (without)
+	{
+		int look = put(w, 0x1CE, 0, 30, 20, 2);
+		w.objects[look].quality = 1;
+		g.mdStepOn();
+		CHECK(w.objects[body].type == 0x13E || w.objects[body].type == 0x13F);
+		w.objects[look].quality = 0;
+		g.mdStepOn();
+		CHECK(w.objects[body].type == (al.baseObjFrame[1] & 0x3FF));
+		w.deleteObject(look);
+	}
+
 	// the scene of actor 0x50 ends: its 0x1CD and the picture above go, the person stands where its schedule starts
 	Schedule::Entry e = w.schedule.entry(w.schedule.index[0x50]);
 	put(w, 0x1CD, 0, e.x, e.y, 2);

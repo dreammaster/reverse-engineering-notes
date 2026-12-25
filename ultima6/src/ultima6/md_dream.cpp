@@ -1174,6 +1174,15 @@ void Game::mdStepOn() {
 				return;
 			}
 		}
+		if (!o.deleted && o.type == 0x1CE && i != _leaderObject) { // the dreamer's looks change on these squares (step_on_square 28096): with a quality another body, without one his own again
+			const int k = _world.actorObject(0);
+			if (k >= 0) {
+				const int look = o.quality ? (mdMale(1) ? 0x13E : 0x13F) : _world.actors.baseObjFrame[1];
+				_world.objects[k].type = look & 0x3FF;
+				_world.objects[k].frame = (uint8_t)(look >> 10);
+			}
+			continue;
+		}
 		if (o.deleted || o.type != 0x1CD || i == _leaderObject)
 			continue;
 		int kind = o.status & 0xE5;
