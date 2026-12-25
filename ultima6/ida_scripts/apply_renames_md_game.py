@@ -28,6 +28,7 @@ FUNCTIONS = [
     (0x2E283, "blocks_apply_power", 'as a block of things is loaded: the street lamps and machines take the state of the power grid'),
     (0x20A4F, "can_actor_move_to", 'may the actor step on the square (terrain, then the things on it)'),
     (0x2B99B, "thing_on_screen", 'is the thing within the part of the map that is shown'),
+    (0x30435, "set_background_sound", 'the repeating effect of the surroundings: starts, stops or restarts it'),
     (0x3058D, "door_sound", 'sound effect 19 five times: an automatic door moving'),
     (0x2CFE2, "move_actor_to_place", 'puts a person on a square (the party coming out somewhere)'),
     (0x13F41, "canal_barges_update", 'the barges of the canals (once a minute)'),

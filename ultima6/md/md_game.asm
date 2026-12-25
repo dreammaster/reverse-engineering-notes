@@ -45334,7 +45334,7 @@ loc_24A60:                              ; CODE XREF: command_loop+E41↑j
                 call    near ptr sub_23BC1
                 mov     [bp+var_C], ax
                 push    ax
-                call    sub_30435
+                call    set_background_sound
                 jmp     loc_25191
 ; ---------------------------------------------------------------------------
 
@@ -68424,7 +68424,7 @@ loc_2F64F:                              ; CODE XREF: draw_map_view+79F↑j
                 cmp     ax, word_410C0
                 jz      short loc_2F664
                 push    ax
-                call    sub_30435
+                call    set_background_sound
                 mov     ax, [bp+var_1A]
                 mov     word_410C0, ax
 
@@ -70369,7 +70369,7 @@ loc_30420:                              ; CODE XREF: play_sound_effect+3E↑j
                 jz      short loc_30430
                 mov     ax, 0FFFEh
                 push    ax
-                call    sub_30435
+                call    set_background_sound
 
 loc_30430:                              ; CODE XREF: play_sound_effect+C↑j
                                         ; play_sound_effect+11↑j ...
@@ -70383,7 +70383,7 @@ play_sound_effect endp
 
 ; Attributes: bp-based frame
 
-sub_30435       proc far                ; CODE XREF: command_loop+E5E↑P
+set_background_sound proc far           ; CODE XREF: command_loop+E5E↑P
                                         ; draw_map_view+7B1↑P ...
 
 var_8           = byte ptr -8
@@ -70405,26 +70405,26 @@ arg_0           = word ptr  6
                 jmp     loc_30513
 ; ---------------------------------------------------------------------------
 
-loc_30449:                              ; CODE XREF: sub_30435+F↑j
+loc_30449:                              ; CODE XREF: set_background_sound+F↑j
                 cmp     si, 38h ; '8'
                 jl      short loc_30451
                 jmp     loc_30513
 ; ---------------------------------------------------------------------------
 
-loc_30451:                              ; CODE XREF: sub_30435+17↑j
+loc_30451:                              ; CODE XREF: set_background_sound+17↑j
                 cmp     si, word_4134C
                 jnz     short loc_3045A
                 jmp     loc_3050F
 ; ---------------------------------------------------------------------------
 
-loc_3045A:                              ; CODE XREF: sub_30435+20↑j
+loc_3045A:                              ; CODE XREF: set_background_sound+20↑j
                 cmp     si, 0FFFEh
                 jnz     short loc_30465
                 mov     si, word_4134C
                 jmp     short loc_30480
 ; ---------------------------------------------------------------------------
 
-loc_30465:                              ; CODE XREF: sub_30435+28↑j
+loc_30465:                              ; CODE XREF: set_background_sound+28↑j
                 cmp     word_4134C, 0FFFFh
                 jz      short loc_30480
                 mov     ax, 2
@@ -70434,14 +70434,14 @@ loc_30465:                              ; CODE XREF: sub_30435+28↑j
                 call    sub_3796A
                 add     sp, 6
 
-loc_30480:                              ; CODE XREF: sub_30435+2E↑j
-                                        ; sub_30435+35↑j
+loc_30480:                              ; CODE XREF: set_background_sound+2E↑j
+                                        ; set_background_sound+35↑j
                 cmp     si, 0FFFFh
                 jnz     short loc_30488
                 jmp     loc_3050F
 ; ---------------------------------------------------------------------------
 
-loc_30488:                              ; CODE XREF: sub_30435+4E↑j
+loc_30488:                              ; CODE XREF: set_background_sound+4E↑j
                 mov     bx, si
                 shl     bx, 1
                 shl     bx, 1
@@ -70498,17 +70498,17 @@ loc_30488:                              ; CODE XREF: sub_30435+4E↑j
                 mov     word_4E526, ax
                 mov     word_4E528, dx
 
-loc_3050F:                              ; CODE XREF: sub_30435+22↑j
-                                        ; sub_30435+50↑j
+loc_3050F:                              ; CODE XREF: set_background_sound+22↑j
+                                        ; set_background_sound+50↑j
                 mov     word_4134C, si
 
-loc_30513:                              ; CODE XREF: sub_30435+11↑j
-                                        ; sub_30435+19↑j
+loc_30513:                              ; CODE XREF: set_background_sound+11↑j
+                                        ; set_background_sound+19↑j
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_30435       endp
+set_background_sound endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -87132,7 +87132,7 @@ sub_378FC       endp
 
 ; Attributes: bp-based frame
 
-sub_3796A       proc far                ; CODE XREF: sub_30435+43↑P
+sub_3796A       proc far                ; CODE XREF: set_background_sound+43↑P
                                         ; seg034:0907↓p ...
 
 arg_0           = dword ptr  6
@@ -108802,7 +108802,7 @@ byte_412BF      db 40h                  ; DATA XREF: sub_306A5+39↑r
                 db    0
                 db    0
 word_4134C      dw 0FFFFh               ; DATA XREF: play_sound_effect:loc_30420↑r
-                                        ; sub_30435:loc_30451↑r ...
+                                        ; set_background_sound:loc_30451↑r ...
                 db 0D7h
                 db 0D7h
                 db 0E1h
@@ -160662,10 +160662,10 @@ dword_4E516     dd 0                    ; DATA XREF: sub_37283+148↑r
                 db    0
 dword_4E522     dd 0                    ; DATA XREF: sub_38600+AB↑w
                                         ; sub_38600+139↑r ...
-word_4E526      dw 0                    ; DATA XREF: sub_30435+3F↑r
-                                        ; sub_30435+D3↑w
-word_4E528      dw 0                    ; DATA XREF: sub_30435+3B↑r
-                                        ; sub_30435+D6↑w
+word_4E526      dw 0                    ; DATA XREF: set_background_sound+3F↑r
+                                        ; set_background_sound+D3↑w
+word_4E528      dw 0                    ; DATA XREF: set_background_sound+3B↑r
+                                        ; set_background_sound+D6↑w
                 align 4
 dword_4E52C     dd 0                    ; DATA XREF: sub_38600+2E↑w
                                         ; sub_38600+6A↑r ...

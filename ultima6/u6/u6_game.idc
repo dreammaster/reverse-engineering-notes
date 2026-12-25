@@ -28960,6 +28960,7 @@ static Bytes_4(void) {
 	create_insn	(0X37249);
 	set_name	(0X37249,	"def_36EA9");
 	create_insn	(0X3725B);
+	set_name	(0X3725B,	"ambient_gather");
 	create_insn	(x=0X3725E);
 	op_hex		(x,	1);
 	create_insn	(x=0X37263);
@@ -29001,7 +29002,9 @@ static Bytes_4(void) {
 	create_insn	(x=0X37330);
 	op_hex		(x,	1);
 	create_insn	(0X3733E);
+	set_name	(0X3733E,	"ambient_reset");
 	create_insn	(0X37345);
+	set_name	(0X37345,	"ambient_play");
 	create_insn	(x=0X37348);
 	op_hex		(x,	1);
 	create_insn	(x=0X37359);
@@ -30795,15 +30798,6 @@ static Bytes_4(void) {
 	create_insn	(x=0X39111);
 	op_stkvar	(x,	0);
 	create_insn	(0X3911F);
-	create_insn	(x=0X39123);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X3912B);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X39134);
-	op_stkvar	(x,	0);
-	create_insn	(0X3913D);
-	create_insn	(x=0X39142);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -30813,6 +30807,15 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X39123);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X3912B);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X39134);
+	op_stkvar	(x,	0);
+	create_insn	(0X3913D);
+	create_insn	(x=0X39142);
+	op_stkvar	(x,	1);
 	create_insn	(0X3914D);
 	set_name	(0X3914D,	"shake_screen");
 	create_insn	(x=0X39150);

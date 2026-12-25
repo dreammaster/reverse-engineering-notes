@@ -4907,7 +4907,7 @@ loc_12C7F:                              ; CODE XREF: idle_redraw+6↑j
                 push    ax
                 push    cs
                 call    near ptr redraw_screen
-                call    sub_37345
+                call    ambient_play
 
 loc_12C97:                              ; CODE XREF: idle_redraw+18↑j
                 cmp     byte_3DB8C, 0
@@ -26717,7 +26717,7 @@ var_2           = word ptr -2
                 sub     sp, 14h
                 push    si
                 push    di
-                call    sub_3733E
+                call    ambient_reset
                 mov     [bp+var_2], 0
                 xor     di, di
                 jmp     short loc_1CBA1
@@ -26806,7 +26806,7 @@ loc_1CC2B:                              ; CODE XREF: draw_map_view+A2↑j
                 push    player_y
                 call    square_distance
                 push    ax
-                call    sub_3725B
+                call    ambient_gather
                 test    byte ptr [si-5F55h], 2
                 jz      short loc_1CC5C
                 cmp     si, 100h
@@ -83422,7 +83422,7 @@ play_sound_effect endp
 
 ; Attributes: bp-based frame
 
-sub_3725B       proc far                ; CODE XREF: draw_map_view+BB↑P
+ambient_gather  proc far                ; CODE XREF: draw_map_view+BB↑P
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -83466,15 +83466,15 @@ arg_2           = word ptr  8
                 jmp     loc_37336
 ; ---------------------------------------------------------------------------
 
-loc_372BF:                              ; CODE XREF: sub_3725B+5F↑j
+loc_372BF:                              ; CODE XREF: ambient_gather+5F↑j
                 jmp     short loc_372C2
 ; ---------------------------------------------------------------------------
 
-loc_372C1:                              ; CODE XREF: sub_3725B+78↓j
+loc_372C1:                              ; CODE XREF: ambient_gather+78↓j
                 inc     di
 
-loc_372C2:                              ; CODE XREF: sub_3725B+11↑j
-                                        ; sub_3725B+17↑j ...
+loc_372C2:                              ; CODE XREF: ambient_gather+11↑j
+                                        ; ambient_gather+17↑j ...
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-1354h]
@@ -83483,7 +83483,7 @@ loc_372C2:                              ; CODE XREF: sub_3725B+11↑j
                 cmp     di, word_4C4FA
                 jl      short loc_372C1
 
-loc_372D5:                              ; CODE XREF: sub_3725B+72↑j
+loc_372D5:                              ; CODE XREF: ambient_gather+72↑j
                 cmp     di, 4
                 jge     short loc_37336
                 mov     ax, word_4C4FA
@@ -83491,7 +83491,7 @@ loc_372D5:                              ; CODE XREF: sub_3725B+72↑j
                 jmp     short loc_37311
 ; ---------------------------------------------------------------------------
 
-loc_372E2:                              ; CODE XREF: sub_3725B+BB↓j
+loc_372E2:                              ; CODE XREF: ambient_gather+BB↓j
                 cmp     [bp+var_2], 4
                 jge     short loc_3730E
                 mov     bx, [bp+var_2]
@@ -83509,10 +83509,10 @@ loc_372E2:                              ; CODE XREF: sub_3725B+BB↓j
                 shl     bx, 1
                 mov     [bx-1354h], ax
 
-loc_3730E:                              ; CODE XREF: sub_3725B+8B↑j
+loc_3730E:                              ; CODE XREF: ambient_gather+8B↑j
                 dec     [bp+var_2]
 
-loc_37311:                              ; CODE XREF: sub_3725B+85↑j
+loc_37311:                              ; CODE XREF: ambient_gather+85↑j
                 mov     ax, [bp+var_2]
                 cmp     ax, di
                 jg      short loc_372E2
@@ -83520,7 +83520,7 @@ loc_37311:                              ; CODE XREF: sub_3725B+85↑j
                 jge     short loc_37323
                 inc     word_4C4FA
 
-loc_37323:                              ; CODE XREF: sub_3725B+C2↑j
+loc_37323:                              ; CODE XREF: ambient_gather+C2↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     [bx-135Eh], si
@@ -83529,30 +83529,30 @@ loc_37323:                              ; CODE XREF: sub_3725B+C2↑j
                 shl     bx, 1
                 mov     [bx-1354h], ax
 
-loc_37336:                              ; CODE XREF: sub_3725B+61↑j
-                                        ; sub_3725B+7D↑j
+loc_37336:                              ; CODE XREF: ambient_gather+61↑j
+                                        ; ambient_gather+7D↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_3725B       endp
+ambient_gather  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_3733E       proc far                ; CODE XREF: draw_map_view+8↑P
+ambient_reset   proc far                ; CODE XREF: draw_map_view+8↑P
                 mov     word_4C4FA, 0
                 retf
-sub_3733E       endp
+ambient_reset   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_37345       proc far                ; CODE XREF: idle_redraw+26↑P
+ambient_play    proc far                ; CODE XREF: idle_redraw+26↑P
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -83568,12 +83568,12 @@ var_2           = word ptr -2
                 jmp     loc_375C9
 ; ---------------------------------------------------------------------------
 
-loc_37359:                              ; CODE XREF: sub_37345+F↑j
+loc_37359:                              ; CODE XREF: ambient_play+F↑j
                 mov     [bp+var_4], si
                 jmp     loc_375BD
 ; ---------------------------------------------------------------------------
 
-loc_3735F:                              ; CODE XREF: sub_37345+281↓j
+loc_3735F:                              ; CODE XREF: ambient_play+281↓j
                 mov     bx, [bp+var_4]
                 shl     bx, 1
                 mov     di, [bx-1354h]
@@ -83583,7 +83583,7 @@ loc_3735F:                              ; CODE XREF: sub_37345+281↓j
                 mov     cx, 0Ah         ; switch 10 cases
                 mov     bx, 567h
 
-loc_37377:                              ; CODE XREF: sub_37345+39↓j
+loc_37377:                              ; CODE XREF: ambient_play+39↓j
                 cmp     ax, cs:[bx]
                 jz      short loc_37383
                 inc     bx
@@ -83592,7 +83592,7 @@ loc_37377:                              ; CODE XREF: sub_37345+39↓j
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_37383:                              ; CODE XREF: sub_37345+35↑j
+loc_37383:                              ; CODE XREF: ambient_play+35↑j
                 jmp     word ptr cs:[bx+14h] ; switch jump
 ; ---------------------------------------------------------------------------
                 dw    9Fh,  0A4h,  0C9h,  0EAh ; value table for switch statement
@@ -83610,14 +83610,14 @@ jpt_37383       dw offset loc_373AF     ; jump table for switch statement
                 dw offset loc_37548
 ; ---------------------------------------------------------------------------
 
-loc_373AF:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_373AF:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 cmp     byte_4010C, 0   ; jumptable 00037383 case 159
                 jz      short loc_373D9
                 test    word_3DB88, 3
                 jnz     short loc_373D9
 
-loc_373BE:                              ; CODE XREF: sub_37345:loc_37434↓j
+loc_373BE:                              ; CODE XREF: ambient_play:loc_37434↓j
                 mov     ax, 0C2Ch
                 push    ax
                 mov     ax, 1
@@ -83632,8 +83632,8 @@ loc_373BE:                              ; CODE XREF: sub_37345:loc_37434↓j
                 jmp     short loc_373F6
 ; ---------------------------------------------------------------------------
 
-loc_373D9:                              ; CODE XREF: sub_37345+6F↑j
-                                        ; sub_37345+77↑j
+loc_373D9:                              ; CODE XREF: ambient_play+6F↑j
+                                        ; ambient_play+77↑j
                 test    word_3DB88, 0Fh
                 jnz     short loc_373FA
                 mov     ax, 0BB8h
@@ -83646,13 +83646,13 @@ loc_373D9:                              ; CODE XREF: sub_37345+6F↑j
                 push    dx
                 call    sub_3BAB8
 
-loc_373F6:                              ; CODE XREF: sub_37345+92↑j
-                                        ; sub_37345+D8↓j ...
+loc_373F6:                              ; CODE XREF: ambient_play+92↑j
+                                        ; ambient_play+D8↓j ...
                 inc     si
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_373FA:                              ; CODE XREF: sub_37345+9A↑j
+loc_373FA:                              ; CODE XREF: ambient_play+9A↑j
                 mov     ax, word_3DB88
                 and     ax, 0Fh
                 cmp     ax, 8
@@ -83660,7 +83660,7 @@ loc_373FA:                              ; CODE XREF: sub_37345+9A↑j
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_37408:                              ; CODE XREF: sub_37345+BE↑j
+loc_37408:                              ; CODE XREF: ambient_play+BE↑j
                 mov     ax, 7D0h
                 push    ax
                 mov     ax, di
@@ -83673,25 +83673,25 @@ loc_37408:                              ; CODE XREF: sub_37345+BE↑j
                 jmp     short loc_373F6
 ; ---------------------------------------------------------------------------
 
-loc_3741F:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_3741F:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 cmp     byte_4010D, 0   ; jumptable 00037383 case 236
                 jnz     short loc_37429
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_37429:                              ; CODE XREF: sub_37345+DF↑j
+loc_37429:                              ; CODE XREF: ambient_play+DF↑j
                 test    word_3DB88, 0Fh
                 jz      short loc_37434
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_37434:                              ; CODE XREF: sub_37345+EA↑j
+loc_37434:                              ; CODE XREF: ambient_play+EA↑j
                 jmp     short loc_373BE
 ; ---------------------------------------------------------------------------
 
-loc_37436:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_37436:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 xor     ax, ax          ; jumptable 00037383 cases 164,201,304,317
                 push    ax
                 mov     ax, 3
@@ -83702,13 +83702,13 @@ loc_37436:                              ; CODE XREF: sub_37345:loc_37383↑j
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_37449:                              ; CODE XREF: sub_37345+FF↑j
+loc_37449:                              ; CODE XREF: ambient_play+FF↑j
                 inc     si
                 mov     [bp+var_2], 0
                 jmp     short loc_3748D
 ; ---------------------------------------------------------------------------
 
-loc_37451:                              ; CODE XREF: sub_37345+14C↓j
+loc_37451:                              ; CODE XREF: ambient_play+14C↓j
                 xor     ax, ax
                 push    ax
                 mov     ax, di
@@ -83727,10 +83727,10 @@ loc_37451:                              ; CODE XREF: sub_37345+14C↓j
                 jmp     short loc_3747D
 ; ---------------------------------------------------------------------------
 
-loc_37478:                              ; CODE XREF: sub_37345+11C↑j
+loc_37478:                              ; CODE XREF: ambient_play+11C↑j
                 call    sub_3BA00
 
-loc_3747D:                              ; CODE XREF: sub_37345+131↑j
+loc_3747D:                              ; CODE XREF: ambient_play+131↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -83738,17 +83738,17 @@ loc_3747D:                              ; CODE XREF: sub_37345+131↑j
                 call    sub_3B8AA
                 inc     [bp+var_2]
 
-loc_3748D:                              ; CODE XREF: sub_37345+10A↑j
+loc_3748D:                              ; CODE XREF: ambient_play+10A↑j
                 cmp     [bp+var_2], 5
                 jl      short loc_37451
 
-loc_37493:                              ; CODE XREF: sub_37345+1B9↓j
+loc_37493:                              ; CODE XREF: ambient_play+1B9↓j
                 call    sub_3BA00
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_3749B:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_3749B:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 xor     ax, ax          ; jumptable 00037383 case 319
                 push    ax
                 mov     ax, 1
@@ -83759,13 +83759,13 @@ loc_3749B:                              ; CODE XREF: sub_37345:loc_37383↑j
                 jmp     def_37383       ; jumptable 00037383 default case
 ; ---------------------------------------------------------------------------
 
-loc_374AE:                              ; CODE XREF: sub_37345+164↑j
+loc_374AE:                              ; CODE XREF: ambient_play+164↑j
                 inc     si
                 mov     [bp+var_2], 0
                 jmp     short loc_374F8
 ; ---------------------------------------------------------------------------
 
-loc_374B6:                              ; CODE XREF: sub_37345+1B7↓j
+loc_374B6:                              ; CODE XREF: ambient_play+1B7↓j
                 xor     ax, ax
                 push    ax
                 mov     ax, 0Fh
@@ -83787,10 +83787,10 @@ loc_374B6:                              ; CODE XREF: sub_37345+1B7↓j
                 jmp     short loc_374E8
 ; ---------------------------------------------------------------------------
 
-loc_374E3:                              ; CODE XREF: sub_37345+17F↑j
+loc_374E3:                              ; CODE XREF: ambient_play+17F↑j
                 call    sub_3BA00
 
-loc_374E8:                              ; CODE XREF: sub_37345+19C↑j
+loc_374E8:                              ; CODE XREF: ambient_play+19C↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -83798,14 +83798,14 @@ loc_374E8:                              ; CODE XREF: sub_37345+19C↑j
                 call    sub_3B8AA
                 inc     [bp+var_2]
 
-loc_374F8:                              ; CODE XREF: sub_37345+16F↑j
+loc_374F8:                              ; CODE XREF: ambient_play+16F↑j
                 cmp     [bp+var_2], 50h ; 'P'
                 jl      short loc_374B6
                 jmp     short loc_37493
 ; ---------------------------------------------------------------------------
 
-loc_37500:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_37500:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 mov     ax, 0Ah         ; jumptable 00037383 case 234
                 push    ax
                 mov     ax, di
@@ -83824,8 +83824,8 @@ loc_37500:                              ; CODE XREF: sub_37345:loc_37383↑j
                 jmp     loc_373F6
 ; ---------------------------------------------------------------------------
 
-loc_37524:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_37524:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 mov     ax, 14h         ; jumptable 00037383 case 287
                 push    ax
                 mov     ax, di
@@ -83844,8 +83844,8 @@ loc_37524:                              ; CODE XREF: sub_37345:loc_37383↑j
                 jmp     loc_373F6
 ; ---------------------------------------------------------------------------
 
-loc_37548:                              ; CODE XREF: sub_37345:loc_37383↑j
-                                        ; DATA XREF: sub_37345:jpt_37383↑o
+loc_37548:                              ; CODE XREF: ambient_play:loc_37383↑j
+                                        ; DATA XREF: ambient_play:jpt_37383↑o
                 mov     al, byte_4010B  ; jumptable 00037383 case 392
                 mov     ah, 0
                 mov     bx, ax
@@ -83878,8 +83878,8 @@ loc_37548:                              ; CODE XREF: sub_37345:loc_37383↑j
                 call    near ptr play_sound_effect
                 inc     si
 
-loc_37592:                              ; CODE XREF: sub_37345+21A↑j
-                                        ; sub_37345+221↑j
+loc_37592:                              ; CODE XREF: ambient_play+21A↑j
+                                        ; ambient_play+221↑j
                 mov     al, byte_4010B
                 mov     ah, 0
                 mov     bx, ax
@@ -83893,29 +83893,29 @@ loc_37592:                              ; CODE XREF: sub_37345+21A↑j
                 jnz     short def_37383 ; jumptable 00037383 default case
                 mov     byte_4010A, 0
 
-def_37383:                              ; CODE XREF: sub_37345+3B↑j
-                                        ; sub_37345+B2↑j ...
+def_37383:                              ; CODE XREF: ambient_play+3B↑j
+                                        ; ambient_play+B2↑j ...
                 cmp     si, word_4010E  ; jumptable 00037383 default case
                 jge     short loc_375C9
                 inc     [bp+var_4]
 
-loc_375BD:                              ; CODE XREF: sub_37345+17↑j
+loc_375BD:                              ; CODE XREF: ambient_play+17↑j
                 mov     ax, [bp+var_4]
                 cmp     ax, word_4C4FA
                 jge     short loc_375C9
                 jmp     loc_3735F
 ; ---------------------------------------------------------------------------
 
-loc_375C9:                              ; CODE XREF: sub_37345+11↑j
-                                        ; sub_37345+273↑j ...
+loc_375C9:                              ; CODE XREF: ambient_play+11↑j
+                                        ; ambient_play+273↑j ...
                 cmp     byte_4010C, 0
                 jz      short loc_375DC
                 test    word_3DB88, 3
                 jnz     short loc_375DC
                 dec     byte_4010C
 
-loc_375DC:                              ; CODE XREF: sub_37345+289↑j
-                                        ; sub_37345+291↑j
+loc_375DC:                              ; CODE XREF: ambient_play+289↑j
+                                        ; ambient_play+291↑j
                 cmp     byte_4010D, 0
                 jz      short loc_37607
                 test    word_3DB88, 0Fh
@@ -83930,8 +83930,8 @@ loc_375DC:                              ; CODE XREF: sub_37345+289↑j
                 push    ax
                 call    set_tile_animation_mode
 
-loc_37607:                              ; CODE XREF: sub_37345+29C↑j
-                                        ; sub_37345+2A4↑j ...
+loc_37607:                              ; CODE XREF: ambient_play+29C↑j
+                                        ; ambient_play+2A4↑j ...
                 mov     ax, 1
                 push    ax
                 call    sub_3B832
@@ -83940,7 +83940,7 @@ loc_37607:                              ; CODE XREF: sub_37345+29C↑j
                 mov     sp, bp
                 pop     bp
                 retf
-sub_37345       endp
+ambient_play    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -102238,14 +102238,14 @@ byte_400F2      db 0                    ; DATA XREF: egg_used_up:loc_36985↑w
                 db    0
                 db    0
 byte_4010A      db 0                    ; DATA XREF: draw_map_view+43B↑w
-                                        ; sub_37345+210↑r ...
+                                        ; ambient_play+210↑r ...
 byte_4010B      db 0                    ; DATA XREF: draw_map_view+44C↑w
-                                        ; sub_37345:loc_37548↑r ...
+                                        ; ambient_play:loc_37548↑r ...
 byte_4010C      db 0                    ; DATA XREF: advance_time+58D↑w
                                         ; advance_time+591↑r ...
 byte_4010D      db 0                    ; DATA XREF: actor_worktype_act+3B5↑w
                                         ; actor_worktype_act+3B9↑r ...
-word_4010E      dw 1                    ; DATA XREF: sub_37345:def_37383↑r
+word_4010E      dw 1                    ; DATA XREF: ambient_play:def_37383↑r
 word_40110      dw 0                    ; DATA XREF: end_combat+10F↑r
                                         ; choose_music_track:loc_3774B↑r ...
                 db  2Ch ; ,
@@ -151640,8 +151640,8 @@ word_4C4F0      dw ?                    ; DATA XREF: sub_37616+6↑r
                 db    ? ;
                 db    ? ;
                 db    ? ;
-word_4C4FA      dw ?                    ; DATA XREF: sub_3725B+74↑r
-                                        ; sub_3725B+7F↑r ...
+word_4C4FA      dw ?                    ; DATA XREF: ambient_gather+74↑r
+                                        ; ambient_gather+7F↑r ...
                 db    ? ;
                 db    ? ;
                 db    ? ;

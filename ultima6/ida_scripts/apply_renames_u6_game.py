@@ -420,6 +420,9 @@ FUNCTIONS = [
     (0x1CAAA, "put_object_tiles_in_cell", 'put_object_tiles_in_cell(col, row, flags, tile): the tile of an object (with the outline flags 0x800 / 0x1000 / 0x1800 before it) and, for flags2 0x80 / 0x40, the pieces that reach into the cells to the west and north'),
     (0x19E9E, "first_view_object", 'first_view_object(x0, y0, x1, y1): starts the walk over the chain from the first thing of the rectangle on the party\'s level; returns the first thing in it (-1 none); next_view_object goes on'),
     (0x19DCD, "next_view_object", 'next_view_object(): the next thing of the chain inside the rectangle set by first_view_object, -1 at the end'),
+    (0x3725B, "ambient_gather", "a noisy thing of the view goes into the list of the four nearest"),
+    (0x3733E, "ambient_reset", "the list of noisy things is emptied"),
+    (0x37345, "ambient_play", "the idle redraw: one of the listed things is heard"),
 ]
 
 # (ea, new_name, note)  -- data; DS-relative addresses go through ds()
