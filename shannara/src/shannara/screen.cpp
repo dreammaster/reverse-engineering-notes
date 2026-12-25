@@ -335,6 +335,22 @@ void Screen::drawJournalEntry(const Legend::PicImage &box, const Legend::Font &f
 		font.drawText(_s, x + 1, y + 48, below, 254);
 }
 
+void Screen::drawAnimationFrame(const Legend::PicImage &frame) {
+	if (frame.hasPalette) {
+		_s.setPalette(frame.palette);
+		keepInterfaceColors(_s.palette);
+	}
+	const Common::Rect pw = pictureWindow();
+	for (int y = 0; y < frame.height; y++)
+		for (int x = 0; x < frame.width; x++) {
+			const int sx = pw.left + frame.x + x, sy = pw.top + frame.y + y;
+			if (sx < pw.left || sy < pw.top || sx >= pw.right || sy >= pw.bottom)
+				continue;
+			const byte c = frame.pixels[(size_t)y * frame.width + x];
+			_s.put(sx, sy, (frame.flags & 0x40) ? (byte)(_s.get(sx, sy) ^ c) : c);
+		}
+}
+
 void Screen::showFullPicture(const Legend::PicImage &pic) {
 	if (pic.hasPalette) {
 		_s.setPalette(pic.palette);
@@ -387,8 +403,10 @@ void Screen::showRoomPicture(const Legend::PicImage &room) {
 		_s.setPalette(room.palette);
 		keepInterfaceColors(_s.palette);
 	}
-	Common::Rect p = pictureWindow();
-	_s.blit(p.left, p.top, &room.pixels[0], room.width, room.height);
+	Common::Rect p = pictureWindow();                 // (a panorama is wider than the window: its left part shows)
+	const int w = std::min((int)room.width, p.right - p.left), h = std::min((int)room.height, p.bottom - p.top);
+	for (int y = 0; y < h; y++)
+		_s.blit(p.left, p.top + y, &room.pixels[(size_t)y * room.width], w, 1);
 }
 
 } // namespace Shannara

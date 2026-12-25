@@ -24,3 +24,6 @@ temp/
 # Gateway: key scripts that make_keys.py generates from walks/<name>.txt (the lists are committed, these are not)
 gateway/oracle/walks/p[4-7].*.keys
 gateway/oracle/walks/w1.*.keys
+# Saved games from playing
+shannara/shannara.sav*
+shannara/*.jnl

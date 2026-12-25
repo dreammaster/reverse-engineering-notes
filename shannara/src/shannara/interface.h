@@ -129,10 +129,19 @@ public:
 		uint32_t record = 0;     // the speaker's record (0xC2876...), 0 for none
 		int pause = 0;           // printed text that moves on by itself after this long (ms)
 		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
+		std::vector<Game::CutEvent> cut;   // an animation instead of words to click through: it plays, then the next line
 	};
 	/** A cutscene plays (what play_cutscene? recorded, see cutscene.cpp): videos (FLC), voices, pauses and conversations in order; a click skips the step. */
 	int actor() const { return _actor; }           // the member picked to act (a click on their portrait), 0 for none
 	bool cutsceneActive() const { return _cutActive; }
+	/** An animation among the lines of a conversation plays now (startLineCut, or the conversation reaching it). */
+	bool lineCutActive() const { return _lineCut; }
+	/** The opening of the game (sub_238C8): the Legend logo, the title while its tune plays, the story; then the new game starts (startGame). */
+	void startIntro();
+	bool introActive() const { return _intro; }
+	/** What the first room says to a new game (sub_1DA04: its handler's events 0x19 and 9). */
+	void startGame();
+	void startLineCut(const std::vector<Game::CutEvent> &events);
 	/** A choice inside a cutscene (Game::cutChoice): plays the recorded steps and then stays on the last frame until cutRelease(). */
 	void cutHold();
 	bool cutHeld() const { return _cutHeld; }
@@ -141,11 +150,7 @@ public:
 	static int cutChoiceAt(int mode, int x, int y);
 	void startCutscene();
 	/** The line on show is spoken. */
-	void speakLine() {
-		_heard = false;
-		if (_game.sound && dialogActive() && !_dialogWait && _dialog[_dialogPos].voice)
-			_game.voice((int)_dialog[_dialogPos].voice);
-	}
+	void speakLine();
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
 	void startDialog(unsigned id, unsigned speaker);
 	const std::vector<DialogLine> &dialogLines() const { return _dialog; }
@@ -226,6 +231,20 @@ private:
 	std::vector<Seq> _seq;
 	// cutscene playback
 	void cutNext();
+	void cutSkip();
+	bool cutRunning() const { return _cutActive && (!dialogActive() || _lineCut); }
+	bool _lineCut = false;
+	bool _intro = false, _titleOn = false;
+	void endIntro();
+	int _cutY = -1, _cutFrameNo = 0;
+	std::vector<std::pair<int, int> > _cues;
+	void cutCues();
+	std::vector<Game::CutEvent> _heldCut;   // the video waiting behind a line's animation
+	size_t _heldPos = 0;
+	bool _heldActive = false;
+	Screen _before, _frames;         // the screen before the command, and as a handler's animation changes it
+	bool _picShown = false, _picOn = false, _picBack = false;
+	int _picFirst = 0, _picCount = 0, _picIndex = 0, _picWait = 0;
 	void cutDraw(Screen &screen);
 	void cutLoadVideo(const std::string &name);
 	void cutTick(uint32_t ms);

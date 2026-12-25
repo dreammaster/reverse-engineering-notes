@@ -307,7 +307,7 @@ void Interface::collectDialogs() {
 	}
 	// text printed between and after the conversations: the message is only what came first
 	std::vector<Game::Dialog> queued = d;
-	const bool paused = queued[0].pause != 0;
+	const bool paused = queued[0].pause != 0 || !queued[0].cut.empty();
 	bool between = _game.conversed || paused;
 	for (size_t i = 1; i < queued.size(); i++)
 		between = between || !queued[i].before.empty();
@@ -334,7 +334,7 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 	std::vector<DialogLine> lines;
 	for (size_t i = 0; i < d.size(); i++) {
 		uint32_t id = d[i].id;
-		if (!d[i].before.empty()) {
+		if (!d[i].before.empty() || !d[i].cut.empty()) {
 			DialogLine told;
 			told.speaker = 0;
 			told.narration = true;
@@ -342,8 +342,9 @@ std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::D
 			told.portrait = 0;
 			told.voice = 0;
 			told.pause = d[i].pause;
+			told.cut = d[i].cut;
 			// printing goes on in the same window until a page break (\v): what has not been broken off stays above what follows
-			if (!lines.empty() && lines.back().pause && lines.back().text[lines.back().text.size() - 1] != 11)
+			if (!lines.empty() && (lines.back().pause || !lines.back().cut.empty()) && !lines.back().text.empty() && lines.back().text[lines.back().text.size() - 1] != 11)
 				told.text = lines.back().text + told.text;
 			lines.push_back(told);
 		}
@@ -387,7 +388,18 @@ void Interface::setMessage(const std::string &text) {
 
 bool Interface::renderDialogLine(Screen &screen, const DialogLine &line) {
 	if (line.narration) {
-		if (!drawScreen(screen, _font101))
+		// while an animation is still to come, the room stays as it was before the command
+		bool before = false;
+		for (size_t i = _dialogPos; i < _dialog.size() && !before; i++)
+			before = !_dialog[i].cut.empty() && _dialog[i].cut[0].kind == Game::CutEvent::Pictures;
+		bool after = false;                      // past an animation nothing redraws the room: its last frame stays
+		for (size_t i = 0; i < _dialogPos && !after; i++)
+			after = !_dialog[i].cut.empty() && _dialog[i].cut[0].kind == Game::CutEvent::Pictures;
+		if (before)
+			screen = _before;
+		else if (after)
+			screen = _frames;
+		else if (!drawScreen(screen, _font101))
 			return false;
 		screen.showMessage(_font110, line.text);
 		return true;
@@ -408,13 +420,8 @@ void Interface::startDialog(unsigned id, unsigned speaker) {
 }
 
 void Interface::pointerClicked(int x, int y) {
-	if (_cutActive && !dialogActive()) {          // a click skips the step
-		if (_cutSound && _game.sound)
-			_game.sound->stopSound(_cutSound);
-		_cutWait = 0;
-		_cutSound = 0;
-		_cutVideoFg = false;
-		cutNext();
+	if (cutRunning()) {                           // a click skips the step
+		cutSkip();
 		return;
 	}
 	if (journalOpen()) {
@@ -487,7 +494,7 @@ void Interface::rightClicked() {
 }
 
 void Interface::nextLine() {
-	const bool paused = _dialog[_dialogPos].pause != 0;
+	const bool paused = _dialog[_dialogPos].pause != 0 || !_dialog[_dialogPos].cut.empty();
 	const std::string shown = _dialog[_dialogPos].text;
 	_dialogPos++;
 	_pauseSpent = 0;
@@ -562,6 +569,7 @@ void Interface::undoLast() {
 void Interface::runRoutine(const std::function<void()> &routine) {
 	const int room = _game.currentRoom();
 	_menuObj = 0;
+	drawScreen(_before, _font101);
 	_game.clearOutput();
 	_game.cutEvents.clear();
 	routine();
@@ -582,7 +590,91 @@ void Interface::runRoutine(const std::function<void()> &routine) {
 		startCutscene();
 }
 
+void Interface::startIntro() {
+	if (!_fontsLoaded && !begin())
+		return;
+	std::vector<Game::CutEvent> v;
+	auto add = [&v](Game::CutEvent::Kind k, const char *file, int a, int b) {
+		Game::CutEvent e; e.kind = k; e.file = file; e.a = a; e.b = b;
+		v.push_back(e);
+	};
+	auto video = [&](const char *file, int y) { add(Game::CutEvent::Video, file, 1, 0); v.back().y = y; };
+	add(Game::CutEvent::Music, "", 0x4C, 0);
+	video("LECPFIXD.FLC", 80);
+	video("SHANNARA.FLC", 0);                   // (not in every copy: the title picture stands either way)
+	add(Game::CutEvent::Title, "", 0x25, 0);
+	add(Game::CutEvent::Music, "", 0x1E, 0);
+	add(Game::CutEvent::Sound, "", 0x0D55, 1);
+	video("OPEN3.FLC", 96);
+	add(Game::CutEvent::Delay, "", 4000, 0);
+	add(Game::CutEvent::Music, "", -1, 0);
+	add(Game::CutEvent::Voice, "", 0x0D56, 0);
+	add(Game::CutEvent::Music, "", 0x4B, 0);
+	for (int k = 0; k < 10; k++) {              // the table at 0x23620: 52-byte records, the file name and four (frame, sound) pairs
+		const uint32_t rec = 0x23620u + 52u * (uint32_t)k;
+		std::string name;
+		for (uint32_t i = 0; i < 20 && _game.rd8(rec + i); i++)
+			name += (char)_game.rd8(rec + i);
+		video(name.c_str(), 80);
+		for (int c = 0; c < 4; c++)
+			if (_game.rd32(rec + 24 + 8 * c))
+				v.back().cues.push_back(std::make_pair((int)_game.rd32(rec + 20 + 8 * c), (int)_game.rd32(rec + 24 + 8 * c)));
+	}
+	_cut.swap(v);
+	_cutPos = 0;
+	_cutActive = _intro = true;
+	_cutFlicOk = _picShown = _picOn = _titleOn = _cutVideoFg = false;
+	_cutWait = _cutSound = 0;
+	cutNext();
+}
+
+void Interface::endIntro() {
+	_intro = _titleOn = false;
+	_cutActive = _cutFlicOk = false;
+	_cut.clear();
+	if (_game.sound) {
+		_game.sound->stopSound(-2);
+		_game.sound->stopSound(0x0D56);
+	}
+	if (_game.music) {
+		_game.music->stop();
+		const uint32_t sp = _game.sp;
+		_game.sp -= 256;
+		_game.play_music_entry_(0x32, 0, _game.sp + 128);
+		_game.sp = sp;
+	}
+	_canvasDirty = true;
+	startGame();
+}
+
+void Interface::startGame() {
+	_game.clearOutput();
+	_game.callObjectHandler(_game.currentRoom(), 0x19);
+	_game.callObjectHandler(_game.currentRoom(), 9);
+	std::string text;
+	for (size_t i = 0; i < _game.output().size(); i++)
+		text += _game.output()[i];
+	if (!text.empty())
+		setMessage(text);
+	collectDialogs();
+}
+
+void Interface::cutCues() {
+	for (size_t i = 0; i < _cues.size(); i++)
+		if (_cues[i].first == _cutFrameNo && _game.sound) {
+			const int id = _cues[i].second;
+			_game.effect(id, 1);
+			if ((id >= 0x0D7F && id <= 0x0D82) || id == 0x0DA3)          // (sub_23838: these play quieter)
+				_game.sound->setSoundVolume(id, 0x40);
+		}
+}
+
 bool Interface::keyPressed(int key) {
+	if (_intro) {
+		if (key == 27 || key == 13)
+			endIntro();
+		return true;
+	}
 	if (journalOpen()) {
 		if (_edit != kNoEdit)
 			return journalType(key);
@@ -784,7 +876,7 @@ bool Interface::render(Screen &screen) {
 		return false;
 	if (getenv("SHANNARA_TRACE_CUT"))
 		fprintf(stderr, "render cut %d dialog %d pos %d ok %d q %d\n", (int)_cutActive, (int)dialogActive(), (int)_cutPos, (int)_cutFlicOk, (int)_cutIsQ);
-	if (_cutActive && !dialogActive()) {
+	if (cutRunning()) {
 		cutDraw(screen);
 		return true;
 	}
@@ -835,6 +927,7 @@ std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
 	_actor = 0;
+	drawScreen(_before, _font101);       // (an animation of the command starts from this)
 	_game.clearOutput();
 	_game.setSubject(r.actor);   // (sub_1B9C8: the speaker word 0xCD92C is the actor)
 	_game.wr8(0xADDE9, 0);       // (a command that takes no time sets it)
@@ -877,7 +970,7 @@ void Interface::stateReplaced() {
 	_heldFromStrip = 0;
 	_tail = 277;
 	_fullRow = false;
-	_cutActive = false;
+	_cutActive = _lineCut = _picShown = _picOn = _intro = _titleOn = false;
 	_game.clear_pic(0xCC6FC, 0);      // (the original's restart: the room picture and what lies on it are loaded again)
 	enterRoom();
 }
@@ -1093,7 +1186,7 @@ void Interface::mapStep(const std::function<void()> &step) {
 }
 
 void Interface::advance(uint32_t ms) {
-	if (dialogActive() && !_dialogWait) {
+	if (dialogActive() && !_dialogWait && !_lineCut) {
 		const DialogLine &line = _dialog[_dialogPos];
 		if (line.pause > 0) {
 			_pauseSpent += (int)ms;
@@ -1110,7 +1203,7 @@ void Interface::advance(uint32_t ms) {
 			mapStep([this]() { _game.mapTick(); });
 	}
 	startCutscene();
-	if (_cutActive && !dialogActive())
+	if (cutRunning())
 		cutTick(ms);
 	syncAnimations();
 	for (uint32_t t = 0; t < ms; t += 10) {          // the original's main loop calls update_animation() often; 10 ms steps
@@ -1166,6 +1259,14 @@ void Interface::startCutscene() {
 		collectDialogs();
 		_saidBeforeCut = true;            // (when the command ends, only what it printed afterwards stays)
 	}
+	if (_lineCut) {                       // (a line's animation is on: the video follows it)
+		_heldCut.swap(_game.cutEvents);
+		_game.cutEvents.clear();
+		_heldPos = 0;
+		_heldActive = true;
+		return;
+	}
+	_picShown = false;
 	_cut.swap(_game.cutEvents);
 	_game.cutEvents.clear();
 	_cutPos = 0;
@@ -1175,6 +1276,44 @@ void Interface::startCutscene() {
 	_cutVideoFg = false;
 	if (!dialogActive())                  // (else cutTick begins when the lines are over)
 		cutNext();
+}
+
+void Interface::cutSkip() {
+	if (_titleOn) {                       // input at the title passes over the whole opening
+		endIntro();
+		return;
+	}
+	if (_cutSound && _game.sound)
+		_game.sound->stopSound(_cutSound);
+	_cutWait = 0;
+	_cutSound = 0;
+	_cutVideoFg = false;
+	_picOn = false;
+	cutNext();
+}
+
+void Interface::startLineCut(const std::vector<Game::CutEvent> &events) {
+	_heldActive = _cutActive;
+	_heldPos = _cutPos;
+	_heldCut.swap(_cut);
+	_cut = events;
+	_cutPos = 0;
+	_lineCut = _cutActive = true;
+	_cutFlicOk = false;
+	_cutWait = _cutSound = 0;
+	_cutVideoFg = _picOn = _picShown = false;
+	cutNext();
+}
+
+void Interface::speakLine() {
+	_heard = false;
+	if (!dialogActive() || _dialogWait)
+		return;
+	const DialogLine &line = _dialog[_dialogPos];
+	if (!line.cut.empty())
+		startLineCut(line.cut);
+	else if (_game.sound && line.voice)
+		_game.voice((int)line.voice);
 }
 
 void Interface::cutHold() {
@@ -1236,8 +1375,41 @@ void Interface::cutNext() {
 		if (getenv("SHANNARA_TRACE_CUT"))
 			fprintf(stderr, "cut step %d kind %d %s %d %d\n", (int)_cutPos - 1, (int)e.kind, e.file.c_str(), e.a, e.b);
 		switch (e.kind) {
+		case Game::CutEvent::Pictures:
+			_picFirst = e.a;
+			_picCount = e.b;
+			_picBack = e.file == "r";
+			_picIndex = _picWait = 0;
+			_picOn = true;
+			if (!_picShown) {                 // the frames go onto the screen as it was before the command
+				_frames = _before;
+				if (_lineCut && dialogActive() && !_dialog[_dialogPos].text.empty())
+					_frames.showMessage(_font110, _dialog[_dialogPos].text);
+				_picShown = true;
+			}
+			_cutFlicOk = false;
+			return;
+		case Game::CutEvent::Music:
+			if (_game.music && _game.musicOn) {
+				if (e.a < 0)
+					_game.music->fadeOut();
+				else
+					_game.music->play(e.a);
+			}
+			break;
+		case Game::CutEvent::Title:
+			_titleOn = true;
+			_cutFlicOk = false;
+			_cutWait = 4000;
+			return;
 		case Game::CutEvent::Video:
+			_picShown = false;
+			_cutY = e.y;
+			_cues = e.cues;
+			_cutFrameNo = 0;
 			cutLoadVideo(e.file);
+			if (_cutFlicOk)
+				cutCues();
 			if (e.a > 0 && _cutFlicOk) {            // plays in front, the step ends with its last loop
 				_cutLoops = e.a;
 				_cutVideoFg = true;
@@ -1253,6 +1425,7 @@ void Interface::cutNext() {
 				else
 					_game.effect(e.a, e.b);
 			}
+			_cutY = -1;
 			_cutWait = 1500;                            // (without a front end that tells when it ends: a fixed time)
 			return;
 		case Game::CutEvent::Delay:
@@ -1266,6 +1439,20 @@ void Interface::cutNext() {
 			return;                                      // the conversation runs; cutTick goes on when it is over
 		}
 	}
+	if (_lineCut) {                       // the line's animation is over: back to what was waiting, and on to the next line
+		_lineCut = false;
+		_cut.swap(_heldCut);
+		_cutPos = _heldPos;
+		_cutActive = _heldActive;
+		_cutFlicOk = _picOn = _picShown = false;
+		_canvasDirty = true;
+		nextLine();
+		return;
+	}
+	if (_intro) {
+		endIntro();
+		return;
+	}
 	if (_cutHold) {
 		_cutHeld = true;                  // a choice follows: the last frame stays
 		return;
@@ -1276,13 +1463,43 @@ void Interface::cutNext() {
 }
 
 void Interface::cutTick(uint32_t ms) {
-	if (_cutHeld)
+	if (_cutHeld && !_lineCut)
 		return;
+	if (_titleOn) {                           // held while the tune plays (without music, four seconds)
+		_cutWait -= (int)ms;
+		if (_game.music && _game.musicOn ? !_game.music->playing() : _cutWait <= 0) {
+			_titleOn = false;
+			_cutWait = 0;
+			cutNext();
+		}
+		return;
+	}
+	if (_picOn) {
+		_picWait -= (int)ms;
+		while (_picWait <= 0) {
+			if (_picIndex >= _picCount) {
+				_picOn = false;
+				cutNext();
+				return;
+			}
+			const int n = _picBack ? _picCount - 1 - _picIndex : _picIndex;
+			_picIndex++;
+			const Legend::PicImage *f = _pics.get((uint32_t)(_picFirst + n));
+			if (!f)
+				continue;
+			_frames.drawAnimationFrame(*f);
+			_picWait += std::max(30, 50 * (int)f->delayBase);
+		}
+		return;
+	}
 	if (_cutFlicOk) {
 		_cutAcc += (int)ms;
 		const int delay = _cutIsQ ? 1000 / _cutQ.fps() : (_cutFlic.frameDelay() > 0 ? _cutFlic.frameDelay() : 70);
 		while (_cutAcc >= delay) {
 			_cutAcc -= delay;
+			_cutFrameNo++;
+			if (_intro)
+				cutCues();
 			if (!cutFrame()) {                // the end: again (a loop of the step) or from the start
 				if (_cutVideoFg && --_cutLoops <= 0) {
 					_cutVideoFg = false;
@@ -1322,13 +1539,23 @@ void Interface::cutTick(uint32_t ms) {
 }
 
 void Interface::cutDraw(Screen &screen) {
+	if (_picShown) {
+		screen = _frames;
+		return;
+	}
+	if (_titleOn) {
+		screen.surface().clear(0);
+		if (const Legend::PicImage *p = _pics.get(0x25))
+			screen.showFullPicture(*p);
+		return;
+	}
 	Legend::Surface &s = screen.surface();
 	s.clear(0);
 	if (!_cutFlicOk)
 		return;
 	if (_cutIsQ) {                                    // 640-pixel rows, a picture of blocks; played in the picture window's place on a black screen; the palette is 6-bit
 		s.clear(0);
-		const Common::Rect pw = Screen::pictureWindow();
+		const Common::Rect pw = _cutY >= 0 ? Common::Rect(0, _cutY, 640, 480) : Screen::pictureWindow();
 		const int w = std::min(_cutQ.width(), pw.right - pw.left), h = std::min(_cutQ.height(), pw.bottom - pw.top);
 		s.setPalette(_cutQ.palette());
 		for (int y = 0; y < h; y++)
@@ -1338,14 +1565,10 @@ void Interface::cutDraw(Screen &screen) {
 	}
 	const int w = _cutFlic.width(), h = _cutFlic.height();
 	const byte *src = _cutFlic.pixels();
-	{
-		byte pal[768];
-		int top = 0;
-		for (int i = 0; i < 768; i++)
-			top = _cutFlic.palette()[i] > top ? _cutFlic.palette()[i] : top;
-		for (int i = 0; i < 768; i++)
-			pal[i] = (byte)(top > 63 ? _cutFlic.palette()[i] >> 2 : _cutFlic.palette()[i]);       // (these files hold 8-bit components)
-		s.setPalette(pal);
+	s.setPalette(_cutFlic.palette());
+	if (_cutY >= 0) {
+		s.blit(0, _cutY, src, w, h);
+		return;
 	}
 	if (w >= 640) {
 		s.blit(0, 0, src, w, h);

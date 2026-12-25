@@ -35,10 +35,20 @@ bool FlicPlayer::load(const Common::Bytes &data) {
 	return true;
 }
 
-void FlicPlayer::color(const byte *p, const byte *end, int scale) {
+// A colour chunk. Type 4 should hold 8-bit components and type 11 6-bit ones, but the values decide: any over 63 means 8 bits.
+void FlicPlayer::color(const byte *p, const byte *end) {
 	if (p + 2 > end)
 		return;
+	const byte *q = p + 2;
 	unsigned packets = u16(p);
+	int shift = 0;
+	for (unsigned k = 0; k < packets && q + 2 <= end; k++) {
+		const int count = q[1] ? q[1] : 256;
+		q += 2;
+		for (int i = 0; i < count * 3 && q < end; i++)
+			if (*q++ > 63)
+				shift = 2;
+	}
 	p += 2;
 	int index = 0;
 	while (packets-- && p + 2 <= end) {
@@ -47,7 +57,7 @@ void FlicPlayer::color(const byte *p, const byte *end, int scale) {
 		p += 2;
 		for (int i = 0; i < count && p + 3 <= end && index < 256; i++, p += 3, index++)
 			for (int c = 0; c < 3; c++)
-				_palette[index * 3 + c] = scale == 4 ? (byte)(p[c] >> 2) : (byte)(p[c] & 63);
+				_palette[index * 3 + c] = (byte)(p[c] >> shift);
 	}
 }
 
@@ -152,10 +162,8 @@ void FlicPlayer::deltaFlc(const byte *p, const byte *end) {
 void FlicPlayer::chunk(uint16 type, const byte *p, const byte *end) {
 	switch (type) {
 	case 4:
-		color(p, end, 1);
-		break;
 	case 11:
-		color(p, end, 4);
+		color(p, end);
 		break;
 	case 7:
 		deltaFlc(p, end);

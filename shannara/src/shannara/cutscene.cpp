@@ -49,8 +49,8 @@ uint32_t Game::video_open_(uint32_t, uint32_t edx, uint32_t, uint32_t, uint32_t)
 
 // video_play?: plays the open video `edx` times (-1: until something stops it); nothing stops it here, so it always ends by itself (0)
 uint32_t Game::video_play_(uint32_t, uint32_t edx, uint32_t, uint32_t, uint32_t) {
-	if (cutRecording)
-		cutAdd(CutEvent::Video, _curVideo, (int)edx, 0);
+	// (outside a video it is a handler's own animation of the room: once through)
+	animation(CutEvent::Video, _curVideo, cutRecording ? (int)edx : 1, 0);
 	return 0;
 }
 

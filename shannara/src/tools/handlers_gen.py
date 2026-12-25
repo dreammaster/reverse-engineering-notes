@@ -600,7 +600,7 @@ def main():
     gen_names = [n for n in names if n not in bad and n in funcs]
     disp = ["uint32_t dispatch_by_address(Game &g, uint32_t addr, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp) {", "  (void)eax; (void)edx; (void)ebx; (void)ecx; (void)argp;", "  if (getenv(\"SHANNARA_TRACE_DISPATCH\")) fprintf(stderr, \"dispatch %X eax %X edx %X\\n\", addr, eax, edx);", "  switch (addr) {"]
     for n in gen_names:
-        if n.startswith("objh_") or n.startswith("verbdef_"):
+        if n.startswith("verbdef_"):            # (an object handler may also be called through a pointer table: objh_600)
             continue
         ps = params.get(n)
         if ps is None:

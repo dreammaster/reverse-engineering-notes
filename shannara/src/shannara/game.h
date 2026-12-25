@@ -40,6 +40,15 @@ typedef int (*VerbHandler)(Game &game);
 
 class Game {
 public:
+	struct CutEvent {
+		enum Kind { Video, Voice, Sound, Delay, Dialog, Pictures, Music, Title };    // (Pictures: a = the first frame's id, b = how many, file "r" = backwards;
+		                                                                             //  Music: a = the tune, -1 fades out; Title: picture a, held while the tune plays)
+		int y = -1;                        // Video: the row it plays at, from the left edge (the opening's videos)
+		std::vector<std::pair<int, int> > cues;   // Video: (frame, sound) pairs
+		Kind kind;
+		std::string file;      // Video: the file name as the game names it (NNNN.FLC)
+		int a, b;              // Video: loops (-1: while the next voice speaks); Voice / Sound: the number (Sound: b = loops); Delay: milliseconds; Dialog: id, flags
+	};
 	/** `text` builds the sentences (print_obj), `messages` is SHANSTR.DAT, `exe` the user's SHANNARA.EXE (the engine's own strings). */
 	Game(GameState &state, Text &text, const Legend::MessageFile &messages, const ExeImage &exe)
 	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0), sp(0x7F000000u), _stackMem(0x40000) { memset(_cmd, 0, sizeof _cmd); initScratch(); }
@@ -199,9 +208,7 @@ public:
 	/** delay_animate?: a pause in the telling. What was printed before it is shown that long (a click cuts it short; 0: until a click) before the rest. */
 	uint32_t delay_animate_(uint32_t eax, uint32_t) {
 		const int ms = (int32_t)eax < 0 ? -(int32_t)eax : (int32_t)eax;
-		if (cutRecording)
-			cutAdd(CutEvent::Delay, "", ms, 0);
-		else if (!textAfterDialogs().empty()) {
+		if (!(textAfterDialogs().empty() ? record(CutEvent::Delay, ms, 0) : cutRecording && (cutAdd(CutEvent::Delay, "", ms, 0), true)) && !textAfterDialogs().empty()) {
 			Dialog d;
 			d.id = 0xFFFF;
 			d.flags = 0;
@@ -352,10 +359,45 @@ public:
 	uint32_t options_dialog_(uint32_t argp = 0);
 	/** tutorial_start?: the front end plays the recording (shannara/tutorial.h). */
 	uint32_t tutorial_start_(uint32_t, uint32_t, uint32_t = 0) { hostRequest = kTutorial; return 0; }
-	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Sound, "", (int16_t)eax, (int)edx); else effect((int16_t)eax, (int)edx); return 0; }
-	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Voice, "", (uint16_t)eax, 0); else voice((uint16_t)eax); return 0; }
+	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (!record(CutEvent::Sound, (int16_t)eax, (int)edx)) effect((int16_t)eax, (int)edx); return 0; }
+	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (!record(CutEvent::Voice, (uint16_t)eax, 0)) voice((uint16_t)eax); return 0; }
+	/** Takes the event into the video being recorded, or behind the animation just queued, so that it comes in its turn. */
+	bool record(CutEvent::Kind k, int a, int b) {
+		if (cutRecording)
+			cutAdd(k, "", a, b);
+		else if (!_dialogs.empty() && !_dialogs.back().cut.empty() && textAfterDialogs().empty()) {
+			CutEvent e; e.kind = k; e.a = a; e.b = b;
+			_dialogs.back().cut.push_back(e);
+		} else
+			return false;
+		return true;
+	}
+	/** An animation a handler plays outside a video: queued with the conversations, after what was printed so far. (A fight draws its own.) */
+	void animation(CutEvent::Kind k, const std::string &file, int a, int b) {
+		CutEvent e; e.kind = k; e.file = file; e.a = a; e.b = b;
+		if (cutRecording)
+			cutEvents.push_back(e);
+		else if (!inFight) {
+			Dialog d;
+			d.id = 0xFFFF;
+			d.flags = 0;
+			d.cut.push_back(e);
+			queueDialog(d);
+		}
+	}
+	/** sub_790F4: `ebx` full-screen frames from picture `edx`, one after another on the screen. */
+	uint32_t sub_790F4(uint32_t, uint32_t edx, uint32_t ebx, uint32_t) { if ((int32_t)ebx > 0 && ebx < 256) animation(CutEvent::Pictures, "", (int)edx, (int)ebx); return 0; }
+	/** sub_791F4: `edx` pictures from `eax`, forwards or (bl) backwards. */
+	uint32_t sub_791F4(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t, uint32_t) { if ((int32_t)edx > 0 && edx < 256) animation(CutEvent::Pictures, (ebx & 0xFF) ? "r" : "", (int)eax, (int)edx); return 0; }
+	uint32_t voice_on(uint32_t) { return voiceOn && sound ? 1 : 0; }
+	uint32_t strstr_(uint32_t eax, uint32_t edx, uint32_t) {
+		const size_t at = str(eax).find(str(edx));
+		return at == std::string::npos ? 0 : eax + (uint32_t)at;
+	}
+	uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s);          // the fights' hook (combat.cpp)
 	uint32_t stop_sound(uint32_t eax, uint32_t) { if (!cutRecording && sound) sound->stopSound((int16_t)eax); return 0; }
 	uint32_t sub_77AE4(uint32_t eax, uint32_t) { return !cutRecording && sound && sound->soundPlaying((int16_t)eax) ? 1 : 0; }
+	uint32_t stop_music(uint32_t, uint32_t) { if (music) music->fadeOut(); return 0; }
 	uint32_t update_music_volume(uint32_t eax, uint32_t edx, uint32_t) { if (sound) sound->setSoundVolume((int16_t)eax, (int)edx); return 0; }
 	uint32_t play_music_entry_(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t set_room_music_(uint32_t eax, uint32_t s);
@@ -363,12 +405,6 @@ public:
 	/** Called by the front end now and then: a tune that ended frees the slot, and the tune that waited starts. */
 	void musicTick();
 	/** Cutscenes (play_cutscene?, see cutscene.cpp): the translated script runs at once and records what plays - videos, voices, effects, pauses, conversations - for the front end. */
-	struct CutEvent {
-		enum Kind { Video, Voice, Sound, Delay, Dialog };
-		Kind kind;
-		std::string file;      // Video: the file name as the game names it (NNNN.FLC)
-		int a, b;              // Video: loops (-1: while the next voice speaks); Voice / Sound: the number (Sound: b = loops); Delay: milliseconds; Dialog: id, flags
-	};
 	bool cutRecording = false;
 	std::vector<CutEvent> cutEvents;
 	void cutAdd(CutEvent::Kind k, const std::string &f, int a, int b) { CutEvent e; e.kind = k; e.file = f; e.a = a; e.b = b; cutEvents.push_back(e); }
@@ -401,6 +437,7 @@ public:
 		bool single = false;          // the chain of lines after it has been walked already
 		int pause = 0;                // not a spoken line: `before` stays up this long (ms; -1: until a click), then the next comes (delay_animate?)
 		std::string before;           // what was printed between the conversation queued before and this one
+		std::vector<CutEvent> cut;    // not a spoken line: an animation a handler plays, with the sounds and pauses that follow it
 	};
 	struct CombatHost {
 		virtual ~CombatHost() {}
@@ -521,9 +558,15 @@ public:
 #define HAVE_stop_sound
 #define HAVE_sub_77AE4
 #define HAVE_update_music_volume
+#define HAVE_stop_music
 #define HAVE_play_music_entry_
 #define HAVE_options_dialog_
 #define HAVE_delay_animate_
+#define HAVE_sub_790F4
+#define HAVE_sub_791F4
+#define HAVE_voice_on
+#define HAVE_strstr_
+#define HAVE_sub_15C24
 #define HAVE_tutorial_start_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_

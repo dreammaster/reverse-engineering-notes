@@ -33,7 +33,7 @@ public:
 
 private:
 	void chunk(uint16 type, const byte *p, const byte *end);
-	void color(const byte *p, const byte *end, int scale);
+	void color(const byte *p, const byte *end);
 	void deltaFlc(const byte *p, const byte *end);
 	void deltaFli(const byte *p, const byte *end);
 	void byteRun(const byte *p, const byte *end);

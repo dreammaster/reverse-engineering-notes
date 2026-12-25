@@ -10,6 +10,12 @@
 namespace Shannara {
 
 #ifdef SHANNARA_GEN_COMBAT
+uint32_t combat_hook_notify_(Game &g, uint32_t eax, uint32_t argp);
+uint32_t combat_draw_anim_frame_(Game &g, uint32_t eax, uint32_t argp);
+uint32_t combat_do_defend_(Game &g, uint32_t eax, uint32_t argp);
+#endif
+
+#ifdef SHANNARA_GEN_COMBAT
 uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t sub_13AC4(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t argp);
 uint32_t combat_help_menu_(Game &g, uint32_t argp);
@@ -210,6 +216,43 @@ uint32_t Game::sub_254F4(uint32_t) {
 
 // The conversations and printed text of a command are queued for the front end to show when it is over. What stops in the middle of a command (a
 // fight, the game-over question) has to have them shown first, as the original, which shows each as it comes, does.
+// sub_15C24: what some monsters' fights do at their turns (the encounter hooks call it with the combatant and the event).
+uint32_t Game::sub_15C24(uint32_t eax, uint32_t edx, uint32_t) {
+#ifdef SHANNARA_GEN_COMBAT
+	const uint32_t who = eax;
+	const int what = (int16_t)edx;
+	const bool special = who == 0xACB5C;
+	if (special && what == 9) {
+		bool act = true;
+		if ((int16_t)rd16(who + 0x18) == 4) {
+			if (rd16(0xA81A4) == 0) {
+				show_dialog_(0xC28, 0, 0);
+				wr16(who + 0x18, 1);
+				act = false;
+			} else
+				wr32(who + 4, 0xA8D8C);
+		} else
+			wr32(who + 4, 0xA8CF0);
+		if (act) {
+			Shannara::combat_hook_notify_(*this, who, 0);
+			Shannara::combat_draw_anim_frame_(*this, who, 0);
+		}
+	}
+	if (special && what == 5 && (int16_t)rd16(who + 0x18) == 4)
+		wr16(0xA81A4, rd16(0xA81A4) + 1);
+	if (special && what == 10 && (int16_t)rd16(who + 0x40) == 1 && (int16_t)rd16(who + 0x18) == 4) {
+		wr16(who + 0x3A, (uint16_t)((int16_t)rd16(who + 0x3A) / 3));
+		wr32(who + 4, 0xA8CF0);
+		Shannara::combat_do_defend_(*this, who, 0);
+		Shannara::combat_draw_anim_frame_(*this, who, 0);
+		wr16(who + 0x18, 3);
+	}
+#else
+	(void)edx;
+#endif
+	return eax;
+}
+
 void Game::speakQueued() {
 	if (!combatHost)
 		return;

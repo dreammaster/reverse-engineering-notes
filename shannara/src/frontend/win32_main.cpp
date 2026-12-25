@@ -236,6 +236,33 @@ static int cutChoiceOnWindow(HWND hwnd, int mode) {
 // One line of a conversation until a click or a key, or the end of its recording (printed text with a pause: at most that long), the speaker's face alive meanwhile. False if it can't be shown.
 static bool sayOnWindow(HWND hwnd, const Shannara::Interface::DialogLine &line) {
 	Shannara::Screen s;
+	if (!line.cut.empty()) {                      // a handler's animation among the lines
+		Shannara::Interface &ui = g_session.ui();
+		const bool modal = g_modal;
+		g_modal = true;
+		ui.startLineCut(line.cut);
+		for (DWORD at = GetTickCount(); ui.lineCutActive();) {
+			MSG m;
+			while (PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
+				if (m.message == WM_QUIT)
+					exit(0);
+				if (m.message == WM_LBUTTONDOWN)
+					ui.pointerClicked(LOWORD(m.lParam), HIWORD(m.lParam));
+				else
+					DispatchMessage(&m);
+			}
+			const DWORD now = GetTickCount();
+			if (now - at >= 30) {
+				ui.advance(now - at);
+				at = now;
+				if (ui.render(s))
+					show(hwnd, s);
+			}
+			Sleep(5);
+		}
+		g_modal = modal;
+		return true;
+	}
 	if (!g_session.ui().renderDialogLine(s, line))
 		return false;
 	if (line.voice)
@@ -461,11 +488,16 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		g_session.ui().pointerMoved(LOWORD(lp), HIWORD(lp));
 		redraw(hwnd);
 		return 0;
-	case WM_TIMER:
-		g_session.ui().advance(30);
-		g_session.advanceMusic(0.03);
+	case WM_TIMER: {
+		// by the clock: Windows ticks come less often than asked, and videos and music keep their own time
+		static DWORD before = 0;
+		const DWORD now = GetTickCount(), passed = before && now - before < 250 ? now - before : 30;
+		before = now;
+		g_session.ui().advance(passed);
+		g_session.advanceMusic(passed / 1000.0);
 		redraw(hwnd);
 		return 0;
+	}
 	case WM_KEYDOWN:
 		if (wp >= VK_PRIOR && wp <= VK_DOWN) {                 // Page Up/Down, End, Home and the arrows, with the original's key codes
 			static const int code[8] = {0x149, 0x151, 0x14F, 0x147, 0x14B, 0x148, 0x14D, 0x150};
@@ -509,19 +541,55 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 	return DefWindowProc(hwnd, msg, wp, lp);
 }
 
-int main(int argc, char **argv) {
-	if (argc < 3) {
-		fprintf(stderr, "usage: shannara_win GAMEDIR PICDIR [MP3DIR]\n");
-		return 2;
+static bool isDir(const std::string &path) {
+	const DWORD a = GetFileAttributesA(path.c_str());
+	return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+/** The folder holding game/ and game_out/pics: the current one or one near it, or near the program. */
+static std::string findHome() {
+	char exe[MAX_PATH] = "";
+	GetModuleFileNameA(NULL, exe, sizeof exe);
+	std::string at = exe;
+	std::vector<std::string> roots(1, ".");
+	for (size_t i; (i = at.find_last_of("\\/")) != std::string::npos;) {
+		at.erase(i);
+		roots.push_back(at);
 	}
-	if (!g_session.open(argv[1], argv[2])) {
-		fprintf(stderr, "cannot start (data files or fonts)\n");
+	for (size_t i = 0; i < roots.size(); i++) {
+		const std::string tries[2] = {roots[i], roots[i] + "/shannara"};
+		for (int k = 0; k < 2; k++)
+			if (isDir(tries[k] + "/game") && isDir(tries[k] + "/game_out/pics"))
+				return tries[k];
+	}
+	return std::string();
+}
+
+int main(int argc, char **argv) {
+	std::string game, pics, mp3;
+	if (argc >= 3) {
+		game = argv[1];
+		pics = argv[2];
+		mp3 = argc > 3 ? argv[3] : "";
+	} else {                  // no folders named: the usual ones; saved games are kept beside them
+		const std::string home = findHome();
+		if (home.empty() || !SetCurrentDirectoryA(home.c_str())) {
+			MessageBoxA(NULL, "Cannot find the folders game and game_out\\pics.\nUsage: shannara_win GAMEDIR PICDIR [MP3DIR]", "Shannara", MB_OK | MB_ICONERROR);
+			return 2;
+		}
+		game = "game";
+		pics = "game_out/pics";
+		if (isDir("game_out/vocs"))
+			mp3 = "game_out/vocs";
+	}
+	if (!g_session.open(game.c_str(), pics.c_str())) {
+		MessageBoxA(NULL, "Cannot start: the data files or fonts could not be read.", "Shannara", MB_OK | MB_ICONERROR);
 		return 1;
 	}
 	if (!getenv("SHANNARA_NOMUSIC") && midiOutOpen(&g_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR)       // the music: XMIDI through the system's General MIDI synthesizer
 		g_session.music().setSink([](uint32 m) { midiOutShortMsg(g_midi, m); });
-	if (argc > 3 && !getenv("SHANNARA_NOSOUND")) {                 // the third argument: the folder with the numbered MP3 files
-		g_sound.dir = argv[3];
+	if (!mp3.empty() && !getenv("SHANNARA_NOSOUND")) {            // the folder with the numbered MP3 files
+		g_sound.dir = mp3;
 		g_session.game().sound = &g_sound;
 	}
 	memset(&g_bmi, 0, sizeof g_bmi);
@@ -552,6 +620,10 @@ int main(int argc, char **argv) {
 	redraw(hwnd);
 	if (const char *f = getenv("SHANNARA_FIGHT"))          // try a fight at once
 		g_session.game().start_encounter_((uint32_t)atoi(f), 0);
+	else if (!getenv("SHANNARA_NOINTRO")) {                // the opening, then the new game (Escape passes over it)
+		g_session.ui().startIntro();
+		redraw(hwnd);
+	}
 	SetTimer(hwnd, 1, 30, NULL);
 	MSG m;
 	while (GetMessage(&m, NULL, 0, 0)) {
