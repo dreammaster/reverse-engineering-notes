@@ -72,7 +72,8 @@ public:
 	struct ClickResult {
 		enum Kind { kNothing, kMenu, kCommand, kGo } kind;
 		int verb, dobj, iobj;
-		ClickResult() : kind(kNothing), verb(0), dobj(0), iobj(0) {}
+		int actor;                   // who does it (word 0xCD920): the member who carries the first object, else Jak
+		ClickResult() : kind(kNothing), verb(0), dobj(0), iobj(0), actor(3) {}
 	};
 	/** The compass direction (0 = north, clockwise; 8 directions) under (x, y), or -1. */
 	static int compassDirection(int x, int y);

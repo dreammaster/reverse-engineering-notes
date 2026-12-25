@@ -469,6 +469,18 @@ int main(int argc, char **argv) {
 					printf(" %d", ui.menuVerbs()[k]);
 				printf("\n");
 			}
+		} else if (op == "carried") {      // carried MEMBER: what a member of the party carries, with the verbs of each
+			int m = 3;
+			is >> m;
+			for (int o = 1; o <= ui.world().objectCount(); o++) {
+				if (ui.world().location(o) != m)
+					continue;
+				ui.verbMenu((int)o);
+				printf("carried %d: %s; verbs", (int)o, ui.game().str(Shannara::object_get_display_name_(ui.game(), o, 0)).c_str());
+				for (size_t k = 0; k < ui.menuVerbs().size(); ++k)
+					printf(" %d", ui.menuVerbs()[k]);
+				printf("\n");
+			}
 		} else if (op == "places") {       // places: the regions of the overland map, in map coordinates
 			Shannara::Game &g = ui.game();
 			const int ox = (int16_t)g.rd16(0xC46F4), oy = (int16_t)g.rd16(0xC46F6);

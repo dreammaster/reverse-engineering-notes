@@ -73,7 +73,11 @@ Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
 	uint32_t sp = _game.sp;
 	_game.sp -= 512;
 	_game.wr32(_game.sp + 128, 0x7E300000u);
-	const uint32_t complete = build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)dobj, (uint32_t)iobj, _game.sp + 128);
+	// the actor (word 0xA7E44): a thing somebody carries is used by the one who carries it (sub_10394)
+	uint32_t actor = 0;
+	if (dobj && _game.carrier(dobj) && _game.partyHasMember(_game.world().location(dobj)))
+		actor = (uint32_t)_game.world().location(dobj);
+	const uint32_t complete = build_command_line_(_game, actor, (uint32_t)verb, (uint32_t)dobj, (uint32_t)iobj, _game.sp + 128);
 	_game.sp = sp;
 	ClickResult r;
 	if (complete) {
@@ -81,6 +85,7 @@ Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
 		r.verb = (int)_game.rd16(0xCD918);
 		r.dobj = (int)_game.rd16(0xCD924);
 		r.iobj = (int)_game.rd16(0xCD926);
+		r.actor = actor ? (int)actor : 3;
 	}
 	return r;
 }
@@ -638,6 +643,7 @@ std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
 	_game.clearOutput();
+	_game.setSubject(r.actor);   // (sub_1B9C8: the speaker word 0xCD92C is the actor)
 	_game.wr8(0xADDE9, 0);       // (a command that takes no time sets it)
 	_game.command(r.verb, r.dobj, r.iobj);
 	// what follows every command in the original (sub_1B9C8): the turn message of the object at 0xADEB0 and of the room, then the turns pass
@@ -675,7 +681,6 @@ void Interface::stateReplaced() {
 	_cutActive = false;
 	_game.clear_pic(0xCC6FC, 0);      // (the original's restart: the room picture and what lies on it are loaded again)
 	enterRoom();
-	_game.mapReload();
 }
 
 // The screen's redraw after a command (events 0x20 and 0x40): refresh_room? keeps the picture it has, but the room's handler lays or takes away
@@ -704,6 +709,7 @@ void Interface::enterRoom() {
 	_game.sp = sp;
 	_game.callObjectHandler(_game.currentRoom(), 0x17);
 	_game.liveRoomRefresh = live;
+	_game.mapReload();           // (arriving on the overland map: it draws itself and lays out its regions, event 0x40)
 }
 
 void Interface::gotoRoom(int room) {
