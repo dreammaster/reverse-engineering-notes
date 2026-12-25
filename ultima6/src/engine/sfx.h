@@ -15,6 +15,8 @@ namespace Ultima6 {
  */
 struct Sfx {
 	enum { SAMPLE_RATE = 49716 };
+	/** The background sounds of Ultima VI's idle loop (sub_37345); `param` is the distance of the thing in squares. */
+	enum { AMBIENT_TICK = 100, AMBIENT_TOCK, AMBIENT_CHIME, AMBIENT_FIRE, AMBIENT_FIELD, AMBIENT_FOUNTAIN, AMBIENT_WHEEL };
 	/** `effect` is the second argument of sub_36E85 (0 to 22, anything above is a tone of `param` Hz), `param` the first. */
 	static std::vector<int16_t> render(int effect, int param, BorlandRandom &rng);
 };

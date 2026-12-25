@@ -20,7 +20,7 @@ void MapRenderer::buildRemap() {
 		bool still = false;
 		if (_world.game == GameId::Ultima6)
 			for (int type : {0x125, 0x120, 0xEC})
-				still |= tile == _world.baseTile.firstTile[type];
+				still |= tile == _world.baseTile.firstTile[type] && !(type == 0xEC && bellSwings);
 		int frame = still ? 0 : (int)((a.andMasks[i] & _frame) >> a.shiftValues[i]);
 		_remap[tile] = (uint16_t)((a.firstFrame[i] + frame) & (TileSet::COUNT - 1));
 	}

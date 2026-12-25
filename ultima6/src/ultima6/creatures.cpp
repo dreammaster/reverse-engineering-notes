@@ -1022,6 +1022,10 @@ void Creatures::turnInner(int actor, int px, int py) {
 	}
 	// the hourly bell (0x98) sounds when the clock has struck; nothing else is done
 	if (wt == 0x98) {
+		if (_world.game == GameId::Ultima6 && struck) { // actor_worktype_act case 0x98: the ringer strikes the hour (the bell swings while it does)
+			tolls = struck;
+			struck = 0;
+		}
 		_world.spendMoves(actor, 5);
 		return;
 	}

@@ -494,13 +494,15 @@ int main(int argc, char **argv) {
 	} detachGame{*backend};
 	Ultima6::BorlandRandom sfxRandom(7);
 	std::function<void(int, int)> sound = [&](int effect, int param) {
-		if (mdPlaying && !seMusic) { // Martian Dreams: the effects are notes of the AdLib's timbres (GAME.EXE's sub_303A9), played by the same synthesiser as the music
+		if (mdPlaying && !seMusic) { // Martian Dreams: the effects are notes of the AdLib's timbres (GAME.EXE's sub_303A9), played by the same synthesiser as the music; param 1: the background sound
 			if (effect < 0)
-				mdGameMusic.stopEffects(0);
+				mdGameMusic.stopEffects(param ? Ultima6::Ultima6::MdMusic::LOOP_ID : 0);
+			else if (param)
+				mdGameMusic.soundLoop(effect);
 			else
 				mdGameMusic.soundEffect(effect);
 		}
-		else if (!std::getenv("U6_NO_MUSIC"))
+		else if (!std::getenv("U6_NO_MUSIC") && !(world.game == Ultima6::GameId::MartianDreams && param))
 			backend->playSound(Ultima6::Sfx::render(effect, param, sfxRandom));
 	};
 	std::unique_ptr<Ultima6::Ultima6::Game> session(new Ultima6::Ultima6::Game(world));

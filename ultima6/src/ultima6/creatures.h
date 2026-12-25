@@ -33,6 +33,8 @@ public:
 
 	/** The party has been put somewhere else at once (sub_18668): the cache is made again and the eggs near it are looked at too. */
 	void arrived(int px, int py, int pz, int hour);
+	int struck = 0; // byte_404C1 of Ultima VI: the hour that has just come (1 to 12) and that the bell ringer has yet to ring
+	int tolls = 0;  // byte_4010D: the strokes of the bell still to come
 	/** Checks the eggs around the party (call after the party moved). */
 	void checkEggs(int px, int py, int pz, int hour);
 	void noteCache(int px, int py, int pz) { _cacheX = (px - 16) & 0x3F8; _cacheY = (py - 16) & 0x3F8; _cacheZ = pz; } // a loaded game's map cache: its eggs are not looked at until it is made again

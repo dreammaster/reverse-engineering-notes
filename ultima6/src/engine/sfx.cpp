@@ -112,6 +112,39 @@ std::vector<int16_t> Sfx::render(int effect, int param, BorlandRandom &rng) {
 	switch (effect) {
 	case 0:
 		break;
+	case AMBIENT_TICK: // sub_37345: a clock further off ticks shorter, from a distance of 12 not at all
+	case AMBIENT_TOCK:
+		s.toneFor(3 - (param >> 2), effect == AMBIENT_TICK ? 3000 : 2000);
+		break;
+	case AMBIENT_CHIME: // the stroke of a clock or of the bell
+		s.pulse(-10, 20000, 2000, 1, 3116);
+		break;
+	case AMBIENT_FIRE: // crackling: five moments, in each of which a click may sound, the rarer the further off
+		for (int i = 0; i < 5; ++i) {
+			if (s.roll(0, param + 7) == 0)
+				s.tone(s.roll(2000, 15000));
+			else
+				s.off();
+			s.delay(1, 8);
+		}
+		s.off();
+		break;
+	case AMBIENT_FIELD: // a protection field hums
+		for (int i = 0; i < 0x50; ++i) {
+			if (s.roll(0, 15) == 0)
+				s.tone(s.roll(200, 1500 - (param << 8)));
+			else
+				s.off();
+			s.delay(1, 8);
+		}
+		s.off();
+		break;
+	case AMBIENT_FOUNTAIN:
+		s.noise(25000 - (param << 11), 30 - param * 4, 10);
+		break;
+	case AMBIENT_WHEEL: // the water wheel
+		s.noise(10000 - (param << 10), 60 - param * 4, 20);
+		break;
 	case 1:
 		s.toneFor(10, di);
 		break;

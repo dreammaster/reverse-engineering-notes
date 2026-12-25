@@ -580,6 +580,11 @@ void MdMusic::doEffect(int index, int flags, int volume, int pan, int id, int pr
 	sl.pan = pan;
 	sl.id = id;
 	sl.step = _steps[index];
+	if (id == LOOP_ID) { // sub_30435: a background sound is the table's step with "play the note again" (8) set
+		std::copy(_steps[index], _steps[index] + 8, _loopStep);
+		_loopStep[0] |= 8;
+		sl.step = _loopStep;
+	}
 	startStep(slot);
 }
 

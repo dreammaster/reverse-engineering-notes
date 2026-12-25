@@ -79,6 +79,11 @@ public:
 	void soundEffect(int n) {
 		effect(n, 0, 0xFF, 0x3F, 1, 0xC);
 	}
+	enum { LOOP_ID = 2 };
+	/** sub_30435: effect n of GAME.EXE goes on and on, until stopEffects(LOOP_ID) or another. */
+	void soundLoop(int n) {
+		effect(n, 0, 0xFF, 0x3F, LOOP_ID, 0xC);
+	}
 	/** sub_20D32 with no step: the effects named `id` (0: all) stop. */
 	void stopEffects(int id = 0);
 
@@ -161,6 +166,7 @@ private:
 
 	Slot _slot[32];
 	const uint8_t (*_steps)[8] = nullptr;
+	uint8_t _loopStep[8] = {}; // the step of the background sound
 	int _stepCount = 0;
 	std::vector<Request> _requests;
 	std::atomic_flag _requestLock = ATOMIC_FLAG_INIT;

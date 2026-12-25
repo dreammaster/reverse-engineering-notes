@@ -1689,6 +1689,50 @@ void Game::mdBlocksLoaded() {
 	}
 }
 
+// draw_map_view 2EF14-2F056 and 2F64F-2F664: the things in view that make a noise (the list at ds:15F2 with its byte at ds:1606: the effect in the low six bits, 0x40 the underground's power
+// wanted, 0x80 the surface's) and, of those, the one that is nearest along one axis; in the dream 0x40 effect 0x25 everywhere. What it picks goes on and on (sub_30435). APPROX(135)
+void Game::mdAmbient() {
+	if (_world.game != GameId::MartianDreams)
+		return;
+	int noise = -1;
+	if (_mdDreaming && _mdDreamId == 0x40) {
+		noise = 0x25;
+	} else {
+		static const struct {
+			int type, what;
+		} NOISES[9] = {{0x17D, 0x25}, {0xD1, 0x18}, {0xD7, 0x15}, {0xE9, 0x56}, {0xBC, 0x57}, {0x1B0, 0x57}, {0x1B3, 0x57}, {0xC9, 0x94}, {0xD6, 0x94}};
+		const int power = _world.actors.talkFlags[0x73];
+		const int cx = _eye ? _eyeX : x, cy = _eye ? _eyeY : y;
+		const int mask = z == 0 ? 0x3FF : 0xFF;
+		auto apart = [&](int a, int b) {
+			const int d = (a - b) & mask;
+			return std::min(d, mask + 1 - d);
+		};
+		int best = 0x63;
+		for (const World::Obj &o : _world.objects) {
+			if (o.deleted || !o.onMap() || o.z != z || (((int)o.x - cx + 5) & mask) > 11 || (((int)o.y - cy + 5) & mask) > 11)
+				continue;
+			for (const auto &n : NOISES) { // (the first entry that the grid cannot feed ends the search: so without the underground's power the surface's machines are silent too)
+				if ((!(power & 4) && n.what >= 0x40) || ((power & 0x10) && n.what >= 0xC4) || (!(power & 0x10) && n.what >= 0x80 && n.what < 0xC4))
+					break;
+				if (n.type != o.type)
+					continue;
+				const int dx = apart(o.x, cx), dy = apart(o.y, cy);
+				if (dx < best || dy < best) {
+					noise = n.what & 0x3F;
+					best = std::min(dx, dy);
+				}
+				break;
+			}
+		}
+	}
+	if (noise == _mdNoise)
+		return;
+	_mdNoise = noise;
+	if (sound && _mdSoundOn)
+		sound(noise, 1);
+}
+
 // draw_map_view (sub_2EEA8, 2F056-2F3C2): at every redraw of the map (once a turn) the things in view change themselves. APPROX(133)
 //  - the automatic doors (0xE3 with the underground's power, 0xB3 with the surface's; not one that is locked, quality 0x80) move one step: shut (frames 1, 3) to half open (5, 7) when somebody
 //    stands on either side; open (9, 11) as long as somebody stands in them; with nobody by them from open to half open to shut. They only move (but for one somebody stands in) while on screen,

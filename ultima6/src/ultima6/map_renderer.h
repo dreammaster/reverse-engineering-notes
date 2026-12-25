@@ -30,6 +30,7 @@ public:
 	 * The frame counter (word_3DB88 of sub_12023, which counts the redraws): the tiles of ANIMDATA show the frame (counter & mask) >> shift after their first frame; a tile whose
 	 * entry is switched off shows its first frame. Ultima VI's bell, the 0x120 and the 0x125 only move when something makes them (sub_11FF9), which is not done: they stand still.
 	 */
+	bool bellSwings = false; // Ultima VI: the bell 0xEC moves while it is rung
 	void setFrame(unsigned counter) {
 		_frame = counter;
 	}

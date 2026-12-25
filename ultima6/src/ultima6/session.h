@@ -85,11 +85,14 @@ public:
 		if (_timeStop <= 0) {
 			++_animTick;
 			++_palTick;
+			ambientSounds();
 		}
 		if (_xray > 0)
 			--_xray;
 		idleAnimation();
 	}
+	/** Ultima VI at every idle redraw: the clocks, fires, fountains and such in view are heard (draw_map_view gathers them: sub_3725B; sub_37345 plays). */
+	void ambientSounds();
 	/** The part of the map redraw (sub_135C0 of Savage Empire) that lets the people and some creatures near the party fidget by chance. APPROX(75): once for each animate() */
 	void idleAnimation();
 	void idleAnimationU6();
@@ -352,6 +355,7 @@ public:
 	void mdStreetLamps();                          // the street lamps (0xE4) follow the hour
 	void mdBlocksLoaded();                         // sub_2E283: the things that run on the power, as the map's things are loaded
 	void mdViewThings();                           // draw_map_view: the doors, the mirror and the 0xC9 in view change at the redraw of each turn
+	void mdAmbient();                              // draw_map_view and sub_30435: the background sound of the nearest machine in view
 	void mdLeverBridge(int lever);                 // sub_4F5A0
 	void mdLeverPanel(int lever);                  // sub_5328B
 	void mdLeverWorld(int lever);                  // sub_53496
@@ -542,6 +546,10 @@ private:
 	int _idleStep = 0x1E, _idleSign = -1; // word_3FC6E, word_3FC6C of Savage Empire: the count down to the next swing of the creatures 0x149 and the way they swing
 	uint8_t _idleFlag[256] = {}, _idleCount[256] = {}; // the bytes at ds:54F0 and ds:54F1 of each actor: the state and the count down of the creatures 0x11E, 0x11F and 0x149
 	unsigned _animTick = 0;    // word_3DB88
+	int _chimes = 0;           // byte_4010C: the strokes of the clocks still to come
+	int _tune = 0, _tuneAt = 0; // byte_4010B and byte_4010A: which of the two tunes the musician plays, and how far it has got
+	bool _musicianSeen = false; // word_3DEA4
+	BorlandRandom _noises;      // the chances of the background sounds (the original takes them from the game's numbers, but by the clock of its idle loop)
 	uint8_t _palTick = 0;      // byte_3DA22
 	int _timeStop = 0; // minutes of time stop left (byte_404BA)
 	int _drunk = 0;    // the drunkenness counter (byte_404C0): wine, mead and ale raise it, an hour lowers it, above 3 a step may stagger ("Hic!")
@@ -557,9 +565,13 @@ private:
 	}
 	/** Martian Dreams' sound effect n (GAME.EXE sub_303A9). */
 	void mdSfx(int effect) {
-		if (sound && _world.game == GameId::MartianDreams && _mdSoundOn)
+		if (sound && _world.game == GameId::MartianDreams && _mdSoundOn) {
 			sound(effect, 0);
+			if (_mdNoise >= 0)
+				sound(_mdNoise, 1); // play_sound_effect starts the background sound again
+		}
 	}
+	int _mdNoise = -1; // word_410C0: the effect that goes on and on, -1 none
 	bool _mdSoundOn = true, _mdMusicOn = true; // word_41137 and word_3FB86 of GAME.EXE: the sound effects and the music are on // the track that should be playing: 1 to 12 in the order of the list at ds:2955 (ULTIMA, BOOTUP, INTRO, CREATE, FOREST, HORNPIPE, ENGAGE, STONES, DUNGEON, BRIT, GARGOYLE, END), 0 none
 	void chooseMusic();
 	void drawGem(Framebuffer &screen) const;

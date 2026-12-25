@@ -370,8 +370,14 @@ void Game::u6AdvanceTime(int minutes) {
 		if (gameClock.hour == 0)
 			_fishedToday = false; // the fish bite again each day
 	}
-	if (hourPassed)
+	if (hourPassed) {
 		updateMoons();
+		if (_world.game == GameId::Ultima6) { // advance_time 13873: the clocks and the bell ringer are told the hour
+			const int strokes = gameClock.hour % 12 ? gameClock.hour % 12 : 12;
+			_chimes = strokes;
+			_creatures.struck = strokes;
+		}
+	}
 	windChanges();
 	_creatures.despawn(x, y, z);
 	_creatures.checkEggs(x, y, z, gameClock.hour);
@@ -392,7 +398,10 @@ void Game::runTurns() {
 	_creatures.formation(x, y, z);
 	struct Redraw { // the map is drawn once when the player's turn comes round, and the things in view change themselves (the running original: a door moves one step a turn, none while it waits)
 		Game &game;
-		~Redraw() { game.mdViewThings(); }
+		~Redraw() {
+			game.mdViewThings();
+			game.mdAmbient();
+		}
 	} redraw{*this};
 	int mask = z == 0 ? 0x3FF : 0xFF;
 	int leader = a.partyRoster[0];
@@ -2747,6 +2756,7 @@ void Game::drawScreen(Framebuffer &screen) {
 			std::memcpy(cycled[0xF8 + (step & 3)], _world.palette.rgb[0xFB - i], 3);
 		}
 	}
+	_renderer.bellSwings = _creatures.tolls > 0;
 	_renderer.setFrame(_animTick);
 	screen.setPalette(cycled);
 	screen.clear(0);

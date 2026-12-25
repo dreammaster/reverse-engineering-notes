@@ -1,4 +1,8 @@
 #include "ultima6/session.h"
+#include "engine/sfx.h"
+
+#include <algorithm>
+#include <vector>
 
 #include <cstdlib>
 
@@ -11,6 +15,104 @@ namespace Ultima6 {
 // (a waterfall or the like: the head, the frames 3, 7, 11 and 15, drags the other half along), the hopping 0x11F and the 0x149 that swings to and fro one square along the way it faces
 // (worktypes 0x8B-0x8E) every 50 redraws or so and is animated in four frames. The needle of the compass (the item 0x10B in the hands of the party member in front, which shows the
 // direction of a place of the level, tile 0x158 + the direction) is the first part of the same routine and is not done here.
+// sub_3725B (called by draw_map_view for every thing of the window): the four nearest noisy things, by the larger of the two offsets, the first of equals first. sub_37345 (at every idle
+// redraw) lets them be heard in that order until one has made a sound. APPROX(134)
+void Game::ambientSounds() {
+	if (_world.game != GameId::Ultima6)
+		return;
+	struct Noisy {
+		int type, far;
+	} near[4];
+	int count = 0;
+	bool musician = false;
+	const int cx = _eye ? _eyeX : x, cy = _eye ? _eyeY : y;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	for (const World::Obj &o : _world.objects) {
+		if (o.deleted || !o.onMap() || o.z != z || (((int)o.x - cx + 5) & mask) > 11 || (((int)o.y - cy + 5) & mask) > 11)
+			continue;
+		const int t = o.type;
+		if (t != 0x9F && t != 0xEA && t != 0xEC && t != 0xA4 && t != 0xA5 && t != 0xC9 && t != 0x11F && t != 0x121 && t != 0x122 && t != 0x130 && t != 0x13D && t != 0x13F && t != 0x133 && t != 0x188)
+			continue;
+		musician |= t == 0x188;
+		auto apart = [&](int a, int b) {
+			const int d = (a - b) & mask;
+			return std::min(d, mask + 1 - d);
+		};
+		const int far = std::max(apart(o.x, cx), apart(o.y, cy));
+		int at = 0;
+		while (at < count && near[at].far <= far)
+			++at;
+		if (at >= 4)
+			continue;
+		for (int i = std::min(count, 3); i > at; --i)
+			near[i] = near[i - 1];
+		near[at] = {t, far};
+		if (count < 4)
+			++count;
+	}
+	auto roll = [&](int lo, int hi) { return lo + (int)(_noises.next() % (unsigned)(hi - lo + 1)); };
+	if (musician && !_musicianSeen) { // the musician comes into view: one of the two tunes from its start
+		_tune = roll(0, 1);
+		_tuneAt = 0;
+	}
+	_musicianSeen = musician;
+	// the two tunes of the harpsichord (ds:2951) in the twelve notes of ds:28C2; 0 is a rest
+	static const std::vector<uint8_t> TUNES[2] = {
+		{2, 6, 6, 0, 0, 2, 7, 7, 0, 0, 6, 11, 8, 11, 9, 6, 8, 7, 2, 6, 0, 0, 0, 2, 7, 0, 0, 0, 6, 11, 8, 7, 8, 6, 0, 0, 0, 7, 10, 10, 11, 7, 8, 10, 11, 7, 6, 8, 7, 6, 5, 3, 2},
+		{3, 4, 6, 0, 12, 0, 0, 0, 9, 9, 11, 9, 8, 9, 7, 0, 2, 3, 4, 0, 11, 0, 0, 0, 8, 8, 9, 8, 7, 8, 6, 0, 3, 4, 6, 0, 12, 0, 9, 0, 9, 0, 11, 9, 8, 9, 7, 7, 8, 9, 11, 0, 7, 0, 8, 0, 6, 0, 9, 0, 0, 0, 0, 0}};
+	static const int NOTES[12] = {3116, 3497, 3926, 4159, 4406, 4668, 5240, 5882, 6231, 6602, 6995, 7851};
+	for (int i = 0; i < count; ++i) {
+		const int far = near[i].far;
+		int effect = 0, param = far;
+		switch (near[i].type) {
+		case 0x9F: // a clock: the strokes of the hour, else tick and tock
+			if (_chimes && !(_animTick & 3))
+				effect = Sfx::AMBIENT_CHIME;
+			else if (!(_animTick & 15))
+				effect = Sfx::AMBIENT_TICK;
+			else if ((_animTick & 15) == 8)
+				effect = Sfx::AMBIENT_TOCK;
+			break;
+		case 0xEC: // the bell while it is rung
+			if (_creatures.tolls && !(_animTick & 15))
+				effect = Sfx::AMBIENT_CHIME;
+			break;
+		case 0xA4: case 0xC9: case 0x130: case 0x13D: // the fires
+			if (roll(0, 3) == 0)
+				effect = Sfx::AMBIENT_FIRE;
+			break;
+		case 0x13F:
+			if (roll(0, 1) == 0)
+				effect = Sfx::AMBIENT_FIELD;
+			break;
+		case 0xEA:
+			effect = Sfx::AMBIENT_FOUNTAIN;
+			break;
+		case 0x11F:
+			effect = Sfx::AMBIENT_WHEEL;
+			break;
+		case 0x188: { // the musician's next note, heard when no music plays
+			const int note = TUNES[_tune][_tuneAt];
+			if (note && _music == 0) {
+				effect = 0x12;
+				param = NOTES[note - 1];
+			}
+			if (++_tuneAt >= (int)TUNES[_tune].size())
+				_tuneAt = 0;
+			break;
+		}
+		}
+		if (effect) {
+			sfx(effect, param);
+			break; // one sound a redraw (word_4010E)
+		}
+	}
+	if (_chimes && !(_animTick & 3))
+		--_chimes;
+	if (_creatures.tolls && !(_animTick & 15))
+		--_creatures.tolls;
+}
+
 void Game::idleAnimation() {
 	if (_world.game == GameId::Ultima6) {
 		if (_timeStop <= 0)

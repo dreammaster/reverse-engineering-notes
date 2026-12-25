@@ -706,6 +706,41 @@ int main() {
 		al.talkFlags[0x73] = power;
 	}
 
+	// draw_map_view and sub_30435: the machine nearest in view makes its noise while its grid has power
+	{
+		std::vector<std::pair<int, int>> heard;
+		g.sound = [&](int effect, int param) { heard.push_back({effect, param}); };
+		const uint8_t power = al.talkFlags[0x73];
+		al.talkFlags[0x73] = 0x14;
+		for (World::Obj &o : w.objects)
+			for (int t : {0x17D, 0xD1, 0xD7, 0xE9, 0xBC, 0x1B0, 0x1B3, 0xC9, 0xD6})
+				if (o.type == t)
+					o.deleted = true;
+		g.mdAmbient();
+		heard.clear();
+		World::Obj m;
+		m.status = 0;
+		m.x = (uint16_t)(g.x + 2);
+		m.y = (uint16_t)(g.y + 1);
+		m.z = 0;
+		m.type = 0xC9;
+		m.frame = 0;
+		m.quantity = m.quality = 0;
+		m.actor = -1;
+		m.parent = -1;
+		w.objects.push_back(m);
+		g.mdAmbient();
+		CHECK(heard.size() == 1 && heard[0] == std::make_pair(20, 1));
+		g.mdAmbient();
+		CHECK(heard.size() == 1); // still going
+		al.talkFlags[0x73] = 0x10; // the surface's machines too are silent without the underground's power (the list is cut off before them)
+		g.mdAmbient();
+		CHECK(heard.size() == 2 && heard[1] == std::make_pair(-1, 1));
+		w.objects.back().deleted = true;
+		al.talkFlags[0x73] = power;
+		g.sound = nullptr;
+	}
+
 	// a teleporting pad takes the party to the place of its quality
 	{
 		g.x = 0x2B2 - 5;
