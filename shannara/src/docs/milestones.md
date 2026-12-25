@@ -208,6 +208,10 @@ keypad keys walk the party. `shannara_play` has `places`, `walk X Y` and `mapinf
 
 **Who does a command.** As in the original, a click on a member's portrait with nothing picked names who acts ("Shella, Climb the oak tree"); a second click on a portrait picks the member as the thing acted on (to look at or talk to). A click on nothing drops the choice. Without it Shella could only act with things she carried, and Jak is too heavy for the mistletoe's branch.
 
+## Story played to the end
+
+The whole story has been played headlessly with `shannara_play`, from the opening to the closing words: the last stretch is the Gnome camp, the pit, the Valley of Shale, the Hall of Kings, the chasm, the treasure room and the idol. Deaths and the ending raise the game-over question, whose queued lines the desktop front end shows first (`Game::speakQueued`). The desktop front end itself has not been played through.
+
 ## To check further
 
 - Pouring oil or wine on the Arborlon clay prints a garbled sentence. The translated handler (objh 021, verb 49) pushes the three words in an order the game string does not expect, so it looks like the original's own bug; confirm on the original.
