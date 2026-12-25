@@ -1089,6 +1089,8 @@ void Game::mdDreamTouch(int obj) {
 			_world.deleteObject(i);
 			return true;
 		});
+		_mdPace = 0; // (the squares of 0x6F move slowly again)
+		mdFaster();
 		break;
 	}
 	case 0xC4:
@@ -1139,6 +1141,9 @@ void Game::mdDreamTouch(int obj) {
 		break;
 	case 0x25: // sub_5182E: a child (0x187) stands on the square north of the one the body came to, as a person on the move (worktype 0x15)
 		mdMakeCreature(0x187, qual, qty - 1, 0x15);
+		for (int i = 0; i < (int)_world.anim.count && i < AnimData::MAX; ++i)
+			if (_world.anim.tileToAnimate[i] == 0x6F)
+				_world.anim.andMasks[i] = 0; // (the squares of 0x6F stand still)
 		break;
 	case 0xE5:
 		if (!(t[0x66] & 8))
@@ -1150,8 +1155,22 @@ void Game::mdDreamTouch(int obj) {
 	_mdDreamId = kind;
 }
 
+// sub_507F3: the animation of the terrain 0x6F (ANIMDATA) goes twice as fast, up to four steps of speed; from the second on with "...faster!"
+void Game::mdFaster() {
+	_mdPace = std::min(_mdPace + 1, 4);
+	for (int i = 0; i < (int)_world.anim.count && i < AnimData::MAX; ++i)
+		if (_world.anim.tileToAnimate[i] == 0x6F) {
+			_world.anim.shiftValues[i] = (uint8_t)(4 - _mdPace);
+			_world.anim.andMasks[i] = (uint8_t)(3 << (4 - _mdPace));
+		}
+	if (_mdPace != 1)
+		message("...faster!\n");
+}
+
 // sub_27EE6, the part for the squares of the dream: the first 0x1CD on the square the body entered leads on (to y = quantity, x = quality) and does what its flags say
 void Game::mdStepOn() {
+	if (_world.map.tile(z, x, y) == 0x6F) // step_on_square 27F00
+		mdFaster();
 	std::vector<int> here;
 	_world.objectsAt(x, y, z, here);
 	for (int i : here) {

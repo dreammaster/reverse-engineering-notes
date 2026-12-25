@@ -164,6 +164,33 @@ int main() {
 		w.deleteObject(look);
 	}
 
+	// sub_507F3: each step onto the terrain 0x6F doubles the speed of its animation, up to four speeds, "...faster!" from the second on
+	{
+		const int sx = g.x, sy = g.y, sz = g.z;
+		int at = -1;
+		for (int i = 0; i < (int)w.anim.count; ++i)
+			if (w.anim.tileToAnimate[i] == 0x6F)
+				at = i;
+		CHECK(at >= 0);
+		g.x = 48;
+		g.y = 16;
+		g.z = 2;
+		CHECK(w.map.tile(2, 48, 16) == 0x6F);
+		g.log.clear();
+		g.mdStepOn();
+		CHECK(w.anim.shiftValues[at] == 3 && w.anim.andMasks[at] == 0x18);
+		CHECK(logText(g).find("...faster!") == std::string::npos);
+		g.mdStepOn();
+		CHECK(w.anim.shiftValues[at] == 2 && w.anim.andMasks[at] == 0x0C);
+		CHECK(logText(g).find("...faster!") != std::string::npos);
+		for (int i = 0; i < 5; ++i)
+			g.mdStepOn();
+		CHECK(w.anim.shiftValues[at] == 0 && w.anim.andMasks[at] == 3);
+		g.x = sx;
+		g.y = sy;
+		g.z = sz;
+	}
+
 	// the scene of actor 0x50 ends: its 0x1CD and the picture above go, the person stands where its schedule starts
 	Schedule::Entry e = w.schedule.entry(w.schedule.index[0x50]);
 	put(w, 0x1CD, 0, e.x, e.y, 2);

@@ -398,6 +398,8 @@ public:
 	std::vector<int> mdContents(int box) const;    // the things inside a container
 	void mdLoadState();                            // reads it back (main, after the save directory is set)
 	void mdStepOn();                               // sub_27EE6's part for the squares of the dream
+	void mdFaster();                               // sub_507F3: the animation of the terrain 0x6F speeds up
+	int _mdPace = 0;                               // word_418FA
 	bool mdDreaming() const {
 		return _mdDreaming;
 	}
