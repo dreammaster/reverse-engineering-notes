@@ -455,6 +455,15 @@ void Interface::pointerClicked(int x, int y) {
 	perform(click(x, y));
 }
 
+void Interface::rightClicked() {
+	if (_cutActive || dialogActive() || journalOpen())
+		return;
+	_menuObj = 0;
+	_selVerb = 0;
+	_actor = 0;
+	_menuWords.clear();
+}
+
 void Interface::perform(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return;

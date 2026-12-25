@@ -9,14 +9,14 @@
 namespace Shannara {
 
 struct TutorialEvent {
-	enum Kind { Move, Click, Caption };
+	enum Kind { Move, Click, Cancel, Caption };
 	Kind kind;
 	int delay;              // milliseconds after the event before it
 	int x, y, width;        // the pointer's place; for a caption the box (x 0 = centred)
 	std::string text;
 };
 
-/** Reads the recording: lines "delay type x y key", type 8 = move, 4 = click, 4000h = a caption on the next line "x, y, width, text", 8000h = the end. */
+/** Reads the recording: lines "delay type x y button", type 8 = move, 4 = a button pressed (1 left, 2 right), 4000h = a caption on the next line "x, y, width, text", 8000h = the end. */
 inline std::vector<TutorialEvent> parseTutorial(const std::vector<unsigned char> &data) {
 	std::vector<std::string> lines(1);
 	for (size_t i = 0; i < data.size(); i++)
@@ -33,7 +33,7 @@ inline std::vector<TutorialEvent> parseTutorial(const std::vector<unsigned char>
 		if (type == 0x8000)
 			break;
 		TutorialEvent e;
-		e.kind = type == 4 ? TutorialEvent::Click : TutorialEvent::Move;     // (a release, type 2, only moves the pointer)
+		e.kind = type != 4 ? TutorialEvent::Move : key == 2 ? TutorialEvent::Cancel : TutorialEvent::Click;     // (a release, type 2, only moves the pointer)
 		e.delay = delay;
 		e.x = x;
 		e.y = y;

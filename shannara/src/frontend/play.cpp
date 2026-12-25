@@ -197,6 +197,10 @@ int main(int argc, char **argv) {
 						printf("caption: %s\n", e.text.c_str());
 					else {
 						ui.pointerMoved(e.x, e.y);
+						if (e.kind == Shannara::TutorialEvent::Cancel) {
+							printf("tutorial right click %d %d\n", e.x, e.y);
+							ui.rightClicked();
+						}
 						if (e.kind == Shannara::TutorialEvent::Click) {
 							printf("tutorial click %d %d\n", e.x, e.y);
 							if (const char *prefix = getenv("SHANNARA_TUTORIAL_SHOT")) {
@@ -232,6 +236,8 @@ int main(int argc, char **argv) {
 			is >> x >> y;
 			ui.pointerMoved(x, y);
 			ui.pointerClicked(x, y);
+		} else if (op == "rclick") {
+			ui.rightClicked();
 		} else if (op == "answer") {     // answer K...: the next choice boxes' answers, in order (the last item when they run out)
 			int k;
 			while (is >> k)

@@ -333,6 +333,8 @@ static void playTutorial(HWND hwnd) {
 			continue;
 		}
 		g_session.ui().pointerMoved(e.x, e.y);
+		if (e.kind == Shannara::TutorialEvent::Cancel)
+			g_session.ui().rightClicked();
 		redraw(hwnd);
 		if (e.kind == Shannara::TutorialEvent::Click) {
 			Shannara::Screen s;
@@ -404,6 +406,10 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 	case WM_CHAR:                               // H / ? help, Q / Esc quit, S save, R restore
 		if (g_session.ui().keyPressed((int)wp))
 			serve(hwnd);
+		return 0;
+	case WM_RBUTTONDOWN:
+		g_session.ui().rightClicked();
+		redraw(hwnd);
 		return 0;
 	case WM_LBUTTONDOWN:
 		g_session.ui().pointerClicked(LOWORD(lp), HIWORD(lp));

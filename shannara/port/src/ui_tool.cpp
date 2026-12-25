@@ -73,11 +73,11 @@ int main(int argc, char **argv) {
 				h.setMouse(mx, my, 0);
 				waitUntil = now + 100;
 				return;
-			} else if (op == "click") {
+			} else if (op == "click" || op == "rclick") {
 				is >> a >> b;
 				mx = (int)a;
 				my = (int)b;
-				h.setMouse(mx, my, 1);
+				h.setMouse(mx, my, op == "click" ? 1 : 2);
 				pending = 1;
 				waitUntil = now + 150;
 				return;

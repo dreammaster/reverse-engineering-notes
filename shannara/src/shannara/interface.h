@@ -108,6 +108,8 @@ public:
 	void pointerMoved(int x, int y) { _px = x; _py = y; }
 	/** A click: what it does is settled by click(); a settled command runs, its text becomes the message, a move to another room enters it. */
 	void pointerClicked(int x, int y);
+	/** The right button: drops the command being built (the verb, the object, who acts), wherever the pointer is (handle_click_event?). */
+	void rightClicked();
 	/** The whole screen for the current state (message window, hover name, menu). */
 	bool render(Screen &screen);
 	/** The conversation that is on the screen (queued by show_dialog_), one line at a time; a click moves on. */
