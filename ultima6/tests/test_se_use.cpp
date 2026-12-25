@@ -999,8 +999,8 @@ int main() {
 			w.deleteObject(i);
 		int spears = w.addToInventory(who, 0xD0, 0, 3);
 		g.log.clear();
-		g.handleKey(Game::KEY_PANEL + 0x200); // (the inventory of the first member, as a click on the face opens it: the keyboard's I is "what?" in the originals)
-		g.handleKey(KEY_ENTER);
+		g.handleKey(Game::KEY_PANEL + 0x200); // (the page of the first member beside the game, as a click on the face opens it)
+		g.handleKey(g.mouseKey(256, 40, false)); // (the first place of the pack)
 		std::vector<int> after;
 		w.inventory(who, after, false);
 		int readied = 0, left = 0;
@@ -1312,8 +1312,9 @@ int main() {
 		w.actors.talkFlags[1] &= 0xFD;
 		g.gameClock.hour = 9;
 		g.log.clear();
-		g.handleKey(Game::KEY_PANEL + 0x200); // (the inventory of the first member, as a click on the face opens it: the keyboard's I is "what?" in the originals)
+		g.handleKey(Game::KEY_PANEL + 0x200); // (the page of the first member beside the game, as a click on the face opens it)
 		g.handleKey('m');
+		g.handleKey(g.mouseKey(256, 40, false)); // "Move-" the thing of the first place, "To " the square of the cross
 		g.handleKey(KEY_RIGHT);
 		g.handleKey(KEY_ENTER);
 		CHECK(logText(g).find("You place the gem on the stand.") != std::string::npos);

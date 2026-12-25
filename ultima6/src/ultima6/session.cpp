@@ -1234,7 +1234,7 @@ bool Game::tabKey(int key) {
 	}
 	if (_tabPanel) {
 		if (!_invShown) { // the stats page: the row of its buttons
-			_dropRow = 3;
+			_dropRow = packRows();
 			_dropCol = std::max(0, std::min(3, _dropCol + (key == KEY_RIGHT) - (key == KEY_LEFT)));
 			if (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN)
 				return true;
@@ -1251,11 +1251,11 @@ bool Game::tabKey(int key) {
 		if (key == KEY_ENTER) {
 			int px, py;
 			crossPoint(px, py);
-			const bool waiting = _pending != 0;
+			const int waiting = _pending;
 			const int code = mouseKey(px, py, false);
 			if (code)
 				handleKey(code);
-			if ((waiting && !_pending) || (!_invShown && !_panelStats))
+			if ((waiting && _pending != waiting) || (!_invShown && !_panelStats)) // (the command is done with the panel: "Move-" goes back to the map for its second choice)
 				_tabPanel = false;
 			return true;
 		}
@@ -1469,11 +1469,11 @@ void Game::command(int key) {
 		break;
 	case 'D':
 		message("Drop-");
-		if (_world.game == GameId::Ultima6) { // cmd_drop's page: the one in the panel while no member is controlled on his own (byte_404A4 is the party's size), else the member's
-			_swapMember = _member;
-			if (_invShown && _solo < 0 && !_combatMode)
-				_member = std::min(_pageMember, _world.actors.partySize - 1);
-		}
+		// cmd_drop's page: Ultima VI takes the one in the panel while no member is controlled on his own (byte_404A4 is the party's size), Martian Dreams and Savage Empire the one of the member in
+		// control; either way the member the page was turned to stays in the panel afterwards
+		_swapMember = _member;
+		if (_world.game == GameId::Ultima6 && _invShown && _solo < 0 && !_combatMode)
+			_member = std::min(_pageMember, _world.actors.partySize - 1);
 		_inventory = true; // the object is chosen in the inventory view (Enter or D takes the selected one)
 		_invShown = false;
 		_dropPending = true;
@@ -1622,11 +1622,12 @@ int Game::mouseKey(int mx, int my, bool right) {
 				return KEY_PANEL + 4;
 		}
 	}
-	if (_world.game == GameId::Ultima6 && !right && _inventory && _dropPending && _dropView && mx >= 176 && mx <= 311 && my >= 8 && my < 0x68 && !_textActive) {
-		if (_dropView == 1 && my >= 0x58) { // sub_158F7: previous, list, the member's page, next
-			if (mx < 0xC0)
-				return mx >= 0xB0 ? KEY_PANEL + 0x354 : 0;
-			return mx < 0xD0 ? KEY_PANEL + 0x351 : mx < 0xE0 ? KEY_PANEL + 0x359 : mx < 0xF0 ? KEY_PANEL + 0x353 : 0;
+	if (!right && _inventory && _dropPending && _dropView && mx >= 176 && mx <= 311 && my >= 8 && my < (_world.game == GameId::Ultima6 ? 0x68 : 0x76) && !_textActive) {
+		const int shift = _world.game == GameId::Ultima6 ? 0 : 8;
+		if (_dropView == 1 && my >= (_world.game == GameId::Ultima6 ? 0x58 : 0x66)) { // sub_158F7: previous, list, the member's page, next
+			if (mx - shift < 0xC0)
+				return mx - shift >= 0xB0 ? KEY_PANEL + 0x354 : 0;
+			return mx - shift < 0xD0 ? KEY_PANEL + 0x351 : mx - shift < 0xE0 ? KEY_PANEL + 0x359 : mx - shift < 0xF0 ? KEY_PANEL + 0x353 : 0;
 		}
 		return 0;
 	}
@@ -1657,34 +1658,28 @@ int Game::mouseKey(int mx, int my, bool right) {
 				return KEY_PANEL + 0x340 + k;
 		return 0;
 	}
-	if (_world.game != GameId::Ultima6 && !right && _invShown && !_inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
-		_invShown = false; // (a click on the page that Drop left there takes it over as the inventory page)
-		_inventory = true;
-		_holder = -1;
-		_selected = 0;
-		inventoryItems(_world, _member, _items, _holder);
-	}
-	if (_world.game != GameId::Ultima6 && !right && _inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
+	if (_world.game != GameId::Ultima6 && !right && (_inventory || _invShown) && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && live && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
 		// the inventory page of Martian Dreams and Savage Empire (sub_33B2C, sub_31CE2, sub_31D93): a thing of the pack (the 16 places from (248, 32)) or of the doll's places is used as with Enter,
 		// the picture at (272, 16) of an open container leads out of it, and under it (y 102-117) the buttons: the previous member, the list, the stats, the next member and the command
 		const int size = _world.actors.partySize;
+		const int shown = _inventory ? _member : std::min(_pageMember, size - 1);
 		if (my >= 0x66) {
-			if (mx >= 0xB8 && mx < 0xC8 && _member > 0)
+			if (mx >= 0xB8 && mx < 0xC8 && shown > 0)
 				return KEY_PANEL + 0x354;
 			if (mx >= 0xC8 && mx < 0xD8)
 				return KEY_PANEL + 0x351;
 			if (mx >= 0xD8 && mx < 0xE8)
 				return KEY_PANEL + 0x352;
-			if (mx >= 0xE8 && mx < 0xF8 && _member < size - 1)
+			if (mx >= 0xE8 && mx < 0xF8 && shown < size - 1)
 				return KEY_PANEL + 0x353;
-			if (mx >= 0xF8 && mx < 0x108 && _member > 0)
+			if (mx >= 0xF8 && mx < 0x108 && shown > 0)
 				return KEY_PANEL + 0x355;
 			return 0;
 		}
 		if (mx >= 0xF8 && my >= 0x20 && my < 0x60)
 			return KEY_PANEL + 0x300 + ((mx - 0xF8) >> 4) + ((my - 0x20) >> 4) * 4;
 		if (mx >= 0x110 && mx < 0x120 && my >= 0x10 && my < 0x20)
-			return KEY_PANEL + 0x350;
+			return targetPending() && _holder < 0 ? '1' + shown : KEY_PANEL + 0x350; // (the member's picture stands for his square)
 		int place = -1; // sub_31D93
 		if (mx >= 0xD0 && mx < 0xE0 && my >= 0x10 && my < 0x20)
 			place = 0;
@@ -1734,7 +1729,7 @@ int Game::mouseKey(int mx, int my, bool right) {
 		}
 		if (right)
 			return _pending || _talk ? KEY_ESC : 0;
-		if (_world.game == GameId::Ultima6 && _inventory && _dropPending)
+		if (_inventory && _dropPending)
 			return KEY_PANEL + 0x358; // the map clicked while "Drop-" chooses: "nothing"
 		if ((_world.game != GameId::Ultima6 ? _pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'T' : _pending == 'G' || _pending == 'U' || _pending == 'M') && !_talk && !_inventory && !_textActive) {
 			// Get, Use, Move and Talk waiting for a direction: a click chooses its square (Enter at the clicked square)
@@ -1835,7 +1830,7 @@ bool Game::handleKey(int key) {
 					member = acting;
 				}
 			}
-		} shownPage(_member, _pageMember, _world.game == GameId::Ultima6 && !_inventory);
+		} shownPage(_member, _pageMember, !_inventory);
 		const int size = _world.actors.partySize, code = key - KEY_PANEL - 0x300;
 		const int actor = _world.actors.partyRoster[std::min(_member, size - 1)];
 		inventoryItems(_world, _member, _items, _holder);
@@ -1852,7 +1847,7 @@ bool Game::handleKey(int key) {
 		if (code == 0x58) {
 			_dropPending = false;
 			_inventory = false;
-			message("nothing\n");
+			message(_world.game == GameId::Ultima6 ? "nothing\n" : "nothing!\n");
 			prompt();
 			return true;
 		}
@@ -1865,15 +1860,15 @@ bool Game::handleKey(int key) {
 				item = pack[_packScroll + code];
 		} else if (code >= 0x40 && code < 0x48) {
 			item = slots.object[code - 0x40];
-		} else if (code == 0x50 && _holder >= 0 && _world.game == GameId::Ultima6 && !_inventory) { // out of the container, to the one it lies in or to the person
+		} else if (code == 0x50 && _holder >= 0 && !_inventory) { // out of the container, to the one it lies in or to the person
 			const World::Obj &o = _world.objects[_holder];
 			_holder = o.location() == ObjRecord::IN_CONTAINER ? o.parent : -1;
 			_packScroll = 0;
 			return true;
 		} else if (code == 0x50 && _holder >= 0) {
 			return handleKeyInner(KEY_ESC);
-		} else if (code == 0x51 || code == 0x52 || (code == 0x50 && _world.game == GameId::Ultima6 && !_inventory)) { // the list (also by the member's own picture), the stats of the member
-			if (_dropPending && _world.game == GameId::Ultima6) { // the view changes and the choice goes on
+		} else if (code == 0x51 || code == 0x52 || (code == 0x50 && !_inventory)) { // the list (also by the member's own picture), the stats of the member
+			if (_dropPending) { // the view changes and the choice goes on
 				_dropView = code == 0x52 ? 1 : 2;
 				_panelStats = code == 0x52;
 				_panelMember = _member;
@@ -1885,8 +1880,6 @@ bool Game::handleKey(int key) {
 			_dropPending = false;
 			_panelStats = code == 0x52;
 			_panelMember = _member;
-			if (_world.game != GameId::Ultima6)
-				prompt();
 			return true;
 		} else if (code == 0x53 || code == 0x54) { // the next or the previous member's page
 			_member = std::max(0, std::min(size - 1, _member + (code == 0x53 ? 1 : -1)));
@@ -1929,14 +1922,14 @@ bool Game::handleKey(int key) {
 			aimAt(item);
 			return true;
 		}
-		if (item < 0 && _dropPending && _world.game == GameId::Ultima6 && (code < 16 || (code >= 0x40 && code < 0x48)))
+		if (item < 0 && _dropPending && (code < 16 || (code >= 0x40 && code < 0x48)))
 			return handleKey(KEY_PANEL + 0x358);
 		if (item < 0)
 			return true;
 		for (size_t i = 0; i < _items.size(); ++i)
 			if (_items[i] == item)
 				_selected = (int)i;
-		if (_dropPending && _world.game == GameId::Ultima6) {
+		if (_dropPending) {
 			_inventory = false;
 			dropStart(item);
 			return true;
@@ -1983,19 +1976,12 @@ bool Game::handleKey(int key) {
 	}
 	if (key >= KEY_PANEL && key < KEY_PANEL + 0x300) { // a click on the party panel: it only changes what the panel shows
 		const int size = _world.actors.partySize, code = key - KEY_PANEL;
-		if (code >= 0x200 && _world.game == GameId::Ultima6) { // event 0x92: the member's page, beside the game
+		if (code >= 0x200) { // event 0x92: the member's page, beside the game
 			_pageMember = std::min(code - 0x200, size - 1);
 			_invShown = true;
 			_panelStats = false;
 			_holder = -1;
 			_packScroll = 0;
-		} else if (code >= 0x200) { // the inventory of that member
-			_member = std::min(code - 0x200, size - 1);
-			_internalKey = true;
-			const bool done = handleKey('I');
-			_internalKey = false;
-			_invMouse = true;
-			return done;
 		} else if (code >= 0x100) {
 			_panelStats = true;
 			_panelMember = code - 0x100;
@@ -2012,9 +1998,9 @@ bool Game::handleKey(int key) {
 		}
 		return true;
 	}
-	if (_world.game == GameId::Ultima6 && !_talk && !_textActive && !_confirmSave && !_confirmOther && !_dead && !_instrument && tabKey(key))
+	if (!_talk && !_textActive && !_confirmSave && !_confirmOther && !_dead && !_instrument && tabKey(key))
 		return true;
-	if (_world.game == GameId::Ultima6 && !_talk && !_textActive && !_confirmSave && !_confirmOther && !_dead && panelKey(key))
+	if (!_talk && !_textActive && !_confirmSave && !_confirmOther && !_dead && panelKey(key))
 		return true;
 	if (_ending == 1 && key != KEY_NONE) {
 		_ending = 2;
@@ -2112,7 +2098,7 @@ bool Game::handleKeyInner(int key) {
 			prompt();
 			return true;
 		}
-		if (_inventory && _dropPending && _world.game == GameId::Ultima6)
+		if (_inventory && _dropPending)
 			return inventoryKey(key); // (a digit is no member's number here: "what?")
 		if (_inventory) {
 			if (key != '0') {
@@ -2200,7 +2186,7 @@ bool Game::handleKeyInner(int key) {
 		}
 		// the keys of the running originals' cursor (sub_17811 of Savage Empire; Martian Dreams answers the same): the command's own key (Look: L) is Enter, a digit is the party member of that number,
 		// Escape and the space bar take the cross away and the command goes on waiting (then any key, those two, Enter and the arrows included, gives up with "what?"), and so does any other key
-		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a' || _pending == 'd') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack, Drop's "Location:" and Move's "To " answer the same)
+		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack, Drop's "Location:" and Move's "To " answer the same)
 		if (seCursor) {
 			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : _pending == 'd' && _world.game != GameId::Ultima6 ? 'd' : _pending == 'd' || _pending == 'q' ? -1000 : 'a'; // (in Ultima VI 'a' is the Attack's own key and "Location:" has none; the spin-offs' Drop answers its own key)
 			if (_cursorHidden)
@@ -2233,13 +2219,13 @@ bool Game::handleKeyInner(int key) {
 			const bool spinDrop = _world.game != GameId::Ultima6 && _pending == 'd';
 			if (spinDrop)
 				_dropItem = -1;
-			const bool to = _world.game == GameId::Ultima6 && _pending == 'q';
+			const bool to = _pending == 'q';
 			if (to)
 				_dropItem = -1;
 			_pending = 0;
 			_cursor = false;
 			_cursorHidden = false;
-			message(location ? "\n\nNot possible\n" : to ? "nobody.\n" : spinDrop ? (_world.game == GameId::SavageEmpire ? "\nNot possible.\n" : "nowhere.\n") : "what?\n");
+			message(location ? "\n\nNot possible\n" : to ? (_world.game == GameId::MartianDreams ? "Nobody.\n" : "nobody.\n") : spinDrop ? (_world.game == GameId::SavageEmpire ? "\nNot possible.\n" : "nowhere.\n") : "what?\n");
 			prompt();
 			return true;
 		}
@@ -2726,6 +2712,17 @@ void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, con
 	_renderer.missiles.clear();
 }
 
+// sub_16A53 / sub_334A7 (Savage Empire, Martian Dreams) make a quantity of 0 one as they draw the cell of the pack; the page's weights have been counted before
+void Game::countDrawnPack() {
+	if (_world.game == GameId::Ultima6)
+		return;
+	for (int i : _items) {
+		World::Obj &o = _world.objects[i];
+		if (o.location() != ObjRecord::READIED && Describe::quantityKind(_world, o.type) && _world.quantityOf(o) == 0)
+			o.quantity = 1;
+	}
+}
+
 void Game::render(Framebuffer &screen) {
 	drawScreen(screen);
 	const bool mix = _dissolved > 0 && _oldView.size() == (size_t)WINDOW * WINDOW;
@@ -2845,13 +2842,13 @@ void Game::drawScreen(Framebuffer &screen) {
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if ((_invShown || (_world.game == GameId::Ultima6 && _pending == 'd')) && !_inventory) { // (Ultima VI too keeps the page while it asks "Location:")
-		const bool u6Page = _world.game == GameId::Ultima6;
-		const int shownMember = u6Page && _swapMember < 0 ? std::min(_pageMember, _world.actors.partySize - 1) : _member, holder = u6Page ? _holder : -1;
+		const int shownMember = _swapMember < 0 ? std::min(_pageMember, _world.actors.partySize - 1) : _member, holder = _holder;
 		inventoryItems(_world, shownMember, _items, holder);
 		drawInventoryView(screen, _world, shownMember, -1, _items, _packScroll, holder, [this](int t) { return _renderer.shownTile(t); });
+		countDrawnPack();
 	}
-	else if (_inventory && !(_dropPending && _dropView && _world.game == GameId::Ultima6)) {
-		const bool dropCross = _dropPending && _world.game == GameId::Ultima6;
+	else if (_inventory && !(_dropPending && _dropView)) {
+		const bool dropCross = _dropPending;
 		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse || dropCross ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
 		                  [this](int t) { return _renderer.shownTile(t); });
 		if (dropCross && !_cursorHidden && !_tabMap) { // the cross on the page's grid (dropCursorKey)
@@ -2859,13 +2856,7 @@ void Game::drawScreen(Framebuffer &screen) {
 			crossPoint(cx, cy);
 			Ui::drawTile(screen, _world, Ui::crossTile(_world), cx, cy); // (the tile sub_16125 draws at its cursor)
 		}
-		if (_world.game != GameId::Ultima6) { // sub_16A53 / sub_334A7 make a quantity of 0 one as they draw the cell of the pack (the weights above were counted before)
-			for (int i : _items) {
-				World::Obj &o = _world.objects[i];
-				if (o.location() != ObjRecord::READIED && Describe::quantityKind(_world, o.type) && _world.quantityOf(o) == 0)
-					o.quantity = 1;
-			}
-		}
+		countDrawnPack();
 	}
 	else if (_world.game != GameId::Ultima6 && !_panelStats)
 		drawPartyListView(screen, _world, _partyTop);
@@ -2878,7 +2869,11 @@ void Game::drawScreen(Framebuffer &screen) {
 	} else
 		drawStatsView(screen, _world, std::min(_panelMember, _world.actors.partySize - 1), gameClock.hour * 60 + gameClock.minute);
 	if (_inventory && _dropPending && _dropView == 1 && !_cursorHidden && !_tabMap) // the choice's cross on the buttons of the stats
-		Ui::drawTile(screen, _world, Ui::crossTile(_world), 176 + std::min(_dropCol, 3) * 16, 88);
+	{
+		int cx, cy;
+		statsButtonPoint(cx, cy);
+		Ui::drawTile(screen, _world, Ui::crossTile(_world), cx, cy);
+	}
 	if (_tabPanel && !_inventory && (_invShown || _panelStats)) { // Tab's cross on the page, or on the buttons under the stats
 		int cx, cy;
 		crossPoint(cx, cy);

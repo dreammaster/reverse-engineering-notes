@@ -172,6 +172,49 @@ int main() {
 		g.handleKey(chosen);
 		g.handleKey(' ');
 	}
+	// Martian Dreams and Savage Empire: the page stays beside the game, a waiting command aims at it, "Move-" asks for its target with the cursor and "Drop-" has four rows of pack above the buttons
+	for (const bool md : {true, false}) {
+		static World worlds[2];
+		World &s = worlds[md];
+		s.game = md ? ::Ultima6::GameId::MartianDreams : ::Ultima6::GameId::SavageEmpire;
+		if (!s.load(md ? "md/game/MARTIAN" : "se/game/SAVAGE"))
+			continue;
+		Game h(s);
+		const int leader = s.actors.partyRoster[0];
+		s.actors.strength[leader] = 30;
+		std::vector<int> had;
+		s.inventory(leader, had, false);
+		for (int i : had)
+			s.deleteObject(i);
+		s.addToInventory(leader, 0x62, 0, 1);
+		const int packX = 0xF8 + 8, packY = 0x28, emptyX = 0xF8 + 3 * 16 + 8, emptyY = 0x50 + 8;
+		h.handleKey('L');
+		h.handleKey(Ultima6::KEY_F1);
+		h.log.clear();
+		click(h, emptyX, emptyY);
+		CHECK(text(h).find(md ? "You see nothing!" : "You see nothing.") != std::string::npos, "look at an empty place of a spin-off's page");
+		h.handleKey('M');
+		h.log.clear();
+		click(h, packX, packY);
+		CHECK(text(h).find(md ? "Where? " : "To ") != std::string::npos, "Move asks for its target");
+		h.handleKey(Ultima6::KEY_ESC); // the cross goes
+		h.handleKey(Ultima6::KEY_ESC);
+		CHECK(text(h).find(md ? "Nobody." : "nobody.") != std::string::npos, "nobody takes it");
+		h.handleKey('M');
+		click(h, packX, packY);
+		h.log.clear();
+		h.handleKey('1');
+		CHECK(text(h).find(md ? "Yourself" : "yourself.") != std::string::npos, "the holder himself");
+		h.handleKey('D');
+		h.log.clear();
+		for (int i = 0; i < 4; ++i)
+			h.handleKey(Ultima6::KEY_DOWN);
+		h.handleKey(Ultima6::KEY_ENTER); // the button under the cross (the next member): the choice goes on
+		CHECK(text(h).find("nothing") == std::string::npos, "a button pressed during Drop");
+		h.handleKey(Ultima6::KEY_UP);
+		h.handleKey(Ultima6::KEY_ENTER); // an empty place
+		CHECK(text(h).find("nothing!") != std::string::npos, "Drop-nothing!");
+	}
 	if (!failures)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

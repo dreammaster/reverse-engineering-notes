@@ -53,6 +53,7 @@ public:
 	void setPaging(bool on) {
 		scroll.setPaging(on);
 		_convWin.setPaging(on);
+		_beforePrompt.setPaging(on); // (the window as it was before the prompt is put back in places: it must not bring the old setting back)
 	}
 	/** A window of text waits for a key (Space, Enter, Escape or a button) before it goes on. */
 	bool textWaiting() const {
@@ -682,11 +683,11 @@ private:
 	bool _invShown = false; // the inventory page that Drop opened stays on the panel after the object is chosen (the running original of Savage Empire keeps it through Look, a step and Escape); a click on it takes it over
 	bool _inventory = false; // the panel shows the inventory instead of the statistics
 	int _selected = 0;
-	int _pageMember = 0; // Ultima VI: whose page the right panel shows while the game goes on (_invShown)
+	int _pageMember = 0; // whose page the right panel shows while the game goes on (_invShown)
 	int _swapMember = -1; // Ultima VI: the member in control, kept while "Drop-" works on the member whose page it is (put back at the prompt)
 	bool panelKey(int key); // Ultima VI's keys of the right panel (sub_16399)
 	void openPackContainer(int idx); // a container of the pack, opened on the member's page
-	bool targetPending() const; // a command of Ultima VI that waits for its target, the right panel staying at work
+	bool targetPending() const; // a command that waits for its target, the right panel staying at work
 	bool tabKey(int key);       // Ultima VI's Tab cursor (sub_16399, byte_3DCE2): on the member's page or on the map
 	bool mapCross(int key);     // an arrow or diagonal moves the cross on the map
 	bool moveCross(int key);    // an arrow or diagonal moves the cross over the page's grid
@@ -705,7 +706,12 @@ private:
 	int _dropView = 0; // what Ultima VI's panel shows while "Drop-" chooses: 0 the page, 1 the stats, 2 the party's list
 	bool _tabPanel = false; // Tab's cross on the member's page (or the stats' buttons)
 	bool _tabMap = false;   // ... and on the map while no command waits (at _cx, _cy)
-	int _dropCol = 3, _dropRow = 0; // its place: column 0-6, row -1 (the name) to 3 (the buttons)
+	int _dropCol = 3, _dropRow = 0; // its place: column 0-6, row -1 (the name) to packRows() (the buttons)
+	int packRows() const { // the rows of four of the page's pack
+		return _world.game == GameId::Ultima6 ? 3 : 4;
+	}
+	void statsButtonPoint(int &px, int &py) const;
+	void countDrawnPack(); // what drawing a spin-off's page does to the pack
 	bool _dead = false;
 	int _ending = 0; // 1 once the Codex has vanished and a key is awaited, 2 when the ending is to be played
 	bool useVortexCube();
@@ -753,6 +759,7 @@ private:
 	bool seDream(int actor);                                                   // sub_39F78
 	void seGemScene();                                                         // sub_2DD70
 	void seMoveItemTo(int tx, int ty);                                         // sub_302B8 (cmd_move): where a thing of the pack is moved to
+	void seMoveItemOnto(int target, int tx, int ty);                           // the same once the target is known (Martian Dreams too)
 	void seGetAt(int tx, int ty);
 	void seChain(int x, int y, std::vector<int> &out) const;
 	int seTargetAt(int tx, int ty) const;

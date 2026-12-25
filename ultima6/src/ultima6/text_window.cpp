@@ -163,6 +163,13 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	}
 }
 
+void TextWindow::scrollForCursor(Framebuffer &screen, const Font &font) const {
+	TextWindow scrolled(*this); // (compared with the running original of Savage Empire: "Attack" / "with bare hands-" waiting for its direction)
+	scrolled._lines.erase(scrolled._lines.begin());
+	scrolled._lines.push_back("");
+	scrolled.draw(screen, font);
+}
+
 void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, unsigned seed) const {
 	if (_lines.empty())
 		return;
@@ -180,8 +187,10 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 			cx = _col * 8;
 			cy += 8;
 		}
-		if (cy + 8 > (_row + _rows) * 8)
-			return;
+		if (cy + 8 > (_row + _rows) * 8) { // the line is full at the bottom of the window: the window scrolls for the cursor
+			scrollForCursor(screen, font);
+			cy -= 8;
+		}
 		if (glyph == 0) { // Martian Dreams' cursor: a blob in the middle of the cell with a speck or two around it that move at random
 			static const char *const BLOB[8] = {"........", "........", "...##...", "..####..", "..####..", "...##...", "........", "........"};
 			for (int r = 0; r < 8; ++r)
@@ -209,8 +218,12 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 		x = _col * 8;
 		y += font.wouHeight;
 	}
-	if (y + font.wouHeight > (_row + _rows) * 8)
-		return;
+	if (y + font.wouHeight > (_row + _rows) * 8) {
+		if (!wraps)
+			return;
+		scrollForCursor(screen, font);
+		y -= font.wouHeight;
+	}
 	if (glyph == 0) { // Martian Dreams' cursor: a blob in the middle of an 8 x 8 cell with a speck or two around it that move at random
 		static const char *const BLOB[8] = {"........", "........", "...##...", "..####..", "..####..", "...##...", "........", "........"};
 		for (int r = 0; r < 8; ++r)

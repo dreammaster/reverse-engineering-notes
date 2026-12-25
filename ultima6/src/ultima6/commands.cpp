@@ -469,22 +469,26 @@ bool Game::moveCross(int key) {
 	for (int o : slots.object)
 		equipped += o >= 0;
 	const int packCount = (int)_items.size() - equipped;
+	// Ultima VI's pack has 3 rows of 4; Martian Dreams and Savage Empire show 4, the fourth beside nothing of the doll, so that a step up or down into it goes to its first place (the running original)
+	const int rows = packRows();
 	int nx = _dropCol + dx, ny = _dropRow + dy;
-	if (nx >= 0 && nx < 7 && ny >= 0 && ny < 3) {
+	if (ny == 3 && ny < rows && nx >= 0 && nx < 3 && dy)
+		nx = 3;
+	if (nx >= 0 && nx < 7 && ny >= 0 && ny < rows && (nx >= 3 || ny < 3)) {
 		if (nx == 1 && ny == 1) {
 			nx += dx;
 			ny += dy;
 		}
 		_dropCol = nx;
 		_dropRow = ny;
-	} else if ((nx <= 2 || nx >= 7) && ny <= 2) {
+	} else if ((nx <= 2 || nx >= 7) && ny < rows) {
 		// the edge of the page: the cross stays
-	} else if (ny > 2) {
-		if (key == KEY_DOWN && packCount - _packScroll > 12) {
+	} else if (ny >= rows) {
+		if (key == KEY_DOWN && packCount - _packScroll > rows * 4) {
 			_packScroll += 4;
 			_dropCol = nx;
 		} else {
-			_dropRow = 3;
+			_dropRow = rows;
 			_dropCol = std::max(0, std::min(4, nx));
 		}
 	} else if (ny < 0) {
@@ -500,8 +504,17 @@ bool Game::moveCross(int key) {
 
 void Game::crossPoint(int &px, int &py) const {
 	static const int DOLL_Y[3][3] = {{24, 40, 56}, {16, 40, 64}, {24, 40, 56}};
-	px = _dropRow < 0 ? 272 : _dropRow > 2 ? 176 + _dropCol * 16 : _dropCol < 3 ? 176 + _dropCol * 24 : 200 + _dropCol * 16;
-	py = _dropRow < 0 ? 16 : _dropRow > 2 ? 88 : _dropCol < 3 ? DOLL_Y[_dropCol][_dropRow] : 32 + _dropRow * 16;
+	const bool u6 = _world.game == GameId::Ultima6;
+	const int shift = u6 ? 0 : 8; // the doll and the buttons of Martian Dreams' and Savage Empire's page are 8 to the right, their buttons at y 102; the pack is in the same place
+	const bool buttons = _dropRow >= packRows();
+	px = _dropRow < 0 ? 272 : buttons ? 176 + shift + _dropCol * 16 : _dropCol < 3 ? 176 + shift + _dropCol * 24 : 200 + _dropCol * 16;
+	py = _dropRow < 0 ? 16 : buttons ? (u6 ? 88 : 102) : _dropCol < 3 ? DOLL_Y[_dropCol][_dropRow] : 32 + _dropRow * 16;
+}
+
+void Game::statsButtonPoint(int &px, int &py) const { // the button of the stats page under the cross of "Drop-"
+	const bool u6 = _world.game == GameId::Ultima6;
+	px = (u6 ? 176 : 184) + std::min(_dropCol, 3) * 16;
+	py = u6 ? 88 : 102;
 }
 
 bool Game::dropCursorKey(int key) {
@@ -515,6 +528,10 @@ bool Game::dropCursorKey(int key) {
 	const int size = _world.actors.partySize;
 	if ((key == '*' || key == '/') && _dropView != 2) {
 		_dropView = key == '/' ? 2 : _dropView == 1 ? 0 : 1;
+		if (_dropView == 1) { // the cross goes to the button in its column, and stays on the buttons when the page comes back
+			_dropRow = packRows();
+			_dropCol = std::max(0, std::min(3, _dropCol));
+		}
 		_panelStats = _dropView == 1;
 		_panelMember = _member;
 		return true;
@@ -533,19 +550,27 @@ bool Game::dropCursorKey(int key) {
 	if (!_cursorHidden && _dropView == 1 && (key == KEY_UP || key == KEY_DOWN))
 		return true;
 	if (!_cursorHidden && _dropView == 1 && key == KEY_ENTER) { // the button under the cross
-		const int code = mouseKey(176 + std::min(_dropCol, 3) * 16, 88, false);
+		int px, py;
+		statsButtonPoint(px, py);
+		const int code = mouseKey(px, py, false);
 		return !code || handleKey(code);
 	}
 	if (!_cursorHidden && !_dropView && moveCross(key))
 		return true;
-	if (!_cursorHidden && (key == KEY_ESC || key == KEY_SPACE)) {
+	if (!_cursorHidden && _dropView != 2 && (key == KEY_ESC || key == KEY_SPACE)) { // (the list has no cross: Escape ends the choice at once)
 		_cursorHidden = true;
 		return true;
 	}
 	if (!_cursorHidden && !_dropView) {
 		if (key == KEY_ENTER || key == 'd' || key == 'D') {
+			if (_dropRow >= packRows()) { // on the buttons: the button is pressed and the choice goes on
+				int px, py;
+				crossPoint(px, py);
+				const int code = mouseKey(px, py, false);
+				return !code || handleKey(code);
+			}
 			int item = -1;
-			if (_dropRow >= 0 && _dropRow < 3) {
+			if (_dropRow >= 0 && _dropRow < packRows()) {
 				if (_dropCol < 3)
 					item = slots.object[SLOT[_dropRow][_dropCol]];
 				else if (_packScroll + _dropRow * 4 + _dropCol - 3 < packCount)
@@ -557,7 +582,7 @@ bool Game::dropCursorKey(int key) {
 			}
 			_dropPending = false;
 			_inventory = false;
-			message("nothing\n");
+			message(_world.game == GameId::Ultima6 ? "nothing\n" : "nothing!\n");
 			prompt();
 			return true;
 		}
@@ -595,7 +620,7 @@ bool Game::inventoryKey(int key) {
 	}
 	inventoryItems(_world, _stealing >= 0 ? 100 + _stealing : _member, _items, _holder);
 	int count = (int)_items.size();
-	if (_dropPending && _world.game == GameId::Ultima6)
+	if (_dropPending)
 		return dropCursorKey(key);
 	if (_stealing >= 0 && (key == KEY_ESC || key == KEY_SPACE)) { // "Which object: " and nothing is chosen
 		_stealing = -1;

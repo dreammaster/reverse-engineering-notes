@@ -3040,16 +3040,22 @@ void Game::seGemScene() {
 // Out of range is further than a square from the mover for a thing on the map. 5 moves. APPROX(108): what a container takes (`container_takes_item`) is `dropRecipient`'s Savage Empire branch (done), the frames that
 // some containers get from their contents (the table at cs:3249) are not set
 void Game::seMoveItemTo(int tx, int ty) {
+	seMoveItemOnto(seTargetAt(tx, ty), tx, ty);
+}
+
+// The thing "Move-" holds goes to `target`: a person, a thing on the map (square tx, ty) or a container chosen on a member's page. Martian Dreams' words and order of the checks differ (MD 16E45)
+void Game::seMoveItemOnto(int target, int tx, int ty) {
 	const std::string nl(1, (char)10);
+	const bool md = _world.game == GameId::MartianDreams;
+	const std::string nobody = md ? "Nobody." : "nobody.";
 	int idx = _dropItem, count = _dropCount;
 	_dropItem = -1;
 	int member = actingActor(), mk = _world.actorObject(member);
-	int target = seTargetAt(tx, ty);
 	auto done = [&]() {
 		prompt();
 	};
 	if (target < 0 || idx < 0) {
-		message("nobody." + nl);
+		message(nobody + nl);
 		done();
 		return;
 	}
@@ -3064,7 +3070,7 @@ void Game::seMoveItemTo(int tx, int ty) {
 		}
 	}
 	World::Obj o = _world.objects[idx];
-	if (t.type == 0x42 && !carried) { // the stand
+	if (t.type == 0x42 && !carried && !md) { // the stand
 		_world.objects[idx].status = (uint8_t)(_world.objects[idx].status & ~ObjRecord::LOCATION_MASK);
 		_world.objects[idx].parent = -1;
 		_world.objects[idx].x = (uint16_t)(t.x - 1);
@@ -3081,14 +3087,18 @@ void Game::seMoveItemTo(int tx, int ty) {
 	if (t.actor >= 0) { // a person
 		int who = t.actor;
 		if (who == member) {
-			message("yourself." + nl);
+			message((md ? "Yourself" : "yourself.") + nl);
 			_world.spendMoves(member, 5);
 			done();
 			return;
 		}
-		message(Describe::object(_world, t) + "." + nl);
+		std::string person = Describe::object(_world, t);
+		for (int m = 0; m < _world.actors.partySize; ++m)
+			if (_world.actors.partyRoster[m] == who)
+				person = (const char *)_world.actors.partyNames[m];
+		message(person + "." + nl);
 		if (!memberNear(who)) {
-			message(nl + "That person is not around!" + nl);
+			message(nl + (md ? "That person isn't here!" : "That person is not around!") + nl);
 			done();
 			return;
 		}
@@ -3123,12 +3133,7 @@ void Game::seMoveItemTo(int tx, int ty) {
 	}
 	if (carried) { // a container in a pack
 		std::string name = Describe::object(_world, t);
-		if (target == idx) {
-			message(name + nl + nl + "How can a container go into itself!" + nl);
-			done();
-			return;
-		}
-		if (!dropRecipient(target, idx)) {
+		if (!md && !dropRecipient(target, idx)) {
 			message(name + nl + nl + "You can't do that!" + nl);
 			done();
 			return;
@@ -3146,13 +3151,18 @@ void Game::seMoveItemTo(int tx, int ty) {
 		int inside = 0;
 		for (const World::Obj &c : _world.objects)
 			inside += !c.deleted && c.location() == ObjRecord::IN_CONTAINER && c.parent == target;
-		if (inside >= 16) {
+		if (inside >= 16 && !md) {
 			message(name + nl + nl + "That container is already full." + nl);
 			done();
 			return;
 		}
 		if (o.location() == ObjRecord::READIED) {
 			message(name + nl + nl + "You have to unready it first." + nl);
+			done();
+			return;
+		}
+		if (target == idx) {
+			message(nl + nl + (md ? "An item can't be placed inside itself!" : "How can a container go into itself!") + nl);
 			done();
 			return;
 		}
@@ -3165,6 +3175,29 @@ void Game::seMoveItemTo(int tx, int ty) {
 			return;
 		}
 		message("into " + name + nl);
+		if (md) { // Martian Dreams names the container before it looks whether there is room and whether it takes the thing
+			if (inside >= 16) {
+				message("That container is full." + nl);
+				done();
+				return;
+			}
+			if (!dropRecipient(target, idx)) {
+				message(nl + nl + "You can't do that!" + nl);
+				done();
+				return;
+			}
+			if (o.type == 0x100 && t.type == 0xA0) { // ice into a bucket: it is in the bucket's frame, or there is something there already
+				if (t.frame == 0) {
+					_world.objects[target].frame = 2;
+					_world.deleteObject(idx);
+				} else {
+					message("There is already something in the bucket." + nl);
+				}
+				_world.spendMoves(member, 5);
+				done();
+				return;
+			}
+		}
 		_world.spendMoves(member, 5);
 		if (stack && count < _world.quantityOf(o)) {
 			World::Obj part = o;
@@ -3180,7 +3213,7 @@ void Game::seMoveItemTo(int tx, int ty) {
 		done();
 		return;
 	}
-	message("nobody." + nl);
+	message(nobody + nl);
 	done();
 }
 

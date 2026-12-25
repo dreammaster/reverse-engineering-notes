@@ -1167,6 +1167,8 @@ void Game::dropStart(int idx) {
 	if (fromCommand) {
 		_inventory = false;
 		_invShown = _world.game != GameId::Ultima6;
+		if (_invShown)
+			_pageMember = _member;
 	}
 	if (_world.game == GameId::MartianDreams) { // sub_15BFE / sub_3213D: radium burns whoever has no tongs, telekinesis or is not the mechanical man; a worn torch burns out, gloves (0x0F) "won't come off"
 		int actor = actingActor();
@@ -2354,19 +2356,19 @@ void Game::moveTo(int key) {
 void Game::moveItemStart(int idx, bool named) {
 	World::Obj &o = _world.objects[idx];
 	message((named ? "Move-" : "") + bareName(o) + "\n");
-	if (o.location() == ObjRecord::READIED && o.type == 0x4C) {
+	if (o.location() == ObjRecord::READIED && o.type == 0x4C && _world.game == GameId::Ultima6) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
 		prompt();
 		return;
 	}
-	if (o.location() == ObjRecord::READIED && o.type == 0x5A && o.frame == 1) {
+	if (o.location() == ObjRecord::READIED && o.type == 0x5A && o.frame == 1 && _world.game == GameId::Ultima6) {
 		_world.deleteObject(idx);
 		message("\nA torch burned out.\n");
 		prompt();
 		return;
 	}
 	if (!memberNear(actingActor())) {
-		message(_world.game == GameId::SavageEmpire ? "\nThat person isn't here!\n" : "\nThis person is not around!\n");
+		message(_world.game == GameId::Ultima6 ? "\nThis person is not around!\n" : "\nThat person isn't here!\n");
 		prompt();
 		return;
 	}
@@ -2385,14 +2387,14 @@ void Game::moveItemStart(int idx, bool named) {
 
 void Game::moveWhere(int count) {
 	_dropCount = count;
-	message("To ");
-	if (_world.objects[_dropItem].type == 0x4C) {
+	message(_world.game == GameId::MartianDreams ? "Where? " : "To ");
+	if (_world.objects[_dropItem].type == 0x4C && _world.game == GameId::Ultima6) {
 		_dropItem = -1;
 		message("\n\nMagical energy prevents you from removing the amulet.\n");
 		prompt();
 		return;
 	}
-	if (_world.game == GameId::SavageEmpire) { // sub_302B8: the target is chosen with the cursor (a person, a container carried, the stand)
+	if (_world.game != GameId::Ultima6) { // cmd_move (SE 302B8, MD 16E45): the target is chosen with the cursor (a person, a container carried on the member's page, Savage Empire's stand)
 		_pending = 'q';
 		_inventory = false;
 		_cursor = true;
@@ -2569,8 +2571,8 @@ void Game::useStaff(int idx) {
 }
 
 // The Use command's target: the objects on the square the player points at (cmd_use selects the top one).
-bool Game::targetPending() const {
-	return _world.game == GameId::Ultima6 && (_pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'q');
+bool Game::targetPending() const { // ('g' is Martian Dreams' Get, chosen with the cursor)
+	return _pending == 'G' || _pending == 'g' || _pending == 'U' || _pending == 'M' || _pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'q';
 }
 
 // A click on a thing or an empty place of the page while a command waits (every case tried in the running original)
@@ -2580,7 +2582,10 @@ void Game::aimAt(int item) {
 	_cursor = false;
 	_cursorHidden = false;
 	if (cmd == 'q') { // the thing that takes what "Move-" holds
-		moveInto(item);
+		if (_world.game == GameId::Ultima6)
+			moveInto(item);
+		else
+			seMoveItemOnto(item, 0, 0);
 		return;
 	}
 	if (cmd == 'L') {
@@ -2588,13 +2593,13 @@ void Game::aimAt(int item) {
 			look(0, 0, item);
 			return;
 		}
-		message("Thou dost see nothing.\n");
+		message(_world.game == GameId::Ultima6 ? "Thou dost see nothing.\n" : _world.game == GameId::SavageEmpire ? "You see nothing.\n" : "You see nothing!\n.\n");
 	} else if (cmd == 'a') {
 		message("what?\n");
 	} else if (cmd == 't') {
 		message("nothing!\n");
-	} else if (item < 0 || cmd == 'G') {
-		message("nothing\n");
+	} else if (item < 0 || cmd == 'G' || cmd == 'g') {
+		message(_world.game == GameId::Ultima6 ? "nothing\n" : "nothing!\n");
 	} else if (cmd == 'M') {
 		moveItemStart(item, false);
 		return;

@@ -92,7 +92,11 @@ int main() {
 	g.gameClock.hour = 23;
 	g.gameClock.minute = 0;
 	g.log.clear();
+	g.setPaging(true);
 	g.mdStart();
+	g.scroll.print("\n\n\n\n\n\n\n\n\n\n"); // (the "more" pause is still on after the prompt was taken back)
+	CHECK(g.textWaiting());
+	g.setPaging(false);
 	CHECK(logText(g).find("is freezing!") != std::string::npos);
 	CHECK(g.gameClock.minute == 0);
 	for (int i = 0; i < al.partySize; ++i) {

@@ -114,6 +114,7 @@ private:
 		return _font && _font->wou ? std::max(1, _rows * 8 / _font->wouHeight) : _rows;
 	}
 	int lineWidth(const std::string &line) const;
+	void scrollForCursor(Framebuffer &screen, const Font &font) const; // the window as it looks with an empty line for the cursor
 
 	const Font *_font = nullptr;
 	int _col, _row, _cols, _rows, _fg, _bg, _alt = 1;
