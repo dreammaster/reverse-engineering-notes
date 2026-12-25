@@ -122,6 +122,7 @@ public:
 		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
 	};
 	/** A cutscene plays (what play_cutscene? recorded, see cutscene.cpp): videos (FLC), voices, pauses and conversations in order; a click skips the step. */
+	int actor() const { return _actor; }           // the member picked to act (a click on their portrait), 0 for none
 	bool cutsceneActive() const { return _cutActive; }
 	/** A choice inside a cutscene (Game::cutChoice): plays the recorded steps and then stays on the last frame until cutRelease(). */
 	void cutHold();
@@ -193,6 +194,7 @@ private:
 	void cutDraw(Screen &screen);
 	void cutLoadVideo(const std::string &name);
 	void cutTick(uint32_t ms);
+	int _actor = 0;
 	bool _cutActive = false;
 	bool _cutHold = false, _cutHeld = false;
 	std::vector<Game::CutEvent> _cut;

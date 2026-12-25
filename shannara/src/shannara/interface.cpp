@@ -73,9 +73,9 @@ Interface::ClickResult Interface::buildCommand(int verb, int dobj, int iobj) {
 	uint32_t sp = _game.sp;
 	_game.sp -= 512;
 	_game.wr32(_game.sp + 128, 0x7E300000u);
-	// the actor (word 0xA7E44): a thing somebody carries is used by the one who carries it (sub_10394)
-	uint32_t actor = 0;
-	if (dobj && _game.carrier(dobj) && _game.partyHasMember(_game.world().location(dobj)))
+	// the actor (word 0xA7E44): the member picked by a click on their portrait, else a thing somebody carries is used by the one who carries it (sub_10394)
+	uint32_t actor = (uint32_t)_actor;
+	if (!actor && dobj && _game.carrier(dobj) && _game.partyHasMember(_game.world().location(dobj)))
 		actor = (uint32_t)_game.world().location(dobj);
 	const uint32_t complete = build_command_line_(_game, actor, (uint32_t)verb, (uint32_t)dobj, (uint32_t)iobj, _game.sp + 128);
 	_game.sp = sp;
@@ -160,6 +160,11 @@ Interface::ClickResult Interface::click(int x, int y) {
 				_canvasDirty = true;
 				return r;
 			}
+			// with nothing picked yet, a click names who is to act ("Shella, climb ..."); the next one is on what they act (handle_click_event?, 0x12FCC)
+			if (!_actor && !_menuObj) {
+				_actor = members[i].object;
+				return r;
+			}
 			obj = members[i].object;
 			_tail = 0;
 			_fullRow = false;
@@ -195,6 +200,8 @@ Interface::ClickResult Interface::click(int x, int y) {
 	}
 	_selVerb = 0;
 	_menuObj = 0;
+	if (!obj)
+		_actor = 0;
 	if (obj) {
 		_menuWords = verbMenu(obj);
 		_menuObj = obj;
@@ -212,7 +219,7 @@ std::string Interface::commandText(int obj, int iobj, int verb) {
 	for (int i = 0; i < 256; i++)
 		_game.wr8(buf + i, 0);
 	_game.wr32(_game.sp + 128, buf);
-	build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)obj, (uint32_t)iobj, _game.sp + 128);
+	build_command_line_(_game, (uint32_t)_actor, (uint32_t)verb, (uint32_t)obj, (uint32_t)iobj, _game.sp + 128);
 	_game.sp = sp;
 	std::string s;
 	for (int i = 0; i < 255 && _game.rd8(buf + i); i++)
@@ -669,7 +676,7 @@ bool Interface::render(Screen &screen) {
 		return false;
 	if (!_message.empty())
 		screen.showMessage(_font110, _message);
-	if (!_menuObj) {
+	if (!_menuObj && !_actor) {          // (with an actor picked the command line says it)
 		std::string name = hoverLabel(_px, _py);
 		if (!name.empty())
 			screen.showHoverName(_font101, name);
@@ -680,6 +687,7 @@ bool Interface::render(Screen &screen) {
 std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
+	_actor = 0;
 	_game.clearOutput();
 	_game.setSubject(r.actor);   // (sub_1B9C8: the speaker word 0xCD92C is the actor)
 	_game.wr8(0xADDE9, 0);       // (a command that takes no time sets it)
@@ -850,6 +858,8 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 			screen.showCommandLine(verbFont, commandText(_menuObj, target, _selVerb));      // what a click here would do
 		else
 			screen.showCommandLine(verbFont, commandText(_menuObj, 0, _selVerb));
+	} else if (_actor) {
+		screen.showCommandLine(verbFont, commandText(_game.picRegions().clickTarget(_px, _py), 0, 0));
 	}
 	return true;
 }
