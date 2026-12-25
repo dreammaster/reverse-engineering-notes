@@ -19,6 +19,20 @@ const int kLine = 13;                // SHAN102's line height
 const int kGap = 4;                  // after an entry
 }
 
+uint32_t Game::sub_750A8(uint32_t eax, uint32_t) {
+	wr32(0xC6684, eax);
+	wr32(0xC6688, rd32(eax + 0x16));
+	return rd32(0xC6688);
+}
+
+uint32_t Game::sub_73D1C(uint32_t, uint32_t, uint32_t) {       // (the original stays in the viewer until the book is shut; here it opens when the command is done)
+	callObjectHandler(currentRoom(), 0x18);
+	bookOpened = rd32(0xC6684) ? rd32(0xC6684) : kJournalBook;
+	const uint32_t table = rd32(rd32(0xC6684) ? 0xC6688 : kJournalBook + 0x16);
+	wr8(table, rd8(table) | 1);
+	return 0;
+}
+
 uint32_t Game::journal_find_entry_(uint32_t eax, uint32_t) {
 	const uint16_t id = (uint16_t)eax;
 	for (uint32_t i = 1;; i++) {
@@ -99,6 +113,9 @@ int Game::journalRender(int idx, int page, uint32_t pen) {
 		const uint32_t rec = journalRec(i);
 		const std::string text = str(rd32(rec + 4));
 		int h = journalHeight(text);
+		int pw = 0, ph = 0;
+		if (rd16(rec + 8) && pictureSize && pictureSize(rd16(rec + 8), pw, ph))        // an entry's picture stands under its text
+			h += ph + 10;
 		if ((text.size() && text[0] == 0x0C) || (int16_t)rd16(pen) + h > kPageEnd) {
 			page++;
 			wr16(pen, 0);

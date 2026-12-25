@@ -85,6 +85,7 @@ public:
 	 *  of the animation's table entry); pass the file's bytes as `opening` (NULL = leave out). */
 	struct JournalArt {
 		Legend::PicImage book, tabs[5];
+		bool bare = false;                 // a book other than the journal: no tabs
 	};
 	/** A page with entries: the heading in colour 254 at (184,43), then the paragraphs in colour 0, wrapped, 13 pixels a line, 4 more between paragraphs, from (177,73); lines after the
 	 *  first of a paragraph are indented by 2 pixels. The page number is black here. The notes page ("Player Notes", the engine string of the exe) is the same with the first line at y = 60 (`firstLineY`). */
@@ -94,6 +95,8 @@ public:
 		int y;
 		std::string text;
 		bool red;
+		const Legend::PicImage *pic = nullptr;       // drawn at (picX, picY)
+		int picX = 0, picY = 0;
 	};
 	/** A page of the journal as the game's page layout (the table) gives it: every entry wrapped at the journal font (a line break in the text starts a line, a form feed prints as a space of its own),
 	 *  13 pixels a line, lines after the first 2 pixels to the right; the page number at (314,413) in the colour of the last entry (red after a link). */

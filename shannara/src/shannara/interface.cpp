@@ -388,29 +388,34 @@ void Interface::pointerClicked(int x, int y) {
 				_journalPage = _journalLinks[i].page;
 				link = true;
 			}
+		// the original's regions: the left page turns back (and shuts the book on page 1, where the pointer is an EXIT sign), the page itself and the right edge turn on
+		const bool journal = _book == Game::kJournalBook, rows = y >= 43 && y < 423;
+		const int rightEnd = journal ? 480 : 472;
 		if (link) {
 		}
-		else if (x < 160) {
-			closeJournal();                     // (the pointer is an EXIT sign over the left page's edge: a click there shuts the book)
-			_heldFromStrip = (int16_t)_game.rd16(0xA7E54);       // the journal now shows in the strip as well
-			_message.clear();
-			_tail = 0;
-			_fullRow = false;
-		} else if (x >= 478 && x < 510 && y >= 53 && y < 79)
+		else if (rows && x < 177) {
+			if (_journalPage > 1)
+				_journalPage--;
+			else
+				closeJournal();
+		} else if (journal && x >= 478 && x < 510 && y >= 53 && y < 79)
 			journalKey('-');                    // (the arrow tabs above and below Find)
-		else if (x >= 478 && x < 510 && y >= 156 && y < 183)
+		else if (journal && x >= 478 && x < 510 && y >= 156 && y < 183)
 			journalKey('+');
-		else if (x >= 160 && x < 478 && y >= 43 && y < 423 && _journalPage < pages)
-			_journalPage++;                     // (a click on the page itself turns to the next one)
+		else if (rows && x < rightEnd) {
+			if (_journalPage < pages)
+				_journalPage++;
+		} else if (!journal || x < 478)
+			closeJournal();                     // (outside the book; the journal's other tabs, not written, keep it open)
 		return;
 	}
 	if (x >= 545 && x < 635 && y >= 385 && y < 475 && (int16_t)_game.rd16(0xA7E54) == 48) {
-		_journalPage = 1;                       // (the journal in the hand panel: an assumption, not seen in the original)
+		openBook(Game::kJournalBook);          // (the journal in the hand panel: an assumption, not seen in the original)
 		return;
 	}
 	if (_journalPending) {
 		_journalPending = false;
-		_journalPage = 1;
+		openBook(Game::kJournalBook);
 		return;
 	}
 	if (dialogActive()) {
@@ -531,15 +536,40 @@ bool Interface::keyPressed(int key) {
 	return true;
 }
 
+void Interface::openBook(uint32_t book) {
+	_book = book;
+	_game.wr32(0xC6688, _game.rd32(book + 0x16));       // the journal routines work on this book's table while it is shown
+	_journalArtLoaded = false;
+	_journalPage = 1;
+}
+
+void Interface::closeJournal() {
+	if (!journalOpen())
+		return;
+	_journalPage = 0;
+	if (_book != Game::kJournalBook) {
+		_book = Game::kJournalBook;
+		_game.wr32(0xC6688, _game.rd32(_book + 0x16));
+		_journalArtLoaded = false;
+		return;
+	}
+	if (_game.rd16(0xA7E54) == 48)
+		_heldFromStrip = 48;       // the journal now shows in the strip as well
+	_message.clear();
+	_tail = 0;
+	_fullRow = false;
+}
+
 bool Interface::openJournalArt() {
 	if (_journalArtLoaded)
 		return true;
 	static const unsigned entries[5] = {24, 25, 26, 29, 30};
-	const Legend::PicImage *book = _pics.get(0x0700);
+	const Legend::PicImage *book = _pics.get(_game.rd16(_book));
 	if (!book)
 		return false;
 	_journalArt.book = *book;
-	for (int i = 0; i < 5; i++) {
+	_journalArt.bare = _book != Game::kJournalBook;
+	for (int i = 0; i < 5 && !_journalArt.bare; i++) {
 		const Legend::PicImage *t = _pics.get(0x0700 | entries[i]);
 		if (!t)
 			return false;
@@ -563,6 +593,12 @@ std::vector<Screen::JournalText> Interface::journalEntries(int page) {
 		t.y = (int)(int16_t)_game.rd16(rec + 20);
 		t.text = _game.str(_game.rd32(rec + 4));
 		t.red = false;
+		if (const uint32_t pic = _game.rd16(rec + 8))
+			if (const Legend::PicImage *p = _pics.get(pic)) {
+				t.pic = p;
+				t.picX = 177 + (275 - p->width) / 2;
+				t.picY = 43 + t.y + _game.journalHeight(t.text);
+			}
 		int target = 0;
 		const int parent = (int)_game.rd16(rec + 14), child = (int)_game.rd16(rec + 16);
 		if (parent && (int)(_game.rd16(_game.journalRec(parent) + 18) >> 2) != page)
@@ -613,7 +649,7 @@ bool Interface::render(Screen &screen) {
 		const std::vector<Screen::JournalText> entries = journalEntries(_journalPage);
 		Common::Bytes opening;
 		const bool haveOpening = _pics.file("1910.FLC", opening);
-		screen.showJournalPage(_journalArt, _font102, entries, _journalPage, haveOpening ? &opening : NULL);
+		screen.showJournalPage(_journalArt, _font102, entries, _journalPage, haveOpening && !_journalArt.bare ? &opening : NULL);
 		return true;
 	}
 	if (dialogActive() && !_dialogWait && _dialog[_dialogPos].narration)
@@ -645,6 +681,7 @@ std::string Interface::run(const ClickResult &r) {
 	_game.clearOutput();
 	_game.setSubject(r.actor);   // (sub_1B9C8: the speaker word 0xCD92C is the actor)
 	_game.wr8(0xADDE9, 0);       // (a command that takes no time sets it)
+	_game.bookOpened = 0;
 	_game.command(r.verb, r.dobj, r.iobj);
 	// what follows every command in the original (sub_1B9C8): the turn message of the object at 0xADEB0 and of the room, then the turns pass
 	// (advance_time?: the queued events count down and fire; 0xADEA8 turns, 1 unless the command said otherwise)
@@ -654,6 +691,10 @@ std::string Interface::run(const ClickResult &r) {
 	_game.wr32(0xADEA8, 1);
 	_game.wr32(0xADE9C, _game.rd32(0xADE9C) + 1);
 	_game.wr8(0xADDE9, 0);
+	if (_game.bookOpened) {
+		openBook(_game.bookOpened);
+		_game.bookOpened = 0;
+	}
 	std::string text;
 	for (size_t i = 0; i < _game.output().size(); i++)
 		text += _game.output()[i];
@@ -673,7 +714,8 @@ void Interface::stateReplaced() {
 	_dialogPos = 0;
 	_dialogWait = false;
 	_game.clearDialogs();
-	_journalPage = 0;
+	closeJournal();
+	_game.bookOpened = 0;
 	_journalPending = false;
 	_heldFromStrip = 0;
 	_tail = 277;

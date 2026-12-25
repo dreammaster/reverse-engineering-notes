@@ -192,7 +192,7 @@ void Screen::drawJournalBook(const JournalArt &art) {
 	_s.palette[254 * 3 + 1] = 9;
 	_s.palette[254 * 3 + 2] = 0;
 	_s.blit(0, 0, &art.book.pixels[0], art.book.width, art.book.height, -1);
-	for (int i = 0; i < 5; i++)
+	for (int i = 0; i < 5 && !art.bare; i++)
 		drawPicture(art.tabs[i], art.tabs[i].x, art.tabs[i].y);
 }
 
@@ -261,6 +261,8 @@ void Screen::showJournalPage(const JournalArt &art, const Legend::Font &font, co
 		const byte color = entries[e].red ? 254 : 0;
 		lastRed = entries[e].red;
 		int y = 43 + entries[e].y;
+		if (entries[e].pic)
+			drawPicture(*entries[e].pic, entries[e].picX, entries[e].picY);
 		size_t pos = 0;
 		bool first = true;
 		while (pos < t.size()) {

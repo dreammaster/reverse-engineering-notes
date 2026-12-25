@@ -293,6 +293,11 @@ public:
 	int journalRender(int idx, int page, uint32_t pen);
 	int journalHeight(const std::string &text) const;
 	uint32_t journalRec(int idx) { return rd32(0xC6688) + (uint32_t)idx * 22u; }
+	/* The books read with the journal's viewer. A book's descriptor (kJournalBook is the journal's): word 0 the picture of the open book, 0x16 its table of entries. */
+	static const uint32_t kJournalBook = 0xC9260;
+	uint32_t sub_750A8(uint32_t eax, uint32_t s);        // the book the journal routines work on from here on
+	uint32_t sub_73D1C(uint32_t ebx, uint32_t ecx, uint32_t s);   // show that book to the player
+	uint32_t bookOpened = 0;                             // the descriptor of the book a command asked to have shown (the front end takes it)
 	/** The room music (the original's AIL sequences): `music` is the front end's player; play_music_entry_ / set_room_music_ choose the tune from the game's tables (see music.cpp). */
 	struct MusicHost {
 		virtual ~MusicHost() {}
@@ -478,6 +483,8 @@ public:
 #define HAVE_play_music_entry_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_
+#define HAVE_sub_750A8
+#define HAVE_sub_73D1C
 #define HAVE_journal_add_entry_
 #define HAVE_journal_add_entries_
 #define HAVE_load_pic

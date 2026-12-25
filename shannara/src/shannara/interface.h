@@ -110,7 +110,8 @@ public:
 	/** The journal (the object the game puts in the hand at the start): open after the click that follows picking it up, shown a page at a time from the game's journal table. */
 	bool journalOpen() const { return _journalPage > 0; }
 	int journalPage() const { return _journalPage; }
-	void closeJournal() { _journalPage = 0; }
+	void closeJournal();
+	void openBook(uint32_t book);                    // the viewer on a book (Game::kJournalBook or another descriptor), page 1
 	void journalKey(int ch);                         // '+' / '-' turn pages
 	bool dialogActive() const { return _dialogPos < _dialog.size(); }
 	struct DialogLine {
@@ -161,6 +162,7 @@ private:
 	std::vector<DialogLine> _dialog;
 	size_t _dialogPos;
 	int _journalPage;                // 0: closed
+	uint32_t _book = Game::kJournalBook;      // the book in the viewer
 	bool _journalPending;            // the journal was just picked up: the next click opens it
 	Screen::JournalArt _journalArt;
 	bool _journalArtLoaded;
