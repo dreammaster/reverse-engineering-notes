@@ -68,9 +68,11 @@ public:
 	void setAltColour(int c) {
 		_alt = c;
 	}
-	/** Martian Dreams' message window fills from the bottom: the newest line is on the last row, a window with few lines has the empty space above them. */
-	void setBottomAligned(bool on) {
-		_bottom = on;
+	/** The text is gone from the screen but the cursor stays on its row (Martian Dreams' screen is painted again after saving and restoring). */
+	void wipe() {
+		for (std::string &line : _lines)
+			line.clear();
+		_drawn = 0;
 	}
 	void setColours(int fg, int bg) {
 		_fg = fg;
@@ -115,7 +117,6 @@ private:
 
 	const Font *_font = nullptr;
 	int _col, _row, _cols, _rows, _fg, _bg, _alt = 1;
-	bool _bottom = false;
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	size_t _drawn = 0; // how much of the last line was on the screen at the last input
 	std::vector<std::string> _lines; // at most _rows

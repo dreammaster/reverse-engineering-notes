@@ -116,7 +116,6 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	if (world.game != GameId::Ultima6) {
 		scroll = TextWindow(23, 16, 16, 8); // the message window of both games (define_text_window at sub_12E93 7979-8027: columns 23-38, rows 16-23), not Ultima VI's (22, 14, 17, 10)
 		scroll.setFont(&world.font);
-		scroll.setBottomAligned(world.game == GameId::MartianDreams);
 		scroll.setColours(0, world.paper.pixels[170 * world.paper.width + 200]); // black on the colour of the frame's message area
 		_convWin.setFont(&world.font);
 		_convWin.setAltColour(1);
@@ -476,7 +475,8 @@ void Game::continueFrom(const TextWindow &window, const std::vector<std::string>
 	scroll = window;
 	log = lines;
 	if (_world.game == GameId::MartianDreams)
-		scroll.clear(); // (empty but for the prompt, as after its saving)
+		scroll.wipe(); // the screen is painted again: the text is gone, the cursor keeps its row (compared with the running original)
+	_firstPrompt = false; // (the prompt follows the blank line, as after any command)
 	prompt();
 }
 
@@ -504,7 +504,7 @@ void Game::prompt() {
 	}
 	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
 		_beforePrompt = scroll;
-		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ">");
+		message(std::string(_firstPrompt ? "" : "\n") + (const char *)_world.actors.partyNames[who] + ">"); // (after loading the prompt is on the window's first row)
 		_promptLast = true; // (the turns of the actors that follow the command print before it: handleKey takes it back and prints it again)
 		_firstPrompt = false;
 		return;
@@ -2166,8 +2166,10 @@ bool Game::handleKeyInner(int key) {
 			message("Y\n");
 			if (!save())
 				message("Cannot save!\n"); // (the originals do not say anything: the writing cannot fail there)
-			if (_world.game == GameId::MartianDreams)
-				scroll.clear(); // (Martian Dreams' message window is empty after the saving: only the prompt is there)
+			if (_world.game == GameId::MartianDreams) { // the saving leaves the cursor three rows further on and the text gone (the running original, from several rows)
+				message("\n\n\n");
+				scroll.wipe();
+			}
 		} else {
 			message("N\n");
 		}

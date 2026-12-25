@@ -93,6 +93,7 @@ Compared later by walking the party (control-S before the first key, then the sa
 | Martian Dreams: the pocketwatch shows the hour; the canals are dry, or full once they work, and their tiles do not move; the machines stand still until the underground has power | **fixed** (watch and both canal states compared with the running original; the machines read from `sub_32831`) |
 | Savage Empire, Martian Dreams: the keyboard's cross on a cell of the pack is the game's cross tile, not a white frame | **fixed** (compared with the running originals) |
 | All three games: Pass moves the followers into formation (`followers_take_places`, mode 1) | **fixed** (compared with the running original of Martian Dreams, pixel for pixel; read from `command_loop` for Ultima VI) |
+| Savage Empire, Martian Dreams: after loading or a new game the message window starts on its first row; Martian Dreams' saving and restoring wipe the text and keep the cursor's row (saving three rows further on), so nothing fills from the bottom | **fixed** (compared with the running originals) |
 | All three games: word wrap does not move what was on the screen at the last input ("with bare hands-", then "what?" on the next line) and can break after a hyphen, as `scroll_put_char` does | **fixed** (compared with the running originals; read from `scroll_put_char`) |
 
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.
