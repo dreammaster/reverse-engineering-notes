@@ -250,6 +250,11 @@ FUNCTIONS = [
     (0x126F4, "PCMP@", '= Ultima VI 107D2 (matched by instruction signature)'),
     (0x128B0, "SCOPY@", '= Ultima VI 10C6E (matched by instruction signature)'),
     (0x34F3F, "define_text_window", '= Ultima VI 17449 (matched by instruction signature)'),
+    (0x32831, "load_saved_game", "reads the saved game's files, sets the ANIMDATA entries by the story flags (canals, tiles 1-4, machines, pocketwatch) and draws the screen"),
+    (0x14722, "fill_canals", "after a lever of the power panel: the canals' water tiles (and with arg 1, tiles 1-4) show their next frame"),
+    (0x1F39A, "hour_changed", "what changes with the hour; the pocketwatch's entry of ANIMDATA gets the frame 0x1A0 + hour % 12"),
+    (0x322C8, "is_canal_water_tile", 'tiles 0x10-0x17 and 0xC0-0xC3'),
+    (0x220E9, "animate_tiles", 'shows the frame of every entry of ANIMDATA by the redraw counter (mode 1 up, 2 down, else the first frame)'),
 ]
 
 # (ea, new_name, note): globals

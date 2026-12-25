@@ -2974,8 +2974,8 @@ loc_111EE:                              ; CODE XREF: seg000:11DA↑j
 
 ; Attributes: bp-based frame
 
-abs_value       proc far                ; CODE XREF: sub_135C0+ED↓P
-                                        ; sub_135C0+102↓P ...
+abs_value       proc far                ; CODE XREF: animate_tiles+ED↓P
+                                        ; animate_tiles+102↓P ...
 
 arg_0           = word ptr  6
 
@@ -8403,7 +8403,7 @@ loc_135BB:                              ; CODE XREF: seg002:0022↑j
 
 ; Attributes: bp-based frame
 
-sub_135C0       proc far                ; CODE XREF: refresh_screen+1F↓p
+animate_tiles   proc far                ; CODE XREF: refresh_screen+1F↓p
                                         ; hit_flash+60↓P
 
 var_E           = word ptr -0Eh
@@ -8425,7 +8425,7 @@ var_2           = word ptr -2
                 jmp     short loc_1362A
 ; ---------------------------------------------------------------------------
 
-loc_135D5:                              ; CODE XREF: sub_135C0+6E↓j
+loc_135D5:                              ; CODE XREF: animate_tiles+6E↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     di, [bx+7744h]
@@ -8441,7 +8441,7 @@ loc_135D5:                              ; CODE XREF: sub_135C0+6E↓j
                 jmp     short loc_13616
 ; ---------------------------------------------------------------------------
 
-loc_135FA:                              ; CODE XREF: sub_135C0+22↑j
+loc_135FA:                              ; CODE XREF: animate_tiles+22↑j
                 cmp     byte ptr [si-4A90h], 2
                 jnz     short loc_13616
                 mov     ax, word_3FC60
@@ -8453,8 +8453,8 @@ loc_135FA:                              ; CODE XREF: sub_135C0+22↑j
                 sar     ax, cl
                 add     di, ax
 
-loc_13616:                              ; CODE XREF: sub_135C0+38↑j
-                                        ; sub_135C0+3F↑j
+loc_13616:                              ; CODE XREF: animate_tiles+38↑j
+                                        ; animate_tiles+3F↑j
                 mov     word ptr dword_4E770, 4Bh ; 'K'
                 mov     bx, si
                 shl     bx, 1
@@ -8463,7 +8463,7 @@ loc_13616:                              ; CODE XREF: sub_135C0+38↑j
                 call    dword_4E770
                 inc     si
 
-loc_1362A:                              ; CODE XREF: sub_135C0+13↑j
+loc_1362A:                              ; CODE XREF: animate_tiles+13↑j
                 cmp     si, word_49758
                 jl      short loc_135D5
                 mov     bx, word_3FE25
@@ -8481,7 +8481,7 @@ loc_1362A:                              ; CODE XREF: sub_135C0+13↑j
                 jmp     loc_1376F
 ; ---------------------------------------------------------------------------
 
-loc_13652:                              ; CODE XREF: sub_135C0+8D↑j
+loc_13652:                              ; CODE XREF: animate_tiles+8D↑j
                 mov     bx, party_z
                 cmp     bx, 3           ; switch 4 cases
                 ja      short def_1365D ; jumptable 0001365D default case
@@ -8489,7 +8489,7 @@ loc_13652:                              ; CODE XREF: sub_135C0+8D↑j
                 jmp     cs:jpt_1365D[bx] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_13662:                              ; CODE XREF: sub_135C0+9D↑j
+loc_13662:                              ; CODE XREF: animate_tiles+9D↑j
                                         ; DATA XREF: seg002:jpt_1365D↓o
                 mov     ax, party_x     ; jumptable 0001365D case 0
                 add     ax, 0FE90h
@@ -8498,7 +8498,7 @@ loc_13662:                              ; CODE XREF: sub_135C0+9D↑j
                 jmp     short loc_13694
 ; ---------------------------------------------------------------------------
 
-loc_13670:                              ; CODE XREF: sub_135C0+9D↑j
+loc_13670:                              ; CODE XREF: animate_tiles+9D↑j
                                         ; DATA XREF: seg002:jpt_1365D↓o
                 mov     ax, party_x     ; jumptable 0001365D case 1
                 add     ax, 0FFBDh
@@ -8507,7 +8507,7 @@ loc_13670:                              ; CODE XREF: sub_135C0+9D↑j
                 jmp     short loc_13694
 ; ---------------------------------------------------------------------------
 
-loc_1367E:                              ; CODE XREF: sub_135C0+9D↑j
+loc_1367E:                              ; CODE XREF: animate_tiles+9D↑j
                                         ; DATA XREF: seg002:jpt_1365D↓o
                 xor     ax, ax          ; jumptable 0001365D case 2
                 mov     [bp+var_E], ax
@@ -8515,20 +8515,20 @@ loc_1367E:                              ; CODE XREF: sub_135C0+9D↑j
                 jmp     short def_1365D ; jumptable 0001365D default case
 ; ---------------------------------------------------------------------------
 
-loc_13688:                              ; CODE XREF: sub_135C0+9D↑j
+loc_13688:                              ; CODE XREF: animate_tiles+9D↑j
                                         ; DATA XREF: seg002:jpt_1365D↓o
                 mov     ax, party_x     ; jumptable 0001365D case 3
                 add     ax, 0FF63h
                 mov     [bp+var_C], ax
                 mov     ax, 89h
 
-loc_13694:                              ; CODE XREF: sub_135C0+AE↑j
-                                        ; sub_135C0+BC↑j
+loc_13694:                              ; CODE XREF: animate_tiles+AE↑j
+                                        ; animate_tiles+BC↑j
                 sub     ax, party_y
                 mov     [bp+var_E], ax
 
-def_1365D:                              ; CODE XREF: sub_135C0+99↑j
-                                        ; sub_135C0+C6↑j
+def_1365D:                              ; CODE XREF: animate_tiles+99↑j
+                                        ; animate_tiles+C6↑j
                 cmp     [bp+var_C], 0   ; jumptable 0001365D default case
                 jnz     short loc_136AA
                 cmp     [bp+var_E], 0
@@ -8536,8 +8536,8 @@ def_1365D:                              ; CODE XREF: sub_135C0+99↑j
                 jmp     loc_1376F
 ; ---------------------------------------------------------------------------
 
-loc_136AA:                              ; CODE XREF: sub_135C0+DF↑j
-                                        ; sub_135C0+E5↑j
+loc_136AA:                              ; CODE XREF: animate_tiles+DF↑j
+                                        ; animate_tiles+E5↑j
                 push    [bp+var_C]
                 call    abs_value
                 pop     cx
@@ -8548,7 +8548,7 @@ loc_136AA:                              ; CODE XREF: sub_135C0+DF↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_136BF:                              ; CODE XREF: sub_135C0+F8↑j
+loc_136BF:                              ; CODE XREF: animate_tiles+F8↑j
                 push    [bp+var_C]
                 call    abs_value
                 pop     cx
@@ -8561,7 +8561,7 @@ loc_136BF:                              ; CODE XREF: sub_135C0+F8↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_136D7:                              ; CODE XREF: sub_135C0+111↑j
+loc_136D7:                              ; CODE XREF: animate_tiles+111↑j
                 cmp     [bp+var_C], 0
                 jle     short loc_13704
                 mov     ax, [bp+var_E]
@@ -8572,7 +8572,7 @@ loc_136D7:                              ; CODE XREF: sub_135C0+111↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_136EC:                              ; CODE XREF: sub_135C0+125↑j
+loc_136EC:                              ; CODE XREF: animate_tiles+125↑j
                 mov     ax, [bp+var_E]
                 shl     ax, 1
                 mov     dx, [bp+var_C]
@@ -8583,12 +8583,12 @@ loc_136EC:                              ; CODE XREF: sub_135C0+125↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_136FF:                              ; CODE XREF: sub_135C0+138↑j
+loc_136FF:                              ; CODE XREF: animate_tiles+138↑j
                 mov     di, 7
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_13704:                              ; CODE XREF: sub_135C0+11B↑j
+loc_13704:                              ; CODE XREF: animate_tiles+11B↑j
                 mov     ax, [bp+var_E]
                 shl     ax, 1
                 mov     dx, [bp+var_C]
@@ -8599,7 +8599,7 @@ loc_13704:                              ; CODE XREF: sub_135C0+11B↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_13717:                              ; CODE XREF: sub_135C0+150↑j
+loc_13717:                              ; CODE XREF: animate_tiles+150↑j
                 mov     ax, [bp+var_E]
                 shl     ax, 1
                 cmp     ax, [bp+var_C]
@@ -8608,11 +8608,11 @@ loc_13717:                              ; CODE XREF: sub_135C0+150↑j
                 jmp     short loc_13729
 ; ---------------------------------------------------------------------------
 
-loc_13726:                              ; CODE XREF: sub_135C0+15F↑j
+loc_13726:                              ; CODE XREF: animate_tiles+15F↑j
                 mov     di, 1
 
-loc_13729:                              ; CODE XREF: sub_135C0+FD↑j
-                                        ; sub_135C0+115↑j ...
+loc_13729:                              ; CODE XREF: animate_tiles+FD↑j
+                                        ; animate_tiles+115↑j ...
                 cmp     di, word_3FC70
                 jz      short loc_1376F
                 mov     word ptr dword_4E770, 4Bh ; 'K'
@@ -8638,8 +8638,8 @@ loc_13729:                              ; CODE XREF: sub_135C0+FD↑j
                 call    sub_1ECD1
                 mov     word_3FC70, di
 
-loc_1376F:                              ; CODE XREF: sub_135C0+8F↑j
-                                        ; sub_135C0+E7↑j ...
+loc_1376F:                              ; CODE XREF: animate_tiles+8F↑j
+                                        ; animate_tiles+E7↑j ...
                 xor     ax, ax
                 push    ax
                 mov     ax, 0Fh
@@ -8649,7 +8649,7 @@ loc_1376F:                              ; CODE XREF: sub_135C0+8F↑j
                 jnz     short loc_13784
                 mov     [bp+var_8], 1
 
-loc_13784:                              ; CODE XREF: sub_135C0+1BD↑j
+loc_13784:                              ; CODE XREF: animate_tiles+1BD↑j
                 cmp     word_3FC6E, 1Eh
                 jg      short loc_137A8
                 cmp     word_3FC6C, 0
@@ -8658,23 +8658,23 @@ loc_13784:                              ; CODE XREF: sub_135C0+1BD↑j
                 jmp     short loc_137A0
 ; ---------------------------------------------------------------------------
 
-loc_1379A:                              ; CODE XREF: sub_135C0+1D0↑j
+loc_1379A:                              ; CODE XREF: animate_tiles+1D0↑j
                 mov     word_3FC6C, 0FFFFh
 
-loc_137A0:                              ; CODE XREF: sub_135C0+1D8↑j
+loc_137A0:                              ; CODE XREF: animate_tiles+1D8↑j
                 mov     word_3FC6E, 50h ; 'P'
                 jmp     short loc_137AC
 ; ---------------------------------------------------------------------------
 
-loc_137A8:                              ; CODE XREF: sub_135C0+1C9↑j
+loc_137A8:                              ; CODE XREF: animate_tiles+1C9↑j
                 dec     word_3FC6E
 
-loc_137AC:                              ; CODE XREF: sub_135C0+1E6↑j
+loc_137AC:                              ; CODE XREF: animate_tiles+1E6↑j
                 xor     si, si
                 jmp     loc_13FE9
 ; ---------------------------------------------------------------------------
 
-loc_137B1:                              ; CODE XREF: sub_135C0+A2F↓j
+loc_137B1:                              ; CODE XREF: animate_tiles+A2F↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -8693,7 +8693,7 @@ loc_137B1:                              ; CODE XREF: sub_135C0+A2F↓j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_137DB:                              ; CODE XREF: sub_135C0+216↑j
+loc_137DB:                              ; CODE XREF: animate_tiles+216↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -8709,7 +8709,7 @@ loc_137DB:                              ; CODE XREF: sub_135C0+216↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_137FE:                              ; CODE XREF: sub_135C0+239↑j
+loc_137FE:                              ; CODE XREF: animate_tiles+239↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -8727,7 +8727,7 @@ loc_137FE:                              ; CODE XREF: sub_135C0+239↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13825:                              ; CODE XREF: sub_135C0+260↑j
+loc_13825:                              ; CODE XREF: animate_tiles+260↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -8747,7 +8747,7 @@ loc_13825:                              ; CODE XREF: sub_135C0+260↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_1384F:                              ; CODE XREF: sub_135C0+28A↑j
+loc_1384F:                              ; CODE XREF: animate_tiles+28A↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1Eh
@@ -8758,7 +8758,7 @@ loc_1384F:                              ; CODE XREF: sub_135C0+28A↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13862:                              ; CODE XREF: sub_135C0+29D↑j
+loc_13862:                              ; CODE XREF: animate_tiles+29D↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 2
@@ -8784,8 +8784,8 @@ loc_13862:                              ; CODE XREF: sub_135C0+29D↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_1389C:                              ; CODE XREF: sub_135C0+278↑j
-                                        ; sub_135C0+27F↑j
+loc_1389C:                              ; CODE XREF: animate_tiles+278↑j
+                                        ; animate_tiles+27F↑j
                 cmp     [bp+var_6], 123h
                 jnz     short loc_138E5
                 xor     ax, ax
@@ -8798,7 +8798,7 @@ loc_1389C:                              ; CODE XREF: sub_135C0+278↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_138B6:                              ; CODE XREF: sub_135C0+2F1↑j
+loc_138B6:                              ; CODE XREF: animate_tiles+2F1↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -8818,7 +8818,7 @@ loc_138B6:                              ; CODE XREF: sub_135C0+2F1↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_138E5:                              ; CODE XREF: sub_135C0+2E1↑j
+loc_138E5:                              ; CODE XREF: animate_tiles+2E1↑j
                 cmp     [bp+var_6], 150h
                 jz      short loc_13916
                 cmp     [bp+var_6], 151h
@@ -8834,8 +8834,8 @@ loc_138E5:                              ; CODE XREF: sub_135C0+2E1↑j
                 cmp     [bp+var_6], 12Bh
                 jnz     short loc_1395F
 
-loc_13916:                              ; CODE XREF: sub_135C0+32A↑j
-                                        ; sub_135C0+331↑j ...
+loc_13916:                              ; CODE XREF: animate_tiles+32A↑j
+                                        ; animate_tiles+331↑j ...
                 xor     ax, ax
                 push    ax
                 mov     ax, 1Eh
@@ -8846,7 +8846,7 @@ loc_13916:                              ; CODE XREF: sub_135C0+32A↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13929:                              ; CODE XREF: sub_135C0+364↑j
+loc_13929:                              ; CODE XREF: animate_tiles+364↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1
@@ -8870,7 +8870,7 @@ loc_13929:                              ; CODE XREF: sub_135C0+364↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_1395F:                              ; CODE XREF: sub_135C0+354↑j
+loc_1395F:                              ; CODE XREF: animate_tiles+354↑j
                 cmp     [bp+var_6], 14Fh
                 jz      short loc_139A5
                 cmp     [bp+var_6], 11Bh
@@ -8892,8 +8892,8 @@ loc_1395F:                              ; CODE XREF: sub_135C0+354↑j
                 cmp     [bp+var_6], 14Fh
                 jnz     short loc_139F5
 
-loc_139A5:                              ; CODE XREF: sub_135C0+3A4↑j
-                                        ; sub_135C0+3AB↑j ...
+loc_139A5:                              ; CODE XREF: animate_tiles+3A4↑j
+                                        ; animate_tiles+3AB↑j ...
                 xor     ax, ax
                 push    ax
                 mov     ax, 1Eh
@@ -8904,7 +8904,7 @@ loc_139A5:                              ; CODE XREF: sub_135C0+3A4↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_139B8:                              ; CODE XREF: sub_135C0+3F3↑j
+loc_139B8:                              ; CODE XREF: animate_tiles+3F3↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1
@@ -8932,13 +8932,13 @@ loc_139B8:                              ; CODE XREF: sub_135C0+3F3↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_139F5:                              ; CODE XREF: sub_135C0+3E3↑j
+loc_139F5:                              ; CODE XREF: animate_tiles+3E3↑j
                 cmp     [bp+var_6], 128h
                 jz      short loc_13A03
                 cmp     [bp+var_6], 0EDh
                 jnz     short loc_13A5B
 
-loc_13A03:                              ; CODE XREF: sub_135C0+43A↑j
+loc_13A03:                              ; CODE XREF: animate_tiles+43A↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1Eh
@@ -8949,7 +8949,7 @@ loc_13A03:                              ; CODE XREF: sub_135C0+43A↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13A16:                              ; CODE XREF: sub_135C0+451↑j
+loc_13A16:                              ; CODE XREF: animate_tiles+451↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1
@@ -8980,7 +8980,7 @@ loc_13A16:                              ; CODE XREF: sub_135C0+451↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13A5B:                              ; CODE XREF: sub_135C0+441↑j
+loc_13A5B:                              ; CODE XREF: animate_tiles+441↑j
                 cmp     [bp+var_6], 120h
                 jnz     short loc_13AB8
                 xor     ax, ax
@@ -8993,7 +8993,7 @@ loc_13A5B:                              ; CODE XREF: sub_135C0+441↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13A75:                              ; CODE XREF: sub_135C0+4B0↑j
+loc_13A75:                              ; CODE XREF: animate_tiles+4B0↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 2
@@ -9024,19 +9024,19 @@ loc_13A75:                              ; CODE XREF: sub_135C0+4B0↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13AB8:                              ; CODE XREF: sub_135C0+4A0↑j
+loc_13AB8:                              ; CODE XREF: animate_tiles+4A0↑j
                 cmp     [bp+var_6], 149h
                 jz      short loc_13AC2
                 jmp     loc_13C34
 ; ---------------------------------------------------------------------------
 
-loc_13AC2:                              ; CODE XREF: sub_135C0+4FD↑j
+loc_13AC2:                              ; CODE XREF: animate_tiles+4FD↑j
                 cmp     word_3FC6E, 1Eh
                 jle     short loc_13ACC
                 jmp     loc_13BC0
 ; ---------------------------------------------------------------------------
 
-loc_13ACC:                              ; CODE XREF: sub_135C0+507↑j
+loc_13ACC:                              ; CODE XREF: animate_tiles+507↑j
                 les     bx, dword_44166
                 mov     al, es:[bx+si]
                 mov     ah, 0
@@ -9047,12 +9047,12 @@ loc_13ACC:                              ; CODE XREF: sub_135C0+507↑j
                 jmp     def_13AE4       ; jumptable 00013AE4 default case
 ; ---------------------------------------------------------------------------
 
-loc_13AE2:                              ; CODE XREF: sub_135C0+51D↑j
+loc_13AE2:                              ; CODE XREF: animate_tiles+51D↑j
                 shl     bx, 1
                 jmp     cs:jpt_13AE4[bx] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_13AE9:                              ; CODE XREF: sub_135C0+524↑j
+loc_13AE9:                              ; CODE XREF: animate_tiles+524↑j
                                         ; DATA XREF: seg002:jpt_13AE4↓o
                 mov     ax, si          ; jumptable 00013AE4 case 139
                 mov     dx, 3
@@ -9073,7 +9073,7 @@ loc_13AE9:                              ; CODE XREF: sub_135C0+524↑j
                 jmp     loc_13B97
 ; ---------------------------------------------------------------------------
 
-loc_13B17:                              ; CODE XREF: sub_135C0+524↑j
+loc_13B17:                              ; CODE XREF: animate_tiles+524↑j
                                         ; DATA XREF: seg002:jpt_13AE4↓o
                 mov     ax, si          ; jumptable 00013AE4 case 140
                 mov     dx, 3
@@ -9085,7 +9085,7 @@ loc_13B17:                              ; CODE XREF: sub_135C0+524↑j
                 jmp     short loc_13B80
 ; ---------------------------------------------------------------------------
 
-loc_13B2D:                              ; CODE XREF: sub_135C0+524↑j
+loc_13B2D:                              ; CODE XREF: animate_tiles+524↑j
                                         ; DATA XREF: seg002:jpt_13AE4↓o
                 mov     ax, si          ; jumptable 00013AE4 case 141
                 mov     dx, 3
@@ -9106,7 +9106,7 @@ loc_13B2D:                              ; CODE XREF: sub_135C0+524↑j
                 jmp     short loc_13B97
 ; ---------------------------------------------------------------------------
 
-loc_13B5A:                              ; CODE XREF: sub_135C0+524↑j
+loc_13B5A:                              ; CODE XREF: animate_tiles+524↑j
                                         ; DATA XREF: seg002:jpt_13AE4↓o
                 mov     ax, si          ; jumptable 00013AE4 case 142
                 mov     dx, 3
@@ -9118,7 +9118,7 @@ loc_13B5A:                              ; CODE XREF: sub_135C0+524↑j
                 jmp     short loc_13B80
 ; ---------------------------------------------------------------------------
 
-def_13AE4:                              ; CODE XREF: sub_135C0+51F↑j
+def_13AE4:                              ; CODE XREF: animate_tiles+51F↑j
                 mov     ax, si          ; jumptable 00013AE4 default case
                 mov     dx, 3
                 imul    dx
@@ -9126,8 +9126,8 @@ def_13AE4:                              ; CODE XREF: sub_135C0+51F↑j
                 mov     ax, [bx+78E4h]
                 and     ax, 3FFh
 
-loc_13B80:                              ; CODE XREF: sub_135C0+56B↑j
-                                        ; sub_135C0+5AE↑j
+loc_13B80:                              ; CODE XREF: animate_tiles+56B↑j
+                                        ; animate_tiles+5AE↑j
                 mov     [bp+var_2], ax
                 mov     ax, si
                 mov     dx, 3
@@ -9138,8 +9138,8 @@ loc_13B80:                              ; CODE XREF: sub_135C0+56B↑j
                 sar     ax, 1
                 and     ax, 3FFh
 
-loc_13B97:                              ; CODE XREF: sub_135C0+554↑j
-                                        ; sub_135C0+598↑j
+loc_13B97:                              ; CODE XREF: animate_tiles+554↑j
+                                        ; animate_tiles+598↑j
                 mov     [bp+var_4], ax
                 push    si
                 push    [bp+var_2]
@@ -9154,8 +9154,8 @@ loc_13B97:                              ; CODE XREF: sub_135C0+554↑j
                 call    put_object_at
                 mov     word_407A5, 1
 
-loc_13BC0:                              ; CODE XREF: sub_135C0+509↑j
-                                        ; sub_135C0+5E8↑j
+loc_13BC0:                              ; CODE XREF: animate_tiles+509↑j
+                                        ; animate_tiles+5E8↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     byte ptr [bx+54F1h], 0
@@ -9179,7 +9179,7 @@ loc_13BC0:                              ; CODE XREF: sub_135C0+509↑j
                 jmp     short loc_13BFD
 ; ---------------------------------------------------------------------------
 
-loc_13BEF:                              ; CODE XREF: sub_135C0+616↑j
+loc_13BEF:                              ; CODE XREF: animate_tiles+616↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -9187,7 +9187,7 @@ loc_13BEF:                              ; CODE XREF: sub_135C0+616↑j
                 mov     dx, di
                 inc     dx
 
-loc_13BFD:                              ; CODE XREF: sub_135C0+62D↑j
+loc_13BFD:                              ; CODE XREF: animate_tiles+62D↑j
                 mov     cl, 0Ah
                 shl     dx, cl
                 add     ax, dx
@@ -9204,7 +9204,7 @@ loc_13BFD:                              ; CODE XREF: sub_135C0+62D↑j
                 jmp     loc_13FE2
 ; ---------------------------------------------------------------------------
 
-loc_13C1F:                              ; CODE XREF: sub_135C0+609↑j
+loc_13C1F:                              ; CODE XREF: animate_tiles+609↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     al, [bx+54F1h]
@@ -9215,19 +9215,19 @@ loc_13C1F:                              ; CODE XREF: sub_135C0+609↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13C34:                              ; CODE XREF: sub_135C0+4FF↑j
+loc_13C34:                              ; CODE XREF: animate_tiles+4FF↑j
                 cmp     [bp+var_6], 11Eh
                 jz      short loc_13C3E
                 jmp     loc_13DC3
 ; ---------------------------------------------------------------------------
 
-loc_13C3E:                              ; CODE XREF: sub_135C0+679↑j
+loc_13C3E:                              ; CODE XREF: animate_tiles+679↑j
                 test    di, 2
                 jnz     short loc_13C47
                 jmp     loc_13DC3
 ; ---------------------------------------------------------------------------
 
-loc_13C47:                              ; CODE XREF: sub_135C0+682↑j
+loc_13C47:                              ; CODE XREF: animate_tiles+682↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     byte ptr [bx+54F1h], 0
@@ -9235,20 +9235,20 @@ loc_13C47:                              ; CODE XREF: sub_135C0+682↑j
                 jmp     loc_13DAE
 ; ---------------------------------------------------------------------------
 
-loc_13C55:                              ; CODE XREF: sub_135C0+690↑j
+loc_13C55:                              ; CODE XREF: animate_tiles+690↑j
                 mov     word_407A5, 1
                 cmp     di, 0Fh
                 jz      short loc_13C63
                 jmp     loc_13D01
 ; ---------------------------------------------------------------------------
 
-loc_13C63:                              ; CODE XREF: sub_135C0+69E↑j
+loc_13C63:                              ; CODE XREF: animate_tiles+69E↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_13C6C
                 jmp     loc_13DA2
 ; ---------------------------------------------------------------------------
 
-loc_13C6C:                              ; CODE XREF: sub_135C0+6A7↑j
+loc_13C6C:                              ; CODE XREF: animate_tiles+6A7↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -9310,7 +9310,7 @@ loc_13C6C:                              ; CODE XREF: sub_135C0+6A7↑j
                 jmp     loc_13DA2
 ; ---------------------------------------------------------------------------
 
-loc_13D01:                              ; CODE XREF: sub_135C0+6A0↑j
+loc_13D01:                              ; CODE XREF: animate_tiles+6A0↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -9379,15 +9379,15 @@ loc_13D01:                              ; CODE XREF: sub_135C0+6A0↑j
                 pop     ax
                 mov     [bx-6306h], ax
 
-loc_13DA2:                              ; CODE XREF: sub_135C0+6A9↑j
-                                        ; sub_135C0+73E↑j
+loc_13DA2:                              ; CODE XREF: animate_tiles+6A9↑j
+                                        ; animate_tiles+73E↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     byte ptr [bx+54F1h], 5
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13DAE:                              ; CODE XREF: sub_135C0+692↑j
+loc_13DAE:                              ; CODE XREF: animate_tiles+692↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     al, [bx+54F1h]
@@ -9398,14 +9398,14 @@ loc_13DAE:                              ; CODE XREF: sub_135C0+692↑j
                 jmp     loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13DC3:                              ; CODE XREF: sub_135C0+67B↑j
-                                        ; sub_135C0+684↑j
+loc_13DC3:                              ; CODE XREF: animate_tiles+67B↑j
+                                        ; animate_tiles+684↑j
                 cmp     [bp+var_6], 11Fh
                 jz      short loc_13DCD
                 jmp     loc_13F9D
 ; ---------------------------------------------------------------------------
 
-loc_13DCD:                              ; CODE XREF: sub_135C0+808↑j
+loc_13DCD:                              ; CODE XREF: animate_tiles+808↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     byte ptr [bx+54F1h], 0
@@ -9413,14 +9413,14 @@ loc_13DCD:                              ; CODE XREF: sub_135C0+808↑j
                 jmp     loc_13F89
 ; ---------------------------------------------------------------------------
 
-loc_13DDB:                              ; CODE XREF: sub_135C0+816↑j
+loc_13DDB:                              ; CODE XREF: animate_tiles+816↑j
                 mov     word_407A5, 1
                 cmp     di, 0Bh
                 jg      short loc_13DE9
                 jmp     loc_13EB9
 ; ---------------------------------------------------------------------------
 
-loc_13DE9:                              ; CODE XREF: sub_135C0+824↑j
+loc_13DE9:                              ; CODE XREF: animate_tiles+824↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 0Fh
@@ -9431,7 +9431,7 @@ loc_13DE9:                              ; CODE XREF: sub_135C0+824↑j
                 jmp     loc_13E84
 ; ---------------------------------------------------------------------------
 
-loc_13DFC:                              ; CODE XREF: sub_135C0+837↑j
+loc_13DFC:                              ; CODE XREF: animate_tiles+837↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -9487,8 +9487,8 @@ loc_13DFC:                              ; CODE XREF: sub_135C0+837↑j
                 jmp     loc_13F7E
 ; ---------------------------------------------------------------------------
 
-loc_13E84:                              ; CODE XREF: sub_135C0+839↑j
-                                        ; sub_135C0+86F↑j
+loc_13E84:                              ; CODE XREF: animate_tiles+839↑j
+                                        ; animate_tiles+86F↑j
                 cmp     di, 0Fh
                 jnz     short loc_13E9A
                 mov     bx, si
@@ -9499,7 +9499,7 @@ loc_13E84:                              ; CODE XREF: sub_135C0+839↑j
                 jmp     loc_13F76
 ; ---------------------------------------------------------------------------
 
-loc_13E9A:                              ; CODE XREF: sub_135C0+8C7↑j
+loc_13E9A:                              ; CODE XREF: animate_tiles+8C7↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
@@ -9515,7 +9515,7 @@ loc_13E9A:                              ; CODE XREF: sub_135C0+8C7↑j
                 jmp     loc_13F7E
 ; ---------------------------------------------------------------------------
 
-loc_13EB9:                              ; CODE XREF: sub_135C0+826↑j
+loc_13EB9:                              ; CODE XREF: animate_tiles+826↑j
                 cmp     di, 0Bh
                 jnz     short loc_13F22
                 mov     bx, si
@@ -9530,7 +9530,7 @@ loc_13EB9:                              ; CODE XREF: sub_135C0+826↑j
                 jmp     short loc_13F40
 ; ---------------------------------------------------------------------------
 
-loc_13ED9:                              ; CODE XREF: sub_135C0+907↑j
+loc_13ED9:                              ; CODE XREF: animate_tiles+907↑j
                 push    si
                 mov     ax, si
                 mov     dx, 3
@@ -9562,7 +9562,7 @@ loc_13ED9:                              ; CODE XREF: sub_135C0+907↑j
                 jmp     short loc_13F7E
 ; ---------------------------------------------------------------------------
 
-loc_13F22:                              ; CODE XREF: sub_135C0+8FC↑j
+loc_13F22:                              ; CODE XREF: animate_tiles+8FC↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 0Fh
@@ -9576,7 +9576,7 @@ loc_13F22:                              ; CODE XREF: sub_135C0+8FC↑j
                 and     ax, 3FFh
                 add     ax, 2C00h
 
-loc_13F40:                              ; CODE XREF: sub_135C0+917↑j
+loc_13F40:                              ; CODE XREF: animate_tiles+917↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     [bx-6306h], ax
@@ -9586,7 +9586,7 @@ loc_13F40:                              ; CODE XREF: sub_135C0+917↑j
                 jmp     short loc_13F7E
 ; ---------------------------------------------------------------------------
 
-loc_13F53:                              ; CODE XREF: sub_135C0+970↑j
+loc_13F53:                              ; CODE XREF: animate_tiles+970↑j
                 cmp     di, 3
                 jnz     short loc_13F68
                 mov     bx, si
@@ -9597,28 +9597,28 @@ loc_13F53:                              ; CODE XREF: sub_135C0+970↑j
                 jmp     short loc_13F76
 ; ---------------------------------------------------------------------------
 
-loc_13F68:                              ; CODE XREF: sub_135C0+996↑j
+loc_13F68:                              ; CODE XREF: animate_tiles+996↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-6306h]
                 and     ax, 3FFh
                 add     ax, 0C00h
 
-loc_13F76:                              ; CODE XREF: sub_135C0+8D7↑j
-                                        ; sub_135C0+9A6↑j
+loc_13F76:                              ; CODE XREF: animate_tiles+8D7↑j
+                                        ; animate_tiles+9A6↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     [bx-6306h], ax
 
-loc_13F7E:                              ; CODE XREF: sub_135C0+8C1↑j
-                                        ; sub_135C0+8F6↑j ...
+loc_13F7E:                              ; CODE XREF: animate_tiles+8C1↑j
+                                        ; animate_tiles+8F6↑j ...
                 mov     bx, si
                 shl     bx, 1
                 mov     byte ptr [bx+54F1h], 0Ah
                 jmp     short loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13F89:                              ; CODE XREF: sub_135C0+818↑j
+loc_13F89:                              ; CODE XREF: animate_tiles+818↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     al, [bx+54F1h]
@@ -9629,7 +9629,7 @@ loc_13F89:                              ; CODE XREF: sub_135C0+818↑j
                 jmp     short loc_13FE8
 ; ---------------------------------------------------------------------------
 
-loc_13F9D:                              ; CODE XREF: sub_135C0+80A↑j
+loc_13F9D:                              ; CODE XREF: animate_tiles+80A↑j
                 cmp     [bp+var_6], 148h
                 jnz     short loc_13FE8
                 cmp     di, 3
@@ -9658,34 +9658,34 @@ loc_13F9D:                              ; CODE XREF: sub_135C0+80A↑j
                 shl     bx, 1
                 mov     [bx-6306h], dx
 
-loc_13FE2:                              ; CODE XREF: sub_135C0+65C↑j
+loc_13FE2:                              ; CODE XREF: animate_tiles+65C↑j
                 mov     word_407A5, 1
 
-loc_13FE8:                              ; CODE XREF: sub_135C0+218↑j
-                                        ; sub_135C0+23B↑j ...
+loc_13FE8:                              ; CODE XREF: animate_tiles+218↑j
+                                        ; animate_tiles+23B↑j ...
                 inc     si
 
-loc_13FE9:                              ; CODE XREF: sub_135C0+1EE↑j
+loc_13FE9:                              ; CODE XREF: animate_tiles+1EE↑j
                 cmp     si, 100h
                 jge     short loc_13FF2
                 jmp     loc_137B1
 ; ---------------------------------------------------------------------------
 
-loc_13FF2:                              ; CODE XREF: sub_135C0+A2D↑j
+loc_13FF2:                              ; CODE XREF: animate_tiles+A2D↑j
                 mov     word_3FC66, 0
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_135C0       endp
+animate_tiles   endp
 
 ; ---------------------------------------------------------------------------
-jpt_13AE4       dw offset loc_13AE9     ; DATA XREF: sub_135C0+524↑r
+jpt_13AE4       dw offset loc_13AE9     ; DATA XREF: animate_tiles+524↑r
                 dw offset loc_13B17     ; jump table for switch statement
                 dw offset loc_13B2D
                 dw offset loc_13B5A
-jpt_1365D       dw offset loc_13662     ; DATA XREF: sub_135C0+9D↑r
+jpt_1365D       dw offset loc_13662     ; DATA XREF: animate_tiles+9D↑r
                 dw offset loc_13670     ; jump table for switch statement
                 dw offset loc_1367E
                 dw offset loc_13688
@@ -9984,7 +9984,7 @@ loc_1427B:                              ; CODE XREF: refresh_screen+A↑j
                 cmp     word_3FC68, 0
                 jz      short loc_1428E
                 push    cs
-                call    near ptr sub_135C0
+                call    near ptr animate_tiles
                 mov     ax, 1
                 push    ax
                 push    cs
@@ -13696,7 +13696,7 @@ sub_15F8B       endp
 ; Attributes: bp-based frame
 
 sub_15FFD       proc far                ; CODE XREF: sub_16C0E+C4↓P
-                                        ; sub_1834F+3A7↓P
+                                        ; scroll_put_char+3A7↓P
                                         ; DATA XREF: ...
 
 var_2           = word ptr -2
@@ -15126,7 +15126,7 @@ loc_16B55:                              ; CODE XREF: sub_16B2D+18↑j
                 jb      short loc_16B6F
                 xor     ax, ax
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
 
 loc_16B6F:                              ; CODE XREF: sub_16B2D+38↑j
                 mov     bx, word_3FE4C
@@ -16781,7 +16781,7 @@ var_2           = word ptr -2
                 jz      short loc_17829
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
 
 loc_17829:                              ; CODE XREF: sub_17811+D↑j
                 xor     si, si
@@ -18067,7 +18067,7 @@ arg_2           = word ptr  8
                 mov     word_3FE23, 0
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 xor     ax, ax
                 mov     di, ax
                 mov     si, ax
@@ -18227,7 +18227,7 @@ arg_0           = word ptr  6
                 push    si
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 mov     ax, [bp+arg_0]
                 mov     word_3FE4C, ax
                 les     bx, dword_4E76C
@@ -18238,7 +18238,7 @@ arg_0           = word ptr  6
                 mov     es:[bx+0Ah], al
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 pop     si
                 pop     bp
                 retf    2
@@ -18289,7 +18289,7 @@ loc_18313:                              ; CODE XREF: sub_182E4+25↑j
 loc_18329:                              ; CODE XREF: sub_182E4+3B↑j
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 mov     bx, word_3FE4C
                 mov     al, byte ptr [bp+arg_2]
                 mov     [bx+4], al
@@ -18297,7 +18297,7 @@ loc_18329:                              ; CODE XREF: sub_182E4+3B↑j
                 mov     [bx+5], al
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 pop     bp
                 retf    4
 sub_182E4       endp
@@ -18307,7 +18307,7 @@ sub_182E4       endp
 
 ; Attributes: bp-based frame
 
-sub_1834F       proc far                ; CODE XREF: sub_16B2D+3D↑P
+scroll_put_char proc far                ; CODE XREF: sub_16B2D+3D↑P
                                         ; sub_17811+13↑P ...
 
 var_8           = word ptr -8
@@ -18326,7 +18326,7 @@ arg_0           = word ptr  6
                 jmp     loc_18768
 ; ---------------------------------------------------------------------------
 
-loc_18361:                              ; CODE XREF: sub_1834F+D↑j
+loc_18361:                              ; CODE XREF: scroll_put_char+D↑j
                 cmp     word_3FE1B, 0
                 jz      short loc_18387
                 mov     bx, word_3FE4C
@@ -18337,13 +18337,13 @@ loc_18361:                              ; CODE XREF: sub_1834F+D↑j
                 jmp     loc_18768
 ; ---------------------------------------------------------------------------
 
-loc_1837B:                              ; CODE XREF: sub_1834F+27↑j
+loc_1837B:                              ; CODE XREF: scroll_put_char+27↑j
                 cmp     [bp+arg_0], 0
                 jl      short loc_18387
                 mov     word_3FE1B, 0
 
-loc_18387:                              ; CODE XREF: sub_1834F+17↑j
-                                        ; sub_1834F+21↑j ...
+loc_18387:                              ; CODE XREF: scroll_put_char+17↑j
+                                        ; scroll_put_char+21↑j ...
                 mov     word_425DE, 0
                 mov     bx, word_3FE4C
                 test    byte ptr [bx+8], 4
@@ -18355,14 +18355,14 @@ loc_18387:                              ; CODE XREF: sub_1834F+17↑j
                 pop     cx
                 mov     [bp+arg_0], ax
 
-loc_183AA:                              ; CODE XREF: sub_1834F+46↑j
-                                        ; sub_1834F+4D↑j
+loc_183AA:                              ; CODE XREF: scroll_put_char+46↑j
+                                        ; scroll_put_char+4D↑j
                 mov     byte_3FE0A, 0
                 cmp     [bp+arg_0], 0
                 jnz     short loc_183BA
                 mov     [bp+arg_0], 0Ah
 
-loc_183BA:                              ; CODE XREF: sub_1834F+64↑j
+loc_183BA:                              ; CODE XREF: scroll_put_char+64↑j
                 mov     bx, word_3FE4C
                 test    byte ptr [bx+8], 8
                 jz      short loc_183CF
@@ -18370,8 +18370,8 @@ loc_183BA:                              ; CODE XREF: sub_1834F+64↑j
                 jle     short loc_183CF
                 or      [bp+arg_0], 80h
 
-loc_183CF:                              ; CODE XREF: sub_1834F+73↑j
-                                        ; sub_1834F+79↑j
+loc_183CF:                              ; CODE XREF: scroll_put_char+73↑j
+                                        ; scroll_put_char+79↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+2]
                 cmp     al, byte_3FEEE
@@ -18383,17 +18383,17 @@ loc_183CF:                              ; CODE XREF: sub_1834F+73↑j
                 jmp     loc_18717
 ; ---------------------------------------------------------------------------
 
-loc_183EB:                              ; CODE XREF: sub_1834F+8B↑j
-                                        ; sub_1834F+91↑j ...
+loc_183EB:                              ; CODE XREF: scroll_put_char+8B↑j
+                                        ; scroll_put_char+91↑j ...
                 cmp     [bp+arg_0], 0Ah
                 jz      short loc_183F7
                 cmp     [bp+arg_0], 0
                 jge     short loc_183FD
 
-loc_183F7:                              ; CODE XREF: sub_1834F+A0↑j
+loc_183F7:                              ; CODE XREF: scroll_put_char+A0↑j
                 mov     word_3FE0F, 0
 
-loc_183FD:                              ; CODE XREF: sub_1834F+A6↑j
+loc_183FD:                              ; CODE XREF: scroll_put_char+A6↑j
                 cmp     word_4B116, 0
                 jz      short loc_18418
                 cmp     [bp+arg_0], 0
@@ -18403,27 +18403,27 @@ loc_183FD:                              ; CODE XREF: sub_1834F+A6↑j
                 jz      short loc_18418
                 dec     word_4B116
 
-loc_18418:                              ; CODE XREF: sub_1834F+B3↑j
-                                        ; sub_1834F+B9↑j ...
+loc_18418:                              ; CODE XREF: scroll_put_char+B3↑j
+                                        ; scroll_put_char+B9↑j ...
                 mov     bx, word_3FE4C
                 test    byte ptr [bx+8], 10h
                 jnz     short loc_18425
                 jmp     loc_184C4
 ; ---------------------------------------------------------------------------
 
-loc_18425:                              ; CODE XREF: sub_1834F+D1↑j
+loc_18425:                              ; CODE XREF: scroll_put_char+D1↑j
                 cmp     word_4B116, 0
                 jz      short loc_1842F
                 jmp     loc_184C4
 ; ---------------------------------------------------------------------------
 
-loc_1842F:                              ; CODE XREF: sub_1834F+DB↑j
+loc_1842F:                              ; CODE XREF: scroll_put_char+DB↑j
                 cmp     [bp+arg_0], 0
                 jge     short loc_18438
                 jmp     loc_184C4
 ; ---------------------------------------------------------------------------
 
-loc_18438:                              ; CODE XREF: sub_1834F+E4↑j
+loc_18438:                              ; CODE XREF: scroll_put_char+E4↑j
                 mov     al, [bx+2]
                 mov     ah, 0
                 sar     ax, 1
@@ -18439,7 +18439,7 @@ loc_18438:                              ; CODE XREF: sub_1834F+E4↑j
                 mov     word_3FE21, 0
                 mov     word_3FE41, 1
 
-loc_18460:                              ; CODE XREF: sub_1834F+129↓j
+loc_18460:                              ; CODE XREF: scroll_put_char+129↓j
                 push    cs
                 call    near ptr cursor_prompt
                 mov     di, ax
@@ -18452,8 +18452,8 @@ loc_18460:                              ; CODE XREF: sub_1834F+129↓j
                 cmp     ax, 8Fh
                 jnz     short loc_18460
 
-loc_1847A:                              ; CODE XREF: sub_1834F+11A↑j
-                                        ; sub_1834F+11F↑j ...
+loc_1847A:                              ; CODE XREF: scroll_put_char+11A↑j
+                                        ; scroll_put_char+11F↑j ...
                 mov     word_3FE41, 5
                 mov     word_3FE21, 1
                 mov     word_425DE, 0
@@ -18461,7 +18461,7 @@ loc_1847A:                              ; CODE XREF: sub_1834F+11A↑j
                 jmp     short loc_184AD
 ; ---------------------------------------------------------------------------
 
-loc_18493:                              ; CODE XREF: sub_1834F+16A↓j
+loc_18493:                              ; CODE XREF: scroll_put_char+16A↓j
                 mov     ax, 20h ; ' '
                 push    ax
                 mov     bx, word_3FE4C
@@ -18474,7 +18474,7 @@ loc_18493:                              ; CODE XREF: sub_1834F+16A↓j
                 call    off_3FE39
                 inc     [bp+var_2]
 
-loc_184AD:                              ; CODE XREF: sub_1834F+142↑j
+loc_184AD:                              ; CODE XREF: scroll_put_char+142↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+2]
                 mov     ah, 0
@@ -18485,8 +18485,8 @@ loc_184AD:                              ; CODE XREF: sub_1834F+142↑j
                 dec     ax
                 mov     word_4B116, ax
 
-loc_184C4:                              ; CODE XREF: sub_1834F+D3↑j
-                                        ; sub_1834F+DD↑j ...
+loc_184C4:                              ; CODE XREF: scroll_put_char+D3↑j
+                                        ; scroll_put_char+DD↑j ...
                 mov     al, byte_3FEEE
                 mov     ah, 0
                 mov     [bp+var_4], ax
@@ -18504,10 +18504,10 @@ loc_184C4:                              ; CODE XREF: sub_1834F+D3↑j
                 jmp     short loc_184F2
 ; ---------------------------------------------------------------------------
 
-loc_184EF:                              ; CODE XREF: sub_1834F+19A↑j
+loc_184EF:                              ; CODE XREF: scroll_put_char+19A↑j
                 mov     al, byte ptr [bp+arg_0]
 
-loc_184F2:                              ; CODE XREF: sub_1834F+19E↑j
+loc_184F2:                              ; CODE XREF: scroll_put_char+19E↑j
                 mov     dl, byte_3FEEE
                 mov     dh, 0
                 mov     bx, dx
@@ -18521,10 +18521,10 @@ loc_184F2:                              ; CODE XREF: sub_1834F+19E↑j
                 jmp     short loc_18516
 ; ---------------------------------------------------------------------------
 
-loc_18513:                              ; CODE XREF: sub_1834F+1DF↓j
+loc_18513:                              ; CODE XREF: scroll_put_char+1DF↓j
                 dec     [bp+var_4]
 
-loc_18516:                              ; CODE XREF: sub_1834F+1C2↑j
+loc_18516:                              ; CODE XREF: scroll_put_char+1C2↑j
                 mov     bx, [bp+var_4]
                 cmp     byte ptr [bx-4A6Dh], 20h ; ' '
                 jz      short loc_18530
@@ -18535,16 +18535,16 @@ loc_18516:                              ; CODE XREF: sub_1834F+1C2↑j
                 cmp     ax, bx
                 jl      short loc_18513
 
-loc_18530:                              ; CODE XREF: sub_1834F+1CF↑j
-                                        ; sub_1834F+1D6↑j
+loc_18530:                              ; CODE XREF: scroll_put_char+1CF↑j
+                                        ; scroll_put_char+1D6↑j
                 cmp     [bp+var_4], 0
                 jnz     short loc_1853E
                 mov     al, byte_3FEEE
                 mov     ah, 0
                 mov     [bp+var_4], ax
 
-loc_1853E:                              ; CODE XREF: sub_1834F+185↑j
-                                        ; sub_1834F+18E↑j ...
+loc_1853E:                              ; CODE XREF: scroll_put_char+185↑j
+                                        ; scroll_put_char+18E↑j ...
                 mov     bx, word_3FE4C
                 mov     al, [bx+1]
                 mov     ah, 0
@@ -18560,7 +18560,7 @@ loc_1853E:                              ; CODE XREF: sub_1834F+185↑j
                 jmp     short loc_1857A
 ; ---------------------------------------------------------------------------
 
-loc_18560:                              ; CODE XREF: sub_1834F+244↓j
+loc_18560:                              ; CODE XREF: scroll_put_char+244↓j
                 mov     ax, 20h ; ' '
                 push    ax
                 mov     bx, word_3FE4C
@@ -18573,7 +18573,7 @@ loc_18560:                              ; CODE XREF: sub_1834F+244↓j
                 call    off_3FE39
                 inc     [bp+var_2]
 
-loc_1857A:                              ; CODE XREF: sub_1834F+20F↑j
+loc_1857A:                              ; CODE XREF: scroll_put_char+20F↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+2]
                 mov     ah, 0
@@ -18585,7 +18585,7 @@ loc_1857A:                              ; CODE XREF: sub_1834F+20F↑j
                 cmp     dx, [bp+var_2]
                 jg      short loc_18560
 
-loc_18595:                              ; CODE XREF: sub_1834F+205↑j
+loc_18595:                              ; CODE XREF: scroll_put_char+205↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+6]
                 mov     ah, 0
@@ -18596,7 +18596,7 @@ loc_18595:                              ; CODE XREF: sub_1834F+205↑j
                 jmp     short loc_185D9
 ; ---------------------------------------------------------------------------
 
-loc_185AB:                              ; CODE XREF: sub_1834F+290↓j
+loc_185AB:                              ; CODE XREF: scroll_put_char+290↓j
                 mov     bx, [bp+var_2]
                 mov     al, [bx-4A44h]
                 mov     bx, word_3FE4C
@@ -18615,7 +18615,7 @@ loc_185AB:                              ; CODE XREF: sub_1834F+290↓j
                 call    off_3FE39
                 inc     [bp+var_2]
 
-loc_185D9:                              ; CODE XREF: sub_1834F+25A↑j
+loc_185D9:                              ; CODE XREF: scroll_put_char+25A↑j
                 mov     ax, [bp+var_2]
                 cmp     ax, [bp+var_4]
                 jl      short loc_185AB
@@ -18629,7 +18629,7 @@ loc_185D9:                              ; CODE XREF: sub_1834F+25A↑j
                 mov     al, byte ptr [bp+var_4]
                 mov     [bx+4], al
 
-loc_185FB:                              ; CODE XREF: sub_1834F+2A4↑j
+loc_185FB:                              ; CODE XREF: scroll_put_char+2A4↑j
                 mov     bx, word_3FE4C
                 test    byte ptr [bx+8], 1
                 jz      short loc_1866D
@@ -18643,13 +18643,13 @@ loc_185FB:                              ; CODE XREF: sub_1834F+2A4↑j
                 jnz     short loc_18621
                 inc     [bp+var_4]
 
-loc_18621:                              ; CODE XREF: sub_1834F+2CD↑j
+loc_18621:                              ; CODE XREF: scroll_put_char+2CD↑j
                 mov     ax, [bp+var_4]
                 mov     [bp+var_2], ax
                 jmp     short loc_18648
 ; ---------------------------------------------------------------------------
 
-loc_18629:                              ; CODE XREF: sub_1834F+301↓j
+loc_18629:                              ; CODE XREF: scroll_put_char+301↓j
                 mov     bx, [bp+var_2]
                 mov     al, [bx-4A6Dh]
                 sub     bx, [bp+var_4]
@@ -18660,7 +18660,7 @@ loc_18629:                              ; CODE XREF: sub_1834F+301↓j
                 mov     [bx-4A44h], al
                 inc     [bp+var_2]
 
-loc_18648:                              ; CODE XREF: sub_1834F+2D8↑j
+loc_18648:                              ; CODE XREF: scroll_put_char+2D8↑j
                 mov     al, byte_3FEEE
                 mov     ah, 0
                 cmp     ax, [bp+var_2]
@@ -18675,8 +18675,8 @@ loc_18648:                              ; CODE XREF: sub_1834F+2D8↑j
                 jmp     short loc_186AC
 ; ---------------------------------------------------------------------------
 
-loc_1866D:                              ; CODE XREF: sub_1834F+2B4↑j
-                                        ; sub_1834F+2BD↑j ...
+loc_1866D:                              ; CODE XREF: scroll_put_char+2B4↑j
+                                        ; scroll_put_char+2BD↑j ...
                 cmp     [bp+arg_0], 0
                 jl      short loc_186AC
                 mov     al, 0
@@ -18699,8 +18699,8 @@ loc_1866D:                              ; CODE XREF: sub_1834F+2B4↑j
                 mov     [bx-4A6Dh], dl
                 inc     byte_3FEEE
 
-loc_186AC:                              ; CODE XREF: sub_1834F+315↑j
-                                        ; sub_1834F+31C↑j ...
+loc_186AC:                              ; CODE XREF: scroll_put_char+315↑j
+                                        ; scroll_put_char+31C↑j ...
                 cmp     [bp+arg_0], 0
                 jl      short loc_18702
                 mov     bx, word_3FE4C
@@ -18716,7 +18716,7 @@ loc_186AC:                              ; CODE XREF: sub_1834F+315↑j
                 jmp     loc_18757
 ; ---------------------------------------------------------------------------
 
-loc_186CF:                              ; CODE XREF: sub_1834F+378↑j
+loc_186CF:                              ; CODE XREF: scroll_put_char+378↑j
                 mov     bx, word_3FE4C
                 test    byte ptr [bx+8], 20h
                 jz      short loc_18757
@@ -18738,7 +18738,7 @@ loc_186CF:                              ; CODE XREF: sub_1834F+378↑j
                 jmp     short loc_18757
 ; ---------------------------------------------------------------------------
 
-loc_18702:                              ; CODE XREF: sub_1834F+361↑j
+loc_18702:                              ; CODE XREF: scroll_put_char+361↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+4]
                 mov     byte_3FEEE, al
@@ -18747,7 +18747,7 @@ loc_18702:                              ; CODE XREF: sub_1834F+361↑j
                 jmp     short loc_18757
 ; ---------------------------------------------------------------------------
 
-loc_18717:                              ; CODE XREF: sub_1834F+99↑j
+loc_18717:                              ; CODE XREF: scroll_put_char+99↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+8]
                 mov     ah, 0
@@ -18758,8 +18758,8 @@ loc_18717:                              ; CODE XREF: sub_1834F+99↑j
                 cmp     byte_3FEF0, 0
                 jz      short loc_18757
 
-loc_18732:                              ; CODE XREF: sub_1834F+3D4↑j
-                                        ; sub_1834F+3DA↑j
+loc_18732:                              ; CODE XREF: scroll_put_char+3D4↑j
+                                        ; scroll_put_char+3DA↑j
                 mov     bx, word_3FE4C
                 mov     al, [bx+6]
                 mov     dl, byte_3FEEE
@@ -18773,23 +18773,23 @@ loc_18732:                              ; CODE XREF: sub_1834F+3D4↑j
                 mov     [bx-4A6Dh], dl
                 inc     byte_3FEEE
 
-loc_18757:                              ; CODE XREF: sub_1834F+37D↑j
-                                        ; sub_1834F+388↑j ...
+loc_18757:                              ; CODE XREF: scroll_put_char+37D↑j
+                                        ; scroll_put_char+388↑j ...
                 cmp     [bp+arg_0], 20h ; ' '
                 jz      short loc_18762
                 mov     byte_3FEF0, 1
 
-loc_18762:                              ; CODE XREF: sub_1834F+40C↑j
+loc_18762:                              ; CODE XREF: scroll_put_char+40C↑j
                 mov     word_425DE, 1
 
-loc_18768:                              ; CODE XREF: sub_1834F+F↑j
-                                        ; sub_1834F+29↑j
+loc_18768:                              ; CODE XREF: scroll_put_char+F↑j
+                                        ; scroll_put_char+29↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_1834F       endp
+scroll_put_char endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -18811,7 +18811,7 @@ arg_2           = word ptr  8
 loc_18778:                              ; CODE XREF: sub_18770+13↓j
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
                 inc     si
 
 loc_18780:                              ; CODE XREF: sub_18770+6↑j
@@ -18843,7 +18843,7 @@ loc_1878F:                              ; CODE XREF: sub_1878A+1C↓j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
 
 loc_1879F:                              ; CODE XREF: sub_1878A+3↑j
                 les     bx, [bp+arg_0]
@@ -19016,7 +19016,7 @@ loc_18884:                              ; CODE XREF: sub_18858+24↑j
                 mov     ax, 0FFFFh
                 push    ax
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
                 mov     word_3FE41, 1
                 push    cs
                 call    near ptr cursor_prompt
@@ -19162,7 +19162,7 @@ loc_18994:                              ; CODE XREF: sub_18858+130↑j
                                         ; sub_18858+137↑j
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
                 mov     bx, [bp+arg_0]
                 mov     al, [bx+2F67h]
                 mov     ah, 0
@@ -19189,7 +19189,7 @@ loc_189CC:                              ; CODE XREF: sub_18858+168↑j
                                         ; sub_18858+16F↑j
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
                 mov     bx, [bp+arg_0]
                 mov     al, [bx+2F67h]
                 mov     ah, 0
@@ -19214,7 +19214,7 @@ loc_189FD:                              ; CODE XREF: sub_18858+198↑j
 loc_18A03:                              ; CODE XREF: sub_18858+1A3↑j
                 push    ax
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
 
 loc_18A08:                              ; CODE XREF: sub_18858+E3↑j
                 mov     byte_3FEF1, 0
@@ -19245,7 +19245,7 @@ loc_18A32:                              ; CODE XREF: sub_18858+1C7↑j
 loc_18A43:                              ; CODE XREF: sub_18858+1DF↑j
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
                 jmp     short loc_18A53
 ; ---------------------------------------------------------------------------
 
@@ -19253,7 +19253,7 @@ loc_18A4C:                              ; CODE XREF: sub_18858+72↑j
                                         ; sub_18858+1D8↑j
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
 
 loc_18A53:                              ; CODE XREF: sub_18858+F↑j
                                         ; sub_18858+36↑j ...
@@ -19562,7 +19562,7 @@ loc_18C4B:                              ; CODE XREF: print_string+CE↑j
                 mov     [bp+var_8], 0
                 push    [bp+var_C]
                 push    cs
-                call    near ptr sub_1834F
+                call    near ptr scroll_put_char
 
 loc_18C56:                              ; CODE XREF: print_string+FB↑j
                                         ; print_string+17C↑j ...
@@ -23787,7 +23787,7 @@ object_next_at  endp
 
 ; Attributes: bp-based frame
 
-object_first_at proc far                ; CODE XREF: sub_135C0+867↑P
+object_first_at proc far                ; CODE XREF: animate_tiles+867↑P
                                         ; hazards_actors_in_view+108↑P ...
 
 arg_0           = word ptr  6
@@ -23899,8 +23899,8 @@ actor_in_view   endp
 
 ; Attributes: bp-based frame
 
-find_object_on_square proc far          ; CODE XREF: sub_135C0+6EF↑P
-                                        ; sub_135C0+730↑P ...
+find_object_on_square proc far          ; CODE XREF: animate_tiles+6EF↑P
+                                        ; animate_tiles+730↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -24486,7 +24486,7 @@ sub_1AF6C       endp
 
 ; Attributes: bp-based frame
 
-sub_1B015       proc far                ; CODE XREF: sub_135C0+83↑P
+sub_1B015       proc far                ; CODE XREF: animate_tiles+83↑P
                                         ; climb_between_levels+92↑P ...
 
 arg_0           = word ptr  6
@@ -27075,8 +27075,8 @@ sub_1C1F5       endp
 
 ; Attributes: bp-based frame
 
-put_object_at   proc far                ; CODE XREF: sub_135C0+5F5↑P
-                                        ; sub_135C0+8BC↑P ...
+put_object_at   proc far                ; CODE XREF: animate_tiles+5F5↑P
+                                        ; animate_tiles+8BC↑P ...
 
 var_E           = word ptr -0Eh
 var_C           = word ptr -0Ch
@@ -33076,7 +33076,7 @@ sub_1EC93       endp
 
 ; Attributes: bp-based frame
 
-sub_1ECD1       proc far                ; CODE XREF: sub_135C0+1A6↑P
+sub_1ECD1       proc far                ; CODE XREF: animate_tiles+1A6↑P
                                         ; climb_between_levels+D3↑P ...
 
 var_A           = word ptr -0Ah
@@ -42365,7 +42365,7 @@ sub_232B6       endp
 
 ; Attributes: bp-based frame
 
-can_actor_stand proc far                ; CODE XREF: sub_135C0+5E1↑P
+can_actor_stand proc far                ; CODE XREF: animate_tiles+5E1↑P
                                         ; sub_20E72+16B↑P ...
 
 var_3C          = word ptr -3Ch
@@ -57335,7 +57335,7 @@ loc_2A195:                              ; CODE XREF: hit_flash+F↑j
                 jl      short loc_2A230
                 cmp     ax, 0Bh
                 jge     short loc_2A230
-                call    sub_135C0
+                call    animate_tiles
                 cmp     word_407A5, 0
                 jz      short loc_2A1F2
                 call    refresh_view
@@ -85238,7 +85238,7 @@ loc_37065:                              ; CODE XREF: sub_3701A+1E↑j
                 pop     cx
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
 
 loc_3708A:                              ; CODE XREF: sub_3701A+59↑j
                 push    ds
@@ -92769,7 +92769,7 @@ loc_3A8DF:                              ; CODE XREF: sub_3A8A8+17D↓j
                 call    sub_182AD
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 mov     bx, word_3FE4C
                 mov     al, byte ptr word_41F38
                 mov     [bx+6], al
@@ -92784,7 +92784,7 @@ loc_3A8DF:                              ; CODE XREF: sub_3A8A8+17D↓j
                 add     sp, 6
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 mov     byte_3FE0E, 0
                 xor     si, si
                 jmp     short loc_3A975
@@ -92832,7 +92832,7 @@ loc_3A975:                              ; CODE XREF: sub_3A8A8+81↑j
                 jz      short loc_3A92B
                 mov     ax, 0Ah
                 push    ax
-                call    sub_1834F
+                call    scroll_put_char
                 push    [bp+var_6]
                 call    sub_182AD
                 mov     bx, word_3FE4C
@@ -94808,7 +94808,7 @@ sub_3B572       endp
 ; Attributes: bp-based frame
 
 random_range    proc far                ; CODE XREF: sub_12E93+2F↑P
-                                        ; sub_135C0+1B6↑P ...
+                                        ; animate_tiles+1B6↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -104978,8 +104978,8 @@ word_3FC5C      dw 0                    ; DATA XREF: file_open+22↑w
                                         ; file_close+17↑w ...
 word_3FC5E      dw 0                    ; DATA XREF: file_open+D↑w
                                         ; file_create+11↑w ...
-word_3FC60      dw 0                    ; DATA XREF: sub_135C0+D↑w
-                                        ; sub_135C0+2A↑r ...
+word_3FC60      dw 0                    ; DATA XREF: animate_tiles+D↑w
+                                        ; animate_tiles+2A↑r ...
 byte_3FC62      db 1                    ; DATA XREF: sub_14D96+4↑r
                                         ; sub_14D96:loc_14E01↑w ...
 byte_3FC63      db 0                    ; DATA XREF: hazard_square_effect+155↑w
@@ -104987,18 +104987,18 @@ byte_3FC63      db 0                    ; DATA XREF: hazard_square_effect+155↑
                 db    0
 byte_3FC65      db 0                    ; DATA XREF: sub_160A2:loc_160B2↑w
                                         ; sub_21998:loc_21A3C↑r
-word_3FC66      dw 0                    ; DATA XREF: sub_135C0:loc_13FF2↑w
+word_3FC66      dw 0                    ; DATA XREF: animate_tiles:loc_13FF2↑w
                                         ; sub_16B2D+88↑w ...
 word_3FC68      dw 1                    ; DATA XREF: refresh_screen:loc_1427B↑r
                                         ; sub_14E19+6D↑w ...
 word_3FC6A      dw 0                    ; DATA XREF: advance_time+6D↑w
                                         ; draw_map_view:loc_1DE60↑r ...
-word_3FC6C      dw 0FFFFh               ; DATA XREF: sub_135C0+1CB↑r
-                                        ; sub_135C0+1D2↑w ...
-word_3FC6E      dw 1Eh                  ; DATA XREF: sub_135C0:loc_13784↑r
-                                        ; sub_135C0:loc_137A0↑w ...
-word_3FC70      dw 0FFFFh               ; DATA XREF: sub_135C0:loc_13729↑r
-                                        ; sub_135C0+1AB↑w
+word_3FC6C      dw 0FFFFh               ; DATA XREF: animate_tiles+1CB↑r
+                                        ; animate_tiles+1D2↑w ...
+word_3FC6E      dw 1Eh                  ; DATA XREF: animate_tiles:loc_13784↑r
+                                        ; animate_tiles:loc_137A0↑w ...
+word_3FC70      dw 0FFFFh               ; DATA XREF: animate_tiles:loc_13729↑r
+                                        ; animate_tiles+1AB↑w
                 db  80h
                 db    0
                 db  40h ; @
@@ -105280,8 +105280,8 @@ byte_3FE07      db 0                    ; DATA XREF: sub_140B3+CC↑r
                 db    0
 byte_3FE09      db 0                    ; DATA XREF: sub_140B3+B0↑r
                                         ; sub_14FF5+BD↑w ...
-byte_3FE0A      db 0                    ; DATA XREF: sub_1834F+48↑r
-                                        ; sub_1834F:loc_183AA↑w ...
+byte_3FE0A      db 0                    ; DATA XREF: scroll_put_char+48↑r
+                                        ; scroll_put_char:loc_183AA↑w ...
 byte_3FE0B      db 3                    ; DATA XREF: sub_14FF5+16B↑w
                                         ; sub_17534+9E↑r ...
 byte_3FE0C      db 0                    ; DATA XREF: sub_14FF5+170↑w
@@ -105290,19 +105290,19 @@ byte_3FE0D      db 0                    ; DATA XREF: sub_17811:loc_179C5↑r
                                         ; read_line+7↑w ...
 byte_3FE0E      db 1                    ; DATA XREF: sub_12E93+671↑w
                                         ; sub_16B2D+8E↑r ...
-word_3FE0F      dw 1                    ; DATA XREF: sub_1834F:loc_183F7↑w
+word_3FE0F      dw 1                    ; DATA XREF: scroll_put_char:loc_183F7↑w
                                         ; sub_18858:loc_18916↑w ...
 word_3FE11      dw 0                    ; DATA XREF: sub_16B2D+13↑r
                                         ; sub_16B2D+22↑w ...
 word_3FE13      dw 1                    ; DATA XREF: sub_14FF5+767↑r
                                         ; sub_14FF5+76F↑w ...
-word_3FE15      dw 0                    ; DATA XREF: sub_1834F+3C0↑w
-word_3FE17      dw 1                    ; DATA XREF: sub_1834F+8↑r
+word_3FE15      dw 0                    ; DATA XREF: scroll_put_char+3C0↑w
+word_3FE17      dw 1                    ; DATA XREF: scroll_put_char+8↑r
                                         ; sub_18858+8↑r ...
 word_3FE19      dw 0FFFFh               ; DATA XREF: sub_14FF5+D4↑r
                                         ; sub_14FF5:loc_150D3↑r ...
-word_3FE1B      dw 0                    ; DATA XREF: sub_1834F:loc_18361↑r
-                                        ; sub_1834F+32↑w ...
+word_3FE1B      dw 0                    ; DATA XREF: scroll_put_char:loc_18361↑r
+                                        ; scroll_put_char+32↑w ...
 word_3FE1D      dw 1                    ; DATA XREF: sub_16B2D+61↑r
                                         ; read_line+21↑w ...
 word_3FE1F      dw 0                    ; DATA XREF: read_line+4B↑w
@@ -105311,7 +105311,7 @@ word_3FE21      dw 1                    ; DATA XREF: sub_17811+8↑r
                                         ; sub_17811:loc_179BB↑r ...
 word_3FE23      dw 1                    ; DATA XREF: sub_17811:loc_178E3↑r
                                         ; read_line+C↑w ...
-word_3FE25      dw 0                    ; DATA XREF: sub_135C0+70↑r
+word_3FE25      dw 0                    ; DATA XREF: animate_tiles+70↑r
                                         ; sub_14D96+16↑w ...
 word_3FE27      dw 0                    ; DATA XREF: sub_17811+6C↑r
                                         ; sub_17811+79↑w ...
@@ -105336,7 +105336,7 @@ byte_3FE38      db 58h                  ; DATA XREF: sub_15D66+23↑r
 off_3FE39       dd sub_15F8B            ; DATA XREF: sub_16B2D+84↑r
                                         ; sub_16B2D+CE↑r ...
 off_3FE3D       dd sub_15FFD            ; DATA XREF: sub_16C0E+C4↑r
-                                        ; sub_1834F+3A7↑r
+                                        ; scroll_put_char+3A7↑r
 word_3FE41      dw 5                    ; DATA XREF: sub_16B2D+7D↑r
                                         ; cursor_prompt+13↑r ...
                 db    0
@@ -105510,12 +105510,12 @@ word_3FEEA      dw 16Dh                 ; DATA XREF: sub_17534:loc_17566↑w
                                         ; sub_17534+5B↑w
 word_3FEEC      dw 0                    ; DATA XREF: cursor_prompt:loc_17FE8↑r
                                         ; cursor_prompt+27↑w ...
-byte_3FEEE      db 0                    ; DATA XREF: sub_1834F+87↑r
-                                        ; sub_1834F:loc_184C4↑r ...
-byte_3FEEF      db 0                    ; DATA XREF: sub_1834F+1D8↑r
-                                        ; sub_1834F+207↑r ...
-byte_3FEF0      db 1                    ; DATA XREF: sub_1834F+317↑w
-                                        ; sub_1834F+3DC↑r ...
+byte_3FEEE      db 0                    ; DATA XREF: scroll_put_char+87↑r
+                                        ; scroll_put_char:loc_184C4↑r ...
+byte_3FEEF      db 0                    ; DATA XREF: scroll_put_char+1D8↑r
+                                        ; scroll_put_char+207↑r ...
+byte_3FEF0      db 1                    ; DATA XREF: scroll_put_char+317↑w
+                                        ; scroll_put_char+3DC↑r ...
 byte_3FEF1      db 0                    ; DATA XREF: sub_18858+33↑w
                                         ; sub_18858:loc_188B4↑r ...
 aSchedule       db 'schedule',0
@@ -107701,8 +107701,8 @@ byte_407A2      db 0                    ; DATA XREF: sub_255B3+8↑w
                                         ; sub_255B3:loc_258CC↑w ...
 word_407A3      dw 0                    ; DATA XREF: sub_17368+B4↑r
                                         ; sub_255B3+44↑w ...
-word_407A5      dw 0                    ; DATA XREF: sub_135C0+2D3↑w
-                                        ; sub_135C0+31C↑w ...
+word_407A5      dw 0                    ; DATA XREF: animate_tiles+2D3↑w
+                                        ; animate_tiles+31C↑w ...
 word_407A7      dw 1                    ; DATA XREF: can_actor_stand+B82↑r
                                         ; sub_26ACD+6F↑w ...
 word_407A9      dw 0                    ; DATA XREF: can_actor_stand+AD1↑r
@@ -112113,12 +112113,12 @@ acting_member   db 0                    ; DATA XREF: sub_14E19+3↑r
                                         ; sub_14E19+10↑w ...
 light_level     db 7                    ; DATA XREF: advance_time:loc_14CF9↑r
                                         ; advance_time+5CA↑w ...
-party_x         dw 133h                 ; DATA XREF: sub_135C0:loc_13662↑r
-                                        ; sub_135C0:loc_13670↑r ...
-party_y         dw 160h                 ; DATA XREF: sub_135C0:loc_13694↑r
-                                        ; sub_135C0+252↑r ...
-party_z         dw 0                    ; DATA XREF: sub_135C0:loc_13652↑r
-                                        ; sub_135C0+212↑r ...
+party_x         dw 133h                 ; DATA XREF: animate_tiles:loc_13662↑r
+                                        ; animate_tiles:loc_13670↑r ...
+party_y         dw 160h                 ; DATA XREF: animate_tiles:loc_13694↑r
+                                        ; animate_tiles+252↑r ...
+party_z         dw 0                    ; DATA XREF: animate_tiles:loc_13652↑r
+                                        ; animate_tiles+212↑r ...
 totem_light     db 0                    ; DATA XREF: advance_time+62F↑r
                                         ; sub_22D86+44↑w
 byte_4225B      db 0                    ; DATA XREF: draw_map_view:loc_1DC6C↑r
@@ -119856,7 +119856,7 @@ dword_44062     dd 0                    ; DATA XREF: hazard_square_effect+D↑r
                 db    0
                 db    0
                 db    0
-dword_44166     dd 0                    ; DATA XREF: sub_135C0:loc_13ACC↑r
+dword_44166     dd 0                    ; DATA XREF: animate_tiles:loc_13ACC↑r
                                         ; advance_time+14D↑r ...
                 db    0
                 db    0
@@ -130064,7 +130064,7 @@ byte_46859      db 0                    ; DATA XREF: scene_control_panel+17E↑w
                 db    0
                 db    0
                 db    0
-dword_46954     dd 0                    ; DATA XREF: sub_135C0+183↑r
+dword_46954     dd 0                    ; DATA XREF: animate_tiles+183↑r
                                         ; hazards_actors_in_view+121↑r ...
 dword_46958     dd 0                    ; DATA XREF: sub_12E93+560↑w
                                         ; sub_1FE13+67↑r ...
@@ -141842,7 +141842,7 @@ byte_49756      db 0                    ; DATA XREF: sub_14E95:loc_14F15↑r
                                         ; sub_14FF5+178↑r ...
                 align 2
 word_49758      dw 0                    ; DATA XREF: seg002:loc_135B5↑r
-                                        ; sub_135C0:loc_1362A↑r ...
+                                        ; animate_tiles:loc_1362A↑r ...
                 align 4
 word_4975C      dw 0                    ; DATA XREF: avatar_dead+6B↑w
                                         ; draw_sky:loc_38F72↑r

@@ -9529,7 +9529,7 @@ loc_13C1A:                              ; CODE XREF: sub_13611+59A↑j
                 mov     word_42564, 1
                 call    sub_2588C
                 mov     word_40EA2, 1
-                call    sub_32831
+                call    load_saved_game
                 cmp     byte_41159, 0
                 jnz     short loc_13C96
                 push    ds
@@ -10404,7 +10404,7 @@ loc_1428F:                              ; CODE XREF: barge_may_go+C1↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jnz     short loc_142AB
                 jmp     short loc_14320
@@ -11015,7 +11015,7 @@ sub_14634       endp
 
 ; Attributes: bp-based frame
 
-sub_14722       proc far                ; CODE XREF: lever_power_panel+105↓P
+fill_canals     proc far                ; CODE XREF: lever_power_panel+105↓P
                                         ; lever_power_panel+140↓P ...
 
 arg_0           = word ptr  6
@@ -11034,32 +11034,32 @@ arg_0           = word ptr  6
                 jmp     short loc_1475A
 ; ---------------------------------------------------------------------------
 
-loc_14740:                              ; CODE XREF: sub_14722+3C↓j
+loc_14740:                              ; CODE XREF: fill_canals+3C↓j
                 mov     bx, si
                 shl     bx, 1
                 push    word ptr [bx-4B38h]
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_14759
                 mov     bx, si
                 shl     bx, 1
                 inc     word ptr [bx+770Eh]
 
-loc_14759:                              ; CODE XREF: sub_14722+2D↑j
+loc_14759:                              ; CODE XREF: fill_canals+2D↑j
                 inc     si
 
-loc_1475A:                              ; CODE XREF: sub_14722+1C↑j
+loc_1475A:                              ; CODE XREF: fill_canals+1C↑j
                 cmp     si, word_49772
                 jl      short loc_14740
 
-loc_14760:                              ; CODE XREF: sub_14722+10↑j
+loc_14760:                              ; CODE XREF: fill_canals+10↑j
                 cmp     [bp+arg_0], 0
                 jz      short loc_1478F
                 xor     si, si
                 jmp     short loc_14789
 ; ---------------------------------------------------------------------------
 
-loc_1476A:                              ; CODE XREF: sub_14722+6B↓j
+loc_1476A:                              ; CODE XREF: fill_canals+6B↓j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-4B38h], 1
@@ -11072,17 +11072,17 @@ loc_1476A:                              ; CODE XREF: sub_14722+6B↓j
                 shl     bx, 1
                 inc     word ptr [bx+770Eh]
 
-loc_14788:                              ; CODE XREF: sub_14722+51↑j
-                                        ; sub_14722+5C↑j
+loc_14788:                              ; CODE XREF: fill_canals+51↑j
+                                        ; fill_canals+5C↑j
                 inc     si
 
-loc_14789:                              ; CODE XREF: sub_14722+46↑j
+loc_14789:                              ; CODE XREF: fill_canals+46↑j
                 cmp     si, word_49772
                 jl      short loc_1476A
 
-loc_1478F:                              ; CODE XREF: sub_14722+9↑j
-                                        ; sub_14722+42↑j
-                call    sub_220E9
+loc_1478F:                              ; CODE XREF: fill_canals+9↑j
+                                        ; fill_canals+42↑j
+                call    animate_tiles
                 test    byte_469EC, 20h
                 jz      short loc_147A7
                 test    byte_469EC, 40h
@@ -11093,15 +11093,15 @@ loc_147A5:                              ; DATA XREF: seg061:00D6↓o
                 jmp     short loc_147A9
 ; ---------------------------------------------------------------------------
 
-loc_147A7:                              ; CODE XREF: sub_14722+77↑j
-                                        ; sub_14722+7E↑j
+loc_147A7:                              ; CODE XREF: fill_canals+77↑j
+                                        ; fill_canals+7E↑j
                 xor     ax, ax
 
-loc_147A9:                              ; CODE XREF: sub_14722:loc_147A5↑j
+loc_147A9:                              ; CODE XREF: fill_canals:loc_147A5↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_14722       endp
+fill_canals     endp
 
 seg002          ends
 
@@ -14470,7 +14470,7 @@ loc_15F3A:                              ; CODE XREF: cmd_drop+335↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_15F63
                 test    byte_469EC, 40h
@@ -16804,7 +16804,7 @@ loc_17262:                              ; CODE XREF: cmd_move+414↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_17294
                 test    byte_469EC, 40h
@@ -20582,7 +20582,7 @@ loc_18F91:                              ; CODE XREF: screen_flash+F↑j
                 jl      short loc_1902E
                 cmp     ax, 0Bh
                 jge     short loc_1902E
-                call    sub_220E9
+                call    animate_tiles
                 cmp     word_40EE1, 0
                 jz      short loc_18FF4
                 call    compute_visibility
@@ -20709,7 +20709,7 @@ loc_1909C:                              ; CODE XREF: wake_target+F↑j
                 jl      short loc_19139
                 cmp     ax, 0Bh
                 jge     short loc_19139
-                call    sub_220E9
+                call    animate_tiles
                 cmp     word_40EE1, 0
                 jz      short loc_190FF
                 call    compute_visibility
@@ -33591,7 +33591,7 @@ sub_1F372       endp
 
 ; Attributes: bp-based frame
 
-sub_1F39A       proc far                ; CODE XREF: advance_time:loc_238D9↓P
+hour_changed    proc far                ; CODE XREF: advance_time:loc_238D9↓P
                                         ; travel_to_place+46↓P ...
                 push    bp
                 mov     bp, sp
@@ -33612,11 +33612,11 @@ sub_1F39A       proc far                ; CODE XREF: advance_time:loc_238D9↓P
                 cmp     word_41130, 3
                 jnz     short loc_1F3F5
 
-loc_1F3C4:                              ; CODE XREF: sub_1F39A+21↑j
+loc_1F3C4:                              ; CODE XREF: hour_changed+21↑j
                 mov     word ptr dword_4B51A, 6
                 push    word_402D2
 
-loc_1F3CE:                              ; CODE XREF: sub_1F39A+6C↓j
+loc_1F3CE:                              ; CODE XREF: hour_changed+6C↓j
                 call    dword_4B51A
                 mov     word ptr dword_4B51A, 12h
                 mov     ax, 20h ; ' '
@@ -33632,7 +33632,7 @@ loc_1F3CE:                              ; CODE XREF: sub_1F39A+6C↓j
                 jmp     loc_1F4B7
 ; ---------------------------------------------------------------------------
 
-loc_1F3F5:                              ; CODE XREF: sub_1F39A+28↑j
+loc_1F3F5:                              ; CODE XREF: hour_changed+28↑j
                 cmp     word_41130, 0
                 jle     short loc_1F408
                 mov     word ptr dword_4B51A, 6
@@ -33640,7 +33640,7 @@ loc_1F3F5:                              ; CODE XREF: sub_1F39A+28↑j
                 jmp     short loc_1F3CE
 ; ---------------------------------------------------------------------------
 
-loc_1F408:                              ; CODE XREF: sub_1F39A+60↑j
+loc_1F408:                              ; CODE XREF: hour_changed+60↑j
                 cmp     byte_41125, 0Ch
                 jb      short loc_1F452
                 mov     word ptr dword_4B51A, 30h ; '0'
@@ -33673,7 +33673,7 @@ loc_1F408:                              ; CODE XREF: sub_1F39A+60↑j
                 jmp     short loc_1F490
 ; ---------------------------------------------------------------------------
 
-loc_1F452:                              ; CODE XREF: sub_1F39A+73↑j
+loc_1F452:                              ; CODE XREF: hour_changed+73↑j
                 mov     word ptr dword_4B51A, 30h ; '0'
                 mov     ax, 9CAEh
                 push    ax
@@ -33701,7 +33701,7 @@ loc_1F452:                              ; CODE XREF: sub_1F39A+73↑j
                 push    word_4B52E
                 mov     ax, 2
 
-loc_1F490:                              ; CODE XREF: sub_1F39A+B6↑j
+loc_1F490:                              ; CODE XREF: hour_changed+B6↑j
                 push    ax
                 call    dword_4B51A
                 mov     word ptr dword_4B51A, 45h ; 'E'
@@ -33719,14 +33719,14 @@ loc_1F490:                              ; CODE XREF: sub_1F39A+B6↑j
                 push    ax
                 call    dword_4B51A
 
-loc_1F4B7:                              ; CODE XREF: sub_1F39A+58↑j
+loc_1F4B7:                              ; CODE XREF: hour_changed+58↑j
                 push    di
                 call    sub_323C9
                 xor     si, si
                 jmp     short loc_1F4EC
 ; ---------------------------------------------------------------------------
 
-loc_1F4C1:                              ; CODE XREF: sub_1F39A+156↓j
+loc_1F4C1:                              ; CODE XREF: hour_changed+156↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -33743,18 +33743,18 @@ loc_1F4C1:                              ; CODE XREF: sub_1F39A+156↓j
                 shl     bx, 1
                 mov     [bx+770Eh], dx
 
-loc_1F4EB:                              ; CODE XREF: sub_1F39A+138↑j
+loc_1F4EB:                              ; CODE XREF: hour_changed+138↑j
                 inc     si
 
-loc_1F4EC:                              ; CODE XREF: sub_1F39A+125↑j
+loc_1F4EC:                              ; CODE XREF: hour_changed+125↑j
                 cmp     si, word_49772
                 jl      short loc_1F4C1
-                call    sub_220E9
+                call    animate_tiles
                 pop     di
                 pop     si
                 pop     bp
                 retf
-sub_1F39A       endp
+hour_changed    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -38226,7 +38226,7 @@ loc_211FA:                              ; CODE XREF: can_actor_move_to+729↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 mov     [bp+var_30], ax
                 cmp     ax, 1
                 jnz     short loc_21280
@@ -40123,7 +40123,7 @@ seg011          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_220E9       proc far                ; CODE XREF: sub_14722:loc_1478F↑P
+animate_tiles   proc far                ; CODE XREF: fill_canals:loc_1478F↑P
                                         ; screen_flash+66↑P ...
 
 var_2           = word ptr -2
@@ -40142,7 +40142,7 @@ loc_220EA:                              ; DATA XREF: seg061:011E↓o
                 jmp     short loc_22152
 ; ---------------------------------------------------------------------------
 
-loc_220FD:                              ; CODE XREF: sub_220E9+6D↓j
+loc_220FD:                              ; CODE XREF: animate_tiles+6D↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     di, [bx+770Eh]
@@ -40158,7 +40158,7 @@ loc_220FD:                              ; CODE XREF: sub_220E9+6D↓j
                 jmp     short loc_2213E
 ; ---------------------------------------------------------------------------
 
-loc_22122:                              ; CODE XREF: sub_220E9+21↑j
+loc_22122:                              ; CODE XREF: animate_tiles+21↑j
                 cmp     byte ptr [si-4372h], 2
                 jnz     short loc_2213E
                 mov     ax, word_409C0
@@ -40170,8 +40170,8 @@ loc_22122:                              ; CODE XREF: sub_220E9+21↑j
                 sar     ax, cl
                 add     di, ax
 
-loc_2213E:                              ; CODE XREF: sub_220E9+37↑j
-                                        ; sub_220E9+3E↑j
+loc_2213E:                              ; CODE XREF: animate_tiles+37↑j
+                                        ; animate_tiles+3E↑j
                 mov     word ptr dword_4B51A, 4Bh ; 'K'
                 mov     bx, si
                 shl     bx, 1
@@ -40180,7 +40180,7 @@ loc_2213E:                              ; CODE XREF: sub_220E9+37↑j
                 call    dword_4B51A
                 inc     si
 
-loc_22152:                              ; CODE XREF: sub_220E9+12↑j
+loc_22152:                              ; CODE XREF: animate_tiles+12↑j
                 cmp     si, word_49772
                 jl      short loc_220FD
                 mov     word_409C6, 0
@@ -40189,7 +40189,7 @@ loc_22152:                              ; CODE XREF: sub_220E9+12↑j
                 mov     sp, bp
                 pop     bp
                 retf
-sub_220E9       endp
+animate_tiles   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -40417,7 +40417,7 @@ loc_22316:                              ; CODE XREF: sub_22301+8↑j
                 cmp     word_409C8, 0
                 jz      short loc_22329
                 push    cs
-                call    near ptr sub_220E9
+                call    near ptr animate_tiles
                 mov     ax, 1
                 push    ax
                 push    cs
@@ -43176,7 +43176,7 @@ loc_238B2:                              ; CODE XREF: advance_time+D86↑j
                 jnz     short loc_238DE
 
 loc_238D9:                              ; CODE XREF: advance_time+DA9↑j
-                call    sub_1F39A
+                call    hour_changed
 
 loc_238DE:                              ; CODE XREF: advance_time+DB0↑j
                 mov     al, byte_409E5
@@ -47596,7 +47596,7 @@ loc_25C60:                              ; CODE XREF: travel_to_place+F↑j
                 call    sub_26CAE
                 mov     word_40EA0, 0
                 call    compute_visibility
-                call    sub_1F39A
+                call    hour_changed
                 xor     ax, ax
                 push    ax
                 call    advance_time
@@ -47935,7 +47935,7 @@ loc_25F17:                              ; CODE XREF: teleport_pad+244↑j
 loc_25F49:                              ; CODE XREF: teleport_pad+286↑j
                                         ; teleport_pad+28B↑j ...
                 call    compute_visibility
-                call    sub_1F39A
+                call    hour_changed
                 xor     ax, ax
                 push    ax
                 call    advance_time
@@ -52557,7 +52557,7 @@ loc_28119:                              ; CODE XREF: step_on_square+38↑j
 
 loc_28122:                              ; CODE XREF: step_on_square+C7↑j
                                         ; step_on_square+D0↑j ...
-                call    sub_1F39A
+                call    hour_changed
                 xor     ax, ax
                 push    ax
                 call    advance_time
@@ -63497,7 +63497,7 @@ loc_2D263:                              ; CODE XREF: move_actor_to_place+27C↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jnz     short loc_2D280
                 jmp     loc_2D416
@@ -68497,7 +68497,7 @@ sub_2F66A       endp
 
 ; Attributes: bp-based frame
 
-sub_2F6D8       proc far                ; CODE XREF: sub_32831+3C0↓P
+sub_2F6D8       proc far                ; CODE XREF: load_saved_game+3C0↓P
 
 var_2           = word ptr -2
 
@@ -74592,8 +74592,8 @@ seg019          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_322C8       proc far                ; CODE XREF: barge_may_go+D9↑P
-                                        ; sub_14722+26↑P ...
+is_canal_water_tile proc far            ; CODE XREF: barge_may_go+D9↑P
+                                        ; fill_canals+26↑P ...
 
 arg_0           = word ptr  6
 
@@ -74606,13 +74606,13 @@ arg_0           = word ptr  6
                 cmp     si, 17h
                 jg      short loc_322DE
 
-loc_322D9:                              ; CODE XREF: sub_322C8+22↓j
+loc_322D9:                              ; CODE XREF: is_canal_water_tile+22↓j
                 mov     ax, 1
                 jmp     short loc_322EE
 ; ---------------------------------------------------------------------------
 
-loc_322DE:                              ; CODE XREF: sub_322C8+A↑j
-                                        ; sub_322C8+F↑j
+loc_322DE:                              ; CODE XREF: is_canal_water_tile+A↑j
+                                        ; is_canal_water_tile+F↑j
                 cmp     si, 0C0h
                 jl      short loc_322EC
                 cmp     si, 0C3h
@@ -74620,15 +74620,15 @@ loc_322DE:                              ; CODE XREF: sub_322C8+A↑j
                 jmp     short loc_322D9
 ; ---------------------------------------------------------------------------
 
-loc_322EC:                              ; CODE XREF: sub_322C8+1A↑j
-                                        ; sub_322C8+20↑j
+loc_322EC:                              ; CODE XREF: is_canal_water_tile+1A↑j
+                                        ; is_canal_water_tile+20↑j
                 xor     ax, ax
 
-loc_322EE:                              ; CODE XREF: sub_322C8+14↑j
+loc_322EE:                              ; CODE XREF: is_canal_water_tile+14↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_322C8       endp
+is_canal_water_tile endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -75442,7 +75442,7 @@ loc_327D5:                              ; CODE XREF: sub_32796+32↑j
                 call    sub_33DAE
                 mov     byte_409C2, 1
                 mov     word_40EA2, 1
-                call    sub_32831
+                call    load_saved_game
                 mov     word_40EA2, 0
                 call    sub_2AE41
                 call    music_tick
@@ -75465,7 +75465,7 @@ sub_32796       endp
 
 ; Attributes: bp-based frame
 
-sub_32831       proc far                ; CODE XREF: sub_13611+628↑P
+load_saved_game proc far                ; CODE XREF: sub_13611+628↑P
                                         ; sub_32796+62↑P
 
 var_6           = word ptr -6
@@ -75489,30 +75489,30 @@ var_2           = word ptr -2
                 jmp     short loc_32871
 ; ---------------------------------------------------------------------------
 
-loc_32857:                              ; CODE XREF: sub_32831+44↓j
+loc_32857:                              ; CODE XREF: load_saved_game+44↓j
                 mov     bx, si
                 shl     bx, 1
                 push    word ptr [bx-4B38h]
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_32870
                 mov     bx, si
                 shl     bx, 1
                 dec     word ptr [bx+770Eh]
 
-loc_32870:                              ; CODE XREF: sub_32831+35↑j
+loc_32870:                              ; CODE XREF: load_saved_game+35↑j
                 inc     si
 
-loc_32871:                              ; CODE XREF: sub_32831+24↑j
+loc_32871:                              ; CODE XREF: load_saved_game+24↑j
                 cmp     si, word_49772
                 jl      short loc_32857
 
-loc_32877:                              ; CODE XREF: sub_32831+20↑j
+loc_32877:                              ; CODE XREF: load_saved_game+20↑j
                 xor     si, si
                 jmp     short loc_3289A
 ; ---------------------------------------------------------------------------
 
-loc_3287B:                              ; CODE XREF: sub_32831+6D↓j
+loc_3287B:                              ; CODE XREF: load_saved_game+6D↓j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-4B38h], 1
@@ -75525,18 +75525,18 @@ loc_3287B:                              ; CODE XREF: sub_32831+6D↓j
                 shl     bx, 1
                 dec     word ptr [bx+770Eh]
 
-loc_32899:                              ; CODE XREF: sub_32831+53↑j
-                                        ; sub_32831+5E↑j
+loc_32899:                              ; CODE XREF: load_saved_game+53↑j
+                                        ; load_saved_game+5E↑j
                 inc     si
 
-loc_3289A:                              ; CODE XREF: sub_32831+48↑j
+loc_3289A:                              ; CODE XREF: load_saved_game+48↑j
                 cmp     si, word_49772
                 jl      short loc_3287B
                 mov     al, byte_469EC
                 and     al, 0DFh
                 mov     byte_469EC, al
 
-loc_328A8:                              ; CODE XREF: sub_32831+19↑j
+loc_328A8:                              ; CODE XREF: load_saved_game+19↑j
                 mov     ax, 1C81h
                 push    ax
                 call    file_open
@@ -75938,7 +75938,7 @@ loc_328A8:                              ; CODE XREF: sub_32831+19↑j
                 jmp     short loc_32C21
 ; ---------------------------------------------------------------------------
 
-loc_32C10:                              ; CODE XREF: sub_32831+3CA↑j
+loc_32C10:                              ; CODE XREF: load_saved_game+3CA↑j
                 les     bx, dword_4AFB8
                 mov     ax, es:[bx+0Ch]
                 mov     cl, 0Ah
@@ -75946,7 +75946,7 @@ loc_32C10:                              ; CODE XREF: sub_32831+3CA↑j
                 shl     ax, cl
                 mov     dx, 165h
 
-loc_32C21:                              ; CODE XREF: sub_32831+3DD↑j
+loc_32C21:                              ; CODE XREF: load_saved_game+3DD↑j
                 or      dx, ax
                 les     bx, dword_4AFB8
                 mov     es:[bx+0Ch], dx
@@ -75995,7 +75995,7 @@ loc_32C21:                              ; CODE XREF: sub_32831+3DD↑j
                 jmp     loc_32DC4
 ; ---------------------------------------------------------------------------
 
-loc_32C9E:                              ; CODE XREF: sub_32831+599↓j
+loc_32C9E:                              ; CODE XREF: load_saved_game+599↓j
                 mov     al, byte_469E9
                 mov     ah, 0
                 test    ax, 4
@@ -76003,7 +76003,7 @@ loc_32C9E:                              ; CODE XREF: sub_32831+599↓j
                 jmp     loc_32D4A
 ; ---------------------------------------------------------------------------
 
-loc_32CAB:                              ; CODE XREF: sub_32831+475↑j
+loc_32CAB:                              ; CODE XREF: load_saved_game+475↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -76017,7 +76017,7 @@ loc_32CAB:                              ; CODE XREF: sub_32831+475↑j
                 cmp     ax, es:[bx+17Ah]
                 jl      short loc_32D43
 
-loc_32CD1:                              ; CODE XREF: sub_32831+48B↑j
+loc_32CD1:                              ; CODE XREF: load_saved_game+48B↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -76031,7 +76031,7 @@ loc_32CD1:                              ; CODE XREF: sub_32831+48B↑j
                 cmp     ax, es:[bx+180h]
                 jl      short loc_32D43
 
-loc_32CF7:                              ; CODE XREF: sub_32831+4B1↑j
+loc_32CF7:                              ; CODE XREF: load_saved_game+4B1↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -76045,7 +76045,7 @@ loc_32CF7:                              ; CODE XREF: sub_32831+4B1↑j
                 cmp     ax, es:[bx+362h]
                 jl      short loc_32D43
 
-loc_32D1D:                              ; CODE XREF: sub_32831+4D7↑j
+loc_32D1D:                              ; CODE XREF: load_saved_game+4D7↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -76059,18 +76059,18 @@ loc_32D1D:                              ; CODE XREF: sub_32831+4D7↑j
                 cmp     ax, es:[bx+368h]
                 jge     short loc_32D4A
 
-loc_32D43:                              ; CODE XREF: sub_32831+49E↑j
-                                        ; sub_32831+4C4↑j ...
+loc_32D43:                              ; CODE XREF: load_saved_game+49E↑j
+                                        ; load_saved_game+4C4↑j ...
                 mov     byte ptr [si-4372h], 0
                 jmp     short loc_32DC3
 ; ---------------------------------------------------------------------------
 
-loc_32D4A:                              ; CODE XREF: sub_32831+477↑j
-                                        ; sub_32831+4FD↑j ...
+loc_32D4A:                              ; CODE XREF: load_saved_game+477↑j
+                                        ; load_saved_game+4FD↑j ...
                 mov     bx, si
                 shl     bx, 1
                 push    word ptr [bx-4B38h]
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_32D78
                 mov     byte ptr [si+3240h], 0
@@ -76084,7 +76084,7 @@ loc_32D4A:                              ; CODE XREF: sub_32831+477↑j
                 jmp     short loc_32DC3
 ; ---------------------------------------------------------------------------
 
-loc_32D78:                              ; CODE XREF: sub_32831+528↑j
+loc_32D78:                              ; CODE XREF: load_saved_game+528↑j
                 mov     bx, si
                 shl     bx, 1
                 cmp     word ptr [bx-4B38h], 1
@@ -76102,8 +76102,8 @@ loc_32D78:                              ; CODE XREF: sub_32831+528↑j
                 jmp     short loc_32DC3
 ; ---------------------------------------------------------------------------
 
-loc_32DA4:                              ; CODE XREF: sub_32831+550↑j
-                                        ; sub_32831+55B↑j
+loc_32DA4:                              ; CODE XREF: load_saved_game+550↑j
+                                        ; load_saved_game+55B↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-4B38h]
@@ -76114,20 +76114,20 @@ loc_32DA4:                              ; CODE XREF: sub_32831+550↑j
                 jmp     short loc_32DC3
 ; ---------------------------------------------------------------------------
 
-loc_32DBE:                              ; CODE XREF: sub_32831+584↑j
+loc_32DBE:                              ; CODE XREF: load_saved_game+584↑j
                 mov     byte ptr [si-4372h], 1
 
-loc_32DC3:                              ; CODE XREF: sub_32831+517↑j
-                                        ; sub_32831+534↑j ...
+loc_32DC3:                              ; CODE XREF: load_saved_game+517↑j
+                                        ; load_saved_game+534↑j ...
                 inc     si
 
-loc_32DC4:                              ; CODE XREF: sub_32831+46A↑j
+loc_32DC4:                              ; CODE XREF: load_saved_game+46A↑j
                 cmp     si, word_49772
                 jge     short loc_32DCD
                 jmp     loc_32C9E
 ; ---------------------------------------------------------------------------
 
-loc_32DCD:                              ; CODE XREF: sub_32831+597↑j
+loc_32DCD:                              ; CODE XREF: load_saved_game+597↑j
                 mov     al, byte_41157
                 mov     ah, 0
                 push    ax
@@ -76150,7 +76150,7 @@ loc_32DCD:                              ; CODE XREF: sub_32831+597↑j
                 jmp     short loc_32E71
 ; ---------------------------------------------------------------------------
 
-loc_32E14:                              ; CODE XREF: sub_32831+644↓j
+loc_32E14:                              ; CODE XREF: load_saved_game+644↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76164,8 +76164,8 @@ loc_32E14:                              ; CODE XREF: sub_32831+644↓j
                 jmp     short loc_32E70
 ; ---------------------------------------------------------------------------
 
-loc_32E30:                              ; CODE XREF: sub_32831+5F1↑j
-                                        ; sub_32831+5FB↑j
+loc_32E30:                              ; CODE XREF: load_saved_game+5F1↑j
+                                        ; load_saved_game+5FB↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76177,7 +76177,7 @@ loc_32E30:                              ; CODE XREF: sub_32831+5F1↑j
                 cmp     ax, 7
                 jnz     short loc_32E70
 
-loc_32E49:                              ; CODE XREF: sub_32831+611↑j
+loc_32E49:                              ; CODE XREF: load_saved_game+611↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76193,26 +76193,26 @@ loc_32E49:                              ; CODE XREF: sub_32831+611↑j
                 jmp     short loc_32E70
 ; ---------------------------------------------------------------------------
 
-loc_32E6A:                              ; CODE XREF: sub_32831+5F6↑j
+loc_32E6A:                              ; CODE XREF: load_saved_game+5F6↑j
                 push    si
                 call    remove_creature
 
-loc_32E70:                              ; CODE XREF: sub_32831+5FD↑j
-                                        ; sub_32831+616↑j ...
+loc_32E70:                              ; CODE XREF: load_saved_game+5FD↑j
+                                        ; load_saved_game+616↑j ...
                 inc     si
 
-loc_32E71:                              ; CODE XREF: sub_32831+5E1↑j
+loc_32E71:                              ; CODE XREF: load_saved_game+5E1↑j
                 cmp     si, 0C00h
                 jl      short loc_32E14
                 jmp     loc_32F82
 ; ---------------------------------------------------------------------------
 
-loc_32E7A:                              ; CODE XREF: sub_32831+5DC↑j
+loc_32E7A:                              ; CODE XREF: load_saved_game+5DC↑j
                 mov     si, 101h
                 jmp     loc_32F79
 ; ---------------------------------------------------------------------------
 
-loc_32E80:                              ; CODE XREF: sub_32831+74E↓j
+loc_32E80:                              ; CODE XREF: load_saved_game+74E↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76226,11 +76226,11 @@ loc_32E80:                              ; CODE XREF: sub_32831+74E↓j
                 jmp     loc_32F40
 ; ---------------------------------------------------------------------------
 
-loc_32E9D:                              ; CODE XREF: sub_32831+667↑j
+loc_32E9D:                              ; CODE XREF: load_saved_game+667↑j
                 jmp     loc_32F78
 ; ---------------------------------------------------------------------------
 
-loc_32EA0:                              ; CODE XREF: sub_32831+65D↑j
+loc_32EA0:                              ; CODE XREF: load_saved_game+65D↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76242,7 +76242,7 @@ loc_32EA0:                              ; CODE XREF: sub_32831+65D↑j
                 jmp     loc_32F78
 ; ---------------------------------------------------------------------------
 
-loc_32EB9:                              ; CODE XREF: sub_32831+662↑j
+loc_32EB9:                              ; CODE XREF: load_saved_game+662↑j
                 mov     ax, 0D1h
                 push    ax
                 mov     ax, si
@@ -76269,7 +76269,7 @@ loc_32EB9:                              ; CODE XREF: sub_32831+662↑j
                 jmp     loc_32F78
 ; ---------------------------------------------------------------------------
 
-loc_32EF3:                              ; CODE XREF: sub_32831+6BD↑j
+loc_32EF3:                              ; CODE XREF: load_saved_game+6BD↑j
                 mov     ax, 4D1h
                 push    ax
                 xor     ax, ax
@@ -76303,7 +76303,7 @@ loc_32EF3:                              ; CODE XREF: sub_32831+6BD↑j
                 jmp     short loc_32F78
 ; ---------------------------------------------------------------------------
 
-loc_32F40:                              ; CODE XREF: sub_32831+669↑j
+loc_32F40:                              ; CODE XREF: load_saved_game+669↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76315,7 +76315,7 @@ loc_32F40:                              ; CODE XREF: sub_32831+669↑j
                 cmp     ax, 3
                 jnz     short loc_32F78
 
-loc_32F59:                              ; CODE XREF: sub_32831+721↑j
+loc_32F59:                              ; CODE XREF: load_saved_game+721↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -76329,18 +76329,18 @@ loc_32F59:                              ; CODE XREF: sub_32831+721↑j
                 shl     bx, 1
                 mov     [bx-633Ch], ax
 
-loc_32F78:                              ; CODE XREF: sub_32831:loc_32E9D↑j
-                                        ; sub_32831+685↑j ...
+loc_32F78:                              ; CODE XREF: load_saved_game:loc_32E9D↑j
+                                        ; load_saved_game+685↑j ...
                 inc     si
 
-loc_32F79:                              ; CODE XREF: sub_32831+64C↑j
+loc_32F79:                              ; CODE XREF: load_saved_game+64C↑j
                 cmp     si, 0C00h
                 jge     short loc_32F82
                 jmp     loc_32E80
 ; ---------------------------------------------------------------------------
 
-loc_32F82:                              ; CODE XREF: sub_32831+646↑j
-                                        ; sub_32831+74C↑j
+loc_32F82:                              ; CODE XREF: load_saved_game+646↑j
+                                        ; load_saved_game+74C↑j
                 mov     ax, word_4115A
                 and     ax, 10h
                 or      ax, 0
@@ -76353,13 +76353,13 @@ loc_32F82:                              ; CODE XREF: sub_32831+646↑j
                 jmp     short loc_32FB5
 ; ---------------------------------------------------------------------------
 
-loc_32FA3:                              ; CODE XREF: sub_32831+75A↑j
+loc_32FA3:                              ; CODE XREF: load_saved_game+75A↑j
                 mov     ax, word_402DE
                 mov     word_402CC, ax
                 mov     word_4165C, 91h
                 mov     word_41654, 0
 
-loc_32FB5:                              ; CODE XREF: sub_32831+770↑j
+loc_32FB5:                              ; CODE XREF: load_saved_game+770↑j
                 mov     word ptr dword_4B51A, 6
                 push    word_402CC
                 call    dword_4B51A
@@ -76393,7 +76393,7 @@ loc_32FB5:                              ; CODE XREF: sub_32831+770↑j
                 jmp     short loc_3301D
 ; ---------------------------------------------------------------------------
 
-loc_33002:                              ; CODE XREF: sub_32831+7EF↓j
+loc_33002:                              ; CODE XREF: load_saved_game+7EF↓j
                 mov     ax, si
                 mov     dx, 9
                 imul    dx
@@ -76405,7 +76405,7 @@ loc_33002:                              ; CODE XREF: sub_32831+7EF↓j
                 mov     [bx+7], al
                 inc     si
 
-loc_3301D:                              ; CODE XREF: sub_32831+7CF↑j
+loc_3301D:                              ; CODE XREF: load_saved_game+7CF↑j
                 cmp     si, 4
                 jl      short loc_33002
                 push    [bp+var_2]
@@ -76419,7 +76419,7 @@ loc_3301D:                              ; CODE XREF: sub_32831+7CF↑j
                 mov     sp, bp
                 pop     bp
                 retf
-sub_32831       endp
+load_saved_game endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -76444,7 +76444,7 @@ loc_33055:                              ; CODE XREF: sub_3303E+35↓j
                 mov     bx, di
                 shl     bx, 1
                 push    word ptr [bx-4B38h]
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_3306E
                 mov     bx, di
@@ -78224,7 +78224,7 @@ sub_33B2C       endp
 ; Attributes: bp-based frame
 
 sub_33DAE       proc far                ; CODE XREF: sub_32796+52↑P
-                                        ; sub_32831+5A2↑P ...
+                                        ; load_saved_game+5A2↑P ...
 
 arg_0           = byte ptr  6
 
@@ -104757,7 +104757,7 @@ byte_402C6      db 0Dh                  ; DATA XREF: sub_30773+12↑r
                                         ; draw_party_panel+173↑r
                 align 2
 word_402C8      dw 0Eh                  ; DATA XREF: sub_1E1B3:loc_1E2BC↑r
-word_402CA      dw 0                    ; DATA XREF: sub_1F39A+68↑r
+word_402CA      dw 0                    ; DATA XREF: hour_changed+68↑r
                                         ; draw_party_panel+DC↑r
 word_402CC      dw 0DCh                 ; DATA XREF: sub_149EB+A9↑r
                                         ; sub_1E1B3+10C↑w ...
@@ -104765,7 +104765,7 @@ word_402CE      dw 0                    ; DATA XREF: sub_30773+71↑r
                                         ; sub_30773+8F↑r ...
                 db    0
                 db    0
-word_402D2      dw 7                    ; DATA XREF: sub_1F39A+30↑r
+word_402D2      dw 7                    ; DATA XREF: hour_changed+30↑r
                 db    6
                 db    0
 byte_402D6      db 1                    ; DATA XREF: sub_30773+68↑r
@@ -104777,7 +104777,7 @@ byte_402DA      db 0Fh                  ; DATA XREF: sub_30773+33↑r
 byte_402DC      db 0Ch                  ; DATA XREF: sub_30773+43↑r
                 align 2
 word_402DE      dw 0DCh                 ; DATA XREF: sub_1E1B3+10F↑w
-                                        ; sub_32831:loc_32FA3↑r ...
+                                        ; load_saved_game:loc_32FA3↑r ...
                 db  30h ; 0
                 db  2Eh ; .
                 db  2Dh ; -
@@ -106445,8 +106445,8 @@ byte_40997      db 0                    ; DATA XREF: sub_21616+3E↑r
                 db    4
                 db    0
                 db 0FFh
-word_409C0      dw 0                    ; DATA XREF: sub_220E9+C↑w
-                                        ; sub_220E9+29↑r ...
+word_409C0      dw 0                    ; DATA XREF: animate_tiles+C↑w
+                                        ; animate_tiles+29↑r ...
 byte_409C2      db 1                    ; DATA XREF: sub_149EB+1B9↑w
                                         ; cmd_look+238↑w ...
 byte_409C3      db 0                    ; DATA XREF: damage_person+FA↑w
@@ -106454,7 +106454,7 @@ byte_409C3      db 0                    ; DATA XREF: damage_person+FA↑w
                 db    0
 no_save_flag    db 0                    ; DATA XREF: actor_dies+412↑w
                                         ; actor_dies:loc_19740↑w ...
-word_409C6      dw 0                    ; DATA XREF: sub_220E9+6F↑w
+word_409C6      dw 0                    ; DATA XREF: animate_tiles+6F↑w
                                         ; sub_33683+88↑w ...
 word_409C8      dw 1                    ; DATA XREF: attack_target_with_weapon+28B↑w
                                         ; attack_target_with_weapon+2CC↑w ...
@@ -108219,7 +108219,7 @@ aErrorTooManyOb db 'Error-too many objects in region!',0Ah,0
 aLookLzc        db 'look.lzc',0
 aNothing_0      db 'nothing',0
 aNothing_1      db 'Nothing',0
-byte_41122      db 0                    ; DATA XREF: sub_32831+3FA↑r
+byte_41122      db 0                    ; DATA XREF: load_saved_game+3FA↑r
                                         ; sub_3303E+7A↑w
 byte_41123      db 0                    ; DATA XREF: advance_time:loc_236CD↑r
                                         ; advance_time+BAD↑w ...
@@ -121493,7 +121493,7 @@ dword_4496A     dd 0                    ; DATA XREF: sub_2852E+21↑r
                 db    0
                 db    0
                 db    0
-word_44B6E      dw 0                    ; DATA XREF: sub_32831+A1↑r
+word_44B6E      dw 0                    ; DATA XREF: load_saved_game+A1↑r
 dword_44B70     dd 0                    ; DATA XREF: sub_13611+527↑r
                                         ; sub_13611+53E↑r ...
 word_44B74      dw 0                    ; DATA XREF: sub_12FA2+11D↑w
@@ -129195,7 +129195,7 @@ byte_46978      db 0                    ; DATA XREF: cmd_look+9B4↑r
                 db    0
 byte_4697B      db 0                    ; DATA XREF: recipe_read_text+CA↓r
                                         ; sub_5BC53+288↓r ...
-byte_4697C      db 0                    ; DATA XREF: sub_32831+3C5↑r
+byte_4697C      db 0                    ; DATA XREF: load_saved_game+3C5↑r
                                         ; lever_power_panel+1B3↓r ...
                 db    0
                 db    0
@@ -140800,8 +140800,8 @@ word_4976E      dw 0                    ; DATA XREF: sub_12FA2+ED↑w
 byte_49770      db 0                    ; DATA XREF: barge_may_go+199↑r
                                         ; sub_17ECB:loc_17F24↑r ...
                 align 2
-word_49772      dw 0                    ; DATA XREF: sub_14722:loc_1475A↑r
-                                        ; sub_14722:loc_14789↑r ...
+word_49772      dw 0                    ; DATA XREF: fill_canals:loc_1475A↑r
+                                        ; fill_canals:loc_14789↑r ...
 word_49774      dw 0                    ; DATA XREF: attack_target_with_weapon+283↑w
                                         ; attack_target_with_weapon+2C3↑w ...
 word_49776      dw 0                    ; DATA XREF: attack_target_with_weapon+2B9↑r
@@ -160909,7 +160909,7 @@ word_4E664      dw 0                    ; DATA XREF: sub_55E10+40↓w
 word_4E666      dw 0                    ; DATA XREF: sub_55E10+8D↓w
                                         ; sub_55E10+A1↓w
 word_4E668      dw 0                    ; DATA XREF: sub_55E10+48↓w
-word_4E66A      dw 0                    ; DATA XREF: sub_32831+3FF↑w
+word_4E66A      dw 0                    ; DATA XREF: load_saved_game+3FF↑w
                                         ; sub_3303E+77↑r
 word_4E66C      dw 0                    ; DATA XREF: sub_5861A+514↓w
                                         ; sub_5861A:loc_58B36↓w
@@ -165212,7 +165212,7 @@ loc_500C1:                              ; CODE XREF: sub_50007+4E↑j
                 xor     ax, ax
                 push    ax
                 call    advance_time
-                call    sub_1F39A
+                call    hour_changed
                 mov     ax, word_402DE
                 mov     word_402CC, ax
                 mov     word ptr dword_4B51A, 6
@@ -167496,7 +167496,7 @@ loc_5138F:                              ; CODE XREF: sub_5127F+20↑j
 loc_51398:                              ; CODE XREF: sub_5127F+114↑j
                 push    [bp+arg_2]
                 call    remove_creature
-                call    sub_220E9
+                call    animate_tiles
                 mov     ax, 1
                 mov     dx, 0D16Eh
                 push    ax
@@ -168191,7 +168191,7 @@ loc_518DA:                              ; CODE XREF: dream_scene_0x40+36↑j
 
 loc_518DD:                              ; CODE XREF: dream_scene_0x40+3B↑j
                 mov     word_49774, ax
-                call    sub_220E9
+                call    animate_tiles
                 call    draw_map_view
                 mov     ax, word_4112C
                 dec     ax
@@ -171550,7 +171550,7 @@ loc_5336C:                              ; CODE XREF: lever_power_panel+D5↑j
                 mov     byte_469EC, al
                 mov     ax, 1
                 push    ax
-                call    sub_14722
+                call    fill_canals
                 call    sub_3F7A7
                 jmp     loc_53454
 ; ---------------------------------------------------------------------------
@@ -171582,7 +171582,7 @@ loc_533C0:                              ; CODE XREF: lever_power_panel+12A↑j
                 mov     byte_469EC, al
                 xor     ax, ax
                 push    ax
-                call    sub_14722
+                call    fill_canals
                 call    sub_3F7AC
                 jmp     short loc_53454
 ; ---------------------------------------------------------------------------
@@ -172280,7 +172280,7 @@ var_2           = word ptr -2
                 dec     sp
                 push    si
                 push    di
-                call    sub_220E9
+                call    animate_tiles
                 cmp     byte_41125, 6
                 jb      short loc_53908
                 cmp     byte_41125, 11h
@@ -189400,7 +189400,7 @@ loc_5C26D:                              ; CODE XREF: cabinet_lenses+AB↑j
                 mov     byte_469EC, al
                 mov     ax, 1
                 push    ax
-                call    sub_14722
+                call    fill_canals
                 call    sub_3F7A7
                 mov     al, byte_4697B
                 or      al, 10h
@@ -189610,7 +189610,7 @@ loc_5C3C4:                              ; CODE XREF: recipe_cabinet_panel+D6↑j
                 mov     byte_469EC, al
                 xor     ax, ax
                 push    ax
-                call    sub_14722
+                call    fill_canals
                 call    sub_3F7AC
                 jmp     short loc_5C402
 ; ---------------------------------------------------------------------------
@@ -191663,7 +191663,7 @@ loc_5D326:                              ; CODE XREF: recipe_valve+8↑j
                 mov     byte_469EC, al
                 xor     ax, ax
                 push    ax
-                call    sub_14722
+                call    fill_canals
                 call    sub_3F7AC
                 jmp     short loc_5D353
 ; ---------------------------------------------------------------------------
@@ -193611,7 +193611,7 @@ loc_5E191:                              ; CODE XREF: recipe_bucket+88↑j
                 call    sub_263B2
                 mov     ah, 0
                 push    ax
-                call    sub_322C8
+                call    is_canal_water_tile
                 or      ax, ax
                 jz      short loc_5E1D5
 

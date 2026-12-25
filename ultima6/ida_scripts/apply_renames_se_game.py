@@ -180,6 +180,8 @@ FUNCTIONS = [
     (0x11C32, "PCMP@", '= Ultima VI 107D2 (matched by instruction signature)'),
     (0x11DEE, "SCOPY@", '= Ultima VI 10C6E (matched by instruction signature)'),
     (0x18262, "define_text_window", '= Ultima VI 17449 (matched by instruction signature)'),
+    (0x135C0, "animate_tiles", "shows the frame of every entry of ANIMDATA by the redraw counter, and Savage Empire's compass needle"),
+    (0x1834F, "scroll_put_char", 'buffers a line of the text window; a wrap moves only what is not drawn yet, at a space or after a hyphen'),
 ]
 
 # (ea, new_name, note): globals
