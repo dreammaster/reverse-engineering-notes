@@ -312,7 +312,18 @@ uint32_t Game::print_obj(uint32_t s) {
 
 uint32_t Game::wprintf(uint32_t, uint32_t s) {
 	if (getenv("SHANNARA_TRACE_PRINT")) fprintf(stderr, "wprintf %X [%s]\n", rd32(s), format(str(rd32(s)), s + 4).c_str());
-	_output.push_back(format(str(rd32(s)), s + 4));
+	std::string out;
+	if (rd32(s) == 0xF00E000Bu) {
+		// The one message the original prints without the argument for its %s (sub_62860: it shows whatever the stack holds): name the actor, as its neighbours do.
+		out = str(rd32(s));
+		std::string who;
+		const size_t at = out.find("%s");
+		if (at != std::string::npos && _text.printObj(1, (int16_t)rd16(0xCD92C), NULL, who, NULL))
+			out.replace(at, 2, who);
+	}
+	else
+		out = format(str(rd32(s)), s + 4);
+	_output.push_back(out);
 	return 0;
 }
 
