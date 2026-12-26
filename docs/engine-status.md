@@ -92,9 +92,13 @@ single and burst targeting also match (VGA, three-member party).
 The out-of-range notice, choosing Stun from the sheet, its target and the command summary, the "Heal whom?" window
 over the sheet and the item menu during a fight match too (apart from the portrait's animation frame).
 
-Combat not compared: the other skill commands, the wording of the round messages (the rolls differ; the stun lines use
-KEH's strings), experience and level-up lines, and two kinds of enemy at once. The message scroll speed is an estimate
-(250 ms a line).
+Shriek, an ordinary skill aimed at the map, two and three kinds of enemy at once and the two ending pictures the maps
+use also match. The round messages were compared as text: `fodemu`'s `text <seg:off>` prints every string passed to
+KEH's `writeStringAt` (1000:DE40), set against what `fodrun round` prints for the same lockstep fight. That found the
+affliction's own name ("has become Envenomed!"), splash hits judging a kill by the first target's hit points, and the
+farewell on a party wipe, all now as KEH.
+
+Combat not compared on screen: experience and level-up lines. The message scroll speed is an estimate (250 ms a line).
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
 writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,

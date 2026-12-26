@@ -8,7 +8,7 @@
 // commands: gfx <0-3>       (CGA, Tandy, EGA, VGA: patches the video mode byte of <savedir>/DISK1..3; before run)
 //           run <millions> | key <hex scan+ascii> | type <text> | keyrep <hex> <n> | idle on|off | log
 //           shot <png> | dump <file> | regs | peek <seg:off> <len> | poke <seg:off> <byte> | bp <seg:off> | trace <n>
-//           watch <seg:off> (print args at a routine) | finish <n> (run to a breakpoint, pressing space)
+//           watch <seg:off> (print args at a routine) | text <seg:off> (print its far string argument) | finish <n> (run to a breakpoint, pressing space)
 // Segments are those of the running program: its load module starts at 1000h. Start with FOD.EXE and press P to reach
 // KEH.EXE: FOD sets the video mode and fills video memory tables that KEH's drawing code uses.
 #include "shared/bytes.h"
@@ -57,7 +57,7 @@ struct Dos {
 	int idlePolls = 0;
 	uint64_t nextTick = 0;
 	std::set<uint32_t> breaks;
-	std::set<uint32_t> watches;
+	std::set<uint32_t> watches, texts;
 
 	Dos(const std::string &game, const std::string &save) : gameDir(game), saveDir(save) {
 		fs::create_directories(saveDir);
@@ -371,6 +371,16 @@ struct Dos {
 				std::printf("watch %04X:%04X ret=%04X args=%d,%d ax=%d var22=%d var30=%d\n", cpu.cs, cpu.ip, cpu.rw(cpu.ss, cpu.sp),
 				            int16_t(cpu.rw(cpu.ss, uint16_t(cpu.sp + 2))), int16_t(cpu.rw(cpu.ss, uint16_t(cpu.sp + 4))), int16_t(cpu.ax),
 				            int16_t(cpu.rw(cpu.ss, uint16_t(cpu.bp - 0x22))), int16_t(cpu.rw(cpu.ss, uint16_t(cpu.bp - 0x30))));
+			if (!texts.empty() && texts.count(x86::Cpu::lin(cpu.cs, cpu.ip))) {   // near entry, a far string as the first argument
+				const uint16_t off = cpu.rw(cpu.ss, uint16_t(cpu.sp + 2)), seg = cpu.rw(cpu.ss, uint16_t(cpu.sp + 4));
+				std::string t;
+				for (uint16_t i = 0; i < 200; ++i) {
+					const uint8_t ch = cpu.rb(seg, uint16_t(off + i));
+					if (!ch) break;
+					t += ch == '\r' ? std::string("\\r") : std::string(1, char(ch));
+				}
+				std::printf("text ret=%04X %s\n", cpu.rw(cpu.ss, cpu.sp), t.c_str());
+			}
 			if (!breaks.empty() && breaks.count(x86::Cpu::lin(cpu.cs, cpu.ip))) return "bp";
 		}
 		return "steps";
@@ -480,6 +490,9 @@ int main(int argc, char **argv) {
 			} else if (cmd == "bp" && one) {
 				uint16_t s, o;
 				if (parseAddr(argv[++i], s, o)) dos->breaks.insert(x86::Cpu::lin(s, o));
+			} else if (cmd == "text" && one) {
+				uint16_t s, o;
+				if (parseAddr(argv[++i], s, o)) dos->texts.insert(x86::Cpu::lin(s, o));
 			} else if (cmd == "watch" && one) {
 				uint16_t s, o;
 				if (parseAddr(argv[++i], s, o)) dos->watches.insert(x86::Cpu::lin(s, o));

@@ -267,8 +267,15 @@ void Game::showMenu(const std::string &text, bool) {
 }
 
 // ---------------------------------------------------------------- game logic
+void Game::gameOver() {
+	if (_quit) return;
+	clearWindow();
+	message("Florida bids you a fond farewell!");
+	_quit = true;
+}
+
 void Game::passTime() {
-	_w.passTime(false);
+	if (!_w.passTime(false)) { gameOver(); return; }
 	if (_w.hazard.interval > 0 && _w.timeTicks % _w.hazard.interval == 0) _vm.applyRepeatingHazard();
 }
 
@@ -450,7 +457,7 @@ void Game::startPendingFight(int monsterIndex) {
 	const unsigned speedAttr = _data.hdspct.at(0x3E8) | (_data.hdspct.at(0x3E9) << 8);
 	cb.maxSpeed = mo.raw.at(0x18 + speedAttr);
 	const Combat::Outcome o = runFight(cb, false);
-	if (o.wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
+	if (o.wiped) gameOver();
 	redraw();
 }
 
@@ -501,7 +508,7 @@ void Game::useUpAmmoFor(int slot, int itemSlot) {
 // KEH endOfTurn: time always passes; monsters then move and may attack unless the caller says otherwise.
 void Game::endOfTurn(bool skipMonsters) {
 	passTime();
-	if (!skipMonsters) moveMonstersAndCheckEncounter();
+	if (!skipMonsters && !_quit) moveMonstersAndCheckEncounter();
 }
 
 void Game::moveMonstersAndCheckEncounter() {
@@ -515,10 +522,7 @@ void Game::moveMonstersAndCheckEncounter() {
 	}
 	if (n <= 0) return;
 	const Combat::Outcome o = runFight(cb, false);
-	if (o.wiped) {
-		print("\rYour party has been defeated.\r");
-		_quit = true;
-	}
+	if (o.wiped) gameOver();
 }
 
 bool Game::askDirection(int &dx, int &dy) {
@@ -1024,7 +1028,7 @@ void Game::run() {
 		case 'E': {   // engage nearby enemies
 			Combat cb(_w, *this);
 			if (cb.buildCombatants(true) > 0) {
-					if (runFight(cb, true).wiped) { print("\rYour party has been defeated.\r"); _quit = true; }
+					if (runFight(cb, true).wiped) gameOver();
 			}
 			redraw();
 			break;

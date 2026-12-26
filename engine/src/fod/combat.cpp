@@ -312,7 +312,8 @@ int Combat::resolveAttack(const Combatant &c) {
 					}
 					else if (!(t.status() & (1u << wound))) {
 						t.status() |= uint8_t(1u << wound);
-						_h.print(t.name() + " has become afflicted!\r");
+						const char *what = reinterpret_cast<const char *>(_w.data.hdspct.data() + 0x3EE + 0x16 * size_t(wound));
+						_h.print(t.name() + " has become " + std::string(what, strnlen(what, 0x16)) + "!\r");
 					}
 				}
 			}

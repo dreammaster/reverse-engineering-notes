@@ -88,7 +88,7 @@ void Combat::multiShot(const Combatant &attack, int hp) {
 				_attackerOverride = "The blast";
 				_verb = "also pounds";
 				divisor = saved;
-				_hpPtr = &_w.party(o.index).b[0x44];
+				// KEH leaves the hit-point pointer on the first target: whether a splash "kills" is judged by that one's
 				resolveAttack(rec);
 			}
 			_attackerOverride.clear();

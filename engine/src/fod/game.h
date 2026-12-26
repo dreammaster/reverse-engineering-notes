@@ -44,7 +44,7 @@ public:
 	void redrawMap() override { redraw(); }
 	void showMenu(const std::string &text, bool npcMode) override;
 	void log(const std::string &msg) override { _log.push_back(msg); }
-	void gameOver() override { _quit = true; }
+	void gameOver() override;              // KEH checkPartyWipeAndQuit: the farewell, then quit
 	void ending(int n) override;
 	void showPortrait(int pictureId) override;
 	void showWindowPicture(int pictureId) override;
