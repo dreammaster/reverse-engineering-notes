@@ -424,7 +424,9 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			for (;;) {
 				_h.clearWindow();
 				_h.showMenu(strAt(p0), npc);
+				_h.menuFooter(npc);
 				const int k = _h.readKey();
+				if (_h.quitting()) { done = true; break; }
 				if (k >= '1' && k <= '9') { _lastKey = k - '0'; break; }
 				if (k == 0xFF && menuDepth > 1) {
 					frames.push_back({pc - 1, indexOf(size_t(p1)), cond.depth});
@@ -445,6 +447,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 						ScriptCall c2 = call;
 						c2.event = kEvHire; c2.member = cur;
 						if (run(c2).ran) { done = true; break; }
+						_h.clearWindow();   // KEH showMessage
 						_h.message("I am not interested in joining up with the likes of you");
 						_lastKey = 0xFF;
 						break;
@@ -467,7 +470,10 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 							cur = mem;
 							ScriptCall c2 = call;
 							c2.event = 2; c2.member = mem; c2.arg8 = slot;
-							if (!run(c2).ran) _h.message("That doesn't affect me!");
+							if (!run(c2).ran) {
+								_h.clearWindow();
+								_h.message("That doesn't affect me!");
+							}
 						}
 						break;
 					}
@@ -550,6 +556,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			for (bool leave = false; !leave;) {
 				_h.showMenu("What do you wish?\r\r\r1. Retrieve a member\r2. Store a member\r\rL)eave", false);
 				const int k = _h.readKey();
+				if (_h.quitting()) { done = true; break; }
 				auto &stored = w.map->storedMembers();
 				if (k == '1') {
 					if (stored.empty()) { _h.message("\rThere's no one here!"); continue; }

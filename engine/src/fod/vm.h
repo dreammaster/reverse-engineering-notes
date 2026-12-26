@@ -26,6 +26,7 @@ public:
 	virtual void print(const std::string &text) = 0;          // append text to the dialog window ('\r' = newline)
 	virtual void message(const std::string &text) = 0;        // show text and wait for space (KEH showMessage)
 	virtual int readKey() = 0;
+	virtual bool quitting() const { return false; }       // the window was closed: menus must end
 	virtual bool yesNo(const std::string &prompt) = 0;
 	virtual std::string readLine() = 0;                       // typed word (op 15)
 	virtual void sound(int /*n*/) {}
@@ -61,6 +62,7 @@ public:
 	                       bool /*untilFKey*/) { return -1; }
 	// KEH showMessageAt: an empty window with the text on its second row, gone at any key
 	virtual void notice(const std::string &text) { message(text); }
+	virtual void menuFooter(bool /*npcMode*/) {}              // the key line under a script menu (op 47)
 	virtual void clearWindow() {}   // the next menu or message starts on an empty dialog window
 	virtual void showList(const std::string & /*title*/, const std::vector<std::string> & /*items*/) {}   // then wait for a key
 	virtual int chooseUseItem(int /*member*/, int & /*slot*/) { return -1; }   // returns the member index, or -1 to cancel

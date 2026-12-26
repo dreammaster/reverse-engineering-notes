@@ -141,6 +141,10 @@ void Game::redraw() {
 			else word += c;
 		}
 		flushWord();
+		if (_footer && !low) {   // KEH writes these on the window's last row, under the menu
+			if (_footer == 2) drawText(_screen, _assets, tx, ty + 11, "H)ire A)ttack U)se");
+			drawText(_screen, _assets, tx + (_footer == 2 ? 19 : 1), ty + 11, "L)eave");
+		}
 	}
 	for (const Portrait &p : _portraits) {
 		if (!p.inWindow || !pictures) continue;
@@ -168,7 +172,7 @@ std::vector<std::string> Game::infoLines() const {
 }
 
 void Game::openDialog() {
-	if (!_dialogOpen || _dialogStale) { _dialogOpen = true; _dialogStale = false; _dialog.clear(); }
+	if (!_dialogOpen || _dialogStale) { _dialogOpen = true; _dialogStale = false; _dialog.clear(); _footer = 0; }
 }
 
 // ---------------------------------------------------------------- Host
@@ -395,19 +399,13 @@ int Game::pickMember(const std::string &title, const std::vector<std::pair<int, 
 	}
 }
 
+// KEH doScript U)se: the character sheet, where an item (or skill) to use on the NPC is picked
 int Game::chooseUseItem(int member, int &slot) {
-	Member &m = _w.party(member);
-	std::vector<std::string> names;
-	std::vector<int> slots;
-	for (int i = 0; i < m.itemCount() && i < 9; ++i) {
-		names.push_back(_w.item(m.itemId(i)).name);
-		slots.push_back(i);
-	}
-	if (names.empty()) return -1;
-	const int pick = pickFromList(m.name() + " uses:", names);
-	if (pick < 0) return -1;
-	slot = slots[size_t(pick)];
-	return member;
+	_dialogOpen = false;   // the sheet takes the whole screen
+	const int picked = characterInfo(member, false);
+	if (picked < 0) return -1;
+	slot = _w.party(picked).b[0x145];
+	return picked;
 }
 
 void Game::startPendingFight(int monsterIndex) {
@@ -422,6 +420,8 @@ void Game::startPendingFight(int monsterIndex) {
 	Combatant c;
 	c.type = 1; c.index = uint8_t(monsterIndex); c.sub = 0;
 	c.speed = uint8_t(mo.raw[0x1A] * 2);
+	c.attacks = 1;
+	c.b11 = mo.raw[0x63];
 	c.command = 0x0E;
 	c.distance = uint8_t(cb.distanceToParty(int8_t(mo.raw[0x60]), int8_t(mo.raw[0x61])));
 	cb.list.push_back(c);
@@ -455,6 +455,7 @@ void Game::runScriptChain(int script, int event, int arg8) {
 		}
 		break;
 	}
+	if (_npcMode) _dialogOpen = false;   // KEH redraws the game screen when a conversation ends
 	_npcMode = false;
 	hidePortrait();
 }

@@ -37,6 +37,8 @@ public:
 	void print(const std::string &text) override;
 	void message(const std::string &text) override;
 	int readKey() override;
+	bool quitting() const override { return _quit; }
+	void menuFooter(bool npcMode) override { _footer = npcMode ? 2 : 1; }
 	bool yesNo(const std::string &prompt) override;
 	std::string readLine() override;
 	void redrawMap() override { redraw(); }
@@ -143,6 +145,7 @@ private:
 	bool _reordering = false;
 	void rosterList(const std::string &title, const std::vector<bool> &shown);
 	int rosterPick(const std::vector<bool> &shown);
+	int _footer = 0;              // 1 "L)eave", 2 the NPC conversation keys
 	bool _dialogStale = false;     // the next text replaces what the window shows
 	bool _quit = false;
 	int _targetX[5] = {}, _targetY[5] = {};   // per-member command target cell

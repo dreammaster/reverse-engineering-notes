@@ -125,7 +125,14 @@ messages, the quit menu over it and the two "no ammo" / "empty weapon" notices m
 the weapon-on-a-cell lines ("and misses!", "it wouldn't work").
 
 Conversations and mutation events (VGA): talking to Ignatz Krebs to the end and both answers to Junior match apart from
-the portrait's animation frame; hiring and attacking from a conversation menu were not captured. The six mutation
+the portrait's animation frame.
+
+NPC conversation menus (VGA, BL Astor and Enrique Ochoa placed next to the party): the menu with its
+`H)ire A)ttack U)se  L)eave` line, both outcomes of hiring, "I am not interested...", attacking (up to the combat
+screen), using an item on the NPC (the character sheet) and leaving match apart from the clock. Script menus without
+an NPC carry `L)eave` on the same row.
+
+The six mutation
 messages, their pictures and "acting up again" match. One difference: the original leaves the top bar as it was, so a
 member who has just mutated is not highlighted there until the screen is redrawn; ours highlights the name at once.
 

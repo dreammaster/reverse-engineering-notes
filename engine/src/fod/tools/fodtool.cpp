@@ -61,13 +61,13 @@ int main(int argc, char **argv) {
 				            mapFilePrefix(n), m.width(), m.height(), m.monsters().size(), m.groups().size(),
 				            m.groundItems().size(), m.encounterPct(), m.minutesPerStep());
 			}
-		} else if (cmd == "monsters") {   // every single monster: map, index, position, attitude, range, name
+		} else if (cmd == "monsters") {   // every single monster: map, index, position, attitude, range, script, name
 			for (int n = 1; n <= 31; ++n) {
 				std::unique_ptr<Map> m;
 				try { m = std::make_unique<Map>(openSet(dir, n, "map").chunk(n - 1)); } catch (const std::exception &) { continue; }
 				for (size_t i = 0; i < m->monsters().size(); ++i) {
 					const Monster &o = m->monsters()[i];
-					std::printf("%d %zu %d %d %u %u %s\n", n, i, o.x(), o.y(), o.raw[0x5D], o.raw[0x5F], o.name().c_str());
+					std::printf("%d %zu %d %d %u %u %u %s\n", n, i, o.x(), o.y(), o.raw[0x5D], o.raw[0x5F], unsigned(o.script()), o.name().c_str());
 				}
 			}
 		} else if (cmd == "render" && argc >= 5) {
