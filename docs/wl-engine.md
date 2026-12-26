@@ -52,6 +52,12 @@ then 7 characters of 0x100 bytes (name[14], ST, IQ, LK, SP, AG, DX, CH, money[3]
 skillPoints, experience[3], level, armor, lastCon, afflictions, npc flag, refusal flags, join string, willingness, rank[25], ...,
 skills at 0x80 (30 pairs id/level), items at 0xBD (30 pairs id/quantity)).
 
+## Video modes
+
+This copy's `WL.EXE` has one graphics mode, EGA 320x200x16 (BIOS mode 0Dh). `setVideoMode` (1004E) sets mode 0Dh, or text
+mode 3 on exit; those are its only two `int 10h` calls, and the blitters write only to segment A000. There is no CGA,
+Tandy or VGA path to re-implement.
+
 ## WL.EXE code map (work in progress)
 
 * 0x10000–0x11000 low level: EGA planar blitters, title picture, mouse cursor, `setVideoMode`.

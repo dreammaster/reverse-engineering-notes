@@ -73,6 +73,7 @@ needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
 - [x] 496 of 817 functions hand-ported (34,920 of 50,603 code bytes), including
       the exploration loop, title screen, combat, mouse and headquarters promotions.
 - [x] Stack resets replaced by `RestartExploration`.
+- [x] Video modes: this copy of `WL.EXE` has EGA only (see [wl-engine.md](wl-engine.md#video-modes)).
 - [x] HQ level-up (`1B8D4`) and the small game helpers (`helpers.cpp`).
 - [ ] Remaining: the printer routine, `showView` and a few more, listed in
       [wl-remaining.md](wl-remaining.md).
