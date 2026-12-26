@@ -1708,7 +1708,7 @@ void Game::actorStatusDecay(int only) {
 				continue;
 			World::Obj &o = _world.objects[k];
 			bool ring = false; // a member wearing the ring of invisibility (0x102) keeps his invisibility
-			if (a.status[actor] & 0x80) {
+			if ((a.status[actor] & 0x80) && (o.status & 0x02)) { // (looked for only when it matters: this is done for every minute that passes)
 				std::vector<int> inv;
 				_world.inventory(actor, inv, false);
 				for (int i : inv)

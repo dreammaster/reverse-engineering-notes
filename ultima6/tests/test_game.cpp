@@ -100,8 +100,10 @@ int main() {
 			int k = w2.actorObject(a);
 			before.push_back(k >= 0 ? std::make_pair((int)w2.objects[k].x, (int)w2.objects[k].y) : std::make_pair(-1, -1));
 		}
-		for (int i = 0; i < 12 * 60; ++i)
+		for (int i = 0; i < 12 * 60; ++i) {
+			w2.actors.hp[1] = 240; // (the keys above start a fight in the throne room: an Avatar who keeps dying and being raised makes the twelve hours take minutes)
 			g2.handleKey(KEY_SPACE);
+		}
 		int moved = 0;
 		for (int a = 8; a < 0xE0; ++a) {
 			int k = w2.actorObject(a);
