@@ -120,9 +120,11 @@ Loot, ammo and roster lists (VGA) also match apart from the clock and, on the ro
 item menu; "Pick a Player:" and "Banish whom:" with "Really banish". The combat ammo list matches too.
 
 The message window beside the clock (VGA): KEH keeps its text until the next step, "Which way?" prompt or full-screen
-view, and script text goes to the pop-up window instead. The welcome message, "That has no effect.", the map-edge
-messages, the quit menu over it and the two "no ammo" / "empty weapon" notices match apart from the clock. Not captured:
-the weapon-on-a-cell lines ("and misses!", "it wouldn't work").
+view. A script's plain text (opcode 23) goes to whichever window is current: this one after a step or a weapon aimed at
+the map, the pop-up window once a menu, message or question has opened it (or in an NPC conversation). Text longer
+than the three rows pauses for a key (not seen in the game's data, so not compared). The welcome message, "That has no
+effect.", the map-edge messages, the quit menu over it, the "no ammo" / "empty weapon" notices, text from walking into
+walls and shrubs and firing a weapon at a window match apart from the clock.
 
 Conversations and mutation events (VGA): talking to Ignatz Krebs to the end and both answers to Junior match apart from
 the portrait's animation frame.

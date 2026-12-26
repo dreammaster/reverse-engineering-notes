@@ -317,8 +317,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			break;
 		case 22: if (cond.depth > 0) --cond.depth; break;
 		case 23:   // print string
-			_h.print("\r\r");
-			_h.print(strAt(p0));
+			_h.scriptPrint(strAt(p0));
 			break;
 		case 24:   // drop loot packet p0-1 at (p1, p2)
 			w.dropPacketLoot(p0 - 1, p1, p2);

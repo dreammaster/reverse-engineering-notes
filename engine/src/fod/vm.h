@@ -24,6 +24,8 @@ class Host {
 public:
 	virtual ~Host() = default;
 	virtual void print(const std::string &text) = 0;          // append text to the dialog window ('\r' = newline)
+	// op 23: KEH prints in whatever window is current, which need not be the dialog window
+	virtual void scriptPrint(const std::string &text) { print(text); }
 	virtual void message(const std::string &text) = 0;        // show text and wait for space (KEH showMessage)
 	virtual int readKey() = 0;
 	virtual bool quitting() const { return false; }       // the window was closed: menus must end

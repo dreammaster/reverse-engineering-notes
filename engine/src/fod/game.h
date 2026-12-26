@@ -61,7 +61,8 @@ public:
 	bool npcMode() const override { return _npcMode; }
 	int pickFromList(const std::string &title, const std::vector<std::string> &items) override;
 	void notice(const std::string &text) override;
-	void clearWindow() override { _dialogStale = true; }
+	void clearWindow() override { _dialogStale = true; _printToStrip = false; }
+	void scriptPrint(const std::string &text) override;
 	void openList(const std::string &title, int firstRow);
 	void showList(const std::string &title, const std::vector<std::string> &items) override;
 	int _lootTaker = -1;           // who the loot list gives things to: their F key is highlighted
@@ -77,6 +78,8 @@ private:
 	std::string _info = "Welcome to the beautiful island of Florida!";
 	void info(const std::string &text) { _info += text; redraw(); }
 	std::vector<std::string> infoLines() const;
+	std::vector<std::string> wrapInfo() const;   // every line, before the strip keeps the last three
+	bool _printToStrip = false;   // the message strip is the current window (after a step or a "Which way?")
 	void offMapMessage(int n);
 	void redraw();
 	void passTime();

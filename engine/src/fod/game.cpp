@@ -156,7 +156,7 @@ void Game::redraw() {
 }
 
 // wraps at the window's 33 columns; its three rows show the end of the text, the last one being the cursor's
-std::vector<std::string> Game::infoLines() const {
+std::vector<std::string> Game::wrapInfo() const {
 	std::vector<std::string> lines(1);
 	for (size_t at = 0; at < _info.size();) {
 		if (_info[at] == '\r') { lines.emplace_back(); ++at; continue; }
@@ -167,6 +167,11 @@ std::vector<std::string> Game::infoLines() const {
 		if (end < _info.size() && _info[end] == ' ') { if (lines.back().size() < 33) lines.back() += ' '; ++end; }
 		at = end;
 	}
+	return lines;
+}
+
+std::vector<std::string> Game::infoLines() const {
+	std::vector<std::string> lines = wrapInfo();
 	if (lines.size() > 3) lines.erase(lines.begin(), lines.end() - 3);
 	return lines;
 }
@@ -182,6 +187,23 @@ void Game::print(const std::string &text) {
 	if (combatScreen()) { logPrint(text); return; }
 	openDialog();
 	_dialog += text;
+}
+
+void Game::scriptPrint(const std::string &text) {
+	if (!_printToStrip || _npcMode || combatScreen()) { print("\r\r" + text); return; }
+	_info += "\r\r";
+	const size_t first = wrapInfo().size() - 1;   // the line the text begins on
+	_info += text;
+	const std::vector<std::string> lines = wrapInfo();
+	const std::string whole = _info;
+	// the strip pauses for a key after every third line of one text (KEH newLine with _pageOnOverflow)
+	for (size_t shown = first + 3; shown < lines.size() && !_quit; shown += 3) {
+		_info = lines[0];
+		for (size_t i = 1; i < shown; ++i) _info += "\r" + lines[i];
+		readKey();
+		_info = whole;
+	}
+	redraw();
 }
 
 void Game::message(const std::string &text) {
@@ -502,6 +524,7 @@ void Game::moveMonstersAndCheckEncounter() {
 bool Game::askDirection(int &dx, int &dy) {
 	_dialogOpen = false;
 	_info.clear();
+	_printToStrip = true;
 	_whichWay = true;
 	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	for (;;) {
@@ -520,6 +543,7 @@ bool Game::askDirection(int &dx, int &dy) {
 bool Game::pickMapCell(int &x, int &y) {
 	_dialogOpen = false;
 	_info.clear();
+	_printToStrip = true;
 	_whichWay = true;
 	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	int cx = _w.disk.mapX, cy = _w.disk.mapY;
@@ -935,6 +959,7 @@ bool Game::movePartyStep(int dir, bool forced) {
 	World &w = _w;
 	_dialogOpen = false;
 	_info.clear();
+	_printToStrip = true;
 	bool mutagenic = false;
 	for (int i = 0; i < w.partyCount(); ++i)
 		if (w.party(i).hp() > 0 && w.party(i).b[0x57] != 0) mutagenic = true;
