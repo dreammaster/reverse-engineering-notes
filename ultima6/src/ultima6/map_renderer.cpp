@@ -140,6 +140,8 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 	const TileFlags &fl = _world.flags;
 	const bool u6 = _world.game == GameId::Ultima6;
 	const int eggTile = _world.baseTile.firstTile[u6 ? 0x14F : activeTables().eggType];
+	// Martian Dreams' put_tile_in_cell (sub_2ECCD) puts no tile from the type 0x1CD on: the squares of the dreams and the eggs are not seen
+	const int unseenFrom = _world.game == GameId::MartianDreams ? _world.baseTile.firstTile[0x1CD] : TileFlags::TILES;
 	uint16_t terrain[CELLS][CELLS];
 	std::vector<uint16_t> chain[CELLS][CELLS];
 	int nodes = 0; // the original has 255 of them (byte_4BE30): when they are gone nothing more is put
@@ -151,7 +153,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 		if (cx < 0 || cx >= CELLS || cy < 0 || cy >= CELLS)
 			return;
 		const int t = word & 0x7FF;
-		if (t == eggTile)
+		if (t == eggTile || t >= unseenFrom)
 			return;
 		const uint16_t ter = terrain[cy][cx];
 		if (ter == ViewGrid::UNSEEN)

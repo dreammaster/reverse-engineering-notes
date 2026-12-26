@@ -1,8 +1,11 @@
 // Martian Dreams' hazards of time (md_hazards.cpp, sub_22B27): the cold of the nights, the thin air and the tanks of oxygen, the lamps that burn down, the radium that poisons, the daylight
 // (skipped without data).
 
+#include "ultima6/map_renderer.h"
 #include "ultima6/session.h"
 #include "ultima6/view.h"
+
+#include <cstring>
 
 #include <cstdio>
 #include <string>
@@ -792,6 +795,27 @@ int main() {
 		g.log.clear();
 		g.mdStepOn();
 		CHECK(g.x == 0x80 && g.y == 0x8D && g.z == 0);
+	}
+
+	// the squares of the dreams (0x1CD) are not seen: nothing from that type on is drawn (put_tile_in_cell)
+	{
+		using ::Ultima6::Ultima6::MapRenderer;
+		static World mw;
+		mw.game = GameId::MartianDreams;
+		CHECK(mw.load("md/game/MARTIAN"));
+		static Framebuffer with, without;
+		MapRenderer before(mw);
+		before.draw(with, 61, 102, 2);
+		int hidden = 0;
+		for (World::Obj &o : mw.objects)
+			if (!o.deleted && o.onMap() && o.z == 2 && o.type == 0x1CD && std::abs((int)o.x - 61) < 6 && std::abs((int)o.y - 102) < 6) {
+				o.deleted = true;
+				++hidden;
+			}
+		CHECK(hidden > 0);
+		MapRenderer after(mw);
+		after.draw(without, 61, 102, 2);
+		CHECK(std::memcmp(with.pixels(), without.pixels(), 320 * 200) == 0);
 	}
 
 	std::printf(failures ? "FAILED\n" : "ok\n");
