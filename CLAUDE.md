@@ -17,6 +17,13 @@ What is known about the other builds, and where they differ, is tracked in `VERS
 `VERSIONS.md` of each tree (the details; the games of the tree have their own sections, or files such as `VERSIONS-deponia2.md`). Add what you
 find there, with how you know it (executable, data, or a run of the reconstruction), whenever another build is looked at.
 
+# The combined tree
+
+`src/visionnaire/` is one engine for every release, chosen at run time by `g_engineVersion` (`EngineVersion`), and is where
+new work goes; its `README.md` has the layout and the rules. It is the exception to "one folder per version" above: the
+per-release trees stay as they are, as the reference for how one release behaves. In it, code is in the namespace
+`Visionnaire`, and it tests `g_engineVersion`, not `g_engineBuild`.
+
 # Code style: ScummVM conventions
 
 This project's eventual destination is an engine module inside

@@ -9,6 +9,9 @@
 #
 # SDL=1 builds the standalone player with the real SDL2 (third_party/SDL2, -DUSE_REAL_SDL) into build/<engine>-sdl/ and src/<engine>/<engine>_sdl.exe.
 #
+# The combined engine of all the versions (src/visionnaire) is the tree `visionnaire`: it holds its own two Lua libraries.
+# SDL=1 tools/build.sh visionnaire makes src/visionnaire/visionnaire_sdl.exe, which takes the folder of a game.
+#
 # Usage: tools/build.sh <engine> [g++ path] [extra g++ args...]   (the name of the tree, or a part of it that makes one: 5.0.3, 5.0.1-2017)
 #   tools/build.sh 5.0.1-2017
 #   tools/build.sh 5.0.1-2017 /c/mingw32/bin/g++.exe
@@ -49,7 +52,10 @@ lua_exclude="scummvm_file.cpp lua_persist.cpp lua_persistence_util.cpp lua_unper
 
 mapfile -t sources < <(find "$src_dir" -name '*.cpp' | sort)
 lua_flags=""
-if [ "$game" = "vis-5.0.3-2023" ] || [ "$game" = "vis-5.3-2024" ]; then
+if [ "$game" = "visionnaire" ]; then
+    sources+=("$repo_root/tools/luashim/luashim.cpp")
+    lua_flags="-I $tp/lua54/src"
+elif [ "$game" = "vis-5.0.3-2023" ] || [ "$game" = "vis-5.3-2024" ]; then
     # (Night of the Rabbit's executable has Lua 5.4.0 linked in, not ScummVM's 5.1: third_party/lua54, every file built as C++ so that the
     # names are the engine's, as in tools/tbuild.py)
     for f in "$tp"/lua54/src/*.c; do
@@ -91,7 +97,7 @@ done
 compile() {
     local src="${1%%|*}" obj="${1##*|}" flags=(-std=c++17 -Wall -Wextra)
     mkdir -p "$(dirname "$obj")"
-    case "$src" in "$SRC_DIR"/*) ;; *) flags=(-std=c++17 -w) ;; esac
+    case "$src" in "$SRC_DIR"/thirdparty/lua5?.cpp) flags=(-std=c++17 -w) ;; "$SRC_DIR"/*) ;; *) flags=(-std=c++17 -w) ;; esac
     case "$src" in *.c) flags+=(-x c++) ;; esac
     "$GXX" "${flags[@]}" $LUA_FLAGS -I "$SRC_DIR" -I "$SCUMMVM" -I "$TP/libwebp/src" -I "$TP/opusfile/include" -I "$TP/opus/include" -I "$TP/ogg/include" -I "$TP/freetype/include" -I "$TP/harfbuzz/src" -I "$TP/libvpx" -I "$TP/libtheora/include" -I "$TP/faad2/include" -I "$TP/openh264/codec/api" -I "$TP/vorbis/include" -I "$TPLIB/gen" $EXTRA_FLAGS -c "$src" -o "$obj"
 }

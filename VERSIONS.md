@@ -8,6 +8,9 @@ they differ; the details are in the folder of the engine tree the game belongs t
 Evidence comes from the executables (dynamic symbols, strings, section sizes), from the game data (`data.vis` and its
 containers) and from running the reconstruction on the data. Say which of the three a statement rests on.
 
+`src/visionnaire/` merges the trees into one engine that picks the release at run time (`src/visionnaire/README.md`, which also
+lists where releases differ in the record schema and XML names, found by comparing the trees' schemas with `tests/vis/schemadump.cpp`).
+
 ## The builds that have been looked at
 
 | Game | Platform | Executable | Engine build | Project version in `data.vis` | Status |

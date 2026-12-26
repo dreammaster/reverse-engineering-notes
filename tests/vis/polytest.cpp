@@ -7,7 +7,9 @@
 static int failures = 0;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while (0)
 
+#ifndef VISIONNAIRE_COMBINED // (there the engine's is in its namespace)
 double calcDist(double x1, double y1, double x2, double y2);
+#endif
 
 static std::vector<wxPoint> square(int x, int y, int size) {
 	return {{x, y}, {x + size, y}, {x + size, y + size}, {x, y + size}};

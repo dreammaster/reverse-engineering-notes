@@ -51,7 +51,12 @@ static std::vector<RecordingGraphics::Drawn> render(TFreetypeFont &font, float x
 int main() {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	wxLog::loglevel = 0;
-	g_engineBuild = EngineBuild::k2017;   // the text path of the 2017 build (Deponia 4): no shaping, the line top follows the highest glyph
+	// the text path of the 2017 build (Deponia 4): no shaping, the line top follows the highest glyph
+#ifdef VISIONNAIRE_COMBINED
+	g_engineVersion = EngineVersion::k501d2017;
+#else
+	g_engineBuild = EngineBuild::k2017;
+#endif
 
 	recorder = new RecordingGraphics();
 	graphics = recorder;
