@@ -22,6 +22,8 @@ void releaseHotspot(Machine &m);                  // 18B60: draws the highlighte
 void convertNumberToBcd(Machine &m);              // 18DCE: numberValue (24 bit) -> 8 digit packed BCD at numberBcd
 void setNumberValue(Machine &m, uint32_t v);      // numberValue = v (3 bytes)
 void writeNumber(Machine &m);                     // 17696: numberValue, up to 8 digits without padding
+void writeNumberPadded(Machine &m);                 // 17690: numberValue right aligned with spaces
+void writeSpace(Machine &m);                        // 17852: a space through the selected writer
 void writeNumberShort(Machine &m, uint8_t value); // 1769C: space padded to tempTextX columns
 void writeNumberShortPrefixed(Machine &m, uint8_t value, uint8_t prefix);   // 1769C with `prefix` instead of spaces
 void writeNumberLeft(Machine &m, uint8_t value);  // 176A2

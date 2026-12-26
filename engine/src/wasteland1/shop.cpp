@@ -2,6 +2,7 @@
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/listmenu.h"
 #include "wasteland1/mainloop.h"
@@ -118,7 +119,7 @@ bool generalStore(Machine &m) {   // 1BE50: the shop where the party buys, sells
 	call(m, 0x85E6);   // loadItemDetails
 	const uint8_t keepPicture = D(0x46FA), keepRoster = D(g::rosterLocOn);
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(7 + i));
-	call(m, 0x90A6, 1);   // writeRosterLocation2
+	drawRosterLocation(m, 1 | 0x80);
 	D(changed) = 0;
 	m.setD16(0x46EC, uint16_t(m.d16(g::locationDetailsPtr) + 20));
 	D(locationSection) = rec(m, 6);
@@ -181,7 +182,7 @@ bool doctorShop(Machine &m) {
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	const uint8_t keepPicture = D(0x46FA), keepRoster = D(g::rosterLocOn);
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(7 + i));   // the location's name
-	call(m, 0x90A6, 0);   // writeRosterLocation2
+	drawRosterLocation(m, 0 | 0x80);
 screen:   // 1C286
 	call(m, 0x728C);
 	D(serviceFlag) = 1;
@@ -289,8 +290,8 @@ menu:   // 1C345
 	}
 cureMenu:   // 1C418
 	if (!D(cureFlag)) goto menu;
-	call(m, 0x9DC0, 4);
-	call(m, 0x9DC0, 0x0D);
+	writeCharacterAtPosition(m, 0, 0, 4);
+	writeCharacterAtPosition(m, 0, 0, 0x0D);
 	shopMessage(m, 0x14);
 	writeNumberLeft(m, rec(m, 6));
 	shopMessage(m, 0x15);
@@ -349,12 +350,6 @@ void promotionAnimation(Machine &m) {
 
 namespace {
 
-void rosterPicture(Machine &m, uint8_t picture) {
-	X86Regs r;
-	r.al = picture;
-	legacy::call(m, 0x90A8, r);   // drawRosterLocation
-}
-
 bool currentUnconscious(Machine &m) {   // 172BE
 	const uint16_t con = uint16_t(field(m, pm::con) | (field(m, uint8_t(pm::con + 1)) << 8));
 	return (con & 0x8000) != 0 || con == 0;
@@ -387,7 +382,7 @@ void headquartersPromotions(Machine &m, uint8_t member) {
 				trainingMessage(m, 0x3D);
 				++D(greeted);
 			}
-			rosterPicture(m, 0x0B);
+			drawRosterLocation(m, 0x0B);
 			promotionAnimation(m);
 			selectWriterForRoster(m);
 			D(g::itemQuantity) = 10;
@@ -402,14 +397,14 @@ void headquartersPromotions(Machine &m, uint8_t member) {
 		while (!currentUnconscious(m)) {
 			D(level) = uint8_t(field(m, pm::level) + 1);
 			if (!hasExperienceFor(m, D(level))) {
-				rosterPicture(m, 8);
+				drawRosterLocation(m, 8);
 				trainingMessage(m, 0x3B);
 				if (D(promoted) != 0) trainingMessage(m, 0x3C);
 				trainingMessage(m, 0x3E);
 				break;
 			}
 			++D(promoted);
-			rosterPicture(m, 0x0B);
+			drawRosterLocation(m, 0x0B);
 			promotionAnimation(m);
 			const uint8_t title = D(uint16_t(rankTitles + D(level)));
 			trainingMessage(m, title == D(uint16_t(rankTitles + uint8_t(D(level) - 1))) ? 0x39 : 0x38);
@@ -561,7 +556,7 @@ bool trainingRowOfSkill(Machine &m, uint8_t skill) {
 	D(0xDAA3) = index;
 	skillRecord(m, index);
 	if (skillIq(m) > field(m, pm::iq)) return true;
-	call(m, 0x6EE8);   // sub_16EE8: row marker
+	writeRowMarker(m);
 	skillRecord(m, D(0xDAA3));
 	D(0x467F) = 2;
 	writeNumberShort(m, skillIq(m));
@@ -583,7 +578,7 @@ bool skillSchool(Machine &m) {
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	const uint8_t keepPicture = D(0x46FA), keepRoster = D(g::rosterLocOn);
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(4 + i));
-	call(m, 0x90A6, 2);   // writeRosterLocation2
+	drawRosterLocation(m, 2 | 0x80);
 screen:   // 1BBC6
 	call(m, 0x728C);
 	printMapMessage(m, rec(m, 3));
@@ -759,11 +754,11 @@ bool sellRow(Machine &m, uint8_t index) {
 	if (id == 0) return true;
 	getItemDetails(m, id);
 	if (!itemTypeAccepted(m)) return true;
-	call(m, 0x6EE8);   // row marker
+	writeRowMarker(m);
 	D(0x467F) = 5;
 	getItemDetails(m, id);
 	sellPrice(m);
-	call(m, 0x7690);   // sub_17690: price with space padding
+	writeNumberPadded(m);   // price with space padding
 	writeCharacterVia(m, 32);
 	setItemQuantityOne(m);
 	if (D(sellRowVar) == field(m, pm::armor) || D(sellRowVar) == field(m, pm::weapon)) D(g::inverseText) = 0xFF;
@@ -842,11 +837,11 @@ bool buyRow(Machine &m, uint8_t item) {
 	getItemDetails(m, item);
 	if (D(uint16_t(m.d16(g::itemDetailsPtr) + 2)) == 0) return true;
 	if (!itemTypeAccepted(m)) return true;
-	call(m, 0x6EE8);
+	writeRowMarker(m);
 	D(0x467F) = 5;
 	D(g::inverseText) = 0;
 	buyPrice(m);
-	call(m, 0x7690);
+	writeNumberPadded(m);   // price with space padding
 	writeCharacterVia(m, 32);
 	D(g::itemQuantity) = 1;
 	writeItemName(m, D(shopItem));
@@ -980,7 +975,7 @@ bool creationRow(Machine &m, uint8_t skill) {
 	D(0xDEB1) = skill;
 	creationSkillRecord(m, skill);
 	if (skillIq(m) > field(m, pm::iq)) return true;
-	call(m, 0x6EE8);
+	writeRowMarker(m);
 	m.setD16(g::textPointer1, 0xB270);
 	creationSkillRecord(m, D(0xDEB1));
 	D(0x467F) = 2;
@@ -1021,9 +1016,7 @@ void creationSkillList(Machine &m) {   // 1C5B0
 
 void skillPointsHeader(Machine &m, uint8_t points) {   // 1C608
 	m.setD16(g::textString, 0xDEA0);   // "SKILL POINTS = "
-	X86Regs x;
-	x.dl = 0x0F; x.bl = 1;
-	legacy::call(m, 0x7868, x);
+	writeStringAt(m, 0x0F, 1);
 	m.d8(0x467F) = 2;
 	writeNumberLeft(m, points);
 }
@@ -1189,13 +1182,11 @@ skills:   // 1C8B1
 		bool refused = false;
 		if (skillIq(m) > field(m, pm::iq)) {
 			m.setD16(g::textString, 0xDFBC);   // "YOU ARE NOT SMART ENOUGH!"
-			X86Regs x; x.dl = 0x0F; x.bl = 1;
-			legacy::call(m, 0x7868, x);
+			writeStringAt(m, 0x0F, 1);
 			refused = true;
 		} else if (skillBase(m) > field(m, pm::skillPoints)) {
 			m.setD16(g::textString, 0xDFD7);   // "NOT ENOUGH SKILL POINTS!"
-			X86Regs x; x.dl = 0x0F; x.bl = 1;
-			legacy::call(m, 0x7868, x);
+			writeStringAt(m, 0x0F, 1);
 			refused = true;
 		}
 		if (!refused) {
@@ -1216,8 +1207,7 @@ skills:   // 1C8B1
 				const int left = int(field(m, pm::skillPoints)) - price;
 				if (uint8_t(left) & 0x80) {
 					m.setD16(g::textString, 0xDFD7);
-					X86Regs x; x.dl = 0x0F; x.bl = 1;
-					legacy::call(m, 0x7868, x);
+					writeStringAt(m, 0x0F, 1);
 					refused = true;
 				} else {
 					field(m, pm::skillPoints) = uint8_t(left);
@@ -1259,7 +1249,7 @@ void cycleGroups(Machine &m, bool startWithOriginal) {
 		D(current) = D(uint16_t(g::saved2 + g::s2::activePartyGroup));
 		D(origin) = D(current);
 	} else if (!switchToGroup(m, D(origin))) {
-		call(m, 0x63C1);
+		startFightIfMonsters(m);
 		return;
 	}
 	for (;;) {   // 160B1
@@ -1272,7 +1262,7 @@ void cycleGroups(Machine &m, bool startWithOriginal) {
 			group = D(origin);
 		}
 		if (!switchToGroup(m, group)) {
-			call(m, 0x63C1);
+			startFightIfMonsters(m);
 			return;
 		}
 	}

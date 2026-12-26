@@ -504,3 +504,29 @@ A32C leaveRoster junk=ah,al,bl,bp,ch,cl,di,dl,dh,es,pf,sf,si,zf,cf scratch=AA30-
 BB45 leaveHeadquarters junk=ah,al,bl,bp,ch,cl,di,dl,dh,es,pf,sf,si,zf,cf scratch=AA30-AA50,BA00-BA11,CDC0-CE00,B1D0-B1E0,CD40-CD50,B240-B243,A100-A200,A410-A470,4660-4670,8D00-8F00,71C0-7200,7931-796F,C059-C059,B250-B251,CCE0-CCF8,A590-A5B0,A600-A640,BA6D-BA70,CE10-CE11,CE49-CE4A,CE46-CE48
 B8A0 promotionAnimation junk=ah,al,bl,bp,ch,cl,di,dl,dh,es,pf,sf,si,zf,cf scratch=AA30-AA50,BA00-BA11,CDC0-CE00,B1D0-B1E0,CD40-CD50,B240-B243,A100-A200,A410-A470,4660-4670,8D00-8F00,71C0-7200,7931-796F,C059-C059,B250-B251,CCE0-CCF8,A590-A5B0,A600-A640,BA6D-BA70,CE10-CE11,CE49-CE4A,CE46-CE48
 B8D4 headquartersPromotions junk=ah,al,bl,bp,ch,cl,di,dl,dh,es,pf,sf,si,zf,cf scratch=AA30-AA50,BA00-BA11,CDC0-CE00,B1D0-B1E0,CD40-CD50,B240-B243,A100-A200,A410-A470,4660-4670,8D00-8F00,71C0-7200,7931-796F,C059-C059,B250-B251,CCE0-CCF8,A590-A5B0,A600-A640,BA6D-BA70,CE10-CE11,CE49-CE4A,CE46-CE48,D430-D44A
+1CD0 startFightIfMonsters junk=ah,al,bl,cf,cl,di,dl,pf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
+63F6 partyMoveStep junk=al,bl,di,dl scratch=4661-4662,AA30-AA50,BA00-BA11
+6410 runCellClassHandler junk=ah,al,bl,bp,cl,di,dl,es,si scratch=4661-4662,AA30-AA50,BA00-BA11
+790B selectBankText junk=bl,di
+6D14 bankTextDecodeInit junk=al,bl,cl,di,dl,pf,zf
+7920 showBankTitleText junk=al,bl,bp,cl,di,dl,es,pf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
+7690 writeNumberPadded junk=al,bl,dl,pf,si,zf
+7852 writeSpace junk=al,bl,dl,pf,si,zf
+7868 writeStringAt junk=ah,al,ch,cl,di,dl,pf,sf
+9DC0 writeCharacterAtPosition junk=al,ch,cl,di,dl,es,pf,si,zf
+A26C loadTextPosition
+9FF2 clearLineBuffer junk=al,pf,si,zf
+7A6B clearBottomArea junk=al,bl,di,dl,es,pf,si,zf
+62C7 clearBottomAreaNoMore junk=al,bl,cl,di,dl,es,pf,si,zf
+6385 displayTitleText junk=al,bl,bp,ch,cl,di,dl,es,pf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
+6C7C gameButtons junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
+395B writeListedNames junk=al,bl,dl,pf,zf
+271F showTargetRow junk=ah,bl,di,dl,pf,sf,zf scratch=A420-A430,B240-B243,8D00-8F00,4661-4666,CDC0-CE00,465C-4660,BA00-BA11,467F-4681,471F-471F,CD40-CD50,B265-B266,A590-A59F,A59D-A5A1,A5A0-A5B0,B1D0-B1E0,A4A0-A4D6,B250-B251,4672-4677,4682-4684
+6EE8 writeRowMarker junk=al,bl,ch,cl,di,dl,es,pf,si,zf
+8D27 clearRowRegisters junk=pf,zf
+8D2C clearRowRegisters junk=pf,zf
+7C1C returnNoCarry
+90A8 drawRosterLocation junk=al,bl,bp,ch,cl,di,dl,pf,si,zf,es
+90A6 drawRosterLocationMarked junk=al,bl,bp,ch,cl,di,dl,pf,si,zf,es
+90B8 drawRosterLocationFrame junk=al,bl,bp,ch,cl,di,dl,pf,si,zf,es
+90F8 refreshRosterLocation junk=al,dl,pf,zf

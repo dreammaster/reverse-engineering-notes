@@ -136,9 +136,8 @@ Status: clicks on the title button, bottom buttons and the map were identical to
 (`16B3C`) is now native: `mainloop.cpp` (`explorationLoop`, with the USE command 13A80/13AAF, digit keys 12760, and the message scroll-back 179B7/17A35/17A4D). The loop drives the timer itself through `rc::backedge` (it has no generated back edges), calls the not yet ported helpers (63C4, 63CA, 656D, CBD3, CB30, C570 game over, B170 print) through `legacy::call`, and was checked by whole-game `difftest.py` runs against the oracle.
 
 Debugging aid: `WL_SCRAMBLE_RANGE=lo-hi` (hex code offsets) restricts the junk scrambling of `scramblecheck.sh` to ports in a range.
-Known issue: scrambling ports in 6000-7FFF together still gives differences in the combat/menus scripts although each sub-range
-alone is clean, i.e. some junk lists are wider than the original's behaviour (callers pass dx through); the ports themselves
-match the oracle.
+An earlier difference from scrambling the ports in 6000-7FFF together (junk lists wider than the original's behaviour,
+callers passing dx through) no longer reproduces: all three scripts were clean on 2026-12-26.
 
 ## Fight replay harness
 

@@ -1,5 +1,6 @@
 #include "wasteland1/menu.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
@@ -50,11 +51,11 @@ int askDirection(Machine &m) {
 	m.d8(0x8DDA) = 1;   // 25BFA
 	const uint8_t shown = m.d8(g::rosterLocOn);
 	m.d8(g::rosterLocOn) = 0;   // 125B7
-	call(m, 0x7A6B);   // clearBottomArea
+	clearBottomArea(m, false);
 	call(m, 0x9083);   // saveRectBounds
 	m.d8(g::rectLeftCol) = 0x0F;
 	m.setD16(g::textString, 0xA469);   // "Which way?"
-	call(m, 0x7868, 0, 0x0F, 0x12);   // writeTextStringSupportsLowercase: "Which way?"
+	writeStringAt(m, 0x0F, 0x12);   // "Which way?"
 	call(m, 0x9060);   // restoreRectBounds
 	m.setD16(g::textString, 0xA45C);   // "IKJL "
 	m.setD16(g::buttonMask1, 0x1002);
@@ -190,7 +191,7 @@ void listUnplaced(Machine &m) {
         --m.d8(0x469F);
         m.d8(0x4721) = 0xFF;
         m.d8(0x469C) = 0;
-        call(m, 0x6EE8);   // sub_16EE8: row marker
+        writeRowMarker(m);
         ++m.d8(0x469F);
         setCurrentRosterCharacter(m, id);
         writeMemberName(m);
@@ -258,7 +259,7 @@ bool targetRow(Machine &m, uint8_t index) {
     if (D(uint16_t(m.d16(g::savedLocationDetailsPtr) + offset)) == 0) return true;
     D(g::inverseText) = 0;
     if (D(0x4654) == D(0xA42C)) D(g::inverseText) = 0xFF;
-    call(m, 0x6EE8);   // sub_16EE8: row marker
+    writeRowMarker(m);
     D(g::inverseText) = 0;
     writeEncounterGroup(m, D(0xA42A));
     D(0x4672) = uint8_t(D(g::rectRightCol) - 3);
@@ -361,8 +362,7 @@ uint8_t textInput(Machine &m, bool numericOnly, bool keepCase) {
             const uint8_t c = key & 0x7F;
             if (D(position) == D(maxLength)) continue;
             D(uint16_t(text + D(position))) = c;
-            const X86Regs at = call(m, 0xA26C);   // saveFields1: dl, bl = cursor
-            call(m, 0x9DC0, c, at.dl, at.bl);   // restoreFields1 + writeCharacter2
+            writeCharacter2(m, c);   // at the current position
             if (++D(position) != 0) break;
         }
         cursorGlyph(m, '_');   // 17771
@@ -406,7 +406,7 @@ bool askKeyword(Machine &m) {
         D(tried) = 0;
         for (uint8_t bl = 3;;) {
             D(answers) = bl;
-            call(m, 0x6D14, rec(bl) & 0x7F);   // sub_16D14: starts decoding keyword text
+            bankTextDecodeInit(m, rec(bl) & 0x7F);   // starts decoding keyword text
             for (uint8_t at = 0;; ++at) {
                 const uint8_t c = textDecodeChar(m);
                 D(uint16_t(wordBuffer + at)) = c;

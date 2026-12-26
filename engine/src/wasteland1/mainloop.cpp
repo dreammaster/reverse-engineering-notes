@@ -6,6 +6,7 @@
 #include "wasteland1/menu.h"
 #include "wasteland1/roster.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
@@ -100,10 +101,10 @@ void refreshAfterMove(Machine &m) {   // 163A0
 	call(m, 0x7DF1);
 	call(m, 0x5DAF);   // mergeGroupsAtSamePosition
 	if (countConsciousMembers(m) == 0) return;
-	call(m, 0x63F6);
+	partyMoveStep(m);
 	call(m, 0x69BC);
 	call(m, 0x6716);
-	call(m, 0x63C1);
+	startFightIfMonsters(m);
 }
 
 void checkEnteredTime(Machine &m) {   // 1CB30: after 4 minutes of game time on the map the area data is reloaded and the view message shown
@@ -184,8 +185,8 @@ void titleView(Machine &m) {   // 161C0: the title screen: the credit pages repe
 	call(m, 0x7E42);
 	call(m, 0x89B0);
 	auto frames = [&](uint8_t n) { X86Regs x; x.dl = n; legacy::call(m, 0x8DB4, x); };
-	auto page = [&](uint8_t p) { call(m, 0x6385, p); };
-	auto clear = [&]() { call(m, 0x62C7); };
+	auto page = [&](uint8_t p) { displayTitleText(m, p); };
+	auto clear = [&]() { clearBottomArea(m, true); };
 	for (;;) {   // 1623F
 		clear();
 		page(1); titleDelay(m, 3);
@@ -357,7 +358,7 @@ void explorationLoop(Machine &m) {
 				call(m, 0x651A, 4);
 				call(m, 0x6890);
 				refreshMapAndStatus(m);
-				call(m, 0x63C1);
+				startFightIfMonsters(m);
 			}
 		}
 		m.setD16(g::buttonMask1, D(inCombatHint) != 0 ? 0x200B : 0x40CA);
@@ -408,7 +409,7 @@ void explorationLoop(Machine &m) {
 
 void gameOver(Machine &m) {   // 1C570 (+ 1C590): the Grim Reaper screen; any key restarts the program
 	for (uint8_t i = 0; i != 13; ++i) m.d8(uint16_t(0x7201 + i)) = m.d8(uint16_t(0xDE60 + i));
-	call(m, 0x90A6, 59);
+	drawRosterLocation(m, 59 | 0x80);
 	call(m, 0x728C);
 	call(m, 0x9727);
 	m.setD16(g::textString, 0xDE6D);
@@ -420,7 +421,7 @@ void beginExploration(Machine &m, uint16_t sp) {   // 16B31: enters the explorat
 	for (;;) {
 		try {
 			m.setD16(0xCE10, sp);   // the original keeps the stack pointer here for `mov sp, ds:CE10; jmp 16B31`
-			call(m, 0x6C7C);   // gameButtons
+			gameButtons(m);
 			loadLocationMap(m);
 			explorationLoop(m);
 			return;
@@ -459,7 +460,6 @@ void leaveRoster(Machine &m) {   // 1A32C: closes an empty group (the following 
 	D(0x46FB) = D(0xCE4A);
 	D(0x46FA) = D(0xCE49);
 	call(m, 0x8801);   // rosterInit
-	call(m, 0x7C1C);
 	D(0x46E1) = 0;
 	throw RestartExploration{};
 }
@@ -473,7 +473,7 @@ void leaveHeadquarters(Machine &m) {   // 1BB45: the end of the level-up at the 
 void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the saved game is loaded and the exploration begins
 	m.d8(0xA6E1) = m.d8(0x46FB);
 	call(m, 0x73D2);
-	call(m, 0x62C7);   // 16356
+	clearBottomArea(m, true);   // 16356
 	m.d8(0x46E1) = 1;
 	m.d8(0xAA1D) = 1;
 	m.d8(0x4708) = 0;
@@ -494,7 +494,7 @@ void rosterView(Machine &m) {   // 1A2C0: the roster screen of the Ranger Center
 	rosterButtons(m);
 	m.d8(0xCE49) = m.d8(0x46FA);
 	m.d8(0xCE4A) = m.d8(0x46FB);
-	call(m, 0x90A6, 3);
+	drawRosterLocation(m, 3 | 0x80);
 	drawRosterHeadersAndMembers(m);
 	call(m, 0x9727);
 	for (;;) {   // 1A2F4

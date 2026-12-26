@@ -475,6 +475,14 @@ void writeNumberDigits(Machine &m) {   // 176DD
 
 } // namespace
 
+void writeNumberPadded(Machine &m) {   // 17690
+	convertNumberToBcd(m);
+	m.d8(g::writeNumberPrefix) = 0x20;
+	writeNumberDigits(m);
+}
+
+void writeSpace(Machine &m) { jWriteCharacter(m, ' '); }   // 17852
+
 void writeNumber(Machine &m) {   // 17696 / 176D3: numberValue already set; no padding, up to 8 digits
 	convertNumberToBcd(m);
 	m.d8(g::tempTextX) = 8;
@@ -557,7 +565,7 @@ void controlCode(Machine &m, bool buffered, uint8_t code);
 
 void writeCharacter2(Machine &m, uint8_t al) {   // 19DC3
 	if (m.d8(g::textSuppressed) == 0) {
-		if (m.d8(g::captureNextChar) != 0) { m.d8(uint16_t(g::charCapture + m.d8(g::rectTextY) - 1)) = al; m.d8(g::captureNextChar) = 0; }
+		if (m.d8(g::captureNextChar) != 0) { m.d8(uint16_t(g::charCapture + uint8_t(m.d8(g::rectTextY) - 1))) = al; m.d8(g::captureNextChar) = 0; }
 		if (m.d8(g::filterSexOn) != 0) al = filterSex(m, al);
 		if (m.d8(g::filterEOn) != 0) al = filterE(m, al);
 		if (m.d8(g::filterQtyOn) != 0) al = filterQuantity(m, al);
@@ -572,7 +580,7 @@ void writeCharacter2(Machine &m, uint8_t al) {   // 19DC3
 
 void writeCharacter(Machine &m, uint8_t al) {   // 19E53
 	if (m.d8(g::textSuppressed) == 0) {
-		if (m.d8(g::captureNextChar) != 0) { m.d8(uint16_t(g::charCapture + m.d8(g::rectTextY) - 1)) = al; m.d8(g::captureNextChar) = 0; }
+		if (m.d8(g::captureNextChar) != 0) { m.d8(uint16_t(g::charCapture + uint8_t(m.d8(g::rectTextY) - 1))) = al; m.d8(g::captureNextChar) = 0; }
 		if (m.d8(g::filterSexOn) != 0) al = filterSex(m, al);
 		if (m.d8(g::filterEOn) != 0) al = filterE(m, al);
 		if (m.d8(g::filterQtyOn) != 0) al = filterQuantity(m, al);

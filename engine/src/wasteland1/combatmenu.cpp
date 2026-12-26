@@ -3,6 +3,7 @@
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/interact.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
@@ -43,7 +44,7 @@ CommandResult directionPrompt(Machine &m) {
 	call(m, 0x63C4);   // sub_163C4
 	const int d = askDirection(m);
 	drawRosterHeadersAndMembers(m);
-	call(m, 0x90B8);   // sub_190B8: clears the bottom lines
+	drawRosterLocationFrame(m);   // sub_190B8: clears the bottom lines
 	return {d < 0, uint8_t(d)};
 }
 
@@ -74,7 +75,7 @@ CommandResult commandPause(Machine &m, uint8_t) {
 	m.setD16(g::buttonMask2, 0);
 	waitForKeypress(m);
 	drawRosterHeadersAndMembers(m);
-	call(m, 0x90B8);
+	drawRosterLocationFrame(m);
 	m.d8(g::rosterLocOn) = saved;
 	return {true, saved};
 }
@@ -327,12 +328,12 @@ bool drawTargetRow(Machine &m, uint8_t al) {   // 12284: the row of a target lis
 	X86Regs y;
 	legacy::call(m, 0x9E30, y);   // clearInverseText
 	if (D(0x4654) == D(0xA42C)) legacy::call(m, 0x9E2A, y);   // setInverseText
-	legacy::call(m, 0x6EE8, y);
+	writeRowMarker(m);
 	legacy::call(m, 0x9E30, y);
 	y.al = D(0xA42A);
 	legacy::call(m, 0x3697, y);   // writeEncounterGroup
 	D(g::rectTextX) = uint8_t(D(g::rectRightCol) - 3);
-	legacy::call(m, 0x7852, y);   // setWriteCharacterFn2 variant
+	writeSpace(m);
 	D(g::tempTextX) = 2;
 	writeNumberShort(m, D(0xA42B));
 	writeCharacter2(m, 39);   // the apostrophe
@@ -347,10 +348,7 @@ bool pickNearestTarget(Machine &m, uint8_t count, uint8_t first) {   // 126D7: t
 	uint8_t current = uint8_t(first + 1);
 	for (;;) {
 		D(candidate) = current;
-		X86Regs x;
-		x.al = current;
-		legacy::call(m, 0x271F, x);   // drawTargetRow
-		if (!x.cf) {
+		if (!showTargetRow(m, current)) {
 			const uint8_t value = D(uint16_t(m.d16(g::monsterPtr) + 3));
 			if (value < D(best)) {
 				D(best) = value;
@@ -361,10 +359,7 @@ bool pickNearestTarget(Machine &m, uint8_t count, uint8_t first) {   // 126D7: t
 		if (--D(counter) == 0) break;
 	}
 	if (D(best) == 0xFF) return true;
-	X86Regs x;
-	x.al = D(bestIndex);
-	legacy::call(m, 0x271F, x);
-	return x.cf;
+	return showTargetRow(m, D(bestIndex));
 }
 
 void listEncounterTargets(Machine &m) {   // 12636: shows the target list of the encounter and the name of the nearest monster
@@ -411,7 +406,7 @@ void listEncounterTargets(Machine &m) {   // 12636: shows the target list of the
 	for (uint8_t dl = 1; at != 12; ++dl, ++at) D(uint16_t(0x7201 + at)) = uint8_t(D(uint16_t(0x71CD + dl)) + 0x20);
 	X86Regs z;
 	z.al = keepAl;
-	legacy::call(m, 0x90A8, z);   // drawRosterLocation
+	drawRosterLocation(m, z.al);
 }
 
 void drawMemberNumbers(Machine &m) {   // 17357: the numbers "1>" .. "n>" in front of the roster rows (combat order mode)
@@ -635,7 +630,7 @@ void regroupParty(Machine &m) {
 		D(g::textSpeedFlag) = keep;
 	};
 	auto followUp = [&]() {   // 363F6, then the new position is remembered for the shown group
-		call(m, 0x63F6);
+		partyMoveStep(m);
 	};
 	auto syncFight = [&]() {   // 1354F: 8350 with the fight's map in ds:4655
 		const uint8_t keep = D(0x4655);
@@ -661,7 +656,7 @@ void regroupParty(Machine &m) {
 						for (int i = 7; i >= 0; --i) D(uint16_t(0x7115 + i)) = 0;
 						for (uint8_t i = D(members); i != 0; --i) D(uint16_t(0x7115 + i)) = 1;
 						newline(m);
-						call(m, 0x395B);
+						writeListedNames(m);
 						printMessage(m, 92);
 						keepSpeed([&]() {
 							followUp();

@@ -10,7 +10,7 @@ effort. Keep this current across sessions.
 | 1 | Fountain of Dreams (FoD) analysis | Functions named; data formats decoded |
 | 2 | FoD stand-alone C++ engine | Covers the main game; a few gaps |
 | 3 | Wasteland 1 analysis | Done as needed for the port; IDB mostly unnamed |
-| 4 | Wasteland 1 stand-alone C++ engine | Playable; 470 of 817 functions hand-ported |
+| 4 | Wasteland 1 stand-alone C++ engine | Playable; 496 of 817 functions hand-ported |
 | 5 | Combined engine feasibility review | Done |
 | 6 | ScummVM engine (*Paul, separate thread*) | No conversion of the new engines in the repo yet |
 
@@ -70,14 +70,15 @@ needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
 [wl-remaining.md](wl-remaining.md) (what is still generated).
 
 - [x] Playable front-end (`wlplay`), headless runner and oracle test tools.
-- [x] 470 of 817 functions hand-ported (33,982 of 50,603 code bytes), including
-      the exploration loop, title screen, combat and mouse.
+- [x] 496 of 817 functions hand-ported (34,920 of 50,603 code bytes), including
+      the exploration loop, title screen, combat, mouse and headquarters promotions.
 - [x] Stack resets replaced by `RestartExploration`.
-- [ ] Remaining game logic: HQ level-up (`1B8D4`) and the small helpers listed
-      in [wl-remaining.md](wl-remaining.md).
+- [x] HQ level-up (`1B8D4`) and the small game helpers (`helpers.cpp`).
+- [ ] Remaining: the printer routine, `showView` and a few more, listed in
+      [wl-remaining.md](wl-remaining.md).
 - [ ] Platform code (graphics driver, files, picture loading, timers) still
       generated; to be replaced by the ScummVM backend.
-- [ ] One open `scramblecheck.sh` failure (see [wl-engine.md](wl-engine.md)).
+- [x] `scramblecheck.sh` shows no differences.
 
 ## 5. Combined engine
 

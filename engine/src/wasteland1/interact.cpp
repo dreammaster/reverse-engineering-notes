@@ -2,6 +2,7 @@
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
@@ -168,9 +169,7 @@ void applyActionEffectToParty(Machine &m) {
 void showRecordString(Machine &m, uint8_t at) {
 	const uint8_t id = rec(m, at);
 	if (id == 0) return;
-	X86Regs x;
-	x.al = id;
-	legacy::call(m, 0x7920, x);   // sub_17920
+	showBankTitleText(m, id);
 }
 
 namespace {
@@ -436,8 +435,7 @@ bool useSkillOnObject(Machine &m, uint8_t mode, uint8_t dir, uint8_t param, uint
 	if (matchSkillCondition(m, param, at)) {
 		none = at == 0xFF ? 0xFF : 0;
 		if (param == 9 && none != 0) {
-			X86Regs x;
-			legacy::call(m, 0x7A6B, x);   // clearBottomArea
+			clearBottomArea(m, false);
 			pageText(m, 0x26);
 			result = 1;
 			return true;
@@ -509,9 +507,7 @@ refused:   // 13D07
 // 12BD2: shows the record's string `at`, then applies the cell change list that starts at record offset 1 (entries of 5 bytes:
 // flags, x, y, ...; bit 0 = relative to the party position) until an entry with the top bit set
 void applyCellChangeList(Machine &m, uint8_t at) {
-	X86Regs x;
-	x.al = rec(m, at);
-	legacy::call(m, 0x7920, x);   // sub_17920
+	showBankTitleText(m, rec(m, at));
 	const uint8_t keep1 = m.d8(0x46FC), keep2 = m.d8(0x46FD);
 	uint8_t bl = 1, last;
 	for (;;) {

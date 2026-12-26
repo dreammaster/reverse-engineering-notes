@@ -3,6 +3,7 @@
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/interact.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
@@ -50,9 +51,7 @@ bool cellBlockedByObject(Machine &m, uint8_t x, uint8_t y) {
 
 bool confirmGate(Machine &m, uint8_t x, uint8_t y) {
 	if (selectCellLocation(m, x, y) == 0x0A && (rec(m, 0) & 0x40)) {
-		X86Regs r;
-		r.al = rec(m, 0) & 0x3F;
-		legacy::call(m, 0x7920, r);   // sub_17920 (through sub_16B17)
+		showBankTitleText(m, rec(m, 0) & 0x3F);   // through sub_16B17
 		selectWriterForRoster(m);
 		printMessage(m, 0x67);
 		X86Regs yn;
@@ -225,9 +224,7 @@ bool enterLocationMove(Machine &m, uint8_t al) {   // 16A13 (returns cf through 
 	};
 	if (al != 0) return false;
 	if (D(0xAAD3) == 0) {
-		X86Regs x;
-		x.al = uint8_t(m.d8(m.d16(g::locationDetailsPtr)) & 0x3F);
-		legacy::call(m, 0x7920, x);   // 16B17
+		showBankTitleText(m, uint8_t(m.d8(m.d16(g::locationDetailsPtr)) & 0x3F));   // 16B17
 	}
 	D(0xAAD3) = 0;
 	changeCellFromLocation(m, 4, D(0x46A6), D(0x46A7));   // 169B1

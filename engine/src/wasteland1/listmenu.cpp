@@ -1,5 +1,6 @@
 #include "wasteland1/listmenu.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/shop.h"
@@ -45,8 +46,7 @@ void listFooter(Machine &m) {
         return;
     }
     m.setD16(g::textString, 0xCDBF);
-    const X86Regs at = call(m, 0xA26C);   // sub_1A26C: dl, bl = cursor
-    call(m, 0x7868, 0, at.dl, at.bl);   // writeTextStringSupportsLowercase
+    writeStringAt(m, m.d8(g::rectTextX), m.d8(g::rectTextY));
 }
 }
 
@@ -170,7 +170,7 @@ bool skillRow(Machine &m, uint8_t index) {
     m.d8(0xCCE6) = slot;
     const uint8_t id = m.d8(uint16_t(cur(m) + slot));
     if (id == 0 || id >= 0x24) return true;   // CF set: nothing to show
-    call(m, 0x6EE8);   // sub_16EE8: row marker
+    writeRowMarker(m);   // sub_16EE8: row marker
     m.d8(0x467F) = 3;
     writeNumberShort(m, m.d8(uint16_t(cur(m) + uint8_t(m.d8(0xCCE6) + 1))));
     ++m.d8(0x4672);
@@ -179,23 +179,19 @@ bool skillRow(Machine &m, uint8_t index) {
 }
 
 bool itemRow(Machine &m, uint8_t index) {
-    X86Regs z;
-    legacy::call(m, 0x8D27, z);   // nullBxDx
     m.d8(0xCCE5) = index;
     const uint8_t slotOffset = getInventoryItemOffset(index);
     const uint8_t id = m.d8(uint16_t(cur(m) + slotOffset));
     if (id == 0) {
-        legacy::call(m, 0x8D2C, z);
         return true;
     }
-    call(m, 0x6EE8);
+    writeRowMarker(m);
     const uint8_t wanted = m.d8(0xCCE5);
     if (wanted == m.d8(uint16_t(cur(m) + 0x25)) || wanted == m.d8(uint16_t(cur(m) + 0x1F))) m.d8(g::inverseText) = 0xFF;
     setWriteCharacterFn2(m);
     m.d8(0x4687) = 1;
     writeItemName(m, id);
     m.d8(g::inverseText) = 0;
-    legacy::call(m, 0x8D2C, z);
     return false;
 }
 
