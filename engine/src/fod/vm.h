@@ -39,6 +39,8 @@ public:
 	virtual void log(const std::string & /*msg*/) {}
 	virtual void gameOver() {}                                  // the whole party is dead (KEH checkPartyWipeAndQuit)
 	// monster conversations (KEH npcDialogMode)
+	// a small picture inside the message window (the mutation events), up to hidePortrait
+	virtual void showWindowPicture(int /*pictureId*/) {}
 	virtual void showPortrait(int /*pictureId*/) {}              // KANI picture set shown beside the dialog (shops, NPCs)
 	virtual void hidePortrait() {}
 	// shop and service screens (KEH showShopHeader .. restoreAfterShop); the defaults are for console hosts

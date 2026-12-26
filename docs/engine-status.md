@@ -124,6 +124,11 @@ view, and script text goes to the pop-up window instead. The welcome message, "T
 messages, the quit menu over it and the two "no ammo" / "empty weapon" notices match apart from the clock. Not captured:
 the weapon-on-a-cell lines ("and misses!", "it wouldn't work").
 
+Conversations and mutation events (VGA): talking to Ignatz Krebs to the end and both answers to Junior match apart from
+the portrait's animation frame; hiring and attacking from a conversation menu were not captured. The six mutation
+messages, their pictures and "acting up again" match. One difference: the original leaves the top bar as it was, so a
+member who has just mutated is not highlighted there until the screen is redrawn; ours highlights the name at once.
+
 ## Video modes
 
 All the art is stored in 16 colours and every mode shows the same pixels, so a mode is only a colour mapping

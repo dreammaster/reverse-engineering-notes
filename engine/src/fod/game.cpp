@@ -114,13 +114,14 @@ void Game::redraw() {
 	}
 	for (const Portrait &p : _portraits) {
 		if (!pictures) break;
+		if (p.inWindow) continue;
 		if (!talking) drawFrame(p.ox / 8 - 1, 0, p.ox / 8 + 11, 13);
 		for (int y = 0; y < 96; ++y)
 			for (int x = 0; x < 96; ++x) _screen.put(p.ox + x, p.oy + y, _portraitCanvas.get(p.ox + x, p.oy + y));
 	}
 	if (talking) drawPortraitName(_screen, _assets, _npcName);
 	if (_dialogOpen) {
-		const bool side = _portraits.size() == 1 && !_combatView;
+		const bool side = _portraits.size() == 1 && !_portraits[0].inWindow && !_combatView;
 		const bool low = _combatView;
 		const int fx0 = side ? 13 : low ? 0 : 7, fy0 = side ? 0 : low ? 14 : 5, fx1 = side ? 39 : low ? 39 : 32, fy1 = side ? 13 : low ? 24 : 18;
 		const int tx = side ? 14 : low ? 1 : 8, ty = side ? 1 : low ? 15 : 6, tw = side ? 25 : low ? 38 : 24, th = side ? 12 : low ? 9 : 12;
@@ -140,6 +141,12 @@ void Game::redraw() {
 			else word += c;
 		}
 		flushWord();
+	}
+	for (const Portrait &p : _portraits) {
+		if (!p.inWindow || !pictures) continue;
+		for (int y = p.oy; y < p.oy + 96 && y < Screen::H; ++y)
+			for (int x = p.ox; x < p.ox + 96; ++x)
+				if (_portraitCanvas.get(x, y)) _screen.put(x, y, _portraitCanvas.get(x, y));
 	}
 	_platform.present(_screen);
 }
@@ -1024,6 +1031,14 @@ void Game::stepPortrait() {
 		for (size_t i = 0; i < n && p.pos + 1 + i < d.size(); ++i) p.set->blit(_portraitCanvas, d[p.pos + 1 + i], p.ox, p.oy);
 		p.pos += n + 1;
 	}
+}
+
+void Game::showWindowPicture(int pictureId) {
+	hidePortrait();
+	_portraitCanvas.clear();
+	if (!loadPortrait(pictureId, 144, 96)) return;
+	_portraits.back().inWindow = true;
+	stepPortrait();
 }
 
 void Game::fightNearby() {

@@ -45,6 +45,7 @@ public:
 	void gameOver() override { _quit = true; }
 	void ending(int n) override;
 	void showPortrait(int pictureId) override;
+	void showWindowPicture(int pictureId) override;
 	void hidePortrait() override;
 	void openShop(int pictureId, const std::string &name) override;
 	void closeShop() override;
@@ -160,6 +161,7 @@ private:
 		std::unique_ptr<PictureSet> set;
 		size_t pos = 0;
 		int ox = 8, oy = 8;        // picture window origin in pixels (KEH window table at dseg 1E74)
+		bool inWindow = false;     // drawn over the message window, without a frame of its own
 	};
 	std::vector<Portrait> _portraits;   // up to 3
 	bool _combatView = false;           // portraits drawn over the map area, messages in the lower half

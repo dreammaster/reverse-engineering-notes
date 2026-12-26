@@ -48,7 +48,7 @@ void checkTimedEffects(World &w, Host &h) {
 				if (a >= 3) a = uint8_t(a - 2);
 				if (m.b[0x18 + 5] > 1) --m.b[0x18 + 5];
 				text = m.name() + " " + kMessages[mut] + " " + kPoss[m.b[0x50] & 3] + " " + kParts[mut] + ".\r";
-				h.showPortrait(0x2D + mut);
+				h.showWindowPicture(0x2D + mut);
 			}
 		}
 		if (impaired || fresh) {
