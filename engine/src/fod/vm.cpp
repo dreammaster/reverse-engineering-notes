@@ -257,6 +257,8 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			}
 			break;
 		case 15: {  // text input
+			_h.clearWindow();   // KEH printScriptString
+			_h.print(strAt(p0));
 			_h.print("\r>");
 			_typed = _h.readLine();
 			break;
@@ -395,7 +397,10 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 		case 36: *cv = cond.combine(call.arg8 == p0 && call.event == kEvUseItem, p1); break;
 		case 37: runShop(w, _h, p0); _h.redrawMap(); break;
 		case 38: break;     // hide party sprite (cosmetic)
-		case 39: *cv = _h.yesNo(strAt(p0)); break;
+		case 39:
+			_h.clearWindow();
+			*cv = _h.yesNo(strAt(p0));
+			break;
 		case 40: w.setPartyPosition(disk.mapX, disk.mapY); break;
 		case 42:   // set monster state by state value
 			for (auto &m : w.map->monsters())
@@ -417,6 +422,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			++menuDepth;
 			const bool npc = _h.npcMode();
 			for (;;) {
+				_h.clearWindow();
 				_h.showMenu(strAt(p0), npc);
 				const int k = _h.readKey();
 				if (k >= '1' && k <= '9') { _lastKey = k - '0'; break; }
@@ -507,7 +513,10 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			else w.addItem(w.party(slot), p1);
 			break;
 		}
-		case 57: _h.message(strAt(p0)); break;
+		case 57:
+			_h.clearWindow();   // KEH showMessage2
+			_h.message(strAt(p0));
+			break;
 		case 59: {  // replace/remove item p1 by p2
 			const int slot = selSlot(p0);
 			if (slot < 0 || slot >= w.partyCount()) break;
