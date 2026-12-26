@@ -21,6 +21,7 @@ const int kDy[6] = {0, -1, 1, 0, 0, 0};
 
 Disk1 Game::defaultParty(const GameData &data) {
 	Disk1 d = Disk1::newGame();
+	d.gfxMode = 3;   // VGA, as the party creator starts a new game
 	const char *names[4] = {"Lena", "Ross", "Maya", "Dutch"};
 	const auto &profs = data.archetypes.professions();
 	for (int i = 0; i < 4; ++i) {

@@ -66,6 +66,7 @@ public:
 	                       bool /*untilFKey*/) { return -1; }
 	// KEH showMessageAt: an empty window with the text on its second row, gone at any key
 	virtual void notice(const std::string &text) { message(text); }
+	virtual void resultLine(const std::string &text) { message(text); }   // a line in the log that any key moves past
 	virtual void menuFooter(bool /*npcMode*/) {}              // the key line under a script menu (op 47)
 	virtual void clearWindow() {}   // the next menu or message starts on an empty dialog window
 	virtual void showList(const std::string & /*title*/, const std::vector<std::string> & /*items*/) {}   // then wait for a key

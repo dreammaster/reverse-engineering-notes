@@ -103,7 +103,12 @@ show at all, since added: KEH puts "now has a ... level of N." in the combat log
 skill check, and in place of the unjam message (doctoring gains are silent). Unjamming from the item menu matches on
 screen.
 
-Combat not compared on screen: experience and level-up lines. The message scroll speed is an estimate (250 ms a line).
+The text after a fight (experience, level-up and attribute distribution) matches over 23 fights; the experience line
+is dismissed by any key, the level-up line by Space. A skill raised by a script check, the stagger line and the long
+service messages match on screen. The message scroll speed is an estimate (250 ms a line).
+
+`fodplay` was played by hand: title picture, creating a member (typing a name), walking, character sheet, quit menu,
+save and reload. Every new game starts in VGA; `--video` overrides it.
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
 writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,

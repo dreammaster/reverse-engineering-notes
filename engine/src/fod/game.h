@@ -47,6 +47,7 @@ public:
 	void skillRaised(const std::string &member, int skill, int level) override;
 	void scriptSkillRaised(const std::string &member, int skill, int level) override;
 	std::string skillLine(const std::string &member, int skill, int level) const;
+	void resultLine(const std::string &text) override { print(text); readKey(); }
 	void gameOver() override;              // KEH checkPartyWipeAndQuit: the farewell, then quit
 	void ending(int n) override;
 	void showPortrait(int pictureId) override;

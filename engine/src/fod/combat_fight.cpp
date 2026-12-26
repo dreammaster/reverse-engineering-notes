@@ -390,10 +390,10 @@ void Combat::awardExperience() {
 		const int32_t xp = int32_t(xpAccum[i]);
 		if (m.hp() <= -60 || xp == 0) continue;
 		if (xp > 0) {
-			_h.message(m.name() + " gains " + std::to_string(xp) + " experience points.\r\r");
+			_h.resultLine(m.name() + " gains " + std::to_string(xp) + " experience points.\r\r");
 			m.setU32(0x5A, m.exp() + uint32_t(xp));
 		} else {
-			_h.message(m.name() + " loses " + std::to_string(-xp) + " experience points for killing innocent bystanders.\r\r");
+			_h.resultLine(m.name() + " loses " + std::to_string(-xp) + " experience points for killing innocent bystanders.\r\r");
 			m.setU32(0x5E, m.expNext() + uint32_t(-xp));
 		}
 	}
