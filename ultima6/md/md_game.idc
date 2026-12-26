@@ -24328,6 +24328,7 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X2ECC8);
 	create_insn	(0X2ECCD);
+	set_name	(0X2ECCD,	"put_tile_in_cell");
 	create_insn	(x=0X2ECD0);
 	op_hex		(x,	1);
 	create_insn	(x=0X2ECD5);
@@ -24382,6 +24383,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2EDBE);
 	op_hex		(x,	1);
 	create_insn	(0X2EDD7);
+	set_name	(0X2EDD7,	"put_object_tiles_in_cell");
 	create_insn	(x=0X2EDDE);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X2EDE1);
@@ -26103,13 +26105,6 @@ static Bytes_3(void) {
 	create_insn	(0X31BB0);
 	create_insn	(x=0X31BB3);
 	op_hex		(x,	1);
-	create_insn	(0X31BCA);
-	create_insn	(x=0X31BE2);
-	op_hex		(x,	1);
-	create_insn	(x=0X31BEC);
-	op_hex		(x,	1);
-	create_insn	(0X31C07);
-	create_insn	(0X31C1A);
 }
 
 //------------------------------------------------------------------------
@@ -26119,6 +26114,13 @@ static Bytes_4(void) {
         auto x;
 #define id x
 
+	create_insn	(0X31BCA);
+	create_insn	(x=0X31BE2);
+	op_hex		(x,	1);
+	create_insn	(x=0X31BEC);
+	op_hex		(x,	1);
+	create_insn	(0X31C07);
+	create_insn	(0X31C1A);
 	create_insn	(0X31C2A);
 	create_insn	(0X31C3D);
 	create_insn	(x=0X31C40);
@@ -31972,12 +31974,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X3AD5D);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X3AD6B);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X3AD6E);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X3AD71);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -31987,6 +31983,12 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X3AD6B);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X3AD6E);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X3AD71);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X3AD7F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3AD83);
@@ -37011,12 +37013,6 @@ static Bytes_5(void) {
 	create_insn	(x=0X51C78);
 	op_hex		(x,	1);
 	create_insn	(0X51C88);
-	create_insn	(0X51C96);
-	set_name	(0X51C96,	"dream_scene_0xA1");
-	create_insn	(x=0X51C99);
-	op_hex		(x,	1);
-	create_insn	(x=0X51C9E);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -37026,6 +37022,12 @@ static Bytes_6(void) {
         auto x;
 #define id x
 
+	create_insn	(0X51C96);
+	set_name	(0X51C96,	"dream_scene_0xA1");
+	create_insn	(x=0X51C99);
+	op_hex		(x,	1);
+	create_insn	(x=0X51C9E);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X51CA3);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X51CC5);
@@ -43703,14 +43705,6 @@ static Bytes_6(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X5C027);
 	op_hex		(x,	1);
-	create_insn	(x=0X5C029);
-	op_hex		(x,	1);
-	create_insn	(x=0X5C02B);
-	op_hex		(x,	1);
-	create_insn	(x=0X5C031);
-	op_hex		(x,	1);
-	create_insn	(x=0X5C03C);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -43720,6 +43714,14 @@ static Bytes_7(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X5C029);
+	op_hex		(x,	1);
+	create_insn	(x=0X5C02B);
+	op_hex		(x,	1);
+	create_insn	(x=0X5C031);
+	op_hex		(x,	1);
+	create_insn	(x=0X5C03C);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X5C03F);
 	op_hex		(x,	1);
 	create_insn	(x=0X5C045);

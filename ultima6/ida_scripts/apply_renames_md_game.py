@@ -24,6 +24,8 @@ FUNCTIONS = [
     # -- named by the port (what each routine does is in the note; the C++ comments still quote the sub_ numbers) --
     (0x21688, "light_spread", 'light or sight spreads from a square (the brightest of the lights counts)'),
     (0x21882, "compute_visibility", 'what the party sees of the squares round it and how they are lit'),
+    (0x2ECCD, "put_tile_in_cell", 'puts a tile into the chain of a cell of the view; nothing from the first tile of type 0x1CD on'),
+    (0x2EDD7, "put_object_tiles_in_cell", 'the tile of a thing with the pieces that reach into the cells to the west and north'),
     (0x2EEA8, "draw_map_view", 'the map view: things, people and the shade tiles (0x10C on) over the squares'),
     (0x2E283, "blocks_apply_power", 'as a block of things is loaded: the street lamps and machines take the state of the power grid'),
     (0x20A4F, "can_actor_move_to", 'may the actor step on the square (terrain, then the things on it)'),

@@ -20595,7 +20595,7 @@ loc_18FF4:                              ; CODE XREF: screen_flash+70↑j
                 push    di
                 mov     ax, 1
                 push    ax
-                call    sub_2ECCD
+                call    put_tile_in_cell
                 mov     ax, 1
                 push    ax
                 call    sub_22164
@@ -20722,7 +20722,7 @@ loc_190FF:                              ; CODE XREF: wake_target+70↑j
                 push    di
                 mov     ax, 1
                 push    ax
-                call    sub_2ECCD
+                call    put_tile_in_cell
                 mov     ax, 1
                 push    ax
                 call    sub_22164
@@ -52423,7 +52423,7 @@ loc_27FC2:                              ; CODE XREF: step_on_square+D7↑j
                 push    ax
                 mov     ax, 4
                 push    ax
-                call    sub_2EDD7
+                call    put_object_tiles_in_cell
                 call    sub_22301
                 mov     ax, 3
                 mov     dx, 0A2DCh
@@ -67155,7 +67155,7 @@ sub_2EB2A       endp
 
 ; Attributes: bp-based frame
 
-sub_2ECCD       proc far                ; CODE XREF: screen_flash+88↑P
+put_tile_in_cell proc far               ; CODE XREF: screen_flash+88↑P
                                         ; wake_target+88↑P ...
 
 var_4           = word ptr -4
@@ -67180,7 +67180,7 @@ arg_6           = word ptr  0Ch
                 jmp     loc_2EDCF
 ; ---------------------------------------------------------------------------
 
-loc_2ECEB:                              ; CODE XREF: sub_2ECCD+19↑j
+loc_2ECEB:                              ; CODE XREF: put_tile_in_cell+19↑j
                 mov     ax, [bp+arg_2]
                 mov     dx, 16h
                 imul    dx
@@ -67195,13 +67195,13 @@ loc_2ECEB:                              ; CODE XREF: sub_2ECCD+19↑j
                 jmp     loc_2EDCF
 ; ---------------------------------------------------------------------------
 
-loc_2ED0B:                              ; CODE XREF: sub_2ECCD+39↑j
+loc_2ED0B:                              ; CODE XREF: put_tile_in_cell+39↑j
                 cmp     ax, 10Ch
                 jnz     short loc_2ED13
                 jmp     loc_2EDCF
 ; ---------------------------------------------------------------------------
 
-loc_2ED13:                              ; CODE XREF: sub_2ECCD+41↑j
+loc_2ED13:                              ; CODE XREF: put_tile_in_cell+41↑j
                 les     bx, dword_470BA
                 test    byte ptr es:[bx+di], 20h
                 jz      short loc_2ED38
@@ -67217,7 +67217,7 @@ loc_2ED13:                              ; CODE XREF: sub_2ECCD+41↑j
                 jmp     loc_2EDCF
 ; ---------------------------------------------------------------------------
 
-loc_2ED38:                              ; CODE XREF: sub_2ECCD+4E↑j
+loc_2ED38:                              ; CODE XREF: put_tile_in_cell+4E↑j
                 mov     al, byte_4BE5A
                 mov     ah, 0
                 mov     cx, ax
@@ -67226,7 +67226,7 @@ loc_2ED38:                              ; CODE XREF: sub_2ECCD+4E↑j
                 jmp     loc_2EDCF
 ; ---------------------------------------------------------------------------
 
-loc_2ED46:                              ; CODE XREF: sub_2ECCD+74↑j
+loc_2ED46:                              ; CODE XREF: put_tile_in_cell+74↑j
                 mov     bx, cx
                 mov     al, [bx-3C56h]
                 mov     byte_4BE5A, al
@@ -67245,32 +67245,32 @@ loc_2ED46:                              ; CODE XREF: sub_2ECCD+74↑j
                 cmp     [bp+arg_0], 2
                 jnz     short loc_2EDC3
 
-loc_2ED78:                              ; CODE XREF: sub_2ECCD+A3↑j
+loc_2ED78:                              ; CODE XREF: put_tile_in_cell+A3↑j
                 mov     [bp+var_4], 1
                 test    [bp+arg_0], 1
                 jz      short loc_2ED9F
                 jmp     short loc_2ED8F
 ; ---------------------------------------------------------------------------
 
-loc_2ED86:                              ; CODE XREF: sub_2ECCD+C5↓j
+loc_2ED86:                              ; CODE XREF: put_tile_in_cell+C5↓j
                 mov     al, [si]
                 mov     ah, 0
                 add     ax, 0C3AAh
                 mov     si, ax
 
-loc_2ED8F:                              ; CODE XREF: sub_2ECCD+B7↑j
+loc_2ED8F:                              ; CODE XREF: put_tile_in_cell+B7↑j
                 cmp     byte ptr [si], 0
                 jnz     short loc_2ED86
                 jmp     short loc_2EDC3
 ; ---------------------------------------------------------------------------
 
-loc_2ED96:                              ; CODE XREF: sub_2ECCD+F4↓j
+loc_2ED96:                              ; CODE XREF: put_tile_in_cell+F4↓j
                 mov     al, [si]
                 mov     ah, 0
                 add     ax, 0C3AAh
                 mov     si, ax
 
-loc_2ED9F:                              ; CODE XREF: sub_2ECCD+B5↑j
+loc_2ED9F:                              ; CODE XREF: put_tile_in_cell+B5↑j
                 cmp     byte ptr [si], 0
                 jz      short loc_2EDC3
                 mov     al, [si]
@@ -67286,29 +67286,29 @@ loc_2ED9F:                              ; CODE XREF: sub_2ECCD+B5↑j
                 test    ax, 10h
                 jz      short loc_2ED96
 
-loc_2EDC3:                              ; CODE XREF: sub_2ECCD+A9↑j
-                                        ; sub_2ECCD+C7↑j ...
+loc_2EDC3:                              ; CODE XREF: put_tile_in_cell+A9↑j
+                                        ; put_tile_in_cell+C7↑j ...
                 mov     al, [si]
                 mov     bx, cx
                 mov     [bx-3C56h], al
                 mov     al, cl
                 mov     [si], al
 
-loc_2EDCF:                              ; CODE XREF: sub_2ECCD+1B↑j
-                                        ; sub_2ECCD+3B↑j ...
+loc_2EDCF:                              ; CODE XREF: put_tile_in_cell+1B↑j
+                                        ; put_tile_in_cell+3B↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_2ECCD       endp
+put_tile_in_cell endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_2EDD7       proc far                ; CODE XREF: step_on_square+135↑P
+put_object_tiles_in_cell proc far       ; CODE XREF: step_on_square+135↑P
                                         ; draw_map_view+642↓p ...
 
 var_2           = word ptr -2
@@ -67337,10 +67337,10 @@ arg_6           = word ptr  0Ch
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
 
-loc_2EDFE:                              ; CODE XREF: sub_2EDD7+10↑j
-                                        ; sub_2EDD7+15↑j
+loc_2EDFE:                              ; CODE XREF: put_object_tiles_in_cell+10↑j
+                                        ; put_object_tiles_in_cell+15↑j
                 les     bx, dword_4686A
                 add     bx, [bp+arg_6]
                 mov     al, es:[bx]
@@ -67363,10 +67363,10 @@ loc_2EDFE:                              ; CODE XREF: sub_2EDD7+10↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
 
-loc_2EE30:                              ; CODE XREF: sub_2EDD7+3D↑j
-                                        ; sub_2EDD7+42↑j
+loc_2EE30:                              ; CODE XREF: put_object_tiles_in_cell+3D↑j
+                                        ; put_object_tiles_in_cell+42↑j
                 test    [bp+var_2], 40h
                 jz      short loc_2EEA0
                 cmp     di, 0Bh
@@ -67384,10 +67384,10 @@ loc_2EE30:                              ; CODE XREF: sub_2EDD7+3D↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
 
-loc_2EE57:                              ; CODE XREF: sub_2EDD7+63↑j
-                                        ; sub_2EDD7+67↑j
+loc_2EE57:                              ; CODE XREF: put_object_tiles_in_cell+63↑j
+                                        ; put_object_tiles_in_cell+67↑j
                 or      di, di
                 jz      short loc_2EEA0
                 or      si, si
@@ -67405,11 +67405,11 @@ loc_2EE57:                              ; CODE XREF: sub_2EDD7+63↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
                 jmp     short loc_2EEA0
 ; ---------------------------------------------------------------------------
 
-loc_2EE7B:                              ; CODE XREF: sub_2EDD7+39↑j
+loc_2EE7B:                              ; CODE XREF: put_object_tiles_in_cell+39↑j
                 cmp     di, 0Bh
                 jge     short loc_2EEA0
                 or      si, si
@@ -67427,16 +67427,16 @@ loc_2EE7B:                              ; CODE XREF: sub_2EDD7+39↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
 
-loc_2EEA0:                              ; CODE XREF: sub_2EDD7+5E↑j
-                                        ; sub_2EDD7+82↑j ...
+loc_2EEA0:                              ; CODE XREF: put_object_tiles_in_cell+5E↑j
+                                        ; put_object_tiles_in_cell+82↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_2EDD7       endp
+put_object_tiles_in_cell endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -68244,7 +68244,7 @@ loc_2F495:                              ; CODE XREF: draw_map_view+5DB↑j
                 push    [bp+var_6]
                 push    ax
                 push    cs
-                call    near ptr sub_2EDD7
+                call    near ptr put_object_tiles_in_cell
 
 loc_2F4ED:                              ; CODE XREF: draw_map_view+635↑j
                 mov     al, [si+3266h]
@@ -68257,7 +68257,7 @@ loc_2F4ED:                              ; CODE XREF: draw_map_view+635↑j
                 push    [bp+var_6]
                 push    [bp+var_8]
                 push    cs
-                call    near ptr sub_2EDD7
+                call    near ptr put_object_tiles_in_cell
 
 loc_2F508:                              ; CODE XREF: draw_map_view+55A↑j
                                         ; draw_map_view+575↑j ...
@@ -68393,7 +68393,7 @@ loc_2F5F4:                              ; CODE XREF: draw_map_view+69A↑j
                 mov     ax, 3
                 push    ax
                 push    cs
-                call    near ptr sub_2ECCD
+                call    near ptr put_tile_in_cell
 
 loc_2F62D:                              ; CODE XREF: draw_map_view+76C↑j
                                         ; draw_map_view+770↑j
@@ -150721,8 +150721,8 @@ word_4BBD2      dw 0                    ; DATA XREF: sub_28AC8+8↑r
                 db    0
                 db    0
                 db    0
-byte_4BE5A      db 0                    ; DATA XREF: sub_2ECCD:loc_2ED38↑r
-                                        ; sub_2ECCD+7F↑w ...
+byte_4BE5A      db 0                    ; DATA XREF: put_tile_in_cell:loc_2ED38↑r
+                                        ; put_tile_in_cell+7F↑w ...
                 db    0
                 db    0
                 db    0
