@@ -103,8 +103,8 @@ fodrun fod/game savesim ours.png R        # our engine from the same save with t
 Keys are `scancode<<8 | ascii` in hex for `fodemu` (4800 up, 5000 down, 4b00 left, 4d00 right). In VGA, the start screen
 and one step in each direction from the shipped save match pixel for pixel, as does the first conversation (Ignatz Krebs) and the screen after it; where
 pages differ it is only the portrait's animation frame. Nothing else has been compared yet. Shop and service screens match
-too: entering, the buy, sell and service lists, a purchase, a sale, both refusals tried and leaving. Not compared: a list
-of more than eight items, switching member with F1-F5, the equipped and jammed marks, and messages too long for one line
+too: entering, the buy, sell and service lists, a purchase, a sale, both refusals tried and leaving. Lists of more
+than eight items, switching member with F1-F5 and the equipped and jammed marks match too. Not compared: messages too long for one line
 (ours wraps them by words; the wrap point is not checked against KEH). To start the original next to a shop, copy the game
 directory and change the map position (DISK1-3 offsets 0x0A/0x0C, map number at 0x12 + the byte at 0x30).
 
@@ -116,6 +116,11 @@ emulator's title-skipping keys advance.
 Loot, ammo and roster lists (VGA) also match apart from the clock and, on the roster, one member's condition number
 (again the extra time): the loot list with its two pages, F1-F5, taking items and closing; "Load Which Ammo?" from the
 item menu; "Pick a Player:" and "Banish whom:" with "Really banish". The combat ammo list matches too.
+
+The message window beside the clock (VGA): KEH keeps its text until the next step, "Which way?" prompt or full-screen
+view, and script text goes to the pop-up window instead. The welcome message, "That has no effect.", the map-edge
+messages, the quit menu over it and the two "no ammo" / "empty weapon" notices match apart from the clock. Not captured:
+the weapon-on-a-cell lines ("and misses!", "it wouldn't work").
 
 ## Video modes
 

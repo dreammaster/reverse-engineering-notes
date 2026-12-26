@@ -59,8 +59,8 @@ Game::Game(const GameData &data, const Assets &assets, Platform &platform, Disk1
 void Game::redraw() {
 	// a conversation has a screen of its own, with the party's status below the portrait and the text
 	const bool talking = _npcMode && !_combatView && _portraits.size() == 1 && !_rosterActive && !_sheetActive;
-	if (_shop.open) { drawShop(); _platform.present(_screen); return; }
-	if (combatScreen() && !_whichWay) { drawCombat(); _platform.present(_screen); return; }
+	if (_shop.open) { _info.clear(); drawShop(); _platform.present(_screen); return; }
+	if (combatScreen() && !_whichWay) { _info.clear(); drawCombat(); _platform.present(_screen); return; }
 	if (talking) {
 		int first = 0;
 		while (first + 1 < _w.partyCount() && World::conState(_w.party(first)) >= 1) ++first;
@@ -87,9 +87,9 @@ void Game::redraw() {
 			}
 		}
 	}
-	else if (_sheetActive && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
-	else if (_welcome) renderMainScreen(_screen, _assets, _w, {"Welcome to the beautiful island", "of Florida!"});
-	else renderMainScreen(_screen, _assets, _w, {});
+	else if (_sheetActive && !_whichWay && _sheetMember < _w.partyCount()) drawCharacterSheet(_screen, _assets, _w, _sheetMember, _sheet);
+	else renderMainScreen(_screen, _assets, _w, infoLines());
+	if ((_sheetActive && !_whichWay) || _rosterActive || talking) _info.clear();
 	if (_lootTaker >= 0) drawText(_screen, _assets, 3 + 7 * _lootTaker, 0, "F" + std::to_string(_lootTaker + 1), true);
 	// dialog frame (KEH _dialogBorder*): corners 84, edges 80/81 (top/bottom), 82/B5 (sides)
 	auto drawFrame = [&](int fx0, int fy0, int fx1, int fy1) {
@@ -144,6 +144,22 @@ void Game::redraw() {
 	_platform.present(_screen);
 }
 
+// wraps at the window's 33 columns; its three rows show the end of the text, the last one being the cursor's
+std::vector<std::string> Game::infoLines() const {
+	std::vector<std::string> lines(1);
+	for (size_t at = 0; at < _info.size();) {
+		if (_info[at] == '\r') { lines.emplace_back(); ++at; continue; }
+		size_t end = _info.find_first_of(" \r", at);
+		if (end == std::string::npos) end = _info.size();
+		if (!lines.back().empty() && lines.back().size() + (end - at) > 33) lines.emplace_back();
+		lines.back() += _info.substr(at, end - at);
+		if (end < _info.size() && _info[end] == ' ') { if (lines.back().size() < 33) lines.back() += ' '; ++end; }
+		at = end;
+	}
+	if (lines.size() > 3) lines.erase(lines.begin(), lines.end() - 3);
+	return lines;
+}
+
 void Game::openDialog() {
 	if (!_dialogOpen || _dialogStale) { _dialogOpen = true; _dialogStale = false; _dialog.clear(); }
 }
@@ -168,6 +184,14 @@ void Game::message(const std::string &text) {
 	}
 	_dialogOpen = false;
 	redraw();
+}
+
+void Game::notice(const std::string &text) {
+	clearWindow();
+	openDialog();
+	_dialog = "\r" + text;
+	readKey();
+	clearWindow();
 }
 
 int Game::readKey() {
@@ -469,6 +493,7 @@ void Game::moveMonstersAndCheckEncounter() {
 
 bool Game::askDirection(int &dx, int &dy) {
 	_dialogOpen = false;
+	_info.clear();
 	_whichWay = true;
 	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	for (;;) {
@@ -486,6 +511,7 @@ bool Game::askDirection(int &dx, int &dy) {
 
 bool Game::pickMapCell(int &x, int &y) {
 	_dialogOpen = false;
+	_info.clear();
 	_whichWay = true;
 	struct Done { bool &flag; ~Done() { flag = false; } } done{_whichWay};
 	int cx = _w.disk.mapX, cy = _w.disk.mapY;
@@ -533,7 +559,7 @@ void Game::useItemScriptOnCell(int slot, int event, bool inCombat) {
 	c.arg8 = m.b[0x145];
 	const ScriptResult r = _vm.run(c);
 	if (!r.ran) {
-		print("\rThat has no effect.\r");
+		info("\rThat has no effect.\r");
 		return;
 	}
 	handleScriptResult(r);
@@ -564,11 +590,11 @@ void Game::useWeaponOnCell(int slot, bool inCombat) {
 		}
 	}
 	const std::string verb = wd.verb();
-	auto usesLine = [&]() { print("\r" + m.name() + " " + verb + "..."); };
+	auto usesLine = [&]() { info("\r" + m.name() + " " + verb + "..."); };
 	switch (result) {
 	case 0: case 3:
 		usesLine();
-		print("\rand misses!\r");
+		info("\rand misses!\r");
 		useUpAmmoFor(slot, m.b[0x145]);
 		endOfTurn();
 		break;
@@ -586,12 +612,12 @@ void Game::useWeaponOnCell(int slot, bool inCombat) {
 			useUpAmmoFor(slot, m.b[0x145]);
 			if (!inCombat) endOfTurn();
 		} else {
-			print("\rYou decide that it wouldn't work.\r");
+			info("\rYou decide that it wouldn't work.\r");
 		}
 		break;
 	}
 	default:
-		print("\rYou decide that it wouldn't work.\r");
+		info("\rYou decide that it wouldn't work.\r");
 		break;
 	}
 }
@@ -890,22 +916,30 @@ void Game::lootCell(int x, int y) {
 	}
 }
 
+// KEH writeIndexedString: numbered from 1, 0 says nothing
+void Game::offMapMessage(int n) {
+	static const char *kText[4] = {"\rYou see miles of impassable ocean and you decide to turn back.\r", "\rThere are roads around here somewhere!\r",
+	                               "\rTry using the road, friend.\r", "\r            hic!\r"};
+	if (n >= 1 && n <= 4) info(kText[n - 1]);
+}
+
 bool Game::movePartyStep(int dir, bool forced) {
 	World &w = _w;
 	_dialogOpen = false;
+	_info.clear();
 	bool mutagenic = false;
 	for (int i = 0; i < w.partyCount(); ++i)
 		if (w.party(i).hp() > 0 && w.party(i).b[0x57] != 0) mutagenic = true;
-	if (!forced && mutagenic && w.rng.range(1, 100) <= 10) dir = w.rng.range(1, 4);
+	if (!forced && mutagenic && w.rng.range(1, 100) <= 10) {
+		dir = w.rng.range(1, 4);
+		offMapMessage(4);   // the party staggers
+	}
 	if (dir >= 1 && dir <= 4) w.partyDir = dir;         // KEH setPartyFacing
 	const int nx = w.disk.mapX + kDx[dir], ny = w.disk.mapY + kDy[dir];
 	if (!w.map->inBounds(nx, ny)) {
-		static const char *kOffMap[4] = {"\rYou see miles of impassable ocean and you decide to turn back.\r", "\rThere are roads around here somewhere!\r",
-		                                 "\rTry using the road, friend.\r", "\r            hic!\r"};
-		openDialog();
-		_dialog += kOffMap[std::min<int>(w.map->offMapMsg(), 3)];
-		redraw();
+		offMapMessage(w.map->offMapMsg());
 		endOfTurn();
+		redraw();
 		return !_quit;
 	}
 	const int px = w.disk.mapX, py = w.disk.mapY;
@@ -942,13 +976,11 @@ bool Game::movePartyStep(int dir, bool forced) {
 
 void Game::run() {
 	// KEH _main: draws the welcome message and stamps the monsters onto the map before the first key.
-	_welcome = true;
 	_w.placeEntitiesOnMap();
 	redraw();
 	while (!_quit) {
 		const int k = nextKey();
 		if (k < 0) break;
-		_welcome = false;
 		_dialogOpen = false;
 		switch (k) {
 		case 0xFD: movePartyStep(1); break;

@@ -57,6 +57,7 @@ public:
 	void useCommandInCombat(int slot) override;
 	bool npcMode() const override { return _npcMode; }
 	int pickFromList(const std::string &title, const std::vector<std::string> &items) override;
+	void notice(const std::string &text) override;
 	void clearWindow() override { _dialogStale = true; }
 	void openList(const std::string &title, int firstRow);
 	void showList(const std::string &title, const std::vector<std::string> &items) override;
@@ -69,7 +70,11 @@ public:
 	void runScriptChain(int script, int event, int arg8 = 0);
 
 private:
-	bool _welcome = false;                            // the start-up message is up until the first key
+	// KEH's message window beside the clock: kept until the next step, direction prompt or other screen
+	std::string _info = "Welcome to the beautiful island of Florida!";
+	void info(const std::string &text) { _info += text; redraw(); }
+	std::vector<std::string> infoLines() const;
+	void offMapMessage(int n);
 	void redraw();
 	void passTime();
 	void startPendingFight(int monsterIndex);   // KEH startPendingFight: combat against one scripted monster

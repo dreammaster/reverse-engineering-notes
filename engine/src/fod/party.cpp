@@ -176,7 +176,7 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 				w.removeItemSlot(m, ammo, 0xFF);
 				return false;
 			}
-			if (ammo == -2) h.message("You have no ammo for this weapon.");
+			if (ammo == -2) h.notice("You have no ammo for\rthis Weapon.");
 			return false;
 		}
 		if (k == 'T') {
@@ -205,7 +205,7 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 				m.b[0x144] = 6;
 				return true;
 			}
-			if (reloadable && m.itemAmmo(itemSlot) == 0) { h.message("You have no ammo for\rthis Weapon."); continue; }
+			if (reloadable && m.itemAmmo(itemSlot) == 0) { h.notice("This weapon is empty."); continue; }
 			m.b[0x144] = 0x0B;
 			return true;
 		}

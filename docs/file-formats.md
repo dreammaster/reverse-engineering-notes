@@ -23,8 +23,8 @@ KMAP 17-26).
 
 * `*MAP` chunk: raw map (not compressed) — see below.
 * `*SCR` chunk: LZSS-compressed script bank — see below.
-* `*ANI` chunk: animation scripts for the map's tiles (used by `animationTick`).
-  Format not decoded yet.
+* `*ANI` chunk (indexed by picture id, not map number): an animated portrait, LZSS-compressed; see
+  "Pictures and animation" in [keh-engine.md](keh-engine.md).
 
 ### Map chunk
 

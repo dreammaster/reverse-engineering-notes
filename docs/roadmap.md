@@ -7,7 +7,7 @@ effort. Keep this current across sessions.
 
 | # | Phase | State (2026-12-24) |
 |---|---|---|
-| 1 | Fountain of Dreams (FoD) analysis | Functions named; some data formats open |
+| 1 | Fountain of Dreams (FoD) analysis | Functions named; data formats decoded |
 | 2 | FoD stand-alone C++ engine | Covers the main game; a few gaps |
 | 3 | Wasteland 1 analysis | Done as needed for the port; IDB mostly unnamed |
 | 4 | Wasteland 1 stand-alone C++ engine | Playable; 470 of 817 functions hand-ported |
@@ -28,8 +28,7 @@ the headless IDA pipeline. See [overview.md](overview.md),
       defined and applied to about 900 operands.
 - [x] Script VM opcodes checked against the disassembly (second pass: stats,
       compare, IF, skill checks, damage, hazards, monster ops).
-- [ ] `?ANI` map tile animation format is still listed as not decoded in
-      [file-formats.md](file-formats.md).
+- [x] `?ANI` format (animated portraits; see [keh-engine.md](keh-engine.md)).
 
 Most `KEH.EXE` names came from a single read of the disassembly, so treat them
 as probably right until confirmed.
@@ -48,9 +47,10 @@ as probably right until confirmed.
 - [x] CGA, Tandy and EGA video modes (the main game has no CGA original; see
       [engine-status.md](engine-status.md#video-modes)).
 - [x] Conversation screen layout (name under the portrait, party status window).
-- [x] Shop and service screens (checked against KEH; long lists, F-key switching and long messages unchecked).
+- [x] Shop and service screens (checked against KEH; only the wrapping of long messages unchecked).
 - [ ] Screen-by-screen comparison with the original using `fodemu`: started;
-      the VGA start screen, first steps, first conversation, shops, combat menus, character sheet and party creator match.
+      the VGA start screen, first steps, first conversation, shops, combat menus, character sheet, party creator, member
+      and item lists, level-up, quit menu and the message window match.
 
 ## 3. Wasteland 1 analysis
 
