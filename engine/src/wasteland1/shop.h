@@ -17,6 +17,11 @@ bool doctorShop(Machine &m);
 bool raiseMaxCon(Machine &m, uint8_t amount);
 // 1BB5D: message `id` of the training texts
 void trainingMessage(Machine &m, uint8_t id);
+// 1B8A0: the animation shown before a member is rewarded
+void promotionAnimation(Machine &m);
+// 1B8D4: the headquarters promotions. Members from `member` on are given their one-off bonus points, then everyone is
+// promoted while their experience allows. Ends with leaveHeadquarters, so it does not return.
+void headquartersPromotions(Machine &m, uint8_t member);
 // 1BB6C: copies the rank title `index` into the current character's rank field
 void setRankTitle(Machine &m, uint8_t index);
 // 1BA72: the player spends ds:4687 attribute points of party member `member` (keys 1..7 attributes, 8 hit points)

@@ -4,6 +4,7 @@
 #include "wasteland1/globals.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/listmenu.h"
+#include "wasteland1/mainloop.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/party.h"
 #include "wasteland1/roster.h"
@@ -338,6 +339,92 @@ void trainingMessage(Machine &m, uint8_t id) {
 	setWriteCharacterFn(m);
 	m.setD16(g::textPointer1, 0xD622);
 	writeEncodedText(m, id);
+}
+
+void promotionAnimation(Machine &m) {
+	X86Regs r;
+	r.setAx(4);
+	legacy::call(m, 0xCBD3, r);   // sub_1CBD3
+}
+
+namespace {
+
+void rosterPicture(Machine &m, uint8_t picture) {
+	X86Regs r;
+	r.al = picture;
+	legacy::call(m, 0x90A8, r);   // drawRosterLocation
+}
+
+bool currentUnconscious(Machine &m) {   // 172BE
+	const uint16_t con = uint16_t(field(m, pm::con) | (field(m, uint8_t(pm::con + 1)) << 8));
+	return (con & 0x8000) != 0 || con == 0;
+}
+
+// a level is reached with 512 * level * (level - 1) experience; false when the member has less
+bool hasExperienceFor(Machine &m, uint8_t level) {
+	const uint32_t square = uint32_t(level) * level << 9;
+	if (square >= 0x1000000) return false;   // does not fit the three bytes of the experience
+	const uint32_t needed = (square - (uint32_t(level) << 9)) & 0xFFFFFF;
+	const uint32_t xp = uint32_t(field(m, pm::experience)) | (uint32_t(field(m, uint8_t(pm::experience + 1))) << 8) |
+	                    (uint32_t(field(m, uint8_t(pm::experience + 2))) << 16);
+	return xp >= needed;
+}
+
+} // namespace
+
+void headquartersPromotions(Machine &m, uint8_t member) {
+	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
+	const uint16_t current = 0xD433, promoted = 0xD434, level = 0xD435, greeted = 0xD436;
+	const uint16_t partyCount = 0x4656, rankTitles = 0xD522;
+
+	// the one-off bonus of ten points (flag 4Bh earned, flag 4Ch already given)
+	do {
+		D(current) = member;
+		setCurrentRosterCharacter(m, member);
+		if (!currentUnconscious(m) && (field(m, 0x4B) & 1) && !(field(m, 0x4C) & 1)) {
+			field(m, 0x4C) |= 1;
+			if (D(greeted) == 0) {
+				trainingMessage(m, 0x3D);
+				++D(greeted);
+			}
+			rosterPicture(m, 0x0B);
+			promotionAnimation(m);
+			selectWriterForRoster(m);
+			D(g::itemQuantity) = 10;
+			distributePoints(m, D(current));
+		}
+		member = uint8_t(D(current) + 1);
+	} while (member <= D(partyCount));
+
+	for (member = 1;;) {
+		D(current) = member;
+		setCurrentRosterCharacter(m, member);
+		while (!currentUnconscious(m)) {
+			D(level) = uint8_t(field(m, pm::level) + 1);
+			if (!hasExperienceFor(m, D(level))) {
+				rosterPicture(m, 8);
+				trainingMessage(m, 0x3B);
+				if (D(promoted) != 0) trainingMessage(m, 0x3C);
+				trainingMessage(m, 0x3E);
+				break;
+			}
+			++D(promoted);
+			rosterPicture(m, 0x0B);
+			promotionAnimation(m);
+			const uint8_t title = D(uint16_t(rankTitles + D(level)));
+			trainingMessage(m, title == D(uint16_t(rankTitles + uint8_t(D(level) - 1))) ? 0x39 : 0x38);
+			trainingMessage(m, title);
+			setRankTitle(m, title);
+			field(m, pm::level) = D(level);
+			D(g::itemQuantity) = 2;
+			trainingMessage(m, 0x3A);
+			distributePoints(m, D(current));
+		}
+		D(promoted) = 0;
+		member = uint8_t(D(current) + 1);
+		if (member > D(partyCount)) break;
+	}
+	leaveHeadquarters(m);
 }
 
 void setRankTitle(Machine &m, uint8_t index) {

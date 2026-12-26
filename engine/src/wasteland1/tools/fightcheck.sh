@@ -59,3 +59,11 @@ for k in "0d,011b" "4b00,0d,011b" "2064,011b" "2e63,011b" "2e63,0d,011b" "1970";
   case "$r" in *DIFF\ \(seed*) r="ok (equal apart from sp)" ;; esac
   echo "roster $k@3000: $r"
 done
+# the headquarters promotions (1B8D4): no experience, several levels, the one-off bonus points, an impossible level
+for poke in "7255=01" "7255=01,7253=60,7353=60,7453=60" "727C=01,737C=01,7255=01" "7255=C8,7254=FF,7253=FF"; do
+  for n in 10 25 60; do
+    r=$(WLPOKE="$poke" WLPOLLS=$n WLTICKPOLL=1 WLSTEPS=900000000 timeout 2400 ./build/src/wasteland1/wlrctest.exe $IMG $GAME src/wasteland1/tools/recomp/entries.txt ../tmp_out/s_map.bin --ported --only B8D4 --seeds 1 --keys "31*4,32*4,0d*4,20*4|200000" 2>&1 | grep -E "skipped:|DIFF|ok " | head -1 | sed 's/ sp [0-9a-f]*!=[0-9a-f]*//' | cut -c1-200)
+    case "$r" in *DIFF\ \(seed*) r="ok (equal apart from sp)" ;; esac
+    echo "promotions $poke@$n: $r"
+  done
+done

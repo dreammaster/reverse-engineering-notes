@@ -116,6 +116,8 @@ PORT(generalStore) { r.cf = generalStore(m); }                                  
 PORT(doctorShop) { r.cf = doctorShop(m); }                                               // 1C260
 
 PORT(raiseMaxCon) { r.sf = raiseMaxCon(m, r.a.b.l); r.b.b.l = 0x1C; }          // 1BB32
+PORT(promotionAnimation) { promotionAnimation(m); r.b.x = 0; r.d.x = 0; }           // 1B8A0
+PORT(headquartersPromotions) { headquartersPromotions(m, r.a.b.l); }                   // 1B8D4
 PORT(trainingMessage) { trainingMessage(m, r.a.b.l); }                                   // 1BB5D
 PORT(setRankTitle) { setRankTitle(m, r.a.b.l); }                                          // 1BB6C
 PORT(distributePoints) { distributePoints(m, r.a.b.l); }                                  // 1BA72

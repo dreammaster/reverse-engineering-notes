@@ -29,7 +29,7 @@ stack, so it stays recompiled), `162C7`, `16385` (`displayTitleText`).
 The three places that did `mov sp, ds:CE10; jmp 16B31` (the title's START, `1A32C`, `1BB45`) no longer reset the stack: the exploration
 is entered by `beginExploration` (mainloop.cpp), and a menu that leaves to the loop throws `RestartExploration` (`leaveRoster`,
 `leaveHeadquarters`) which `beginExploration` catches to start the loop again. No generated code jumps to 16B31 any more. Still
-recompiled because their callers are not ported: `1B8D4` (HQ level-up, ends in `leaveHeadquarters`), `1A5C3`, `1A515` (their stack
+recompiled because their callers are not ported: `1A5C3`, `1A515` (their stack
 tricks are only the pops of a return address: harmless as long as the recompiled caller runs).
 
 ## How the pieces fit
