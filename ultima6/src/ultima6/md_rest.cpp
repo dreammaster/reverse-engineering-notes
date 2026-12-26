@@ -297,6 +297,7 @@ bool Game::mdDream(int actor) {
 	if (actor < 1 || actor > 15 || al.level[actor] >= 18 || LEVEL_EXPERIENCE[al.level[actor]] > al.exp[actor])
 		return false;
 	++al.level[actor];
+	pageLines(); // level_up_check
 	std::string name = mdMemberName(actor), he = mdMale(actor) ? "He" : "She";
 	int most = ActorStats::maxHealth(_world, actor);
 	al.hp[actor] = (uint8_t)(most > al.hp[actor] + 30 ? al.hp[actor] + 30 : most);

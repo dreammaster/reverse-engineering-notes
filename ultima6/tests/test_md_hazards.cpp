@@ -94,6 +94,7 @@ int main() {
 	g.log.clear();
 	g.setPaging(true);
 	g.mdStart();
+	g.pageLines();
 	g.scroll.print("\n\n\n\n\n\n\n\n\n\n"); // (the "more" pause is still on after the prompt was taken back)
 	CHECK(g.textWaiting());
 	g.setPaging(false);

@@ -64,6 +64,7 @@ bool Game::mdUsable(int type) const {
 // second), the recipes that do not take the partner are dropped, and the one that is most particular about its partners is carried out with (item, first, second).
 // APPROX(76): only some of the 75 recipe actions are ported (mdAction); the others do nothing. Recipe 0 (the tent, sub_59480: checks, then sub_553F7 = Martian Dreams' whole Rest command with the tent objects and the dreams) is not ported.
 void Game::mdUseObject(int idx) {
+	pageLines(); // cmd_use of Martian Dreams (sub_361AC)
 	_mdItem = idx;
 	_mdAsync = false;
 	_mdRecipes = mdRecipesOf(_world.objects[idx].type);
@@ -940,6 +941,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 	}
 	case 1: { // sub_59641: reading a book, note or sign: quality 0 is the affidavit that vouches for the member (signed by those whose flag 8 is set: actors 5, 0x19, 0x1A), else MDTEXT.LZC item quality - 1. APPROX(76): the text window of the original (a page of its own, "Press any key...") is the scroll here
 		int q = o.quality;
+		pageLines(); // recipe_read_text
 		if (q == 0) {
 			message("--Affidavit--\n\nThe undersigned do hereby vouch for the trust-\nworthiness of " + _combat.nameOf(actingActor()) + ", who bears this chit, commending same to the members of the Olympus Mons outpost.\n\nSigned:\n");
 			const ObjList &a = _world.actors;

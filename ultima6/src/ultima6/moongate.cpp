@@ -141,10 +141,10 @@ bool Game::enterMoongate(int px, int py) {
 }
 
 // use_orb_of_the_moons (34E19): asks "Where: " for a square within two of the user, and a red moon gate appears there if the square can be entered.
-// APPROX(55): the first test of the original (bit 5 of byte_48B40, whose meaning is not traced) is replaced by "on the surface"; the square's test (`can_actor_enter`)
-// is Movement's check for the leader; the object that is created lacks the animation
+// It works once Lord British has taught its use: bit 5 of his talk flags (byte_48B40 is actor_talk_flags[5], ds:B2EB + 5).
+// APPROX(55): the square's test (`can_actor_enter`) is Movement's check for the leader; the object that is created lacks the animation
 void Game::useOrb(int idx) {
-	if (z != 0) {
+	if (!(_world.actors.talkFlags[5] & 0x20)) {
 		message("\nYou can't figure out how to use it.\n");
 		return;
 	}

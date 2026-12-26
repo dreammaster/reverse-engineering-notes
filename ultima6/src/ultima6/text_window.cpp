@@ -13,7 +13,7 @@ void TextWindow::newLine() {
 }
 
 bool TextWindow::endLine(const std::string &rest) {
-	if (_paging && _left <= 1) { // the line is not drawn until a key has been pressed: the bottom row is left empty for the mark
+	if (_paging && _byLines && _left <= 1) { // the line is not drawn until a key has been pressed: the bottom row is left empty for the mark
 		_held = _lines.back() + "\n" + rest;
 		_lines.back().clear();
 		_drawn = 0;

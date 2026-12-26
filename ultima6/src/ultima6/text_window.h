@@ -51,6 +51,11 @@ public:
 		_paging = on;
 		reset();
 	}
+	/** Whether completed lines are counted at all: the originals' scroll has it on only while Look, a book, a conversation and a few long tellings print (flag 0x10 of the window,
+	 * cleared when the next input is polled); the '*' of a text waits in any case. */
+	void setByLines(bool on) {
+		_byLines = on;
+	}
 	bool paused() const {
 		return _paused;
 	}
@@ -121,7 +126,7 @@ private:
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	size_t _drawn = 0; // how much of the last line was on the screen at the last input
 	std::vector<std::string> _lines; // at most _rows
-	bool _paging = false, _paused = false;
+	bool _paging = false, _paused = false, _byLines = true;
 	int _left = 1 << 20;  // lines that may still be completed before a key is wanted (word_48F79)
 	std::string _held;   // what has been printed while waiting
 };

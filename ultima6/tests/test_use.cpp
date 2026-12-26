@@ -935,6 +935,21 @@ int main() {
 		CHECK(logText(gw).find("With: ") != std::string::npos);
 	}
 
+	// The Orb of the Moons works once Lord British has taught its use (bit 5 of his talk flags)
+	{
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		ww.actors.talkFlags[5] &= (uint8_t)~0x20;
+		int orb = ww.addToInventory(1, 0x57, 0, 1);
+		gw.useObjectForTest(orb);
+		CHECK(logText(gw).find("figure out how to use it") != std::string::npos);
+		CHECK(logText(gw).find("Where: ") == std::string::npos);
+		ww.actors.talkFlags[5] |= 0x20;
+		gw.useObjectForTest(orb);
+		CHECK(logText(gw).find("Where: ") != std::string::npos);
+	}
+
 	// Mass Awaken / Mass Protect (sub_2362A): the bolt flies to the target square and whoever stands there is affected; a wall in the way gives "Blocked"
 	{
 		World ww;

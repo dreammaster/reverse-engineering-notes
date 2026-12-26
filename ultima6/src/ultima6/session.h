@@ -55,6 +55,10 @@ public:
 		_convWin.setPaging(on);
 		_beforePrompt.setPaging(on); // (the window as it was before the prompt is put back in places: it must not bring the old setting back)
 	}
+	/** The text that follows, up to the next input, waits when the message window is full. */
+	void pageLines() {
+		scroll.setByLines(true);
+	}
 	/** A window of text waits for a key (Space, Enter, Escape or a button) before it goes on. */
 	bool textWaiting() const {
 		return scroll.paused() || _convWin.paused();

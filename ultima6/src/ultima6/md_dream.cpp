@@ -1460,6 +1460,7 @@ namespace Ultima6 {
 // restored."; a week (seven days) and a random time of the morning (7:00 plus 0-59 minutes) have gone, and the person 0x12 talks (his flag 0x20 set).
 // APPROX(97): the fades, the music and the moves of the members (`sub_18286`) are left out
 void Game::mdAwaken() {
+	pageLines(); // avatar_dead_outside_dream
 	ObjList &al = _world.actors;
 	message("\nOvercome by your wounds, you fall unconscious..... \n");
 	if (_combatMode)

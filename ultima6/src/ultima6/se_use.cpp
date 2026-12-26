@@ -134,6 +134,7 @@ bool Game::seGive(int actor, int type, int quantity) {
 // always in reach), then the handler of the type; every handler ends with five moves. APPROX(79): the choice of the object by the cursor is the engine's, the clicks on the party panel and
 // the terrain (a tree, lava, a yucca: sub_33DFF, sub_3215F, sub_33EF8) are not used; many handlers are not ported yet (seAction).
 void Game::seUseObject(int idx) {
+	pageLines(); // cmd_use of Savage Empire
 	_seAsync = false;
 	World::Obj &o = _world.objects[idx];
 	bool usable = false;
@@ -1661,6 +1662,7 @@ void Game::seExplode(int ex, int ey, bool device) {
 // sub_19505 for a rope (0x14) and a hole in the ceiling (0x16): the destinations are the table at ds:4D4 (x, y words by quality; the rope reads it from entry 9, where ds:4F8 begins).
 // APPROX(83): the item 0x15 message and the fade-out (sub_37694) of sub_19505 are left out; the ladders 0xA3 / 0xE3 / 0x103 / 0xA0 are Game::seStepOn (the tables at ds:038C / 3DC are indexed by the object's quality 101-120).
 void Game::seClimb(int idx) {
+	pageLines(); // climb_between_levels
 	static const uint16_t WHERE[19][2] = {{0xFFFF, 0xFFFF}, {396, 68}, {600, 223}, {138, 457}, {139, 509}, {368, 336}, {633, 464}, {666, 689}, {234, 61}, {353, 633},
 										  {139, 11}, {218, 27}, {19, 83}, {11, 203}, {98, 83}, {235, 84}, {227, 179}, {243, 204}, {51, 243}};
 	const World::Obj o = _world.objects[idx];
@@ -2150,6 +2152,7 @@ namespace Ultima6 {
 // (x 0x19C, y 0x123 of the surface): "....You awaken in Intanya's hut, feeling restored."; a week has gone (the day goes up by 7, the hour is as it was).
 // APPROX(80): the fades, the picture of the hut (the dword_4E770 calls) and the members' moves are left out
 void Game::seAwaken() {
+	pageLines(); // avatar_dead_wake
 	ObjList &al = _world.actors;
 	message("\nOvercome by your wounds, you fall unconscious..... \n");
 	if (_combatMode)
@@ -3436,6 +3439,7 @@ bool Game::seDream(int actor) {
 	if (actor < 0 || actor >= 0x100 || al.level[actor] >= 9 || NEED[al.level[actor]] > al.exp[actor])
 		return false;
 	++al.level[actor];
+	pageLines(); // level_dream
 	const std::string nl(1, (char)10);
 	std::string name = mdMemberName(actor), he = actor == 2 ? "She" : "He";
 	message(name + " has a dream..." + nl + nl);

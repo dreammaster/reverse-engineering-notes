@@ -908,6 +908,7 @@ void Game::seTalk(int tx, int ty) {
 
 // sub_1EBEC: a conversation with a person begins (the player talked to them, or they walked up to the party)
 void Game::startTalk(int actor) {
+	pageLines(); // conv_init_variables
 	const bool seConv = _world.game != GameId::Ultima6; // both spin-offs take the map window over for a conversation
 	if (seConv) {
 		_convWin.setColours(0, _world.game == GameId::MartianDreams ? 0xDC : 0x48);
@@ -967,6 +968,7 @@ void Game::talkEnded() {
 
 // APPROX(29): not the original's exact behaviour, see docs/approximations.md
 void Game::look(int tx, int ty, int thing) {
+	pageLines(); // cmd_look
 	message(_world.game == GameId::Ultima6 ? "Thou dost see " : "You see "); // the spin-offs' cmd_look says "You see " (ds:0AC8 of SE, MD's string table)
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
@@ -1290,7 +1292,7 @@ bool Game::tabKey(int key) {
 }
 
 void Game::startedByMouse(bool page) {
-	if (_world.game != GameId::Ultima6 || !(_pending || _cursor || _dropPending))
+	if (!(_pending || _cursor || _dropPending))
 		return; // (the next thing asked for would be at the prompt)
 	_noCross = true;
 	_cursorHidden = true; // any key gives up with "what?" (Look-what?, Get-what?), Tab brings the cross
@@ -1585,13 +1587,20 @@ int Game::mouseKey(int mx, int my, bool right) {
 			return KEY_PANEL + 0x400;
 		}
 	}
-	if (mx >= 8 && mx <= 167 && my >= 176 && my <= 191 && !right && !_cursor && !_pending && !_talk && !_inventory && !_textActive) {
-		static const char ICONS[10] = {'A', 'C', 'T', 'L', 'G', 'D', 'M', 'U', 'R', 'B'}; // (the last is the fight's, the key B)
-		static const char SPINOFF_ICONS[8] = {'A', 'T', 'L', 'G', 'D', 'M', 'U', 'B'}; // Martian Dreams and Savage Empire: eight icons, 20 pixels each, no Cast and no Rest
-		if (_world.game != GameId::Ultima6)
-			return SPINOFF_ICONS[(mx - 8) / 20];
-		_iconClick = true;
-		return ICONS[(mx - 8) >> 4];
+	if (_world.game == GameId::Ultima6 ? mx >= 8 && mx <= 167 && my >= 176 && my <= 191
+	    : _world.game == GameId::SavageEmpire ? mx >= 8 && mx < 170 && my >= 178 && my <= 196 : mx >= 15 && mx < 160 && my >= 164 && my <= 195) {
+		if (!right && !_cursor && !_pending && !_talk && !_inventory && !_textActive) {
+			static const char ICONS[10] = {'A', 'C', 'T', 'L', 'G', 'D', 'M', 'U', 'R', 'B'}; // (the last is the fight's, the key B)
+			// the spin-offs' own order, clicked in the running originals: Savage Empire has nine icons of 18 pixels, Martian Dreams eight levers
+			static const char SE_ICONS[9] = {'M', 'G', 'D', 'U', 'T', 'L', 'A', 'R', 'B'};
+			static const char MD_LEVERS[8] = {'A', 'T', 'L', 'G', 'D', 'M', 'U', 'B'};
+			_iconClick = true;
+			if (_world.game == GameId::SavageEmpire)
+				return SE_ICONS[(mx - 8) / 18];
+			if (_world.game == GameId::MartianDreams)
+				return MD_LEVERS[(mx - 16) / 18];
+			return ICONS[(mx - 8) >> 4];
+		}
 	}
 	const bool live = (!_cursor && !_pending) || targetPending(); // Ultima VI's panel is at work while a command waits for its target
 	if (_world.game == GameId::Ultima6 && !right && mx >= 176 && mx <= 311 && live && !_talk && !_inventory && !_invShown && !_textActive && _actorView < 0) {
@@ -1796,6 +1805,7 @@ bool Game::handleKey(int key) {
 		return true;
 	}
 	scroll.inputTaken();
+	scroll.setByLines(false); // (what needs the "more" pause asks for it: pageLines)
 	_convWin.inputTaken();
 	if (key == KEY_NONE && _pending) // a click on nothing leaves a command waiting
 		return true;

@@ -1112,6 +1112,7 @@ void Game::explodeKeg() {
 // studied), `<...>` runic letters (the glyphs with the high bit), `*` a wait for a key.
 // APPROX(52): the wait for a key at `*` (and the window's page breaks, flag 0x10) is a blank line; the other escape characters (%, ^, \, @) are dropped
 void Game::readBook(int idx) {
+	pageLines(); // read_book
 	message("\n\n");
 	std::string t = _world.bookText(_world.objects[idx].quality);
 	bool translation = false, runic = false;
