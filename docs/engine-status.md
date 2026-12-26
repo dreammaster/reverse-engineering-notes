@@ -86,10 +86,12 @@ from the timing of the picture animations (every picture window matches some fra
 since the two programs roll different encounters (`^X` in the keys types the letter X). In the clown and viper fights
 used, an encounter starts after waiting (ESC) on maps 16 and 1.
 
-Combat not compared: the firing-mode and ammunition menus, unjamming, the range / empty / no-ammunition notices, stun,
-stun and other skill commands in combat, the wording of the round messages (the rolls differ), experience and level-up lines,
-parties of more than one (ESC back to the previous member), and two kinds of enemy at once. The message scroll speed is
-an estimate (250 ms a line).
+The firing-mode menu, the empty-weapon and no-ammunition notices, unjam, bare hands, the character sheet from Use and
+single and burst targeting also match (VGA, three-member party).
+
+Combat not compared: the out-of-range notice, stun and other skill commands in combat, the wording of the round messages
+(the rolls differ), experience and level-up lines, and two kinds of enemy at once. The message scroll speed is an
+estimate (250 ms a line).
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
 writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,
