@@ -89,9 +89,12 @@ used, an encounter starts after waiting (ESC) on maps 16 and 1.
 The firing-mode menu, the empty-weapon and no-ammunition notices, unjam, bare hands, the character sheet from Use and
 single and burst targeting also match (VGA, three-member party).
 
-Combat not compared: the out-of-range notice, stun and other skill commands in combat, the wording of the round messages
-(the rolls differ), experience and level-up lines, and two kinds of enemy at once. The message scroll speed is an
-estimate (250 ms a line).
+The out-of-range notice, choosing Stun from the sheet, its target and the command summary, the "Heal whom?" window
+over the sheet and the item menu during a fight match too (apart from the portrait's animation frame).
+
+Combat not compared: the other skill commands, the wording of the round messages (the rolls differ; the stun lines use
+KEH's strings), experience and level-up lines, and two kinds of enemy at once. The message scroll speed is an estimate
+(250 ms a line).
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and
 writes screenshots. It never writes the game directory: saves go to a scratch directory. `gfx 0..3` selects CGA,
