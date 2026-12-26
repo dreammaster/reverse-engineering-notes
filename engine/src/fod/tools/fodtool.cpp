@@ -343,6 +343,7 @@ int main(int argc, char **argv) {
 			}
 			std::memcpy(w.rng.state(), &before.at(0x22A64), 16);
 			TextHost host;
+			host.skillNames = &gd.hdspct;
 			Combat cb(w, host);
 			const unsigned count = word(before, kDs + word(before, 0x15390 + 17));
 			for (unsigned i = 0; i < count; ++i) {

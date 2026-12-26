@@ -270,8 +270,8 @@ void Combat::executeCombatant(size_t idx, bool &fled) {
 			const std::string poss = kPoss[m->u8(0x50) & 3];
 			if (std::min(100, 20 * m->b[0x3E]) >= _w.rng.range(1, 100)) {
 				m->b[0x65 + 6 * slotIdx] &= 0xFE;
-				_h.print(m->name() + " successfully unjams " + poss + " " + itemName + ".\r\r");
-				if (trySkillImprove(c.index, 0x1A)) _h.skillRaised(m->name(), 0x1A, m->b[0x24 + 0x1A]);
+				if (trySkillImprove(c.index, 0x1A)) _h.skillRaised(m->name(), 0x1A, m->b[0x24 + 0x1A]);   // instead of the unjam line, as KEH
+				else _h.print(m->name() + " successfully unjams " + poss + " " + itemName + ".\r\r");
 			} else {
 				_h.print(m->name() + " trashes " + poss + " " + itemName + " while trying to fix it.\r\r");
 				_w.removeItemSlot(*m, slotIdx, 0xFF);

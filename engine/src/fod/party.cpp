@@ -68,10 +68,10 @@ void tryUnjamWeapon(World &w, Host &h, int member) {
 	bool improved = false;
 	if (chance >= w.rng.range(1, 100)) {
 		m.b[0x65 + 6 * slot] &= 0xFE;
-		h.message(m.name() + " successfully unjams " + poss + " " + name + ".");
 		improved = w.trySkillImprove(member, 0x1A) != 0;
+		if (!improved) h.notice(m.name() + " successfully unjams " + poss + " " + name + ".");
 	} else {
-		h.message(m.name() + " trashes " + poss + " " + name + " while trying to fix it.");
+		h.notice(m.name() + " trashes " + poss + " " + name + " while trying to fix it.");
 		w.removeItemSlot(m, slot, 0xFF);
 	}
 	if (improved) h.skillRaised(m.name(), 0x1A, m.b[0x24 + 0x1A]);
@@ -165,6 +165,7 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 		if (k == 'L') {
 			if (inCombat || !reloadable) continue;
 			if (m.b[0x65 + 6 * itemSlot] & 1) {
+				h.clearWindow();
 				if (!h.yesNo("This weapon is jammed.\r\rDo you wish to fix it?")) continue;
 				tryUnjamWeapon(w, h, member);
 				return false;
@@ -200,6 +201,7 @@ bool itemActionMenu(World &w, Host &h, int member, int itemSlot, bool inCombat) 
 		if (k == 'U') {
 			if (!active) continue;
 			if (m.b[0x65 + 6 * itemSlot] & 1) {
+				h.clearWindow();
 				if (!h.yesNo("This weapon is jammed.\r\rDo you wish to fix it?")) continue;
 				if (!inCombat) { tryUnjamWeapon(w, h, member); continue; }
 				m.b[0x144] = 6;
@@ -255,7 +257,7 @@ bool doctorTreat(World &w, Host &h, int doctor, bool interactive, bool perform) 
 		if (chance >= w.rng.range(1, 100)) {
 			if (interactive) h.message("Success! " + t.name() + " is getting better.");
 			t.setHp(idx == 0 ? int16_t(t.u16(0x122)) : kHealTo[idx]);
-			if (w.trySkillImprove(doctor, skill)) h.skillRaised(d.name(), skill, d.b[0x24 + skill]);
+			w.trySkillImprove(doctor, skill);   // KEH says nothing about doctoring gains
 			return true;
 		}
 		if (interactive) h.message("Your efforts were commendable, but unsuccessful.");
@@ -293,7 +295,7 @@ bool doctorTreat(World &w, Host &h, int doctor, bool interactive, bool perform) 
 	if (chance >= w.rng.range(1, 100)) {
 		if (interactive) h.message("Success! Your efforts have cured " + t.name() + ".");
 		t.b[0x58] &= uint8_t(~(1u << which));
-		if (w.trySkillImprove(doctor, skill)) h.skillRaised(d.name(), skill, d.b[0x24 + skill]);
+		w.trySkillImprove(doctor, skill);   // KEH says nothing about doctoring gains
 		return true;
 	}
 	if (interactive) h.message("Your efforts were commendable, but unsuccessful.");

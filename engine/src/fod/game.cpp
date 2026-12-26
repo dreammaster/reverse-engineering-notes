@@ -267,6 +267,26 @@ void Game::showMenu(const std::string &text, bool) {
 }
 
 // ---------------------------------------------------------------- game logic
+std::string Game::skillLine(const std::string &member, int skill, int level) const {
+	const char *name = reinterpret_cast<const char *>(_data.hdspct.data() + 0x126 + 22 * size_t(skill));
+	return member + " now has a " + std::string(name, strnlen(name, 22)) + " level of " + std::to_string(level) + ".";
+}
+
+void Game::skillRaised(const std::string &member, int skill, int level) {
+	if (combatScreen()) { print(skillLine(member, skill, level) + "\r\r"); return; }
+	clearWindow();
+	openDialog();
+	_dialog = skillLine(member, skill, level);
+	readKey();
+	clearWindow();
+}
+
+void Game::scriptSkillRaised(const std::string &member, int skill, int level) {
+	if (combatScreen()) { skillRaised(member, skill, level); return; }
+	_printToStrip = true;   // KEH leaves the message strip as the current window
+	info("\r\r" + skillLine(member, skill, level));
+}
+
 void Game::gameOver() {
 	if (_quit) return;
 	clearWindow();

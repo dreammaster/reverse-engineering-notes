@@ -98,6 +98,11 @@ KEH's `writeStringAt` (1000:DE40), set against what `fodrun round` prints for th
 affliction's own name ("has become Envenomed!"), splash hits judging a kill by the first target's hit points, and the
 farewell on a party wipe, all now as KEH.
 
+Over 51 random fights and 26 with named monsters the text is identical, apart from a skill-gain line the port did not
+show at all, since added: KEH puts "now has a ... level of N." in the combat log, in the message strip after a script's
+skill check, and in place of the unjam message (doctoring gains are silent). Unjamming from the item menu matches on
+screen.
+
 Combat not compared on screen: experience and level-up lines. The message scroll speed is an estimate (250 ms a line).
 
 `fodemu` (`src/fod/tools/fodemu.cpp`) runs the original `FOD.EXE`, which starts `KEH.EXE`, in the 8086 interpreter and

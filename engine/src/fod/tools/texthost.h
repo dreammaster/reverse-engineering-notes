@@ -7,6 +7,12 @@
 class TextHost : public fod::Host {
 public:
 	std::vector<int> keys;
+	const std::vector<uint8_t> *skillNames = nullptr;   // HDSPCT: set it to print skill gains as the game does
+	void skillRaised(const std::string &member, int skill, int level) override {
+		if (!skillNames) return;
+		const char *name = reinterpret_cast<const char *>(skillNames->data() + 0x126 + 22 * size_t(skill));
+		print(member + " now has a " + std::string(name, strnlen(name, 22)) + " level of " + std::to_string(level) + ".\r\r");
+	}
 	void print(const std::string &t) override {
 		for (char c : t) std::putchar(c == '\r' ? '\n' : c);
 	}

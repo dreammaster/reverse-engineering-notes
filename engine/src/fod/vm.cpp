@@ -338,7 +338,7 @@ ScriptResult ScriptVM::run(const ScriptCall &call) {
 			else if (p0 >= 0x0C) { kind = 5; idx = p0 - 0x0C; }
 			const int difficulty = p1;
 			auto improve = [&](int member, int skill) {
-				if (w.trySkillImprove(member, skill)) _h.skillRaised(w.party(member).name(), skill, w.party(member).b[0x24 + size_t(skill)]);
+				if (w.trySkillImprove(member, skill)) _h.scriptSkillRaised(w.party(member).name(), skill, w.party(member).b[0x24 + size_t(skill)]);
 			};
 			if (call.event == 3) {   // the member used this skill / attribute on the cell
 				bool ok = false;

@@ -38,7 +38,9 @@ public:
 	virtual void service(int /*idx*/, int /*member*/) {}
 	virtual void characterInfo(int /*member*/) {}
 	virtual void ending(int /*n*/) {}
+	// KEH printSkillLevel: in the combat log; from a script's skill check in the message strip; alone after unjamming
 	virtual void skillRaised(const std::string & /*member*/, int /*skill*/, int /*level*/) {}
+	virtual void scriptSkillRaised(const std::string &member, int skill, int level) { skillRaised(member, skill, level); }
 	virtual void log(const std::string & /*msg*/) {}
 	virtual void gameOver() {}                                  // the whole party is dead (KEH checkPartyWipeAndQuit)
 	// monster conversations (KEH npcDialogMode)

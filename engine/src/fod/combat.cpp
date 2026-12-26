@@ -290,7 +290,7 @@ int Combat::resolveAttack(const Combatant &c) {
 	case 0:
 		_h.print(line + " and misses.\r\r");
 		if (c.tType == 0 && _w.party(c.tIndex).hp() > 0 && trySkillImprove(c.tIndex, 0x1C))
-			_h.skillRaised(_w.party(c.tIndex).name(), 0x1C, 0);
+			_h.skillRaised(_w.party(c.tIndex).name(), 0x1C, _w.party(c.tIndex).b[0x24 + 0x1C]);
 		break;
 	case 1:
 		_h.print(line + " but fails to inflict any damage.\r\r");
