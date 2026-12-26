@@ -47,8 +47,8 @@ the bytes `29 02 54 61` (`OggS` XORed with `fe32af6405d4c825`).
 - The data loads: 3,009 entries, the project of 58 MB in 4.7 s, 79 scenes, 42 characters, 14 scripts; `LoadAndInitGame`, the interfaces and the scripts load; the `GetVolume` script runs (no Lua error).
 - The start: the two logo movies (Viva Media, Daedalic; Theora, skippable) play; then the **title screen** is drawn with the picture font ("Continue Game / New Game / Load / Save / Options / Quit Game", the logo, the Viva Media and Daedalic
   marks); the music (`Adventure_Dateien/Musik/maintheme.ogg`, Vorbis 44.1 kHz) opens and plays.
-- A click on New Game plays the **intro movie** (the storybook: the moon over the trees is in the frames); this one is not skippable by a key, and ends only after its length (288 s). `renderscene` `RENDER_SKIP=frame,...` presses a key at those frames,
-  `RENDER_SCENE_FRAME=n` moves the frame at which `RENDER_SCENE` goes to a scene.
+- A click on New Game plays the **intro movie** (the storybook: the moon over the trees is in the frames); this one is not skippable by a key, and ends only after its length (`Intro.ogv`, `video.vv019`, 146 s; the 288 s of `video.vv001` are
+  `IngameCredits.ogv`, taken for the intro in an earlier note). `renderscene` `RENDER_SKIP=frame,...` presses a key at those frames, `RENDER_SCENE_FRAME=n` moves the frame at which `RENDER_SCENE` goes to a scene.
 - All 20 movie volumes open and give a picture after a seek to the middle (`MOVIETEST_ALL=1 movieplayertest`: 1024x768 or 1024x576, 2.3 to 288.9 s).
 
 ## What plays past the intro (4 and 20 Dec 2026, R)
@@ -97,8 +97,12 @@ the bytes `29 02 54 61` (`OggS` XORed with `fe32af6405d4c825`).
 - **The F-keys and arrow keys did not work** (by the code, D; the letter keys have the same codes in both and matched already): the shortcuts are actions of the data (execution type: the key code, plus 10000 for its release) with the **key codes of SDL 1.2** (arrows 273 to 276, F1 to F12 282 to 293), and the tree matches SDL 2's. Under `k2009`
   `InitGameActions()` translates them, and the number pad's plus and minus count as the main ones (E: `sub_450F20`, the event loop). Tried after that: Escape, Space (markers on the objects while held), T (voices only), F1, F5, F8, F9 and F12 (quick save
   and load bring the character back), M (all volumes to zero), -, Q ("Quit Game?"), Up and Down (the save slots move by one: the scroll step of the two screens is -1, so Up goes to later slots). Not tried: +, Enter, the period, H.
-- **The windowed player** (`SDL=1 tools/build.sh 5.0.1-2017`) starts the game, plays the logo movies and draws the title screen (seen in pictures of its window). It only updates while its window has the focus, so it was not clicked through by a script, and it
-  was run with `-ns`: **its sound is unheard**. From the game's folder, with `C:\mingw64\bin` on the path: `vis-5.0.1-2017_sdl.exe -w -p VSADV3PL data.vis`. It writes its saves to `userdata\` there.
+- **The windowed player** (`SDL=1 tools/build.sh 5.0.1-2017`), with sound and movies (26 Dec 2026): the logo movies, the title screen, a click on New Game, the whole intro movie, the wake-up cutscene in `1001_wagen`, the verb menu and the eye on the
+  door (spoken and subtitled). Its mix, recorded with SDL's disk driver (`SDL_AUDIODRIVER=disk`, `SDL_DISKAUDIOFILE=<file>`, 48000 Hz s16 stereo), was compared with the game's own files sample by sample: the intro's sound (correlation 1.000, no
+  drift, gain 1.0, up to 144 s), the title music (stops at the click) and five wake-up lines (0.999 to 1.000, gain 1.0; those files reach full scale by themselves). On the real device Windows' level meter of the player's audio session shows the
+  signal. Not judged: how it sounds to an ear, and whether the pictures of a movie keep step with its sound. From the game's folder, with `C:\mingw64\bin` on the path: `vis-5.0.1-2017_sdl.exe -w -p VSADV3PL data.vis`. It writes its saves to
+  `userdata\` there.
+- **Driving its window by posted messages**: SDL sends the game's pointer back to the real one when that is not over the window (`WM_MOUSELEAVE`), so the script slid the window under the real pointer for each click.
 - Harness options added: `RENDER_RUN_FRAME=n` (the frame of `RENDER_RUN`), `RENDER_SWAPLOG=frame` (the brightness of every shown frame), `RENDER_FADE=effect:ms`, `:d` and `:u` after a key of `RENDER_KEYS` (held, let go), and `RENDER_POS` also lists what the
   character carries.
 
