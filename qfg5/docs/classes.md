@@ -313,3 +313,7 @@ takes the entry point's heading, waits `ms` and walks there, as a one-shot scrip
 
 `QGGame` +0x10C `NewQGFreeModel(model, entry point, scale)` puts a 3-D model that is no character into the scene (a ferry, a lever): `scale` is a
 double, feet per model unit (characters are 1/12). It is animated like a character, from animation `model * 100`, and takes the same orders.
+
+A room may also rescale anything it has placed through its model object: `QGModel` +0x50 takes a vector of three equal factors (0.3 to 1 in the rooms
+vmcheck reaches), applied on top of the size the factory gave. The hero's scale is not applied: the rooms that change it have no fights, the only
+time the port draws the hero.

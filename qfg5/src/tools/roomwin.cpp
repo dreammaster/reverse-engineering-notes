@@ -978,7 +978,7 @@ struct Viewer {
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
-			p.unitsPerFoot = r.scale ? 1 / r.scale : 12;
+			p.unitsPerFoot = (r.scale ? 1 / r.scale : 12) / (r.size > 0 ? r.size : 1);
 			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
 			p.actor = r.actor;
 			p.name = r.name;

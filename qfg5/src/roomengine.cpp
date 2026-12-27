@@ -1726,6 +1726,14 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 					return 0;
 				}
 		}
+		if (offset == 0x50) {   // the model's scale, a vector of three doubles: rooms give all three alike
+			for (size_t i = 0; i < _people.size(); i++)
+				if (read32(_people[i].obj + kObjModel) == self) {
+					const uint64_t bits = read32(a[0]) | (uint64_t)read32(a[0] + 4) << 32;
+					memcpy(&_people[i].size, &bits, sizeof(double));
+					return 0;
+				}
+		}
 		break;
 	case kVmStandIn:
 		if (offset == 0xD8)
@@ -1875,9 +1883,8 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 				p->noun = (int)(a[1] & 0xFFFF);
 			}
 			return 0;
-		case 0xD8: {   // the character's voice
-			const uint32_t v = make(kVmVoice, 0x100);
-			return v;
+		case 0xD8: {   // its voice and body stats; the hero's are the hero's own
+			return isHero(self) ? _hero : make(kVmVoice, 0x100);
 		}
 		case 0x94: {   // turn to a heading, a double
 			double heading;

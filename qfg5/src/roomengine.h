@@ -63,6 +63,7 @@ struct RoomPerson {
 	size_t leg;            ///< the next of them
 	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
 	double scale;          ///< feet per unit of a prop's model, 0 for a character (a twelfth)
+	double size;           ///< how much larger or smaller the room draws it, 0 as it is
 };
 
 /// A character that is a monster.

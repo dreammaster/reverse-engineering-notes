@@ -205937,8 +205937,9 @@ sub_483160      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGModel slot +0x50: the model's scale, a vec3 kept at +0x108 (1,1,1 while +0x120 is set) and combined with the vectors QGModel +0x4C puts at +0xA8. Rooms shrink props and characters with it
 
-sub_4832A0      proc near               ; DATA XREF: .rdata:0050DB30↓o
+QGModel_SetScale proc near              ; DATA XREF: .rdata:0050DB30↓o
                                         ; .rdata:0050DB88↓o
 
 var_18          = byte ptr -18h
@@ -205971,7 +205972,7 @@ arg_0           = dword ptr  4
                 jmp     short loc_4832FA
 ; ---------------------------------------------------------------------------
 
-loc_4832E4:                             ; CODE XREF: sub_4832A0+1D↑j
+loc_4832E4:                             ; CODE XREF: QGModel_SetScale+1D↑j
                 mov     eax, 3FF00000h
                 mov     [edi], ecx
                 mov     [edi+8], ecx
@@ -205980,7 +205981,7 @@ loc_4832E4:                             ; CODE XREF: sub_4832A0+1D↑j
                 mov     [edi+0Ch], eax
                 mov     [edi+14h], eax
 
-loc_4832FA:                             ; CODE XREF: sub_4832A0+42↑j
+loc_4832FA:                             ; CODE XREF: QGModel_SetScale+42↑j
                 lea     eax, [esp+28h+var_18]
                 push    edi
                 push    eax
@@ -206031,7 +206032,7 @@ loc_4832FA:                             ; CODE XREF: sub_4832A0+42↑j
                 test    esi, esi
                 jz      short loc_4833A5
 
-loc_483394:                             ; CODE XREF: sub_4832A0+103↓j
+loc_483394:                             ; CODE XREF: QGModel_SetScale+103↓j
                 mov     edx, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    ebp
@@ -206040,14 +206041,14 @@ loc_483394:                             ; CODE XREF: sub_4832A0+103↓j
                 test    esi, esi
                 jnz     short loc_483394
 
-loc_4833A5:                             ; CODE XREF: sub_4832A0+F2↑j
+loc_4833A5:                             ; CODE XREF: QGModel_SetScale+F2↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 18h
                 retn    4
-sub_4832A0      endp
+QGModel_SetScale endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -433307,7 +433308,7 @@ off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                 dd offset sub_482FD0
                 dd offset sub_483030
                 dd offset sub_483160
-                dd offset sub_4832A0
+                dd offset QGModel_SetScale
 off_50DB34      dd offset loc_483ED0    ; DATA XREF: Model_ByObjectId+48↑o
                                         ; std::locale::_Locimp::~_Locimp(void)+93↑o ...
 off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
@@ -433331,7 +433332,7 @@ off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
                 dd offset sub_482FD0
                 dd offset sub_483030
                 dd offset sub_483160
-                dd offset sub_4832A0
+                dd offset QGModel_SetScale
                 align 10h
 off_50DB90      dd offset loc_483540    ; DATA XREF: sub_4833F0+4E↑o
                                         ; sub_483560+1C↑o

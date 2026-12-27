@@ -136,3 +136,4 @@
 416840	Vec3_Add	-	thiscall: out = this + arg
 416880	Vec3_Sub	-	thiscall: out = this - arg
 42EA10	Vec2_Distance	-	distance of two points over x and y
+4832A0	QGModel_SetScale	-	QGModel slot +0x50: the model's scale, a vec3 kept at +0x108 (1,1,1 while +0x120 is set) and combined with the vectors QGModel +0x4C puts at +0xA8. Rooms shrink props and characters with it
