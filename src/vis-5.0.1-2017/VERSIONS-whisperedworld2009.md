@@ -106,6 +106,15 @@ the bytes `29 02 54 61` (`OggS` XORed with `fe32af6405d4c825`).
 - Harness options added: `RENDER_RUN_FRAME=n` (the frame of `RENDER_RUN`), `RENDER_SWAPLOG=frame` (the brightness of every shown frame), `RENDER_FADE=effect:ms`, `:d` and `:u` after a key of `RENDER_KEYS` (held, let go), and `RENDER_POS` also lists what the
   character carries.
 
+## Which button releases pick a dialog line and skip a spoken one (27 Dec 2026)
+
+- **Every button going up does** (E). The loop (`sub_450F20`) makes the same messages as the later engines (a release after the hold time, 150 ms in this game's data, is a long click, not a click), but the game's `HandleMouseUp` (`sub_4438F0`) looks at
+  the message only after the dialog: with a dialog shown it picks the highlighted line (`sub_426680`) whatever the message is, and with the cursor inactive it skips the line that is spoken (`sub_443640`). Deponia 1 takes only a click and a double
+  click, and so did the reconstruction, so **a press held longer than 150 ms did nothing** (a double click, being quick, did). Under `k2009` a long click and a right click count too (`isClick()`, `gameControl.cpp`, here and in `src/visionnaire`).
+- Seen in the user's save in `1003_platz` (R): Grandpa's "What do you know about the Autumn Forest?" stayed highlighted after a long click before the change, and is picked by a long click and a right click after it.
+- **The test player's `RENDER_SAVE` and `RENDER_LOAD` slots are the autosaves** (`bookmarkNN.dat`, in `userdata_local\VisionaireStudio\renderscene\Savegames\`), not the slots of the menu (`savegameNN.dat`): to start from a player's save, copy it there as
+  `bookmark02.dat` (`bookmark00` and `01` are overwritten by the game itself).
+
 ## Not done / not known
 
 - Past the start of chapter 1 the puzzles and later chapters are untried (their scenes draw, see the sweep above).

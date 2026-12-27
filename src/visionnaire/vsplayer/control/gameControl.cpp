@@ -61,6 +61,18 @@ int keyCodeFromSdl12(int code) {
 		return SDLK_F1 + (code - 282);
 	return code;
 }
+
+/**
+ * Does this message of the mouse skip a line that is spoken, or pick a line of a dialog? A click or a double click does. In The Whispered
+ * World (2009) every button that goes up does (sub_4438F0 does not look at which): also the left one after it was held for the game's
+ * hold time (150 ms), which an unhurried click is, and the right one.
+ */
+bool isClick(TMouseMessageEnum msg) {
+	if (msg == TMouseMessageEnum::kLeftDoubleClick || msg == TMouseMessageEnum::kLeftUp)
+		return true;
+
+	return g_engineVersion == EngineVersion::k2009 && (msg == TMouseMessageEnum::kLeftLongClick || msg == TMouseMessageEnum::kRightUp);
+}
 }  // namespace
 
 TTimer TGameControl::s_stopTime;
@@ -394,13 +406,13 @@ void TGameControl::HandleMouseMove(const wxPoint &pos, bool isHolding) {
 void TGameControl::HandleMouseUp(const wxPoint &pos, TMouseMessageEnum msg) {
 	// Confirmed (Deponia_Linux.asm lines 472489-473301, ~810 lines).
 	if (!GetCursorControl()->IsActive()) {
-		if (msg == TMouseMessageEnum::kLeftDoubleClick || msg == TMouseMessageEnum::kLeftUp)
+		if (isClick(msg))
 			SkipCurrentText();
 		return;
 	}
 
 	if (!_dialog.IsEmpty()) {
-		if (msg == TMouseMessageEnum::kLeftDoubleClick || msg == TMouseMessageEnum::kLeftUp)
+		if (isClick(msg))
 			_dialog.HandleMouseClick();
 		else if (msg == TMouseMessageEnum::kWheelUp || msg == TMouseMessageEnum::kWheelDown)
 			_dialog.HandleMouseWheel(msg);
