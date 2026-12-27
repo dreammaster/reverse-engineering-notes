@@ -309,6 +309,12 @@ calling it, so the port does not show it.
 the character up unless its argument is set) and +0x20 gives the entry of the current leg. While the character has no command (`sub_427340`) it
 takes the entry point's heading, waits `ms` and walks there, as a one-shot script; a round of one place is done once.
 
+## Clicks on what is in a room
+
+Whatever can be clicked has a flag (+0x68 of the clickable base, +0x78 of a `QGCharacter`), set by the constructors. A room clears it to let clicks
+through to the scenery: the market does so for Sarra, whose menu belongs to noun 79 of the panorama behind. A click on a model that is no
+character goes to the room's `OnEvent` with the object at message +8.
+
 ## Props
 
 `QGGame` +0x10C `NewQGFreeModel(model, entry point, scale)` puts a 3-D model that is no character into the scene (a ferry, a lever): `scale` is a

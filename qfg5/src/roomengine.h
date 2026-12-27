@@ -167,6 +167,8 @@ public:
 	bool click(int noun, int verb, int event);
 	/// A click on people()[index] (event 9 look, 13 talk). Speaks the character's line if its callback leaves the click alone.
 	bool clickPerson(size_t index, int event);
+	/// Whether a click can land on people()[index]; rooms switch some off, and the click reaches what is behind.
+	bool clickable(size_t index);
 	/// An item of the pack used on scenery noun `noun` or on people()[index]: event 14 (15 for key items) with the item's verb. True if the room
 	/// took it; otherwise useItem() says nothing (the caller has the scenery's lines) and useItemOn() speaks the character's.
 	bool useItem(int item, int noun);

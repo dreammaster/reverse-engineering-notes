@@ -1137,7 +1137,7 @@ struct Viewer {
 		if (mask.empty())
 			compose();
 		const int i = mask.empty() ? -1 : mask[(size_t)y * kWidth + x] - 1;
-		return i >= 0 && people[i].index == kHeroPerson ? -1 : i;
+		return i >= 0 && (people[i].index == kHeroPerson || !engine->clickable(people[i].index)) ? -1 : i;
 	}
 
 	/// Turn the view, keeping it inside a panorama that does not go all the way round.

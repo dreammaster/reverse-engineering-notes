@@ -36,7 +36,7 @@ enum {
 /* offsets in g_app, the player and characters */
 enum {
 	kAppRoom = 0xBC, kAppPlayer = 0x144, kPlayerHero = 0x588,
-	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kCharName = 0xC0, kCharStruct = 0x280
+	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharStruct = 0x280
 };
 
 bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
@@ -677,6 +677,10 @@ bool RoomEngine::useItemOn(size_t index, int item) {
 	return clickPersonAs(index, itemEvent(item), itemVerb(item));
 }
 
+bool RoomEngine::clickable(size_t index) {
+	return index < _people.size() && read32(_people[index].obj + kObjClickable) != 0;
+}
+
 bool RoomEngine::clickPerson(size_t index, int event) {
 	return clickPersonAs(index, event, event == 9 ? 1 : 4);
 }
@@ -686,6 +690,16 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 		return false;
 	const RoomPerson p = _people[index];
 	const uint32_t tree = p.tree ? _treeObjects[p.tree] : 0;
+	if (p.id == 0xFFFFFFFF && _room) {   // a model that is no character: the room hears of it, with the object in the message
+		const uint32_t msg = make(kVmNull, 0x40);
+		write32(msg, tree ? tree : read32(_game + kGameContextTree));
+		write32(msg + 8, p.obj);
+		cpu.write16(msg + 0xC, (uint16_t)p.noun);
+		cpu.write16(msg + 0xE, (uint16_t)verb);
+		write32(msg + 0x14, (uint32_t)event);
+		if (!(call(method(_room, 8), _room, 2, (uint32_t)event, msg) & 0xFF))
+			return true;
+	}
 	if (p.item && _room) {   // taking and looking at an item are the room's business: the event carries the object's id, not a noun
 		const int told = event == 13 ? (int)kEventTake : event;
 		const uint32_t msg = make(kVmNull, 0x40);
@@ -725,6 +739,7 @@ void RoomEngine::trigger(int id) {
 uint32_t RoomEngine::newProp(int model, int entry, double scale) {
 	const uint32_t o = makeActorLike(kVmFreeModel, 0x700);
 	write32(o + kObjNested, read32(o + kObjModel));
+	write32(o + kObjClickable, 1);
 	RoomPerson p = RoomPerson();
 	p.obj = o;
 	p.id = 0xFFFFFFFF;
@@ -748,6 +763,7 @@ uint32_t RoomEngine::newPerson(uint32_t id, int model, uint32_t name, int entry,
 	write32(o + kObjId, id);
 	if (name)
 		writeString(o + kCharName, readString(name).substr(0, 31));
+	write32(o + kObjClickable, 1);   // the original's constructors set it; a room clears it to let clicks through
 	RoomPerson p = RoomPerson();
 	p.obj = o;
 	p.id = id;
