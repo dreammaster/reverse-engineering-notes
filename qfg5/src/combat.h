@@ -63,7 +63,8 @@ struct Monster {
 	int health;                    ///< the limit
 	int armour;                    ///< taken from half of every blow
 	int weapon;                    ///< item id
-	int blockChance, dodgeChance;  ///< out of 255 at each choice between attacks, the second including the first
+	/** Thresholds out of 256 for what it does between attacks: guard below the first, circle below the second, hold below the third, else pause. */
+	int blockChance, dodgeChance, holdChance;
 	uint32_t attackSpec;           ///< packed ms | jitter << 24 between attacks
 	int thrown;                    ///< item id of what it throws or shoots from afar, 0 nothing
 };

@@ -3,7 +3,7 @@
 Ported: the figures (monsters, weapons, attack spells), the damage rules, the animations' strike timing, deaths, the rooms' say in them,
 and playing it in the viewer (`src/combat.cpp` the rules, `src/roomcombat.cpp` the fights, `tools/gen_combat.py` the tables).
 Also the spells, the paladin's gifts, throwing and the monsters' magic, shots and drains.
-Poison, too. Not ported: the original's behaviour state machine. Items marked (?) are inferences.
+Poison, too. Not ported: how monsters react to events (below). Items marked (?) are inferences.
 
 ## The blow
 
@@ -53,14 +53,25 @@ steps aside 5 and 6, drawing a weapon 13. The hero's attack block follows the we
 
 ## Monsters' behaviour
 
-The original (`QGMonster_ThinkFight` 0x42C1A0 and the commands it posts) attacks when it is in reach and its interval has passed, and
-otherwise now and then, if it faces the hero, raises its guard or steps aside, with chances from intelligence, agility and caution. The
-port keeps those chances and intervals but replaces the rest: it walks straight up to the hero, attacks at random among its attacks,
-and chooses every 300 ms.
+`QGMonster_ThinkFight` (0x42C1A0) decides what a monster does when it is free; `QGMonster_TickCommand` (0x428A20) runs the command it posts. Ported
+(`RoomEngine::think` / `carryOn`):
 
-The original's behaviour routine (`sub_427340`) also watches for projectiles coming at the monster, times their arrival
-(`sub_423530`) and moves it out of the way. The port has creatures with stepping animations dodge a bolt or a thrown weapon by their
-dodge chance (?).
+* **Within reach, attack due**: it turns to the hero first if the hero is more than 67.5 degrees off, then strikes; the next strike is due after its jittered
+  interval.
+* **Within reach, between attacks**: r = random 0..255 (with the hero before it; with the hero to its side a dodger may take "circle"; behind it, it only
+  turns). r < guard threshold: raise the guard (1 s); r < circle threshold: circle the hero (1.2 s); r < hold threshold: hold its ground (1.2 s, cut short if
+  the hero leaves 6 ft; if it struck within the last 2 s its next strike is put back by an interval and a second); else pause (0.3 s). Each lasts a jittered
+  time, never past the moment the next strike is due.
+* **Out of reach**: within 6 ft it circles until its strike is due, then closes; farther, one that shoots or casts does so (up to 50 ft), the rest come up,
+  but not crowding a fellow just ahead in the same direction.
+
+The thresholds come from `QGMonster_SetupStats` (`combat::makeMonster`): swordsmen guard by int/4 - caution/4 + 40, circle skill/64 + 10 above that and hold
+skill/8 above that (skill = intelligence + 2 agility, at most 250); the others that have step animations circle below skill/16 and hold below twice that
++ 60 - caution/4; the rest only hold (100).
+
+Not ported: `sub_42B580`, the original's handler of events (the hero's blow, a projectile coming, the target moving off): it has monsters give ground, keep a
+random distance and take up new positions (commands 0x111 to 0x116), and times what flies at them (`sub_423530`). The port has creatures with stepping
+animations dodge a bolt or a thrown weapon by their circling share (?), and walks them straight to the hero.
 
 ## The rooms' side
 
@@ -137,8 +148,7 @@ The port also walks it when a new paladin is made (?), who with 300 Honor starts
 
 A monster record's word 14 points to what it casts: count, whether it reverses bolts, and up to three (spell, level). Its level is
 scaled by (difficulty + 221) / 256 (`sub_42E5C0`) and its strength follows the hero's formula. Monsters are unharmed by the elemental
-spells of their own list. Word 15 is what it throws or shoots. When it casts or shoots is the port's choice: whenever out of reach
-and due, and one time in three up close.
+spells of their own list. Word 15 is what it throws or shoots. It casts or shoots when due from between 6 and 50 ft; up close only if it has no blow of its own.
 
 The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fire, Resistance, Magic Ward, Poison Cure against poison.
 

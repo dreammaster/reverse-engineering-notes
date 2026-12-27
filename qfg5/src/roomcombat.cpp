@@ -22,7 +22,7 @@ enum {
 	kOnEngage = 0x330, kOnBlow = 0x334, kOnDeath = 0x33C, kCharPosition = 0x40,
 	kBlowSize = 0x30, kObjSecondary = 0x10,
 	kDeadWordFlag = 247,            // story word 0xAC, bit 23: character 0x45 has died
-	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kChoiceMs = 300, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
+	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
 	kTickMs = 1000, kCastPauseMs = 2500,
 	kStatHonor = 5, kStatThrowing = 11, kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
 	kWraith = 83, kDrainer = 85, kLearnedLevel = 200
@@ -30,6 +30,9 @@ enum {
 const double kHeroRadius = 1.25, kHeroReach = 2.0, kHeroRun = 6.5, kReachSlack = 1.0;
 // how near (feet) a hostile monster notices the hero: the port's choice
 const double kNoticeRange = 60.0;
+const double kPi = 3.14159265358979323846;
+// the monsters' distances and angle: near enough to circle rather than charge, the reach of a shot, and what counts as before them
+const double kCloseRange = 6.0, kShotRange = 50.0, kFacingArc = 3 * kPi / 8;
 // how far a thrown weapon carries, how close Boom and the whirlwind take people, and how close the undead must be to drain
 const double kThrowRange = 40.0, kBoomRange = 20.0, kWhirlwindRange = 10.0, kDrainRange = 15.0;
 // what can be thrown, the first carried goes first
@@ -788,14 +791,141 @@ void RoomEngine::useMagnet() {
 	_exits.push_back(exit);
 }
 
-/// What a monster does while it waits to strike again: guard, step aside or just wait.
-void RoomEngine::choose(Foe &f) {
-	const int r = (int)random(255);
-	if (r < f.monster.blockChance)
+/* The monsters' decisions (QGMonster_ThinkFight, 0x42C1A0) and how their commands run (QGMonster_TickCommand). */
+void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) {
+	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const combat::Random rnd = [this](uint32_t n) {
+		return random(n);
+	};
+	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
+	const double towards = facing(pos, hero), off = remainder(towards - yaw, 2 * kPi);   // how far round it has to turn
+	const bool inReach = f.canAttack && gap <= f.reach(), due = _clock >= f.nextAttackMs;
+	const bool shoots = magic || f.monster.thrown;
+	const auto stand = [&]() {                   // where it is, facing the hero
+		_world->stopActor(f.actor);
+		_world->placeActor(f.actor, pos, towards);
+	};
+
+	// a spell or a shot: from beyond arm's length, or whenever it has nothing else to fight with
+	if (due && shoots && (!f.canAttack || (gap > kCloseRange && gap < kShotRange))) {
+		stand();
+		f.nextAttackMs = _clock + kCastPauseMs + combat::jitterTime(f.monster.attackSpec, rnd);
+		f.lastAttackMs = _clock;
+		if (magic) {
+			f.spell = magic->spells[random(magic->count)].spell;
+			if (!act(f.actor, kStateCast, 0, &f.action, &f.actionUntilMs))
+				releaseFoeSpell(f);
+		} else if (!act(f.actor, kStateThrow, 0, &f.action, &f.actionUntilMs)) {
+			strikeHero(f, 0, combat::kMissile, f.monster.thrown);
+		}
+		return;
+	}
+
+	if (!inReach) {
+		if (!f.canAttack && shoots && gap < kShotRange) {      // a caster waits where it is for its next turn
+			stand();
+			return;
+		}
+		// close by: it circles for an opening until its attack is due, then closes in
+		if (f.canAttack && gap <= kCloseRange && !due && fabs(off) <= 2.0 && data.walk > 0) {
+			f.command = Foe::kCircle;
+			f.circling = off < 0 ? -1 : 1;
+			f.commandEndMs = f.nextAttackMs;
+			f.movedMs = _clock;
+			return;
+		}
+		if (data.run <= 0)
+			return;                                            // it waits to be come at
+		// it does not crowd one of its own that is just ahead of it
+		for (const Foe &o : _foes) {
+			double at[3], was;
+			if (&o == &f || o.dead || !o.fighting || !_world->actorPlace(o.actor, at, &was))
+				continue;
+			const double ahead = gap - (along(at, hero) - o.radius() - kHeroRadius);
+			if (ahead > 0 && ahead < f.radius() + o.radius() + 1.5 && fabs(remainder(facing(hero, at) - facing(hero, pos), 2 * kPi)) < kPi / 8) {
+				stand();
+				return;
+			}
+		}
+		const double to = facing(hero, pos), keep = f.radius() + kHeroRadius + f.reach() / 2;
+		const double target[3] = {hero[0] + cos(to) *keep, hero[1] + sin(to) *keep, hero[2]};
+		_world->approach(f.actor, target, data.run * 1000);
+		return;
+	}
+
+	stand();
+	if (due) {
+		if (fabs(off) > kFacingArc)    // it turns to the hero first
+			return;
+		const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
+		const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
+		act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
+		f.lastAttackMs = _clock;
+		f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd);
+		return;
+	}
+	// between attacks: with the hero before it, its character decides; with the hero at its side it may step round; behind, it turns
+	int r = 256;
+	if (fabs(off) < kFacingArc)
+		r = (int)random(255);
+	else if (f.monster.dodgeChance && fabs(off) < 3 * kPi / 4 && random(3))
+		r = f.monster.dodgeChance - 1;
+	uint32_t spec;
+	if (r < f.monster.blockChance) {
+		f.command = Foe::kGuard;
+		spec = 0x400003E8;
 		act(f.actor, kStateGuard, 0, &f.action, &f.actionUntilMs);
-	else if (r < f.monster.dodgeChance)
-		act(f.actor, random(2) ? kStateStepRight : kStateStepLeft, 0, &f.action, &f.actionUntilMs);
-	f.nextChoiceMs = _clock + kChoiceMs;
+	} else if (r < f.monster.dodgeChance && data.walk > 0) {
+		f.command = Foe::kCircle;
+		spec = 0x400004B0;
+		f.circling = off < 0 ? -1 : 1;
+	} else if (r < f.monster.holdChance) {
+		f.command = Foe::kHold;
+		spec = 0x330004B0;
+		if (_clock - f.lastAttackMs < 2000)   // having just struck, it takes its time
+			f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd) + 1000;
+	} else {
+		f.command = Foe::kPause;
+		spec = 0x4000012C;
+	}
+	uint32_t lasts = combat::jitterTime(spec, rnd);
+	if (f.nextAttackMs > _clock && lasts > f.nextAttackMs - _clock)
+		lasts = f.nextAttackMs - _clock;
+	f.commandEndMs = _clock + lasts;
+	f.movedMs = _clock;
+}
+
+bool RoomEngine::carryOn(Foe &f, const double hero[3], const double pos[3]) {
+	if (_clock >= f.commandEndMs)
+		return false;
+	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
+	if (f.command == Foe::kHold)
+		return gap <= kCloseRange;    // it holds only while the hero stays near
+	if (f.command != Foe::kCircle)
+		return true;
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const double d = along(hero, pos);
+	if (d <= 0 || gap > kCloseRange + 1)
+		return false;
+	const double bearing = facing(hero, pos) + f.circling * data.walk * (_clock - f.movedMs) / d;
+	const double to[3] = {hero[0] + cos(bearing) *d, hero[1] + sin(bearing) *d, pos[2]};
+	f.movedMs = _clock;
+	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2], 1.0);
+	if (region < 0 || !_world->nav().walkStraight(region, pos[0], pos[1], to[0], to[1]))
+		return false;    // something is in the way
+	const GameActor &a = _world->actors()[f.actor - 1];
+	const int state = f.circling > 0 ? kStateStepRight : kStateStepLeft;
+	if (a.seq.state != state && blocksOf(a, state))
+		_world->seqStart(f.actor, state, 0);
+	_world->placeActor(f.actor, to, facing(to, hero));
+	return true;
+}
+
+void RoomEngine::endCommand(Foe &f) {
+	if (f.command == Foe::kCircle && !f.action && !f.dead)
+		_world->seqStart(f.actor, kStateStand, 0);
+	f.command = Foe::kNone;
 }
 
 void RoomEngine::combatMessage(const Foe &f, const char *format, int a, int b) {
@@ -1026,50 +1156,17 @@ void RoomEngine::updateCombat() {
 		if (!f.fighting && !f.calm && !underSpell(f, combat::kCalm) && !hidden && (f.canAttack || magic) && !f.monster.side && _number >= 500 &&
 		        along(pos, hero) <= kNoticeRange && !heroDead() && !locked())
 			engage(f);
-		if (!f.fighting || f.action || locked() || menuOpen() || hidden)
+		const bool held = underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination);
+		const bool struck = f.action && f.action != kStateGuard && f.action != kStateUnguard;   // flinching, or stepping aside
+		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || hidden || !carryOn(f, hero, pos)))
+			endCommand(f);
+		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || hidden)
 			continue;
-		if (underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination)) {
+		if (held) {
 			_world->stopActor(f.actor);
 			continue;
 		}
-		const double gap = along(pos, hero) - f.radius() - kHeroRadius;
-		const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
-		const bool far = gap > f.reach();
-		const combat::Random rnd = [this](uint32_t n) {
-			return random(n);
-		};
-		// a spell or a shot, always from afar and now and then up close (the port's choice)
-		if (_clock >= f.nextAttackMs && (magic || (far && f.monster.thrown)) && (far || !f.canAttack || !random(3))) {
-			_world->stopActor(f.actor);
-			_world->placeActor(f.actor, pos, facing(pos, hero));
-			f.nextAttackMs = _clock + kCastPauseMs + combat::jitterTime(f.monster.attackSpec, rnd);
-			if (magic) {
-				f.spell = magic->spells[random(magic->count)].spell;
-				if (!act(f.actor, kStateCast, 0, &f.action, &f.actionUntilMs))
-					releaseFoeSpell(f);
-			} else if (!act(f.actor, kStateThrow, 0, &f.action, &f.actionUntilMs)) {
-				strikeHero(f, 0, combat::kMissile, f.monster.thrown);
-			}
-			continue;
-		}
-		if (far) {
-			if (data.run <= 0)
-				continue;                              // it waits to be come at
-			const double to = facing(hero, pos), stand = f.radius() + kHeroRadius + f.reach() / 2;
-			const double target[3] = {hero[0] + cos(to) *stand, hero[1] + sin(to) *stand, hero[2]};
-			_world->approach(f.actor, target, data.run * 1000);
-			continue;
-		}
-		_world->stopActor(f.actor);
-		_world->placeActor(f.actor, pos, facing(pos, hero));
-		if (f.canAttack && _clock >= f.nextAttackMs) {
-			const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
-			const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
-			act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
-			f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd);
-		} else if (_clock >= f.nextChoiceMs) {
-			choose(f);
-		}
+		think(f, hero, pos, yaw);
 	}
 
 	if (!_heroActor)

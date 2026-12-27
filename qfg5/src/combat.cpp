@@ -280,13 +280,16 @@ Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefH
 	const int skill = r[kRecIntelligence] + 2 * r[kRecAgility], caution = r[kRecCaution];
 	// the choices and the pace (sub_429C30): swordsmen by their wits, the others mostly by whether they can get out of the way
 	if (classData(cls).skilled) {
-		m.blockChance = std::max(0, r[kRecIntelligence] / 4 - caution / 4 + 40);
-		m.dodgeChance = dodges ? skill / 8 / 8 + m.blockChance + 10 : m.blockChance;
+		m.blockChance = r[kRecIntelligence] / 4 - caution / 4 + 40;
+		m.dodgeChance = skill / 8 / 8 + m.blockChance + 10;
+		m.holdChance = std::min(250, m.dodgeChance + skill / 8);
 		m.attackSpec = 0x80000000u | (uint32_t)std::max(300, 2100 - 4 * caution);
 	} else if (dodges) {
 		m.dodgeChance = skill / 16;
+		m.holdChance = 2 * m.dodgeChance + 60 - caution / 4;
 		m.attackSpec = 0x80000000u | (uint32_t)std::max(300, 1600 - 4 * caution);
 	} else {
+		m.holdChance = model == 100 ? 0 : 100;
 		m.attackSpec = model == 100 ? 0x55000578 : 0x660004B0;
 	}
 	return m;

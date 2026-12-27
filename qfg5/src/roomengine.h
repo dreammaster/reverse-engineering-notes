@@ -76,7 +76,12 @@ struct Foe {
 	int health;
 	bool fighting, dead, calm, canAttack;
 	int action;            ///< the sequence state it is busy with, 0 standing
-	uint32_t actionUntilMs, nextAttackMs, nextChoiceMs;
+	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
+	/** What it has settled on between attacks: nothing (it chooses again), a guard, circling the hero, holding its ground or a short pause. */
+	enum Command { kNone, kGuard, kCircle, kHold, kPause };
+	Command command;
+	uint32_t commandEndMs, movedMs;
+	int circling;          ///< +1 round to its right, -1 to its left
 	int spell;             ///< what it is casting, 0 nothing
 	std::map<int, uint32_t> effects;    ///< spells on it, by when they wear off
 	double radius() const;
@@ -621,7 +626,11 @@ private:
 	int equipped(int type) const;
 	int heroArmour() const;
 	bool heroBusy() const;
-	void choose(Foe &f);
+	/// What a monster does next when it is free: attack, shoot, come closer, or one of its commands.
+	void think(Foe &f, const double hero[3], double pos[3], double yaw);
+	/// Carry a command on; false once it is over.
+	bool carryOn(Foe &f, const double hero[3], const double pos[3]);
+	void endCommand(Foe &f);
 	void strikeFoe(Foe &f, int strength);
 	void strikeHero(Foe &f, int strength, int kind, int weapon);
 	void kill(Foe &f, int damage);
