@@ -19,7 +19,7 @@ SoundPtr SoundBank::get(uint32_t id) {
 	return _cache[id] = sound;
 }
 
-void Mixer::play(uint32_t handle, const SoundPtr &sound, double volume, int loops, uint32_t delayMs) {
+void Mixer::play(uint32_t handle, const SoundPtr &sound, double volume, int loops, uint32_t delayMs, Group group) {
 	if (!sound || sound->samples.empty()) {
 		_channels.erase(handle);
 		return;
@@ -29,6 +29,7 @@ void Mixer::play(uint32_t handle, const SoundPtr &sound, double volume, int loop
 	c.loops = loops;
 	c.delay = (uint32_t)((uint64_t)delayMs * kRate / 1000);
 	c.volume = c.target = volume;
+	c.group = group;
 	_channels[handle] = c;
 }
 
@@ -96,8 +97,9 @@ void Mixer::render(int16_t *out, size_t frames) {
 			if (ended)
 				break;
 			const int16_t *s = &c.sound->samples[(size_t)c.position * c.sound->channels];
-			sum[2 * i] += (int32_t)(s[0] * c.volume);
-			sum[2 * i + 1] += (int32_t)(s[c.sound->channels - 1] * c.volume);
+			const double gain = c.volume * _groups[c.group];
+			sum[2 * i] += (int32_t)(s[0] * gain);
+			sum[2 * i + 1] += (int32_t)(s[c.sound->channels - 1] * gain);
 			c.position += (double)c.sound->rate / kRate;
 			if (c.step != 0) {
 				c.volume += c.step;

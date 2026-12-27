@@ -1,7 +1,8 @@
 /*
  * What comes before the game: the startup films, the main menu (the page of sub_4CD610), making a character (sub_42EC50 with the rules of
  * sub_4312C0) and choosing a saved game; and what lies over it: the bar below the view, the control panel, saving and the hero's figures. It
- * draws the game's own art into a 640x480 picture and knows nothing of the window system. The panels' layout is the port's own.
+ * draws the game's own art into a 640x480 picture and knows nothing of the window system. The panels' layout is the port's own, except for
+ * the Controls page, which is laid out as in the table the original builds it from (0x54A0C8).
  */
 #ifndef QFG5_FRONTEND_H
 #define QFG5_FRONTEND_H
@@ -81,6 +82,8 @@ private:
 class FrontEnd {
 public:
 	enum { kWidth = 640, kHeight = 480, kViewHeight = 416 };
+	/// The sliders of the Controls page. The volumes are in the order of Mixer::Group.
+	enum Slider { kSliderDifficulty, kSliderSpeech, kSliderEffects, kSliderMusic, kSliders };
 	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit };
 	/// What a click on the bar asks for.
 	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
@@ -90,6 +93,8 @@ public:
 	~FrontEnd();
 
 	bool open(const std::string &dataDir, std::string *err);
+	/// Set the volumes from the file `path` and keep them there; without it they are only set for this run.
+	void loadSettings(const std::string &path);
 	/// The company's and the maker's films, then the menu.
 	void start(bool withFilms);
 	void showMenu();
@@ -146,7 +151,7 @@ public:
 	void silence();
 
 private:
-	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet };
+	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet, kControls };
 	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm, kAfterGame };
 	struct Button {
 		int id;
@@ -157,7 +162,7 @@ private:
 
 	const GraImage *graphic(uint32_t id);
 	/// Draw sub-picture `sub` of a graphic at (x, y).
-	void draw(uint32_t id, int x, int y, size_t sub = 0);
+	void draw(uint32_t id, int x, int y, size_t sub = 0, size_t frame = 0);
 	void text(int font, int x, int y, const std::string &s, const uint8_t color[3], int align);
 	void shade(int x, int y, int w, int h, int by);
 	void addButton(int id, uint32_t graphic, int x, int y, const std::string &label);
@@ -169,6 +174,18 @@ private:
 	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);
 	void press(int id);
 	void say(int cond);
+	void showControls();
+	/// Leave the Controls page, keeping what was set or going back to what was there.
+	void closeControls(bool keep);
+	int sliderValue(int slider) const;
+	/// 0 to 100; a volume takes effect at once.
+	void setSlider(int slider, int value);
+	/// The slider under the pointer, -1 none.
+	int sliderAt(int x, int y) const;
+	/// A sample at the new volume, as the original plays when one is changed.
+	void preview(int slider);
+	void drawSliders();
+	void saveSettings() const;
 	std::string label(int noun, int verb = 0, int cond = 0) const;
 	void endFilm();
 	void music();
@@ -177,8 +194,8 @@ private:
 	int rowAt(int x, int y) const;
 
 	Mixer *_mixer;
-	SpkArchive _hdn;
-	bool _open;
+	SpkArchive _hdn, _cdn;                    ///< the sliders of the Controls page are in CDN.SPK
+	bool _open, _cdnOpen;
 	std::string _dataDir;
 	QgfFont _fonts[5];
 	QgmTree _labels, _lines;                  ///< trees 160 (the interface) and 0 (the game's own lines)
@@ -212,6 +229,10 @@ private:
 	bool _inGame;
 	std::vector<uint8_t> _backdrop;           ///< the view a panel lies over
 	HeroStatus _status;
+	int _volumes[kSliders];                   ///< 0 to 100; the one for the difficulty is kept in _status
+	int _keptSliders[kSliders];               ///< as they were when the Controls page was opened
+	int _dragged;                             ///< the slider the button is held on, -1 none
+	std::string _settingsPath;
 };
 
 #endif

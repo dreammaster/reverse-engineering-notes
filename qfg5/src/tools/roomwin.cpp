@@ -205,6 +205,8 @@ struct Viewer {
 			fprintf(stderr, "front end: %s\n", msg.c_str());
 			front.reset();
 		}
+		if (front)
+			front->loadSettings("qfg5.ini");
 		trees.reset(new SpkTrees(&cdn, &hdn));
 		trees->output = &mixer;
 		engine.reset(new RoomEngine(trees.get()));
@@ -337,6 +339,7 @@ struct Viewer {
 				fprintf(stderr, "cannot load %s\n", front->loadPath().c_str());
 			break;
 		case FrontEnd::kSaveGame:
+			engine->setDifficulty(front->difficulty());
 			if (!saveGame(front->savePath().c_str()))
 				fprintf(stderr, "cannot save %s\n", front->savePath().c_str());
 			frontActive = false;
@@ -1202,7 +1205,7 @@ struct Viewer {
 		silence();
 		std::shared_ptr<PcmAudio> pcm(new PcmAudio());
 		if (audible && voices && voices->decode(name, pcm.get()))
-			mixer.play(kVoiceChannel, pcm, 1.0);
+			mixer.play(kVoiceChannel, pcm, 1.0, 0, 0, Mixer::kSpeech);
 	}
 
 	/// Collect the recorded lines of a room: its message trees are numbered from the room number up to the next ten.

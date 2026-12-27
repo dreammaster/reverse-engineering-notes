@@ -2,6 +2,7 @@
  * The front end. See frontend.h.
  */
 #include "frontend.h"
+#include "combat.h"
 #include "hero.h"
 #include <algorithm>
 #include <dirent.h>
@@ -26,9 +27,10 @@ const int kLeftX = 232, kLeftWidth = 116, kRightX = 410, kRightWidth = 132;
 enum {
 	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kButton = 120000,
-	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986,
+	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
+	kSliderArt = 120060,
 	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004,
-	kMusicChannel = 101, kSoundChannel = 102, kFilmChannel = 103,
+	kMusicChannel = 101, kSoundChannel = 102, kFilmChannel = 103, kPreviewChannel = 104,
 	kBlankFont = 3, kTitleFont = 1,
 	kSaveMagic = 0x56354751
 };
@@ -37,8 +39,19 @@ const uint32_t kMenuTracks[4] = {70000, 70173, 70158, 70008};   // 0x510A00
 
 enum {
 	kButtonPlay = 1, kButtonLoad, kButtonIntro, kButtonQuit, kButtonBack, kButtonNext, kButtonPlus, kButtonMinus, kButtonImport, kButtonCancel,
-	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonEasier, kButtonHarder, kButtonWrite, kButtonTake
+	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonControls, kButtonDefaults,
+	kButtonAccept, kButtonWrite, kButtonTake
 };
+
+// the Controls page: what each slider is called and what its ends are, lines of tree 160; where it lies
+struct SliderLine {
+	int label, low, high, y;
+};
+const SliderLine kSliderLines[FrontEnd::kSliders] = {
+	{121, 126, 125, 137}, {119, 168, 123, 169}, {206, 168, 123, 201}, {120, 168, 123, 233}
+};
+const int kSliderLabelX = 270, kSliderX = 343, kSliderWidth = 120, kSliderHeight = 16, kSliderEnd = 24, kKnobWidth = 8;
+const int kSliderTravel = kSliderWidth - 2 * kSliderEnd;
 
 const uint8_t kWhite[3] = {255, 255, 255}, kGold[3] = {255, 214, 120}, kDim[3] = {200, 190, 170}, kRed[3] = {255, 150, 110};
 
@@ -144,15 +157,19 @@ NewHero CharacterSheet::hero(const std::string &name) const {
 
 FrontEnd::FrontEnd(Mixer *mixer) : _mixer(mixer), _open(false), _screen(kMenu), _result(kRunning), _hover(-1), _held(-1), _clock(0),
 	_picture((size_t)kWidth * kHeight * 4, 0), _filmMs(0), _filmFrame(0), _filmThen(kAfterMenu), _track(-1), _selected(0), _asking(false),
-	_inGame(false) {
+	_inGame(false), _cdnOpen(false), _dragged(-1) {
 	_hero.heroClass = Hero::kFighter;
-	_status.difficulty = 35;
+	_status.difficulty = combat::kDefaultDifficulty;
+	for (int i = 0; i < kSliders; i++)
+		_volumes[i] = _keptSliders[i] = 100;
 }
 
 FrontEnd::~FrontEnd() {
 	_sounds.reset();
 	if (_open)
 		spkClose(&_hdn);
+	if (_cdnOpen)
+		spkClose(&_cdn);
 }
 
 bool FrontEnd::open(const std::string &dataDir, std::string *err) {
@@ -164,6 +181,7 @@ bool FrontEnd::open(const std::string &dataDir, std::string *err) {
 	}
 	_open = true;
 	_sounds.reset(new SoundBank(&_hdn));
+	_cdnOpen = spkOpen(&_cdn, (dataDir + "/CDN.SPK").c_str(), message, sizeof message) >= 0;
 	SpkArchive fonts;
 	if (spkOpen(&fonts, (dataDir + "/HDNW.SPK").c_str(), message, sizeof message) < 0) {
 		*err = message;
@@ -206,8 +224,13 @@ const GraImage *FrontEnd::graphic(uint32_t id) {
 	if (i != _graphics.end())
 		return i->second.get();
 	std::unique_ptr<GraImage> g;
+	SpkArchive *archive = &_hdn;
 	const SpkEntry *e = spkFindId(&_hdn, 2, id);
-	uint8_t *data = e ? spkRead(&_hdn, e) : NULL;
+	if (!e && _cdnOpen) {
+		archive = &_cdn;
+		e = spkFindId(&_cdn, 2, id);
+	}
+	uint8_t *data = e ? spkRead(archive, e) : NULL;
 	if (data) {
 		g.reset(new GraImage());
 		if (!graDecode(data, e->size, *g))
@@ -217,11 +240,11 @@ const GraImage *FrontEnd::graphic(uint32_t id) {
 	return (_graphics[id] = std::move(g)).get();
 }
 
-void FrontEnd::draw(uint32_t id, int x, int y, size_t sub) {
+void FrontEnd::draw(uint32_t id, int x, int y, size_t sub, size_t frame) {
 	const GraImage *g = graphic(id);
-	if (!g || g->frames.empty() || g->frames[0].subs.empty())
+	if (!g || g->frames.size() <= frame || g->frames[frame].subs.empty())
 		return;
-	const GraFrame &f = g->frames[0];
+	const GraFrame &f = g->frames[frame];
 	const std::vector<uint8_t> &pixels = f.subs[std::min(sub, f.subs.size() - 1)];
 	for (int j = 0; j < f.h; j++) {
 		if (y + j < 0 || y + j >= kHeight)
@@ -294,9 +317,12 @@ void FrontEnd::layout() {
 		addButton(kButtonSave, kMenuButton, 244, 150, label(135));
 		addButton(kButtonLoad, kMenuButton, 244, 186, label(94));
 		addButton(kButtonLeave, kMenuButton, 244, 222, label(9));
-		addButton(kButtonEasier, kArrowBack, 260, 292, "");
-		addButton(kButtonHarder, kArrowOn, 352, 292, "");
+		addButton(kButtonControls, kMenuButton, 244, 258, label(5));
 		addButton(kButtonResume, kButton, 276, 340, label(1));
+	} else if (_screen == kControls) {
+		addButton(kButtonCancel, kButton, 135, 362, label(2));
+		addButton(kButtonDefaults, kButton, 275, 362, label(3));
+		addButton(kButtonAccept, kButton, 415, 362, label(1));
 	} else if (_screen == kSave) {
 		addButton(kButtonCancel, kButton, 188, 368, label(2));
 		addButton(kButtonWrite, kButton, 364, 368, label(135));
@@ -474,7 +500,7 @@ void FrontEnd::music() {
 	_track++;
 	const SoundPtr s = _sounds->get(id);
 	if (s)
-		_mixer->play(kMusicChannel, s, 1.0);
+		_mixer->play(kMusicChannel, s, 1.0, 0, 0, Mixer::kMusic);
 }
 
 void FrontEnd::sound(uint32_t id) {
@@ -528,6 +554,8 @@ void FrontEnd::mouseMove(int x, int y) {
 	if (b != _hover && b >= 0)
 		sound(kHoverSound);
 	_hover = b;
+	if (_dragged >= 0)
+		setSlider(_dragged, (x - kSliderX - kSliderEnd) * 100 / kSliderTravel);
 }
 
 void FrontEnd::mouseDown(int x, int y) {
@@ -536,6 +564,22 @@ void FrontEnd::mouseDown(int x, int y) {
 		return;
 	}
 	_held = buttonAt(x, y);
+	const int slider = sliderAt(x, y);
+	if (slider >= 0) {
+		_selected = slider;
+		const int step = slider == kSliderDifficulty ? 5 : 10;
+		if (x < kSliderX + kSliderEnd) {
+			setSlider(slider, sliderValue(slider) - step);
+			preview(slider);
+		} else if (x >= kSliderX + kSliderWidth - kSliderEnd) {
+			setSlider(slider, sliderValue(slider) + step);
+			preview(slider);
+		} else {
+			_dragged = slider;
+			mouseMove(x, y);
+		}
+		return;
+	}
 	const int row = rowAt(x, y);
 	if (row >= 0 && !_asking) {
 		_selected = row;
@@ -546,12 +590,111 @@ void FrontEnd::mouseDown(int x, int y) {
 }
 
 void FrontEnd::mouseUp(int x, int y) {
+	if (_dragged >= 0) {
+		preview(_dragged);
+		_dragged = -1;
+	}
 	const int b = buttonAt(x, y);
 	if (b >= 0 && b == _held) {
 		sound(kClickSound);
 		press(b);
 	}
 	_held = -1;
+}
+
+void FrontEnd::showControls() {
+	_screen = kControls;
+	_selected = 0;
+	for (int i = 0; i < kSliders; i++)
+		_keptSliders[i] = sliderValue(i);
+	layout();
+}
+
+void FrontEnd::closeControls(bool keep) {
+	if (keep)
+		saveSettings();
+	else
+		for (int i = 0; i < kSliders; i++)
+			setSlider(i, _keptSliders[i]);
+	_dragged = -1;
+	_screen = kPanel;
+	layout();
+}
+
+int FrontEnd::sliderValue(int slider) const {
+	return slider == kSliderDifficulty ? _status.difficulty : _volumes[slider];
+}
+
+void FrontEnd::setSlider(int slider, int value) {
+	value = std::max(0, std::min(100, value));
+	if (slider == kSliderDifficulty) {
+		_status.difficulty = value;
+		return;
+	}
+	_volumes[slider] = value;
+	// the sliders are speech, effects, music
+	const Mixer::Group group = slider == kSliderSpeech ? Mixer::kSpeech : slider == kSliderMusic ? Mixer::kMusic : Mixer::kEffects;
+	_mixer->setGroupVolume(group, value / 100.0);
+}
+
+int FrontEnd::sliderAt(int x, int y) const {
+	if (_screen != kControls || x < kSliderX || x >= kSliderX + kSliderWidth)
+		return -1;
+	for (int i = 0; i < kSliders; i++) {
+		const int top = kSliderLines[i].y - 14;
+		if (y >= top && y < top + kSliderHeight)
+			return i;
+	}
+	return -1;
+}
+
+void FrontEnd::preview(int slider) {
+	if (slider == kSliderDifficulty)
+		return;
+	const SoundPtr s = _sounds->get(kVolumeSound);
+	const Mixer::Group group = slider == kSliderSpeech ? Mixer::kSpeech : slider == kSliderMusic ? Mixer::kMusic : Mixer::kEffects;
+	if (s)
+		_mixer->play(kPreviewChannel, s, 1.0, 0, 0, group);
+}
+
+void FrontEnd::drawSliders() {
+	text(kTitleFont, 320, 111, label(115), kGold, kAlignCentre);
+	for (int i = 0; i < kSliders; i++) {
+		const SliderLine &line = kSliderLines[i];
+		const uint8_t *color = i == _selected ? kGold : kWhite;
+		text(kBlankFont, kSliderLabelX, line.y, label(line.label), color, kAlignCentre);
+		draw(kSliderArt, kSliderX, line.y - 14);
+		draw(kSliderArt, kSliderX + kSliderEnd + sliderValue(i) * (kSliderTravel - kKnobWidth) / 100, line.y - 14, 0, 3);
+		text(kBlankFont, kSliderX - 4, line.y + 13, label(line.low), kDim, kAlignLeft);
+		text(kBlankFont, kSliderX + 128, line.y + 13, label(line.high), kDim, kAlignRight);
+	}
+}
+
+void FrontEnd::loadSettings(const std::string &path) {
+	_settingsPath = path;
+	FILE *f = fopen(path.c_str(), "r");
+	if (!f)
+		return;
+	char line[64];
+	while (fgets(line, sizeof line, f)) {
+		int value;
+		if (sscanf(line, "speech=%d", &value) == 1)
+			setSlider(kSliderSpeech, value);
+		else if (sscanf(line, "effects=%d", &value) == 1)
+			setSlider(kSliderEffects, value);
+		else if (sscanf(line, "music=%d", &value) == 1)
+			setSlider(kSliderMusic, value);
+	}
+	fclose(f);
+}
+
+void FrontEnd::saveSettings() const {
+	// the difficulty belongs to the game being played, so it is not kept here
+	FILE *f = _settingsPath.empty() ? NULL : fopen(_settingsPath.c_str(), "w");
+	if (!f)
+		return;
+	fprintf(f, "speech=%d\neffects=%d\nmusic=%d\n", _volumes[kSliderSpeech], _volumes[kSliderEffects], _volumes[kSliderMusic]);
+	fclose(f);
 }
 
 /// Show why a change to the character was refused: the game's line of that number.
@@ -583,9 +726,16 @@ void FrontEnd::press(int id) {
 	case kButtonLeave:
 		showMenu();
 		break;
-	case kButtonEasier:
-	case kButtonHarder:
-		_status.difficulty = std::max(0, std::min(100, _status.difficulty + (id == kButtonHarder ? 5 : -5)));
+	case kButtonControls:
+		showControls();
+		break;
+	case kButtonDefaults:
+		setSlider(kSliderDifficulty, combat::kDefaultDifficulty);
+		for (int i = kSliderSpeech; i < kSliders; i++)
+			setSlider(i, 100);
+		break;
+	case kButtonAccept:
+		closeControls(true);
 		break;
 	case kButtonIntro:
 		playFilm(1, kAfterMenu);
@@ -620,7 +770,9 @@ void FrontEnd::press(int id) {
 		break;
 	}
 	case kButtonCancel:
-		if (_screen == kImport) {
+		if (_screen == kControls) {
+			closeControls(false);
+		} else if (_screen == kImport) {
 			_screen = kCreation;
 			_selected = 0;
 			layout();
@@ -677,6 +829,20 @@ void FrontEnd::key(int k) {
 	if (_screen == kPanel || _screen == kSheet) {
 		if (k == kEnter)
 			_result = kResume;
+		return;
+	}
+	if (_screen == kControls) {
+		if (k == kEnter) {
+			press(kButtonAccept);
+		} else if (k == kUp && _selected > 0) {
+			_selected--;
+		} else if (k == kDown && _selected + 1 < kSliders) {
+			_selected++;
+		} else if (k == kLeft || k == kRight) {
+			const int step = _selected == kSliderDifficulty ? 5 : 10;
+			setSlider(_selected, sliderValue(_selected) + (k == kRight ? step : -step));
+			preview(_selected);
+		}
 		return;
 	}
 	if (_screen == kSave) {
@@ -817,11 +983,9 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 		draw(kBanner, 120, 88);
 	}
 	if (_screen == kPanel) {
-		char number[32];
 		text(kTitleFont, 320, 111, label(93), kGold, kAlignCentre);
-		text(kBlankFont, 320, 278, label(121), kGold, kAlignCentre);
-		snprintf(number, sizeof number, "%d", _status.difficulty);
-		text(kBlankFont, 320, 306, number, kWhite, kAlignCentre);
+	} else if (_screen == kControls) {
+		drawSliders();
 	} else if (_screen == kSheet) {
 		char line[64];
 		text(kTitleFont, 320, 111, _status.name, kGold, kAlignCentre);

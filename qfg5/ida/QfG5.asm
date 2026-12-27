@@ -10261,7 +10261,7 @@ arg_0           = dword ptr  4
                 jz      short locret_407E35
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
 
 locret_407E35:                          ; CODE XREF: sub_407E20+7↑j
@@ -10296,7 +10296,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_407E82
                 mov     eax, dword_563378
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10335,7 +10335,7 @@ loc_407EB6:                             ; CODE XREF: sub_407E40+72↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_5633C8
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -10391,7 +10391,7 @@ loc_407F3A:                             ; CODE XREF: sub_407E40+44↑j
                 jnz     loc_4080DA
                 mov     eax, dword_5633D4
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10411,7 +10411,7 @@ loc_407F8E:                             ; CODE XREF: sub_407E40+11D↑j
                 jnz     loc_4080DA
                 mov     eax, dword_563388
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10431,7 +10431,7 @@ loc_407FC4:                             ; CODE XREF: sub_407E40+156↑j
                 jnz     loc_4080DA
                 mov     eax, dword_563398
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10451,7 +10451,7 @@ loc_407FFA:                             ; CODE XREF: sub_407E40+18C↑j
                 jnz     loc_4080DA
                 mov     eax, dword_563360
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10471,7 +10471,7 @@ loc_408030:                             ; CODE XREF: sub_407E40+1C2↑j
                 jnz     loc_4080DA
                 mov     eax, dword_5633A0
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10491,7 +10491,7 @@ loc_408066:                             ; CODE XREF: sub_407E40+1F8↑j
                 jnz     short loc_4080DA
                 mov     eax, dword_56337C
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10511,7 +10511,7 @@ loc_408098:                             ; CODE XREF: sub_407E40+22E↑j
                 jnz     short loc_4080DA
                 mov     eax, dword_563370
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10533,7 +10533,7 @@ loc_4080CA:                             ; CODE XREF: sub_407E40+260↑j
 loc_4080DA:                             ; CODE XREF: sub_407E40+126↑j
                                         ; sub_407E40+15C↑j ...
                 push    eax
-                call    sub_408810
+                call    ControlsPage_OnSlider
                 add     esp, 4
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -10642,8 +10642,9 @@ sub_408140      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) sets the sliders of the Controls page from the preferences
 
-sub_408200      proc near               ; CODE XREF: sub_409170+88↓p
+ControlsPage_Build proc near            ; CODE XREF: sub_409170+88↓p
                 mov     eax, dword_56334C
                 push    esi
                 push    edi
@@ -10659,7 +10660,7 @@ sub_408200      proc near               ; CODE XREF: sub_409170+88↓p
                 jmp     short loc_40826D
 ; ---------------------------------------------------------------------------
 
-loc_40822E:                             ; CODE XREF: sub_408200+17↑j
+loc_40822E:                             ; CODE XREF: ControlsPage_Build+17↑j
                 mov     ecx, [eax+40h]
                 test    ecx, ecx
                 jz      short loc_40823E
@@ -10667,12 +10668,12 @@ loc_40822E:                             ; CODE XREF: sub_408200+17↑j
                 jmp     short loc_408251
 ; ---------------------------------------------------------------------------
 
-loc_40823E:                             ; CODE XREF: sub_408200+33↑j
+loc_40823E:                             ; CODE XREF: ControlsPage_Build+33↑j
                 mov     edx, dword_5633D4
                 mov     byte_5633A8, 0
                 mov     dword_5633B8, edx
 
-loc_408251:                             ; CODE XREF: sub_408200+3C↑j
+loc_408251:                             ; CODE XREF: ControlsPage_Build+3C↑j
                 mov     ecx, g_worldMgr
                 push    0               ; int
                 push    0               ; pExceptionObject
@@ -10681,7 +10682,7 @@ loc_408251:                             ; CODE XREF: sub_408200+3C↑j
                 mov     eax, [eax+1Ch]
                 mov     dword_563394, eax
 
-loc_40826D:                             ; CODE XREF: sub_408200+2C↑j
+loc_40826D:                             ; CODE XREF: ControlsPage_Build+2C↑j
                 mov     eax, dword_563354
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -10843,12 +10844,12 @@ loc_40826D:                             ; CODE XREF: sub_408200+2C↑j
                 pop     edi
                 pop     esi
                 retn
-sub_408200      endp
+ControlsPage_Build endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_4084C0:                             ; DATA XREF: sub_408200+92↑o
+loc_4084C0:                             ; DATA XREF: ControlsPage_Build+92↑o
                 mov     eax, dword_563354
                 push    esi
                 lea     ecx, [eax+eax*2]
@@ -11146,8 +11147,9 @@ sub_4087B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) a slider of the Controls page moved: plays sound 60940 (0xEE0C) at the new volume
 
-sub_408810      proc near               ; CODE XREF: sub_407E20+D↑p
+ControlsPage_OnSlider proc near         ; CODE XREF: sub_407E20+D↑p
                                         ; sub_407E40+26↑p ...
 
 var_C           = dword ptr -0Ch
@@ -11188,10 +11190,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_40887B
 ; ---------------------------------------------------------------------------
 
-loc_408879:                             ; CODE XREF: sub_408810+57↑j
+loc_408879:                             ; CODE XREF: ControlsPage_OnSlider+57↑j
                 xor     eax, eax
 
-loc_40887B:                             ; CODE XREF: sub_408810+67↑j
+loc_40887B:                             ; CODE XREF: ControlsPage_OnSlider+67↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11201,7 +11203,7 @@ loc_40887B:                             ; CODE XREF: sub_408810+67↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408899:                             ; CODE XREF: sub_408810+3D↑j
+loc_408899:                             ; CODE XREF: ControlsPage_OnSlider+3D↑j
                 mov     eax, dword_563380
                 cmp     ebx, eax
                 jnz     short loc_408908
@@ -11219,10 +11221,10 @@ loc_408899:                             ; CODE XREF: sub_408810+3D↑j
                 jmp     short loc_4088CE
 ; ---------------------------------------------------------------------------
 
-loc_4088CC:                             ; CODE XREF: sub_408810+AA↑j
+loc_4088CC:                             ; CODE XREF: ControlsPage_OnSlider+AA↑j
                 xor     eax, eax
 
-loc_4088CE:                             ; CODE XREF: sub_408810+BA↑j
+loc_4088CE:                             ; CODE XREF: ControlsPage_OnSlider+BA↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11239,7 +11241,7 @@ loc_4088CE:                             ; CODE XREF: sub_408810+BA↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408908:                             ; CODE XREF: sub_408810+90↑j
+loc_408908:                             ; CODE XREF: ControlsPage_OnSlider+90↑j
                 cmp     ebx, dword_563388
                 jnz     short loc_40895A
                 push    28h ; '('
@@ -11256,10 +11258,10 @@ loc_408908:                             ; CODE XREF: sub_408810+90↑j
                 jmp     short loc_40893C
 ; ---------------------------------------------------------------------------
 
-loc_40893A:                             ; CODE XREF: sub_408810+118↑j
+loc_40893A:                             ; CODE XREF: ControlsPage_OnSlider+118↑j
                 xor     eax, eax
 
-loc_40893C:                             ; CODE XREF: sub_408810+128↑j
+loc_40893C:                             ; CODE XREF: ControlsPage_OnSlider+128↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11269,7 +11271,7 @@ loc_40893C:                             ; CODE XREF: sub_408810+128↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_40895A:                             ; CODE XREF: sub_408810+FE↑j
+loc_40895A:                             ; CODE XREF: ControlsPage_OnSlider+FE↑j
                 cmp     ebx, dword_563358
                 jnz     short loc_4089C8
                 push    28h ; '('
@@ -11286,10 +11288,10 @@ loc_40895A:                             ; CODE XREF: sub_408810+FE↑j
                 jmp     short loc_40898E
 ; ---------------------------------------------------------------------------
 
-loc_40898C:                             ; CODE XREF: sub_408810+16A↑j
+loc_40898C:                             ; CODE XREF: ControlsPage_OnSlider+16A↑j
                 xor     eax, eax
 
-loc_40898E:                             ; CODE XREF: sub_408810+17A↑j
+loc_40898E:                             ; CODE XREF: ControlsPage_OnSlider+17A↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11306,7 +11308,7 @@ loc_40898E:                             ; CODE XREF: sub_408810+17A↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_4089C8:                             ; CODE XREF: sub_408810+150↑j
+loc_4089C8:                             ; CODE XREF: ControlsPage_OnSlider+150↑j
                 cmp     ebx, dword_563398
                 jnz     short loc_408A1A
                 push    28h ; '('
@@ -11323,10 +11325,10 @@ loc_4089C8:                             ; CODE XREF: sub_408810+150↑j
                 jmp     short loc_4089FC
 ; ---------------------------------------------------------------------------
 
-loc_4089FA:                             ; CODE XREF: sub_408810+1D8↑j
+loc_4089FA:                             ; CODE XREF: ControlsPage_OnSlider+1D8↑j
                 xor     eax, eax
 
-loc_4089FC:                             ; CODE XREF: sub_408810+1E8↑j
+loc_4089FC:                             ; CODE XREF: ControlsPage_OnSlider+1E8↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11336,7 +11338,7 @@ loc_4089FC:                             ; CODE XREF: sub_408810+1E8↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408A1A:                             ; CODE XREF: sub_408810+1BE↑j
+loc_408A1A:                             ; CODE XREF: ControlsPage_OnSlider+1BE↑j
                 cmp     ebx, dword_5633C4
                 jnz     short loc_408A88
                 push    28h ; '('
@@ -11353,10 +11355,10 @@ loc_408A1A:                             ; CODE XREF: sub_408810+1BE↑j
                 jmp     short loc_408A4E
 ; ---------------------------------------------------------------------------
 
-loc_408A4C:                             ; CODE XREF: sub_408810+22A↑j
+loc_408A4C:                             ; CODE XREF: ControlsPage_OnSlider+22A↑j
                 xor     eax, eax
 
-loc_408A4E:                             ; CODE XREF: sub_408810+23A↑j
+loc_408A4E:                             ; CODE XREF: ControlsPage_OnSlider+23A↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11373,7 +11375,7 @@ loc_408A4E:                             ; CODE XREF: sub_408810+23A↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408A88:                             ; CODE XREF: sub_408810+210↑j
+loc_408A88:                             ; CODE XREF: ControlsPage_OnSlider+210↑j
                 cmp     ebx, dword_563360
                 jnz     short loc_408ADA
                 push    28h ; '('
@@ -11390,10 +11392,10 @@ loc_408A88:                             ; CODE XREF: sub_408810+210↑j
                 jmp     short loc_408ABC
 ; ---------------------------------------------------------------------------
 
-loc_408ABA:                             ; CODE XREF: sub_408810+298↑j
+loc_408ABA:                             ; CODE XREF: ControlsPage_OnSlider+298↑j
                 xor     eax, eax
 
-loc_408ABC:                             ; CODE XREF: sub_408810+2A8↑j
+loc_408ABC:                             ; CODE XREF: ControlsPage_OnSlider+2A8↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11403,7 +11405,7 @@ loc_408ABC:                             ; CODE XREF: sub_408810+2A8↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408ADA:                             ; CODE XREF: sub_408810+27E↑j
+loc_408ADA:                             ; CODE XREF: ControlsPage_OnSlider+27E↑j
                 cmp     ebx, dword_563390
                 jnz     short loc_408B48
                 push    28h ; '('
@@ -11420,10 +11422,10 @@ loc_408ADA:                             ; CODE XREF: sub_408810+27E↑j
                 jmp     short loc_408B0E
 ; ---------------------------------------------------------------------------
 
-loc_408B0C:                             ; CODE XREF: sub_408810+2EA↑j
+loc_408B0C:                             ; CODE XREF: ControlsPage_OnSlider+2EA↑j
                 xor     eax, eax
 
-loc_408B0E:                             ; CODE XREF: sub_408810+2FA↑j
+loc_408B0E:                             ; CODE XREF: ControlsPage_OnSlider+2FA↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11440,7 +11442,7 @@ loc_408B0E:                             ; CODE XREF: sub_408810+2FA↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408B48:                             ; CODE XREF: sub_408810+2D0↑j
+loc_408B48:                             ; CODE XREF: ControlsPage_OnSlider+2D0↑j
                 mov     edx, dword_5633A0
                 cmp     ebx, edx
                 jnz     short loc_408B9C
@@ -11458,10 +11460,10 @@ loc_408B48:                             ; CODE XREF: sub_408810+2D0↑j
                 jmp     short loc_408B7E
 ; ---------------------------------------------------------------------------
 
-loc_408B7C:                             ; CODE XREF: sub_408810+35A↑j
+loc_408B7C:                             ; CODE XREF: ControlsPage_OnSlider+35A↑j
                 xor     eax, eax
 
-loc_408B7E:                             ; CODE XREF: sub_408810+36A↑j
+loc_408B7E:                             ; CODE XREF: ControlsPage_OnSlider+36A↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11471,7 +11473,7 @@ loc_408B7E:                             ; CODE XREF: sub_408810+36A↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408B9C:                             ; CODE XREF: sub_408810+340↑j
+loc_408B9C:                             ; CODE XREF: ControlsPage_OnSlider+340↑j
                 mov     ecx, dword_56339C
                 cmp     ebx, ecx
                 jnz     short loc_408BD6
@@ -11488,7 +11490,7 @@ loc_408B9C:                             ; CODE XREF: sub_408810+340↑j
                 jmp     loc_408D5D
 ; ---------------------------------------------------------------------------
 
-loc_408BD6:                             ; CODE XREF: sub_408810+394↑j
+loc_408BD6:                             ; CODE XREF: ControlsPage_OnSlider+394↑j
                 cmp     ebx, dword_5633D8
                 jnz     short loc_408C0E
                 lea     eax, [ecx+ecx*2]
@@ -11504,7 +11506,7 @@ loc_408BD6:                             ; CODE XREF: sub_408810+394↑j
                 jmp     loc_408F3B
 ; ---------------------------------------------------------------------------
 
-loc_408C0E:                             ; CODE XREF: sub_408810+3CC↑j
+loc_408C0E:                             ; CODE XREF: ControlsPage_OnSlider+3CC↑j
                 mov     edx, dword_56337C
                 cmp     ebx, edx
                 jnz     short loc_408C62
@@ -11522,10 +11524,10 @@ loc_408C0E:                             ; CODE XREF: sub_408810+3CC↑j
                 jmp     short loc_408C44
 ; ---------------------------------------------------------------------------
 
-loc_408C42:                             ; CODE XREF: sub_408810+420↑j
+loc_408C42:                             ; CODE XREF: ControlsPage_OnSlider+420↑j
                 xor     eax, eax
 
-loc_408C44:                             ; CODE XREF: sub_408810+430↑j
+loc_408C44:                             ; CODE XREF: ControlsPage_OnSlider+430↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11535,7 +11537,7 @@ loc_408C44:                             ; CODE XREF: sub_408810+430↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408C62:                             ; CODE XREF: sub_408810+406↑j
+loc_408C62:                             ; CODE XREF: ControlsPage_OnSlider+406↑j
                 mov     ecx, dword_5633D0
                 cmp     ebx, ecx
                 jnz     short loc_408C9C
@@ -11552,7 +11554,7 @@ loc_408C62:                             ; CODE XREF: sub_408810+406↑j
                 jmp     loc_408D5D
 ; ---------------------------------------------------------------------------
 
-loc_408C9C:                             ; CODE XREF: sub_408810+45A↑j
+loc_408C9C:                             ; CODE XREF: ControlsPage_OnSlider+45A↑j
                 cmp     ebx, dword_56335C
                 jnz     short loc_408CD4
                 lea     eax, [ecx+ecx*2]
@@ -11568,7 +11570,7 @@ loc_408C9C:                             ; CODE XREF: sub_408810+45A↑j
                 jmp     loc_408F3B
 ; ---------------------------------------------------------------------------
 
-loc_408CD4:                             ; CODE XREF: sub_408810+492↑j
+loc_408CD4:                             ; CODE XREF: ControlsPage_OnSlider+492↑j
                 mov     edx, dword_563370
                 cmp     ebx, edx
                 jnz     short loc_408D28
@@ -11586,10 +11588,10 @@ loc_408CD4:                             ; CODE XREF: sub_408810+492↑j
                 jmp     short loc_408D0A
 ; ---------------------------------------------------------------------------
 
-loc_408D08:                             ; CODE XREF: sub_408810+4E6↑j
+loc_408D08:                             ; CODE XREF: ControlsPage_OnSlider+4E6↑j
                 xor     eax, eax
 
-loc_408D0A:                             ; CODE XREF: sub_408810+4F6↑j
+loc_408D0A:                             ; CODE XREF: ControlsPage_OnSlider+4F6↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11599,7 +11601,7 @@ loc_408D0A:                             ; CODE XREF: sub_408810+4F6↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408D28:                             ; CODE XREF: sub_408810+4CC↑j
+loc_408D28:                             ; CODE XREF: ControlsPage_OnSlider+4CC↑j
                 mov     ecx, dword_563374
                 cmp     ebx, ecx
                 jnz     short loc_408D78
@@ -11614,8 +11616,8 @@ loc_408D28:                             ; CODE XREF: sub_408810+4CC↑j
                 call    dword ptr [eax+8]
                 mov     eax, dword_56336C
 
-loc_408D5D:                             ; CODE XREF: sub_408810+3C1↑j
-                                        ; sub_408810+487↑j
+loc_408D5D:                             ; CODE XREF: ControlsPage_OnSlider+3C1↑j
+                                        ; ControlsPage_OnSlider+487↑j
                 lea     ecx, [eax+eax*2]
                 push    0
                 shl     ecx, 3
@@ -11626,7 +11628,7 @@ loc_408D5D:                             ; CODE XREF: sub_408810+3C1↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408D78:                             ; CODE XREF: sub_408810+520↑j
+loc_408D78:                             ; CODE XREF: ControlsPage_OnSlider+520↑j
                 cmp     ebx, dword_56336C
                 jnz     short loc_408DA8
                 lea     eax, [ecx+ecx*2]
@@ -11640,7 +11642,7 @@ loc_408D78:                             ; CODE XREF: sub_408810+520↑j
                 jmp     loc_408F33
 ; ---------------------------------------------------------------------------
 
-loc_408DA8:                             ; CODE XREF: sub_408810+56E↑j
+loc_408DA8:                             ; CODE XREF: ControlsPage_OnSlider+56E↑j
                 cmp     ebx, dword_563378
                 jnz     short loc_408DD0
                 mov     eax, dword_5633DC
@@ -11651,7 +11653,7 @@ loc_408DA8:                             ; CODE XREF: sub_408810+56E↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408DD0:                             ; CODE XREF: sub_408810+59E↑j
+loc_408DD0:                             ; CODE XREF: ControlsPage_OnSlider+59E↑j
                 cmp     ebx, dword_5633C0
                 jnz     loc_408F56
                 mov     cl, byte_5633A8
@@ -11668,7 +11670,7 @@ loc_408DD0:                             ; CODE XREF: sub_408810+59E↑j
                 call    dword ptr [edx+8]
                 mov     eax, dword_563380
 
-loc_408E0B:                             ; CODE XREF: sub_408810+5D9↑j
+loc_408E0B:                             ; CODE XREF: ControlsPage_OnSlider+5D9↑j
                 lea     ecx, [eax+eax*2]
                 mov     edx, 64h ; 'd'
                 shl     ecx, 3
@@ -11752,12 +11754,12 @@ loc_408E0B:                             ; CODE XREF: sub_408810+5D9↑j
                 mov     edx, [ecx]
                 push    esi
 
-loc_408F33:                             ; CODE XREF: sub_408810+593↑j
+loc_408F33:                             ; CODE XREF: ControlsPage_OnSlider+593↑j
                 call    dword ptr [edx+8]
                 mov     eax, dword_56336C
 
-loc_408F3B:                             ; CODE XREF: sub_408810+3F9↑j
-                                        ; sub_408810+4BF↑j
+loc_408F3B:                             ; CODE XREF: ControlsPage_OnSlider+3F9↑j
+                                        ; ControlsPage_OnSlider+4BF↑j
                 lea     ecx, [eax+eax*2]
                 push    1
                 shl     ecx, 3
@@ -11768,7 +11770,7 @@ loc_408F3B:                             ; CODE XREF: sub_408810+3F9↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_408F56:                             ; CODE XREF: sub_408810+5C6↑j
+loc_408F56:                             ; CODE XREF: ControlsPage_OnSlider+5C6↑j
                 cmp     ebx, dword_5633C8
                 jnz     loc_409142
                 mov     al, byte_5633A8
@@ -11784,12 +11786,12 @@ loc_408F56:                             ; CODE XREF: sub_408810+5C6↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+34h]
 
-loc_408F88:                             ; CODE XREF: sub_408810+765↑j
+loc_408F88:                             ; CODE XREF: ControlsPage_OnSlider+765↑j
                 mov     edx, dword_56334C
                 mov     ecx, dword_563394
                 mov     [edx+100h], ecx
 
-loc_408F9A:                             ; CODE XREF: sub_408810+759↑j
+loc_408F9A:                             ; CODE XREF: ControlsPage_OnSlider+759↑j
                 mov     eax, g_config
                 mov     ecx, dword_563394
                 mov     [eax+0C0h], ecx
@@ -11834,8 +11836,8 @@ loc_408F9A:                             ; CODE XREF: sub_408810+759↑j
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_409077:                             ; CODE XREF: sub_408810+23↑j
-                                        ; sub_408810+31↑j
+loc_409077:                             ; CODE XREF: ControlsPage_OnSlider+23↑j
+                                        ; ControlsPage_OnSlider+31↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -11850,10 +11852,10 @@ loc_409077:                             ; CODE XREF: sub_408810+23↑j
                 jmp     short loc_4090A3
 ; ---------------------------------------------------------------------------
 
-loc_4090A1:                             ; CODE XREF: sub_408810+87F↑j
+loc_4090A1:                             ; CODE XREF: ControlsPage_OnSlider+87F↑j
                 xor     eax, eax
 
-loc_4090A3:                             ; CODE XREF: sub_408810+88F↑j
+loc_4090A3:                             ; CODE XREF: ControlsPage_OnSlider+88F↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -11890,7 +11892,7 @@ loc_4090A3:                             ; CODE XREF: sub_408810+88F↑j
                 jmp     short loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_40910A:                             ; CODE XREF: sub_408810+8A9↑j
+loc_40910A:                             ; CODE XREF: ControlsPage_OnSlider+8A9↑j
                 mov     ecx, dword_5633BC
                 cmp     ebx, ecx
                 jnz     short loc_40911C
@@ -11898,7 +11900,7 @@ loc_40910A:                             ; CODE XREF: sub_408810+8A9↑j
                 jmp     short loc_409142
 ; ---------------------------------------------------------------------------
 
-loc_40911C:                             ; CODE XREF: sub_408810+902↑j
+loc_40911C:                             ; CODE XREF: ControlsPage_OnSlider+902↑j
                 mov     eax, dword_563354
                 cmp     ebx, eax
                 jnz     short loc_409142
@@ -11910,16 +11912,16 @@ loc_40911C:                             ; CODE XREF: sub_408810+902↑j
                 mov     eax, [edx+3Ch]
                 mov     dword_563394, eax
 
-loc_409142:                             ; CODE XREF: sub_408810+84↑j
-                                        ; sub_408810+F3↑j ...
+loc_409142:                             ; CODE XREF: ControlsPage_OnSlider+84↑j
+                                        ; ControlsPage_OnSlider+F3↑j ...
                 cmp     ebx, dword_563378
                 jz      short loc_409157
                 cmp     ebx, dword_5633C8
                 jz      short loc_409157
                 call    sub_408670
 
-loc_409157:                             ; CODE XREF: sub_408810+938↑j
-                                        ; sub_408810+940↑j
+loc_409157:                             ; CODE XREF: ControlsPage_OnSlider+938↑j
+                                        ; ControlsPage_OnSlider+940↑j
                 mov     ecx, [esp+18h+var_C]
                 pop     edi
                 pop     esi
@@ -11928,7 +11930,7 @@ loc_409157:                             ; CODE XREF: sub_408810+938↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 408810
-sub_408810      endp
+ControlsPage_OnSlider endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -11977,12 +11979,12 @@ loc_4091CD:                             ; CODE XREF: sub_409170+59↑j
                 mov     dword_5633DC, eax
                 call    sub_408140
                 push    0
-                push    offset sub_408810
+                push    offset ControlsPage_OnSlider
                 push    offset dword_54A070
                 push    offset dword_5633DC
                 call    sub_406FB0
                 add     esp, 10h
-                call    sub_408200
+                call    ControlsPage_Build
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
@@ -43667,7 +43669,7 @@ sub_41D470      endp
 
 ; Attributes: fuzzy-sp
 
-sub_41D4B0      proc near               ; CODE XREF: sub_408810+7A4↑p
+sub_41D4B0      proc near               ; CODE XREF: ControlsPage_OnSlider+7A4↑p
 
 var_18          = qword ptr -18h
 var_10          = qword ptr -10h
@@ -152583,7 +152585,7 @@ sub_461CC0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_461D60      proc near               ; CODE XREF: sub_408810+841↑p
+sub_461D60      proc near               ; CODE XREF: ControlsPage_OnSlider+841↑p
                                         ; QG_DrawDebugInfo+893↑p ...
 
 var_34          = dword ptr -34h
@@ -250297,7 +250299,7 @@ Scene_AddObject endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49F630      proc near               ; CODE XREF: sub_408810+85D↑p
+sub_49F630      proc near               ; CODE XREF: ControlsPage_OnSlider+85D↑p
                 mov     eax, g_config
                 push    esi
                 mov     esi, [ecx+1Ch]
@@ -282379,7 +282381,7 @@ QGPrefs_Load    endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100)
+; Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes (?)
 
 QGPrefs_SetDefaults proc near           ; CODE XREF: QGPrefs_Load+46↑p
                                         ; QGPrefs_Load+B7↑p
@@ -301584,7 +301586,7 @@ sub_4C07B0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4C0810      proc near               ; CODE XREF: sub_408810+82E↑p
+sub_4C0810      proc near               ; CODE XREF: ControlsPage_OnSlider+82E↑p
                 push    esi
                 push    edi
                 lea     esi, [ecx+98h]
@@ -341495,7 +341497,7 @@ sub_4D8240      endp
 ; Find(room or -1, id): the object with that id (+0x14), NULL if none
 
 ; int __stdcall QGWorldMgr_Find(int pExceptionObject, int)
-QGWorldMgr_Find proc near               ; CODE XREF: sub_408200+5B↑p
+QGWorldMgr_Find proc near               ; CODE XREF: ControlsPage_Build+5B↑p
                                         ; sub_425D40+19E↑p ...
 
 pExceptionObject= dword ptr  4
@@ -389572,7 +389574,7 @@ SEH_407E40:                             ; DATA XREF: sub_407E40+8↑o
 ; } // starts at 4F4E10
 ; END OF FUNCTION CHUNK FOR sub_407E40
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_408810
+; START OF FUNCTION CHUNK FOR ControlsPage_OnSlider
 
 loc_4F4E30:                             ; DATA XREF: .rdata:00511D08↓o
 ; __unwind { // SEH_408810
@@ -389671,11 +389673,11 @@ loc_4F4EA9:                             ; DATA XREF: .rdata:stru_511D00↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_408810:                             ; DATA XREF: sub_408810+8↑o
+SEH_408810:                             ; DATA XREF: ControlsPage_OnSlider+8↑o
                 mov     eax, offset stru_511CE0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4E30
-; END OF FUNCTION CHUNK FOR sub_408810
+; END OF FUNCTION CHUNK FOR ControlsPage_OnSlider
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_409170
@@ -435942,7 +435944,7 @@ stru_511CD0     UnwindMapEntry <-1, offset loc_4F4E10>
                                         ; DATA XREF: .rdata:stru_511CB0↑o
                 UnwindMapEntry <-1, offset loc_4F4E1B>
 stru_511CE0     FuncInfoV1 <19930520h, 12, offset stru_511D00, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_408810:SEH_408810↑o
+                                        ; DATA XREF: ControlsPage_OnSlider:SEH_408810↑o
                 align 10h
 stru_511D00     UnwindMapEntry <-1, offset loc_4F4EA9>
                                         ; DATA XREF: .rdata:stru_511CE0↑o
@@ -452770,8 +452772,8 @@ asc_54A048      db '  ',0               ; DATA XREF: QGShopDlg_ctor+F42↑o
 dword_54A070    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_408140↑o
                                         ; sub_408670+19↑o ...
                 dd 1
-dword_54A084    dd 0                    ; DATA XREF: sub_408200+81↑r
-                                        ; sub_408200+9F↑r ...
+dword_54A084    dd 0                    ; DATA XREF: ControlsPage_Build+81↑r
+                                        ; ControlsPage_Build+9F↑r ...
                 align 10h
                 dd 1D4ECh, 2 dup(0)
 dword_54A09C    dd 0                    ; DATA XREF: sub_408140+27↑w
@@ -460186,79 +460188,79 @@ dword_563328    dd ?                    ; DATA XREF: .data:00549B40↑o
 dword_56332C    dd 2 dup(?)             ; DATA XREF: .data:00549BF8↑o
 dword_563334    dd ?                    ; DATA XREF: .data:00548720↑o
 dword_563338    dd 5 dup(?)             ; DATA XREF: .data:00549DDC↑o
-dword_56334C    dd ?                    ; DATA XREF: sub_408200↑r
-                                        ; sub_408200+2A9↑r ...
-dword_563350    dd ?                    ; DATA XREF: sub_408200+1B7↑w
-                                        ; sub_408810+3A6↑w ...
-dword_563354    dd ?                    ; DATA XREF: sub_408200:loc_40826D↑r
-                                        ; sub_408200+8D↑r ...
-dword_563358    dd ?                    ; DATA XREF: sub_408200+F6↑r
-                                        ; sub_408200+116↑r ...
-dword_56335C    dd ?                    ; DATA XREF: sub_408200+236↑r
-                                        ; sub_408810+482↑r ...
+dword_56334C    dd ?                    ; DATA XREF: ControlsPage_Build↑r
+                                        ; ControlsPage_Build+2A9↑r ...
+dword_563350    dd ?                    ; DATA XREF: ControlsPage_Build+1B7↑w
+                                        ; ControlsPage_OnSlider+3A6↑w ...
+dword_563354    dd ?                    ; DATA XREF: ControlsPage_Build:loc_40826D↑r
+                                        ; ControlsPage_Build+8D↑r ...
+dword_563358    dd ?                    ; DATA XREF: ControlsPage_Build+F6↑r
+                                        ; ControlsPage_Build+116↑r ...
+dword_56335C    dd ?                    ; DATA XREF: ControlsPage_Build+236↑r
+                                        ; ControlsPage_OnSlider+482↑r ...
 dword_563360    dd ?                    ; DATA XREF: sub_407E40+1CE↑r
                                         ; sub_407E40:loc_408030↑r ...
-dword_563364    dd ?                    ; DATA XREF: sub_408200+261↑w
-                                        ; sub_408810+532↑w ...
-dword_563368    dd ?                    ; DATA XREF: sub_408200+133↑w
+dword_563364    dd ?                    ; DATA XREF: ControlsPage_Build+261↑w
+                                        ; ControlsPage_OnSlider+532↑w ...
+dword_563368    dd ?                    ; DATA XREF: ControlsPage_Build+133↑w
                                         ; .text:00408612↑w ...
-dword_56336C    dd ?                    ; DATA XREF: sub_408200+282↑r
-                                        ; sub_408810+548↑r ...
+dword_56336C    dd ?                    ; DATA XREF: ControlsPage_Build+282↑r
+                                        ; ControlsPage_OnSlider+548↑r ...
 dword_563370    dd ?                    ; DATA XREF: sub_407E40+11F↑r
                                         ; sub_407E40+268↑r ...
-dword_563374    dd ?                    ; DATA XREF: sub_408200+256↑r
-                                        ; sub_408810:loc_408D28↑r ...
+dword_563374    dd ?                    ; DATA XREF: ControlsPage_Build+256↑r
+                                        ; ControlsPage_OnSlider:loc_408D28↑r ...
 dword_563378    dd ?                    ; DATA XREF: sub_407E40+20↑r
-                                        ; sub_408810:loc_408DA8↑r ...
+                                        ; ControlsPage_OnSlider:loc_408DA8↑r ...
 dword_56337C    dd ?                    ; DATA XREF: sub_407E40+236↑r
                                         ; sub_407E40:loc_408098↑r ...
-dword_563380    dd ?                    ; DATA XREF: sub_408200+B4↑r
-                                        ; sub_408200+D4↑r ...
+dword_563380    dd ?                    ; DATA XREF: ControlsPage_Build+B4↑r
+                                        ; ControlsPage_Build+D4↑r ...
 dword_563384    dd ?                    ; DATA XREF: sub_409170+33↑w
                                         ; .data:0054A158↑o ...
 dword_563388    dd ?                    ; DATA XREF: sub_407E40+162↑r
                                         ; sub_407E40:loc_407FC4↑r ...
-dword_56338C    dd ?                    ; DATA XREF: sub_408200+F1↑w
+dword_56338C    dd ?                    ; DATA XREF: ControlsPage_Build+F1↑w
                                         ; .text:004085D4↑w ...
-dword_563390    dd ?                    ; DATA XREF: sub_408200+17A↑r
-                                        ; sub_408200+19A↑r ...
-dword_563394    dd ?                    ; DATA XREF: sub_408200+26↑w
-                                        ; sub_408200+68↑w ...
+dword_563390    dd ?                    ; DATA XREF: ControlsPage_Build+17A↑r
+                                        ; ControlsPage_Build+19A↑r ...
+dword_563394    dd ?                    ; DATA XREF: ControlsPage_Build+26↑w
+                                        ; ControlsPage_Build+68↑w ...
 dword_563398    dd ?                    ; DATA XREF: sub_407E40+198↑r
                                         ; sub_407E40:loc_407FFA↑r ...
-dword_56339C    dd ?                    ; DATA XREF: sub_408200+1BC↑r
-                                        ; sub_408810:loc_408B9C↑r ...
+dword_56339C    dd ?                    ; DATA XREF: ControlsPage_Build+1BC↑r
+                                        ; ControlsPage_OnSlider:loc_408B9C↑r ...
 dword_5633A0    dd ?                    ; DATA XREF: sub_407E40+204↑r
                                         ; sub_407E40:loc_408066↑r ...
-dword_5633A4    dd ?                    ; DATA XREF: sub_408200+20E↑w
-                                        ; sub_408810+46C↑w ...
-byte_5633A8     db ?                    ; DATA XREF: sub_408200+1F↑w
-                                        ; sub_408200+35↑w ...
+dword_5633A4    dd ?                    ; DATA XREF: ControlsPage_Build+20E↑w
+                                        ; ControlsPage_OnSlider+46C↑w ...
+byte_5633A8     db ?                    ; DATA XREF: ControlsPage_Build+1F↑w
+                                        ; ControlsPage_Build+35↑w ...
                 align 10h
-dword_5633B0    dd ?                    ; DATA XREF: sub_408200+175↑w
+dword_5633B0    dd ?                    ; DATA XREF: ControlsPage_Build+175↑w
                                         ; .text:00408650↑w ...
-dword_5633B4    dd ?                    ; DATA XREF: sub_408200+AF↑w
+dword_5633B4    dd ?                    ; DATA XREF: ControlsPage_Build+AF↑w
                                         ; .text:00408596↑w ...
 dword_5633B8    dd ?                    ; DATA XREF: sub_407E40+113↑r
                                         ; sub_408140+12↑w ...
 dword_5633BC    dd ?                    ; DATA XREF: sub_407E40+107↑r
                                         ; sub_408140+A↑r ...
-dword_5633C0    dd ?                    ; DATA XREF: sub_408810:loc_408DD0↑r
+dword_5633C0    dd ?                    ; DATA XREF: ControlsPage_OnSlider:loc_408DD0↑r
                                         ; .data:0054AC64↑o
-dword_5633C4    dd ?                    ; DATA XREF: sub_408200+138↑r
-                                        ; sub_408200+158↑r ...
+dword_5633C4    dd ?                    ; DATA XREF: ControlsPage_Build+138↑r
+                                        ; ControlsPage_Build+158↑r ...
 dword_5633C8    dd ?                    ; DATA XREF: sub_407E40+84↑r
-                                        ; sub_408810:loc_408F56↑r ...
-dword_5633CC    dd ?                    ; DATA XREF: sub_408200+60↑w
-                                        ; sub_408810+767↑r
-dword_5633D0    dd ?                    ; DATA XREF: sub_408200+203↑r
-                                        ; sub_408810:loc_408C62↑r ...
+                                        ; ControlsPage_OnSlider:loc_408F56↑r ...
+dword_5633CC    dd ?                    ; DATA XREF: ControlsPage_Build+60↑w
+                                        ; ControlsPage_OnSlider+767↑r
+dword_5633D0    dd ?                    ; DATA XREF: ControlsPage_Build+203↑r
+                                        ; ControlsPage_OnSlider:loc_408C62↑r ...
 dword_5633D4    dd ?                    ; DATA XREF: sub_407E40+12C↑r
                                         ; sub_407E40:loc_407F8E↑r ...
-dword_5633D8    dd ?                    ; DATA XREF: sub_408200+1DC↑r
-                                        ; sub_408810+3BC↑r ...
+dword_5633D8    dd ?                    ; DATA XREF: ControlsPage_Build+1DC↑r
+                                        ; ControlsPage_OnSlider+3BC↑r ...
 dword_5633DC    dd ?                    ; DATA XREF: sub_408120+3↑r
-                                        ; sub_408200+2AF↑r ...
+                                        ; ControlsPage_Build+2AF↑r ...
 dword_5633E0    dd ?                    ; DATA XREF: sub_409210+9↑r
                                         ; sub_409210+6D↑r ...
                 align 8
@@ -460959,7 +460961,7 @@ dword_566534    dd ?                    ; DATA XREF: Monster_Number+358↑w
 dword_566538    dd ?                    ; DATA XREF: Monster_Number+366↑w
                                         ; Monster_Number+39C↑r
 dword_56653C    dd ?                    ; DATA XREF: Monster_Number+3AF↑w
-g_sys_566540    dd ?                    ; DATA XREF: sub_408810+79B↑r
+g_sys_566540    dd ?                    ; DATA XREF: ControlsPage_OnSlider+79B↑r
                                         ; sub_41D750+721↑r ...
                                         ; 0x50 byte object built by sub_41D060, QGGame+0x88; room loader resets its fields on every room change
                 align 8
@@ -461764,8 +461766,8 @@ dword_5680D8    dd ?                    ; DATA XREF: sub_494700:loc_494868↑r
                 dd 0F7h dup(?)
 dword_5684B8    dd ?                    ; DATA XREF: sub_493FA0+48↑r
                                         ; sub_493FA0+CF↑r ...
-g_net           dd ?                    ; DATA XREF: sub_408200+A↑r
-                                        ; sub_408810+75B↑r ...
+g_net           dd ?                    ; DATA XREF: ControlsPage_Build+A↑r
+                                        ; ControlsPage_OnSlider+75B↑r ...
                                         ; QGNet: 0xE4 byte multiplayer session object built by sub_493D50, QGGame+0x64. QGNet_Post sends {room,obj,cmd,len,data} messages; sub_494C90 (QGNet_HandleMessage) receives 29 message types (docs/net_messages.tsv)
 dword_5684C0    dd 2 dup(?)             ; DATA XREF: QGPanorama_ctor+4D0↑o
 dword_5684C8    dd 80h dup(?)           ; DATA XREF: sub_41F240+59↑o
@@ -461832,7 +461834,7 @@ dword_56879C    dd ?                    ; DATA XREF: sub_4A98A0+12A↑w
 g_sys_5687A0    dd ?                    ; DATA XREF: QGApp_Run+27B↑w
                                         ; QGApp_PostRun:loc_41F482↑r ...
                                         ; 0x1810 byte object built by sub_49FCF0 (37 virtual slots), QGGame+0x6C
-g_config        dd ?                    ; DATA XREF: sub_408810:loc_408F9A↑r
+g_config        dd ?                    ; DATA XREF: ControlsPage_OnSlider:loc_408F9A↑r
                                         ; sub_41EB40:loc_41EB60↑r ...
                                         ; QGConfig (0xE0 bytes, QGConfig_ctor), QGGame+0x58
 ; void *dword_5687A8
@@ -461862,7 +461864,7 @@ g_heap_Sound    dd 7 dup(?)             ; DATA XREF: sub_4BEB60+A↑o
 byte_568824     db ?                    ; DATA XREF: sub_4BEB90↑r
                                         ; sub_4BEB90+E↑w
                 align 4
-dword_568828    dd ?                    ; DATA XREF: sub_408810+81E↑r
+dword_568828    dd ?                    ; DATA XREF: ControlsPage_OnSlider+81E↑r
                                         ; QGApp_Run+47E↑r ...
 ; std::ios_base *g_soundMgr
 g_soundMgr      dd ?                    ; DATA XREF: sub_4150C0+216↑r
@@ -461973,7 +461975,7 @@ byte_56920C     db ?                    ; DATA XREF: sub_4D68F0↑r
                                         ; sub_4D68F0+E↑w ...
                 align 10h
 ; LPCVOID g_worldMgr
-g_worldMgr      dd ?                    ; DATA XREF: sub_408200:loc_408251↑r
+g_worldMgr      dd ?                    ; DATA XREF: ControlsPage_Build:loc_408251↑r
                                         ; QGApp_Run+382↑w ...
                                         ; 0x640 byte object built by sub_4D7B70, cached at QGGame+0x7C. Probably QGWorldMgr (adjacent to string 'QGWorldMgr::CreateObject')
                 align 8

@@ -63,8 +63,20 @@ Where the original's other pieces (121003, 121004, 121007, 121008, 100005, 10000
 
 ## Panels
 
-The control panel (Esc: Save Game, Restore, Quit to the menu, Game Difficulty), the hero's sheet and the list of saved games are the port's
-own layout in the game's art. The original's control panel also has volumes and brightness, which the port does not have.
+The control panel (Esc: Save Game, Restore, Quit to the menu, Controls), the hero's sheet and the list of saved games are the port's own
+layout in the game's art.
+
+### Controls
+
+This page is laid out as the original's, which is not built in code but read from a table at 0x54A0C8: records of 23 dwords (type, flag, x, y,
+..., widget pointer, graphic, ..., message tree pointer, noun), with tree 160 for the words. It has sliders for Game Difficulty (ends Easy and
+Hard), Dialogue Volume, Sound Effects Volume and Music Volume (ends Off and Loud), and Cancel, Defaults and Okay. The sliders are graphic
+120060 of CDN.SPK (frame 0 the track, 1 and 2 the arrows, 3 the knob), and sound 60940 is heard when a volume is changed.
+`QGPrefs_SetDefaults` gives the defaults: difficulty 35, the volumes 100. The original keeps them in `WDATA\QFG5.PRF`; the port keeps the
+volumes in `qfg5.ini` in the current folder (the difficulty goes with the game).
+
+The rest of the original's page (Detail, Screen Size, Default Movement, Show Compass) is not ported. There is no brightness setting, although
+tree 160 has a label for one.
 
 ## Films
 

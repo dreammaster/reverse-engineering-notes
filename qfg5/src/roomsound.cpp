@@ -62,7 +62,7 @@ void RoomEngine::startSound(uint32_t object, uint32_t delayMs) {
 		s.endMs += soundLength(s.next);
 	setSoundPlaying(object, true);
 	if (Mixer *mixer = _client->mixer()) {
-		mixer->play(channelOf(object), _client->sound(s.id), s.volume, s.loops, delayMs);
+		mixer->play(channelOf(object), _client->sound(s.id), s.volume, s.loops, delayMs, object == _music ? Mixer::kMusic : Mixer::kEffects);
 		if (s.next)
 			mixer->queue(channelOf(object), _client->sound(s.next));
 	}

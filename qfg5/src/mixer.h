@@ -33,9 +33,22 @@ private:
 class Mixer {
 public:
 	enum { kRate = 22050 };
+	/// What the player sets the volume of, as on the original's Controls page.
+	enum Group { kEffects, kSpeech, kMusic, kGroups };
 
+	Mixer() {
+		for (int i = 0; i < kGroups; i++)
+			_groups[i] = 1.0;
+	}
 	/// Start a sound after `delayMs`. `loops` is how often it is played again: -1 for ever.
-	void play(uint32_t handle, const SoundPtr &sound, double volume, int loops = 0, uint32_t delayMs = 0);
+	void play(uint32_t handle, const SoundPtr &sound, double volume, int loops = 0, uint32_t delayMs = 0, Group group = kEffects);
+	/// How loud everything of a group is, 0 to 1, over and above each sound's own volume.
+	void setGroupVolume(Group group, double volume) {
+		_groups[group] = volume < 0 ? 0 : volume > 1 ? 1 : volume;
+	}
+	double groupVolume(Group group) const {
+		return _groups[group];
+	}
 	/// What is to be played when the sound of `handle` has ended; the loop count is then that of `handle`, the first sound being played once.
 	void queue(uint32_t handle, const SoundPtr &next);
 	void stop(uint32_t handle);
@@ -62,8 +75,10 @@ private:
 		double position;           ///< in frames of the sound
 		double volume, target, step;   ///< step is the change of volume per output frame
 		bool stopAtTarget;
+		Group group;
 	};
 	std::map<uint32_t, Channel> _channels;
+	double _groups[kGroups];
 };
 
 #endif

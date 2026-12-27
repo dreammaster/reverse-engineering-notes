@@ -26,3 +26,6 @@
 4653E0	Import_ApplyLeast	-	the least values by class and with magic; nothing above 400
 50A5B0	g_importTargets	-	where each figure of an export goes: a statistic, 16 + a spell, or -1
 45AD10	QGFile_ReadLine	-	(size, buffer) the next line of a file, at most size characters of it
+408200	ControlsPage_Build	-	(?) sets the sliders of the Controls page from the preferences
+408810	ControlsPage_OnSlider	-	(?) a slider of the Controls page moved: plays sound 60940 (0xEE0C) at the new volume
+54A0C8	g_controlsLayout	-	the Controls page as data: records of 23 dwords (type, flag, x, y, .., widget*, graphic, .., tree*, noun)
