@@ -97,7 +97,7 @@ void RoomEngine::setHeroFigures(const int *stats) {
 		// Magic bought by another class brings spells with it (g_startSpellsOther, 0x556710: the spells with a level there)
 		static const int kSpells[] = {3, 4, 5, 6, 8, 11, 14, 16, 19};
 		for (int spell : kSpells)
-			_inventory.add(combat::kForceBolt + spell, 1);
+			_inventory.add(combat::kOpen + spell, 1);   // the table counts from Open
 	}
 }
 
@@ -172,35 +172,12 @@ bool RoomEngine::poisonHero(int amount, int dose) {
 	return flag(kPoisonedFlag);
 }
 
-/* The hero's own tick, every third second (sub_4C6080): stamina comes back, poison does its work. Not ported: the drain of carrying too much,
- * sneaking practice and the heat of the desert. */
-void RoomEngine::heroTick() {
-	if (heroDead())
-		return;
-	if (!flag(kDesertFlag) && _stamina < maxStat(kStatStamina))
-		useStamina(-2);
-	if (!flag(kPoisonedFlag))
-		return;
-	if (_poison <= 0) {
-		_poison = _poisonDose = 0;
-		setFlag(kPoisonedFlag, false);
-		return;
-	}
-	const int dose = std::max(1, std::min(_poisonDose, _poison));
-	_poison -= dose;
-	const combat::Blow blow = {combat::kPoison, dose, combat::kNoRoll, 0};
-	const int damage = wardOff(blow);
-	heroHurtBy(damage, false);
-	if (!heroDead() && damage >= maxStat(kStatHealth) / 5)
-		systemLine(kPoisonedLine);
-}
-
 /* What a new hero carries (sub_4305C0): money, and arms by class. */
 void RoomEngine::giveStartingKit() {
 	_inventory = Inventory();
 	addWorldStock();
 	_inventory.add(Inventory::kDrachmas, 200);
-	_inventory.savings = _options.bankMoney;
+	setBankMoney(_options.bankMoney);
 	std::vector<std::pair<int, int> > kit;
 	if (_heroClass & Hero::kMage)
 		kit = {{0x18AF6, 1}};                                              // dagger
@@ -395,6 +372,16 @@ uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 		return 0;
 	case 0x90:   // is the hero a paladin
 		return (_stats.classFlags >> 3) & 1;
+	case 0x9C:   // what the hero may carry
+		return (uint32_t)carryCapacity();
+	case 0xC4:   // as after a good night
+		fullyRested();
+		return 0;
+	case 0xC8:   // sleep(hours, announce)
+		sleep((int)a[0], a[1] != 0);
+		return 0;
+	case 0xD0:   // may the hero sleep
+		return canSleep(a[0] != 0) ? 1 : 0;
 	case 0x98:   // UseSkill(id): true the first time
 	case 0xC0:
 		return useSkill((int)a[0]) ? 1 : 0;

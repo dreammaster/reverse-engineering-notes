@@ -135,6 +135,23 @@ public:
 	void setTimeOfDay(double seconds);
 	/// The day of the story, from 1.
 	int day() const;
+	/// The money in the bank (QGGame+0x560; the rooms of the bank work on it directly).
+	int bankMoney() const;
+	void setBankMoney(int amount);
+	/// The hero covered some ground: it counts as walking for the next seconds, which is what a heavy load, sneaking and running go by.
+	void walked();
+	/// What the hero carries weighs, and how much it may before it tires (QGHeroChar slot +0x9C).
+	int carriedWeight() const;
+	int carryCapacity() const;
+	/// How the hero moves: 0 walking, 2 running, 4 swimming, 7 sneaking.
+	int posture() const {
+		return _posture;
+	}
+	/// The menu of what the hero can do: walk, run, sneak, rest.
+	void openSelfMenu();
+	/// Whether the hero may sleep: not with a hostile monster about, and, asked of the place (`anywhere` false), only in the wild.
+	bool canSleep(bool anywhere) const;
+	void sleep(int hours, bool announce);
 	const std::string &heroName() const {
 		return _heroName;
 	}
@@ -221,7 +238,7 @@ public:
 	/// Is it what the hero has on or in hand?
 	bool isWorn(int item) const;
 	/// Swallow a pill or potion from the pack. False if it is not one, or would do nothing.
-	bool useOnSelf(int item);
+	bool useOnSelf(int item, bool quiet = false);
 	bool heroDead() const {
 		return _health <= 0;
 	}
@@ -556,7 +573,41 @@ private:
 	void paladinGifts(bool announce);
 	void systemLine(int cond);
 	bool poisonHero(int amount, int dose);
-	void heroTick();
+	void heroTick(bool resting);
+	void heroRecover(bool resting, bool moving);
+	void holdBreath();
+	void poisonTick();
+	void mealTime();
+	void newMorning(bool resting);
+	void fullyRested();
+	bool eat(int amount);
+	bool readScroll(int verb);
+	bool selfChoice(int cond, int phase);
+	bool selfLine(int noun, int verb, int cond);
+	void heroSound(uint32_t id);
+	void setPosture(int posture);
+	void setBits(uint32_t offset, uint32_t mask) {
+		write32(_game + offset, read32(_game + offset) | mask);
+	}
+	void clearBits(uint32_t offset, uint32_t mask) {
+		write32(_game + offset, read32(_game + offset) & ~mask);
+	}
+	enum {
+		kGameBank = 0x560,
+		kSelfMenu = 1                        ///< the "room function" behind the hero's own menu
+	};
+
+	/// The hero's own clocks (QGHeroChar+0x3BC..0x3E8), saved with the game.
+	struct HeroDay {
+		uint32_t lastDay = 1;                ///< the day last looked at
+		double checkpoint = 43450;           ///< the next time of day something happens
+		double meal = 64800;                 ///< the next meal
+		int tired = 0, slept = 0;            ///< nights missed, and hours slept
+		int regen = 5, phase = 0, strain = 0;
+	};
+	HeroDay _today;
+	int _posture;
+	uint32_t _walkMs;
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;
 	void setHeroPosition(const NavPoint &pos);

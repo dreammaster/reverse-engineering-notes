@@ -90,7 +90,7 @@ bool Inventory::pay(int amount) {
 	return true;
 }
 
-bool Inventory::payTrade(int total) {
+bool Inventory::payTrade(int total, int &savings) {
 	if (money() + savings < total)
 		return false;
 	int spare = money() - 50;

@@ -245,7 +245,7 @@ std::vector<Room200Market::TradeEntry> Room200Market::dogWaresList(int *mode) {
 bool Room200Market::confirmTrade(Game &game, TradeEntry &e, int qty, bool buying) {
 	int total = e.price * qty;
 	if (buying) {
-		if (!inventory.payTrade(total)) {
+		if (!inventory.payTrade(total, savings)) {
 			game.say(160, 0x74, 0, qty > 1 ? 0x6D : 0);
 			return false;
 		}

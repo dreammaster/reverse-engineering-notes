@@ -23,7 +23,7 @@ enum {
 	kBlowSize = 0x30, kObjSecondary = 0x10,
 	kDeadWordFlag = 247,            // story word 0xAC, bit 23: character 0x45 has died
 	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kChoiceMs = 300, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
-	kTickMs = 1000, kCastPauseMs = 2500, kPotionMs = 300000,
+	kTickMs = 1000, kCastPauseMs = 2500,
 	kStatHonor = 5, kStatThrowing = 11, kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
 	kWraith = 83, kDrainer = 85, kLearnedLevel = 200
 };
@@ -753,54 +753,6 @@ void RoomEngine::tickEffects() {
 			combatMessage(f, "%s drains you", 0, 0);
 		}
 	}
-}
-
-/* The pills and potions of QGHeroChar_OnClickEvent: what they give back. */
-bool RoomEngine::useOnSelf(int item) {
-	enum { kHealingPills = 0x18B09, kStaminaPills = 0x18B0B, kManaPills = 0x18B0C, kHealthPotion = 0x18B0D, kVitalityPotion = 0x18B0E,
-	       kManaPotion = 0x18B0F, kMagnet = 0x18B4A, kMagnet2 = 0x18B4B
-	     };
-	if (heroDead() || !_inventory.find(item))
-		return false;
-	if (item == kMagnet || item == kMagnet2) {
-		useMagnet();
-		return false;      // nothing is used up
-	}
-	switch (item) {
-	case kHealingPills:
-	case kHealthPotion:
-		if (_health >= maxStat(16))
-			return false;
-		hurtHero(item == kHealthPotion ? -1000 : -100);
-		break;
-	case kStaminaPills:
-	case kVitalityPotion:
-		if (_stamina >= maxStat(17))
-			return false;
-		useStamina(item == kVitalityPotion ? -maxStat(17) : -200);
-		break;
-	case kManaPills:
-	case kManaPotion:
-		if (_mana >= maxStat(18))
-			return false;
-		setHeroStat(18, _mana + (item == kManaPotion ? 1000 : 100));
-		break;
-	case combat::kPoisonCure:
-		if (flag(0x172)) {          // it cures what is already there
-			setFlag(0x172, false);
-			_poison = _poisonDose = 0;
-		}
-	// fall through: and guards against more for a while
-	case combat::kFireProofing:
-		if (heroHas(item))
-			return false;
-		_effects[item] = _clock + kPotionMs;       // the port's choice of how long
-		break;
-	default:
-		return false;
-	}
-	_inventory.add(item, -1);
-	return true;
 }
 
 /* The Mystic Magnet (QGHeroChar_OnClickEvent, 0x457503): to the inn's bedroom, entry point 4, unless the hero is there already. */

@@ -18,21 +18,21 @@ int main() {
 	{
 		Inventory b;
 		b.add(Inventory::kDrachmas, 100);
-		b.savings = 40;
-		if (b.payTrade(200))   // more than purse + savings
+		int savings = 40;
+		if (b.payTrade(200, savings))   // more than purse + savings
 			fail++;
-		b.payTrade(80);        // 50 spare from the purse, then 30 from savings
-		if (b.money() != 50 || b.savings != 10)
+		b.payTrade(80, savings);        // 50 spare from the purse, then 30 from savings
+		if (b.money() != 50 || savings != 10)
 			fail++;
-		b.payTrade(55);        // spare 0: savings 10 first, 45 from the purse
-		if (b.money() != 5 || b.savings != 0)
+		b.payTrade(55, savings);        // spare 0: savings 10 first, 45 from the purse
+		if (b.money() != 5 || savings != 0)
 			fail++;
 		if (b.pay(6) || !b.pay(5) || b.money() != 0)
 			fail++;
 	}
 	const ItemInfo *i = Inventory::info(0x18B32);
-	printf("blackbird: type %d price %d name %d\n", i->type, i->price, i->name);
-	if (i->type != 1 || i->price != 1800 || i->name != 110)
+	printf("blackbird: type %d price %d name %d\n", i->type, i->weight, i->name);
+	if (i->type != 1 || i->weight != 1800 || i->name != 110)
 		fail++;
 	printf(fail ? "FAIL %d\n" : "ok\n", fail);
 	return fail != 0;

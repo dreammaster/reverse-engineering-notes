@@ -23,7 +23,8 @@
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
 // "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "pack",
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
-// "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "block", "dodge left|right", "foes" (the monsters and the hero),
+// "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
+// run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
 // "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../frontend.h"
 #include "../audio.h"
@@ -655,6 +656,7 @@ struct Viewer {
 		if (!enter(it - panos.begin()))
 			return false;
 		history.push_back(from);
+		engine->walked();
 		if (w.entry >= 0) {
 			entry = w.entry;
 			engine->placeHero(entry);
@@ -934,7 +936,7 @@ struct Viewer {
 	bool drink() {
 		static const int kOrder[] = {0x18B09, 0x18B0D, 0x18B0C, 0x18B0F, 0x18B0B, 0x18B0E};
 		for (int item : kOrder)
-			if (engine->useOnSelf(item)) {
+			if (engine->useOnSelf(item, true)) {
 				message = "you take: " + engine->itemName(item);
 				messageEnd = clock + 2500;
 				return true;
@@ -1276,7 +1278,9 @@ struct Viewer {
 		for (int i = 0; i < 19; i++)
 			if (engine->heroStat(i))
 				printf("  %s %d\n", kNames[i], engine->heroStat(i));
-		printf("  %d drachmas, %d in the bank\n", engine->inventory().money(), engine->inventory().savings);
+		printf("  %d drachmas, %d in the bank\n", engine->inventory().money(), engine->bankMoney());
+		printf("  carrying %d of %d%s\n", engine->carriedWeight(), engine->carryCapacity(),
+		       engine->posture() == 2 ? ", running" : engine->posture() == 7 ? ", sneaking" : "");
 	}
 
 	/// For script output.
@@ -1917,6 +1921,10 @@ bool runScript(Viewer &v, const std::string &script) {
 			for (int spell : v.engine->knownSpells())
 				printf(" %s,", v.engine->itemName(spell).c_str());
 			printf("\n");
+		} else if (!strcmp(word, "self")) {
+			v.engine->openSelfMenu();
+			v.sync();
+			v.printMenu();
 		} else if (!strcmp(word, "drink")) {
 			printf("drink: %s\n", v.drink() ? "taken" : "nothing to take");
 		} else if (!strcmp(word, "block")) {
@@ -2195,6 +2203,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		} else if (wparam == 'P') {
 			if (v.cast(combat::kProtection, -1))
 				redraw(hwnd);
+		} else if (wparam == 'U') {
+			v.engine->openSelfMenu();   // walk, run, sneak, rest
+			v.sync();
+			redraw(hwnd);
 		} else if (wparam == 'R') {
 			if (v.drink())
 				redraw(hwnd);

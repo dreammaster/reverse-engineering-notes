@@ -101,7 +101,10 @@ void RoomEngine::trade(size_t row) {
 	ShopDialog &shop = it->second;
 	Ware &w = shop.wares[_shopRows[row]];
 	if (shop.buying) {
-		if (!_inventory.payTrade(w.price)) {
+		int savings = bankMoney();
+		const bool paid = _inventory.payTrade(w.price, savings);
+		setBankMoney(savings);
+		if (!paid) {
 			speak(newMessageTree(kGameTree), kNoMoneyNoun, 0, 0, later(0));
 			return;
 		}

@@ -1,0 +1,9 @@
+# The hero's day (docs/hero.md, src/roomday.cpp).   addr	name	decl	comment
+4C5C80	QGHeroChar_Sleep	-	slot +0xC8(hours, announce)
+4C5E30	QGHeroChar_CanSleep	-	slot +0xD0(flag): no monster about; with 0, only in some rooms
+4C6060	QGHeroChar_FullyRested	-	slot +0xC4
+4C4610	QGHeroChar_CarryCapacity	-	slot +0x9C: (Strength + 80) * 30
+4C6000	QG_TimePassed	-	(now, mark): has the clock come to mark, across midnight too
+4C5760	QGHeroChar_LearnSpell	-	slot +0x88(spell, level): level at least 200, and the spell item
+458370	QG_SelfMenuHandler	-	the hero's own menu: phase 1 which choices show, phase 2 walk, run, sneak, swim or rest
+458340	QG_ChocolatesPageTimer	-	shows close-up page 108 a second after the chocolates

@@ -9,7 +9,7 @@
 struct ItemInfo {
 	int type;    /* 1 misc, 2 weapon, 3 shield, 4 armour, 5 helm, 6 jewellery, 7 bow, 8 food, 9 potion/pills, 10 key item */
 	int flags;   /* weapon / armour class variants */
-	int price;   /* base price in drachmas (hi word of the second field) */
+	int weight;  /* what one weighs (hi word of the second field): a hero overloaded tires */
 	int power;   /* attack / defence value (lo word) */
 	int name;    /* noun id in the item text tree 101 (verb = name, cond 1 = name, cond 5 = description); also the verb used to give the item */
 	int icon;
@@ -42,14 +42,13 @@ public:
 	int money() {   /* QGGame+0x1DC GetMoney: the purse */
 		return count(kDrachmas);
 	}
-	int savings = 0;   /* QGGame+0x560: the bank account */
 	/* Deletes an entry whatever it is (the item objects' destructor). */
 	void remove(int id);
 	/* QGGame+0x1D8 Pay(amount): fails (false) when the purse holds less; a negative amount adds money. */
 	bool pay(int amount);
 	/* The trade dialog's payment (sub_434380): fails when purse + savings < total; otherwise takes what the purse holds above 50 drachmas first,
-	   then the savings, then the rest of the purse. */
-	bool payTrade(int total);
+	   then the savings (the bank account, QGGame+0x560), then the rest of the purse. */
+	bool payTrade(int total, int &savings);
 	static const ItemInfo *info(int id);
 	/// What the hero carries.
 	const std::vector<ItemStack> &items() const {

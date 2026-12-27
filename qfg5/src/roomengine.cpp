@@ -31,7 +31,7 @@ const VmHelper kHelpers[] = {
 enum {
 	kGameBusy = 0x04, kGameLock = 0x08, kGameTrack = 0x0C, kGameMusic = 0x24, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
 	kGameParticles = 0x6C, kGameResMgr = 0x70, kGameHero = 0x80, kGameNavMgr = 0x84, kGameSys = 0x88, kGameFlags = 0x90,
-	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x100, kGameDay = 0x104, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
+	kGameContextCallback = 0x30, kGameTime = 0xF8, kGameStateEnd = 0x690, kGameDay = 0x104, kGameRoomNumber = 0x690, kGameContextTree = 0x69C, kGameSize = 0x6A8
 };
 /* offsets in g_app, the player and characters */
 enum {
@@ -171,6 +171,9 @@ void RoomEngine::newGame() {
 	_effects.clear();
 	_poison = _poisonDose = 0;
 	_heroTickMs = 0;
+	_walkMs = 0;
+	_posture = 0;
+	_today = HeroDay();
 	_heroName.clear();
 	_pictureFrames.clear();
 	_gone.clear();
@@ -184,6 +187,7 @@ void RoomEngine::newGame() {
 	makePersistent();
 	makeWorldValues();
 	writeDouble(_game + kGameTime, 12 * 3600.0);
+	write32(_game + kGameDay, 1);
 	if (_client->mixer())
 		_client->mixer()->stopAll();
 	_soundStates.clear();
@@ -215,7 +219,7 @@ void RoomEngine::setFlag(int n, bool on) {
 }
 
 int RoomEngine::day() const {
-	return (int)read32(_game + kGameDay) + 1;
+	return (int)read32(_game + kGameDay);
 }
 
 double RoomEngine::timeOfDay() const {
@@ -230,8 +234,8 @@ void RoomEngine::setTimeOfDay(double seconds) {
 	writeDouble(_game + kGameTime, seconds);
 }
 
-/* "QG5S", version, the hero's class and statistics, the state words of the game object, the message cursors as tree, noun, verb, cond, next, the savings and the item stacks as
-   id, count, kind. All 32 bit little endian. */
+/* "QG5S", version, the hero's class and statistics, the state words of the game object (0x90..0x690, as the original saves them), the message cursors as tree, noun, verb, cond,
+   next, the item stacks as id, count, kind, and on. All 32 bit little endian. */
 std::vector<uint8_t> RoomEngine::saveState() const {
 	std::vector<uint8_t> out;
 	auto put = [&out](uint32_t v) {
@@ -239,7 +243,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(12);
+	put(13);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -253,7 +257,6 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	put((uint32_t)_mana);
 	for (uint32_t a = kGameFlags; a < kGameStateEnd; a += 4)
 		put(read32(_game + a));
-	put(read32(_game + kGameDay));
 	std::map<std::vector<int>, int> cursors = _cursors;
 	if (_world)
 		for (const auto &c : _world->seqCursors())
@@ -264,7 +267,6 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			put((uint32_t)c.first[i]);
 		put((uint32_t)c.second);
 	}
-	put((uint32_t)_inventory.savings);
 	std::vector<ItemStack> stacks = _inventory.items();
 	stacks.insert(stacks.end(), _inventory.stock().begin(), _inventory.stock().end());
 	put((uint32_t)stacks.size());
@@ -299,6 +301,11 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 		            d.room, d.id, d.item, d.entry, d.count
 		        })
 			put((uint32_t)v);
+	for (int v : {
+	            (int)_today.lastDay, (int)_today.checkpoint, (int)_today.meal, _today.tired, _today.slept, _today.regen, _today.phase,
+	            _today.strain, _posture
+	        })
+		put((uint32_t)v);
 	return out;
 }
 
@@ -316,7 +323,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 12)
+	if (magic != 0x53354751 || version < 5 || version > 13)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -328,10 +335,12 @@ const uint32_t magic = get(), version = get();
 	stats.skillTotal = (int)get();
 	stats.specialUses = (int)get();
 	const int health = (int)get(), stamina = (int)get(), mana = (int)get();
-	uint32_t state[(kGameStateEnd - kGameFlags) / 4];
-	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
+	// before version 13 only the flag words and the clock, and the day apart, counted from 0
+	const size_t stateEnd = version >= 13 ? (size_t)kGameStateEnd : 0x100;
+	std::vector<uint32_t> state((stateEnd - kGameFlags) / 4);
+	for (size_t i = 0; i < state.size(); i++)
 		state[i] = get();
-	const uint32_t day = get();
+	const uint32_t day = version >= 13 ? 0 : get() + 1;
 	std::map<std::vector<int>, int> cursors;
 	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
 		std::vector<int> key(4);
@@ -340,7 +349,7 @@ const uint32_t magic = get(), version = get();
 		cursors[key] = (int)get();
 	}
 	Inventory inventory;
-	inventory.savings = (int)get();
+	const uint32_t savings = version >= 13 ? 0 : get();
 	for (uint32_t i = 0, n = get(); i < n && ok; i++) {
 		const int id = (int)get(), count = (int)get(), kind = (int)get();
 		inventory.add(id, count, kind);
@@ -375,13 +384,32 @@ const uint32_t magic = get(), version = get();
 		d.count = (int)get();
 		dropped.push_back(d);
 	}
+	int today[9] = {};
+	for (int i = 0; i < 9 && version >= 13; i++)
+		today[i] = (int)get();
 	if (!ok)
 		return false;
 	newGame();
 	setHeroClass(heroClass);      // first: the saved state overrides what a new hero would be given
-	for (size_t i = 0; i < sizeof(state) / sizeof(state[0]); i++)
+	for (size_t i = 0; i < state.size(); i++)
 		write32(_game + kGameFlags + 4 * (uint32_t)i, state[i]);
-	write32(_game + kGameDay, day);
+	if (version >= 13) {
+		_today.lastDay = (uint32_t)today[0];
+		_today.checkpoint = today[1];
+		_today.meal = today[2];
+		_today.tired = today[3];
+		_today.slept = today[4];
+		_today.regen = today[5];
+		_today.phase = today[6];
+		_today.strain = today[7];
+		setPosture(today[8]);
+	} else {
+		write32(_game + kGameDay, day);
+		setBankMoney((int)savings);
+		_today.lastDay = day;
+		_today.checkpoint = timeOfDay();
+		_today.meal = timeOfDay() >= 21600 && timeOfDay() < 64800 ? 64800 : 21600;
+	}
 	_cursors = cursors;
 	if (version < 9)
 		inventory.setStock(_inventory.stock());   // saved before the others had their stock
@@ -543,12 +571,14 @@ void RoomEngine::update(uint32_t ms) {
 		return;
 	filmEnded();   // nobody showed it
 	_clock += ms;
-	for (_heroTickMs += ms; _heroTickMs >= 3000; _heroTickMs -= 3000)
-		heroTick();
+	for (_heroTickMs += ms; _heroTickMs >= 1000; _heroTickMs -= 1000) {
+		heroTick(false);
+		_walkMs -= std::min<uint32_t>(_walkMs, 1000);
+	}
 	const double now = timeOfDay() + _world->timeScale * _options.clockSpeed * ms / 1000.0;
 	if (now >= 86400.0)
 		write32(_game + kGameDay, read32(_game + kGameDay) + 1);
-	else if (now < 0 && read32(_game + kGameDay))        // a clock running backwards stops counting at the first day
+	else if (now < 0 && read32(_game + kGameDay) > 1)    // a clock running backwards stops counting at the first day
 		write32(_game + kGameDay, read32(_game + kGameDay) - 1);
 	setTimeOfDay(now);
 	_world->update(ms);
@@ -830,8 +860,10 @@ void RoomEngine::moveTo(uint32_t target, int entry) {
 	const bool found = _world->nav().getEntryPoint(entry, &pos, &orient, &region);
 	if (isHero(target)) {
 		_heroEntry = entry;
-		if (found)
+		if (found) {
 			setHeroPosition(pos);
+			walked();
+		}
 		return;
 	}
 	RoomPerson *p = personAt(target);
@@ -906,6 +938,8 @@ void RoomEngine::sayLine(int number, int noun, int verb, int cond, const Later &
 
 /// The room function behind a menu: phase 1 asks whether a choice is offered, phase 2 says it was picked.
 uint32_t RoomEngine::askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase) {
+	if (fn == kSelfMenu)
+		return selfChoice(cond, phase) ? 1 : 0;
 	if (!fn || !isCode(fn))
 		return 1;
 	const uint32_t msg = make(kVmNull, 0x40);

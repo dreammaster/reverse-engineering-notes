@@ -147,8 +147,7 @@ Poisoning is the hero's method +0xDC (0x4C5F00): an amount and a dose, adding up
 effect is used up instead. No monster's blow was found to do it, but the room scripts call it: with 0 to ask whether the hero is
 poisoned, and room 230 once with all of the hero's health. Rooms read health (+0x4C) and stamina (+0x50) straight from the hero object. The hero's own tick (`sub_4C6080`,
 every third second) takes the dose off as a poison blow until the amount is used up. Taking the Poison Cure pill clears the flag and
-guards for a while. The same tick gives back 2 stamina (?: 1 in a state not identified) outside the desert (flag 0x227). Not ported
-from it: the drain of carrying too much, practice of Stealth while sneaking, and the desert's heat.
+guards for a while. The rest of that tick (stamina, loads, swimming, meals, sleep) is in [hero.md](hero.md).
 
 ## Throwing
 
