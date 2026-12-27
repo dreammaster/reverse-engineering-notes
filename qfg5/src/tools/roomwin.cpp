@@ -754,6 +754,10 @@ struct Viewer {
 
 	bool take(size_t number) {
 		const std::vector<Way> list = ways();
+		if (engine->aloft()) {
+			sync();
+			return false;
+		}
 		return number >= 1 && number <= list.size() && follow(list[number - 1]);
 	}
 
@@ -853,7 +857,7 @@ struct Viewer {
 	bool cast(int spell, int person) {
 		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
 			return false;
-		const bool aimed = !combat::isSelfSpell(spell) && !combat::isAreaSpell(spell);
+		const bool aimed = !combat::isSelfSpell(spell) && !combat::isAreaSpell(spell) && !combat::isBodySpell(spell);
 		if (aimed && person < 0)
 			person = foeInView();
 		if (aimed && (person < 0 || people[person].index == kHeroPerson))
@@ -882,6 +886,8 @@ struct Viewer {
 			sync();
 			return true;
 		}
+		if (combat::isBodySpell(spell) && person < 0 && nounAt(x, y) <= 0)
+			return cast(spell, -1);      // at nothing: on the hero
 		const bool ok = engine->heroCastAt(spell, person >= 0 ? 0 : nounAt(x, y), person >= 0 ? (int)people[person].index : -1);
 		if (ok) {
 			held = 0;
@@ -1431,6 +1437,10 @@ struct Viewer {
 		const int person = personAt(x, y);
 		if (!onMap && engine->heroDead())
 			return;
+		if (!onMap && verb == kVerbAct && engine->aloft()) {   // the floating hero can only look
+			sync();
+			return;
+		}
 		if (person >= 0 && verb == kVerbAct) {
 			const Foe *f = engine->foe(people[person].index);
 			if (f && !f->dead && (f->fighting || !f->monster.side)) {
@@ -1465,6 +1475,10 @@ struct Viewer {
 		}
 		const int trigger = triggerAt(x, y);
 		if (trigger >= 0 && (verb == kVerbAct || noun <= 0)) {
+			if (engine->aloft()) {
+				sync();
+				return;
+			}
 			const RgdTrigger &t = assets->rgd.triggers[trigger];
 			Way w;
 			if (t.type != RgdTrigger::kScript) {
@@ -1516,6 +1530,8 @@ struct Viewer {
 			syncPeople();
 			if (showPeople && !people.empty())
 				drawPeople(px);
+			if (engine->inRoom() && engine->heroHas(combat::kJugglingLights))
+				drawLights(px);
 			if (!game->particles().empty() || !game->fragments().empty()) {   // blood, spell flashes and what comes apart
 				drawFragments(*game, *actors, *renderer);
 				drawParticles(*game, *renderer);
@@ -1590,6 +1606,25 @@ struct Viewer {
 					if (p.clickable)
 						mask[k] = (uint8_t)(i + 1);
 					memcpy(&px[4 * k], &now[4 * k], 4);
+				}
+		}
+	}
+
+	/// Juggling Lights: the hero is not drawn, so the lights circle before the eyes (the port's picture of it).
+	void drawLights(std::vector<uint8_t> &px) const {
+		static const uint8_t kColors[5][3] = {{255, 90, 90}, {255, 200, 80}, {120, 255, 120}, {100, 180, 255}, {220, 130, 255}};
+		const int kRadius = 7;
+		for (int i = 0; i < 5; i++) {
+			const double a = clock / 350.0 + i * 2 * M_PI / 5;
+			const int cx = kWidth / 2 + (int)(90 * cos(a)), cy = kHeight * 2 / 3 + (int)(28 * sin(a) + 12 * sin(3 * a));
+			for (int y = std::max(0, cy - kRadius); y <= std::min(kHeight - 1, cy + kRadius); y++)
+				for (int x = std::max(0, cx - kRadius); x <= std::min(kWidth - 1, cx + kRadius); x++) {
+					const double away = sqrt((double)((x - cx) * (x - cx) + (y - cy) * (y - cy))) / kRadius;
+					if (away >= 1)
+						continue;
+					uint8_t *p = &px[4 * ((size_t)y * kWidth + x)];
+					for (int c = 0; c < 3; c++)
+						p[c] = (uint8_t)std::min(255.0, p[c] + (1 - away) * (1 - away) * kColors[i][c] * 1.6);
 				}
 		}
 	}

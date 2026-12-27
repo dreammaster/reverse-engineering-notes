@@ -360,7 +360,14 @@ uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 		return 0;
 	case 0x68:   // the skill check (stat, difficulty, bonus)
 		return skillCheck((int)a[0], (int)a[1], (int)a[2]) ? 1 : 0;
-	case 0x50:   // is a[0] in a list a new hero has nothing in
+	case 0x4C:   // a timed effect(spell or item, milliseconds; 0 ends it)
+		if (a[1])
+			_effects[(int)a[0]] = _clock + a[1];
+		else
+			_effects.erase((int)a[0]);
+		return 0;
+	case 0x50:   // is it in effect
+		return heroHas((int)a[0]) ? 1 : 0;
 	case 0x8C:   // busy
 		return 0;
 	case 0x58:   // the class word

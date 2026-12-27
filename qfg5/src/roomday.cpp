@@ -31,7 +31,7 @@ enum {
 	// system lines (tree 0, noun 1, verb 8)
 	kLineSleptEnough = 40, kLineTired = 57, kLineExhausted = 58, kLineHungry = 59, kLineStarving = 60, kLineStillHungry = 61,
 	kLineNotHungry = 62, kLineAte = 63, kLineSoggy = 81, kLineLearned = 102, kLineKnown = 103, kLineStarvingFight = 104,
-	kLineHungryFight = 105, kLineOverloaded = 106, kLineEnemies = 109, kLineRingDrinks = 112, kLineRingNoBlood = 113,
+	kLineHungryFight = 105, kLineOverloaded = 106, kLineCastAloft = 98, kLineAloft = 107, kLineEnemies = 109, kLineRingDrinks = 112, kLineRingNoBlood = 113,
 	kLineRingAlready = 114, kLineRingDone = 115, kLineNonsense = 140,
 
 	// sounds
@@ -340,9 +340,16 @@ void RoomEngine::sleep(int hours, bool announce) {
 
 /*------------------------------------------------------------------------ what the hero does ---------------------------------------------------*/
 
+bool RoomEngine::aloft() {
+	if (!heroHas(combat::kLevitate))
+		return false;
+	systemLine(kLineAloft);
+	return true;
+}
+
 /* The menu of a click on the hero (noun 4, verb 4 of tree 0; sub_458370). */
 void RoomEngine::openSelfMenu() {
-	if (heroDead() || locked() || menuOpen() || _posture == kSwimming)
+	if (heroDead() || locked() || menuOpen() || _posture == kSwimming || aloft())
 		return;
 	openMenu(0, 4, 4, 0, kSelfMenu);
 }

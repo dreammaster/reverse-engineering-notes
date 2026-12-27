@@ -103,8 +103,12 @@ abilities. `sub_44DA50` carries a cast out, `sub_4CB860` hands the spell to one 
 
 Open, Fetch, Trigger, Glide, Detect Magic, Levitate, Juggling Lights and Summon Staff do nothing by themselves. They are aimed at a thing, and
 when the casting is done the room hears of it as it hears of a key item used there (the spell's item: verb = its name's number, event 15), so the
-room's code or its lines say what comes of it. A fighting spell aimed at something that is no foe does the same. What the original does beyond
-that (Levitate on the hero, the lights of Juggling Lights) is not ported.
+room's code or its lines say what comes of it. A fighting spell aimed at something that is no foe does the same.
+
+Levitate and Juggling Lights cast at nothing work on the hero, as timed effects the rooms can ask about (hero slot +0x50; +0x4C sets one). A
+levitating hero can only look: walking, handling things and fighting say line 107, casting line 98 (`QGClick_Dispatch`, `QGClick_KeyItemCheck`).
+The original's way down was not found (the effect lasts some 16 minutes); in the port casting Levitate again sets the hero down (?). The hero is
+not drawn, so the viewer circles the lights before the eyes.
 
 In the port a mage knows the spells the original gives a new one; any spell item carried counts as learned (?).
 

@@ -359,6 +359,10 @@ bool RoomEngine::heroCastAt(int spell, int noun, int index) {
 	const int cost = combat::spellData(spell)->cost;
 	if ((!person && noun <= 0) || _mana < cost)
 		return false;
+	if (heroHas(combat::kLevitate)) {
+		systemLine(98);
+		return false;
+	}
 	_effects.erase(combat::kHide);
 	showHero();
 	_heroSpell = spell;
@@ -397,8 +401,17 @@ void RoomEngine::spellArrives(int spell) {
 }
 
 bool RoomEngine::heroCast(int spell, size_t index) {
-	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || combat::isUtilitySpell(spell))
+	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || (combat::isUtilitySpell(spell) && !combat::isBodySpell(spell)))
 		return false;
+	if (heroHas(combat::kLevitate)) {
+		if (spell == combat::kLevitate) {       // the port's way down
+			_effects.erase(spell);
+			_combatLog.push_back("you settle to the ground");
+			return true;
+		}
+		systemLine(98);       // no casting while levitating
+		return false;
+	}
 	_spellNoun = 0;
 	_spellPerson = 0;
 	const bool able = combat::ability(spell) != 0;
@@ -407,7 +420,7 @@ bool RoomEngine::heroCast(int spell, size_t index) {
 	if (cost < 0 || (spell == combat::kHeal && !cost) || (!able && _mana < cost))
 		return false;
 	Foe *target = 0;
-	if (!combat::isSelfSpell(spell) && !combat::isAreaSpell(spell)) {
+	if (!combat::isSelfSpell(spell) && !combat::isAreaSpell(spell) && !combat::isBodySpell(spell)) {
 		target = index < _people.size() ? foeOf(_people[index].obj) : 0;
 		if (!target || target->dead)
 			return false;
@@ -479,6 +492,11 @@ void RoomEngine::releaseSpell() {
 		for (Foe &f : _foes)
 			f.fighting = false;
 		_combatLog.push_back("you are hidden");
+		return;
+	case combat::kLevitate:
+	case combat::kJugglingLights:
+		_effects[spell] = _clock + s.durationMs;
+		_combatLog.push_back(spell == combat::kLevitate ? "you rise from the ground" : "lights dance about you");
 		return;
 	default:
 		break;

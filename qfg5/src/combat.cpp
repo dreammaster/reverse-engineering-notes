@@ -149,6 +149,10 @@ bool isUtilitySpell(int spell) {
 	       spell == kJugglingLights || spell == kSummonStaff;
 }
 
+bool isBodySpell(int spell) {
+	return spell == kLevitate || spell == kJugglingLights;
+}
+
 bool isSelfSpell(int spell) {
 	switch (spell) {
 	case kHide:

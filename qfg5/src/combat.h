@@ -116,6 +116,8 @@ Blow spellBlow(int spell, int value);
 bool isAreaSpell(int spell);
 /// Spells cast on the caster himself.
 bool isSelfSpell(int spell);
+/// Levitate and Juggling Lights: cast at a thing they are the room's business, cast at nothing they work on the hero.
+bool isBodySpell(int spell);
 /// A spell that does nothing by itself: it is for the room to say what comes of casting it at something.
 bool isUtilitySpell(int spell);
 /// What a creature's immunities leave of a spell's blow.

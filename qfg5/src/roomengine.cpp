@@ -700,10 +700,14 @@ int RoomEngine::itemVerb(int item) {
 }
 
 bool RoomEngine::useItem(int item, int noun) {
+	if (item < Inventory::kFirstKeyItem && aloft())
+		return true;
 	return click(noun, itemVerb(item), itemEvent(item));
 }
 
 bool RoomEngine::useItemOn(size_t index, int item) {
+	if (item < Inventory::kFirstKeyItem && aloft())
+		return true;
 	return clickPersonAs(index, itemEvent(item), itemVerb(item));
 }
 
@@ -712,6 +716,8 @@ bool RoomEngine::clickable(size_t index) {
 }
 
 bool RoomEngine::clickPerson(size_t index, int event) {
+	if (event != 9 && aloft())
+		return true;
 	return clickPersonAs(index, event, event == 9 ? 1 : 4);
 }
 
@@ -760,7 +766,7 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 }
 
 void RoomEngine::trigger(int id) {
-	if (_room)
+	if (_room && !aloft())
 		call(method(_room, 9), _room, 2, _hero + kObjSecondary, (uint32_t)id);
 }
 

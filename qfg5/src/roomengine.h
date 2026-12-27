@@ -218,6 +218,8 @@ public:
 	bool heroThrow(size_t index);
 	/// Is a spell's (or potion's) effect on the hero?
 	bool heroHas(int spell) const;
+	/// Whether the hero floats (Levitate), and so cannot walk or handle things: says so if it does.
+	bool aloft();
 	/// Poison the hero, as rooms do.
 	void poison(int amount, int dose) {
 		poisonHero(amount, dose);
