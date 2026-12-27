@@ -29,3 +29,8 @@
 408200	ControlsPage_Build	-	(?) sets the sliders of the Controls page from the preferences
 408810	ControlsPage_OnSlider	-	(?) a slider of the Controls page moved: plays sound 60940 (0xEE0C) at the new volume
 54A0C8	g_controlsLayout	-	the Controls page as data: records of 23 dwords (type, flag, x, y, .., widget*, graphic, .., tree*, noun)
+461D60	QGApp_SetScreenSize	-	(full, redraw): 1 = the view is 640x416 from (0,0); 0 = bordered, 480x320 from (80,80) in the frame HDN 121003; keeps g_config+0xD4
+563360	g_controlsDetail	-	the Controls page slider Detail (prefs +0xD0)
+5633A0	g_controlsScreenSize	-	the Controls page choice Screen Size (prefs +0xD4)
+56337C	g_controlsMovement	-	the Controls page choice Default Movement (prefs +0xD8)
+563370	g_controlsCompass	-	the Controls page choice Show Compass (prefs +0xDC, QGTalkMgr+0xCA8)

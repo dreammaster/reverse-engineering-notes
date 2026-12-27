@@ -172,7 +172,7 @@ void RoomEngine::newGame() {
 	_poison = _poisonDose = 0;
 	_heroTickMs = 0;
 	_walkMs = 0;
-	_posture = 0;
+	_posture = _runs ? 2 : 0;
 	_today = HeroDay();
 	_heroName.clear();
 	_pictureFrames.clear();

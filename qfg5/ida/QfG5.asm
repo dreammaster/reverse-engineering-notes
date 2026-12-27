@@ -10386,7 +10386,7 @@ loc_407F3A:                             ; CODE XREF: sub_407E40+44↑j
                 and     dl, 1
                 cmp     eax, ebx
                 jnz     short loc_407F8E
-                mov     eax, dword_563370
+                mov     eax, g_controlsCompass
                 test    dl, dl
                 jnz     loc_4080DA
                 mov     eax, dword_5633D4
@@ -10449,7 +10449,7 @@ loc_407FFA:                             ; CODE XREF: sub_407E40+18C↑j
                 test    dl, dl
                 mov     eax, esi
                 jnz     loc_4080DA
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 push    eax
                 call    ControlsPage_OnSlider
                 add     esp, 4
@@ -10463,13 +10463,13 @@ loc_407FFA:                             ; CODE XREF: sub_407E40+18C↑j
 ; ---------------------------------------------------------------------------
 
 loc_408030:                             ; CODE XREF: sub_407E40+1C2↑j
-                mov     esi, dword_563360
+                mov     esi, g_controlsDetail
                 cmp     eax, esi
                 jnz     short loc_408066
                 test    dl, dl
                 mov     eax, edi
                 jnz     loc_4080DA
-                mov     eax, dword_5633A0
+                mov     eax, g_controlsScreenSize
                 push    eax
                 call    ControlsPage_OnSlider
                 add     esp, 4
@@ -10483,13 +10483,13 @@ loc_408030:                             ; CODE XREF: sub_407E40+1C2↑j
 ; ---------------------------------------------------------------------------
 
 loc_408066:                             ; CODE XREF: sub_407E40+1F8↑j
-                mov     edi, dword_5633A0
+                mov     edi, g_controlsScreenSize
                 cmp     eax, edi
                 jnz     short loc_408098
                 test    dl, dl
                 mov     eax, esi
                 jnz     short loc_4080DA
-                mov     eax, dword_56337C
+                mov     eax, g_controlsMovement
                 push    eax
                 call    ControlsPage_OnSlider
                 add     esp, 4
@@ -10503,13 +10503,13 @@ loc_408066:                             ; CODE XREF: sub_407E40+1F8↑j
 ; ---------------------------------------------------------------------------
 
 loc_408098:                             ; CODE XREF: sub_407E40+22E↑j
-                mov     esi, dword_56337C
+                mov     esi, g_controlsMovement
                 cmp     eax, esi
                 jnz     short loc_4080CA
                 test    dl, dl
                 mov     eax, edi
                 jnz     short loc_4080DA
-                mov     eax, dword_563370
+                mov     eax, g_controlsCompass
                 push    eax
                 call    ControlsPage_OnSlider
                 add     esp, 4
@@ -10523,7 +10523,7 @@ loc_408098:                             ; CODE XREF: sub_407E40+22E↑j
 ; ---------------------------------------------------------------------------
 
 loc_4080CA:                             ; CODE XREF: sub_407E40+260↑j
-                cmp     eax, dword_563370
+                cmp     eax, g_controlsCompass
                 jnz     short loc_4080F7
                 test    dl, dl
                 mov     eax, esi
@@ -10613,22 +10613,22 @@ sub_408140      proc near               ; CODE XREF: sub_409170+6A↓p
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
                 sub     edx, eax
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 mov     dword_54A09C[edx*4], ecx
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
                 sub     edx, eax
-                mov     eax, dword_5633A0
+                mov     eax, g_controlsScreenSize
                 mov     dword_54A09C[edx*4], ecx
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
                 sub     edx, eax
-                mov     eax, dword_56337C
+                mov     eax, g_controlsMovement
                 mov     dword_54A09C[edx*4], ecx
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
                 sub     edx, eax
-                mov     eax, dword_563370
+                mov     eax, g_controlsCompass
                 mov     dword_54A09C[edx*4], ecx
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -10977,7 +10977,7 @@ loc_40862A:                             ; CODE XREF: .text:00408603↑j
                 mov     ecx, dword_54A084[edx*4]
                 cmp     eax, ecx
                 jnz     short loc_408656
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 mov     dword_5633B8, eax
                 mov     ecx, [ecx+3Ch]
                 mov     dword_5633B0, ecx
@@ -11045,7 +11045,7 @@ sub_408670      proc near               ; CODE XREF: .text:00408539↑p
                 push    offset dword_54A070
                 call    sub_4087B0
                 mov     ecx, dword_5633B8
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 sub     ecx, eax
                 add     esp, 0Ch
                 neg     ecx
@@ -11057,7 +11057,7 @@ sub_408670      proc near               ; CODE XREF: .text:00408539↑p
                 push    offset dword_54A070
                 call    sub_4087B0
                 mov     edx, dword_5633B8
-                mov     eax, dword_5633A0
+                mov     eax, g_controlsScreenSize
                 sub     edx, eax
                 add     esp, 0Ch
                 neg     edx
@@ -11069,7 +11069,7 @@ sub_408670      proc near               ; CODE XREF: .text:00408539↑p
                 push    offset dword_54A070
                 call    sub_4087B0
                 mov     ecx, dword_5633B8
-                mov     eax, dword_56337C
+                mov     eax, g_controlsMovement
                 sub     ecx, eax
                 add     esp, 0Ch
                 neg     ecx
@@ -11081,7 +11081,7 @@ sub_408670      proc near               ; CODE XREF: .text:00408539↑p
                 push    offset dword_54A070
                 call    sub_4087B0
                 mov     edx, dword_5633B8
-                mov     eax, dword_563370
+                mov     eax, g_controlsCompass
                 sub     edx, eax
                 add     esp, 0Ch
                 neg     edx
@@ -11376,7 +11376,7 @@ loc_408A4E:                             ; CODE XREF: ControlsPage_OnSlider+23A�
 ; ---------------------------------------------------------------------------
 
 loc_408A88:                             ; CODE XREF: ControlsPage_OnSlider+210↑j
-                cmp     ebx, dword_563360
+                cmp     ebx, g_controlsDetail
                 jnz     short loc_408ADA
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -11400,7 +11400,7 @@ loc_408ABC:                             ; CODE XREF: ControlsPage_OnSlider+2A8�
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 mov     dword_5633B8, eax
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
@@ -11430,7 +11430,7 @@ loc_408B0E:                             ; CODE XREF: ControlsPage_OnSlider+2FA�
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
-                mov     eax, dword_563360
+                mov     eax, g_controlsDetail
                 mov     dword_5633B8, eax
                 mov     eax, dword_563390
                 lea     ecx, [eax+eax*2]
@@ -11443,7 +11443,7 @@ loc_408B0E:                             ; CODE XREF: ControlsPage_OnSlider+2FA�
 ; ---------------------------------------------------------------------------
 
 loc_408B48:                             ; CODE XREF: ControlsPage_OnSlider+2D0↑j
-                mov     edx, dword_5633A0
+                mov     edx, g_controlsScreenSize
                 cmp     ebx, edx
                 jnz     short loc_408B9C
                 push    28h ; '('
@@ -11468,7 +11468,7 @@ loc_408B7E:                             ; CODE XREF: ControlsPage_OnSlider+36A�
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
-                mov     eax, dword_5633A0
+                mov     eax, g_controlsScreenSize
                 mov     dword_5633B8, eax
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
@@ -11507,7 +11507,7 @@ loc_408BD6:                             ; CODE XREF: ControlsPage_OnSlider+394�
 ; ---------------------------------------------------------------------------
 
 loc_408C0E:                             ; CODE XREF: ControlsPage_OnSlider+3CC↑j
-                mov     edx, dword_56337C
+                mov     edx, g_controlsMovement
                 cmp     ebx, edx
                 jnz     short loc_408C62
                 push    28h ; '('
@@ -11532,7 +11532,7 @@ loc_408C44:                             ; CODE XREF: ControlsPage_OnSlider+430�
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
-                mov     eax, dword_56337C
+                mov     eax, g_controlsMovement
                 mov     dword_5633B8, eax
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
@@ -11571,7 +11571,7 @@ loc_408C9C:                             ; CODE XREF: ControlsPage_OnSlider+45A�
 ; ---------------------------------------------------------------------------
 
 loc_408CD4:                             ; CODE XREF: ControlsPage_OnSlider+492↑j
-                mov     edx, dword_563370
+                mov     edx, g_controlsCompass
                 cmp     ebx, edx
                 jnz     short loc_408D28
                 push    28h ; '('
@@ -11596,7 +11596,7 @@ loc_408D0A:                             ; CODE XREF: ControlsPage_OnSlider+4F6�
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
-                mov     eax, dword_563370
+                mov     eax, g_controlsCompass
                 mov     dword_5633B8, eax
                 jmp     loc_409142
 ; ---------------------------------------------------------------------------
@@ -11826,7 +11826,7 @@ loc_408F9A:                             ; CODE XREF: ControlsPage_OnSlider+759�
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    1
                 push    eax
-                call    sub_461D60
+                call    QGApp_SetScreenSize
                 mov     ecx, dword_56334C
                 mov     edx, [ecx+54h]
                 mov     ecx, [edx+0BCh]
@@ -149371,7 +149371,7 @@ loc_45F877:                             ; CODE XREF: QG_DrawDebugInfo+831↑j
                 mov     ecx, esi
                 setz    dl
                 push    edx
-                call    sub_461D60
+                call    QGApp_SetScreenSize
 
 loc_45F8B8:                             ; CODE XREF: QG_DrawDebugInfo+7C2↑j
                                         ; QG_DrawDebugInfo+85C↑j ...
@@ -152586,8 +152586,9 @@ sub_461CC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (full, redraw): 1 = the view is 640x416 from (0,0); 0 = bordered, 480x320 from (80,80) in the frame HDN 121003; keeps g_config+0xD4
 
-sub_461D60      proc near               ; CODE XREF: ControlsPage_OnSlider+841↑p
+QGApp_SetScreenSize proc near           ; CODE XREF: ControlsPage_OnSlider+841↑p
                                         ; QG_DrawDebugInfo+893↑p ...
 
 var_34          = dword ptr -34h
@@ -152650,13 +152651,13 @@ arg_4           = dword ptr  8
                 jmp     short loc_461E21
 ; ---------------------------------------------------------------------------
 
-loc_461E01:                             ; CODE XREF: sub_461D60+26↑j
+loc_461E01:                             ; CODE XREF: QGApp_SetScreenSize+26↑j
                 mov     [esi+120h], ebx
                 mov     [esi+124h], ebx
                 mov     dword ptr [esi+128h], 280h
                 mov     dword ptr [esi+12Ch], 1A0h
 
-loc_461E21:                             ; CODE XREF: sub_461D60+9F↑j
+loc_461E21:                             ; CODE XREF: QGApp_SetScreenSize+9F↑j
                 mov     eax, [esi+0BCh]
                 cmp     eax, ebx
                 jz      short loc_461E54
@@ -152669,7 +152670,7 @@ loc_461E21:                             ; CODE XREF: sub_461D60+9F↑j
                 cmp     ecx, ebx
                 jz      short loc_461E54
 
-loc_461E45:                             ; CODE XREF: sub_461D60+F2↓j
+loc_461E45:                             ; CODE XREF: QGApp_SetScreenSize+F2↓j
                 mov     edx, [ecx]
                 mov     esi, [ecx+8]
                 push    edi
@@ -152678,8 +152679,8 @@ loc_461E45:                             ; CODE XREF: sub_461D60+F2↓j
                 mov     ecx, esi
                 jnz     short loc_461E45
 
-loc_461E54:                             ; CODE XREF: sub_461D60+C9↑j
-                                        ; sub_461D60+E3↑j
+loc_461E54:                             ; CODE XREF: QGApp_SetScreenSize+C9↑j
+                                        ; QGApp_SetScreenSize+E3↑j
                 mov     eax, g_config
                 mov     [eax+0D4h], ebp
                 mov     eax, [esp+44h+arg_4]
@@ -152689,7 +152690,7 @@ loc_461E54:                             ; CODE XREF: sub_461D60+C9↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx]
 
-loc_461E71:                             ; CODE XREF: sub_461D60+105↑j
+loc_461E71:                             ; CODE XREF: QGApp_SetScreenSize+105↑j
                 mov     ecx, [esp+44h+var_C]
                 pop     edi
                 pop     esi
@@ -152699,7 +152700,7 @@ loc_461E71:                             ; CODE XREF: sub_461D60+105↑j
                 add     esp, 34h
                 retn    8
 ; } // starts at 461D60
-sub_461D60      endp
+QGApp_SetScreenSize endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -248037,7 +248038,7 @@ sub_49DD00      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49E130      proc near               ; CODE XREF: sub_461D60+D0↑p
+sub_49E130      proc near               ; CODE XREF: QGApp_SetScreenSize+D0↑p
                                         ; QGRoom_SetView+56↓p
 
 var_14          = qword ptr -14h
@@ -282384,7 +282385,7 @@ QGPrefs_Load    endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes (?)
+; Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes, +0xD0 = 50 detail, +0xD4 = 1 screen size (full), +0xD8 = 0 default movement (walk), +0xDC = 0 show compass
 
 QGPrefs_SetDefaults proc near           ; CODE XREF: QGPrefs_Load+46↑p
                                         ; QGPrefs_Load+B7↑p
@@ -323532,7 +323533,7 @@ loc_4CD8A7:                             ; CODE XREF: sub_4CD810+68↑j
                 mov     edx, [ecx+0D4h]
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
-                call    sub_461D60
+                call    QGApp_SetScreenSize
                 pop     ebp
                 pop     edi
 
@@ -404777,7 +404778,7 @@ SEH_461CC0:                             ; DATA XREF: sub_461CC0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_461CC0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_461D60
+; START OF FUNCTION CHUNK FOR QGApp_SetScreenSize
 
 loc_4FB9B0:                             ; DATA XREF: .rdata:stru_5181A0↓o
 ; __unwind { // SEH_461D60              ; void *
@@ -404790,11 +404791,11 @@ loc_4FB9B8:                             ; DATA XREF: .rdata:005181A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_461D60:                             ; DATA XREF: sub_461D60+8↑o
+SEH_461D60:                             ; DATA XREF: QGApp_SetScreenSize+8↑o
                 mov     eax, offset stru_518180
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FB9B0
-; END OF FUNCTION CHUNK FOR sub_461D60
+; END OF FUNCTION CHUNK FOR QGApp_SetScreenSize
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGraphic_Load
@@ -439203,7 +439204,7 @@ stru_518158     FuncInfoV1 <19930520h, 1, offset stru_518178, 0, 0, 0, 0>
 stru_518178     UnwindMapEntry <-1, offset loc_4FB990>
                                         ; DATA XREF: .rdata:stru_518158↑o
 stru_518180     FuncInfoV1 <19930520h, 2, offset stru_5181A0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_461D60:SEH_461D60↑o
+                                        ; DATA XREF: QGApp_SetScreenSize:SEH_461D60↑o
                 align 10h
 stru_5181A0     UnwindMapEntry <-1, offset loc_4FB9B0>
                                         ; DATA XREF: .rdata:stru_518180↑o
@@ -452884,7 +452885,7 @@ dword_54A09C    dd 0                    ; DATA XREF: sub_408140+27↑w
                 dd offset dword_563384
                 dd 7Bh, 9 dup(0)
                 dd 8, 1, 10Eh, 109h, 1, 0
-                dd offset dword_563360
+                dd offset g_controlsDetail
                 dd 2 dup(0)
                 dd 3, 2, 0
                 dd offset dword_563384
@@ -452906,7 +452907,7 @@ dword_54A09C    dd 0                    ; DATA XREF: sub_408140+27↑w
                 dd offset dword_563384
                 dd 0AAh, 9 dup(0)
                 dd 8, 1, 10Eh, 129h, 1, 0
-                dd offset dword_5633A0
+                dd offset g_controlsScreenSize
                 dd 2 dup(0)
                 dd 3, 2, 0
                 dd offset dword_563384
@@ -452928,7 +452929,7 @@ dword_54A09C    dd 0                    ; DATA XREF: sub_408140+27↑w
                 dd offset dword_563384
                 dd 0C8h, 9 dup(0)
                 dd 8, 1, 10Eh, 144h, 1, 0
-                dd offset dword_56337C
+                dd offset g_controlsMovement
                 dd 2 dup(0)
                 dd 3, 2, 0
                 dd offset dword_563384
@@ -452950,7 +452951,7 @@ dword_54A09C    dd 0                    ; DATA XREF: sub_408140+27↑w
                 dd offset dword_563384
                 dd 0BBh, 9 dup(0)
                 dd 8, 1, 10Eh, 15Fh, 1, 0
-                dd offset dword_563370
+                dd offset g_controlsCompass
                 align 10h
                 dd 3, 2, 0
                 dd offset dword_563384
@@ -460207,22 +460208,25 @@ dword_563358    dd ?                    ; DATA XREF: ControlsPage_Build+F6↑r
                                         ; ControlsPage_Build+116↑r ...
 dword_56335C    dd ?                    ; DATA XREF: ControlsPage_Build+236↑r
                                         ; ControlsPage_OnSlider+482↑r ...
-dword_563360    dd ?                    ; DATA XREF: sub_407E40+1CE↑r
+g_controlsDetail dd ?                   ; DATA XREF: sub_407E40+1CE↑r
                                         ; sub_407E40:loc_408030↑r ...
+                                        ; the Controls page slider Detail (prefs +0xD0)
 dword_563364    dd ?                    ; DATA XREF: ControlsPage_Build+261↑w
                                         ; ControlsPage_OnSlider+532↑w ...
 dword_563368    dd ?                    ; DATA XREF: ControlsPage_Build+133↑w
                                         ; .text:00408612↑w ...
 dword_56336C    dd ?                    ; DATA XREF: ControlsPage_Build+282↑r
                                         ; ControlsPage_OnSlider+548↑r ...
-dword_563370    dd ?                    ; DATA XREF: sub_407E40+11F↑r
+g_controlsCompass dd ?                  ; DATA XREF: sub_407E40+11F↑r
                                         ; sub_407E40+268↑r ...
+                                        ; the Controls page choice Show Compass (prefs +0xDC, QGTalkMgr+0xCA8)
 dword_563374    dd ?                    ; DATA XREF: ControlsPage_Build+256↑r
                                         ; ControlsPage_OnSlider:loc_408D28↑r ...
 dword_563378    dd ?                    ; DATA XREF: sub_407E40+20↑r
                                         ; ControlsPage_OnSlider:loc_408DA8↑r ...
-dword_56337C    dd ?                    ; DATA XREF: sub_407E40+236↑r
+g_controlsMovement dd ?                 ; DATA XREF: sub_407E40+236↑r
                                         ; sub_407E40:loc_408098↑r ...
+                                        ; the Controls page choice Default Movement (prefs +0xD8)
 dword_563380    dd ?                    ; DATA XREF: ControlsPage_Build+B4↑r
                                         ; ControlsPage_Build+D4↑r ...
 dword_563384    dd ?                    ; DATA XREF: sub_409170+33↑w
@@ -460239,8 +460243,9 @@ dword_563398    dd ?                    ; DATA XREF: sub_407E40+198↑r
                                         ; sub_407E40:loc_407FFA↑r ...
 dword_56339C    dd ?                    ; DATA XREF: ControlsPage_Build+1BC↑r
                                         ; ControlsPage_OnSlider:loc_408B9C↑r ...
-dword_5633A0    dd ?                    ; DATA XREF: sub_407E40+204↑r
+g_controlsScreenSize dd ?               ; DATA XREF: sub_407E40+204↑r
                                         ; sub_407E40:loc_408066↑r ...
+                                        ; the Controls page choice Screen Size (prefs +0xD4)
 dword_5633A4    dd ?                    ; DATA XREF: ControlsPage_Build+20E↑w
                                         ; ControlsPage_OnSlider+46C↑w ...
 byte_5633A8     db ?                    ; DATA XREF: ControlsPage_Build+1F↑w

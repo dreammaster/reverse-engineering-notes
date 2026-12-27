@@ -78,6 +78,14 @@ void RoomEngine::setPosture(int posture) {
 		write32(motion + 0x7C, (uint32_t)posture);
 }
 
+void RoomEngine::setRunsByDefault(bool run) {
+	if (run == _runs)
+		return;
+	_runs = run;
+	if (_posture == kWalking || _posture == kRunning)
+		setPosture(run ? kRunning : kWalking);
+}
+
 void RoomEngine::heroSound(uint32_t id) {
 	const uint32_t sound = newSound(id);
 	if (sound)

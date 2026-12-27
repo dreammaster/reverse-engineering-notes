@@ -22,7 +22,7 @@ enum {
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kButton = 120000,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
-	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004,
+	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
 	kMusicChannel = 101, kSoundChannel = 102, kFilmChannel = 103, kPreviewChannel = 104,
 	kBlankFont = 3, kTitleFont = 1,
 	kSaveMagic = 0x56354751
@@ -41,8 +41,13 @@ struct SliderLine {
 	int label, low, high, y;
 };
 const SliderLine kSliderLines[FrontEnd::kSliders] = {
-	{121, 126, 125, 137}, {119, 168, 123, 169}, {206, 168, 123, 201}, {120, 168, 123, 233}
+	{121, 126, 125, 137}, {119, 168, 123, 169}, {206, 168, 123, 201}, {120, 168, 123, 233}, {169, 171, 170, 265}
 };
+// the choices below them: what each is called, its two answers, where it lies
+const struct ChoiceLine {
+	int label, first, second, y, initial;
+} kChoiceLines[FrontEnd::kChoices] = {{198, 199, 200, 297, 0}, {186, 197, 187, 324, 0}, {205, 133, 134, 351, 1}};
+const int kRadioArt = 120011, kRadioX = 352, kRadioStep = 100, kDefaultDetail = 50;
 const int kSliderLabelX = 270, kSliderX = 343, kSliderWidth = 120, kSliderHeight = 16, kSliderEnd = 24, kKnobWidth = 8;
 const int kSliderTravel = kSliderWidth - 2 * kSliderEnd;
 
@@ -155,7 +160,9 @@ FrontEnd::FrontEnd(Mixer *mixer) : _mixer(mixer), _open(false), _screen(kMenu), 
 	_hero.heroClass = Hero::kFighter;
 	_status.difficulty = combat::kDefaultDifficulty;
 	for (int i = 0; i < kSliders; i++)
-		_volumes[i] = _keptSliders[i] = 100;
+		_volumes[i] = _keptSliders[i] = i == kSliderDetail ? kDefaultDetail : 100;
+	for (int i = 0; i < kChoices; i++)
+		_choices[i] = _keptChoices[i] = kChoiceLines[i].initial;
 }
 
 FrontEnd::~FrontEnd() {
@@ -574,6 +581,12 @@ void FrontEnd::mouseDown(int x, int y) {
 		}
 		return;
 	}
+	const int choice = choiceAt(x, y);
+	if (choice >= 0) {
+		sound(kClickSound);
+		_choices[choice / 2] = choice % 2;
+		return;
+	}
 	const int row = rowAt(x, y);
 	if (row >= 0 && !_asking) {
 		_selected = row;
@@ -601,15 +614,20 @@ void FrontEnd::showControls() {
 	_selected = 0;
 	for (int i = 0; i < kSliders; i++)
 		_keptSliders[i] = sliderValue(i);
+	for (int i = 0; i < kChoices; i++)
+		_keptChoices[i] = _choices[i];
 	layout();
 }
 
 void FrontEnd::closeControls(bool keep) {
-	if (keep)
+	if (keep) {
 		saveSettings();
-	else
+	} else {
 		for (int i = 0; i < kSliders; i++)
 			setSlider(i, _keptSliders[i]);
+		for (int i = 0; i < kChoices; i++)
+			_choices[i] = _keptChoices[i];
+	}
 	_dragged = -1;
 	_screen = kPanel;
 	layout();
@@ -626,6 +644,8 @@ void FrontEnd::setSlider(int slider, int value) {
 		return;
 	}
 	_volumes[slider] = value;
+	if (slider == kSliderDetail)
+		return;
 	// the sliders are speech, effects, music
 	const Mixer::Group group = slider == kSliderSpeech ? Mixer::kSpeech : slider == kSliderMusic ? Mixer::kMusic : Mixer::kEffects;
 	_mixer->setGroupVolume(group, value / 100.0);
@@ -642,8 +662,20 @@ int FrontEnd::sliderAt(int x, int y) const {
 	return -1;
 }
 
+int FrontEnd::choiceAt(int x, int y) const {
+	if (_screen != kControls)
+		return -1;
+	for (int i = 0; i < kChoices; i++)
+		for (int k = 0; k < 2; k++) {
+			const int left = kRadioX + k * kRadioStep, top = kChoiceLines[i].y - 13;
+			if (x >= left && x < left + kRadioStep - 4 && y >= top && y < top + 18)
+				return 2 * i + k;
+		}
+	return -1;
+}
+
 void FrontEnd::preview(int slider) {
-	if (slider == kSliderDifficulty)
+	if (slider == kSliderDifficulty || slider == kSliderDetail)
 		return;
 	const SoundPtr s = _sounds->get(kVolumeSound);
 	const Mixer::Group group = slider == kSliderSpeech ? Mixer::kSpeech : slider == kSliderMusic ? Mixer::kMusic : Mixer::kEffects;
@@ -662,6 +694,15 @@ void FrontEnd::drawSliders() {
 		text(kBlankFont, kSliderX - 4, line.y + 13, label(line.low), kDim, kAlignLeft);
 		text(kBlankFont, kSliderX + 128, line.y + 13, label(line.high), kDim, kAlignRight);
 	}
+	for (int i = 0; i < kChoices; i++) {
+		const ChoiceLine &line = kChoiceLines[i];
+		text(kBlankFont, kSliderLabelX, line.y, label(line.label), kWhite, kAlignCentre);
+		for (int k = 0; k < 2; k++) {
+			const bool chosen = _choices[i] == k;
+			draw(kRadioArt, kRadioX + k * kRadioStep, line.y - 11, chosen ? 1 : 0);
+			text(kBlankFont, kRadioX + k * kRadioStep + 18, line.y, label(k ? line.second : line.first), chosen ? kGold : kDim, kAlignLeft);
+		}
+	}
 }
 
 void FrontEnd::loadSettings(const std::string &path) {
@@ -678,6 +719,14 @@ void FrontEnd::loadSettings(const std::string &path) {
 			setSlider(kSliderEffects, value);
 		else if (sscanf(line, "music=%d", &value) == 1)
 			setSlider(kSliderMusic, value);
+		else if (sscanf(line, "detail=%d", &value) == 1)
+			setSlider(kSliderDetail, value);
+		else if (sscanf(line, "screen=%d", &value) == 1)
+			_choices[kChoiceScreen] = value != 0;
+		else if (sscanf(line, "movement=%d", &value) == 1)
+			_choices[kChoiceMovement] = value != 0;
+		else if (sscanf(line, "compass=%d", &value) == 1)
+			_choices[kChoiceCompass] = value != 0;
 	}
 	fclose(f);
 }
@@ -688,6 +737,8 @@ void FrontEnd::saveSettings() const {
 	if (!f)
 		return;
 	fprintf(f, "speech=%d\neffects=%d\nmusic=%d\n", _volumes[kSliderSpeech], _volumes[kSliderEffects], _volumes[kSliderMusic]);
+	fprintf(f, "detail=%d\nscreen=%d\nmovement=%d\ncompass=%d\n", _volumes[kSliderDetail], _choices[kChoiceScreen], _choices[kChoiceMovement],
+	        _choices[kChoiceCompass]);
 	fclose(f);
 }
 
@@ -725,8 +776,11 @@ void FrontEnd::press(int id) {
 		break;
 	case kButtonDefaults:
 		setSlider(kSliderDifficulty, combat::kDefaultDifficulty);
-		for (int i = kSliderSpeech; i < kSliders; i++)
+		for (int i = kSliderSpeech; i <= kSliderMusic; i++)
 			setSlider(i, 100);
+		setSlider(kSliderDetail, kDefaultDetail);
+		for (int i = 0; i < kChoices; i++)
+			_choices[i] = kChoiceLines[i].initial;
 		break;
 	case kButtonAccept:
 		closeControls(true);
@@ -905,39 +959,61 @@ void FrontEnd::bar(int x, int y, int w, int value, int most, const uint8_t color
 
 /* The bar below the view: the original's art (graphic 121000) with the portrait and the action button; the figures in its box are the port's. */
 void FrontEnd::drawBar(const HeroStatus &s) {
-	static const uint8_t kHealth[3] = {200, 50, 40}, kStamina[3] = {60, 170, 70}, kMana[3] = {70, 110, 220};
 	draw(kBarArt, 0, kViewHeight);
 	draw(kBarPortrait, 2, kViewHeight);
 	draw(kBarAction, 508, kViewHeight + 2);
+	drawFigures(s, 0);
+}
+
+/// The hero's figures in the message box; `dy` for the box of a bordered view's frame, which lies a little higher.
+void FrontEnd::drawFigures(const HeroStatus &s, int dy) {
+	static const uint8_t kHealth[3] = {200, 50, 40}, kStamina[3] = {60, 170, 70}, kMana[3] = {70, 110, 220};
 	const int values[3][2] = {{s.health, s.maxHealth}, {s.stamina, s.maxStamina}, {s.mana, s.maxMana}};
 	const uint8_t *colors[3] = {kHealth, kStamina, kMana};
 	for (int i = 0; i < 3; i++) {
 		if (!values[i][1])
 			continue;
-		const int y = kViewHeight + 12 + i * 15;
+		const int y = kViewHeight + 12 + i * 15 + dy;
 		text(kBlankFont, 143, y + 8, label(101, 0, 24 + i), kDim, kAlignLeft);
 		bar(198, y, 90, values[i][0], values[i][1], colors[i]);
 	}
 	char line[48];
 	const int hour = s.minutes / 60, shown = hour % 12 ? hour % 12 : 12;
 	snprintf(line, sizeof line, "%s %d, %d:%02d %s", label(103).c_str(), s.day, shown, s.minutes % 60, hour < 12 ? "a.m." : "p.m.");
-	text(kBlankFont, 492, kViewHeight + 20, line, kWhite, kAlignRight);
-	text(kBlankFont, 492, kViewHeight + 36, s.spell, kGold, kAlignRight);
+	text(kBlankFont, 492, kViewHeight + 20 + dy, line, kWhite, kAlignRight);
+	text(kBlankFont, 492, kViewHeight + 36 + dy, s.spell, kGold, kAlignRight);
 	std::string message = s.message;
 	while (!message.empty() && _fonts[kBlankFont].textWidth(message) > 190)
 		message.erase(message.size() - 1);
-	text(kBlankFont, 492, kViewHeight + 52, message, kRed, kAlignRight);
+	text(kBlankFont, 492, kViewHeight + 52 + dy, message, kRed, kAlignRight);
 }
 
-FrontEnd::BarSpot FrontEnd::barAt(int x, int y) {
+FrontEnd::BarSpot FrontEnd::barAt(int x, int y, bool bordered) {
+	// the frame of a bordered view has the portrait in its top left corner and the two buttons in the bottom ones
+	if (bordered) {
+		if (x < 84 && y < 84)
+			return kBarHero;
+		if (y < 396)
+			return kBarNothing;
+		return x < 84 ? kBarAction : x >= 556 ? kBarPack : kBarNothing;
+	}
 	if (y < kViewHeight)
 		return kBarNothing;
 	return x < 70 ? kBarHero : x >= 575 ? kBarPack : x >= 508 ? kBarAction : kBarNothing;
 }
 
-const std::vector<uint8_t> &FrontEnd::composeGame(const std::vector<uint8_t> &view, const HeroStatus &status) {
-	std::copy(view.begin(), view.begin() + std::min(view.size(), (size_t)kWidth * kViewHeight * 4), _picture.begin());
-	drawBar(status);
+const std::vector<uint8_t> &FrontEnd::composeGame(const std::vector<uint8_t> &view, const HeroStatus &status, bool bordered) {
+	if (bordered) {
+		// the frame's picture covers the screen; the view goes into its middle, 480x320 from (80, 80)
+		draw(kBorderArt, 0, 0);
+		for (int y = 80; y < 400 && view.size() >= (size_t)kWidth * kViewHeight * 4; y++)
+			memcpy(&_picture[((size_t)y * kWidth + 80) * 4], &view[((size_t)y * kWidth + 80) * 4], 480 * 4);
+		draw(kBarAction, 13, 407);
+		drawFigures(status, -6);
+	} else {
+		std::copy(view.begin(), view.begin() + std::min(view.size(), (size_t)kWidth * kViewHeight * 4), _picture.begin());
+		drawBar(status);
+	}
 	return _picture;
 }
 

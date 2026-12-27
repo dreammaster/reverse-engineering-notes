@@ -89,7 +89,9 @@ class FrontEnd {
 public:
 	enum { kWidth = 640, kHeight = 480, kViewHeight = 416 };
 	/// The sliders of the Controls page. The volumes are in the order of Mixer::Group.
-	enum Slider { kSliderDifficulty, kSliderSpeech, kSliderEffects, kSliderMusic, kSliders };
+	enum Slider { kSliderDifficulty, kSliderSpeech, kSliderEffects, kSliderMusic, kSliderDetail, kSliders };
+	/// Its choices between two: the screen (full or a window), how the hero goes by default (walk or run), the compass (shown or not).
+	enum Choice { kChoiceScreen, kChoiceMovement, kChoiceCompass, kChoices };
 	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit };
 	/// What a click on the bar asks for.
 	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
@@ -120,8 +122,23 @@ public:
 	/// The hero's figures, over the view.
 	void showSheet(const std::vector<uint8_t> &view, const HeroStatus &status);
 	/// The picture of a game under way: the view and the bar below it.
-	const std::vector<uint8_t> &composeGame(const std::vector<uint8_t> &view, const HeroStatus &status);
-	static BarSpot barAt(int x, int y);
+	const std::vector<uint8_t> &composeGame(const std::vector<uint8_t> &view, const HeroStatus &status, bool bordered = false);
+	/// What of the bar, or of a bordered view's frame, is at a point.
+	static BarSpot barAt(int x, int y, bool bordered = false);
+	/// The other settings of the Controls page.
+	int detail() const {
+		return _volumes[kSliderDetail];
+	}
+	bool fullScreen() const {
+		return _choices[kChoiceScreen] == 0;
+	}
+	bool runs() const {
+		return _choices[kChoiceMovement] == 1;
+	}
+	bool compass() const {
+		return _choices[kChoiceCompass] == 0;
+	}
+
 	/// The difficulty as the panel was left (percent).
 	int difficulty() const {
 		return _status.difficulty;
@@ -180,6 +197,7 @@ private:
 	void listSaves(const std::string &dir);
 	void showImport();
 	void showSave();
+	void drawFigures(const HeroStatus &status, int dy);
 	void drawBar(const HeroStatus &status);
 	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);
 	void press(int id);
@@ -239,7 +257,9 @@ private:
 	bool _inGame;
 	std::vector<uint8_t> _backdrop;           ///< the view a panel lies over
 	HeroStatus _status;
-	int _volumes[kSliders];                   ///< 0 to 100; the one for the difficulty is kept in _status
+	int choiceAt(int x, int y) const;         ///< kChoices * 2 possibilities: 2 * choice + which, -1 none
+	int _volumes[kSliders];                   ///< 0 to 100, the detail too; the one for the difficulty is kept in _status
+	int _choices[kChoices], _keptChoices[kChoices];
 	int _keptSliders[kSliders];               ///< as they were when the Controls page was opened
 	int _dragged;                             ///< the slider the button is held on, -1 none
 	std::string _settingsPath;

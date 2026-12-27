@@ -147,6 +147,8 @@ public:
 	int posture() const {
 		return _posture;
 	}
+	/// The Default Movement of the preferences: whether a hero neither sneaking nor swimming runs.
+	void setRunsByDefault(bool run);
 	/// The menu of what the hero can do: walk, run, sneak, rest.
 	void openSelfMenu();
 	/// Whether the hero may sleep: not with a hostile monster about, and, asked of the place (`anywhere` false), only in the wild.
@@ -609,6 +611,7 @@ private:
 	};
 	HeroDay _today;
 	int _posture;
+	bool _runs = false;                  ///< the preferences' Default Movement
 	uint32_t _walkMs;
 
 	double distance(uint32_t from, uint32_t to, int axes, double lift) const;

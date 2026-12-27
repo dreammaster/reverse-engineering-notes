@@ -61,6 +61,10 @@ enum {
 	kWidth = 640,
 	kHeight = 416,
 	kScreenHeight = 480,
+	kBorderX = 80,
+	kBorderY = 80,
+	kBorderWidth = 480,
+	kBorderHeight = 320,
 	kStartPano = 4200,
 	kDeathMs = 4000,
 	kMapSlack = 16,       // map pixels around a location that still count
@@ -123,6 +127,10 @@ struct Viewer {
 	std::string message;                  // the last thing that happened in a fight
 	uint32_t messageEnd;                  // `clock` at which it goes away
 	double heading;
+	int detail = 50;                                    ///< the Controls page's settings
+	bool fullScreen = true, compass = false;
+	std::unique_ptr<GraImage> compassArt[2];            ///< over a full view, and in a bordered one's frame
+	std::vector<WaterRipple> noRipples;
 	bool outlines;
 	std::vector<std::pair<size_t, double> > history;   // views left through a way out, with the heading there
 	std::unique_ptr<WorldMap> world;                   // NULL if the map data is missing
@@ -212,6 +220,7 @@ struct Viewer {
 		trees.reset(new SpkTrees(&cdn, &hdn));
 		trees->output = &mixer;
 		engine.reset(new RoomEngine(trees.get()));
+		applySettings();
 		dllDir = dataDir + "/../WData/Rooms";
 		if (spkOpen(&cda, (dataDir + "/CDA.SPK").c_str(), err, sizeof err) >= 0)
 			voices.reset(new VoiceBank(&cda));
@@ -282,15 +291,75 @@ struct Viewer {
 	}
 
 	/// The whole screen, 640x480: a menu, or the view with the bar below it.
-	std::vector<uint8_t> screen() {
-		if (!front) {
-			std::vector<uint8_t> px = compose();
-			px.resize((size_t)kWidth * kScreenHeight * 4, 0);
-			return px;
+	/* The compass (QGTalkMgr_Draw). Over a full view it is HDN graphic 121008 at (556, 2), when Show Compass says so; the bordered view
+	   always has the small one, 121005, which lies where its own picture says, in the frame. The needle is one of 36 sub-frames, the
+	   view's heading in steps of 10 degrees. */
+	void drawCompass(std::vector<uint8_t> &px) {
+		if (!engine->inRoom() || onMap || (fullScreen && !compass))
+			return;
+		std::unique_ptr<GraImage> &art = compassArt[fullScreen ? 0 : 1];
+		if (!art) {
+			art.reset(new GraImage());
+			const SpkEntry *e = spkFindId(&hdn, 2, fullScreen ? 121008 : 121005);
+			uint8_t *data = e ? spkRead(&hdn, e) : NULL;
+			if (data && !graDecode(data, e->size, *art, false))
+				art->frames.clear();
+			free(data);
 		}
-		if (frontActive)
+		if (art->frames.empty() || art->frames[0].subs.size() < 36)
+			return;
+		const GraFrame &f = art->frames[0];
+		const int left = fullScreen ? 556 : f.x, top = fullScreen ? 2 : f.y;
+		const std::vector<uint8_t> &needle = f.subs[((int)floor(heading * 18 / M_PI) % 36 + 36) % 36];
+		for (int y = 0; y < f.h && top + y < kHeight; y++)
+			for (int x = 0; x < f.w && left + x < kWidth; x++) {
+				const uint8_t index = needle[(size_t)y * f.w + x];
+				if (index == GRA_TRANSPARENT)
+					continue;
+				const uint16_t c = art->palette[index];
+				uint8_t *p = &px[4 * ((size_t)(top + y) * kWidth + left + x)];
+				p[0] = (uint8_t)(((c >> 10) & 31) * 255 / 31);
+				p[1] = (uint8_t)(((c >> 5) & 31) * 255 / 31);
+				p[2] = (uint8_t)((c & 31) * 255 / 31);
+			}
+	}
+
+	/// The view as it is put on the screen: full or bordered, with the compass over it.
+	std::vector<uint8_t> shownView() {
+		std::vector<uint8_t> px = compose();
+		if (!fullScreen)
+			px = bordered(px);
+		return px;
+	}
+
+	std::vector<uint8_t> screen() {
+		if (frontActive && front)
 			return front->compose();
-		return front->composeGame(compose(), status());
+		std::vector<uint8_t> px = front ? front->composeGame(shownView(), status(), !fullScreen) : shownView();
+		px.resize((size_t)kWidth * kScreenHeight * 4, 0);
+		drawCompass(px);   // over the frame, where a bordered view has it
+		return px;
+	}
+
+	/* The Screen Size choice "Bordered Window": the view drawn at 480x320 from (80, 80) of the screen (sub_461D60), the angle across it
+	   unchanged. */
+	std::vector<uint8_t> bordered(const std::vector<uint8_t> &view) const {
+		std::vector<uint8_t> out((size_t)kWidth * kHeight * 4, 0);
+		for (int y = 0; y < kBorderHeight; y++)
+			for (int x = 0; x < kBorderWidth; x++)
+				memcpy(&out[4 * ((size_t)(kBorderY + y) * kWidth + kBorderX + x)],
+				       &view[4 * ((size_t)(y * kHeight / kBorderHeight) * kWidth + x * kWidth / kBorderWidth)], 4);
+		return out;
+	}
+
+	/// Turn a point of the window into one of the view; false outside a bordered view.
+	bool viewPoint(int &x, int &y) const {
+		if (fullScreen)
+			return true;
+		const bool inside = x >= kBorderX && x < kBorderX + kBorderWidth && y >= kBorderY && y < kBorderY + kBorderHeight;
+		x = inside ? (x - kBorderX) * kWidth / kBorderWidth : -1;
+		y = inside ? (y - kBorderY) * kHeight / kBorderHeight : -1;
+		return inside;
 	}
 
 	/// Start a game as the character made in the menu: room 420, its first view, its first way in (QGApp's 0x5E8..0x5F0).
@@ -319,6 +388,16 @@ struct Viewer {
 		if (assets->hasRgd && !assets->rgd.entries.empty())
 			face(assets->rgd.entries[0].pos);
 		return true;
+	}
+
+	/// Take up the settings of the Controls page.
+	void applySettings() {
+		if (!front)
+			return;
+		detail = front->detail();
+		fullScreen = front->fullScreen();
+		compass = front->compass();
+		engine->setRunsByDefault(front->runs());
 	}
 
 	/// Do what the menu on screen has decided.
@@ -358,6 +437,7 @@ struct Viewer {
 		case FrontEnd::kQuit:
 			return;          // left for the window to see
 		}
+		applySettings();
 		front->resume();
 	}
 
@@ -374,7 +454,7 @@ struct Viewer {
 
 	/// A click on the bar below the view.
 	void barClick(int x, int y) {
-		switch (FrontEnd::barAt(x, y)) {
+		switch (FrontEnd::barAt(x, y, !fullScreen)) {
 		case FrontEnd::kBarHero:
 			openPanel(true);
 			break;
@@ -1523,7 +1603,7 @@ struct Viewer {
 			for (size_t i = patches.size() + states.size(); i < overlays; i++)
 				renderer->setOverlay((int)i, NULL, 0);
 			overlays = patches.size() + states.size();
-			renderer->setRipples(&ripples, clock);
+			renderer->setRipples(detail > 33 ? &ripples : &noRipples, clock);   // the original's threshold
 			renderer->beginFrame();
 			px = renderer->rgba();
 			mask.clear();
@@ -1956,6 +2036,15 @@ bool runScript(Viewer &v, const std::string &script) {
 			for (int spell : v.engine->knownSpells())
 				printf(" %s,", v.engine->itemName(spell).c_str());
 			printf("\n");
+		} else if (!strcmp(word, "setting") && sscanf(cmd.c_str(), "%*s %511s %d", file, &x) == 2) {
+			if (!strcmp(file, "compass"))
+				v.compass = x != 0;
+			else if (!strcmp(file, "bordered"))
+				v.fullScreen = x == 0;
+			else if (!strcmp(file, "detail"))
+				v.detail = x;
+			else if (!strcmp(file, "run"))
+				v.engine->setRunsByDefault(x != 0);
 		} else if (!strcmp(word, "self")) {
 			v.engine->openSelfMenu();
 			v.sync();
@@ -2067,7 +2156,7 @@ void changeView(HWND hwnd, int step) {
 
 LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	Viewer &v = *g_window.viewer;
-	const int x = GET_X_LPARAM(lparam), y = GET_Y_LPARAM(lparam);
+	int x = GET_X_LPARAM(lparam), y = GET_Y_LPARAM(lparam);
 	// a menu, or the bar below the view
 	if (v.frontActive) {
 		if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_MOUSEMOVE) {
@@ -2106,12 +2195,18 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			SetCursor(LoadCursor(NULL, IDC_ARROW));
 			return TRUE;
 		}
-	} else if (y >= kHeight && (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_RBUTTONUP) && !g_window.down) {
+	} else if ((v.fullScreen ? y >= kHeight : FrontEnd::barAt(x, y, true) != FrontEnd::kBarNothing) &&
+	           (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_RBUTTONUP) && !g_window.down) {
 		if (msg == WM_LBUTTONUP) {
 			v.barClick(x, y);
 			redraw(hwnd);
 		}
 		return 0;
+	}
+	const int windowX = x;
+	if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP || msg == WM_RBUTTONUP || msg == WM_MOUSEMOVE) {
+		if (!v.viewPoint(x, y) && msg == WM_RBUTTONUP)
+			return 0;
 	}
 	switch (msg) {
 	case WM_PAINT: {
@@ -2130,9 +2225,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	case WM_LBUTTONDOWN:
 		g_window.down = true;
 		g_window.dragged = false;
-		g_window.press.x = x;
+		g_window.press.x = windowX;
 		g_window.press.y = y;
-		g_window.lastX = x;
+		g_window.lastX = windowX;
 		SetCapture(hwnd);
 		return 0;
 	case WM_MOUSEMOVE:
@@ -2145,17 +2240,17 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			return 0;
 		}
 		if (g_window.down) {
-			if (abs(x - g_window.press.x) > 4)
+			if (abs(windowX - g_window.press.x) > 4)
 				g_window.dragged = true;
-			if (g_window.dragged && x != g_window.lastX && !v.onMap) {
-				v.turn(-(x - g_window.lastX) / v.assets->camera(v.heading, kWidth, kHeight).focalX());
-				g_window.lastX = x;
+			if (g_window.dragged && windowX != g_window.lastX && !v.onMap) {
+				v.turn(-(windowX - g_window.lastX) / v.assets->camera(v.heading, kWidth, kHeight).focalX());
+				g_window.lastX = windowX;
 				redraw(hwnd);
 			}
 		}
 		return 0;
 	case WM_LBUTTONUP:
-		if (g_window.down && !g_window.dragged) {
+		if (g_window.down && !g_window.dragged && x >= 0) {
 			v.click(x, y, kVerbLook);
 			redraw(hwnd);
 		}
@@ -2171,6 +2266,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
+			int px = p.x, py = p.y;
+			v.viewPoint(px, py);
+			p.x = px;
+			p.y = py;
 			if (v.menuOpen()) {
 				SetCursor(LoadCursor(NULL, v.choiceAt(p.x, p.y) >= 0 ? IDC_HAND : IDC_ARROW));
 				return TRUE;
@@ -2252,7 +2351,8 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
-			if (v.castReady(p.x, p.y))
+			int px = p.x, py = p.y;
+			if (v.viewPoint(px, py) && v.castReady(px, py))
 				redraw(hwnd);
 		} else if (wparam == 'Y') {
 			if (v.throwAt(-1))

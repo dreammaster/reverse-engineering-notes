@@ -59,7 +59,8 @@ Rooms call `QGApp` +0x10 where the game saves itself; the port writes `autosave.
 The view is 640x416; the strip below is graphic 121000 which holds the message box and the pack, with
 the portrait (121006) and the action button (100004) on it. The port draws those three and its own figures in the middle box: health, stamina and mana, the day and time, the chosen spell and
 the money. A click on the portrait shows the hero's sheet, on the action button chooses the next spell, on the pack opens the pack's list.
-Where the original's other pieces (121003, 121004, 121007, 121008, 100005, 100006, 120063) go has not been traced.
+Where the original's other pieces (121001, 121002, 121004, 121007, 100005, 100006, 120063) go has not been traced. With a bordered view
+(see Controls) the frame takes the bar's place.
 
 ## Panels
 
@@ -72,11 +73,23 @@ This page is laid out as the original's, which is not built in code but read fro
 ..., widget pointer, graphic, ..., message tree pointer, noun), with tree 160 for the words. It has sliders for Game Difficulty (ends Easy and
 Hard), Dialogue Volume, Sound Effects Volume and Music Volume (ends Off and Loud), and Cancel, Defaults and Okay. The sliders are graphic
 120060 of CDN.SPK (frame 0 the track, 1 and 2 the arrows, 3 the knob), and sound 60940 is heard when a volume is changed.
-`QGPrefs_SetDefaults` gives the defaults: difficulty 35, the volumes 100. The original keeps them in `WDATA\QFG5.PRF`; the port keeps the
-volumes in `qfg5.ini` in the current folder (the difficulty goes with the game).
+`QGPrefs_SetDefaults` gives the defaults: difficulty 35, the volumes 100, Detail 50, Full Screen, Walk and no compass. The original keeps
+them in `WDATA\QFG5.PRF` (the preferences are at `+0xC0` difficulty, `+0xC4..+0xCC` volumes, `+0xD0` detail, `+0xD4` screen size, 1 full,
+`+0xD8` movement, 1 run, `+0xDC` compass); the port keeps all but the difficulty, which goes with the game, in `qfg5.ini` in the current folder.
 
-The rest of the original's page (Detail, Screen Size, Default Movement, Show Compass) is not ported. There is no brightness setting, although
-tree 160 has a label for one.
+The sliders are followed by three choices between two, drawn with the radio button of HDN graphic 120011:
+
+* **Detail** (Minimum to Maximum). The original compares it with 33 (the water ripple), 50 (smoothing of the hero's path) and 66 (made when
+  a view is loaded). The port has the first: at 33 or less the water does not move.
+* **Screen Size** (Full Screen, Bordered Window). Bordered draws the view at 480x320 from (80, 80), the angle across it unchanged
+  (`sub_461D60`), inside HDN graphic 121003, a frame with the portrait, the compass, the two buttons and the message box in it.
+* **Default Movement** (Walk, Run): how a hero who is neither sneaking nor swimming goes, which running's drain on stamina follows
+  (docs/hero.md).
+* **Show Compass** (Yes, No). Over a full view the compass is HDN graphic 121008 at (556, 2); its needle is one of 36 sub-frames,
+  `heading * 36 / 2pi` counted anticlockwise from east (`QGTalkMgr_Draw`; so the world's +y is north and its +x west). The bordered view
+  always has a compass, the small one (121005), in its frame.
+
+There is no brightness setting, although tree 160 has a label for one.
 
 ## Films
 

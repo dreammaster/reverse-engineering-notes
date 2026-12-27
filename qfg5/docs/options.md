@@ -44,7 +44,7 @@ The patcher's repository holds only the built program, so none of its byte chang
 | patcher feature | why not here |
 | --- | --- |
 | start as Elsa or Magnum Opus | their figures and how the game treats them are not worked out |
-| weight, hunger and room magic limits on or off | the port has none of these systems yet |
+| weight, hunger and room magic limits on or off | the port has the weight and hunger systems (docs/hero.md) but no switches for them; room magic limits are not ported |
 | auto-disarm the Greek traps, deeds, freeing both Erana and Katrina, marriage rules and jealousy | they belong to the story logic in the rooms, not looked at |
 | crash and stuck-animation fixes | faults of the original program; the port logs a fault in room code and carries on |
 | text in other languages, display modes, no-CD, debug information | not game rules: the port reads whatever data it is given |

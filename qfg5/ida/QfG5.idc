@@ -55850,6 +55850,7 @@ static Bytes_9(void) {
 	op_hex		(x,	1);
 	make_array	(0X461D59,	0X7);
 	create_insn	(0X461D60);
+	set_name	(0X461D60,	"QGApp_SetScreenSize");
 	create_insn	(x=0X461D68);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -60011,10 +60012,6 @@ static Bytes_9(void) {
 	op_plain_offset	(x,	128,	0);
 	create_insn	(x=0X468166);
 	op_hex		(x,	1);
-	create_insn	(x=0X46816C);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X468172);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -60024,6 +60021,10 @@ static Bytes_10(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X46816C);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X468172);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X46817A);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X468182);
@@ -66106,10 +66107,6 @@ static Bytes_10(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X471D58);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X471D62);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X471D6D);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -66119,6 +66116,10 @@ static Bytes_11(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X471D62);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X471D6D);
+	op_hex		(x,	1);
 	make_array	(0X471D71,	0XF);
 	create_insn	(0X471D80);
 	create_insn	(x=0X471D81);
@@ -72088,9 +72089,6 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X47C0C5);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X47C0D2);
-	op_hex		(x,	1);
-	make_array	(0X47C0D8,	0X8);
 }
 
 //------------------------------------------------------------------------
@@ -72100,6 +72098,9 @@ static Bytes_12(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X47C0D2);
+	op_hex		(x,	1);
+	make_array	(0X47C0D8,	0X8);
 	create_insn	(0X47C0E0);
 	set_name	(0X47C0E0,	"QGGame_v0A8_NewQGElement");
 	create_insn	(x=0X47C0E2);
@@ -77870,8 +77871,6 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484FD9);
 	op_stkvar	(x,	1);
-	create_insn	(0X484FEC);
-	make_array	(0X484FFB,	0X5);
 }
 
 //------------------------------------------------------------------------
@@ -77881,6 +77880,8 @@ static Bytes_13(void) {
         auto x;
 #define id x
 
+	create_insn	(0X484FEC);
+	make_array	(0X484FFB,	0X5);
 	create_insn	(x=0X485000);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X485010);
@@ -83835,8 +83836,6 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C6BF);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X48C6C5);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -83846,6 +83845,8 @@ static Bytes_14(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X48C6C5);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X48C6CB);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C6D1);
@@ -218409,14 +218410,20 @@ static Bytes_40(void) {
 	create_dword	(0X563354);
 	create_dword	(0X563358);
 	create_dword	(0X56335C);
+	set_cmt	(0X563360,	"the Controls page slider Detail (prefs +0xD0)",	0);
 	create_dword	(0X563360);
+	set_name	(0X563360,	"g_controlsDetail");
 	create_dword	(0X563364);
 	create_dword	(0X563368);
 	create_dword	(0X56336C);
+	set_cmt	(0X563370,	"the Controls page choice Show Compass (prefs +0xDC, QGTalkMgr+0xCA8)",	0);
 	create_dword	(0X563370);
+	set_name	(0X563370,	"g_controlsCompass");
 	create_dword	(0X563374);
 	create_dword	(0X563378);
+	set_cmt	(0X56337C,	"the Controls page choice Default Movement (prefs +0xD8)",	0);
 	create_dword	(0X56337C);
+	set_name	(0X56337C,	"g_controlsMovement");
 	create_dword	(0X563380);
 	create_dword	(0X563384);
 	create_dword	(0X563388);
@@ -218425,7 +218432,9 @@ static Bytes_40(void) {
 	create_dword	(0X563394);
 	create_dword	(0X563398);
 	create_dword	(0X56339C);
+	set_cmt	(0X5633A0,	"the Controls page choice Screen Size (prefs +0xD4)",	0);
 	create_dword	(0X5633A0);
+	set_name	(0X5633A0,	"g_controlsScreenSize");
 	create_dword	(0X5633A4);
 	create_byte	(0X5633A8);
 	make_array	(0X5633A9,	0X7);
@@ -218444,6 +218453,15 @@ static Bytes_40(void) {
 	create_dword	(0X5633E0);
 	make_array	(0X5633E4,	0X4);
 	create_dword	(0X5633E8);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_41(void) {
+        auto x;
+#define id x
+
 	make_array	(0X5633EC,	0X4);
 	create_dword	(0X5633F0);
 	create_dword	(0X5633F4);
@@ -218481,15 +218499,6 @@ static Bytes_40(void) {
 	make_array	(0X563484,	0X4);
 	create_byte	(0X563488);
 	make_array	(0X563489,	0X3);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_41(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X56348C);
 	make_array	(0X56348C,	0XFF);
 	create_byte	(0X563888);
@@ -225059,6 +225068,7 @@ static Functions_1(void) {
 	set_frame_size(0X461CC0, 0X174, 0, 0);
 	add_func    (0X461D60,0X461E86);
 	set_func_flags(0X461D60,0x5400);
+	set_func_cmt(0X461D60,	"(full, redraw): 1 = the view is 640x416 from (0,0); 0 = bordered, 480x320 from (80,80) in the frame HDN 121003; keeps g_config+0xD4", 0);
 	set_frame_size(0X461D60, 0X44, 0, 0X8);
 	add_func    (0X461E90,0X461F42);
 	set_func_flags(0X461E90,0x5400);
@@ -228165,7 +228175,7 @@ static Functions_2(void) {
 	set_frame_size(0X4B6660, 0X17C, 0, 0);
 	add_func    (0X4B6750,0X4B67CB);
 	set_func_flags(0X4B6750,0x5400);
-	set_func_cmt(0X4B6750,	"Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes (?)", 0);
+	set_func_cmt(0X4B6750,	"Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes, +0xD0 = 50 detail, +0xD4 = 1 screen size (full), +0xD8 = 0 default movement (walk), +0xDC = 0 show compass", 0);
 	set_func_cmt(0X4B6750,	"Default preferences (called before/after reading QFG5.PRF)", 1);
 	set_frame_size(0X4B6750, 0X4, 0, 0);
 	add_func    (0X4B67D0,0X4B6886);
@@ -228479,14 +228489,14 @@ static Functions_2(void) {
 	set_func_flags(0X4B86C0,0x5400);
 	set_func_cmt(0X4B86C0,	"QGScript slot +0x12C: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B86C0, 0, 0, 0X10);
-	add_func    (0X4B86F0,0X4B8714);
-	set_func_flags(0X4B86F0,0x5400);
-	set_func_cmt(0X4B86F0,	"QGScript slot +0x128: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
-	set_frame_size(0X4B86F0, 0, 0, 0X10);
 }
 
 static Functions_3(void) {
 
+	add_func    (0X4B86F0,0X4B8714);
+	set_func_flags(0X4B86F0,0x5400);
+	set_func_cmt(0X4B86F0,	"QGScript slot +0x128: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
+	set_frame_size(0X4B86F0, 0, 0, 0X10);
 	add_func    (0X4B8720,0X4B8744);
 	set_func_flags(0X4B8720,0x5400);
 	set_func_cmt(0X4B8720,	"QGScript slot +0x124: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
@@ -230775,6 +230785,10 @@ static Functions_3(void) {
 	set_func_cmt(0X4EB800,	"LoadLibrary QuickTime.qts (QuickTime for Windows dispatcher, _CallComponent...)", 1);
 	set_frame_size(0X4EB800, 0X10C, 0, 0);
 	define_local_var(0X4EB800, 0X4EB975, "[bp-0X104]", "Filename");
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4EB980,0X4EBA7B);
 	set_func_flags(0X4EB980,0x5400);
 	set_frame_size(0X4EB980, 0X4, 0, 0);
@@ -230784,10 +230798,6 @@ static Functions_3(void) {
 	add_func    (0X4EBAF0,0X4EBB30);
 	set_func_flags(0X4EBAF0,0x5400);
 	set_frame_size(0X4EBAF0, 0, 0, 0);
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4EBB30,0X4EBB4A);
 	set_func_flags(0X4EBB30,0x5400);
 	set_frame_size(0X4EBB30, 0, 0, 0);
