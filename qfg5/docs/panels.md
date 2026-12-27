@@ -38,3 +38,14 @@ follows from story flags (`sub_413040`). A few notices are only put up in the mu
   it. Passing uses skill 349 and picks one of five passwords (`game+0x570` the line holding the word, `+0x572` the line that tells it).
 * **Access panel** (+0x270 `(done)`, `sub_40F330`): a telephone pad of letters. Any keys whose letters spell the word are taken, and
   `done(1)` or `done(0)` is called. Without a passed test the word is "@", which cannot be typed.
+
+## Pages not ported yet
+
+| Slot | Rooms | What it is |
+|---|---|---|
+| +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
+| +0x258 | 280 | the Thieves' Guild's Chief Thief contest (`sub_4110F0`): the rivals' takings are simulated day by day (`sub_40FEB0`), and it sets flags |
+| +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |
+| +0x278 | 420, 470 | `sub_41A9A0` |
+| +0x27C | most rooms | the help screens of tree 162 (`sub_412960`) |
+| +0x280 | 240, 280, 470 | the list of deeds done and to do, with the scores, tree 161 (`sub_40E970`) |
