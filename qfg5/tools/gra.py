@@ -1,12 +1,13 @@
 """Decoder for QfG5 GRA (SPK type 2) graphics -> PNG.  usage: gra.py ARCHIVE ID [outprefix]
 
 Layout (reverse engineered from QGGraphic, sub_4623F0/4625F0/4628E0):
-  u32 mode          0 raw, 1 raw+index map, 2 RLE, 3 RLE with transparency (index 0xFF), 4 RLE over saved background
+  u32 mode          0 raw, 1 raw with depth, 2 RLE, 3 RLE with transparency (index 0xFF), 4 RLE over saved background
   u32 numFrames
   u16 palette[256]  RGB555 (engine converts to 565 on 565 displays)
   u32 frameOff[numFrames]            (at 0x208)
   frame:  i32 x, y, w, h; u32 numSub; u32 ?(delay/ms); u32 ?; u32 subOff[numSub] (offset from frame start)
   sub-frame data: mode 0: h rows of w (rounded up to 4) palette indexes
+                  mode 1: the same with two bytes a pixel, palette index and depth (the depth is not written out here)
                   mode 2/3: per row  { s8 n; n>0: run of n of next byte; n<0: -n literal bytes; 0: end of row }
                   mode 3: index 0xFF is transparent
 """
@@ -40,9 +41,10 @@ def decode(b):
             p = fo + so
             pix = []
             if mode in (0, 1):
-                stride = (w + 3) & ~3
+                step = 2 if mode == 1 else 1
+                stride = (w * step + 3) & ~3
                 for _ in range(h):
-                    pix.append(list(b[p:p + w])); p += stride
+                    pix.append(list(b[p:p + w * step:step])); p += stride
             else:
                 for _ in range(h):
                     row = []

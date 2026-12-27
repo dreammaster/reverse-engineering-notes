@@ -27,10 +27,11 @@ struct GraFrame {
 	int32_t x, y, w, h;
 	uint32_t delay;                              /* header dword +0x14 (units not yet known) */
 	std::vector<std::vector<uint8_t> > subs;     /* each w*h palette indexes */
+	std::vector<std::vector<uint8_t> > depths;   /* mode 1 only: the depth of each pixel of each sub, as in the room's ZZZ map */
 };
 
 struct GraImage {
-	uint32_t mode;           /* 0 raw, 1 raw + index map, 2 RLE, 3 RLE transparent, 4 RLE over background */
+	uint32_t mode;           /* 0 raw, 1 raw with a depth byte after each index, 2 RLE, 3 RLE transparent, 4 RLE over background */
 	uint16_t palette[256];   /* RGB555 */
 	std::vector<GraFrame> frames;
 };

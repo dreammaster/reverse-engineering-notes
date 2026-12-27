@@ -45,7 +45,7 @@ void Renderer::drawRipples() {
 				int col = left + x, row = f.y + y;
 				if (!strength || !cell(col, row))
 					continue;
-				const int z = _zzz ? (*_zzz)[(size_t)row * _pano->columns + col] : 0;
+				const int z = _depth.empty() ? 0 : _depth[(size_t)row * _pano->columns + col];
 				int dx, dy;
 				r.offset(_rippleTime, x, y, (_near[z] * strength) >> 8, dx, dy);
 				int from = col + dx, fromRow = row + dy;
@@ -97,6 +97,10 @@ void Renderer::rebuildBackground() {
 		for (int col = 0; col < (int)_pano->columns; col++)
 			for (int row = 0; row < (int)_pano->height; row++)
 				backgroundPixel(col, row);
+		if (_zzz)
+			_depth = *_zzz;
+		else
+			_depth.clear();
 	} else {
 		// only the places the overlays covered need to be put back
 		for (size_t k = 0; k < _painted.size(); k++) {
@@ -104,8 +108,13 @@ void Renderer::rebuildBackground() {
 			for (int y = 0; y < r.h; y++)
 				for (int x = 0; x < r.w; x++) {
 					int col = r.x + x;
-					if (cell(col, r.y + y))
+					if (cell(col, r.y + y)) {
 						backgroundPixel(col, r.y + y);
+						if (_zzz) {
+							const size_t i = (size_t)(r.y + y) * _pano->columns + col;
+							_depth[i] = (*_zzz)[i];
+						}
+					}
 				}
 		}
 	}
@@ -116,6 +125,7 @@ void Renderer::rebuildBackground() {
 			continue;
 		const GraFrame &f = g->frames[0];
 		const std::vector<uint8_t> &px = f.subs[_overlays[k].sub % f.subs.size()];
+		const uint8_t *depth = f.depths.empty() || _depth.empty() ? 0 : &f.depths[_overlays[k].sub % f.depths.size()][0];
 		const Rect r = {panoPatchColumn(*_pano, f.x, f.w), f.y, f.w, f.h};
 		_painted.push_back(r);
 		for (int y = 0; y < f.h; y++)
@@ -128,6 +138,8 @@ void Renderer::rebuildBackground() {
 					continue;
 				uint8_t *o = &_bg[((size_t)col * _pano->height + r.y + y) * 3];
 				rgb555(g->palette[idx], o[0], o[1], o[2]);
+				if (depth)
+					_depth[(size_t)(r.y + y) * _pano->columns + col] = depth[(size_t)y * f.w + x];
 			}
 	}
 	_bgDirty = _overlaysDirty = false;
@@ -153,8 +165,8 @@ void Renderer::beginFrame() {
 				o[0] = o[1] = o[2] = 16;
 			} else {
 				memcpy(o, &background[((size_t)ci * _pano->height + ri) * 3], 3);
-				if (_zzz) {
-					double rho = (*_zzz)[(size_t)ri * _pano->columns + ci] * _depthScale;
+				if (!_depth.empty()) {
+					double rho = _depth[(size_t)ri * _pano->columns + ci] * _depthScale;
 					double theta = _cam.columnAzimuth(col) - _cam.heading;
 					double axis = rho * cos(theta);
 					if (axis > 0.1)

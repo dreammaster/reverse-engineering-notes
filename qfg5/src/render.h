@@ -79,6 +79,7 @@ private:
 	};
 	std::vector<Overlay> _overlays;
 	std::vector<uint8_t> _bg;           /* panorama + overlays, RGB, [column * height + row] * 3 */
+	std::vector<uint8_t> _depth;        ///< the ZZZ map with that of the overlays that bring their own, [row * columns + column]
 	bool _bgDirty, _overlaysDirty;
 	struct Rect {
 		int x, y, w, h;   ///< in the panorama image

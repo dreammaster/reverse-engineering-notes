@@ -39,6 +39,15 @@ static bool rleRow(const uint8_t *d, size_t size, size_t &p, std::vector<uint8_t
 	}
 }
 
+/* w columns of h pixels to h rows of w. */
+static void transpose(std::vector<uint8_t> &pix, int w, int h) {
+	std::vector<uint8_t> t((size_t)w * h);
+	for (int x = 0; x < w; x++)
+		for (int y = 0; y < h; y++)
+			t[(size_t)y * w + x] = pix[(size_t)x * h + y];
+	pix.swap(t);
+}
+
 bool graDecode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) {
 	if (size < 0x20C)
 		return false;
@@ -70,12 +79,18 @@ bool graDecode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) {
 			std::vector<uint8_t> pix;
 			pix.reserve((size_t)fr.w * fr.h);
 			int lines = columnMajor ? fr.w : fr.h, len = columnMajor ? fr.h : fr.w;
+			std::vector<uint8_t> depth;
 			if (out.mode <= 1) {
-				size_t stride = ((size_t)len + 3) & ~(size_t)3;
+				const int bytes = out.mode == 1 ? 2 : 1;   /* an index, and in mode 1 its depth */
+				size_t stride = ((size_t)len * bytes + 3) & ~(size_t)3;
 				if (p + stride * lines > size)
 					return false;
 				for (int y = 0; y < lines; y++, p += stride)
-					pix.insert(pix.end(), d + p, d + p + len);
+					for (int x = 0; x < len; x++) {
+						pix.push_back(d[p + (size_t)x * bytes]);
+						if (bytes == 2)
+							depth.push_back(d[p + (size_t)x * bytes + 1]);
+					}
 			} else {
 				for (int y = 0; y < lines; y++) {
 					std::vector<uint8_t> row;
@@ -86,13 +101,13 @@ bool graDecode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) {
 				}
 			}
 			if (columnMajor) {   /* transpose to row-major */
-				std::vector<uint8_t> t((size_t)fr.w * fr.h);
-				for (int x = 0; x < fr.w; x++)
-					for (int y = 0; y < fr.h; y++)
-						t[(size_t)y * fr.w + x] = pix[(size_t)x * fr.h + y];
-				pix.swap(t);
+				transpose(pix, fr.w, fr.h);
+				if (!depth.empty())
+					transpose(depth, fr.w, fr.h);
 			}
 			fr.subs.push_back(pix);
+			if (out.mode == 1)
+				fr.depths.push_back(depth);
 		}
 		out.frames.push_back(fr);
 	}

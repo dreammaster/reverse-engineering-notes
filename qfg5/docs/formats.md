@@ -186,13 +186,14 @@ Tools: `tools/spk.py` (Python reader), `tools/pe.py` (read exe bytes by virtual 
 ## GRA graphics (type 2) – **verified** (`tools/gra.py`, QGGraphic sub_4623F0/4625F0/4628E0)
 
 ```
-u32 mode        0 raw, 1 raw + index map, 2 RLE, 3 RLE with transparency (index 0xFF), 4 RLE over a saved background
+u32 mode        0 raw, 1 raw with depth, 2 RLE, 3 RLE with transparency (index 0xFF), 4 RLE over a saved background
 u32 numFrames
 u16 palette[256]            RGB555 (the engine converts to 565 when the display is 565)
 u32 frameOff[numFrames]     at 0x208
 frame: i32 x, y, w, h; u32 numSub; u32 a; u32 b; u32 subOff[numSub]   (subOff relative to the frame start)
 ```
-Raw rows are `w` rounded up to 4. RLE rows: `s8 n`; `n>0` run of `n` copies of the next byte; `n<0` `-n` literal bytes; `0` ends the row.
+Raw rows are `w` rounded up to 4. In mode 1 each pixel is two bytes, the palette index and its depth on the scale of the room's ZZZ map: these graphics are
+pieces of scenery (a table, a door) that characters can stand behind. Room graphics are stored by columns, so a "row" is a column of the picture. RLE rows: `s8 n`; `n>0` run of `n` copies of the next byte; `n<0` `-n` literal bytes; `0` ends the row.
 Decoded 100000 = the 640x480 UI frame, 100020 = 4 frames x 15 sub-frames of an 80x64 portrait.
 
 ## IMG panoramas (type 3) + NOD (type 4) – **verified** (`tools/img.py`)
