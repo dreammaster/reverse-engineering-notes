@@ -23,3 +23,9 @@ and forth among those that happened.
 Under a current event the contestants' standings follow (`sub_40AB10`), made of lines `1/8/20..36` (their names, "tied", "winner of this
 Rite"), with the hero's name put in: a starting order set by how the Rite of Freedom and Conquest went, then each later Rite's winner moving
 up a place (flags of `game+0xC0`; Gort's disqualification is flag `game+0xC4` bit 22).
+
+## The bulletin board (`QGGame` +0x260, `sub_4143D0`, room 380, noun 23)
+
+The same kind of board for the notices of tree 387, again in four sections (`6/8/9..12` name them, `6/8/8` the board): Help Wanted, Potion
+Ingredients Needed, the Wanted posters and Announcements. The notices are `2/8/(1..4)/n` and their headlines `2/8/(20..23)/n`; which are up
+follows from story flags (`sub_413040`). A few notices are only put up in the multiplayer game, which the port does not have.

@@ -26954,7 +26954,7 @@ sub_412B60      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_412C60      proc near               ; CODE XREF: sub_4143D0+62↓p
+sub_412C60      proc near               ; CODE XREF: BulletinPage_Open+62↓p
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -27227,7 +27227,7 @@ arg_0           = dword ptr  4
                 jz      short locret_412EF5
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_4135E0
+                call    BulletinPage_Build
                 add     esp, 4
 
 locret_412EF5:                          ; CODE XREF: sub_412EE0+7↑j
@@ -27262,13 +27262,13 @@ arg_0           = dword ptr  4
                 jnz     short loc_412F34
                 mov     eax, dword_566440
                 push    eax
-                call    sub_4135E0
+                call    BulletinPage_Build
                 add     esp, 4
 
 loc_412F34:                             ; CODE XREF: sub_412F00+24↑j
                 mov     ecx, dword_56643C
                 push    ecx
-                call    sub_4135E0
+                call    BulletinPage_Build
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -27314,7 +27314,7 @@ loc_412FA8:                             ; CODE XREF: sub_412F00+9E↑j
                 push    ecx
 
 loc_412FAF:                             ; CODE XREF: sub_412F00+A6↑j
-                call    sub_4135E0
+                call    BulletinPage_Build
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -27364,8 +27364,9 @@ sub_412F00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; which notices of the four sections are up, from the story flags
 
-sub_413040      proc near               ; CODE XREF: sub_4143D0+78↓p
+BulletinPage_FindNotices proc near      ; CODE XREF: BulletinPage_Open+78↓p
                 push    ebx
                 mov     ebx, 1
                 push    esi
@@ -27374,7 +27375,7 @@ sub_413040      proc near               ; CODE XREF: sub_4143D0+78↓p
                 mov     edx, offset word_553936
                 mov     esi, 4
 
-loc_413058:                             ; CODE XREF: sub_413040+2C↓j
+loc_413058:                             ; CODE XREF: BulletinPage_FindNotices+2C↓j
                 mov     ecx, 0Dh
                 xor     eax, eax
                 lea     edi, [edx+2]
@@ -27404,33 +27405,33 @@ loc_413058:                             ; CODE XREF: sub_413040+2C↓j
                 jmp     short loc_4130B3
 ; ---------------------------------------------------------------------------
 
-loc_4130AB:                             ; CODE XREF: sub_413040+5B↑j
+loc_4130AB:                             ; CODE XREF: BulletinPage_FindNotices+5B↑j
                 xor     edi, edi
 
-loc_4130AD:                             ; CODE XREF: sub_413040+61↑j
+loc_4130AD:                             ; CODE XREF: BulletinPage_FindNotices+61↑j
                 mov     dword_553940, edi
 
-loc_4130B3:                             ; CODE XREF: sub_413040+69↑j
+loc_4130B3:                             ; CODE XREF: BulletinPage_FindNotices+69↑j
                 test    dword ptr [eax+0A4h], 8000000h
                 jz      short loc_4130C9
                 cmp     edx, edi
                 mov     dword_553944, ebx
                 jnz     short loc_4130CF
 
-loc_4130C9:                             ; CODE XREF: sub_413040+7D↑j
+loc_4130C9:                             ; CODE XREF: BulletinPage_FindNotices+7D↑j
                 mov     dword_553944, edi
 
-loc_4130CF:                             ; CODE XREF: sub_413040+87↑j
+loc_4130CF:                             ; CODE XREF: BulletinPage_FindNotices+87↑j
                 test    dword ptr [eax+0A4h], 800000h
                 jz      short loc_4130E5
                 cmp     edx, edi
                 mov     dword_553948, ebx
                 jnz     short loc_4130EB
 
-loc_4130E5:                             ; CODE XREF: sub_413040+99↑j
+loc_4130E5:                             ; CODE XREF: BulletinPage_FindNotices+99↑j
                 mov     dword_553948, edi
 
-loc_4130EB:                             ; CODE XREF: sub_413040+A3↑j
+loc_4130EB:                             ; CODE XREF: BulletinPage_FindNotices+A3↑j
                 cmp     esi, edi
                 mov     dword_553978, ebx
                 jz      loc_4131C6
@@ -27444,7 +27445,7 @@ loc_4130EB:                             ; CODE XREF: sub_413040+A3↑j
                 setz    cl
                 mov     dword_553980, ecx
 
-loc_41311D:                             ; CODE XREF: sub_413040+C2↑j
+loc_41311D:                             ; CODE XREF: BulletinPage_FindNotices+C2↑j
                 mov     ecx, [eax+0C0h]
                 shr     ecx, 1Ch
                 and     ecx, ebx
@@ -27458,7 +27459,7 @@ loc_41311D:                             ; CODE XREF: sub_413040+C2↑j
                 jmp     short loc_413165
 ; ---------------------------------------------------------------------------
 
-loc_41314C:                             ; CODE XREF: sub_413040+102↑j
+loc_41314C:                             ; CODE XREF: BulletinPage_FindNotices+102↑j
                 shr     ecx, 18h
                 and     ecx, ebx
                 mov     dword_55398C, ecx
@@ -27466,8 +27467,8 @@ loc_41314C:                             ; CODE XREF: sub_413040+102↑j
                 setz    cl
                 mov     dword_553990, ecx
 
-loc_413165:                             ; CODE XREF: sub_413040+FA↑j
-                                        ; sub_413040+10A↑j
+loc_413165:                             ; CODE XREF: BulletinPage_FindNotices+FA↑j
+                                        ; BulletinPage_FindNotices+10A↑j
                 mov     ecx, [eax+0C0h]
                 test    cl, 8
                 jz      short loc_413189
@@ -27478,7 +27479,7 @@ loc_413165:                             ; CODE XREF: sub_413040+FA↑j
                 setz    cl
                 mov     dword_553998, ecx
 
-loc_413189:                             ; CODE XREF: sub_413040+12E↑j
+loc_413189:                             ; CODE XREF: BulletinPage_FindNotices+12E↑j
                 test    dword ptr [eax+0BCh], 80000000h
                 jz      short loc_4131B5
                 mov     ecx, [eax+0C0h]
@@ -27490,13 +27491,13 @@ loc_413189:                             ; CODE XREF: sub_413040+12E↑j
                 setz    cl
                 mov     dword_5539A0, ecx
 
-loc_4131B5:                             ; CODE XREF: sub_413040+153↑j
+loc_4131B5:                             ; CODE XREF: BulletinPage_FindNotices+153↑j
                 mov     ecx, [eax+0C0h]
                 shr     ecx, 14h
                 and     ecx, ebx
                 mov     dword_5539A4, ecx
 
-loc_4131C6:                             ; CODE XREF: sub_413040+B3↑j
+loc_4131C6:                             ; CODE XREF: BulletinPage_FindNotices+B3↑j
                 mov     dword_5539B4, esi
                 mov     ecx, [eax+0A4h]
                 test    ecx, 20000h
@@ -27505,20 +27506,20 @@ loc_4131C6:                             ; CODE XREF: sub_413040+B3↑j
                 mov     dword_5539B8, ebx
                 jnz     short loc_4131EA
 
-loc_4131E4:                             ; CODE XREF: sub_413040+198↑j
+loc_4131E4:                             ; CODE XREF: BulletinPage_FindNotices+198↑j
                 mov     dword_5539B8, edi
 
-loc_4131EA:                             ; CODE XREF: sub_413040+1A2↑j
+loc_4131EA:                             ; CODE XREF: BulletinPage_FindNotices+1A2↑j
                 test    dword ptr [eax+0A4h], 200000h
                 jnz     short loc_413200
                 cmp     edx, edi
                 mov     dword_5539BC, edi
                 jz      short loc_413206
 
-loc_413200:                             ; CODE XREF: sub_413040+1B4↑j
+loc_413200:                             ; CODE XREF: BulletinPage_FindNotices+1B4↑j
                 mov     dword_5539BC, ebx
 
-loc_413206:                             ; CODE XREF: sub_413040+1BE↑j
+loc_413206:                             ; CODE XREF: BulletinPage_FindNotices+1BE↑j
                 mov     dword_5539F0, ebx
                 mov     ecx, [eax+0C0h]
                 test    ch, 8
@@ -27527,10 +27528,10 @@ loc_413206:                             ; CODE XREF: sub_413040+1BE↑j
                 mov     dword_5539F4, ebx
                 jnz     short loc_413227
 
-loc_413221:                             ; CODE XREF: sub_413040+1D5↑j
+loc_413221:                             ; CODE XREF: BulletinPage_FindNotices+1D5↑j
                 mov     dword_5539F4, edi
 
-loc_413227:                             ; CODE XREF: sub_413040+1DF↑j
+loc_413227:                             ; CODE XREF: BulletinPage_FindNotices+1DF↑j
                 mov     edx, [eax+0D4h]
                 mov     esi, 4
                 shr     edx, 6
@@ -27569,16 +27570,16 @@ loc_413227:                             ; CODE XREF: sub_413040+1DF↑j
                 mov     dword_553A18, edx
                 mov     edx, offset word_553936
 
-loc_4132C8:                             ; CODE XREF: sub_413040+2A2↓j
+loc_4132C8:                             ; CODE XREF: BulletinPage_FindNotices+2A2↓j
                 mov     eax, ebx
                 lea     ecx, [edx+6]
 
-loc_4132CD:                             ; CODE XREF: sub_413040+29C↓j
+loc_4132CD:                             ; CODE XREF: BulletinPage_FindNotices+29C↓j
                 cmp     [ecx], edi
                 jz      short loc_4132D4
                 mov     [edx], ax
 
-loc_4132D4:                             ; CODE XREF: sub_413040+28F↑j
+loc_4132D4:                             ; CODE XREF: BulletinPage_FindNotices+28F↑j
                 inc     eax
                 add     ecx, 4
                 cmp     ax, 0Ch
@@ -27590,7 +27591,7 @@ loc_4132D4:                             ; CODE XREF: sub_413040+28F↑j
                 pop     esi
                 pop     ebx
                 retn
-sub_413040      endp
+BulletinPage_FindNotices endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -27598,7 +27599,7 @@ sub_413040      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4132F0      proc near               ; CODE XREF: sub_4143D0+96↓p
+sub_4132F0      proc near               ; CODE XREF: BulletinPage_Open+96↓p
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -27798,7 +27799,7 @@ sub_4132F0      endp
 
 
 sub_413540      proc near               ; CODE XREF: sub_4132F0:loc_4134EB↑p
-                                        ; sub_4135E0+705↓p ...
+                                        ; BulletinPage_Build+705↓p ...
 
 var_4           = dword ptr -4
 
@@ -27872,9 +27873,10 @@ sub_413540      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; lays out the board
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4135E0      proc near               ; CODE XREF: sub_412EE0+D↑p
+BulletinPage_Build proc near            ; CODE XREF: sub_412EE0+D↑p
                                         ; sub_412F00+2C↑p ...
 
 var_20          = dword ptr -20h
@@ -27917,7 +27919,7 @@ arg_0           = dword ptr  8
                 sub     ecx, eax
                 lea     ecx, ds:553A34h[ecx*4]
 
-loc_413638:                             ; CODE XREF: sub_4135E0+69↓j
+loc_413638:                             ; CODE XREF: BulletinPage_Build+69↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -27926,7 +27928,7 @@ loc_413638:                             ; CODE XREF: sub_4135E0+69↓j
                 cmp     eax, edi
                 jle     short loc_413638
 
-loc_41364B:                             ; CODE XREF: sub_4135E0+47↑j
+loc_41364B:                             ; CODE XREF: BulletinPage_Build+47↑j
                 mov     eax, dword_566428
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -27992,14 +27994,14 @@ loc_41364B:                             ; CODE XREF: sub_4135E0+47↑j
                 jmp     short loc_413760
 ; ---------------------------------------------------------------------------
 
-loc_41373A:                             ; CODE XREF: sub_4135E0+150↑j
+loc_41373A:                             ; CODE XREF: BulletinPage_Build+150↑j
                 cmp     edx, dword_566458
                 jnz     short loc_41374A
                 mov     dword_566494, ebx
                 jmp     short loc_413760
 ; ---------------------------------------------------------------------------
 
-loc_41374A:                             ; CODE XREF: sub_4135E0+160↑j
+loc_41374A:                             ; CODE XREF: BulletinPage_Build+160↑j
                 mov     edi, dword_566474
                 xor     ecx, ecx
                 cmp     edx, edi
@@ -28007,8 +28009,8 @@ loc_41374A:                             ; CODE XREF: sub_4135E0+160↑j
                 add     ecx, 2
                 mov     dword_566494, ecx
 
-loc_413760:                             ; CODE XREF: sub_4135E0+158↑j
-                                        ; sub_4135E0+168↑j
+loc_413760:                             ; CODE XREF: BulletinPage_Build+158↑j
+                                        ; BulletinPage_Build+168↑j
                 mov     eax, dword_56642C
                 push    ebx
                 lea     edx, [eax+eax*2]
@@ -28044,7 +28046,7 @@ loc_413760:                             ; CODE XREF: sub_4135E0+158↑j
                 sub     edi, edx
                 lea     ecx, [edx-1]
 
-loc_4137DE:                             ; CODE XREF: sub_4135E0+208↓j
+loc_4137DE:                             ; CODE XREF: BulletinPage_Build+208↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edi+ecx]
@@ -28060,7 +28062,7 @@ loc_4137DE:                             ; CODE XREF: sub_4135E0+208↓j
                 jb      loc_413914
                 mov     [esp+2Ch+var_20], offset word_566402
 
-loc_413811:                             ; CODE XREF: sub_4135E0+32E↓j
+loc_413811:                             ; CODE XREF: BulletinPage_Build+32E↓j
                 lea     ecx, [edx+edx*2]
                 lea     esi, [edi+ecx*4]
                 add     ecx, esi
@@ -28128,7 +28130,7 @@ loc_413811:                             ; CODE XREF: sub_4135E0+32E↓j
                 mov     [esp+2Ch+var_20], eax
                 xor     esi, esi
 
-loc_4138F9:                             ; CODE XREF: sub_4135E0+242↑j
+loc_4138F9:                             ; CODE XREF: BulletinPage_Build+242↑j
                 lea     eax, [edx+edx*2]
                 xor     ecx, ecx
                 inc     edi
@@ -28138,7 +28140,7 @@ loc_4138F9:                             ; CODE XREF: sub_4135E0+242↑j
                 cmp     edi, ecx
                 jle     loc_413811
 
-loc_413914:                             ; CODE XREF: sub_4135E0+223↑j
+loc_413914:                             ; CODE XREF: BulletinPage_Build+223↑j
                 mov     eax, dword_56643C
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -28165,8 +28167,8 @@ loc_413914:                             ; CODE XREF: sub_4135E0+223↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_41396A:                             ; CODE XREF: sub_4135E0+31↑j
-                                        ; sub_4135E0+3F↑j
+loc_41396A:                             ; CODE XREF: BulletinPage_Build+31↑j
+                                        ; BulletinPage_Build+3F↑j
                 cmp     edx, dword_56646C
                 jl      loc_413AE6
                 cmp     edx, dword_5663F8
@@ -28205,7 +28207,7 @@ loc_41396A:                             ; CODE XREF: sub_4135E0+31↑j
                 sub     ecx, eax
                 lea     ecx, ds:553A34h[ecx*4]
 
-loc_413A02:                             ; CODE XREF: sub_4135E0+433↓j
+loc_413A02:                             ; CODE XREF: BulletinPage_Build+433↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -28214,7 +28216,7 @@ loc_413A02:                             ; CODE XREF: sub_4135E0+433↓j
                 cmp     eax, edi
                 jle     short loc_413A02
 
-loc_413A15:                             ; CODE XREF: sub_4135E0+411↑j
+loc_413A15:                             ; CODE XREF: BulletinPage_Build+411↑j
                 mov     edi, dword_56647C
                 mov     eax, dword_566430
                 cmp     edi, eax
@@ -28229,7 +28231,7 @@ loc_413A15:                             ; CODE XREF: sub_4135E0+411↑j
                 lea     ecx, ds:553A34h[ecx*4]
                 lea     eax, ds:553A34h[eax*4]
 
-loc_413A47:                             ; CODE XREF: sub_4135E0+489↓j
+loc_413A47:                             ; CODE XREF: BulletinPage_Build+489↓j
                 mov     ebx, [eax]
                 inc     edi
                 add     eax, 5Ch ; '\'
@@ -28241,7 +28243,7 @@ loc_413A47:                             ; CODE XREF: sub_4135E0+489↓j
                 cmp     edi, ebx
                 jle     short loc_413A47
 
-loc_413A6B:                             ; CODE XREF: sub_4135E0+442↑j
+loc_413A6B:                             ; CODE XREF: BulletinPage_Build+442↑j
                 mov     eax, dword_566444
                 push    esi
                 lea     ecx, [eax+eax*2]
@@ -28278,8 +28280,8 @@ loc_413A6B:                             ; CODE XREF: sub_4135E0+442↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_413AE6:                             ; CODE XREF: sub_4135E0+390↑j
-                                        ; sub_4135E0+39C↑j
+loc_413AE6:                             ; CODE XREF: BulletinPage_Build+390↑j
+                                        ; BulletinPage_Build+39C↑j
                 cmp     edx, dword_566454
                 jnz     short loc_413B1E
                 mov     eax, dword_566494
@@ -28301,7 +28303,7 @@ loc_413AE6:                             ; CODE XREF: sub_4135E0+390↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_413B1E:                             ; CODE XREF: sub_4135E0+50C↑j
+loc_413B1E:                             ; CODE XREF: BulletinPage_Build+50C↑j
                 cmp     edx, dword_56641C
                 jnz     short loc_413B56
                 mov     eax, dword_566494
@@ -28323,7 +28325,7 @@ loc_413B1E:                             ; CODE XREF: sub_4135E0+50C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_413B56:                             ; CODE XREF: sub_4135E0+544↑j
+loc_413B56:                             ; CODE XREF: BulletinPage_Build+544↑j
                 cmp     edx, dword_56643C
                 jnz     short loc_413BBA
                 mov     ecx, dword_566488
@@ -28334,7 +28336,7 @@ loc_413B56:                             ; CODE XREF: sub_4135E0+544↑j
                 call    dword ptr [edx]
                 mov     dword_566488, esi
 
-loc_413B74:                             ; CODE XREF: sub_4135E0+586↑j
+loc_413B74:                             ; CODE XREF: BulletinPage_Build+586↑j
                 mov     eax, dword_566484
                 cmp     eax, esi
                 jz      short loc_413B8C
@@ -28343,7 +28345,7 @@ loc_413B74:                             ; CODE XREF: sub_4135E0+586↑j
                 add     esp, 4
                 mov     dword_566484, esi
 
-loc_413B8C:                             ; CODE XREF: sub_4135E0+59B↑j
+loc_413B8C:                             ; CODE XREF: BulletinPage_Build+59B↑j
                 call    sub_413E40
                 mov     eax, dword_566490
                 mov     ecx, g_talkMgr
@@ -28360,7 +28362,7 @@ loc_413B8C:                             ; CODE XREF: sub_4135E0+59B↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_413BBA:                             ; CODE XREF: sub_4135E0+57C↑j
+loc_413BBA:                             ; CODE XREF: BulletinPage_Build+57C↑j
                 cmp     edx, dword_566444
                 jnz     loc_413D3C
                 mov     eax, dword_566420
@@ -28397,7 +28399,7 @@ loc_413BBA:                             ; CODE XREF: sub_4135E0+57C↑j
                 sub     ecx, eax
                 lea     ecx, ds:553A34h[ecx*4]
 
-loc_413C46:                             ; CODE XREF: sub_4135E0+677↓j
+loc_413C46:                             ; CODE XREF: BulletinPage_Build+677↓j
                 mov     edx, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -28406,7 +28408,7 @@ loc_413C46:                             ; CODE XREF: sub_4135E0+677↓j
                 cmp     eax, edx
                 jle     short loc_413C46
 
-loc_413C59:                             ; CODE XREF: sub_4135E0+655↑j
+loc_413C59:                             ; CODE XREF: BulletinPage_Build+655↑j
                 mov     eax, dword_566428
                 mov     edi, 1
                 lea     ecx, [eax+eax*2]
@@ -28434,7 +28436,7 @@ loc_413C59:                             ; CODE XREF: sub_4135E0+655↑j
                 sub     ecx, eax
                 lea     ecx, ds:553A34h[ecx*4]
 
-loc_413CBF:                             ; CODE XREF: sub_4135E0+6F0↓j
+loc_413CBF:                             ; CODE XREF: BulletinPage_Build+6F0↓j
                 mov     edx, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -28443,7 +28445,7 @@ loc_413CBF:                             ; CODE XREF: sub_4135E0+6F0↓j
                 cmp     eax, edx
                 jle     short loc_413CBF
 
-loc_413CD2:                             ; CODE XREF: sub_4135E0+6CE↑j
+loc_413CD2:                             ; CODE XREF: BulletinPage_Build+6CE↑j
                 mov     eax, dword_566484
                 push    eax
                 push    offset dword_5663E8
@@ -28476,7 +28478,7 @@ loc_413CD2:                             ; CODE XREF: sub_4135E0+6CE↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_413D3C:                             ; CODE XREF: sub_4135E0+5E0↑j
+loc_413D3C:                             ; CODE XREF: BulletinPage_Build+5E0↑j
                 cmp     edx, dword_566440
                 jnz     loc_413E2E
                 mov     eax, dword_566478
@@ -28510,7 +28512,7 @@ loc_413D3C:                             ; CODE XREF: sub_4135E0+5E0↑j
                 lea     edx, ds:553A34h[edx*4]
                 lea     ecx, ds:553A34h[ecx*4]
 
-loc_413DBE:                             ; CODE XREF: sub_4135E0+7F8↓j
+loc_413DBE:                             ; CODE XREF: BulletinPage_Build+7F8↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -28522,7 +28524,7 @@ loc_413DBE:                             ; CODE XREF: sub_4135E0+7F8↓j
                 cmp     eax, edi
                 jle     short loc_413DBE
 
-loc_413DDA:                             ; CODE XREF: sub_4135E0+7B8↑j
+loc_413DDA:                             ; CODE XREF: BulletinPage_Build+7B8↑j
                 mov     edx, dword_566484
                 push    edx
                 push    offset dword_5663E8
@@ -28542,10 +28544,10 @@ loc_413DDA:                             ; CODE XREF: sub_4135E0+7B8↑j
                 mov     [edx+18h], esi
                 mov     eax, dword_566444
                 push    eax
-                call    sub_4135E0
+                call    BulletinPage_Build
                 add     esp, 4
 
-loc_413E2E:                             ; CODE XREF: sub_4135E0+762↑j
+loc_413E2E:                             ; CODE XREF: BulletinPage_Build+762↑j
                 mov     ecx, [esp+2Ch+var_C]
                 pop     edi
                 pop     esi
@@ -28555,13 +28557,13 @@ loc_413E2E:                             ; CODE XREF: sub_4135E0+762↑j
                 pop     ebp
                 retn
 ; } // starts at 4135E0
-sub_4135E0      endp
+BulletinPage_Build endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_413E40      proc near               ; CODE XREF: sub_4135E0:loc_413B8C↑p
+sub_413E40      proc near               ; CODE XREF: BulletinPage_Build:loc_413B8C↑p
                                         ; sub_414010:loc_414084↓p
                 mov     ecx, dword_56648C
                 test    ecx, ecx
@@ -28599,8 +28601,8 @@ sub_413E40      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_413E90      proc near               ; CODE XREF: sub_4135E0+4EC↑p
-                                        ; sub_4135E0+524↑p ...
+sub_413E90      proc near               ; CODE XREF: BulletinPage_Build+4EC↑p
+                                        ; BulletinPage_Build+524↑p ...
 
 arg_0           = dword ptr  4
 arg_8           = word ptr  0Ch
@@ -29119,8 +29121,9 @@ sub_414010      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x260: the bulletin board of room 380 (docs/panels.md)
 
-sub_4143D0      proc near               ; CODE XREF: QGGame_v260_Impl↓j
+BulletinPage_Open proc near             ; CODE XREF: QGGame_v260_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -29158,15 +29161,15 @@ var_4           = dword ptr -4
                 jmp     short loc_41443B
 ; ---------------------------------------------------------------------------
 
-loc_414439:                             ; CODE XREF: sub_4143D0+5E↑j
+loc_414439:                             ; CODE XREF: BulletinPage_Open+5E↑j
                 xor     eax, eax
 
-loc_41443B:                             ; CODE XREF: sub_4143D0+67↑j
+loc_41443B:                             ; CODE XREF: BulletinPage_Open+67↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_566490, eax
-                call    sub_413040
+                call    BulletinPage_FindNotices
                 push    0
-                push    offset sub_4135E0
+                push    offset BulletinPage_Build
                 push    offset dword_553A20
                 push    offset dword_566490
                 call    sub_406FB0
@@ -29177,7 +29180,7 @@ loc_41443B:                             ; CODE XREF: sub_4143D0+67↑j
                 add     esp, 10h
                 retn
 ; } // starts at 4143D0
-sub_4143D0      endp
+BulletinPage_Open endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -200252,7 +200255,7 @@ QGGame_v25C_Impl endp
 ; Attributes: thunk
 
 QGGame_v260_Impl proc near              ; DATA XREF: .rdata:0050D978↓o
-                jmp     sub_4143D0
+                jmp     BulletinPage_Open
 QGGame_v260_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -390708,7 +390711,7 @@ SEH_4132F0:                             ; DATA XREF: sub_4132F0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4132F0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4135E0
+; START OF FUNCTION CHUNK FOR BulletinPage_Build
 
 loc_4F5540:                             ; DATA XREF: .rdata:stru_5125D8↓o
 ; __unwind { // SEH_4135E0              ; void *
@@ -390716,11 +390719,11 @@ loc_4F5540:                             ; DATA XREF: .rdata:stru_5125D8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4135E0:                             ; DATA XREF: sub_4135E0+8↑o
+SEH_4135E0:                             ; DATA XREF: BulletinPage_Build+8↑o
                 mov     eax, offset stru_5125B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5540
-; END OF FUNCTION CHUNK FOR sub_4135E0
+; END OF FUNCTION CHUNK FOR BulletinPage_Build
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_414010
@@ -390738,7 +390741,7 @@ SEH_414010:                             ; DATA XREF: sub_414010+2↑o
 ; END OF FUNCTION CHUNK FOR sub_414010
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4143D0
+; START OF FUNCTION CHUNK FOR BulletinPage_Open
 
 unknown_libname_42:                     ; DATA XREF: .rdata:stru_512628↓o
 ; __unwind { // SEH_4143D0              ; Microsoft VisualC 2-14/net runtime
@@ -390749,11 +390752,11 @@ unknown_libname_42:                     ; DATA XREF: .rdata:stru_512628↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4143D0:                             ; DATA XREF: sub_4143D0+2↑o
+SEH_4143D0:                             ; DATA XREF: BulletinPage_Open+2↑o
                 mov     eax, offset stru_512608
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5580
-; END OF FUNCTION CHUNK FOR sub_4143D0
+; END OF FUNCTION CHUNK FOR BulletinPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_414530
@@ -436267,7 +436270,7 @@ stru_512590     FuncInfoV1 <19930520h, 1, offset stru_5125B0, 0, 0, 0, 0>
 stru_5125B0     UnwindMapEntry <-1, offset loc_4F5520>
                                         ; DATA XREF: .rdata:stru_512590↑o
 stru_5125B8     FuncInfoV1 <19930520h, 1, offset stru_5125D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4135E0:SEH_4135E0↑o
+                                        ; DATA XREF: BulletinPage_Build:SEH_4135E0↑o
                 align 8
 stru_5125D8     UnwindMapEntry <-1, offset loc_4F5540>
                                         ; DATA XREF: .rdata:stru_5125B8↑o
@@ -436277,7 +436280,7 @@ stru_5125E0     FuncInfoV1 <19930520h, 1, offset stru_512600, 0, 0, 0, 0>
 stru_512600     UnwindMapEntry <-1, offset loc_4F5560>
                                         ; DATA XREF: .rdata:stru_5125E0↑o
 stru_512608     FuncInfoV1 <19930520h, 1, offset stru_512628, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4143D0:SEH_4143D0↑o
+                                        ; DATA XREF: BulletinPage_Open:SEH_4143D0↑o
                 align 8
 stru_512628     UnwindMapEntry <-1, offset unknown_libname_42>
                                         ; DATA XREF: .rdata:stru_512608↑o
@@ -455245,57 +455248,57 @@ dword_553920    dd 0FFFFFFFFh           ; DATA XREF: sub_4114D0+92↑r
 byte_553928     db 1                    ; DATA XREF: sub_412E80+8↑r
                                         ; sub_412F00+1D↑r ...
                 align 10h
-word_553930     dw 2                    ; DATA XREF: sub_4135E0+292↑r
-                                        ; sub_4135E0+4E5↑o
-word_553932     dw 15h                  ; DATA XREF: sub_4135E0+24E↑r
+word_553930     dw 2                    ; DATA XREF: BulletinPage_Build+292↑r
+                                        ; BulletinPage_Build+4E5↑o
+word_553932     dw 15h                  ; DATA XREF: BulletinPage_Build+24E↑r
 word_553934     dw 4                    ; DATA XREF: sub_413540+D↑o
-                                        ; sub_4135E0+21B↑r ...
-word_553936     dw 0                    ; DATA XREF: sub_413040+E↑o
-                                        ; sub_413040+283↑o ...
-dword_553938    dd 0                    ; DATA XREF: sub_4135E0+23B↑r
-dword_55393C    dd 0                    ; DATA XREF: sub_413040+3B↑w
-dword_553940    dd 0                    ; DATA XREF: sub_413040+63↑w
-                                        ; sub_413040:loc_4130AD↑w
-dword_553944    dd 0                    ; DATA XREF: sub_413040+81↑w
-                                        ; sub_413040:loc_4130C9↑w
-dword_553948    dd 0                    ; DATA XREF: sub_413040+9D↑w
-                                        ; sub_413040:loc_4130E5↑w
+                                        ; BulletinPage_Build+21B↑r ...
+word_553936     dw 0                    ; DATA XREF: BulletinPage_FindNotices+E↑o
+                                        ; BulletinPage_FindNotices+283↑o ...
+dword_553938    dd 0                    ; DATA XREF: BulletinPage_Build+23B↑r
+dword_55393C    dd 0                    ; DATA XREF: BulletinPage_FindNotices+3B↑w
+dword_553940    dd 0                    ; DATA XREF: BulletinPage_FindNotices+63↑w
+                                        ; BulletinPage_FindNotices:loc_4130AD↑w
+dword_553944    dd 0                    ; DATA XREF: BulletinPage_FindNotices+81↑w
+                                        ; BulletinPage_FindNotices:loc_4130C9↑w
+dword_553948    dd 0                    ; DATA XREF: BulletinPage_FindNotices+9D↑w
+                                        ; BulletinPage_FindNotices:loc_4130E5↑w
                 dd 8 dup(0)
                 dd 170004h, 0Ch, 0
-dword_553978    dd 0                    ; DATA XREF: sub_413040+AD↑w
-dword_55397C    dd 0                    ; DATA XREF: sub_413040+C9↑w
-dword_553980    dd 0                    ; DATA XREF: sub_413040+D7↑w
-dword_553984    dd 0                    ; DATA XREF: sub_413040+E8↑w
-dword_553988    dd 0                    ; DATA XREF: sub_413040+104↑w
-dword_55398C    dd 0                    ; DATA XREF: sub_413040+111↑w
-dword_553990    dd 0                    ; DATA XREF: sub_413040+11F↑w
-dword_553994    dd 0                    ; DATA XREF: sub_413040+135↑w
-dword_553998    dd 0                    ; DATA XREF: sub_413040+143↑w
-dword_55399C    dd 0                    ; DATA XREF: sub_413040+161↑w
-dword_5539A0    dd 0                    ; DATA XREF: sub_413040+16F↑w
-dword_5539A4    dd 0                    ; DATA XREF: sub_413040+180↑w
+dword_553978    dd 0                    ; DATA XREF: BulletinPage_FindNotices+AD↑w
+dword_55397C    dd 0                    ; DATA XREF: BulletinPage_FindNotices+C9↑w
+dword_553980    dd 0                    ; DATA XREF: BulletinPage_FindNotices+D7↑w
+dword_553984    dd 0                    ; DATA XREF: BulletinPage_FindNotices+E8↑w
+dword_553988    dd 0                    ; DATA XREF: BulletinPage_FindNotices+104↑w
+dword_55398C    dd 0                    ; DATA XREF: BulletinPage_FindNotices+111↑w
+dword_553990    dd 0                    ; DATA XREF: BulletinPage_FindNotices+11F↑w
+dword_553994    dd 0                    ; DATA XREF: BulletinPage_FindNotices+135↑w
+dword_553998    dd 0                    ; DATA XREF: BulletinPage_FindNotices+143↑w
+dword_55399C    dd 0                    ; DATA XREF: BulletinPage_FindNotices+161↑w
+dword_5539A0    dd 0                    ; DATA XREF: BulletinPage_FindNotices+16F↑w
+dword_5539A4    dd 0                    ; DATA XREF: BulletinPage_FindNotices+180↑w
                 dd 140001h, 3, 0
-dword_5539B4    dd 0                    ; DATA XREF: sub_413040:loc_4131C6↑w
-dword_5539B8    dd 0                    ; DATA XREF: sub_413040+19C↑w
-                                        ; sub_413040:loc_4131E4↑w
-dword_5539BC    dd 0                    ; DATA XREF: sub_413040+1B8↑w
-                                        ; sub_413040:loc_413200↑w
+dword_5539B4    dd 0                    ; DATA XREF: BulletinPage_FindNotices:loc_4131C6↑w
+dword_5539B8    dd 0                    ; DATA XREF: BulletinPage_FindNotices+19C↑w
+                                        ; BulletinPage_FindNotices:loc_4131E4↑w
+dword_5539BC    dd 0                    ; DATA XREF: BulletinPage_FindNotices+1B8↑w
+                                        ; BulletinPage_FindNotices:loc_413200↑w
                 dd 9 dup(0)
                 dd 160003h, 0Bh, 0
-dword_5539F0    dd 0                    ; DATA XREF: sub_413040:loc_413206↑w
-dword_5539F4    dd 0                    ; DATA XREF: sub_413040+1D9↑w
-                                        ; sub_413040:loc_413221↑w
-dword_5539F8    dd 0                    ; DATA XREF: sub_413040+1F7↑w
-dword_5539FC    dd 0                    ; DATA XREF: sub_413040+208↑w
-dword_553A00    dd 0                    ; DATA XREF: sub_413040+219↑w
-dword_553A04    dd 0                    ; DATA XREF: sub_413040+22A↑w
-dword_553A08    dd 0                    ; DATA XREF: sub_413040+23B↑w
-dword_553A0C    dd 0                    ; DATA XREF: sub_413040+24C↑w
-dword_553A10    dd 0                    ; DATA XREF: sub_413040+25D↑w
-dword_553A14    dd 0                    ; DATA XREF: sub_413040+26C↑w
-dword_553A18    dd 0                    ; DATA XREF: sub_413040+27D↑w
+dword_5539F0    dd 0                    ; DATA XREF: BulletinPage_FindNotices:loc_413206↑w
+dword_5539F4    dd 0                    ; DATA XREF: BulletinPage_FindNotices+1D9↑w
+                                        ; BulletinPage_FindNotices:loc_413221↑w
+dword_5539F8    dd 0                    ; DATA XREF: BulletinPage_FindNotices+1F7↑w
+dword_5539FC    dd 0                    ; DATA XREF: BulletinPage_FindNotices+208↑w
+dword_553A00    dd 0                    ; DATA XREF: BulletinPage_FindNotices+219↑w
+dword_553A04    dd 0                    ; DATA XREF: BulletinPage_FindNotices+22A↑w
+dword_553A08    dd 0                    ; DATA XREF: BulletinPage_FindNotices+23B↑w
+dword_553A0C    dd 0                    ; DATA XREF: BulletinPage_FindNotices+24C↑w
+dword_553A10    dd 0                    ; DATA XREF: BulletinPage_FindNotices+25D↑w
+dword_553A14    dd 0                    ; DATA XREF: BulletinPage_FindNotices+26C↑w
+dword_553A18    dd 0                    ; DATA XREF: BulletinPage_FindNotices+27D↑w
                 align 10h
-dword_553A20    dd 3                    ; DATA XREF: sub_4143D0+84↑o
+dword_553A20    dd 3                    ; DATA XREF: BulletinPage_Open+84↑o
 dword_553A24    dd 1, 2 dup(0)          ; DATA XREF: sub_413540+7C↑o
                 dd 1
 dword_553A34    dd 0                    ; DATA XREF: sub_4132F0+99↑r
@@ -455686,10 +455689,10 @@ off_5551D8      dd offset dword_566460  ; DATA XREF: sub_413540+5↑o
                 dd offset dword_566458
                 dd offset dword_566474
                 dd offset dword_566480
-word_5551E8     dw 0Ah                  ; DATA XREF: sub_4135E0+1CF↑r
+word_5551E8     dw 0Ah                  ; DATA XREF: BulletinPage_Build+1CF↑r
                 dw 0Ch
                 dd 0B0009h
-word_5551F0     dw 5                    ; DATA XREF: sub_4135E0+E5↑r
+word_5551F0     dw 5                    ; DATA XREF: BulletinPage_Build+E5↑r
                 dw 5
                 dd 3 dup(30003h)
 byte_555200     db 41h                  ; DATA XREF: sub_417D70+13D↑o
@@ -460834,7 +460837,7 @@ dword_5663D8    dd ?                    ; DATA XREF: sub_411BC0+3A↑w
                                         ; sub_411BC0+6A↑r
 dword_5663DC    dd ?                    ; DATA XREF: sub_4114D0:loc_411574↑r
                                         ; sub_4114D0+AE↑w ...
-dword_5663E0    dd ?                    ; DATA XREF: sub_413040+2E↑r
+dword_5663E0    dd ?                    ; DATA XREF: BulletinPage_FindNotices+2E↑r
                                         ; sub_4132F0+21↑r ...
                 align 8
 dword_5663E8    dd ?                    ; DATA XREF: sub_412A40+F↑w
@@ -460845,65 +460848,65 @@ dword_5663F0    dd ?                    ; DATA XREF: sub_412A40+14↑w
                                         ; sub_412A90↑r
 dword_5663F4    dd ?                    ; DATA XREF: sub_412A40+1E↑w
                                         ; sub_412A90+13↑r
-dword_5663F8    dd ?                    ; DATA XREF: sub_4135E0+396↑r
-                                        ; sub_4135E0+40B↑r ...
+dword_5663F8    dd ?                    ; DATA XREF: BulletinPage_Build+396↑r
+                                        ; BulletinPage_Build+40B↑r ...
                 dd ?
                 db 2 dup(?)
-word_566402     dw ?                    ; DATA XREF: sub_4135E0+229↑o
-                                        ; sub_4135E0+4D0↑r
+word_566402     dw ?                    ; DATA XREF: BulletinPage_Build+229↑o
+                                        ; BulletinPage_Build+4D0↑r
                 dd 6 dup(?)
-dword_56641C    dd ?                    ; DATA XREF: sub_4135E0:loc_413B1E↑r
-                                        ; sub_4135E0+796↑r ...
-dword_566420    dd ?                    ; DATA XREF: sub_4135E0+110↑r
-                                        ; sub_4135E0+3A2↑r ...
-dword_566424    dd ?                    ; DATA XREF: sub_4135E0+19E↑r
-                                        ; sub_4135E0+3D6↑r ...
-dword_566428    dd ?                    ; DATA XREF: sub_4135E0:loc_41364B↑r
-                                        ; sub_4135E0:loc_413C59↑r ...
-dword_56642C    dd ?                    ; DATA XREF: sub_4135E0:loc_413760↑r
-                                        ; sub_4135E0+3B9↑r ...
+dword_56641C    dd ?                    ; DATA XREF: BulletinPage_Build:loc_413B1E↑r
+                                        ; BulletinPage_Build+796↑r ...
+dword_566420    dd ?                    ; DATA XREF: BulletinPage_Build+110↑r
+                                        ; BulletinPage_Build+3A2↑r ...
+dword_566424    dd ?                    ; DATA XREF: BulletinPage_Build+19E↑r
+                                        ; BulletinPage_Build+3D6↑r ...
+dword_566428    dd ?                    ; DATA XREF: BulletinPage_Build:loc_41364B↑r
+                                        ; BulletinPage_Build:loc_413C59↑r ...
+dword_56642C    dd ?                    ; DATA XREF: BulletinPage_Build:loc_413760↑r
+                                        ; BulletinPage_Build+3B9↑r ...
 dword_566430    dd ?                    ; DATA XREF: sub_4132F0+DA↑r
                                         ; sub_4132F0+1E1↑r ...
 dword_566434    dd ?                    ; DATA XREF: sub_414010+3B↑w
                                         ; sub_414010+61↑r ...
 dword_566438    dd ?                    ; DATA XREF: sub_4132F0+57↑w
-                                        ; sub_4135E0+EF↑r
+                                        ; BulletinPage_Build+EF↑r
 dword_56643C    dd ?                    ; DATA XREF: sub_412F00:loc_412F34↑r
                                         ; sub_412F00+A0↑r ...
 dword_566440    dd ?                    ; DATA XREF: sub_412F00+26↑r
                                         ; sub_412F00:loc_412FA8↑r ...
-dword_566444    dd ?                    ; DATA XREF: sub_4135E0+34B↑r
-                                        ; sub_4135E0:loc_413A6B↑r ...
+dword_566444    dd ?                    ; DATA XREF: BulletinPage_Build+34B↑r
+                                        ; BulletinPage_Build:loc_413A6B↑r ...
 dword_566448    dd ?                    ; DATA XREF: sub_4132F0+178↑w
                                         ; sub_414010:loc_414057↑r ...
 dword_56644C    dd ?                    ; DATA XREF: sub_4132F0+1C↑r
                                         ; sub_4132F0+47↑r ...
 dword_566450    dd ?                    ; DATA XREF: sub_4132F0+EC↑r
-                                        ; sub_4135E0+444↑r ...
-dword_566454    dd ?                    ; DATA XREF: sub_4135E0:loc_413AE6↑r
-                                        ; sub_4135E0+77F↑r ...
-dword_566458    dd ?                    ; DATA XREF: sub_4135E0:loc_41373A↑r
+                                        ; BulletinPage_Build+444↑r ...
+dword_566454    dd ?                    ; DATA XREF: BulletinPage_Build:loc_413AE6↑r
+                                        ; BulletinPage_Build+77F↑r ...
+dword_566458    dd ?                    ; DATA XREF: BulletinPage_Build:loc_41373A↑r
                                         ; .data:00553C04↑o ...
 dword_56645C    dd ?                    ; DATA XREF: sub_4132F0+158↑w
                                         ; sub_414010+2D4↑r
-dword_566460    dd ?                    ; DATA XREF: sub_4135E0+24↑r
-                                        ; sub_4135E0+B5↑r ...
-dword_566464    dd ?                    ; DATA XREF: sub_4135E0+82↑r
-                                        ; sub_4135E0+695↑r ...
-dword_566468    dd ?                    ; DATA XREF: sub_4135E0+99↑r
-                                        ; sub_4135E0+6AC↑r ...
-dword_56646C    dd ?                    ; DATA XREF: sub_4135E0+248↑r
-                                        ; sub_4135E0:loc_41396A↑r ...
+dword_566460    dd ?                    ; DATA XREF: BulletinPage_Build+24↑r
+                                        ; BulletinPage_Build+B5↑r ...
+dword_566464    dd ?                    ; DATA XREF: BulletinPage_Build+82↑r
+                                        ; BulletinPage_Build+695↑r ...
+dword_566468    dd ?                    ; DATA XREF: BulletinPage_Build+99↑r
+                                        ; BulletinPage_Build+6AC↑r ...
+dword_56646C    dd ?                    ; DATA XREF: BulletinPage_Build+248↑r
+                                        ; BulletinPage_Build:loc_41396A↑r ...
 dword_566470    dd ?                    ; DATA XREF: sub_412A90+20↑w
                                         ; sub_4132F0+21B↑r
-dword_566474    dd ?                    ; DATA XREF: sub_4135E0:loc_41374A↑r
+dword_566474    dd ?                    ; DATA XREF: BulletinPage_Build:loc_41374A↑r
                                         ; .data:00553C60↑o ...
 dword_566478    dd ?                    ; DATA XREF: sub_4132F0+122↑r
-                                        ; sub_4135E0+768↑r ...
+                                        ; BulletinPage_Build+768↑r ...
 dword_56647C    dd ?                    ; DATA XREF: sub_4132F0+B1↑r
                                         ; sub_4132F0+D4↑r ...
-dword_566480    dd ?                    ; DATA XREF: sub_4135E0+37↑r
-                                        ; sub_4135E0+61↑r ...
+dword_566480    dd ?                    ; DATA XREF: BulletinPage_Build+37↑r
+                                        ; BulletinPage_Build+61↑r ...
 dword_566484    dd ?                    ; DATA XREF: sub_4132F0+212↑r
                                         ; sub_4132F0+229↑w ...
 dword_566488    dd ?                    ; DATA XREF: sub_413540+1E↑r
@@ -460911,11 +460914,11 @@ dword_566488    dd ?                    ; DATA XREF: sub_413540+1E↑r
 dword_56648C    dd ?                    ; DATA XREF: sub_413E40↑r
                                         ; sub_413E40+19↑r ...
 dword_566490    dd ?                    ; DATA XREF: sub_4132F0+206↑r
-                                        ; sub_4135E0+366↑r ...
-dword_566494    dd ?                    ; DATA XREF: sub_4135E0+152↑w
-                                        ; sub_4135E0+162↑w ...
-dword_566498    dd ?                    ; DATA XREF: sub_4135E0+14A↑w
-                                        ; sub_4135E0+1B9↑r
+                                        ; BulletinPage_Build+366↑r ...
+dword_566494    dd ?                    ; DATA XREF: BulletinPage_Build+152↑w
+                                        ; BulletinPage_Build+162↑w ...
+dword_566498    dd ?                    ; DATA XREF: BulletinPage_Build+14A↑w
+                                        ; BulletinPage_Build+1B9↑r
 dword_56649C    dd ?                    ; DATA XREF: sub_419D70+BE↑w
                                         ; sub_4C8A70+C3↑w ...
 dword_5664A0    dd ?                    ; DATA XREF: sub_419F60+7↑r

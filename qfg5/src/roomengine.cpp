@@ -2288,6 +2288,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x24C:   // the news board
 		openNews();
 		return 0;
+	case 0x260:   // the bulletin board of the Adventurers' Guild
+		openBulletin();
+		return 0;
 	case 0x148:   // the hero's gesture, a line and the room's function
 		heroGesture(a);
 		return 0;

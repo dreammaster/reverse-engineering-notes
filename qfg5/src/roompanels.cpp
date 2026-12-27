@@ -7,6 +7,8 @@
  *
  * The news board (QGGame +0x24C, sub_40B620): four sections of stories in tree 227, which of them have happened being a matter of story flags
  * (sub_4095D0), and under the Rites' current events the contestants' standings (sub_40AB10).
+ *
+ * The bulletin board of the Adventurers' Guild (QGGame +0x260, sub_4143D0) is the same thing with the notices of tree 387 (sub_413040).
  */
 #include "roomengine.h"
 #include <algorithm>
@@ -16,9 +18,30 @@
 namespace {
 enum { kEntered = 390, kEntryFee = 1000, kMostMoney = 9999999 };
 enum { kDeposit = 1, kWithdraw, kLess, kMore, kConfirm, kLeave, kFee };
-enum { kNewsTree = 227, kDone = 1, kNext, kPrevious, kFirstSection };
-/** Of each section of the board: the noun of its stories and of its headlines, and the line that names it. */
-const int kNewsStories[4] = {9, 10, 11, 12}, kNewsHeadlines[4] = {40, 41, 42, 43}, kNewsNames[4] = {5, 6, 7, 8};
+enum { kNewsTree = 227, kBulletinTree = 387, kDone = 1, kNext, kPrevious, kFirstSection };
+
+/** A line (noun, 8, cond, seq) of a board's tree without its sequence number. */
+struct BoardLine {
+	int noun, cond;
+};
+/** A board of four sections of stories: where its words are. */
+struct Board {
+	BoardLine title, done, next, previous;
+	struct Section {
+		BoardLine name, headline, story;
+	} sections[4];
+	bool headed;                        ///< a story begins with its own heading
+};
+const Board kNewsBoard = {
+	{1, 4}, {1, 1}, {1, 2}, {1, 3},
+	{{{1, 5}, {1, 40}, {1, 9}}, {{1, 6}, {1, 41}, {1, 10}}, {{1, 7}, {1, 42}, {1, 11}}, {{1, 8}, {1, 43}, {1, 12}}},
+	true
+};
+const Board kBulletinBoard = {
+	{6, 8}, {6, 7}, {6, 6}, {6, 5},
+	{{{6, 9}, {2, 20}, {2, 1}}, {{6, 10}, {2, 21}, {2, 2}}, {{6, 11}, {2, 22}, {2, 3}}, {{6, 12}, {2, 23}, {2, 4}}},
+	false
+};
 } // End of anonymous namespace
 
 void RoomEngine::openBank(uint32_t done, int roomTree, int labels) {
@@ -127,11 +150,7 @@ void RoomEngine::openNews() {
 	const uint32_t d4 = word(0xD4);
 	const bool begun = c0 & 0x400, conquest = c0 & 0x8000800, valour = c0 & 0x10400000;
 	const bool courageDone = (bc & 0x80000000) || (c0 & 0x80000), destinyDone = (c0 & 8) || (bc & 0x40000000);
-	const auto story = [this](int section, int seq, bool happened) {
-		if (happened)
-			_news[section] |= 1u << seq;
-	};
-	_news[0] = _news[1] = _news[2] = _news[3] = 0;
+	_stories[0] = _stories[1] = _stories[2] = _stories[3] = 0;
 	// the Rites of Rulership
 	story(0, 1, !begun);
 	story(0, 2, begun);
@@ -185,18 +204,62 @@ void RoomEngine::openNews() {
 	story(3, 7, courageDone);
 	story(3, 8, c0 & 0x120000);
 
+	openBoard(kNewsPanel, kNewsTree);
+}
+
+/* The sections are Help Wanted, Potion Ingredients Needed, the Wanted posters and Announcements. */
+void RoomEngine::openBulletin() {
+	const uint32_t a4 = read32(_game + 0xA4), bc = read32(_game + 0xBC), c0 = read32(_game + 0xC0), d4 = read32(_game + 0xD4);
+	const bool conquest = c0 & 0x800;
+	_stories[0] = _stories[1] = _stories[2] = _stories[3] = 0;
+	story(0, 1, true);
+	story(0, 2, a4 & 0x20000);
+	story(0, 3, a4 & 0x200000);
+	story(1, 1, true);
+	story(2, 1, true);
+	story(2, 3, d4 & 0x40);
+	story(2, 4, d4 & 4);
+	story(2, 5, c0 & 0x10000000);
+	story(2, 6, bc & 0x20000000);
+	story(2, 7, bc & 0x10000000);
+	story(2, 8, c0 & 0x800000);
+	story(2, 9, c0 & 8);
+	story(2, 10, bc & 0x80000000);
+	story(2, 11, c0 & 0x100000);
+	story(3, 1, true);
+	story(3, 2, conquest && (c0 & 0x1000));
+	story(3, 3, conquest && !(c0 & 0x1000));
+	story(3, 4, c0 & 0x10000000);
+	if (c0 & 0x800000) {
+		story(3, 5, c0 & 0x4000000);
+		story(3, 6, !(c0 & 0x4000000) && (c0 & 0x1000000));
+		story(3, 7, !(c0 & 0x4000000) && !(c0 & 0x1000000));
+	}
+	if (c0 & 8) {
+		story(3, 8, c0 & 0x20);
+		story(3, 9, !(c0 & 0x20));
+	}
+	if (bc & 0x80000000) {
+		story(3, 10, !(c0 & 2));
+		story(3, 11, c0 & 2);
+	}
+	story(3, 12, c0 & 0x100000);
+	openBoard(kBulletinPanel, kBulletinTree);
+}
+
+void RoomEngine::openBoard(PanelKind kind, int tree) {
 	for (int i = 0; i < 4; i++) {   // each section shows its latest
-		_newsAt[i] = 0;
+		_storyAt[i] = 0;
 		for (int seq = 1; seq < 18; seq++) {
-			if (_news[i] >> seq & 1)
-				_newsAt[i] = seq;
+			if (_stories[i] >> seq & 1)
+				_storyAt[i] = seq;
 		}
 	}
-	_newsSection = -1;
-	_panelKind = kNewsPanel;
+	_section = -1;
+	_panelKind = kind;
 	_panelDone = 0;
-	newMessageTree(kNewsTree);
-	showNews();
+	newMessageTree(tree);
+	showBoard();
 }
 
 /* The contestants in the order they stand after each rite; the numbers are lines (1, 8, n): their names and the words between them. */
@@ -293,63 +356,70 @@ std::string RoomEngine::newsStandings(int stage) const {
 	return text;
 }
 
-void RoomEngine::showNews() {
-	const auto line = [this](int noun, int cond) {
-		return _world->lineText(kNewsTree, 1, 8, noun, cond);
+void RoomEngine::showBoard() {
+	const bool news = _panelKind == kNewsPanel;
+	const Board &board = news ? kNewsBoard : kBulletinBoard;
+	const auto line = [this, news](const BoardLine & l, int seq) {
+		std::string text = _world->lineText(news ? kNewsTree : kBulletinTree, l.noun, 8, l.cond, seq);
+		for (std::string::size_type cr; (cr = text.find('\r')) != std::string::npos;)
+			text.erase(cr, 1);
+		while (!text.empty() && text.back() == '\n')
+			text.pop_back();
+		return text;
 	};
 	_panel = RoomPanel();
-	if (_newsSection < 0) {
-		_panel.title = line(4, 1);
+	if (_section < 0) {
+		_panel.title = line(board.title, 1);
 		for (int i = 0; i < 4; i++) {
 			const int y = 150 + i * 50;
-			_panel.texts.push_back({y, true, line(kNewsNames[i], 1)});
-			if (_newsAt[i])
-				_panel.buttons.push_back({kFirstSection + i, line(kNewsHeadlines[i], _newsAt[i]), 244, y + 6, RoomPanel::kWide});
+			_panel.texts.push_back({y, true, line(board.sections[i].name, 1)});
+			if (_storyAt[i])
+				_panel.buttons.push_back({kFirstSection + i, line(board.sections[i].headline, _storyAt[i]), 244, y + 6, RoomPanel::kWide});
 		}
-		_panel.buttons.push_back({kDone, line(1, 1), 276, 356, RoomPanel::kSmall});
+		_panel.buttons.push_back({kDone, line(board.done, 1), 276, 356, RoomPanel::kSmall});
 		return;
 	}
-	const int s = _newsSection, at = _newsAt[s];
-	std::string story = line(kNewsStories[s], at);
-	std::string::size_type cr;
-	while ((cr = story.find('\r')) != std::string::npos)
-		story.erase(cr, 1);
-	const size_t head = story.find('\n');
-	_panel.title = line(kNewsNames[s], 1);
-	_panel.motto = head == std::string::npos ? story : story.substr(0, head);
-	std::string body = head == std::string::npos ? std::string() : story.substr(head + 1);
-	if (s == 3)
+	const Board::Section &section = board.sections[_section];
+	const int at = _storyAt[_section];
+	std::string body = line(section.story, at);
+	_panel.title = line(section.name, 1);
+	if (board.headed) {
+		const size_t head = body.find('\n');
+		_panel.motto = body.substr(0, head);
+		body.erase(0, head == std::string::npos ? body.size() : head + 1);
+	}
+	if (news && _section == 3)
 		body += newsStandings(at);
 	_panel.texts.push_back({164, false, body});
-	if (_news[s] & ((1u << at) - 2))
-		_panel.buttons.push_back({kPrevious, line(3, 1), 170, 362, RoomPanel::kSmall});
-	_panel.buttons.push_back({kDone, line(1, 1), 276, 362, RoomPanel::kSmall});
-	if (_news[s] >> (at + 1))
-		_panel.buttons.push_back({kNext, line(2, 1), 382, 362, RoomPanel::kSmall});
+	if (_stories[_section] & ((1u << at) - 2))
+		_panel.buttons.push_back({kPrevious, line(board.previous, 1), 170, 362, RoomPanel::kSmall});
+	_panel.buttons.push_back({kDone, line(board.done, 1), 276, 362, RoomPanel::kSmall});
+	if (_stories[_section] >> (at + 1))
+		_panel.buttons.push_back({kNext, line(board.next, 1), 382, 362, RoomPanel::kSmall});
 }
 
-void RoomEngine::newsButton(int id) {
-	if (_newsSection < 0) {
+void RoomEngine::boardButton(int id) {
+	if (_section < 0) {
 		if (id == kDone || id < 0) {
 			closePanel();
 			return;
 		}
 		if (id >= kFirstSection && id < kFirstSection + 4)
-			_newsSection = id - kFirstSection;
+			_section = id - kFirstSection;
 	} else {
-		int &at = _newsAt[_newsSection];
+		int &at = _storyAt[_section];
 		if (id == kDone || id < 0) {
-			_newsSection = -1;
+			_section = -1;
 		} else if (id == kNext || id == kPrevious) {
 			for (int seq = at + (id == kNext ? 1 : -1); seq > 0 && seq < 18; seq += id == kNext ? 1 : -1) {
-				if (_news[_newsSection] >> seq & 1) {
+				if (_stories[_section] >> seq & 1) {
 					at = seq;
 					break;
 				}
 			}
 		}
 	}
-	showNews();
+	showBoard();
 }
 
 void RoomEngine::closePanel() {
@@ -363,13 +433,13 @@ void RoomEngine::closePanel() {
 void RoomEngine::panelButton(int id) {
 	if (_panelKind == kBankPanel)
 		bankButton(id);
-	else if (_panelKind == kNewsPanel)
-		newsButton(id);
+	else if (_panelKind != kNoPanel)
+		boardButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
-	if (_panelKind == kNewsPanel && (key == 27 || key == 13))
-		newsButton(-1);
+	if ((_panelKind == kNewsPanel || _panelKind == kBulletinPanel) && (key == 27 || key == 13))
+		boardButton(-1);
 	if (_panelKind != kBankPanel)
 		return;
 	if (key == 27) {
