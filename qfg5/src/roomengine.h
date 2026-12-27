@@ -19,6 +19,7 @@
 #include "mixer.h"
 #include "music.h"
 #include "options.h"
+#include "roompanel.h"
 #include "roomvm.h"
 #include <map>
 #include <set>
@@ -271,6 +272,14 @@ public:
 	int menuTree() const {
 		return _menuTree;
 	}
+	/// The page the room has open, null when it has none.
+	const RoomPanel *panel() const {
+		return _panelKind ? &_panel : 0;
+	}
+	/// A button of the page was pressed, or a key typed at it (a digit, 8 to rub one out, 13 to confirm, 27 to leave).
+	void panelButton(int id);
+	void panelKey(int key);
+
 	const std::vector<RoomDialogChoice> &choices() const {
 		return _choices;
 	}
@@ -342,6 +351,12 @@ private:
 		bool flat, inside;              ///< flat: only the distance along the floor counts
 	};
 	void checkTriggers();
+	/* the pages (roompanels.cpp) */
+	enum PanelKind { kNoPanel, kBankPanel };
+	void openBank(uint32_t done, int roomTree, int labels);
+	void showBank();
+	void bankButton(int id);
+	void closePanel();
 	uint32_t newTrigger(const uint32_t *a);
 	void heroGesture(const uint32_t *a);
 	struct ScriptObject {
@@ -439,6 +454,11 @@ private:
 	std::vector<Later> _later;
 	std::vector<Sequence> _sequences;
 	std::vector<Trigger> _triggers;
+	RoomPanel _panel;
+	PanelKind _panelKind = kNoPanel;
+	uint32_t _panelDone = 0;             ///< the room's function, called when the page closes
+	int _panelTree = 0, _panelLabels = 0, _panelNumber = 0, _motto = 1;
+	bool _bankDeposit = true, _bankDeposited = false;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
 	uint32_t _shop;                          ///< the one that is open, 0 none

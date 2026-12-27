@@ -8,6 +8,7 @@
 #define QFG5_FRONTEND_H
 
 #include "font.h"
+#include "roompanel.h"
 #include "gfx.h"
 #include "mixer.h"
 #include "movie.h"
@@ -92,7 +93,7 @@ public:
 	enum Slider { kSliderDifficulty, kSliderSpeech, kSliderEffects, kSliderMusic, kSliderDetail, kSliders };
 	/// Its choices between two: the screen (full or a window), how the hero goes by default (walk or run), the compass (shown or not).
 	enum Choice { kChoiceScreen, kChoiceMovement, kChoiceCompass, kChoices };
-	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit };
+	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit, kRoomButton, kRoomKey };
 	/// What a click on the bar asks for.
 	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
 	enum Key { kEscape = 27, kEnter = 13, kErase = 8, kUp = 0x100, kDown, kLeft, kRight };
@@ -122,6 +123,16 @@ public:
 	/// The hero's figures, over the view.
 	void showSheet(const std::vector<uint8_t> &view, const HeroStatus &status);
 	/// The picture of a game under way: the view and the bar below it.
+	/// Put up, or bring up to date, a page a room has opened, over the view (which keeps the line being said).
+	void showRoomPanel(const std::vector<uint8_t> &view, const HeroStatus &status, const RoomPanel &panel);
+	bool showingRoomPanel() const {
+		return _screen == kRoom;
+	}
+	/// What kRoomButton or kRoomKey was about.
+	int roomPress() const {
+		return _roomPress;
+	}
+
 	const std::vector<uint8_t> &composeGame(const std::vector<uint8_t> &view, const HeroStatus &status, bool bordered = false);
 	/// What of the bar, or of a bordered view's frame, is at a point.
 	static BarSpot barAt(int x, int y, bool bordered = false);
@@ -178,7 +189,7 @@ public:
 	void silence();
 
 private:
-	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet, kControls };
+	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet, kControls, kRoom };
 	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm, kAfterGame };
 	struct Button {
 		int id;
@@ -198,6 +209,9 @@ private:
 	void showImport();
 	void showSave();
 	void drawFigures(const HeroStatus &status, int dy);
+	void drawRoomPanel();
+	RoomPanel _room;
+	int _roomPress = 0;
 	void drawBar(const HeroStatus &status);
 	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);
 	void press(int id);

@@ -407,6 +407,21 @@ struct Viewer {
 		front->update(ms);
 		switch (front->result()) {
 		case FrontEnd::kRunning:
+			if (front->showingRoomPanel()) {   // the room goes on behind its page: what is said is heard
+				engine->update(ms);
+				sync();
+				showRoomPanel();
+			}
+			return;
+		case FrontEnd::kRoomButton:
+		case FrontEnd::kRoomKey:
+			if (front->result() == FrontEnd::kRoomButton)
+				engine->panelButton(front->roomPress());
+			else
+				engine->panelKey(front->roomPress());
+			engine->update(0);
+			sync();
+			showRoomPanel();
 			return;
 		case FrontEnd::kNewGame:
 			front->silence();
@@ -439,6 +454,21 @@ struct Viewer {
 		}
 		applySettings();
 		front->resume();
+	}
+
+	/// Put up, bring up to date or take down the page the room has open.
+	void showRoomPanel() {
+		if (!front || (frontActive && !front->showingRoomPanel()))
+			return;
+		if (!engine->panel()) {
+			if (frontActive) {
+				front->resume();
+				frontActive = false;
+			}
+			return;
+		}
+		front->showRoomPanel(shownView(), status(), *engine->panel());
+		frontActive = true;
 	}
 
 	/// The panel of the game under way.
@@ -609,6 +639,11 @@ struct Viewer {
 			engine->update(ms);
 		else
 			game->update(ms);
+		if (engine->panel() && !frontActive) {
+			sync();
+			showRoomPanel();
+			return true;
+		}
 		// in a game (not while looking at one view by script) rooms save it where the original does
 		if (engine->takeAutosave() && showFilms && !onMap && !engine->heroDead())
 			saveGame(kAutoSaveFile);
@@ -1795,6 +1830,8 @@ bool runScript(Viewer &v, const std::string &script) {
 		double deg = 0;
 		if (sscanf(cmd.c_str(), "%15s", word) != 1)
 			continue;
+		if (v.engine->panel() && !v.frontActive)
+			v.showRoomPanel();
 		// the menus: "press x y" clicks, "key escape|enter|up|down|left|right|back", "type text", "wait ms"
 		if (!strcmp(word, "film") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // as a room would play one
 			if (v.front && !v.frontActive && v.front->showFilm(x))

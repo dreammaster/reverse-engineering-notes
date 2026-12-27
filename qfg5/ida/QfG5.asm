@@ -39,7 +39,7 @@ _text           segment para public 'CODE' use32
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_401000      proc near               ; CODE XREF: sub_401BF0+49↓p
+sub_401000      proc near               ; CODE XREF: BankPage_Open+49↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -99,7 +99,7 @@ arg_0           = dword ptr  4
                 jz      short locret_401085
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_401770
+                call    BankPage_OnAction
                 add     esp, 4
 
 locret_401085:                          ; CODE XREF: sub_401070+7↑j
@@ -140,7 +140,7 @@ arg_0           = dword ptr  4
                 test    al, al
                 jz      short loc_4010EF
                 push    ebx
-                call    sub_401240
+                call    BankPage_OnKey
                 add     esp, 4
                 test    al, al
                 jz      short loc_4010DC
@@ -164,7 +164,7 @@ loc_4010EF:                             ; CODE XREF: sub_401090+28↑j
                 cmp     bl, 1Bh
                 jnz     short loc_401111
                 push    15h
-                call    sub_401770
+                call    BankPage_OnAction
                 add     esp, 4
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -201,7 +201,7 @@ loc_401146:                             ; CODE XREF: sub_401090+B2↑j
                 mov     [esp+14h+var_4], esi
                 call    dword ptr [edx+2Ch]
                 push    15h
-                call    sub_401770
+                call    BankPage_OnAction
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -292,8 +292,9 @@ sub_4011F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; digits, backspace and the arrows edit the amount
 
-sub_401240      proc near               ; CODE XREF: sub_401090+38↑p
+BankPage_OnKey  proc near               ; CODE XREF: sub_401090+38↑p
 
 var_30          = byte ptr -30h
 var_20          = dword ptr -20h
@@ -350,7 +351,7 @@ arg_0           = byte ptr  4
                 jmp     ds:jpt_4012EE[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4012F5:                             ; CODE XREF: sub_401240+AE↑j
+loc_4012F5:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF4 ; jumptable 004012EE case 8
                 test    eax, eax
@@ -365,7 +366,7 @@ loc_4012F5:                             ; CODE XREF: sub_401240+AE↑j
                 jmp     loc_401480
 ; ---------------------------------------------------------------------------
 
-loc_401316:                             ; CODE XREF: sub_401240+BC↑j
+loc_401316:                             ; CODE XREF: BankPage_OnKey+BC↑j
                 neg     ebp
                 cmp     eax, ebp
                 jle     short loc_401352
@@ -391,12 +392,12 @@ loc_401316:                             ; CODE XREF: sub_401240+BC↑j
                 jmp     loc_40147E
 ; ---------------------------------------------------------------------------
 
-loc_401352:                             ; CODE XREF: sub_401240+DA↑j
+loc_401352:                             ; CODE XREF: BankPage_OnKey+DA↑j
                 mov     ecx, esi
                 jmp     loc_401480
 ; ---------------------------------------------------------------------------
 
-loc_401359:                             ; CODE XREF: sub_401240+AE↑j
+loc_401359:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF4 ; jumptable 004012EE case 28
                 dec     eax
@@ -410,7 +411,7 @@ loc_401359:                             ; CODE XREF: sub_401240+AE↑j
                 jmp     def_4012EE      ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40137B:                             ; CODE XREF: sub_401240+AE↑j
+loc_40137B:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF4 ; jumptable 004012EE case 29
                 inc     eax
@@ -419,13 +420,13 @@ loc_40137B:                             ; CODE XREF: sub_401240+AE↑j
                 jle     short loc_401394
                 mov     dword_562DF4, 0
 
-loc_401394:                             ; CODE XREF: sub_401240+12A↑j
-                                        ; sub_401240+148↑j
+loc_401394:                             ; CODE XREF: BankPage_OnKey+12A↑j
+                                        ; BankPage_OnKey+148↑j
                 mov     bl, 1
                 jmp     def_4012EE      ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40139B:                             ; CODE XREF: sub_401240+AE↑j
+loc_40139B:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF0 ; jumptable 004012EE case 30
                 test    eax, eax
@@ -445,7 +446,7 @@ loc_40139B:                             ; CODE XREF: sub_401240+AE↑j
                 jmp     def_4012EE      ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_4013CF:                             ; CODE XREF: sub_401240+162↑j
+loc_4013CF:                             ; CODE XREF: BankPage_OnKey+162↑j
                 mov     eax, dword_562DC4
                 mov     ecx, [eax+560h]
                 mov     eax, 66666667h
@@ -459,7 +460,7 @@ loc_4013CF:                             ; CODE XREF: sub_401240+162↑j
                 jmp     def_4012EE      ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_4013F5:                             ; CODE XREF: sub_401240+AE↑j
+loc_4013F5:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF0 ; jumptable 004012EE case 31
                 test    eax, eax
@@ -479,7 +480,7 @@ loc_4013F5:                             ; CODE XREF: sub_401240+AE↑j
                 jmp     short def_4012EE ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_401426:                             ; CODE XREF: sub_401240+1BC↑j
+loc_401426:                             ; CODE XREF: BankPage_OnKey+1BC↑j
                 mov     eax, dword_562DC4
                 mov     ecx, [eax+560h]
                 mov     eax, 99999999h
@@ -493,7 +494,7 @@ loc_401426:                             ; CODE XREF: sub_401240+1BC↑j
                 jmp     short def_4012EE ; jumptable 004012EE default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_401449:                             ; CODE XREF: sub_401240+AE↑j
+loc_401449:                             ; CODE XREF: BankPage_OnKey+AE↑j
                                         ; DATA XREF: .text:jpt_4012EE↓o
                 mov     eax, dword_562DF4 ; jumptable 004012EE cases 48-57
                 test    eax, eax
@@ -503,7 +504,7 @@ loc_401449:                             ; CODE XREF: sub_401240+AE↑j
                 jmp     short loc_401480
 ; ---------------------------------------------------------------------------
 
-loc_40145B:                             ; CODE XREF: sub_401240+210↑j
+loc_40145B:                             ; CODE XREF: BankPage_OnKey+210↑j
                 lea     ecx, ds:0[eax*4]
                 lea     edx, [esp+40h+var_20]
                 sub     edx, ecx
@@ -518,15 +519,15 @@ loc_40145B:                             ; CODE XREF: sub_401240+210↑j
                 imul    ecx, ebp
                 idiv    ebp
 
-loc_40147E:                             ; CODE XREF: sub_401240+10D↑j
+loc_40147E:                             ; CODE XREF: BankPage_OnKey+10D↑j
                 add     ecx, edx
 
-loc_401480:                             ; CODE XREF: sub_401240+D1↑j
-                                        ; sub_401240+114↑j ...
+loc_401480:                             ; CODE XREF: BankPage_OnKey+D1↑j
+                                        ; BankPage_OnKey+114↑j ...
                 sub     ecx, esi
 
-def_4012EE:                             ; CODE XREF: sub_401240+A0↑j
-                                        ; sub_401240+AE↑j ...
+def_4012EE:                             ; CODE XREF: BankPage_OnKey+A0↑j
+                                        ; BankPage_OnKey+AE↑j ...
                 test    ecx, ecx        ; jumptable 004012EE default case, cases 9-27,32-47
                 jz      short loc_40149B
                 lea     eax, [ecx+esi]
@@ -534,11 +535,11 @@ def_4012EE:                             ; CODE XREF: sub_401240+A0↑j
                 jg      short loc_40149B
                 push    eax
                 push    1
-                call    sub_401500
+                call    BankPage_SetAmount
                 add     esp, 8
 
-loc_40149B:                             ; CODE XREF: sub_401240+244↑j
-                                        ; sub_401240+24E↑j
+loc_40149B:                             ; CODE XREF: BankPage_OnKey+244↑j
+                                        ; BankPage_OnKey+24E↑j
                 pop     edi
                 pop     esi
                 mov     al, bl
@@ -546,11 +547,11 @@ loc_40149B:                             ; CODE XREF: sub_401240+244↑j
                 pop     ebx
                 add     esp, 30h
                 retn
-sub_401240      endp
+BankPage_OnKey  endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4012EE      dd offset loc_4012F5    ; DATA XREF: sub_401240+AE↑r
+jpt_4012EE      dd offset loc_4012F5    ; DATA XREF: BankPage_OnKey+AE↑r
                 dd offset loc_401359    ; jump table for switch statement
                 dd offset loc_40137B
                 dd offset loc_40139B
@@ -558,7 +559,7 @@ jpt_4012EE      dd offset loc_4012F5    ; DATA XREF: sub_401240+AE↑r
                 dd offset loc_401449
                 dd offset def_4012EE
 byte_4014C4     db      0,     6,     6,     6
-                                        ; DATA XREF: sub_401240+A8↑r
+                                        ; DATA XREF: BankPage_OnKey+A8↑r
                 db      6,     6,     6,     6 ; indirect table for switch statement
                 db      6,     6,     6,     6
                 db      6,     6,     6,     6
@@ -575,9 +576,10 @@ byte_4014C4     db      0,     6,     6,     6
 
 ; =============== S U B R O U T I N E =======================================
 
+; (absolute, value or change): clamps the amount to what can be moved
 
-sub_401500      proc near               ; CODE XREF: sub_401240+253↑p
-                                        ; sub_401770+10A↓p ...
+BankPage_SetAmount proc near            ; CODE XREF: BankPage_OnKey+253↑p
+                                        ; BankPage_OnAction+10A↓p ...
 
 var_4C          = dword ptr -4Ch
 var_48          = dword ptr -48h
@@ -614,7 +616,7 @@ arg_4           = dword ptr  8
                 jmp     short loc_401567
 ; ---------------------------------------------------------------------------
 
-loc_401532:                             ; CODE XREF: sub_401500+2A↑j
+loc_401532:                             ; CODE XREF: BankPage_SetAmount+2A↑j
                 mov     ecx, dword_562DC4
                 lea     eax, [esp+5Ch+var_2C]
                 push    eax
@@ -630,7 +632,7 @@ loc_401532:                             ; CODE XREF: sub_401500+2A↑j
                 call    dword ptr [edx+174h]
                 add     eax, [esp+5Ch+arg_4]
 
-loc_401567:                             ; CODE XREF: sub_401500+30↑j
+loc_401567:                             ; CODE XREF: BankPage_SetAmount+30↑j
                 mov     ecx, dword_562E04
                 mov     dword_562DE8, eax
                 mov     edx, [ecx]
@@ -652,7 +654,7 @@ loc_401567:                             ; CODE XREF: sub_401500+30↑j
                 jmp     short loc_4015CB
 ; ---------------------------------------------------------------------------
 
-loc_4015AC:                             ; CODE XREF: sub_401500+89↑j
+loc_4015AC:                             ; CODE XREF: BankPage_SetAmount+89↑j
                 mov     eax, dword_562DDC
                 mov     ecx, dword_562DE8
                 cmp     ecx, eax
@@ -662,8 +664,8 @@ loc_4015AC:                             ; CODE XREF: sub_401500+89↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+3Ch]
 
-loc_4015CB:                             ; CODE XREF: sub_401500+98↑j
-                                        ; sub_401500+AA↑j ...
+loc_4015CB:                             ; CODE XREF: BankPage_SetAmount+98↑j
+                                        ; BankPage_SetAmount+AA↑j ...
                 mov     eax, dword_562DE8
                 test    eax, eax
                 jg      short loc_4015E9
@@ -672,7 +674,7 @@ loc_4015CB:                             ; CODE XREF: sub_401500+98↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_4015E9:                             ; CODE XREF: sub_401500+D2↑j
+loc_4015E9:                             ; CODE XREF: BankPage_SetAmount+D2↑j
                 mov     ecx, dword_562DC4
                 lea     edx, [esp+5Ch+var_2C]
                 push    edx
@@ -684,7 +686,7 @@ loc_4015E9:                             ; CODE XREF: sub_401500+D2↑j
                 jnz     short loc_40160F
                 mov     [esp+5Ch+var_2C], 0
 
-loc_40160F:                             ; CODE XREF: sub_401500+108↑j
+loc_40160F:                             ; CODE XREF: BankPage_SetAmount+108↑j
                 mov     ecx, dword_562DC4
                 lea     edx, [esp+5Ch+var_2C]
                 push    2
@@ -749,7 +751,7 @@ loc_40160F:                             ; CODE XREF: sub_401500+108↑j
                 push    0
                 call    dword ptr [edx+20h]
 
-loc_4016E1:                             ; CODE XREF: sub_401500+1D8↑j
+loc_4016E1:                             ; CODE XREF: BankPage_SetAmount+1D8↑j
                 test    edi, edi
                 mov     [esi], edi
                 jz      short loc_4016F0
@@ -758,7 +760,7 @@ loc_4016E1:                             ; CODE XREF: sub_401500+1D8↑j
                 mov     ecx, edi
                 call    dword ptr [eax+20h]
 
-loc_4016F0:                             ; CODE XREF: sub_401500+1E5↑j
+loc_4016F0:                             ; CODE XREF: BankPage_SetAmount+1E5↑j
                 mov     ecx, dword_562DC4
                 lea     eax, [esp+5Ch+var_2C]
                 push    eax
@@ -771,20 +773,20 @@ loc_4016F0:                             ; CODE XREF: sub_401500+1E5↑j
                 mov     ecx, eax
                 mov     dword_562DF4, ecx
 
-loc_401717:                             ; CODE XREF: sub_401500+20D↑j
+loc_401717:                             ; CODE XREF: BankPage_SetAmount+20D↑j
                 test    ecx, ecx
                 jge     short loc_40172F
                 neg     ecx
                 mov     esi, ecx
 
-loc_40171F:                             ; CODE XREF: sub_401500+22D↓j
+loc_40171F:                             ; CODE XREF: BankPage_SetAmount+22D↓j
                 mov     ecx, dword_562DF8
                 push    1Ch
                 call    sub_4676C0
                 dec     esi
                 jnz     short loc_40171F
 
-loc_40172F:                             ; CODE XREF: sub_401500+219↑j
+loc_40172F:                             ; CODE XREF: BankPage_SetAmount+219↑j
                 mov     eax, dword_562DE8
                 mov     ecx, dword_562DC0
                 test    eax, eax
@@ -801,7 +803,7 @@ loc_40172F:                             ; CODE XREF: sub_401500+219↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_401756:                             ; CODE XREF: sub_401500+23C↑j
+loc_401756:                             ; CODE XREF: BankPage_SetAmount+23C↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+38h]
                 mov     ecx, [esp+5Ch+var_C]
@@ -813,15 +815,16 @@ loc_401756:                             ; CODE XREF: sub_401500+23C↑j
                 add     esp, 4Ch
                 retn
 ; } // starts at 401500
-sub_401500      endp
+BankPage_SetAmount endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; Deposit, Withdraw, OK, leave and the entry fee
 
-sub_401770      proc near               ; CODE XREF: sub_401070+D↑p
+BankPage_OnAction proc near             ; CODE XREF: sub_401070+D↑p
                                         ; sub_401090+66↑p ...
 
 arg_0           = dword ptr  4
@@ -836,7 +839,7 @@ arg_0           = dword ptr  4
                 jmp     ds:jpt_401789[ecx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_401790:                             ; CODE XREF: sub_401770+19↑j
+loc_401790:                             ; CODE XREF: BankPage_OnAction+19↑j
                                         ; DATA XREF: .text:jpt_401789↓o
                 mov     ecx, dword_562DC4 ; jumptable 00401789 case 7
                 mov     edx, [ecx]
@@ -858,7 +861,7 @@ loc_401790:                             ; CODE XREF: sub_401770+19↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4017CE:                             ; CODE XREF: sub_401770+43↑j
+loc_4017CE:                             ; CODE XREF: BankPage_OnAction+43↑j
                 cmp     eax, 3E8h
                 jle     short loc_4017E2
                 mov     eax, [ecx]
@@ -868,7 +871,7 @@ loc_4017CE:                             ; CODE XREF: sub_401770+43↑j
                 jmp     short loc_401816
 ; ---------------------------------------------------------------------------
 
-loc_4017E2:                             ; CODE XREF: sub_401770+63↑j
+loc_4017E2:                             ; CODE XREF: BankPage_OnAction+63↑j
                 cmp     edx, 3E8h
                 jle     short loc_4017F8
                 add     edx, 0FFFFFC18h
@@ -876,7 +879,7 @@ loc_4017E2:                             ; CODE XREF: sub_401770+63↑j
                 jmp     short loc_40181C
 ; ---------------------------------------------------------------------------
 
-loc_4017F8:                             ; CODE XREF: sub_401770+78↑j
+loc_4017F8:                             ; CODE XREF: BankPage_OnAction+78↑j
                 mov     dword ptr [ecx+560h], 0
                 mov     ecx, dword_562DC4
                 mov     esi, 3E8h
@@ -886,10 +889,10 @@ loc_4017F8:                             ; CODE XREF: sub_401770+78↑j
                 push    1
                 push    esi
 
-loc_401816:                             ; CODE XREF: sub_401770+70↑j
+loc_401816:                             ; CODE XREF: BankPage_OnAction+70↑j
                 call    dword ptr [eax+1D8h]
 
-loc_40181C:                             ; CODE XREF: sub_401770+86↑j
+loc_40181C:                             ; CODE XREF: BankPage_OnAction+86↑j
                 mov     ecx, dword_562DC4
                 mov     edx, [ecx]
                 call    dword ptr [edx+1DCh]
@@ -911,23 +914,23 @@ loc_40181C:                             ; CODE XREF: sub_401770+86↑j
                 jnz     short loc_40186A
                 mov     eax, dword_562DDC
 
-loc_40186A:                             ; CODE XREF: sub_401770+F3↑j
+loc_40186A:                             ; CODE XREF: BankPage_OnAction+F3↑j
                 cmp     dword_562DE8, eax
                 jle     short loc_401882
                 push    eax
                 push    1
                 mov     dword_562DE8, eax
-                call    sub_401500
+                call    BankPage_SetAmount
                 add     esp, 8
 
-loc_401882:                             ; CODE XREF: sub_401770+100↑j
+loc_401882:                             ; CODE XREF: BankPage_OnAction+100↑j
                 mov     eax, dword_562DC4
                 push    186h
                 mov     ecx, [eax+80h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+98h]
                 push    1
-                call    sub_401B60
+                call    BankPage_ShowFee
                 mov     ecx, dword_562DC4
                 add     esp, 4
                 mov     edx, dword_562DE4
@@ -946,7 +949,7 @@ loc_401882:                             ; CODE XREF: sub_401770+100↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4018CB:                             ; CODE XREF: sub_401770+19↑j
+loc_4018CB:                             ; CODE XREF: BankPage_OnAction+19↑j
                                         ; DATA XREF: .text:jpt_401789↓o
                 mov     ecx, dword_562DC4 ; jumptable 00401789 case 21
                 mov     eax, [ecx]
@@ -976,8 +979,8 @@ loc_4018CB:                             ; CODE XREF: sub_401770+19↑j
                 push    eax
                 call    dword ptr [edx+134h]
 
-loc_401927:                             ; CODE XREF: sub_401770+17D↑j
-                                        ; sub_401770+187↑j ...
+loc_401927:                             ; CODE XREF: BankPage_OnAction+17D↑j
+                                        ; BankPage_OnAction+187↑j ...
                 mov     ecx, dword_562DF8
                 push    0
                 push    0
@@ -991,7 +994,7 @@ loc_401927:                             ; CODE XREF: sub_401770+17D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40194B:                             ; CODE XREF: sub_401770+19↑j
+loc_40194B:                             ; CODE XREF: BankPage_OnAction+19↑j
                                         ; DATA XREF: .text:jpt_401789↓o
                 mov     ecx, dword_562DC8 ; jumptable 00401789 case 18
                 push    1
@@ -1015,7 +1018,7 @@ loc_40194B:                             ; CODE XREF: sub_401770+19↑j
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_401992:                             ; CODE XREF: sub_401770+22C↓j
+loc_401992:                             ; CODE XREF: BankPage_OnAction+22C↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -1024,7 +1027,7 @@ loc_401992:                             ; CODE XREF: sub_401770+22C↓j
                 jnz     short loc_401992
                 push    eax
                 push    eax
-                call    sub_401500
+                call    BankPage_SetAmount
                 mov     ecx, dword_562DF8
                 add     esp, 8
                 mov     edx, [ecx]
@@ -1033,7 +1036,7 @@ loc_401992:                             ; CODE XREF: sub_401770+22C↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4019B5:                             ; CODE XREF: sub_401770+19↑j
+loc_4019B5:                             ; CODE XREF: BankPage_OnAction+19↑j
                                         ; DATA XREF: .text:jpt_401789↓o
                 mov     ecx, dword_562DC8 ; jumptable 00401789 case 19
                 push    0
@@ -1057,7 +1060,7 @@ loc_4019B5:                             ; CODE XREF: sub_401770+19↑j
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_4019FC:                             ; CODE XREF: sub_401770+296↓j
+loc_4019FC:                             ; CODE XREF: BankPage_OnAction+296↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -1066,7 +1069,7 @@ loc_4019FC:                             ; CODE XREF: sub_401770+296↓j
                 jnz     short loc_4019FC
                 push    eax
                 push    eax
-                call    sub_401500
+                call    BankPage_SetAmount
                 mov     ecx, dword_562DF8
                 add     esp, 8
                 mov     edx, [ecx]
@@ -1075,11 +1078,11 @@ loc_4019FC:                             ; CODE XREF: sub_401770+296↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_401A1F:                             ; CODE XREF: sub_401770+19↑j
+loc_401A1F:                             ; CODE XREF: BankPage_OnAction+19↑j
                                         ; DATA XREF: .text:jpt_401789↓o
                 push    0               ; jumptable 00401789 case 20
                 push    0
-                call    sub_401500
+                call    BankPage_SetAmount
                 mov     eax, dword_562DF0
                 mov     ecx, dword_562DC4
                 add     esp, 8
@@ -1108,7 +1111,7 @@ loc_401A1F:                             ; CODE XREF: sub_401770+19↑j
                 jmp     short loc_401AC7
 ; ---------------------------------------------------------------------------
 
-loc_401A86:                             ; CODE XREF: sub_401770+2D2↑j
+loc_401A86:                             ; CODE XREF: BankPage_OnAction+2D2↑j
                 mov     eax, dword_562DE8
                 mov     edx, [ecx]
                 push    1
@@ -1130,7 +1133,7 @@ loc_401A86:                             ; CODE XREF: sub_401770+2D2↑j
                 push    2Fh ; '/'
                 mov     edx, [ecx]
 
-loc_401AC7:                             ; CODE XREF: sub_401770+314↑j
+loc_401AC7:                             ; CODE XREF: BankPage_OnAction+314↑j
                 mov     eax, dword_562DE4
                 push    8
                 push    1
@@ -1153,29 +1156,29 @@ loc_401AC7:                             ; CODE XREF: sub_401770+314↑j
                 call    dword ptr [edx+8]
                 push    0
                 push    1
-                call    sub_401500
+                call    BankPage_SetAmount
                 mov     ecx, dword_562DF8
                 add     esp, 8
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
 
-def_401789:                             ; CODE XREF: sub_401770+B↑j
-                                        ; sub_401770+19↑j
+def_401789:                             ; CODE XREF: BankPage_OnAction+B↑j
+                                        ; BankPage_OnAction+19↑j
                                         ; DATA XREF: ...
                 pop     esi             ; jumptable 00401789 default case, cases 8-17
                 retn
-sub_401770      endp
+BankPage_OnAction endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_401789      dd offset loc_401790    ; DATA XREF: sub_401770+19↑r
+jpt_401789      dd offset loc_401790    ; DATA XREF: BankPage_OnAction+19↑r
                 dd offset loc_40194B    ; jump table for switch statement
                 dd offset loc_4019B5
                 dd offset loc_401A1F
                 dd offset loc_4018CB
                 dd offset def_401789
 byte_401B44     db      0,     5,     5,     5
-                                        ; DATA XREF: sub_401770+13↑r
+                                        ; DATA XREF: BankPage_OnAction+13↑r
                 db      5,     5,     5,     5 ; indirect table for switch statement
                 db      5,     5,     5,     1
                 db      2,     3,     4
@@ -1183,9 +1186,10 @@ byte_401B44     db      0,     5,     5,     5
 
 ; =============== S U B R O U T I N E =======================================
 
+; the fee button or the line saying the hero has entered, by flag 390
 
-sub_401B60      proc near               ; CODE XREF: sub_401770+12C↑p
-                                        ; sub_401BF0+57F↓p
+BankPage_ShowFee proc near              ; CODE XREF: BankPage_OnAction+12C↑p
+                                        ; BankPage_Open+57F↓p
 
 arg_0           = byte ptr  4
 
@@ -1207,7 +1211,7 @@ arg_0           = byte ptr  4
                 jmp     short loc_401BD6
 ; ---------------------------------------------------------------------------
 
-loc_401BA3:                             ; CODE XREF: sub_401B60+C↑j
+loc_401BA3:                             ; CODE XREF: BankPage_ShowFee+C↑j
                 mov     ecx, dword_562DD4
                 mov     eax, 1
                 mov     [ecx+18h], eax
@@ -1221,7 +1225,7 @@ loc_401BA3:                             ; CODE XREF: sub_401B60+C↑j
                 mov     eax, dword_562E18
                 mov     [eax+18h], ecx
 
-loc_401BD6:                             ; CODE XREF: sub_401B60+41↑j
+loc_401BD6:                             ; CODE XREF: BankPage_ShowFee+41↑j
                 cmp     [esp+arg_0], cl
                 jz      short locret_401BE7
                 mov     ecx, dword_562DF8
@@ -1229,17 +1233,18 @@ loc_401BD6:                             ; CODE XREF: sub_401B60+41↑j
                 jmp     dword ptr [edx+14h]
 ; ---------------------------------------------------------------------------
 
-locret_401BE7:                          ; CODE XREF: sub_401B60+7A↑j
+locret_401BE7:                          ; CODE XREF: BankPage_ShowFee+7A↑j
                 retn
-sub_401B60      endp
+BankPage_ShowFee endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x25C(done, room tree, label tree): the bank page (docs/panels.md)
 
-sub_401BF0      proc near               ; CODE XREF: QGGame_v25C_Impl+F↓p
+BankPage_Open   proc near               ; CODE XREF: QGGame_v25C_Impl+F↓p
 
 var_34          = dword ptr -34h
 var_30          = dword ptr -30h
@@ -1287,10 +1292,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_401C42
 ; ---------------------------------------------------------------------------
 
-loc_401C40:                             ; CODE XREF: sub_401BF0+45↑j
+loc_401C40:                             ; CODE XREF: BankPage_Open+45↑j
                 xor     eax, eax
 
-loc_401C42:                             ; CODE XREF: sub_401BF0+4E↑j
+loc_401C42:                             ; CODE XREF: BankPage_Open+4E↑j
                 mov     ecx, [esp+44h+arg_0]
                 mov     dword_562DF8, eax
                 mov     [eax+44h], ecx
@@ -1593,7 +1598,7 @@ loc_401C42:                             ; CODE XREF: sub_401BF0+4E↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
                 push    0
-                call    sub_401B60
+                call    BankPage_ShowFee
                 add     esp, 4
                 mov     [esp+44h+var_34], 104h
                 mov     [esp+44h+var_30], 115h
@@ -2042,7 +2047,7 @@ loc_401C42:                             ; CODE XREF: sub_401BF0+4E↑j
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_40294F:                             ; CODE XREF: sub_401BF0+D69↓j
+loc_40294F:                             ; CODE XREF: BankPage_Open+D69↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -2052,7 +2057,7 @@ loc_40294F:                             ; CODE XREF: sub_401BF0+D69↓j
                 jmp     short loc_4029AD
 ; ---------------------------------------------------------------------------
 
-loc_40295D:                             ; CODE XREF: sub_401BF0+D19↑j
+loc_40295D:                             ; CODE XREF: BankPage_Open+D19↑j
                 mov     ecx, dword_562DCC
                 push    1
                 mov     dword_562DF0, 0
@@ -2073,7 +2078,7 @@ loc_40295D:                             ; CODE XREF: sub_401BF0+D19↑j
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_4029A1:                             ; CODE XREF: sub_401BF0+DBB↓j
+loc_4029A1:                             ; CODE XREF: BankPage_Open+DBB↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -2081,12 +2086,12 @@ loc_4029A1:                             ; CODE XREF: sub_401BF0+DBB↓j
                 mov     [ecx], al
                 jnz     short loc_4029A1
 
-loc_4029AD:                             ; CODE XREF: sub_401BF0+D6B↑j
+loc_4029AD:                             ; CODE XREF: BankPage_Open+D6B↑j
                 mov     edx, dword_562DE8
                 mov     dword_562E20, 0
                 push    edx
                 push    1
-                call    sub_401500
+                call    BankPage_SetAmount
                 mov     ecx, dword_562DC4
                 mov     edx, dword_562DF8
                 add     esp, 8
@@ -2102,12 +2107,12 @@ loc_4029AD:                             ; CODE XREF: sub_401BF0+D6B↑j
                 add     esp, 34h
                 retn
 ; } // starts at 401BF0
-sub_401BF0      endp
+BankPage_Open   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_4029F0:                             ; DATA XREF: sub_401BF0+755↑o
+loc_4029F0:                             ; DATA XREF: BankPage_Open+755↑o
                 mov     eax, dword_562DF0
                 test    eax, eax
                 jz      short loc_402A1F
@@ -2146,7 +2151,7 @@ loc_402A3F:                             ; CODE XREF: .text:00402A1D↑j
 loc_402A4E:                             ; CODE XREF: .text:00402A4A↑j
                 push    edx
                 push    0
-                call    sub_401500
+                call    BankPage_SetAmount
                 add     esp, 8
                 retn
 ; ---------------------------------------------------------------------------
@@ -10166,7 +10171,7 @@ sub_407D50      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_407D70      proc near               ; CODE XREF: sub_401BF0+F2B74↓p
+sub_407D70      proc near               ; CODE XREF: BankPage_Open+F2B74↓p
                                         ; sub_4050D0+EF8F4↓p ...
 
 arg_0           = dword ptr  4
@@ -161870,7 +161875,7 @@ sub_467640      endp
 
 
 sub_4676C0      proc near               ; CODE XREF: sub_401090+47↑p
-                                        ; sub_401500+227↑p ...
+                                        ; BankPage_SetAmount+227↑p ...
 
 arg_0           = dword ptr  4
 
@@ -178945,7 +178950,7 @@ sub_4735F0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_473650      proc near               ; CODE XREF: sub_401770+1D4↑p
+sub_473650      proc near               ; CODE XREF: BankPage_OnAction+1D4↑p
                                         ; sub_404AF0+E4↑p ...
 
 arg_0           = dword ptr  4
@@ -200226,7 +200231,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 push    ecx
                 push    edx
-                call    sub_401BF0
+                call    BankPage_Open
                 add     esp, 0Ch
                 retn    0Ch
 QGGame_v25C_Impl endp
@@ -203072,7 +203077,7 @@ sub_481800      endp
 
 ; Heap_Alloc(heap, size)
 
-Heap_Alloc      proc near               ; CODE XREF: sub_401BF0+2D↑p
+Heap_Alloc      proc near               ; CODE XREF: BankPage_Open+2D↑p
                                         ; sub_4050D0+65↑p ...
 
 pExceptionObject= dword ptr -8
@@ -369853,7 +369858,7 @@ $ReturnPoint$12098:                     ; DATA XREF: _UnwindNestedFrames(EHRegis
 
 ; int __cdecl __CxxFrameHandler(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *)
 ___CxxFrameHandler proc near            ; CODE XREF: sub_401090+F36AB↓j
-                                        ; sub_401500+F3255↓j ...
+                                        ; BankPage_SetAmount+F3255↓j ...
 
 var_4           = dword ptr -4
 ExceptionRecord = dword ptr  8
@@ -388540,7 +388545,7 @@ SEH_401090:                             ; DATA XREF: sub_401090+8↑o
 ; } // starts at 4F4720
 ; END OF FUNCTION CHUNK FOR sub_401090
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_401500
+; START OF FUNCTION CHUNK FOR BankPage_SetAmount
 
 loc_4F4740:                             ; DATA XREF: .rdata:stru_5116F8↓o
 ; __unwind { // SEH_401500              ; void *
@@ -388553,14 +388558,14 @@ loc_4F4748:                             ; DATA XREF: .rdata:00511700↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_401500:                             ; DATA XREF: sub_401500+2↑o
+SEH_401500:                             ; DATA XREF: BankPage_SetAmount+2↑o
                 mov     eax, offset stru_5116D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4740
-; END OF FUNCTION CHUNK FOR sub_401500
+; END OF FUNCTION CHUNK FOR BankPage_SetAmount
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_401BF0
+; START OF FUNCTION CHUNK FOR BankPage_Open
 
 loc_4F4760:                             ; DATA XREF: .rdata:stru_511728↓o
 ; __unwind { // SEH_401BF0
@@ -388781,11 +388786,11 @@ loc_4F48B3:                             ; DATA XREF: .rdata:00511878↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_401BF0:                             ; DATA XREF: sub_401BF0+2↑o
+SEH_401BF0:                             ; DATA XREF: BankPage_Open+2↑o
                 mov     eax, offset stru_511708
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4760
-; END OF FUNCTION CHUNK FOR sub_401BF0
+; END OF FUNCTION CHUNK FOR BankPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_402A70
@@ -435766,13 +435771,13 @@ stru_5116C8     UnwindMapEntry <-1, offset loc_4F4720>
                                         ; DATA XREF: .rdata:stru_5116A8↑o
                 UnwindMapEntry <-1, offset loc_4F472B>
 stru_5116D8     FuncInfoV1 <19930520h, 2, offset stru_5116F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_401500:SEH_401500↑o
+                                        ; DATA XREF: BankPage_SetAmount:SEH_401500↑o
                 align 8
 stru_5116F8     UnwindMapEntry <-1, offset loc_4F4740>
                                         ; DATA XREF: .rdata:stru_5116D8↑o
                 UnwindMapEntry <0, offset loc_4F4748>
 stru_511708     FuncInfoV1 <19930520h, 43, offset stru_511728, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_401BF0:SEH_401BF0↑o
+                                        ; DATA XREF: BankPage_Open:SEH_401BF0↑o
                 align 8
 stru_511728     UnwindMapEntry <-1, offset loc_4F4760>
                                         ; DATA XREF: .rdata:stru_511708↑o
@@ -451061,7 +451066,7 @@ dword_53FB04    dd 0FFFFFFFCh, 0        ; DATA XREF: .data:00556C08↓o
 dword_53FBBC    dd 0FFFFFFFCh, 53FBA8h, 18h dup(0)
                                         ; DATA XREF: .data:00556D78↓o
                 dd 0FFFFFFFCh
-dword_53FC28    dd 20h, 0               ; DATA XREF: sub_401500+12B↑o
+dword_53FC28    dd 20h, 0               ; DATA XREF: BankPage_SetAmount+12B↑o
                                         ; sub_40C640+98↑o ...
 dword_53FC30    dd 5                    ; DATA XREF: sub_402A70+71↑r
                                         ; sub_403EC0:loc_40412C↑r ...
@@ -459899,57 +459904,57 @@ dword_562C58    dd 0CCCDCCCDh, 0CCCCCCCCh, 3FFBCCCCh, 0D70A3D71h, 0A3D70A3h
                 dd 0A404598Fh, 7DC2DEC0h, 1EC6E8FBh, 5A88E79Eh, 0BF3C9157h
                 dd 18228350h, 62654B4Eh, 0AF8F83FDh, 117D9406h, 9FDE2DE4h
                 dd 4C8D2CEh, 0AD8A6DDh, 3 dup(0)
-dword_562DC0    dd 0                    ; DATA XREF: sub_401500+234↑r
-                                        ; sub_401770+212↑r ...
-dword_562DC4    dd 0                    ; DATA XREF: sub_401240+3↑r
-                                        ; sub_401240+69↑r ...
-dword_562DC8    dd 0                    ; DATA XREF: sub_401770:loc_40194B↑r
-                                        ; sub_401770:loc_4019B5↑r ...
-dword_562DCC    dd 0                    ; DATA XREF: sub_401770+1F2↑r
-                                        ; sub_401770+25C↑r ...
-dword_562DD0    dd 0                    ; DATA XREF: sub_401770+BA↑r
-                                        ; sub_401770+375↑r ...
-dword_562DD4    dd 0                    ; DATA XREF: sub_401B60+E↑r
-                                        ; sub_401B60:loc_401BA3↑r ...
+dword_562DC0    dd 0                    ; DATA XREF: BankPage_SetAmount+234↑r
+                                        ; BankPage_OnAction+212↑r ...
+dword_562DC4    dd 0                    ; DATA XREF: BankPage_OnKey+3↑r
+                                        ; BankPage_OnKey+69↑r ...
+dword_562DC8    dd 0                    ; DATA XREF: BankPage_OnAction:loc_40194B↑r
+                                        ; BankPage_OnAction:loc_4019B5↑r ...
+dword_562DCC    dd 0                    ; DATA XREF: BankPage_OnAction+1F2↑r
+                                        ; BankPage_OnAction+25C↑r ...
+dword_562DD0    dd 0                    ; DATA XREF: BankPage_OnAction+BA↑r
+                                        ; BankPage_OnAction+375↑r ...
+dword_562DD4    dd 0                    ; DATA XREF: BankPage_ShowFee+E↑r
+                                        ; BankPage_ShowFee:loc_401BA3↑r ...
 dword_562DD8    dd 0                    ; DATA XREF: sub_401090+1D↑r
-                                        ; sub_401240+14↑r ...
-dword_562DDC    dd 0                    ; DATA XREF: sub_401500:loc_4015AC↑r
-                                        ; sub_401770+DF↑w ...
-dword_562DE0    dd 0                    ; DATA XREF: sub_401BF0+81↑w
-                                        ; sub_401BF0+2DD↑r ...
-dword_562DE4    dd 0                    ; DATA XREF: sub_401770+13A↑r
-                                        ; sub_401770+199↑r ...
-dword_562DE8    dd 0                    ; DATA XREF: sub_401500+6D↑w
-                                        ; sub_401500+90↑r ...
-dword_562DEC    dd 0                    ; DATA XREF: sub_401770+45↑r
-                                        ; sub_401770+1FF↑r ...
-dword_562DF0    dd 0                    ; DATA XREF: sub_401240:loc_40139B↑r
-                                        ; sub_401240:loc_4013F5↑r ...
-dword_562DF4    dd 0                    ; DATA XREF: sub_401240:loc_4012F5↑r
-                                        ; sub_401240:loc_401359↑r ...
-dword_562DF8    dd 0                    ; DATA XREF: sub_401500+1C4↑r
-                                        ; sub_401500:loc_40171F↑r ...
-dword_562DFC    dd 0                    ; DATA XREF: sub_401B60+19↑r
-                                        ; sub_401B60+51↑r ...
-dword_562E00    dd ?                    ; DATA XREF: sub_401B60+21↑r
-                                        ; sub_401B60+5A↑r ...
-dword_562E04    dd ?                    ; DATA XREF: sub_401500:loc_401567↑r
-                                        ; sub_401500+D4↑r ...
-dword_562E08    dd ?                    ; DATA XREF: sub_401500+77↑r
-                                        ; sub_401500+9A↑r ...
-dword_562E0C    dd ?                    ; DATA XREF: sub_401500+126↑r
-                                        ; sub_401500+17C↑r ...
-dword_562E10    dd ?                    ; DATA XREF: sub_401770+D0↑r
-                                        ; sub_401770+38B↑r ...
-dword_562E14    dd ?                    ; DATA XREF: sub_401BF0+CFE↑w
-dword_562E18    dd ?                    ; DATA XREF: sub_401B60+38↑r
-                                        ; sub_401B60+6E↑r ...
-dword_562E1C    dd ?                    ; DATA XREF: sub_401B60+2F↑r
-                                        ; sub_401B60+63↑r ...
-dword_562E20    dd ?                    ; DATA XREF: sub_401770+16F↑r
-                                        ; sub_401770+2C6↑w ...
-dword_562E24    dd ?                    ; DATA XREF: sub_401500+8B↑r
-                                        ; sub_401770+C1↑w ...
+                                        ; BankPage_OnKey+14↑r ...
+dword_562DDC    dd 0                    ; DATA XREF: BankPage_SetAmount:loc_4015AC↑r
+                                        ; BankPage_OnAction+DF↑w ...
+dword_562DE0    dd 0                    ; DATA XREF: BankPage_Open+81↑w
+                                        ; BankPage_Open+2DD↑r ...
+dword_562DE4    dd 0                    ; DATA XREF: BankPage_OnAction+13A↑r
+                                        ; BankPage_OnAction+199↑r ...
+dword_562DE8    dd 0                    ; DATA XREF: BankPage_SetAmount+6D↑w
+                                        ; BankPage_SetAmount+90↑r ...
+dword_562DEC    dd 0                    ; DATA XREF: BankPage_OnAction+45↑r
+                                        ; BankPage_OnAction+1FF↑r ...
+dword_562DF0    dd 0                    ; DATA XREF: BankPage_OnKey:loc_40139B↑r
+                                        ; BankPage_OnKey:loc_4013F5↑r ...
+dword_562DF4    dd 0                    ; DATA XREF: BankPage_OnKey:loc_4012F5↑r
+                                        ; BankPage_OnKey:loc_401359↑r ...
+dword_562DF8    dd 0                    ; DATA XREF: BankPage_SetAmount+1C4↑r
+                                        ; BankPage_SetAmount:loc_40171F↑r ...
+dword_562DFC    dd 0                    ; DATA XREF: BankPage_ShowFee+19↑r
+                                        ; BankPage_ShowFee+51↑r ...
+dword_562E00    dd ?                    ; DATA XREF: BankPage_ShowFee+21↑r
+                                        ; BankPage_ShowFee+5A↑r ...
+dword_562E04    dd ?                    ; DATA XREF: BankPage_SetAmount:loc_401567↑r
+                                        ; BankPage_SetAmount+D4↑r ...
+dword_562E08    dd ?                    ; DATA XREF: BankPage_SetAmount+77↑r
+                                        ; BankPage_SetAmount+9A↑r ...
+dword_562E0C    dd ?                    ; DATA XREF: BankPage_SetAmount+126↑r
+                                        ; BankPage_SetAmount+17C↑r ...
+dword_562E10    dd ?                    ; DATA XREF: BankPage_OnAction+D0↑r
+                                        ; BankPage_OnAction+38B↑r ...
+dword_562E14    dd ?                    ; DATA XREF: BankPage_Open+CFE↑w
+dword_562E18    dd ?                    ; DATA XREF: BankPage_ShowFee+38↑r
+                                        ; BankPage_ShowFee+6E↑r ...
+dword_562E1C    dd ?                    ; DATA XREF: BankPage_ShowFee+2F↑r
+                                        ; BankPage_ShowFee+63↑r ...
+dword_562E20    dd ?                    ; DATA XREF: BankPage_OnAction+16F↑r
+                                        ; BankPage_OnAction+2C6↑w ...
+dword_562E24    dd ?                    ; DATA XREF: BankPage_SetAmount+8B↑r
+                                        ; BankPage_OnAction+C1↑w ...
 dword_562E28    dd ?                    ; DATA XREF: sub_4030F0:loc_40324C↑r
                                         ; sub_403280+11D↑r ...
 dword_562E2C    dd ?                    ; DATA XREF: sub_4030F0+9E↑r
@@ -461495,7 +461500,7 @@ dword_567038    dd ?                    ; DATA XREF: sub_46FF20+32D↑w
 dword_56703C    dd ?                    ; DATA XREF: sub_46FF20+337↑w
 dword_567040    dd ?                    ; DATA XREF: sub_46FF20+341↑w
 dword_567044    dd ?                    ; DATA XREF: sub_46FF20+34B↑w
-g_heap_QGPage   dd 8 dup(?)             ; DATA XREF: sub_401BF0+23↑o
+g_heap_QGPage   dd 8 dup(?)             ; DATA XREF: BankPage_Open+23↑o
                                         ; sub_4050D0+5B↑o ...
                                         ; Class heap
 g_heap_QGElement dd 8 dup(?)            ; DATA XREF: sub_407070+93↑o
@@ -461717,7 +461722,7 @@ byte_567390     db ?                    ; DATA XREF: sub_46FF20+E↑r
                                         ; sub_46FF20+3F↑w ...
                 align 4
 g_talkMgr       dd ?                    ; DATA XREF: sub_401090+13D↑r
-                                        ; sub_401770+1CA↑r ...
+                                        ; BankPage_OnAction+1CA↑r ...
                                         ; QGTalkMgr: 0xCB8 byte conversation/caption UI object built by QGTalkMgr_ctor (sub_46F180), QGGame+0x5C. Target of the Say slots; holds the current message node (+0xA48) and speaker (+0xA4C), 9 talker slots at +0xC7C
 dword_567398    dd ?                    ; DATA XREF: sub_467860+16↑r
                                         ; sub_467860+26↑r ...
@@ -461760,7 +461765,7 @@ dword_568080    dd ?                    ; DATA XREF: QGGame_v008_Impl+63↑w
                                         ; QGGame_v008_Impl+221↑r
 dword_568084    dd ?                    ; DATA XREF: QGGame_v008_Impl+6D↑w
                                         ; QGGame_v008_Impl+227↑r
-g_game          dd ?                    ; DATA XREF: sub_401BF0+18↑r
+g_game          dd ?                    ; DATA XREF: BankPage_Open+18↑r
                                         ; sub_4050D0+16↑r ...
                                         ; The engine interface object handed to every room DLL's Constructor(). Class QGGame, created in QGApp_Run (0x6A8 bytes, ctor QGGame_ctor)
                 align 10h

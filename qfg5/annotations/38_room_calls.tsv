@@ -7,3 +7,8 @@
 424E20	QGPlayer_PlaceAt	-	secondary slot +0x9C(entry point, turned about)
 424BA0	QGPlayer_WalkTo	-	secondary slot +0x48(entry point): posts a walking order
 41D160	QGSys566540_AddEntry	-	slot (walk region, entry point, turned about), reached through QGGame +0x40: keeps a placed entry point in the container
+401BF0	BankPage_Open	-	QGGame +0x25C(done, room tree, label tree): the bank page (docs/panels.md)
+401240	BankPage_OnKey	-	digits, backspace and the arrows edit the amount
+401500	BankPage_SetAmount	-	(absolute, value or change): clamps the amount to what can be moved
+401770	BankPage_OnAction	-	Deposit, Withdraw, OK, leave and the entry fee
+401B60	BankPage_ShowFee	-	the fee button or the line saying the hero has entered, by flag 390

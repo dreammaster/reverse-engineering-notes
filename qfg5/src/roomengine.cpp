@@ -518,6 +518,7 @@ void RoomEngine::leaveRoom() {
 	_nodeCallbacks.clear();
 	_timers.clear();
 	_triggers.clear();
+	_panelKind = kNoPanel;
 	for (size_t i = 0; i < _dead.size(); i++)
 		engineFree(_dead[i].atoms);
 	_dead.clear();
@@ -2280,6 +2281,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		for (size_t k = 0; k < _people.size(); k++)
 			if (_people[k].item && _people[k].item == (int)a[0] && !_people[k].hidden)
 				return _people[k].obj;
+		return 0;
+	case 0x25C:   // the bank: (function for when it is left, the room's tree, the tree of its labels)
+		openBank(a[0], treeNumber(a[1]), treeNumber(a[2]));
 		return 0;
 	case 0x148:   // the hero's gesture, a line and the room's function
 		heroGesture(a);

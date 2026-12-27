@@ -1,0 +1,14 @@
+# Pages that rooms open
+
+A few `QGGame` slots open a page of the engine's own over the game. The port describes each as a `RoomPanel` (src/roompanel.h: a title, lines
+of text, a number to type, buttons), filled by `RoomEngine` (src/roompanels.cpp) and drawn by the front end on the original's background
+(HDN graphic 120044). What the buttons do is the original's; where things lie on the page is the port's.
+
+## The bank (`QGGame` +0x25C, `sub_401BF0`, room 340)
+
+Arguments: a room function called when the page is left, the room's tree (340) and the tree of the labels (345, lines `22/8/n`).
+
+* Money moves between the purse (item 0x18B47) and the account (`game+0x560`). The amount is typed, or stepped by a tenth of the most that
+  can be moved; it starts on Deposit when the purse holds more than the account.
+* **The King's Rite** takes the 1,000 drachma entry fee of the Rites of Rulership: from the purse if it holds that much, else from the
+  account first. It sets story flag 390 (`game+0xC0` bit 6) and the banker congratulates the hero (`1/8/32` of the room's tree).

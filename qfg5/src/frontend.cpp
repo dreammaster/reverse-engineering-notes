@@ -22,7 +22,7 @@ enum {
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kButton = 120000,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
-	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
+	kRoomArt = 120044, kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
 	kMusicChannel = 101, kSoundChannel = 102, kFilmChannel = 103, kPreviewChannel = 104,
 	kBlankFont = 3, kTitleFont = 1,
 	kSaveMagic = 0x56354751
@@ -33,7 +33,7 @@ const uint32_t kMenuTracks[4] = {70000, 70173, 70158, 70008};   // 0x510A00
 enum {
 	kButtonPlay = 1, kButtonLoad, kButtonIntro, kButtonQuit, kButtonBack, kButtonNext, kButtonPlus, kButtonMinus, kButtonImport, kButtonCancel,
 	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonControls, kButtonDefaults,
-	kButtonAccept, kButtonWrite, kButtonTake
+	kButtonAccept, kButtonWrite, kButtonTake, kButtonRoom = 100
 };
 
 // the Controls page: what each slider is called and what its ends are, lines of tree 160; where it lies
@@ -329,6 +329,28 @@ void FrontEnd::layout() {
 		addButton(kButtonWrite, kButton, 364, 368, label(135));
 	} else if (_screen == kSheet) {
 		addButton(kButtonResume, kButton, 276, 368, label(1));
+	} else if (_screen == kRoom) {
+		for (const RoomPanel::Button &b : _room.buttons) {
+			const uint32_t art = b.look == RoomPanel::kWide ? kMenuButton : b.look == RoomPanel::kPlusSign ? kPlus :
+			                     b.look == RoomPanel::kMinusSign ? kMinus : kButton;
+			addButton(kButtonRoom + b.id, art, b.x, b.y, b.caption);
+		}
+	}
+}
+
+void FrontEnd::showRoomPanel(const std::vector<uint8_t> &view, const HeroStatus &status, const RoomPanel &panel) {
+	const bool fresh = _screen != kRoom;
+	const int hover = _hover, held = _held;
+	_backdrop = view;
+	_status = status;
+	_inGame = true;
+	_screen = kRoom;
+	_room = panel;
+	_result = kRunning;
+	layout();
+	if (!fresh) {
+		_hover = hover;
+		_held = held;
 	}
 }
 
@@ -683,6 +705,23 @@ void FrontEnd::preview(int slider) {
 		_mixer->play(kPreviewChannel, s, 1.0, 0, 0, group);
 }
 
+/* The background of the engine's pages is the original's (graphic 120044); where things lie on it is the port's. */
+void FrontEnd::drawRoomPanel() {
+	draw(kRoomArt, 80, 80);
+	text(kTitleFont, 320, 116, _room.title, kGold, kAlignCentre);
+	text(kBlankFont, 320, 138, _room.motto, kDim, kAlignCentre);
+	int y = 172;
+	for (const std::string &line : _room.lines) {
+		text(kBlankFont, 320, y, line, kWhite, kAlignCentre);
+		y += 18;
+	}
+	if (!_room.entryLabel.empty()) {
+		text(kBlankFont, 320, 236, _room.entryLabel, kGold, kAlignCentre);
+		shade(260, 242, 120, 16, 12);
+		text(kBlankFont, 320, 254, _room.entry, kWhite, kAlignCentre);
+	}
+}
+
 void FrontEnd::drawSliders() {
 	text(kTitleFont, 320, 111, label(115), kGold, kAlignCentre);
 	for (int i = 0; i < kSliders; i++) {
@@ -749,6 +788,11 @@ void FrontEnd::say(int cond) {
 }
 
 void FrontEnd::press(int id) {
+	if (id >= kButtonRoom) {
+		_roomPress = id - kButtonRoom;
+		_result = kRoomButton;
+		return;
+	}
 	switch (id) {
 	case kButtonPlay:
 		showCreation();
@@ -856,6 +900,14 @@ void FrontEnd::press(int id) {
 }
 
 void FrontEnd::key(int k) {
+	if (_screen == kRoom) {
+		const int press = k == kEscape ? 27 : k == kEnter ? 13 : k == kErase ? 8 : k >= '0' && k <= '9' ? k : 0;
+		if (press) {
+			_roomPress = press;
+			_result = kRoomKey;
+		}
+		return;
+	}
 	if (_screen == kFilm) {
 		if (k == kEscape || k == kEnter || k == ' ')
 			endFilm();
@@ -1043,7 +1095,9 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 	} else {
 		draw(kMenuBackground, 0, 0);
 	}
-	if (_screen == kMenu) {
+	if (_screen == kRoom) {
+		drawRoomPanel();
+	} else if (_screen == kMenu) {
 		const GraImage *title = graphic(kMenuTitle);
 		const size_t n = title && !title->frames.empty() ? title->frames[0].subs.size() : 0;
 		if (n)
