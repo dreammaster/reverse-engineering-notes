@@ -37,7 +37,7 @@ bool Game::seqStart(int h, int state, int block) {
 		return false;
 	GameActor &a = _actors[h - 1];
 	SeqPlayer &p = a.seq;
-	if (!p.states || state < 0 || state >= 26 || !p.states[state].blocks)
+	if (!p.states || state < 0 || state >= kSeqStates || !p.states[state].blocks)
 		return false;
 	if (block < 0 || block >= p.states[state].numBlocks)
 		block = p.states[state].numBlocks - 1;

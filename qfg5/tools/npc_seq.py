@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The animation sequences of the character classes.   python tools/npc_seq.py   -> src/npcseq_data.inc
 
-Read from QfG5.exe (QFG5_EXE): byte_509478[objectId] is the class, dword_556C10[class] its table of up to 26 controller states, each a chain of
+Read from QfG5.exe (QFG5_EXE): byte_509478[objectId] is the class, dword_556C10[class] its table of up to 29 controller states (only the dragon's goes past 26: taking off and landing), each a chain of
 blocks {next, hasEntries, anim, speed, startFrame, entries...} ended by -4. `next` and `hasEntries` are filled in at run time. An entry is {frame, opcode, args};
 see docs/formats.md "Sequence entry opcodes".
 """
@@ -11,7 +11,7 @@ import pe
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASS_OF, TABLES = 0x509478, 0x556C10
-OBJECTS, STATES, END = 115, 26, -4
+OBJECTS, STATES, END = 115, 29, -4
 # arguments after {frame, opcode}; 0x3FF is followed by a count and that many sound ids
 ARGS = {op: 0 for op in range(0x3E8, 0x3F0)}
 ARGS.update({op: 1 for op in range(0x3F0, 0x3FF)})

@@ -244,7 +244,7 @@ void Renderer::drawParticle(const double pos[3], int type, const double rgb[3], 
 		}
 }
 
-size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble) {
+size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble, bool standing) {
 	if (anim.numParts != model.parts.size() || frame >= anim.numFrames)
 		return 0;
 	const MdlTexture *tex = 0;
@@ -264,6 +264,8 @@ size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t 
 				minZ = posed[p][i + 2];
 		}
 	}
+	if (!standing)
+		minZ = 0;
 	double cy = cos(yaw), sy = sin(yaw);
 	/* a single part (a flying body fragment) tumbles about its own centre */
 	double pcx = 0, pcy = 0, pcz = 0, ct = cos(tumble), st = sin(tumble);

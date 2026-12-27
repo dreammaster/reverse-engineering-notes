@@ -186,7 +186,7 @@ public:
 	/// Put an actor somewhere, facing `yaw`.
 	void placeActor(int handle, const double pos[3], double yaw);
 	/// Let an actor head for a point at `speed` feet per second, straight; call again to change the point. Without walkInfo it keeps its pose.
-	void approach(int handle, const double to[3], double speed);
+	void approach(int handle, const double to[3], double speed, uint32_t anim = 0);   /* anim: instead of the walk */
 	void stopActor(int handle);
 	/// The strikes sequences have made since they were last taken: actor handle and the strength the animation gives the blow, -1 for the moment
 	/// a spell leaves the hand.

@@ -77,6 +77,13 @@ struct Foe {
 	int health;
 	bool fighting, dead, calm, canAttack;
 	uint32_t burn;         ///< what particles have burnt and is not yet taken off, in 65536ths of a point
+	/** The dragon (model 100): on the ground, taking off, in the air or coming down. */
+	enum Flight { kGrounded, kTakingOff, kFlying, kLanding };
+	Flight flight;
+	uint32_t perchUntilMs; ///< on the ground: when it takes to the air, 0 not yet counting
+	int swoops;            ///< in the air: the strikes it has left before it comes down
+	uint32_t breathAtMs;   ///< its next breath, 0 not yet set
+	double sweep;          ///< how far to a side of where it faces the breath it is drawing goes
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
 	/**
@@ -121,6 +128,7 @@ struct SpellStream {
 	int value;                     ///< what one particle burns, in 65536ths of a point a millisecond
 	uint32_t stepMs, fromMs, endMs;
 	double way[2], from[2];        ///< where it is aimed, and where from, for those that do not follow their caster
+	double turn;                   ///< how far to a side of where its caster faces, for those that do
 	std::map<uint32_t, int> burnt; ///< what it has taken off whom so far (0 the hero)
 	std::vector<Ember> embers;
 };
@@ -656,6 +664,10 @@ private:
 	/// Caster and target: a creature, or 0 the hero.
 	void startStream(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
 	void updateStreams();
+	/// What the dragon does of its own: flying, landing and whom it breathes on. False: it fights as the others do.
+	bool dragonThink(Foe &f, const double hero[3], const double pos[3], double yaw);
+	bool dragonBreath(Foe &f, const double pos[3], double yaw);
+	void liftFoe(Foe &f, double by);
 	void burnFoe(uint32_t obj, SpellStream &stream);
 	bool dodges(Foe &f);
 	int wardOff(const combat::Blow &blow);
@@ -679,7 +691,7 @@ private:
 	bool setStatsHealth(uint32_t object, int health);
 	void engage(Foe &f);
 	bool act(int actor, int state, int block, int *action, uint32_t *untilMs);
-	void settle(int actor, int *action, uint32_t *untilMs);
+	void settle(int actor, int *action, uint32_t *untilMs, int stance = 0);
 	void showHero();
 	void heroPosition(double pos[3]) const;
 	int equipped(int type) const;

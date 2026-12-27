@@ -1104,7 +1104,8 @@ struct Viewer {
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
-			p.unitsPerFoot = (r.scale ? 1 / r.scale : 12) / (r.size > 0 ? r.size : 1);
+			// the dragon's model is made in feet, the other characters' in inches (where the original sets its scale was not found)
+			p.unitsPerFoot = (r.scale ? 1 / r.scale : r.model == 100 ? 1 : 12) / (r.size > 0 ? r.size : 1);
 			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
 			p.actor = r.actor;
 			p.name = r.name;
@@ -1716,7 +1717,8 @@ struct Viewer {
 			const AnmAnim *anim = poseOf(p, frame);
 			if (!anim)
 				continue;
-			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot);
+			// the dragon rises off the ground in its animations, so its lowest point is not held to the floor
+			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot, -1, 0, p.objId != 100);
 			const std::vector<uint8_t> &now = renderer->rgba();
 			for (size_t k = 0; k < mask.size(); k++)
 				if (memcmp(&now[4 * k], &px[4 * k], 4)) {

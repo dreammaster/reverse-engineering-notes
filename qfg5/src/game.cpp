@@ -193,7 +193,7 @@ void Game::placeActor(int h, const double pos[3], double yaw) {
 	a.walking = false;
 }
 
-void Game::approach(int h, const double to[3], double speed) {
+void Game::approach(int h, const double to[3], double speed, uint32_t over) {
 	double from[3], yaw;
 	if (speed <= 0 || !actorPlace(h, from, &yaw))
 		return;
@@ -213,7 +213,7 @@ void Game::approach(int h, const double to[3], double speed) {
 	a.path.assign(1, p);
 	a.pathPos = 0;
 	a.walkSpeed = speed;
-	a.walkAnim = anim;
+	a.walkAnim = over ? over : anim;
 	a.walking = a.placed = true;
 }
 

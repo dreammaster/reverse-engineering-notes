@@ -126,8 +126,24 @@ down.
 the limit at +0x48, health at +0x4C, the owner at +0x158, and `SetHealth` at slot +4. Room 735 puts the dragon at nine tenths, and keeps everyone's
 health for room 740 in its numbers.
 
-Not ported: the dragon's taking to the air and landing (states 4, 8 and 13 at +0x5EC, run by `QGMonster_IdleTick`) and its choice of target for its
-breath; the return to a post and the attack on whoever comes near it; and the original's watch for what flies at a monster (every 200 ms in
+**The dragon in the air** (`QGMonster_IdleTick`; its state at +0x5DC there: 4 on the ground, 8 flying, 0 climbing, 0xD turning to breathe). On the
+ground it fights as kind 6. After 36 s (a quarter either way) it takes off (sequence state 26) and is 8.4 ft up, the fourth posture (stand block 4,
+animation 17). There it fights as kind 8 does, with the two flying attacks (blocks 4 and 5 of state 15), and comes down (state 27) after two or
+three strikes. Sequence entry 0x3FD n moves the character n tenths of a foot down: the take-off ends with 84, the landing begins with -84. The
+sequence table of its class is the only one with states 26 to 28.
+
+**Its breath** comes when the cast interval (its attack interval, 1.4 s) is up. It looks at the hero and at those whose target it is: nearer than 8
+ft they are counted by side, out to 30 ft it may aim at one (the hero, or the one more nearly ahead). Aiming, it turns and breathes (state 21, block
+1 on the ground, 0 in the air), though on the ground one time in four it leaves off for anyone but the hero. Otherwise, on the ground, it sweeps its
+head to the side with more of them (blocks 2 and 3). In the air it breathes once it has drawn off from a strike.
+
+The port does this in `dragonThink` / `dragonBreath`. Its choices: the flying state does the lifting that the 0x3FD entries do; the ground breath's
+interval is counted from the end of the last breath, which leaves room for a strike; in the air it retreats its own radius further, or it would
+never be far enough off to breathe; the sweeping stream is turned 0.5 rad to its side. The model is made in feet, where the other characters' are in
+inches (the viewer draws it so; where the original sets that scale was not found). Room 735's fixed view does not take the dragon in: its flight
+was looked at with the viewer's limit on turning lifted for the purpose.
+
+Not ported: the return to a post and the attack on whoever comes near it; and the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
 their circling share (?), as it is thrown.
 

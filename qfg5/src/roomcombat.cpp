@@ -18,6 +18,7 @@ enum {
 	// sequence states of the fighters' classes
 	kStateStand = 0, kStateDrawWeapon = 13, kStateAttack = 15, kStateGuard = 16, kStateUnguard = 17, kStateHit = 18, kStateDie = 22,
 	kStateStepRight = 5, kStateStepLeft = 6, kStateCast = 8, kStateThrow = 11,
+	kStateBreath = 21, kStateTakeOff = 26, kStateLand = 27,   // the dragon's own
 	// a character, from its first base: the room's callbacks (the engagement one is passed this pointer, the others the second base) and place
 	kOnEngage = 0x330, kOnBlow = 0x334, kOnDeath = 0x33C, kCharPosition = 0x40,
 	kBlowSize = 0x30, kObjSecondary = 0x10,
@@ -25,7 +26,10 @@ enum {
 	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
 	kTickMs = 1000, kCastPauseMs = 2500,
 	kStatHonor = 5, kStatThrowing = 11, kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
-	kWraith = 83, kDrainer = 85, kLearnedLevel = 200
+	kWraith = 83, kDrainer = 85, kLearnedLevel = 200,
+	kDragon = 100,
+	kFlyingBlock = 4,               // the block of the standing sequence, and the posture, of a creature in the air
+	kFlyingAnim = 17
 };
 const double kHeroRadius = 1.25, kHeroReach = 2.0, kHeroRun = 6.5, kReachSlack = 1.0;
 // how near (feet) a hostile monster notices the hero: the port's choice
@@ -33,6 +37,11 @@ const double kNoticeRange = 60.0;
 const double kPi = 3.14159265358979323846;
 // the monsters' distances and angle: near enough to circle rather than charge, the reach of a shot, and what counts as before them
 const double kCloseRange = 6.0, kShotRange = 50.0, kFacingArc = 3 * kPi / 8;
+/* The dragon (QGMonster_IdleTick): how high it flies (the sequences' 0x3FD entries raise and lower it by as much), how long it stays on the ground,
+ * and what it looks for when it breathes: those within kBreathNear are counted to either side, those out to kBreathFar may be aimed at. */
+const double kFlightHeight = 8.4, kBreathNear = 8.0, kBreathFar = 30.0, kBreathArc = 1.5, kBreathSweep = 0.5;
+const uint32_t kPerchSpec = 0x40008CA0;     // 36 seconds, a quarter either way
+const uint32_t kNever = 0xFFFFFFFF;
 const double kGiveUpRange = 150.0;   // further off than this a creature that keeps its distance does nothing
 const uint32_t kWalkLimitMs = 10000; // ours: a walk that gets nowhere is given up
 // a guard: how far it sees and to either side, how near it takes a weapon amiss and how far round, how far it turns to follow the hero
@@ -253,7 +262,7 @@ bool RoomEngine::act(int actor, int state, int block, int *action, uint32_t *unt
 }
 
 /// An action that has run out returns the actor to standing.
-void RoomEngine::settle(int actor, int *action, uint32_t *untilMs) {
+void RoomEngine::settle(int actor, int *action, uint32_t *untilMs, int stance) {
 	if (!*action || *action == kStateDie)
 		return;
 	const GameActor &a = _world->actors()[actor - 1];
@@ -267,7 +276,7 @@ void RoomEngine::settle(int actor, int *action, uint32_t *untilMs) {
 		return;
 	if (*action == kStateGuard && act(actor, kStateUnguard, 0, action, untilMs))
 		return;
-	_world->seqStart(actor, kStateStand, 0);
+	_world->seqStart(actor, kStateStand, stance);
 	*action = 0;
 }
 
@@ -844,6 +853,7 @@ void RoomEngine::startStream(int spell, const combat::SpellStrength &s, uint32_t
 	const double back = std::min(gap, kSummonedBack);
 	for (int a = 0; a < 2; a++)
 		b.from[a] = goal[a] - b.way[a] * back;
+	b.turn = by ? by->sweep : 0;
 	_streams.push_back(b);
 }
 
@@ -912,8 +922,8 @@ void RoomEngine::updateStreams() {
 				SpellStream::Ember e;
 				double way[2] = {b.way[0], b.way[1]};
 				if (kind.aim == kAlongFacing) {
-					way[0] = cos(yaw);
-					way[1] = sin(yaw);
+					way[0] = cos(yaw + b.turn);
+					way[1] = sin(yaw + b.turn);
 				}
 				// a cone: somewhere in a disk about its way, of which only the width shows on the ground
 				const double across = random(256) * kind.cone * cos(random(256) * (kPi / 128));
@@ -1041,6 +1051,126 @@ void RoomEngine::useMagnet() {
 }
 
 /* The monsters' decisions (QGMonster_ThinkFight, 0x42C1A0) and how their commands run (QGMonster_TickCommand). */
+void RoomEngine::liftFoe(Foe &f, double by) {
+	double pos[3], yaw;
+	if (!_world->actorPlace(f.actor, pos, &yaw))
+		return;
+	pos[2] += by;
+	_world->placeActor(f.actor, pos, yaw);
+	writePosition(f.obj, pos);
+}
+
+/* Whom it breathes on (QGMonster_IdleTick, kind 6): the hero if within kBreathFar and not right by it, or whichever of those after it is more
+ * nearly ahead. It turns to that one; on the ground it may instead, or must with nobody to aim at, sweep its head to the side where more are
+ * close by. */
+bool RoomEngine::dragonBreath(Foe &f, const double pos[3], double yaw) {
+	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+	if (!magic || !magic->count)
+		return false;
+	int left = 0, right = 0;
+	bool aimed = false;
+	uint32_t target = 0;
+	double best = kPi, way = 0;
+	const auto look = [&](const double at[3], double radius, uint32_t who) {
+		const double gap = along(pos, at) - f.radius() - radius, to = facing(pos, at), rel = remainder(to - yaw, 2 * kPi);
+		if (gap < kBreathNear) {
+			(rel > 0 ? left : right)++;
+		} else if (gap < kBreathFar && (!who || (fabs(rel) < best && fabs(rel) < kBreathArc && (!aimed || target || best > 2.0)))) {
+			aimed = true;
+			target = who;
+			best = fabs(rel);
+			way = to;
+		}
+	};
+	double hero[3];
+	heroPosition(hero);
+	if (!heroDead())
+		look(hero, kHeroRadius, 0);
+	for (const Foe &o : _foes) {
+		double at[3], unused;
+		if (&o != &f && !o.dead && o.fighting && o.against == f.obj && _world->actorPlace(o.actor, at, &unused))
+			look(at, o.radius(), o.obj);
+	}
+	const bool flying = f.flight == Foe::kFlying;
+	int block = 0;
+	f.sweep = 0;
+	if (aimed && (!target || flying || (int)random(255) > 64)) {
+		_world->stopActor(f.actor);
+		_world->placeActor(f.actor, pos, way);
+		f.against = target;
+		block = flying ? 0 : 1;
+	} else if (!flying) {
+		_world->stopActor(f.actor);
+		// those two swing the head as far to one side and the other (the world is the mirror of the model's space)
+		block = left > right ? 3 : 2;
+		f.sweep = left > right ? kBreathSweep : -kBreathSweep;
+	} else {
+		return false;
+	}
+	f.spell = magic->spells[0].spell;
+	if (!act(f.actor, kStateBreath, block, &f.action, &f.actionUntilMs))
+		releaseFoeSpell(f);
+	return true;
+}
+
+/* It begins on the ground, fighting with teeth and tail. After half a minute or so it takes to the air, swoops two or three times as the other
+ * flyers do, breathing as it draws off, and comes down again (the states 4, 8 and 0 at +0x5EC). Called only when it is free to decide. */
+bool RoomEngine::dragonThink(Foe &f, const double hero[3], const double pos[3], double yaw) {
+	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
+	const combat::Random rnd = [this](uint32_t n) {
+		return random(n);
+	};
+	const uint32_t spec = f.monster.attackSpec;
+	switch (f.flight) {
+	case Foe::kTakingOff:            // the climb is done: up it is
+		f.flight = Foe::kFlying;
+		liftFoe(f, kFlightHeight);
+		_world->seqStart(f.actor, kStateStand, kFlyingBlock);
+		f.swoops = 2 + (int)random(2);
+		f.breathAtMs = kNever;
+		return true;
+	case Foe::kLanding:
+		f.flight = Foe::kGrounded;
+		f.perchUntilMs = _clock + combat::jitterTime(kPerchSpec, rnd);
+		f.breathAtMs = _clock + combat::jitterTime(spec, rnd);
+		return true;
+	case Foe::kFlying:
+		if (f.swoops <= 0) {
+			_world->stopActor(f.actor);
+			liftFoe(f, -kFlightHeight);       // the landing's frames begin up there
+			f.flight = Foe::kLanding;
+			if (!act(f.actor, kStateLand, 0, &f.action, &f.actionUntilMs))
+				f.flight = Foe::kGrounded;
+			return true;
+		}
+		if (magic && _clock >= f.breathAtMs && dragonBreath(f, pos, yaw)) {
+			f.breathAtMs = kNever;
+			return true;
+		}
+		thinkHitAndRun(f, hero, pos, yaw);
+		return true;
+	default:
+		break;
+	}
+	if (!f.perchUntilMs)
+		f.perchUntilMs = _clock + combat::jitterTime(kPerchSpec, rnd);
+	// ASSUMPTION: its interval is shorter than a breath takes, so it is counted from when the breath is done, leaving room for a strike between
+	if (!f.breathAtMs || f.breathAtMs == kNever)
+		f.breathAtMs = _clock + combat::jitterTime(spec, rnd);
+	if (_clock >= f.perchUntilMs) {
+		_world->stopActor(f.actor);
+		if (act(f.actor, kStateTakeOff, 0, &f.action, &f.actionUntilMs)) {
+			f.flight = Foe::kTakingOff;
+			return true;
+		}
+	}
+	if (magic && _clock >= f.breathAtMs && dragonBreath(f, pos, yaw)) {
+		f.breathAtMs = kNever;
+		return true;
+	}
+	return false;
+}
+
 void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) {
 	const int kind = combat::monsterKind(f.model);
 	// A guard with no post to keep does not strike back (sub_42B580).
@@ -1059,7 +1189,9 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
 	const double towards = facing(pos, hero), off = remainder(towards - yaw, 2 * kPi);   // how far round it has to turn
 	const bool inReach = f.canAttack && gap <= f.reach(), due = _clock >= f.nextAttackMs;
-	const bool shoots = magic || f.monster.thrown;
+	const bool shoots = (magic && f.model != kDragon) || f.monster.thrown;
+	if (f.model == kDragon && dragonThink(f, hero, pos, yaw))
+		return;
 	// an area attacker lashes out at whatever side the hero is on, without turning to it
 	if (kind == combat::kAreaCaster && due && f.canAttack) {
 		const int block = attackReaching(f, hero, pos, yaw);
@@ -1174,6 +1306,11 @@ void RoomEngine::attack(Foe &f, int block) {
 	const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
 	const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
 	f.strikeBlock = block >= 0 && block < blocks ? block : (int)random(attacks);
+	if (f.flight == Foe::kFlying) {      // the flying attacks follow the others; each swoop uses one up
+		if (data.attacks + data.guardAttacks <= blocks && data.guardAttacks > 0)
+			f.strikeBlock = data.attacks + (int)random(data.guardAttacks);
+		f.swoops--;
+	}
 	act(f.actor, kStateAttack, f.strikeBlock, &f.action, &f.actionUntilMs);
 	f.lastAttackMs = _clock;
 }
@@ -1236,10 +1373,11 @@ void RoomEngine::watch(Foe &f, const double hero[3], const double pos[3], double
 }
 
 bool RoomEngine::walkFoe(Foe &f, const double pos[3], const double to[3], double speed) {
-	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2], 1.0);
+	const bool flying = f.flight == Foe::kFlying;      // it goes where the ground would let it walk
+	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2] - (flying ? kFlightHeight : 0), 1.0);
 	if (region < 0 || !_world->nav().walkStraight(region, pos[0], pos[1], to[0], to[1]))
 		return false;
-	_world->approach(f.actor, to, speed);
+	_world->approach(f.actor, to, speed, flying ? f.model * 100 + kFlyingAnim : 0);
 	return true;
 }
 
@@ -1251,7 +1389,7 @@ void RoomEngine::thinkHitAndRun(Foe &f, const double hero[3], const double pos[3
 		_world->stopActor(f.actor);
 		return;
 	}
-	const bool low = combat::monsterKind(f.model) == combat::kLowHitAndRun;
+	const bool low = combat::monsterKind(f.model) == combat::kLowHitAndRun || f.model == kDragon;
 	f.keep = random(255) / 60.0 + (low ? 10 : 15);
 	f.commandEndMs = _clock + kWalkLimitMs;
 	f.movedMs = _clock;
@@ -1288,6 +1426,8 @@ void RoomEngine::thinkHitAndRun(Foe &f, const double hero[3], const double pos[3
 		return;
 	}
 	f.command = Foe::kRetreat;
+	if (f.model == kDragon)
+		f.breathAtMs = _clock;        // once it has drawn off it breathes (the port's moment for it)
 
 	// away to one side, or straight on if the hero is behind it
 	const double rel = remainder(towards - yaw, 2 * kPi);
@@ -1300,12 +1440,13 @@ void RoomEngine::thinkHitAndRun(Foe &f, const double hero[3], const double pos[3
 	}
 	// where that is no way to go, the best of the headings about it
 	static const double kOthers[] = {0, -kPi / 4, kPi / 4, kPi / 2, -kPi / 2};
-	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2], 1.0);
+	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2] - (f.flight == Foe::kFlying ? kFlightHeight : 0), 1.0);
 	double best = -1;
 	for (int i = 0; i < 3; i++)
 		f.goal[i] = pos[i];
+	const double away = f.model == kDragon ? f.keep + f.radius() : f.keep;   // clear of its own bulk, to where it can breathe
 	for (double other : kOthers) {
-		const double to[3] = {pos[0] + cos(heading + other) *f.keep, pos[1] + sin(heading + other) *f.keep, pos[2]};
+		const double to[3] = {pos[0] + cos(heading + other) *away, pos[1] + sin(heading + other) *away, pos[2]};
 		if (region < 0 || !_world->nav().walkStraight(region, pos[0], pos[1], to[0], to[1]) || along(to, hero) <= best)
 			continue;
 		best = along(to, hero);
@@ -1325,17 +1466,19 @@ bool RoomEngine::carryOnHitAndRun(Foe &f, const double hero[3], const double pos
 	if (speed <= 0 || d <= 0)
 		return false;
 	// a caster breaks off its approach or its wheeling when its next spell is due
-	if ((f.command == Foe::kClose || f.command == Foe::kOrbit) && combat::monsterMagic(f.model) && _clock >= f.nextAttackMs &&
+	if ((f.command == Foe::kClose || f.command == Foe::kOrbit) && f.model != kDragon && combat::monsterMagic(f.model) && _clock >= f.nextAttackMs &&
 	        gap > kCloseRange && gap < kShotRange)
 		return false;
 
 	const double out = facing(hero, pos), reach = f.radius() + kHeroRadius + f.reach() / 2;
-	const double target[3] = {hero[0] + cos(out) *reach, hero[1] + sin(out) *reach, hero[2]};
+	const bool flying = f.flight == Foe::kFlying;
+	const double target[3] = {hero[0] + cos(out) *reach, hero[1] + sin(out) *reach, hero[2] + (flying ? kFlightHeight : 0)};
+	const uint32_t anim = flying ? f.model * 100 + kFlyingAnim : 0;
 	switch (f.command) {
 	case Foe::kClose:
 		if (gap <= f.keep + 2)
 			return false;
-		_world->approach(f.actor, target, speed);
+		_world->approach(f.actor, target, speed, anim);
 		return true;
 	case Foe::kDive:
 		if (gap <= f.reach()) {
@@ -1344,7 +1487,7 @@ bool RoomEngine::carryOnHitAndRun(Foe &f, const double hero[3], const double pos
 			attack(f);
 			return false;
 		}
-		_world->approach(f.actor, target, speed);
+		_world->approach(f.actor, target, speed, anim);
 		return true;
 	case Foe::kPass: {
 		if (gap < 7) {           // it has come by close enough: the next decision is to draw off
@@ -1483,7 +1626,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 		kill(f, damage, !by);
 		return;
 	}
-	if (!damage || !message)
+	if (!damage || !message || f.flight != Foe::kGrounded)
 		return;
 	// does it flinch? Hardly while it blocks, less often while it strikes, and the tougher the more rarely
 	const int toughness = f.monster.stats.value[0];
@@ -1505,6 +1648,10 @@ void RoomEngine::kill(Foe &f, int damage, bool byHero) {
 	f.action = kStateDie;
 	_world->stopActor(f.actor);
 	_world->endIdleCycle(f.actor);
+	if (f.flight == Foe::kFlying || f.flight == Foe::kTakingOff) {
+		liftFoe(f, f.flight == Foe::kFlying ? -kFlightHeight : 0);
+		f.flight = Foe::kGrounded;
+	}
 	// an overwhelming blow, or a creature with no dying animation: it comes apart
 	if (damage > 200 || !blocksOf(_world->actors()[f.actor - 1], kStateDie))
 		_world->killActor(f.actor);
@@ -1550,6 +1697,8 @@ void RoomEngine::opponentPlace(const Foe *o, const double pos[3], const double h
 		return;
 	}
 	const double d = along(pos, out), k = d > 0 ? std::max(0.0, d - o->radius() + kHeroRadius) / d : 0;
+	if (o->flight == Foe::kFlying)
+		out[2] -= kFlightHeight;      // those after it make for the ground under it
 	for (int i = 0; i < 3; i++)
 		out[i] = pos[i] + (out[i] - pos[i]) * k;
 }
@@ -1623,6 +1772,14 @@ void RoomEngine::updateCombat() {
 					releaseFoeSpell(f);
 			continue;
 		}
+		bool breathed = false;
+		for (Foe &f : _foes)
+			if (f.actor == s.first && f.action == kStateBreath) {
+				releaseFoeSpell(f);
+				breathed = true;
+			}
+		if (breathed)
+			continue;
 		if (s.first == _heroActor) {
 			Foe *f = foeOf(_heroTarget);
 			const int thrown = _heroThrown;
@@ -1691,7 +1848,7 @@ void RoomEngine::updateCombat() {
 	for (Foe &f : _foes) {
 		if (f.dead || !_world->actors()[f.actor - 1].present)
 			continue;
-		settle(f.actor, &f.action, &f.actionUntilMs);
+		settle(f.actor, &f.action, &f.actionUntilMs, f.flight == Foe::kFlying ? kFlyingBlock : 0);
 		if (!_world->actorPlace(f.actor, pos, &yaw))
 			continue;
 		writePosition(f.obj, pos);

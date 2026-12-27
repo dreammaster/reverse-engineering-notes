@@ -98,7 +98,7 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 			continue;
 		uint32_t frameMs = an->frameMs ? an->frameMs : 66;
 		uint32_t frame = ((f.poseMs - f.animStartMs) / frameMs) % an->numFrames;
-		renderer.drawModel(*m, *an, frame, f.pos, f.yaw, 12.0, f.part, f.tumble);
+		renderer.drawModel(*m, *an, frame, f.pos, f.yaw, f.objId == 100 ? 1.0 : 12.0, f.part, f.tumble);   // the dragon's model is in feet
 	}
 }
 
