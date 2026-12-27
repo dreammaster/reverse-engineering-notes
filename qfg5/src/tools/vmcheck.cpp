@@ -77,6 +77,8 @@ int main(int argc, char **argv) {
 				found = found || wanted[i] == room;
 			if (!found)
 				continue;
+		} else if (room == 629) {
+			continue;   // a panorama only: not a room of the game (docs/room_trace.md)
 		}
 		char name[32];
 		snprintf(name, sizeof(name), "/../WData/Rooms/Room%03d.dll", qgRoomDllNumber(room));

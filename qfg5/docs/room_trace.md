@@ -154,8 +154,8 @@ The port runs the rooms the same way, with an engine behind the calls:
 * The `QGGame` object, the hero and the other singletons live as long as the story, so the flags rooms keep in them persist;
   `saveState` / `restoreState` write and read them.
 
-`build/vmcheck <DATA dir> [-v] [-k] [room ...]` runs all 109 rooms through this and tries what a player can do on a first visit. One room
-faults (629, which indexes past the end of one of its own tables). `-v` lists the engine calls that did nothing.
+`build/vmcheck <DATA dir> [-v] [-k] [room ...]` runs all 108 rooms through this and tries what a player can do on a first visit; none
+faults. `-v` lists the engine calls that did nothing.
 
 Characters are turned by two orders on their second base: +0x94 (command 0x10D, a heading in radians) and +0x98 (command 0x10E, someone
 to face), the script steps 0x0E and 0x0F. `-v` counts what is still dropped: mostly the rooms' own 3-D models (`QGModel`, `QGFreeModel`),
@@ -163,4 +163,5 @@ items lying in a scene (`QGGame_FindSceneItem`), which the port does not draw, a
 
 Room 629 is not a room of the game. The DLL that serves rooms 621 to 629 keeps a table of one object per room with eight entries, 621 to 628;
 for 629 the object is stored past the end of it, over the index itself, and the original would read through a wild pointer just as the
-interpreter reports. There is a panorama of that number, but no exit, trigger or click leads to it.
+interpreter reports. There is a panorama of that number, but no exit, trigger or click leads to it, so vmcheck leaves it out unless it is
+named.
