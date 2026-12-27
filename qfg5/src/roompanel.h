@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <stdint.h>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,13 @@ struct RoomPanel {
 		int x, y;
 		Look look;                      ///< the small button, the wide one of the menus, or a sign to step a number with
 	};
+	struct Picture {
+		uint32_t art;
+		int x, y;
+	};
+	uint32_t background = 120044;
+	std::vector<Picture> pictures;      ///< drawn over the background
+	int textX = 320, textWidth = 420;   ///< where the texts are centred, and how wide
 	std::string title, motto;
 	struct Text {
 		int y;                          ///< the first line's base line

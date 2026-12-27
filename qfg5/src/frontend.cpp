@@ -22,7 +22,7 @@ enum {
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kButton = 120000,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
-	kRoomArt = 120044, kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
+	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
 	kMusicChannel = 101, kSoundChannel = 102, kFilmChannel = 103, kPreviewChannel = 104,
 	kBlankFont = 3, kTitleFont = 1,
 	kSaveMagic = 0x56354751
@@ -707,7 +707,9 @@ void FrontEnd::preview(int slider) {
 
 /* The background of the engine's pages is the original's (graphic 120044); where things lie on it is the port's. */
 void FrontEnd::drawRoomPanel() {
-	draw(kRoomArt, 80, 80);
+	draw(_room.background, 80, 80);
+	for (const RoomPanel::Picture &picture : _room.pictures)
+		draw(picture.art, picture.x, picture.y);
 	text(kTitleFont, 320, 116, _room.title, kGold, kAlignCentre);
 	text(kBlankFont, 320, 138, _room.motto, kDim, kAlignCentre);
 	for (const RoomPanel::Text &t : _room.texts) {
@@ -719,11 +721,11 @@ void FrontEnd::drawRoomPanel() {
 			from = stop + 1;
 			do {   // as many words as fit on a line
 				size_t end = left.size();
-				while (end && _fonts[kBlankFont].textWidth(left.substr(0, end)) > 420) {
+				while (end && _fonts[kBlankFont].textWidth(left.substr(0, end)) > _room.textWidth) {
 					const size_t space = left.rfind(' ', end - 1);
 					end = space == std::string::npos ? end - 1 : space;
 				}
-				text(kBlankFont, 320, y, left.substr(0, end), t.heading ? kGold : kWhite, kAlignCentre);
+				text(kBlankFont, _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, kAlignCentre);
 				left.erase(0, end < left.size() ? end + 1 : end);
 				y += 14;
 			} while (!left.empty());

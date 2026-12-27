@@ -1886,7 +1886,7 @@ bool runScript(Viewer &v, const std::string &script) {
 			const bool taken = v.engine->click(x, kVerbAct, 13);
 			v.engine->update(0);
 			v.sync();
-			printf("noun %d: %s\n", x, taken ? "taken" : "left");
+			printf("noun %d: %s%s\n", x, taken ? "taken" : "left", v.engine->panel() ? ", a page" : "");
 			continue;
 		}
 		if ((!strcmp(word, "look") || !strcmp(word, "act")) && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {

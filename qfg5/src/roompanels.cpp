@@ -9,11 +9,15 @@
  * (sub_4095D0), and under the Rites' current events the contestants' standings (sub_40AB10).
  *
  * The bulletin board of the Adventurers' Guild (QGGame +0x260, sub_4143D0) is the same thing with the notices of tree 387 (sub_413040).
+ *
+ * The Science Academy (room 400, tree 405): the pizza posters (+0x26C, sub_40CBB0), the access panel of the secret laboratory (+0x270,
+ * sub_40F330) and the aptitude test that gives out its code (+0x274, sub_40D760).
  */
 #include "roomengine.h"
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
+#include <utility>
 
 namespace {
 enum { kEntered = 390, kEntryFee = 1000, kMostMoney = 9999999 };
@@ -42,6 +46,19 @@ const Board kBulletinBoard = {
 	{{{6, 9}, {2, 20}, {2, 1}}, {{6, 10}, {2, 21}, {2, 2}}, {{6, 11}, {2, 22}, {2, 3}}, {{6, 12}, {2, 23}, {2, 4}}},
 	false
 };
+
+enum { kScienceTree = 405, kQuizQuestions = 5, kTests = 3, kPassedSkill = 349 };
+/** The nouns of the questions of the first test for each kind of hero (fighter, mage, paladin, thief), of the second and of the third. */
+const int kQuizNouns[6][kQuizQuestions] = {
+	{29, 30, 31, 32, 33}, {34, 36, 38, 39, 40}, {50, 51, 52, 53, 54}, {42, 46, 47, 48, 49}, {55, 56, 57, 58, 59}, {35, 60, 37, 61, 62}
+};
+const int kQuizConds[kQuizQuestions] = {2, 7, 8, 9, 10};
+/** The five passwords and the lines that tell them. */
+const int kCodeWords[5] = {40, 41, 42, 43, 44}, kCodeLines[5] = {24, 26, 25, 22, 23};
+/** The keys of the access panel: lines holding the letters of each. */
+const int kKeys[9] = {27, 29, 31, 32, 33, 34, 35, 36, 37};
+enum { kQuizStart, kQuizAsking, kQuizPassed, kQuizCode, kQuizFailed, kQuizRetry };
+enum { kTake = 1, kEscape, kNextStep, kAnswer, kKey = 1, kClear = 20, kEnter };
 } // End of anonymous namespace
 
 void RoomEngine::openBank(uint32_t done, int roomTree, int labels) {
@@ -433,13 +450,25 @@ void RoomEngine::closePanel() {
 void RoomEngine::panelButton(int id) {
 	if (_panelKind == kBankPanel)
 		bankButton(id);
-	else if (_panelKind != kNoPanel)
+	else if (_panelKind == kNewsPanel || _panelKind == kBulletinPanel)
 		boardButton(id);
+	else if (_panelKind == kPosterPanel)
+		closePanel();
+	else if (_panelKind == kQuizPanel)
+		quizButton(id);
+	else if (_panelKind == kKeypadPanel)
+		keypadButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
 	if ((_panelKind == kNewsPanel || _panelKind == kBulletinPanel) && (key == 27 || key == 13))
 		boardButton(-1);
+	if (_panelKind == kPosterPanel && (key == 27 || key == 13))
+		closePanel();
+	else if (_panelKind == kQuizPanel && key == 27)
+		quizButton(_quizStage == kQuizStart || _quizStage == kQuizRetry ? kEscape : kNextStep);
+	else if (_panelKind == kKeypadPanel && (key == 27 || key == 13))
+		keypadButton(kEnter);
 	if (_panelKind != kBankPanel)
 		return;
 	if (key == 27) {
@@ -454,4 +483,178 @@ void RoomEngine::panelKey(int key) {
 		_panelNumber = std::min(std::min(_panelNumber * 10 + (key - '0'), most), (int)kMostMoney);
 		showBank();
 	}
+}
+
+std::string RoomEngine::scienceLine(int cond) const {
+	std::string text = _world->lineText(kScienceTree, 41, 8, cond);
+	for (std::string::size_type cr; (cr = text.find('\r')) != std::string::npos;)
+		text.erase(cr, 1);
+	while (!text.empty() && text.back() == '\n')
+		text.pop_back();
+	return text;
+}
+
+/* Two posters show what goes on a pizza; their words are hints at a password. */
+void RoomEngine::openPoster(int which) {
+	const bool first = which == 1;
+	newMessageTree(kScienceTree);
+	newMessageTree(160);   // the words on the button
+	_panelKind = kPosterPanel;
+	_panelDone = 0;
+	_panel = RoomPanel();
+	_panel.background = 120030;
+	_panel.pictures.push_back({first ? 157001u : 157002u, 80, 80});
+	_panel.textX = 448;
+	_panel.textWidth = 210;
+	_panel.texts.push_back({110, true, scienceLine(first ? 75 : 76)});
+	const int labels[5] = {first ? 81 : 80, first ? 79 : 78, 83, 82, 77};
+	for (int i = 0; i < 5; i++)
+		_panel.texts.push_back({146 + i * 24, false, scienceLine(labels[i])});
+	_panel.texts.push_back({286, true, scienceLine(first ? 85 : 86)});
+	_panel.buttons.push_back({kDone, _world->lineText(160, 1, 0, 0), 276, 362, RoomPanel::kSmall});
+}
+
+void RoomEngine::openQuiz() {
+	newMessageTree(kScienceTree);
+	_panelKind = kQuizPanel;
+	_panelDone = 0;
+	_quizStage = kQuizStart;
+	_quizTest = _quizQuestion = _quizRight = 0;
+	_quizStuck = false;
+	showQuiz();
+}
+
+void RoomEngine::showQuiz() {
+	_panel = RoomPanel();
+	_panel.title = scienceLine(46);
+	const auto button = [this](int id, int cond, int x) {
+		_panel.buttons.push_back({id, scienceLine(cond), x, 362, RoomPanel::kWide});
+	};
+	switch (_quizStage) {
+	case kQuizStart:
+	case kQuizRetry:
+		_panel.texts.push_back({160, false, scienceLine(_quizStage == kQuizStart ? 1 : _quizTest == 1 ? 16 : 18)});
+		if (_quizStuck)
+			_panel.texts.push_back({260, true, scienceLine(49)});
+		button(kTake, 47, 130);
+		if (!_quizStuck)
+			button(kEscape, 48, 360);
+		break;
+	case kQuizAsking: {
+		const int noun = kQuizNouns[_quizSet][_quizQuestion], cond = kQuizConds[_quizQuestion];
+		_panel.texts.push_back({150, true, _world->lineText(kScienceTree, noun, 29, cond)});
+		std::vector<std::pair<std::string, int> > choices;   // in the order of their letters or numbers
+		for (int c = 3; c <= 6; c++)
+			choices.push_back(std::make_pair(_world->lineText(kScienceTree, noun, 8, c), c));
+		std::sort(choices.begin(), choices.end());
+		_panel.textX = 350;
+		_panel.textWidth = 330;
+		for (size_t i = 0; i < choices.size(); i++) {
+			const int y = 196 + (int)i * 42;
+			_panel.texts.push_back({y, false, choices[i].first.substr(0, choices[i].first.find('\r'))});
+			_panel.buttons.push_back({kAnswer + choices[i].second, choices[i].first.substr(0, 1), 96, y - 18, RoomPanel::kSmall});
+		}
+		break;
+	}
+	case kQuizPassed:
+		_panel.texts.push_back({170, false, scienceLine(19 + _quizTest)});
+		button(kNextStep, 57, 244);
+		break;
+	case kQuizCode: {
+		const int code = (int)read32(_game + 0x572) & 0xFFFF;
+		_panel.texts.push_back({170, false, scienceLine(code)});
+		button(kNextStep, 55, 244);
+		break;
+	}
+	case kQuizFailed:
+		_panel.texts.push_back({170, false, scienceLine(50)});
+		button(kNextStep, 56, 244);
+		break;
+	default:
+		break;
+	}
+}
+
+void RoomEngine::quizButton(int id) {
+	if (id == kTake && (_quizStage == kQuizStart || _quizStage == kQuizRetry)) {
+		// the first test goes by the hero's trade: thieves (who have their two skills), paladins, mages, fighters
+		if (_quizTest == 0)
+			_quizSet = _stats.value[12] > 0 && _stats.value[13] > 0 ? 3 : (_stats.classFlags & Hero::kPaladin) ? 2 :
+			           (_stats.classFlags & Hero::kMage) ? 1 : 0;
+		else
+			_quizSet = 3 + _quizTest;
+		_quizQuestion = _quizRight = 0;
+		_quizStage = kQuizAsking;
+	} else if (id == kEscape) {
+		_quizStuck = true;
+	} else if (id > kAnswer && _quizStage == kQuizAsking) {
+		const bool right = id - kAnswer == 3;   // the right answer is always the one of condition 3
+		_quizRight += right;
+		const uint32_t sound = newSound(right ? 0xEE3D : 0xEE3C);
+		if (sound)
+			startSound(sound, 0);
+		if (++_quizQuestion == kQuizQuestions) {
+			if (_quizRight == kQuizQuestions) {
+				useSkill(kPassedSkill);
+				_quizStage = kQuizPassed;
+			} else {
+				_quizStage = ++_quizTest >= kTests ? kQuizFailed : kQuizRetry;
+			}
+		}
+	} else if (id == kNextStep) {
+		if (_quizStage != kQuizPassed) {
+			closePanel();
+			return;
+		}
+		const int code = (int)random(5);
+		write32(_game + 0x570, (uint32_t)kCodeWords[code] | (uint32_t)kCodeLines[code] << 16);
+		sayLine(kScienceTree, 41, 8, kCodeLines[code], later(0));
+		_quizStage = kQuizCode;
+	}
+	showQuiz();
+}
+
+/* A telephone pad: each key stands for its letters, and any code whose letters fit is taken. */
+void RoomEngine::openKeypad(uint32_t done) {
+	newMessageTree(kScienceTree);
+	_panelKind = kKeypadPanel;
+	_panelDone = done;
+	_codePlace = 0;
+	_codeRight = true;
+	showKeypad();
+}
+
+void RoomEngine::showKeypad() {
+	_panel = RoomPanel();
+	_panel.title = scienceLine(38);
+	_panel.motto = scienceLine(39);
+	_panel.texts.push_back({176, false, std::string(_codePlace, '*')});
+	for (int i = 0; i < 9; i++)
+		_panel.buttons.push_back({kKey + i, scienceLine(kKeys[i]), 170 + i % 3 * 106, 196 + i / 3 * 40, RoomPanel::kSmall});
+	_panel.buttons.push_back({kClear, scienceLine(28), 186, 362, RoomPanel::kSmall});
+	_panel.buttons.push_back({kEnter, scienceLine(30), 362, 362, RoomPanel::kSmall});
+}
+
+void RoomEngine::keypadButton(int id) {
+	const int word = (int)read32(_game + 0x570) & 0xFFFF;
+	const std::string code = word ? scienceLine(word) : std::string("@");   // "@" cannot be typed
+	if (id >= kKey && id < kKey + 9) {
+		const std::string letters = scienceLine(kKeys[id - kKey]);
+		_codeRight &= _codePlace < (int)code.size() && letters.find(code[_codePlace]) != std::string::npos;
+		_codePlace++;
+	} else if (id == kClear) {
+		_codeRight = true;
+		_codePlace = 0;
+		sayLine(kScienceTree, 41, 8, 45, later(0));
+	} else if (id == kEnter) {
+		const bool right = _codeRight && _codePlace == (int)code.size();
+		sayLine(kScienceTree, 41, 8, right ? 17 : 13, later(0));
+		_panelKind = kNoPanel;
+		const uint32_t done = _panelDone;
+		_panelDone = 0;
+		if (done && isCode(done))
+			call(done, 0, 1, right);
+		return;
+	}
+	showKeypad();
 }

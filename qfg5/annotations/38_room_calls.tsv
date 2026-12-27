@@ -22,3 +22,10 @@
 4143D0	BulletinPage_Open	-	QGGame +0x260: the bulletin board of room 380 (docs/panels.md)
 413040	BulletinPage_FindNotices	-	which notices of the four sections are up, from the story flags
 4135E0	BulletinPage_Build	-	lays out the board
+40CBB0	PosterPage_Open	-	QGGame +0x26C(which): a pizza poster of the Science Academy (docs/panels.md)
+40D760	QuizPage_Open	-	QGGame +0x274: the science aptitude test
+40CEF0	QuizPage_OnButton	-	Take Test, Escape, Password and Done
+40D270	QuizPage_OnAnswer	-	scores an answer and asks the next question
+40F330	AccessPanel_Open	-	QGGame +0x270(done): the letter pad of the secret laboratory
+40F100	AccessPanel_OnKey	-	(line of the key letters): checks the next letter of the password
+40F170	AccessPanel_OnButton	-	the nine letter keys, reset and enter

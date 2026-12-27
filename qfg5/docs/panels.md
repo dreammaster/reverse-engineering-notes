@@ -29,3 +29,12 @@ up a place (flags of `game+0xC0`; Gort's disqualification is flag `game+0xC4` bi
 The same kind of board for the notices of tree 387, again in four sections (`6/8/9..12` name them, `6/8/8` the board): Help Wanted, Potion
 Ingredients Needed, the Wanted posters and Announcements. The notices are `2/8/(1..4)/n` and their headlines `2/8/(20..23)/n`; which are up
 follows from story flags (`sub_413040`). A few notices are only put up in the multiplayer game, which the port does not have.
+
+## The Science Academy (room 400, tree 405)
+
+* **Posters** (+0x26C `(which)`, `sub_40CBB0`, noun 20): a pizza and its parts, lines `41/8/75..86`.
+* **Aptitude test** (+0x274, `sub_40D760`, nouns 22 and 25): five multiple-choice questions, question `n/29/c` and answers `n/8/3..6`, the
+  right one always condition 3. The first test's questions go by the hero's trade, two more tests follow a failure, and a third failure ends
+  it. Passing uses skill 349 and picks one of five passwords (`game+0x570` the line holding the word, `+0x572` the line that tells it).
+* **Access panel** (+0x270 `(done)`, `sub_40F330`): a telephone pad of letters. Any keys whose letters spell the word are taken, and
+  `done(1)` or `done(0)` is called. Without a passed test the word is "@", which cannot be typed.

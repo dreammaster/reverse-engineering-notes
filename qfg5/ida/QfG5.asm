@@ -17239,7 +17239,7 @@ loc_40C8B0:                             ; DATA XREF: .rdata:off_507204↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40C8C0      proc near               ; CODE XREF: sub_40CBB0+65↓p
+sub_40C8C0      proc near               ; CODE XREF: PosterPage_Open+65↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -17455,7 +17455,7 @@ sub_40C980      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40CA70      proc near               ; CODE XREF: sub_40CBB0+82↓p
+sub_40CA70      proc near               ; CODE XREF: PosterPage_Open+82↓p
                 push    offset dword_54CF58
                 call    sub_4066F0
                 mov     eax, dword_563D60
@@ -17546,7 +17546,7 @@ sub_40CA70      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40CB50      proc near               ; CODE XREF: sub_40CBB0+A0↓p
+sub_40CB50      proc near               ; CODE XREF: PosterPage_Open+A0↓p
                 mov     ecx, dword_563D38
                 mov     edx, dword_563D60
                 push    edx
@@ -17586,8 +17586,9 @@ sub_40CB70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x26C(which): a pizza poster of the Science Academy (docs/panels.md)
 
-sub_40CBB0      proc near               ; CODE XREF: QGGame_v26C_Impl+5↓p
+PosterPage_Open proc near               ; CODE XREF: QGGame_v26C_Impl+5↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -17625,10 +17626,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_40CC1E
 ; ---------------------------------------------------------------------------
 
-loc_40CC1C:                             ; CODE XREF: sub_40CBB0+61↑j
+loc_40CC1C:                             ; CODE XREF: PosterPage_Open+61↑j
                 xor     eax, eax
 
-loc_40CC1E:                             ; CODE XREF: sub_40CBB0+6A↑j
+loc_40CC1E:                             ; CODE XREF: PosterPage_Open+6A↑j
                 mov     ecx, [esp+10h+arg_0]
                 mov     dword_563D60, eax
                 mov     [esp+10h+var_4], 0FFFFFFFFh
@@ -17646,7 +17647,7 @@ loc_40CC1E:                             ; CODE XREF: sub_40CBB0+6A↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40CBB0
-sub_40CBB0      endp
+PosterPage_Open endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -17660,7 +17661,7 @@ loc_40CC70:                             ; DATA XREF: .rdata:off_50726C↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40CC80      proc near               ; CODE XREF: sub_40D760+56↓p
+sub_40CC80      proc near               ; CODE XREF: QuizPage_Open+56↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -17720,7 +17721,7 @@ arg_0           = dword ptr  4
                 jz      short locret_40CD05
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_40CEF0
+                call    QuizPage_OnButton
                 add     esp, 4
 
 locret_40CD05:                          ; CODE XREF: sub_40CCF0+7↑j
@@ -17752,7 +17753,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_40CD4C
                 mov     eax, dword_563E0C
                 push    eax
-                call    sub_40CEF0
+                call    QuizPage_OnButton
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -17790,7 +17791,7 @@ loc_40CD8E:                             ; CODE XREF: sub_40CD10+7A↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563E08
                 push    eax
-                call    sub_40CEF0
+                call    QuizPage_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -17860,7 +17861,7 @@ sub_40CE30      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40CE50      proc near               ; CODE XREF: sub_40D760+91↓p
+sub_40CE50      proc near               ; CODE XREF: QuizPage_Open+91↓p
                 mov     eax, dword_563E0C
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -17900,8 +17901,9 @@ sub_40CE50      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Take Test, Escape, Password and Done
 
-sub_40CEF0      proc near               ; CODE XREF: sub_40CCF0+D↑p
+QuizPage_OnButton proc near             ; CODE XREF: sub_40CCF0+D↑p
                                         ; sub_40CD10+23↑p ...
 
 arg_0           = dword ptr  4
@@ -17927,8 +17929,8 @@ arg_0           = dword ptr  4
                 call    dword ptr [eax]
                 mov     dword_563E1C, ebx
 
-loc_40CF2E:                             ; CODE XREF: sub_40CEF0+26↑j
-                                        ; sub_40CEF0+30↑j
+loc_40CF2E:                             ; CODE XREF: QuizPage_OnButton+26↑j
+                                        ; QuizPage_OnButton+30↑j
                 mov     ecx, dword_563E44
                 mov     dword_563E2C, 1
                 push    ecx
@@ -17941,7 +17943,7 @@ loc_40CF2E:                             ; CODE XREF: sub_40CEF0+26↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40CF54:                             ; CODE XREF: sub_40CEF0+1E↑j
+loc_40CF54:                             ; CODE XREF: QuizPage_OnButton+1E↑j
                 cmp     dword_563E24, ebx
                 jz      loc_40D063
                 mov     edx, dword_563E04
@@ -17988,7 +17990,7 @@ loc_40CF54:                             ; CODE XREF: sub_40CEF0+1E↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40D000:                             ; CODE XREF: sub_40CEF0+11A↓j
+loc_40D000:                             ; CODE XREF: QuizPage_OnButton+11A↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -18013,7 +18015,7 @@ loc_40D000:                             ; CODE XREF: sub_40CEF0+11A↓j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40D048:                             ; CODE XREF: sub_40CEF0+162↓j
+loc_40D048:                             ; CODE XREF: QuizPage_OnButton+162↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -18029,7 +18031,7 @@ loc_40D048:                             ; CODE XREF: sub_40CEF0+162↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40D063:                             ; CODE XREF: sub_40CEF0+6A↑j
+loc_40D063:                             ; CODE XREF: QuizPage_OnButton+6A↑j
                 mov     ecx, dword_563E04
                 push    1
                 push    0EC0Ch
@@ -18057,7 +18059,7 @@ loc_40D063:                             ; CODE XREF: sub_40CEF0+6A↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40D0B7:                             ; CODE XREF: sub_40CEF0+1D1↓j
+loc_40D0B7:                             ; CODE XREF: QuizPage_OnButton+1D1↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -18079,7 +18081,7 @@ loc_40D0B7:                             ; CODE XREF: sub_40CEF0+1D1↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40D0E9:                             ; CODE XREF: sub_40CEF0+F↑j
+loc_40D0E9:                             ; CODE XREF: QuizPage_OnButton+F↑j
                 cmp     eax, dword_563E30
                 jnz     loc_40D264
                 mov     ecx, dword_563E04
@@ -18117,7 +18119,7 @@ loc_40D0E9:                             ; CODE XREF: sub_40CEF0+F↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_40D171:                             ; CODE XREF: sub_40CEF0+28B↓j
+loc_40D171:                             ; CODE XREF: QuizPage_OnButton+28B↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -18135,12 +18137,12 @@ loc_40D171:                             ; CODE XREF: sub_40CEF0+28B↓j
                 jmp     short loc_40D209
 ; ---------------------------------------------------------------------------
 
-loc_40D197:                             ; CODE XREF: sub_40CEF0+297↑j
+loc_40D197:                             ; CODE XREF: QuizPage_OnButton+297↑j
                 mov     word ptr dword_563E40, 4
                 jmp     short loc_40D209
 ; ---------------------------------------------------------------------------
 
-loc_40D1A2:                             ; CODE XREF: sub_40CEF0+294↑j
+loc_40D1A2:                             ; CODE XREF: QuizPage_OnButton+294↑j
                 mov     edx, dword_563E04
                 mov     ecx, [edx+80h]
                 mov     eax, [ecx]
@@ -18151,7 +18153,7 @@ loc_40D1A2:                             ; CODE XREF: sub_40CEF0+294↑j
                 jmp     short loc_40D209
 ; ---------------------------------------------------------------------------
 
-loc_40D1C5:                             ; CODE XREF: sub_40CEF0+2C8↑j
+loc_40D1C5:                             ; CODE XREF: QuizPage_OnButton+2C8↑j
                 mov     ecx, dword_563E04
                 mov     ecx, [ecx+80h]
                 mov     edx, [ecx]
@@ -18162,7 +18164,7 @@ loc_40D1C5:                             ; CODE XREF: sub_40CEF0+2C8↑j
                 jmp     short loc_40D209
 ; ---------------------------------------------------------------------------
 
-loc_40D1E8:                             ; CODE XREF: sub_40CEF0+2EB↑j
+loc_40D1E8:                             ; CODE XREF: QuizPage_OnButton+2EB↑j
                 mov     eax, dword_563E04
                 mov     ecx, [eax+80h]
                 mov     edx, [ecx+160h]
@@ -18172,12 +18174,12 @@ loc_40D1E8:                             ; CODE XREF: sub_40CEF0+2EB↑j
                 mov     al, dl
                 mov     word ptr dword_563E40, ax
 
-loc_40D209:                             ; CODE XREF: sub_40CEF0+29A↑j
-                                        ; sub_40CEF0+2A5↑j ...
+loc_40D209:                             ; CODE XREF: QuizPage_OnButton+29A↑j
+                                        ; QuizPage_OnButton+2A5↑j ...
                 mov     dword_563E34, ebx
                 mov     dword_563E18, ebx
                 mov     [esi+0DCh], ebx
-                mov     dword ptr [esi+54h], offset sub_40D270
+                mov     dword ptr [esi+54h], offset QuizPage_OnAnswer
                 mov     dword ptr [esi+0E0h], 1
                 mov     edx, dword_563E18
                 mov     ecx, dword_563E04
@@ -18194,21 +18196,22 @@ loc_40D209:                             ; CODE XREF: sub_40CEF0+29A↑j
                 push    esi
                 call    dword ptr [edi+13Ch]
 
-loc_40D264:                             ; CODE XREF: sub_40CEF0+1FF↑j
+loc_40D264:                             ; CODE XREF: QuizPage_OnButton+1FF↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_40CEF0      endp
+QuizPage_OnButton endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; scores an answer and asks the next question
 
-sub_40D270      proc near               ; DATA XREF: sub_40CEF0+32B↑o
-                                        ; sub_40D270+ED↓o
+QuizPage_OnAnswer proc near             ; DATA XREF: QuizPage_OnButton+32B↑o
+                                        ; QuizPage_OnAnswer+ED↓o
 
 var_14          = byte ptr -14h
 var_10          = dword ptr -10h
@@ -18244,7 +18247,7 @@ arg_4           = dword ptr  8
                 jmp     loc_40D716
 ; ---------------------------------------------------------------------------
 
-loc_40D2C1:                             ; CODE XREF: sub_40D270+27↑j
+loc_40D2C1:                             ; CODE XREF: QuizPage_OnAnswer+27↑j
                 mov     ecx, 3
                 xor     edx, edx
                 cmp     word_563E3C, cx
@@ -18254,7 +18257,7 @@ loc_40D2C1:                             ; CODE XREF: sub_40D270+27↑j
                 jz      short loc_40D2DE
                 inc     dword_563E34
 
-loc_40D2DE:                             ; CODE XREF: sub_40D270+66↑j
+loc_40D2DE:                             ; CODE XREF: QuizPage_OnAnswer+66↑j
                 mov     eax, dword_563E18
                 mov     word_563E3C, bx
                 inc     eax
@@ -18288,16 +18291,16 @@ loc_40D2DE:                             ; CODE XREF: sub_40D270+66↑j
                 jmp     short loc_40D34C
 ; ---------------------------------------------------------------------------
 
-loc_40D34A:                             ; CODE XREF: sub_40D270+C0↑j
+loc_40D34A:                             ; CODE XREF: QuizPage_OnAnswer+C0↑j
                 xor     eax, eax
 
-loc_40D34C:                             ; CODE XREF: sub_40D270+D8↑j
+loc_40D34C:                             ; CODE XREF: QuizPage_OnAnswer+D8↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     byte ptr [esp+20h+var_4], bl
                 call    dword ptr [edx+2Ch]
                 mov     [esi+0DCh], ebx
-                mov     dword ptr [esi+54h], offset sub_40D270
+                mov     dword ptr [esi+54h], offset QuizPage_OnAnswer
                 mov     dword ptr [esi+0E0h], 1
                 mov     edx, dword_563E18
                 mov     ecx, dword_563E04
@@ -18316,7 +18319,7 @@ loc_40D34C:                             ; CODE XREF: sub_40D270+D8↑j
                 jmp     loc_40D716
 ; ---------------------------------------------------------------------------
 
-loc_40D3AB:                             ; CODE XREF: sub_40D270+83↑j
+loc_40D3AB:                             ; CODE XREF: QuizPage_OnAnswer+83↑j
                 cmp     dword_563E34, 5
                 jnz     loc_40D562
                 mov     eax, dword_563E14
@@ -18339,7 +18342,7 @@ loc_40D3AB:                             ; CODE XREF: sub_40D270+83↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40D3FA:                             ; CODE XREF: sub_40D270+194↓j
+loc_40D3FA:                             ; CODE XREF: QuizPage_OnAnswer+194↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -18365,10 +18368,10 @@ loc_40D3FA:                             ; CODE XREF: sub_40D270+194↓j
                 jmp     short loc_40D446
 ; ---------------------------------------------------------------------------
 
-loc_40D444:                             ; CODE XREF: sub_40D270+1C3↑j
+loc_40D444:                             ; CODE XREF: QuizPage_OnAnswer+1C3↑j
                 xor     eax, eax
 
-loc_40D446:                             ; CODE XREF: sub_40D270+1D2↑j
+loc_40D446:                             ; CODE XREF: QuizPage_OnAnswer+1D2↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     byte ptr [esp+20h+var_4], bl
@@ -18413,7 +18416,7 @@ loc_40D446:                             ; CODE XREF: sub_40D270+1D2↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40D4E8:                             ; CODE XREF: sub_40D270+282↓j
+loc_40D4E8:                             ; CODE XREF: QuizPage_OnAnswer+282↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -18457,7 +18460,7 @@ loc_40D4E8:                             ; CODE XREF: sub_40D270+282↓j
                 jmp     loc_40D716
 ; ---------------------------------------------------------------------------
 
-loc_40D562:                             ; CODE XREF: sub_40D270+142↑j
+loc_40D562:                             ; CODE XREF: QuizPage_OnAnswer+142↑j
                 mov     eax, dword_563E14
                 inc     eax
                 cmp     eax, ecx
@@ -18481,7 +18484,7 @@ loc_40D562:                             ; CODE XREF: sub_40D270+142↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40D5AB:                             ; CODE XREF: sub_40D270+345↓j
+loc_40D5AB:                             ; CODE XREF: QuizPage_OnAnswer+345↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -18528,7 +18531,7 @@ loc_40D5AB:                             ; CODE XREF: sub_40D270+345↓j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40D64E:                             ; CODE XREF: sub_40D270+3E8↓j
+loc_40D64E:                             ; CODE XREF: QuizPage_OnAnswer+3E8↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -18542,7 +18545,7 @@ loc_40D64E:                             ; CODE XREF: sub_40D270+3E8↓j
                 jmp     loc_40D716
 ; ---------------------------------------------------------------------------
 
-loc_40D670:                             ; CODE XREF: sub_40D270+2FF↑j
+loc_40D670:                             ; CODE XREF: QuizPage_OnAnswer+2FF↑j
                 mov     eax, dword_563E30
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -18586,7 +18589,7 @@ loc_40D670:                             ; CODE XREF: sub_40D270+2FF↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40D6FF:                             ; CODE XREF: sub_40D270+499↓j
+loc_40D6FF:                             ; CODE XREF: QuizPage_OnAnswer+499↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -18597,8 +18600,8 @@ loc_40D6FF:                             ; CODE XREF: sub_40D270+499↓j
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
 
-loc_40D716:                             ; CODE XREF: sub_40D270+2C↑j
-                                        ; sub_40D270+3F↑j ...
+loc_40D716:                             ; CODE XREF: QuizPage_OnAnswer+2C↑j
+                                        ; QuizPage_OnAnswer+3F↑j ...
                 mov     ecx, [esp+20h+var_C]
                 pop     edi
                 pop     esi
@@ -18608,12 +18611,12 @@ loc_40D716:                             ; CODE XREF: sub_40D270+2C↑j
                 add     esp, 14h
                 retn
 ; } // starts at 40D270
-sub_40D270      endp
+QuizPage_OnAnswer endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_40D730:                             ; DATA XREF: sub_40CEF0+BF↑o
+loc_40D730:                             ; DATA XREF: QuizPage_OnButton+BF↑o
                 mov     eax, dword_563E2C
                 test    eax, eax
                 jz      short loc_40D753
@@ -18634,8 +18637,9 @@ loc_40D753:                             ; CODE XREF: .text:0040D737↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x274: the science aptitude test
 
-sub_40D760      proc near               ; CODE XREF: QGGame_v274_Impl↓j
+QuizPage_Open   proc near               ; CODE XREF: QGGame_v274_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -18669,12 +18673,12 @@ var_4           = dword ptr -4
                 jmp     short loc_40D7BF
 ; ---------------------------------------------------------------------------
 
-loc_40D7BD:                             ; CODE XREF: sub_40D760+52↑j
+loc_40D7BD:                             ; CODE XREF: QuizPage_Open+52↑j
                 xor     eax, eax
 
-loc_40D7BF:                             ; CODE XREF: sub_40D760+5B↑j
+loc_40D7BF:                             ; CODE XREF: QuizPage_Open+5B↑j
                 push    0
-                push    offset sub_40CEF0
+                push    offset QuizPage_OnButton
                 push    offset dword_54F7A0
                 push    offset dword_563E44
                 mov     [esp+20h+var_4], 0FFFFFFFFh
@@ -18689,7 +18693,7 @@ loc_40D7BF:                             ; CODE XREF: sub_40D760+5B↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40D760
-sub_40D760      endp
+QuizPage_Open   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -20838,7 +20842,7 @@ loc_40ED00:                             ; DATA XREF: .rdata:off_5072BC↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40ED10      proc near               ; CODE XREF: sub_40F330+56↓p
+sub_40ED10      proc near               ; CODE XREF: AccessPanel_Open+56↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -20898,7 +20902,7 @@ arg_0           = dword ptr  4
                 jz      short locret_40ED95
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_40F170
+                call    AccessPanel_OnButton
                 add     esp, 4
 
 locret_40ED95:                          ; CODE XREF: sub_40ED80+7↑j
@@ -20930,7 +20934,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_40EDDC
                 mov     eax, dword_563EF8
                 push    eax
-                call    sub_40F170
+                call    AccessPanel_OnButton
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -20965,7 +20969,7 @@ loc_40EE10:                             ; CODE XREF: sub_40EDA0+6C↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563EF8
                 push    eax
-                call    sub_40F170
+                call    AccessPanel_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -21034,7 +21038,7 @@ sub_40EEB0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40EED0      proc near               ; CODE XREF: sub_40F330+88↓p
+sub_40EED0      proc near               ; CODE XREF: AccessPanel_Open+88↓p
                 mov     ecx, dword_563F24
                 xor     eax, eax
                 mov     byte_563F18, 1
@@ -21168,9 +21172,10 @@ sub_40EED0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (line of the key letters): checks the next letter of the password
 
-sub_40F100      proc near               ; CODE XREF: sub_40F170+11↓p
-                                        ; sub_40F170+25↓p ...
+AccessPanel_OnKey proc near             ; CODE XREF: AccessPanel_OnButton+11↓p
+                                        ; AccessPanel_OnButton+25↓p ...
 
 arg_0           = dword ptr  4
 
@@ -21199,7 +21204,7 @@ arg_0           = dword ptr  4
                 mov     eax, dword_563F0C
                 mov     al, [eax+edx]
 
-loc_40F142:                             ; CODE XREF: sub_40F100+4F↓j
+loc_40F142:                             ; CODE XREF: AccessPanel_OnKey+4F↓j
                 xor     edx, edx
                 cmp     al, [esi+ecx]
                 setz    dl
@@ -21208,7 +21213,7 @@ loc_40F142:                             ; CODE XREF: sub_40F100+4F↓j
                 cmp     ecx, edi
                 jl      short loc_40F142
 
-loc_40F151:                             ; CODE XREF: sub_40F100+32↑j
+loc_40F151:                             ; CODE XREF: AccessPanel_OnKey+32↑j
                 mov     cl, byte_563F18
                 mov     eax, dword_563F0C
                 and     cl, bl
@@ -21219,15 +21224,16 @@ loc_40F151:                             ; CODE XREF: sub_40F100+32↑j
                 mov     dword_563F0C, eax
                 pop     ebx
                 retn
-sub_40F100      endp
+AccessPanel_OnKey endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the nine letter keys, reset and enter
 
-sub_40F170      proc near               ; CODE XREF: sub_40ED80+D↑p
+AccessPanel_OnButton proc near          ; CODE XREF: sub_40ED80+D↑p
                                         ; sub_40EDA0+23↑p ...
 
 arg_0           = dword ptr  4
@@ -21238,93 +21244,93 @@ arg_0           = dword ptr  4
                 push    esi
                 jnz     short loc_40F18B
                 push    1Bh
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F18B:                             ; CODE XREF: sub_40F170+D↑j
+loc_40F18B:                             ; CODE XREF: AccessPanel_OnButton+D↑j
                 cmp     eax, dword_563F34
                 jnz     short loc_40F19F
                 push    1Dh
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F19F:                             ; CODE XREF: sub_40F170+21↑j
+loc_40F19F:                             ; CODE XREF: AccessPanel_OnButton+21↑j
                 cmp     eax, dword_563F04
                 jnz     short loc_40F1B3
                 push    1Fh
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F1B3:                             ; CODE XREF: sub_40F170+35↑j
+loc_40F1B3:                             ; CODE XREF: AccessPanel_OnButton+35↑j
                 cmp     eax, dword_563F20
                 jnz     short loc_40F1C7
                 push    20h ; ' '
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F1C7:                             ; CODE XREF: sub_40F170+49↑j
+loc_40F1C7:                             ; CODE XREF: AccessPanel_OnButton+49↑j
                 cmp     eax, dword_563F2C
                 jnz     short loc_40F1DB
                 push    21h ; '!'
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F1DB:                             ; CODE XREF: sub_40F170+5D↑j
+loc_40F1DB:                             ; CODE XREF: AccessPanel_OnButton+5D↑j
                 cmp     eax, dword_563F28
                 jnz     short loc_40F1EF
                 push    22h ; '"'
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F1EF:                             ; CODE XREF: sub_40F170+71↑j
+loc_40F1EF:                             ; CODE XREF: AccessPanel_OnButton+71↑j
                 cmp     eax, dword_563F10
                 jnz     short loc_40F203
                 push    23h ; '#'
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F203:                             ; CODE XREF: sub_40F170+85↑j
+loc_40F203:                             ; CODE XREF: AccessPanel_OnButton+85↑j
                 cmp     eax, dword_563F08
                 jnz     short loc_40F217
                 push    24h ; '$'
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F217:                             ; CODE XREF: sub_40F170+99↑j
+loc_40F217:                             ; CODE XREF: AccessPanel_OnButton+99↑j
                 cmp     eax, dword_563F30
                 jnz     short loc_40F22B
                 push    25h ; '%'
-                call    sub_40F100
+                call    AccessPanel_OnKey
                 add     esp, 4
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F22B:                             ; CODE XREF: sub_40F170+AD↑j
+loc_40F22B:                             ; CODE XREF: AccessPanel_OnButton+AD↑j
                 cmp     eax, dword_563F00
                 jnz     short loc_40F26B
                 mov     ecx, dword_563EF4
@@ -21346,7 +21352,7 @@ loc_40F22B:                             ; CODE XREF: sub_40F170+AD↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40F26B:                             ; CODE XREF: sub_40F170+C1↑j
+loc_40F26B:                             ; CODE XREF: AccessPanel_OnButton+C1↑j
                 cmp     eax, dword_563EF8
                 jnz     loc_40F30B
                 mov     al, byte_563F18
@@ -21368,8 +21374,8 @@ loc_40F26B:                             ; CODE XREF: sub_40F170+C1↑j
                 jmp     short loc_40F2C9
 ; ---------------------------------------------------------------------------
 
-loc_40F2B2:                             ; CODE XREF: sub_40F170+10E↑j
-                                        ; sub_40F170+11D↑j
+loc_40F2B2:                             ; CODE XREF: AccessPanel_OnButton+10E↑j
+                                        ; AccessPanel_OnButton+11D↑j
                 mov     ecx, dword_563EF4
                 push    0
                 push    0FFFFFFFFh
@@ -21379,7 +21385,7 @@ loc_40F2B2:                             ; CODE XREF: sub_40F170+10E↑j
                 push    offset loc_40F310
                 push    0Dh
 
-loc_40F2C9:                             ; CODE XREF: sub_40F170+140↑j
+loc_40F2C9:                             ; CODE XREF: AccessPanel_OnButton+140↑j
                 mov     eax, dword_563F14
                 push    8
                 push    29h ; ')'
@@ -21398,17 +21404,17 @@ loc_40F2C9:                             ; CODE XREF: sub_40F170+140↑j
                 call    esi ; dword_550934
                 add     esp, 4
 
-loc_40F30B:                             ; CODE XREF: sub_40F170+101↑j
-                                        ; sub_40F170+18D↑j
+loc_40F30B:                             ; CODE XREF: AccessPanel_OnButton+101↑j
+                                        ; AccessPanel_OnButton+18D↑j
                 pop     esi
                 retn
-sub_40F170      endp
+AccessPanel_OnButton endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_40F310:                             ; DATA XREF: sub_40F170+12F↑o
-                                        ; sub_40F170+152↑o
+loc_40F310:                             ; DATA XREF: AccessPanel_OnButton+12F↑o
+                                        ; AccessPanel_OnButton+152↑o
                 mov     ecx, dword_563F14
                 test    ecx, ecx
                 jz      short locret_40F32A
@@ -21424,8 +21430,9 @@ locret_40F32A:                          ; CODE XREF: .text:0040F318↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x270(done): the letter pad of the secret laboratory
 
-sub_40F330      proc near               ; CODE XREF: QGGame_v270_Impl+5↓p
+AccessPanel_Open proc near              ; CODE XREF: QGGame_v270_Impl+5↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -21460,14 +21467,14 @@ arg_0           = dword ptr  4
                 jmp     short loc_40F38F
 ; ---------------------------------------------------------------------------
 
-loc_40F38D:                             ; CODE XREF: sub_40F330+52↑j
+loc_40F38D:                             ; CODE XREF: AccessPanel_Open+52↑j
                 xor     eax, eax
 
-loc_40F38F:                             ; CODE XREF: sub_40F330+5B↑j
+loc_40F38F:                             ; CODE XREF: AccessPanel_Open+5B↑j
                 mov     ecx, [esp+10h+arg_0]
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 push    ecx
-                push    offset sub_40F170
+                push    offset AccessPanel_OnButton
                 push    offset dword_550920
                 push    offset dword_563F38
                 mov     dword_563F38, eax
@@ -21479,7 +21486,7 @@ loc_40F38F:                             ; CODE XREF: sub_40F330+5B↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40F330
-sub_40F330      endp
+AccessPanel_Open endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -200299,7 +200306,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_40CBB0
+                call    PosterPage_Open
                 add     esp, 4
                 retn    4
 QGGame_v26C_Impl endp
@@ -200315,7 +200322,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_40F330
+                call    AccessPanel_Open
                 add     esp, 4
                 retn    4
 QGGame_v270_Impl endp
@@ -200327,7 +200334,7 @@ QGGame_v270_Impl endp
 ; Attributes: thunk
 
 QGGame_v274_Impl proc near              ; DATA XREF: .rdata:0050D98C↓o
-                jmp     sub_40D760
+                jmp     QuizPage_Open
 QGGame_v274_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -390023,7 +390030,7 @@ SEH_40C980:                             ; DATA XREF: sub_40C980+2↑o
 ; END OF FUNCTION CHUNK FOR sub_40C980
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40CBB0
+; START OF FUNCTION CHUNK FOR PosterPage_Open
 
 unknown_libname_34:                     ; DATA XREF: .rdata:stru_512040↓o
 ; __unwind { // SEH_40CBB0              ; Microsoft VisualC 2-14/net runtime
@@ -390034,11 +390041,11 @@ unknown_libname_34:                     ; DATA XREF: .rdata:stru_512040↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40CBB0:                             ; DATA XREF: sub_40CBB0+2↑o
+SEH_40CBB0:                             ; DATA XREF: PosterPage_Open+2↑o
                 mov     eax, offset stru_512020
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F50D0
-; END OF FUNCTION CHUNK FOR sub_40CBB0
+; END OF FUNCTION CHUNK FOR PosterPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40CD10
@@ -390066,7 +390073,7 @@ SEH_40CD10:                             ; DATA XREF: sub_40CD10+8↑o
 ; } // starts at 4F50F0
 ; END OF FUNCTION CHUNK FOR sub_40CD10
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40D270
+; START OF FUNCTION CHUNK FOR QuizPage_OnAnswer
 
 loc_4F5110:                             ; DATA XREF: .rdata:stru_512098↓o
 ; __unwind { // SEH_40D270              ; void *
@@ -390090,14 +390097,14 @@ loc_4F5123:                             ; DATA XREF: .rdata:005120A8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40D270:                             ; DATA XREF: sub_40D270+2↑o
+SEH_40D270:                             ; DATA XREF: QuizPage_OnAnswer+2↑o
                 mov     eax, offset stru_512078
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5110
-; END OF FUNCTION CHUNK FOR sub_40D270
+; END OF FUNCTION CHUNK FOR QuizPage_OnAnswer
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40D760
+; START OF FUNCTION CHUNK FOR QuizPage_Open
 
 unknown_libname_35:                     ; DATA XREF: .rdata:stru_5120D0↓o
 ; __unwind { // SEH_40D760              ; Microsoft VisualC 2-14/net runtime
@@ -390108,11 +390115,11 @@ unknown_libname_35:                     ; DATA XREF: .rdata:stru_5120D0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40D760:                             ; DATA XREF: sub_40D760+2↑o
+SEH_40D760:                             ; DATA XREF: QuizPage_Open+2↑o
                 mov     eax, offset stru_5120B0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5140
-; END OF FUNCTION CHUNK FOR sub_40D760
+; END OF FUNCTION CHUNK FOR QuizPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40D880
@@ -390257,7 +390264,7 @@ SEH_40EDA0:                             ; DATA XREF: sub_40EDA0+8↑o
 ; } // starts at 4F5220
 ; END OF FUNCTION CHUNK FOR sub_40EDA0
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40F330
+; START OF FUNCTION CHUNK FOR AccessPanel_Open
 
 unknown_libname_37:                     ; DATA XREF: .rdata:stru_512230↓o
 ; __unwind { // SEH_40F330              ; Microsoft VisualC 2-14/net runtime
@@ -390268,11 +390275,11 @@ unknown_libname_37:                     ; DATA XREF: .rdata:stru_512230↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40F330:                             ; DATA XREF: sub_40F330+2↑o
+SEH_40F330:                             ; DATA XREF: AccessPanel_Open+2↑o
                 mov     eax, offset stru_512210
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5240
-; END OF FUNCTION CHUNK FOR sub_40F330
+; END OF FUNCTION CHUNK FOR AccessPanel_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40F490
@@ -436085,7 +436092,7 @@ stru_511FF8     FuncInfoV1 <19930520h, 1, offset stru_512018, 0, 0, 0, 0>
 stru_512018     UnwindMapEntry <-1, offset loc_4F50B0>
                                         ; DATA XREF: .rdata:stru_511FF8↑o
 stru_512020     FuncInfoV1 <19930520h, 1, offset stru_512040, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40CBB0:SEH_40CBB0↑o
+                                        ; DATA XREF: PosterPage_Open:SEH_40CBB0↑o
                 align 10h
 stru_512040     UnwindMapEntry <-1, offset unknown_libname_34>
                                         ; DATA XREF: .rdata:stru_512020↑o
@@ -436097,14 +436104,14 @@ stru_512068     UnwindMapEntry <-1, offset loc_4F50F0>
                                         ; DATA XREF: .rdata:stru_512048↑o
                 UnwindMapEntry <-1, offset loc_4F50FB>
 stru_512078     FuncInfoV1 <19930520h, 3, offset stru_512098, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40D270:SEH_40D270↑o
+                                        ; DATA XREF: QuizPage_OnAnswer:SEH_40D270↑o
                 align 8
 stru_512098     UnwindMapEntry <-1, offset loc_4F5110>
                                         ; DATA XREF: .rdata:stru_512078↑o
                 UnwindMapEntry <0, offset loc_4F5118>
                 UnwindMapEntry <0, offset loc_4F5123>
 stru_5120B0     FuncInfoV1 <19930520h, 1, offset stru_5120D0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40D760:SEH_40D760↑o
+                                        ; DATA XREF: QuizPage_Open:SEH_40D760↑o
                 align 10h
 stru_5120D0     UnwindMapEntry <-1, offset unknown_libname_35>
                                         ; DATA XREF: .rdata:stru_5120B0↑o
@@ -436149,7 +436156,7 @@ stru_512200     UnwindMapEntry <-1, offset loc_4F5220>
                                         ; DATA XREF: .rdata:stru_5121E0↑o
                 UnwindMapEntry <-1, offset loc_4F522B>
 stru_512210     FuncInfoV1 <19930520h, 1, offset stru_512230, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40F330:SEH_40F330↑o
+                                        ; DATA XREF: AccessPanel_Open:SEH_40F330↑o
                 align 10h
 stru_512230     UnwindMapEntry <-1, offset unknown_libname_37>
                                         ; DATA XREF: .rdata:stru_512210↑o
@@ -453672,7 +453679,7 @@ dword_54CC70    dd 0                    ; DATA XREF: sub_40C350+174↑r
                 dd 8002Dh, 1Ch, 8 dup(0)
                 dd 0Ah, 17h dup(0)
 dword_54CF58    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40CA70↑o
-                                        ; sub_40CBB0+8E↑o
+                                        ; PosterPage_Open+8E↑o
                 dd 1
 dword_54CF6C    dd 0                    ; DATA XREF: sub_40C980:loc_40C9CB↑r
                                         ; sub_40C980+A3↑r ...
@@ -454319,27 +454326,27 @@ a200Ts          db '200 TS',0
                 dd 0                    ; spare ; reference to RTTI's vftable
                 db '.?AVBadRoomNumber@QG@@',0; name
                 align 10h
-word_54F750     dw 1Dh                  ; DATA XREF: sub_40CEF0+364↑r
-                                        ; sub_40D270+126↑r
+word_54F750     dw 1Dh                  ; DATA XREF: QuizPage_OnButton+364↑r
+                                        ; QuizPage_OnAnswer+126↑r
                 dw 1Eh
                 dd 20001Fh, 220021h, 260024h, 280027h, 330032h, 350034h
                 dd 2A0036h, 2F002Eh, 310030h, 380037h, 3A0039h, 23003Bh
                 dd 25003Ch, 3E003Dh, 0
-word_54F790     dw 2                    ; DATA XREF: sub_40CEF0+348↑r
-                                        ; sub_40D270+10A↑r
+word_54F790     dw 2                    ; DATA XREF: QuizPage_OnButton+348↑r
+                                        ; QuizPage_OnAnswer+10A↑r
                 dw 7
                 text "UTF-16LE", 8,9,0Ah,0
                 align 10h
-dword_54F7A0    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40D760+66↑o
+dword_54F7A0    dd 3, 1, 2 dup(0)       ; DATA XREF: QuizPage_Open+66↑o
                 dd 1
 dword_54F7B4    dd 0                    ; DATA XREF: sub_40CE50+F↑r
                                         ; sub_40CE50+36↑r ...
                 align 10h
                 dd 1D4ECh, 0Ah dup(0)
-dword_54F7EC    dd 0                    ; DATA XREF: sub_40D270+2AA↑r
+dword_54F7EC    dd 0                    ; DATA XREF: QuizPage_OnAnswer+2AA↑r
                 dd 0
-dword_54F7F4    dd 0                    ; DATA XREF: sub_40D270+2B0↑r
-dword_54F7F8    dd 0                    ; DATA XREF: sub_40D270+2BB↑r
+dword_54F7F4    dd 0                    ; DATA XREF: QuizPage_OnAnswer+2B0↑r
+dword_54F7F8    dd 0                    ; DATA XREF: QuizPage_OnAnswer+2BB↑r
                 dd 3, 1, 77h, 59h, 1, 3 dup(0)
                 dd 1D4D0h, 0Eh dup(0)
                 dd 8, 0
@@ -454373,12 +454380,12 @@ a0:
                 text "UTF-16LE", ')',8,'0',0
                 dd 8 dup(0)
                 dd 0Ah, 16h dup(0)
-word_54FA80     dw 13h                  ; DATA XREF: sub_40D270+158↑r
+word_54FA80     dw 13h                  ; DATA XREF: QuizPage_OnAnswer+158↑r
                 dw 14h
                 dd 15h
-word_54FA88     dw 28h                  ; DATA XREF: sub_40CEF0+8B↑r
-word_54FA8A     dw 18h                  ; DATA XREF: sub_40CEF0+A1↑r
-                                        ; sub_40CEF0+B1↑r ...
+word_54FA88     dw 28h                  ; DATA XREF: QuizPage_OnButton+8B↑r
+word_54FA8A     dw 18h                  ; DATA XREF: QuizPage_OnButton+A1↑r
+                                        ; QuizPage_OnButton+B1↑r ...
                 dd 1A0029h, 19002Ah, 16002Bh, 17002Ch, 0
 dword_54FAA0    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40DA30+1E↑o
                                         ; sub_40E970+B9↑o
@@ -454580,7 +454587,7 @@ byte_550907     db 0FFh                 ; DATA XREF: sub_40DA30+129↑r
 aFizbang5Qfg    db 'FizBang5.QfG',0     ; DATA XREF: sub_40DA30+97↑o
                                         ; sub_40DA30+1BF↑o
                 align 10h
-dword_550920    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40F330+71↑o
+dword_550920    dd 3, 1, 2 dup(0)       ; DATA XREF: AccessPanel_Open+71↑o
                 dd 1
 dword_550934    dd 0                    ; DATA XREF: sub_40EED0+27↑r
                                         ; sub_40EED0+4E↑r ...
@@ -460463,8 +460470,8 @@ dword_563D30    dd ?                    ; DATA XREF: sub_40C0D0+3↑r
 dword_563D34    dd ?                    ; DATA XREF: sub_40C350+6A↑w
                                         ; sub_40C350+79↑r ...
 dword_563D38    dd ?                    ; DATA XREF: sub_40CB50↑r
-                                        ; sub_40CBB0+21↑w
-dword_563D3C    dd ?                    ; DATA XREF: sub_40CBB0+32↑w
+                                        ; PosterPage_Open+21↑w
+dword_563D3C    dd ?                    ; DATA XREF: PosterPage_Open+32↑w
 dword_563D40    dd ?                    ; DATA XREF: sub_40CB70↑r
                                         ; sub_40CB70+10↑w ...
 dword_563D44    dd ?                    ; DATA XREF: sub_40CA70+4C↑r
@@ -460520,37 +460527,37 @@ dword_563DF4    dd ?                    ; DATA XREF: .data:0054E770↑o
 dword_563DF8    dd ?                    ; DATA XREF: .data:0054E7CC↑o
 dword_563DFC    dd 2 dup(?)             ; DATA XREF: .data:0054E828↑o
 dword_563E04    dd ?                    ; DATA XREF: sub_40CE50+53↑r
-                                        ; sub_40CEF0+70↑r ...
+                                        ; QuizPage_OnButton+70↑r ...
 dword_563E08    dd ?                    ; DATA XREF: sub_40CD10+44↑r
                                         ; sub_40CD10+8D↑r ...
 dword_563E0C    dd ?                    ; DATA XREF: sub_40CD10+1D↑r
                                         ; sub_40CE50↑r ...
-dword_563E10    dd ?                    ; DATA XREF: sub_40CEF0+F1↑r
-                                        ; sub_40CEF0+1A8↑r ...
+dword_563E10    dd ?                    ; DATA XREF: QuizPage_OnButton+F1↑r
+                                        ; QuizPage_OnButton+1A8↑r ...
 dword_563E14    dd ?                    ; DATA XREF: sub_40CE50+73↑w
-                                        ; sub_40CEF0+28D↑r ...
+                                        ; QuizPage_OnButton+28D↑r ...
 dword_563E18    dd ?                    ; DATA XREF: sub_40CE50+78↑w
-                                        ; sub_40CEF0+31F↑w ...
-dword_563E1C    dd ?                    ; DATA XREF: sub_40CEF0+28↑r
-                                        ; sub_40CEF0+38↑w ...
+                                        ; QuizPage_OnButton+31F↑w ...
+dword_563E1C    dd ?                    ; DATA XREF: QuizPage_OnButton+28↑r
+                                        ; QuizPage_OnButton+38↑w ...
 dword_563E20    dd ?                    ; DATA XREF: sub_40CE50+69↑w
-                                        ; sub_40CEF0+15↑r ...
+                                        ; QuizPage_OnButton+15↑r ...
 dword_563E24    dd ?                    ; DATA XREF: sub_40CE50+64↑w
-                                        ; sub_40CEF0:loc_40CF54↑r ...
+                                        ; QuizPage_OnButton:loc_40CF54↑r ...
 dword_563E28    dd ?                    ; DATA XREF: .data:0054F8CC↑o
 dword_563E2C    dd ?                    ; DATA XREF: sub_40CE50+6E↑w
-                                        ; sub_40CEF0+44↑w ...
+                                        ; QuizPage_OnButton+44↑w ...
 dword_563E30    dd ?                    ; DATA XREF: sub_40CE50+28↑r
-                                        ; sub_40CEF0:loc_40D0E9↑r ...
+                                        ; QuizPage_OnButton:loc_40D0E9↑r ...
 dword_563E34    dd ?                    ; DATA XREF: sub_40CE50+7D↑w
-                                        ; sub_40CEF0:loc_40D209↑w ...
+                                        ; QuizPage_OnButton:loc_40D209↑w ...
 dword_563E38    dd ?                    ; DATA XREF: sub_40CE50+5F↑w
-                                        ; sub_40CEF0+20↑r ...
+                                        ; QuizPage_OnButton+20↑r ...
 word_563E3C     dw ?                    ; DATA XREF: sub_40CE50+88↑w
-                                        ; sub_40D270+45↑w ...
+                                        ; QuizPage_OnAnswer+45↑w ...
                 align 10h
 dword_563E40    dd ?                    ; DATA XREF: sub_40CE50+82↑w
-                                        ; sub_40CEF0+29C↑w ...
+                                        ; QuizPage_OnButton+29C↑w ...
 dword_563E44    dd ?                    ; DATA XREF: sub_40CE30+3↑r
                                         ; sub_40CE50+59↑r ...
 dword_563E48    dd ?                    ; DATA XREF: sub_40DA30+52↑r
@@ -460637,38 +460644,38 @@ dword_563EF8    dd ?                    ; DATA XREF: sub_40EDA0+1D↑r
 dword_563EFC    dd ?                    ; DATA XREF: sub_40EED0+1DD↑w
                                         ; sub_40EED0+1FC↑w ...
 dword_563F00    dd ?                    ; DATA XREF: sub_40EED0+178↑r
-                                        ; sub_40F170:loc_40F22B↑r ...
+                                        ; AccessPanel_OnButton:loc_40F22B↑r ...
 dword_563F04    dd ?                    ; DATA XREF: sub_40EED0+67↑r
-                                        ; sub_40F170:loc_40F19F↑r ...
+                                        ; AccessPanel_OnButton:loc_40F19F↑r ...
 dword_563F08    dd ?                    ; DATA XREF: sub_40EED0+12A↑r
-                                        ; sub_40F170:loc_40F203↑r ...
+                                        ; AccessPanel_OnButton:loc_40F203↑r ...
 dword_563F0C    dd ?                    ; DATA XREF: sub_40EED0+17↑w
-                                        ; sub_40F100+3A↑r ...
+                                        ; AccessPanel_OnKey+3A↑r ...
 dword_563F10    dd ?                    ; DATA XREF: sub_40EED0+103↑r
-                                        ; sub_40F170:loc_40F1EF↑r ...
+                                        ; AccessPanel_OnButton:loc_40F1EF↑r ...
 dword_563F14    dd ?                    ; DATA XREF: sub_40EED0:loc_40F0B4↑r
-                                        ; sub_40F100↑r ...
+                                        ; AccessPanel_OnKey↑r ...
 byte_563F18     db ?                    ; DATA XREF: sub_40EED0+8↑w
-                                        ; sub_40F100:loc_40F151↑r ...
+                                        ; AccessPanel_OnKey:loc_40F151↑r ...
                 align 4
 dword_563F1C    dd ?                    ; DATA XREF: sub_40EED0+216↑w
-                                        ; sub_40F170+115↑r
+                                        ; AccessPanel_OnButton+115↑r
 dword_563F20    dd ?                    ; DATA XREF: sub_40EED0+8E↑r
-                                        ; sub_40F170:loc_40F1B3↑r ...
+                                        ; AccessPanel_OnButton:loc_40F1B3↑r ...
 dword_563F24    dd ?                    ; DATA XREF: sub_40EED0↑r
-                                        ; sub_40F170+4↑r ...
+                                        ; AccessPanel_OnButton+4↑r ...
 dword_563F28    dd ?                    ; DATA XREF: sub_40EED0+DC↑r
-                                        ; sub_40F170:loc_40F1DB↑r ...
+                                        ; AccessPanel_OnButton:loc_40F1DB↑r ...
 dword_563F2C    dd ?                    ; DATA XREF: sub_40EED0+B5↑r
-                                        ; sub_40F170:loc_40F1C7↑r ...
+                                        ; AccessPanel_OnButton:loc_40F1C7↑r ...
 dword_563F30    dd ?                    ; DATA XREF: sub_40EED0+151↑r
-                                        ; sub_40F170:loc_40F217↑r ...
+                                        ; AccessPanel_OnButton:loc_40F217↑r ...
 dword_563F34    dd ?                    ; DATA XREF: sub_40EED0+40↑r
-                                        ; sub_40F170:loc_40F18B↑r ...
+                                        ; AccessPanel_OnButton:loc_40F18B↑r ...
 dword_563F38    dd ?                    ; DATA XREF: sub_40EEB0+3↑r
                                         ; sub_40EED0+210↑r ...
 dword_563F3C    dd ?                    ; DATA XREF: sub_40EED0+F↑w
-                                        ; sub_40F170+134↑w ...
+                                        ; AccessPanel_OnButton+134↑w ...
 dword_563F40    dd ?                    ; DATA XREF: sub_40F600+21↑w
 dword_563F44    dd ?                    ; DATA XREF: sub_40F490+1D↑r
                                         ; sub_40F490+7F↑r ...

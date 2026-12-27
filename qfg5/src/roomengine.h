@@ -352,13 +352,22 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel };
 	void openBank(uint32_t done, int roomTree, int labels);
 	void showBank();
 	void bankButton(int id);
 	void closePanel();
 	void openNews();
 	void openBulletin();
+	/* the Science Academy (roompanels.cpp) */
+	void openPoster(int which);
+	void openQuiz();
+	void showQuiz();
+	void quizButton(int id);
+	void openKeypad(uint32_t done);
+	void showKeypad();
+	void keypadButton(int id);
+	std::string scienceLine(int cond) const;
 	void openBoard(PanelKind kind, int tree);
 	void showBoard();
 	void boardButton(int id);
@@ -472,6 +481,10 @@ private:
 	uint32_t _stories[4] = {};           ///< per section of a board of news, a bit for each story that has happened
 	int _storyAt[4] = {};                ///< the story each section is showing
 	int _section = -1;                   ///< the section being read, -1 the board itself
+	int _quizStage = 0, _quizTest = 0, _quizSet = 0, _quizQuestion = 0, _quizRight = 0;
+	bool _quizStuck = false;             ///< "Escape" has been tried
+	int _codePlace = 0;                  ///< letters typed at the access panel
+	bool _codeRight = true;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
 	uint32_t _shop;                          ///< the one that is open, 0 none

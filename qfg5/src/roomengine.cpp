@@ -2291,6 +2291,15 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x260:   // the bulletin board of the Adventurers' Guild
 		openBulletin();
 		return 0;
+	case 0x26C:   // a poster of the Science Academy
+		openPoster((int)a[0]);
+		return 0;
+	case 0x270:   // the access panel of the secret laboratory: (function told whether the code was right)
+		openKeypad(a[0]);
+		return 0;
+	case 0x274:   // the science aptitude test
+		openQuiz();
+		return 0;
 	case 0x148:   // the hero's gesture, a line and the room's function
 		heroGesture(a);
 		return 0;
