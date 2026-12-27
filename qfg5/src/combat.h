@@ -100,6 +100,12 @@ struct Blow {
 
 /// The monster number of a character model, 0 none.
 int monsterNumber(int model);
+/**
+ * How a character behaves in a fight (+0x2EC, set in sub_425970 by its model). kFighter trades blows (QGMonster_ThinkFight);
+ * the hit-and-run kinds keep their distance and run in to strike.
+ */
+enum MonsterKind { kPerson = 0, kGuardian = 3, kFighter = 4, kAreaCaster = 6, kHighHitAndRun = 7, kLowHitAndRun = 8 };
+int monsterKind(int model);
 /// The skill that killing this character teaches the hero, 0 none.
 int killSkill(int model);
 /// The record of an animation class (npcSeqClass()).

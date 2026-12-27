@@ -3,7 +3,7 @@
 Ported: the figures (monsters, weapons, attack spells), the damage rules, the animations' strike timing, deaths, the rooms' say in them,
 and playing it in the viewer (`src/combat.cpp` the rules, `src/roomcombat.cpp` the fights, `tools/gen_combat.py` the tables).
 Also the spells, the paladin's gifts, throwing and the monsters' magic, shots and drains.
-Poison, too. Not ported: how monsters react to events (below). Items marked (?) are inferences.
+Poison, too. Not ported: some creatures' own behaviour (below). Items marked (?) are inferences.
 
 ## The blow
 
@@ -53,8 +53,18 @@ steps aside 5 and 6, drawing a weapon 13. The hero's attack block follows the we
 
 ## Monsters' behaviour
 
-`QGMonster_ThinkFight` (0x42C1A0) decides what a monster does when it is free; `QGMonster_TickCommand` (0x428A20) runs the command it posts. Ported
-(`RoomEngine::think` / `carryOn`):
+When a monster is free, `QGMonster_Decide` (0x42B580) chooses by its kind (+0x2EC, set by model in 0x425970; `combat::monsterKind`), and
+`QGMonster_TickCommand` (0x428A20) runs the command posted:
+
+| kind | models | what it does |
+|---|---|---|
+| 4 | 30 and up, apart from those below | trades blows: `QGMonster_ThinkFight` (0x42C1A0) |
+| 7 | 81, 82 | hit and run, keeping 15 to 19 ft off |
+| 8 | 95, 96 (the bats of room 730), 114 | hit and run, keeping 10 to 14 ft off |
+| 3 | 69 | stands guard (not ported: fights as kind 4) |
+| 6 | 100 | picks its attack by where the enemies stand (not ported: fights as kind 4) |
+
+Kind 4, ported (`RoomEngine::think` / `carryOn`):
 
 * **Within reach, attack due**: it turns to the hero first if the hero is more than 67.5 degrees off, then strikes; the next strike is due after its jittered
   interval.
@@ -69,9 +79,22 @@ The thresholds come from `QGMonster_SetupStats` (`combat::makeMonster`): swordsm
 skill/8 above that (skill = intelligence + 2 agility, at most 250); the others that have step animations circle below skill/16 and hold below twice that
 + 60 - caution/4; the rest only hold (100).
 
-Not ported: `sub_42B580`, the original's handler of events (the hero's blow, a projectile coming, the target moving off): it has monsters give ground, keep a
-random distance and take up new positions (commands 0x111 to 0x116), and times what flies at them (`sub_423530`). The port has creatures with stepping
-animations dodge a bolt or a thrown weapon by their circling share (?), and walks them straight to the hero.
+**Hit and run** (kinds 7 and 8; `thinkHitAndRun` / `carryOnHitAndRun`), by the gap to the hero, "keep" being the distance drawn above at each decision:
+
+| gap | choice (command) |
+|---|---|
+| over 150 ft | nothing |
+| over keep + 3 | close up to keep + 2 (0x111) |
+| over 8 ft | r = 0..254: fly past (0x115), wheel round the hero for about 5 s (0x114), else run in and strike (0x112). The shares are 64 / 64 / rest for a kind 7 that is first on the hero, 30 / 50 / rest for the others |
+| up to 8 ft | having struck within 2 s, draw off (0x116); else run in and strike |
+
+A pass turns into a retreat at 7 ft. A retreat veers off to one side of the hero (straight on if the hero is behind), takes the walkable heading that ends
+farthest away, goes half as fast again, and stops at keep - 2 ft or after 2.5 s + keep / 10 s. Casters among them (81, 114) still cast from range, and
+break off an approach to do so (?). The original turns these creatures at a limited rate, so their paths curve; the port steers them straight.
+
+Not ported: the guard's and the area attacker's own decisions (kinds 3 and 6), and the original's watch for what flies at a monster (every 200 ms in
+`QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
+their circling share (?), as it is thrown.
 
 ## The rooms' side
 

@@ -13,7 +13,8 @@ What is known to be missing from the port. The documents named hold the details.
 
 ## Fights (docs/combat.md)
 
-* Monsters' reactions to events (`sub_42B580`).
+* The own decisions of model 69 (a guard) and model 100 (it picks its attack by where its enemies are), both in `QGMonster_Decide`.
+* Monsters dodging what flies at them as the original times it (`QGMonster_IdleTick`, `sub_423530`).
 * The projectiles' own effects: the port draws its own particles, and nothing flies for a thrown weapon or an arrow.
 
 ## The patcher's features (docs/options.md)

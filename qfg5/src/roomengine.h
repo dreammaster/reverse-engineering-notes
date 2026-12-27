@@ -77,11 +77,16 @@ struct Foe {
 	bool fighting, dead, calm, canAttack;
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
-	/** What it has settled on between attacks: nothing (it chooses again), a guard, circling the hero, holding its ground or a short pause. */
-	enum Command { kNone, kGuard, kCircle, kHold, kPause };
+	/**
+	 * What it has settled on between attacks: nothing (it chooses again), a guard, circling the hero, holding its ground or a short pause.
+	 * Those that keep their distance have instead: closing to it, a run in to strike, a pass by, a wide turn round the hero, a retreat.
+	 */
+	enum Command { kNone, kGuard, kCircle, kHold, kPause, kClose, kDive, kPass, kOrbit, kRetreat };
 	Command command;
 	uint32_t commandEndMs, movedMs;
 	int circling;          ///< +1 round to its right, -1 to its left
+	double keep;           ///< how far off the hero it likes to be, for those that keep their distance
+	double goal[3];        ///< where a retreat is heading
 	int spell;             ///< what it is casting, 0 nothing
 	std::map<int, uint32_t> effects;    ///< spells on it, by when they wear off
 	double radius() const;
@@ -644,8 +649,14 @@ private:
 	/// What a monster does next when it is free: attack, shoot, come closer, or one of its commands.
 	void think(Foe &f, const double hero[3], double pos[3], double yaw);
 	/// Carry a command on; false once it is over.
-	bool carryOn(Foe &f, const double hero[3], const double pos[3]);
+	bool carryOn(Foe &f, const double hero[3], const double pos[3], double yaw);
 	void endCommand(Foe &f);
+	/// The decisions and movement of the creatures that keep their distance (kinds 7 and 8).
+	void thinkHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw);
+	bool carryOnHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw);
+	void attack(Foe &f);
+	/// Set it walking to `to` if nothing is in the way.
+	bool walkFoe(Foe &f, const double pos[3], const double to[3], double speed);
 	void strikeFoe(Foe &f, int strength);
 	void strikeHero(Foe &f, int strength, int kind, int weapon);
 	void kill(Foe &f, int damage);

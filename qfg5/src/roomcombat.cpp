@@ -33,6 +33,8 @@ const double kNoticeRange = 60.0;
 const double kPi = 3.14159265358979323846;
 // the monsters' distances and angle: near enough to circle rather than charge, the reach of a shot, and what counts as before them
 const double kCloseRange = 6.0, kShotRange = 50.0, kFacingArc = 3 * kPi / 8;
+const double kGiveUpRange = 150.0;   // further off than this a creature that keeps its distance does nothing
+const uint32_t kWalkLimitMs = 10000; // ours: a walk that gets nowhere is given up
 // how far a thrown weapon carries, how close Boom and the whirlwind take people, and how close the undead must be to drain
 const double kThrowRange = 40.0, kBoomRange = 20.0, kWhirlwindRange = 10.0, kDrainRange = 15.0;
 // what can be thrown, the first carried goes first
@@ -822,6 +824,12 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 		return;
 	}
 
+	const int kind = combat::monsterKind(f.model);
+	if ((kind == combat::kHighHitAndRun || kind == combat::kLowHitAndRun) && f.canAttack) {
+		thinkHitAndRun(f, hero, pos, yaw);
+		return;
+	}
+
 	if (!inReach) {
 		if (!f.canAttack && shoots && gap < kShotRange) {      // a caster waits where it is for its next turn
 			stand();
@@ -858,10 +866,7 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	if (due) {
 		if (fabs(off) > kFacingArc)    // it turns to the hero first
 			return;
-		const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
-		const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
-		act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
-		f.lastAttackMs = _clock;
+		attack(f);
 		f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd);
 		return;
 	}
@@ -896,9 +901,152 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	f.movedMs = _clock;
 }
 
-bool RoomEngine::carryOn(Foe &f, const double hero[3], const double pos[3]) {
+void RoomEngine::attack(Foe &f) {
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
+	const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
+	act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
+	f.lastAttackMs = _clock;
+}
+
+bool RoomEngine::walkFoe(Foe &f, const double pos[3], const double to[3], double speed) {
+	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2], 1.0);
+	if (region < 0 || !_world->nav().walkStraight(region, pos[0], pos[1], to[0], to[1]))
+		return false;
+	_world->approach(f.actor, to, speed);
+	return true;
+}
+
+/* sub_42B580, the case of those that keep their distance: they run in, strike once and draw off again. */
+void RoomEngine::thinkHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw) {
+	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
+	const double towards = facing(pos, hero);
+	if (gap > kGiveUpRange) {
+		_world->stopActor(f.actor);
+		return;
+	}
+	const bool low = combat::monsterKind(f.model) == combat::kLowHitAndRun;
+	f.keep = random(255) / 60.0 + (low ? 10 : 15);
+	f.commandEndMs = _clock + kWalkLimitMs;
+	f.movedMs = _clock;
+	f.circling = remainder(yaw - towards, 2 * kPi) > 0 ? 1 : -1;
+
+	if (gap > f.keep + 3) {
+		f.command = Foe::kClose;
+		return;
+	}
+	if (gap > 8) {
+		// how often it flies past and how often it wheels round, rather than striking: the first of them on the hero is bolder
+		bool first = !low;
+		for (const Foe &o : _foes)
+			if (&o != &f && !o.dead && o.fighting)
+				first = false;
+		const int passes = first ? 64 : 30, wheels = first ? 128 : 80;
+		const int r = (int)random(255);
+		if (r < passes) {
+			f.command = Foe::kPass;
+		} else if (r < wheels) {
+			f.command = Foe::kOrbit;
+			f.circling = random(255) < 128 ? -1 : 1;
+			f.commandEndMs = _clock + combat::jitterTime(0x66001388, [this](uint32_t n) {
+				return random(n);
+			});
+		} else {
+			f.command = Foe::kDive;
+		}
+		return;
+	}
+	// close by: having just struck it draws off, otherwise it goes in
+	if (_clock - f.lastAttackMs > 2000) {
+		f.command = Foe::kDive;
+		return;
+	}
+	f.command = Foe::kRetreat;
+
+	// away to one side, or straight on if the hero is behind it
+	const double rel = remainder(towards - yaw, 2 * kPi);
+	double heading = yaw;
+	if (fabs(rel) <= kPi / 2) {
+		double turn = random(1023) * (kPi / 4) / 1024 + 1.7;
+		if (fabs(rel) < 0.2 ? random(255) < 128 : rel > 0)
+			turn -= rel;
+		heading += turn;
+	}
+	// where that is no way to go, the best of the headings about it
+	static const double kOthers[] = {0, -kPi / 4, kPi / 4, kPi / 2, -kPi / 2};
+	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2], 1.0);
+	double best = -1;
+	for (int i = 0; i < 3; i++)
+		f.goal[i] = pos[i];
+	for (double other : kOthers) {
+		const double to[3] = {pos[0] + cos(heading + other) *f.keep, pos[1] + sin(heading + other) *f.keep, pos[2]};
+		if (region < 0 || !_world->nav().walkStraight(region, pos[0], pos[1], to[0], to[1]) || along(to, hero) <= best)
+			continue;
+		best = along(to, hero);
+		for (int i = 0; i < 3; i++)
+			f.goal[i] = to[i];
+		if (!other)
+			break;
+	}
+	f.commandEndMs = _clock + 2500 + (uint32_t)(100 * f.keep);
+}
+
+/* The movement commands 0x111 to 0x116 (QGMonster_TickCommand). */
+bool RoomEngine::carryOnHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw) {
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const double speed = (data.walk > 0 ? data.walk : data.run) * 1000;
+	const double d = along(hero, pos), gap = d - f.radius() - kHeroRadius;
+	if (speed <= 0 || d <= 0)
+		return false;
+	// a caster breaks off its approach or its wheeling when its next spell is due
+	if ((f.command == Foe::kClose || f.command == Foe::kOrbit) && combat::monsterMagic(f.model) && _clock >= f.nextAttackMs &&
+	        gap > kCloseRange && gap < kShotRange)
+		return false;
+
+	const double out = facing(hero, pos), reach = f.radius() + kHeroRadius + f.reach() / 2;
+	const double target[3] = {hero[0] + cos(out) *reach, hero[1] + sin(out) *reach, hero[2]};
+	switch (f.command) {
+	case Foe::kClose:
+		if (gap <= f.keep + 2)
+			return false;
+		_world->approach(f.actor, target, speed);
+		return true;
+	case Foe::kDive:
+		if (gap <= f.reach()) {
+			_world->stopActor(f.actor);
+			_world->placeActor(f.actor, pos, facing(pos, hero));
+			attack(f);
+			return false;
+		}
+		_world->approach(f.actor, target, speed);
+		return true;
+	case Foe::kPass: {
+		if (gap < 7) {           // it has come by close enough: the next decision is to draw off
+			f.lastAttackMs = _clock;
+			return false;
+		}
+		const double course = facing(pos, hero) + 0.4 * f.circling, step = speed / 2;
+		const double to[3] = {pos[0] + cos(course) *step, pos[1] + sin(course) *step, pos[2]};
+		return walkFoe(f, pos, to, speed);
+	}
+	case Foe::kOrbit: {
+		const double bearing = out + f.circling * (speed / 2) / d;   // half a second ahead on the circle
+		const double to[3] = {hero[0] + cos(bearing) *d, hero[1] + sin(bearing) *d, pos[2]};
+		if (walkFoe(f, pos, to, speed))
+			return true;
+		f.circling = -f.circling;   // something is in the way
+		return true;
+	}
+	default:
+		return gap < f.keep - 2 && along(pos, f.goal) > 0.5 && walkFoe(f, pos, f.goal, speed * 1.5);
+	}
+}
+
+bool RoomEngine::carryOn(Foe &f, const double hero[3], const double pos[3], double yaw) {
 	if (_clock >= f.commandEndMs)
 		return false;
+	if (f.command >= Foe::kClose)
+		return carryOnHitAndRun(f, hero, pos, yaw);
 	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
 	if (f.command == Foe::kHold)
 		return gap <= kCloseRange;    // it holds only while the hero stays near
@@ -925,6 +1073,8 @@ bool RoomEngine::carryOn(Foe &f, const double hero[3], const double pos[3]) {
 void RoomEngine::endCommand(Foe &f) {
 	if (f.command == Foe::kCircle && !f.action && !f.dead)
 		_world->seqStart(f.actor, kStateStand, 0);
+	if (f.command >= Foe::kClose)
+		_world->stopActor(f.actor);
 	f.command = Foe::kNone;
 }
 
@@ -1158,7 +1308,7 @@ void RoomEngine::updateCombat() {
 			engage(f);
 		const bool held = underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination);
 		const bool struck = f.action && f.action != kStateGuard && f.action != kStateUnguard;   // flinching, or stepping aside
-		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || hidden || !carryOn(f, hero, pos)))
+		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || hidden || !carryOn(f, hero, pos, yaw)))
 			endCommand(f);
 		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || hidden)
 			continue;

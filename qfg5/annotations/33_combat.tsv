@@ -43,3 +43,6 @@
 510468	g_paladinGifts	-	10 x {item, honour needed, story flag, u16 line earned, u16 line forfeited, stamina}; walked by QGHeroChar_AwardPoints
 4C5F00	QGHeroChar_Poison	-	slot +0xDC(amount, dose): +0x3E0 += amount, +0x3E4 = max dose, flag 0x172; Poison Cure (18B0A) is used up instead
 4C6080	QGHeroChar_Tick	-	once a second (arg: asleep): see docs/hero.md; every third: overload, swimming and drowning, sneaking, recovery; every 250 game seconds: new day, meals, regeneration
+42B580	QGMonster_Decide	-	what a free monster does, by its kind (+0x2EC): ThinkFight, hit and run (7, 8), flight (2); (distance in +0x5B0)
+42A950	QGMonster_ExecuteCommand	-	starts the fighting commands 0x103, 0x111..0x118, 0x11B, 0x126
+42C850	QGMonster_Attack	-	(anim index, -1 random) posts the attack 0x0C with QGMonster_OnStrike; time in +0x5F4

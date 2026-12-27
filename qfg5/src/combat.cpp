@@ -37,6 +37,24 @@ int monsterNumber(int model) {
 	return model >= 0 && model < (int)(sizeof kMonsterOf) ? kMonsterOf[model] : 0;
 }
 
+int monsterKind(int model) {
+	switch (model) {
+	case 69:
+		return kGuardian;
+	case 81:
+	case 82:
+		return kHighHitAndRun;
+	case 95:
+	case 96:
+	case 114:
+		return kLowHitAndRun;
+	case 100:
+		return kAreaCaster;
+	default:
+		return model < 30 ? kPerson : kFighter;
+	}
+}
+
 int killSkill(int model) {
 	for (const KillSkill &k : kKillSkills)
 		if (k.model == model)
