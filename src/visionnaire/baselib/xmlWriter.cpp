@@ -4,8 +4,8 @@
 #include <cstring>
 #include <string>
 
-#include "Diagnostics.h"
-#include "TXMLNames.h"
+#include "baselib/TXMLNames.h"
+#include "utils/Diagnostics.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

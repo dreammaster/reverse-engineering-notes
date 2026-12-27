@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <cstring>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
-#include "TPaintControl.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/Diagnostics.h"
+#include "vsplayer/TPaintControl.h"
 #include "graphicslib/graphics.h"
 #include "graphicslib/maxRectsBinPack.h"
 #include "graphicslib/vector3d.h"

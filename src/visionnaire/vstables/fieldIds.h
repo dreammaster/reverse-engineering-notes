@@ -7,7 +7,7 @@
 // they read as the data files do ("SceneIsMenu", "CharacterScene", ...).
 #pragma once
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 
 namespace Visionnaire {
 namespace Shared {

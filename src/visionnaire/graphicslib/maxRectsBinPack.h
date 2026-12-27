@@ -11,7 +11,7 @@
 
 #include <vector>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

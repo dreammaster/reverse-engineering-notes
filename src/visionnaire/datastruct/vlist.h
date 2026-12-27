@@ -1,4 +1,4 @@
-// Not yet assert-confirmed to a specific file; stays at the top level of
+// Not yet assert-confirmed to a specific file; stays in
 // datastruct/ alongside visobjref.h/visionaire.h, its evident siblings.
 //
 // Confirmed (Deponia_Linux.asm lines 586522-586975, 593912-594290, 594785-

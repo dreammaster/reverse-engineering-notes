@@ -2,9 +2,9 @@
 
 #include "soundengine/sdlAudio.h"
 
-#include "SdlStub.h"
-#include "WxStub.h"
 #include "soundengine/audioMixer.h"
+#include "stubs/SdlStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

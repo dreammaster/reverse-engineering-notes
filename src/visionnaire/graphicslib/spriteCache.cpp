@@ -1,8 +1,8 @@
 #include "graphicslib/spriteCache.h"
 
-#include "Diagnostics.h"
-#include "TSpriteHandle.h"
+#include "graphicslib/TSpriteHandle.h"
 #include "graphicslib/graphics.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

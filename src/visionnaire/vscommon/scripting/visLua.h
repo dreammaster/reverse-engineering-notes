@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 // (ScummVM keeps the engines from using the C library's functions; this code uses the C++ library)
 #ifndef FORBIDDEN_SYMBOL_ALLOW_ALL
 	#define FORBIDDEN_SYMBOL_ALLOW_ALL

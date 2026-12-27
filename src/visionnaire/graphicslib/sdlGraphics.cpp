@@ -10,10 +10,10 @@
 
 #include <list>
 
-#include "AppGlobals.h"
-#include "TGAction.h"
-#include "TMSavegame.h"
-#include "TSpriteHandle.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "vsplayer/actions/TGAction.h"
+#include "vsplayer/managed/TMSavegame.h"
+#include "graphicslib/TSpriteHandle.h"
 #include "datastruct/vlist.h"
 #include "vsplayer/control/gameControl.h"
 #include "vstables/visionaireGame.h"

@@ -1,8 +1,8 @@
 #include "vscommon/fontManager.h"
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vscommon/cfont.h"
-#include "TSignalData.h"
+#include "utils/TSignalData.h"
 #include "datastruct/visionaireobject.h"
 #include "vscommon/scripting/argument.h"
 #include "vscommon/scripting/visLua.h"

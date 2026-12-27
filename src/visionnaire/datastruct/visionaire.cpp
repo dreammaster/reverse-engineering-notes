@@ -2,16 +2,16 @@
 
 #include <algorithm>
 
-#include "Diagnostics.h"
-#include <EventHandler.h>
-#include "AppGlobals.h"
-#include "LoadSaveProgressEvent.h"
-#include "TXMLNames.h"
+#include "utils/Diagnostics.h"
+#include "utils/EventHandler.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "datastruct/LoadSaveProgressEvent.h"
+#include "baselib/TXMLNames.h"
 #include "datastruct/xmlProjectReader.h"
 #include "baselib/xmlWriter.h"
 #include "datastruct/link.h"
-#include "TComposedFileManager.h"
-#include "TTimer.h"
+#include "baselib/TComposedFileManager.h"
+#include "baselib/TTimer.h"
 #include "datastruct/table.h"
 #include "datastruct/vedfile.h"
 #include "datastruct/visionaireobject.h"

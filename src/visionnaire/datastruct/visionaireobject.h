@@ -23,8 +23,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "TCharHolder.h"
-#include "TTextLanguage.h"
+#include "baselib/TCharHolder.h"
+#include "baselib/TTextLanguage.h"
 #include "datastruct/data.h"
 #include "datastruct/datagrp.h"
 #include "datastruct/eventhandler.h"

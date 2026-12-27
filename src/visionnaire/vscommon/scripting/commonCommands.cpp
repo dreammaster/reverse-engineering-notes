@@ -1,6 +1,6 @@
 // Confirmed (Deponia_Linux.asm lines 1429970-1431480): the two commands that both the editor and the player have,
 // getObject and getTime.
-#include "TTimer.h"
+#include "baselib/TTimer.h"
 #include "vscommon/objAccess.h"
 #include "vscommon/scripting/command.h"
 #include "vscommon/scripting/luaConversion.h"

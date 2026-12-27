@@ -3,15 +3,12 @@
 #include <cstring>
 #include <string>
 
-#include "Diagnostics.h"
-#include <EventHandler.h>
-#include "AppGlobals.h"
-#include "LoadSaveProgressEvent.h"
-#include "TMemoryBuffer.h"
-#include "TSignalData.h"
-#include "TSignalSlot.h"
-#include "TXMLNames.h"
+#include "utils/Diagnostics.h"
+#include "utils/EventHandler.h"
+#include "baselib/TMemoryBuffer.h"
+#include "baselib/TXMLNames.h"
 #include "baselib/xmlCommon.h"
+#include "datastruct/LoadSaveProgressEvent.h"
 #include "datastruct/binaryProjectReader.h"
 #include "datastruct/data.h"
 #include "datastruct/datagrp.h"
@@ -20,6 +17,9 @@
 #include "datastruct/vedfile.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
+#include "utils/TSignalData.h"
+#include "utils/TSignalSlot.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

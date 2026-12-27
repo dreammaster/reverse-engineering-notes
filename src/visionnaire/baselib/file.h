@@ -22,8 +22,8 @@
 // composed-file entry, its name (+0x60).
 #pragma once
 
-#include "TMemoryBuffer.h"
-#include "WxStub.h"
+#include "baselib/TMemoryBuffer.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

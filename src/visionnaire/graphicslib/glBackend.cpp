@@ -9,8 +9,8 @@
 
 #include <SDL.h>
 
-#include "Diagnostics.h"
 #include "graphicslib/builtinShaders.h"
+#include "utils/Diagnostics.h"
 
 // The constants of OpenGL that are used (the headers of OpenGL are not needed: the functions are found through SDL).
 

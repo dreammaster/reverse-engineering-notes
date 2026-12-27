@@ -16,13 +16,13 @@
 
 #include <vector>
 
-#include "TCharHolder.h"
-#include "TSprite.h"
-#include "TTextLanguage.h"
-#include "WxStub.h"
+#include "baselib/TCharHolder.h"
+#include "baselib/TTextLanguage.h"
 #include "baselib/xmlDom.h"
+#include "datastruct/TSprite.h"
 #include "datastruct/link.h"
 #include "datastruct/visenums.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -7,8 +7,8 @@
 #include <fstream>
 #include <string>
 
-#include "AppGlobals.h"
-#include "TStandardPaths.h"
+#include "baselib/TStandardPaths.h"
+#include "vsplayer/main/AppGlobals.h"
 
 namespace Visionnaire {
 namespace Shared {

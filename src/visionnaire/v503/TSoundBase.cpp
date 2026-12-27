@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace V503 {

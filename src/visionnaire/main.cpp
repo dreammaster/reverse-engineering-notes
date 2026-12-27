@@ -2,8 +2,8 @@
 // ScummVM this file is not used.
 #include <cstdio>
 
-#include "SdlStub.h" // (SDL has its own main() on Windows)
 #include "player.h"
+#include "stubs/SdlStub.h" // (SDL has its own main() on Windows)
 
 int main(int argc, char **argv) {
 	if (argc != 2) {

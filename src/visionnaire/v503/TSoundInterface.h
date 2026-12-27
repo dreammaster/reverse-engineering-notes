@@ -34,9 +34,9 @@
 
 #include <list>
 
-#include "TSoundManager.h"
-#include "TTimer.h"
-#include "WxStub.h"
+#include "soundengine/TSoundManager.h"
+#include "baselib/TTimer.h"
+#include "stubs/WxStub.h"
 #include "datastruct/vlist.h"
 #include "datastruct/visobjref.h"
 

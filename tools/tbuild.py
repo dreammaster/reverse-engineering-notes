@@ -59,6 +59,11 @@ TEST_FLAGS = []
 if COMBINED:
     newer = ENGINE in ("k503", "k53")
     TEST_FLAGS = ["-include", os.path.join(SCR, "combined.h"), "-DVIS_TEST_VERSION=" + ENGINE, "-I", os.path.join(SRC, "v503" if newer else "v501")] + (["-DVIS_TEST_V503"] if newer else [])
+    # (the tests are shared with the trees of one release, where these headers are in the root: they include them by their bare names. utils/ goes
+    # before datastruct/, which has an eventhandler.h of its own)
+    for folder in ("utils", "baselib", "datastruct", "graphicslib", "soundengine", "stubs", "vscommon", "vstables", "mmedialib", "vsplayer", "vsplayer/actions",
+                   "vsplayer/handlers", "vsplayer/managed", "vsplayer/control", "vsplayer/main"):
+        TEST_FLAGS += ["-I", os.path.join(SRC, folder)]
 sources.append((test, os.path.join(OBJ, "test_" + os.path.basename(test)[:-4] + SUFFIX + ".o")))
 
 

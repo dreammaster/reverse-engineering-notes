@@ -20,9 +20,9 @@
 #include <string>
 #include <vector>
 
-#include "TCharHolder.h"
-#include "WxStub.h"
-#include "TTextLanguage.h"
+#include "baselib/TCharHolder.h"
+#include "stubs/WxStub.h"
+#include "baselib/TTextLanguage.h"
 #include "datastruct/eventhandler.h"
 #include "vscommon/scripting/id.h"
 #include "vstables/fieldIds.h"

@@ -4,7 +4,7 @@
 // luaGlobals.cpp, the constants the scripts get.
 #include "vscommon/scripting/lua.h"
 
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
 #include "vscommon/scripting/luaApi.h"
 #include "datastruct/visionaire.h"
 #include "vscommon/scripting/luaConversion.h"

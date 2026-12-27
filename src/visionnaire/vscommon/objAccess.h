@@ -13,8 +13,8 @@
 #include <cstdint>
 #include <string>
 
-#include "WxStub.h"
 #include "datastruct/visobjref.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/id.h"
 
 namespace Visionnaire {

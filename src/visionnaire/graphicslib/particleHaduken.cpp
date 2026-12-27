@@ -2,7 +2,7 @@
 
 #include <math.h>
 
-#include "TPictureMEM.h"
+#include "graphicslib/TPictureMEM.h"
 #include "graphicslib/picture.h"
 #include "graphicslib/subsys.h"
 

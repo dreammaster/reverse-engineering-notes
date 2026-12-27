@@ -25,11 +25,11 @@
 #include <unordered_map>
 #include <vector>
 
-#include "WxStub.h"
 #include "datastruct/compareinfo.h"
 #include "datastruct/typegrp.h"
 #include "datastruct/visobjref.h"
 #include "datastruct/vlist.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/id.h"
 
 namespace Visionnaire {

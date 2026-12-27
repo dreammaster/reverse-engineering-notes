@@ -4,7 +4,7 @@
 
 #include <string>
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 
 namespace Visionnaire {
 

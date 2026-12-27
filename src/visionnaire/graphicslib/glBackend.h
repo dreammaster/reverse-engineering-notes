@@ -11,8 +11,8 @@
 
 #ifdef USE_REAL_SDL
 
-#include "WxStub.h"
 #include "graphicslib/subsys.h"
+#include "stubs/WxStub.h"
 
 struct SDL_Renderer;
 struct SDL_Texture;

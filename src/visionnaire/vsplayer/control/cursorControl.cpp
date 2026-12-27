@@ -1,8 +1,8 @@
 #include "vsplayer/control/cursorControl.h"
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vsplayer/animationGame.h"
-#include "TGItem.h"
+#include "vsplayer/TGItem.h"
 #include "datastruct/visionaireobject.h"
 #include "vsplayer/control/gameControl.h"
 #include "vstables/fieldIds.h"

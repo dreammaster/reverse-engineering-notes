@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "zlibShim.h"
+#include "baselib/zlibShim.h"
 
 namespace Visionnaire {
 namespace Shared {

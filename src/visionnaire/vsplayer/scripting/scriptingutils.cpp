@@ -7,10 +7,10 @@
 // 10th level is not saved either.
 #include <cstring>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
-#include "WxStub.h"
-#include "base64.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/Diagnostics.h"
+#include "stubs/WxStub.h"
+#include "baselib/base64.h"
 #include "vscommon/scripting/luaApi.h"
 #include "datastruct/visionaireobject.h"
 #include "datastruct/visobjref.h"

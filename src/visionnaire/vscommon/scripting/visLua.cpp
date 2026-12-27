@@ -8,8 +8,8 @@
 #include <string>
 #include <unordered_set>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/Diagnostics.h"
 #include "vscommon/scripting/luaApi.h"
 #include "datastruct/visionaire.h"
 #include "vscommon/scripting/command.h"

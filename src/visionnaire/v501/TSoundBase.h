@@ -17,7 +17,7 @@
 
 #include "TSoundInterface.h"
 #include "TSoundItem.h"
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace V501 {

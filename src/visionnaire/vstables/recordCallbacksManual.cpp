@@ -7,18 +7,18 @@
 // the data files. The savegame classes (TS*) are generated; the editor-side
 // ones that are not reconstructed yet are empty and say so.
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vstables/records.h"
 
 #include <cstdlib>
 #include <ctime>
 
-#include "TTAction.h"
-#include "TTButton.h"
-#include "TTScene.h"
-#include "TTText.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
+#include "vstables/TTAction.h"
+#include "vstables/TTButton.h"
+#include "vstables/TTScene.h"
+#include "vstables/TTText.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

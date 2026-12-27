@@ -1,8 +1,8 @@
 #include "datastruct/typegrp.h"
 
-#include "Diagnostics.h"
 #include "datastruct/data.h"
 #include "datastruct/vedfile.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

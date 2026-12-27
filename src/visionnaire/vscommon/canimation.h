@@ -38,9 +38,9 @@
 
 #include <vector>
 
-#include "TTimer.h"
-#include "WxStub.h"
+#include "baselib/TTimer.h"
 #include "datastruct/visobjref.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -14,7 +14,7 @@
 #include <list>
 #include <map>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

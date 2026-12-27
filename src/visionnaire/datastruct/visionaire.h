@@ -27,13 +27,13 @@
 #include <string>
 #include <vector>
 
-#include "TSignalSlot.h"
 #include "baselib/xmlWriter.h"
 #include "datastruct/compareinfo.h"
 #include "datastruct/typegrp.h"
 #include "datastruct/visenums.h"
 #include "datastruct/visobjref.h"
 #include "datastruct/vlist.h"
+#include "utils/TSignalSlot.h"
 #include "vscommon/scripting/id.h"
 
 namespace Visionnaire {

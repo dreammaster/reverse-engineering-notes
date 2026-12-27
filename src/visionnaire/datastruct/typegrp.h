@@ -28,9 +28,9 @@
 
 #include <vector>
 
-#include "WxStub.h"
 #include "datastruct/type.h"
 #include "datastruct/visenums.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -34,10 +34,10 @@
 
 #include <list>
 
-#include "TSoundManager.h"
-#include "TTimer.h"
-#include "WxStub.h"
+#include "baselib/TTimer.h"
 #include "datastruct/vlist.h"
+#include "soundengine/TSoundManager.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace V501 {

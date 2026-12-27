@@ -5,8 +5,8 @@
 #include <cwchar>
 #include <list>
 
-#include "TTScene.h"
 #include "datastruct/visionaireobject.h"
+#include "vstables/TTScene.h"
 #include "vstables/fieldIds.h"
 #include "vstables/records.h"
 #include "vstables/visionaireGame.h"

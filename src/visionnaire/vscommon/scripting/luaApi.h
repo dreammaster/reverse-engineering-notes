@@ -13,7 +13,7 @@
 #include <cstdio>
 #include <string>
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 
 #define LUA_REGISTRYINDEX (::Visionnaire::Shared::luaBackend().registryIndex())
 #define LUA_GLOBALSINDEX (::Visionnaire::Shared::luaBackend().globalsIndex())   // only Lua 5.1 has it

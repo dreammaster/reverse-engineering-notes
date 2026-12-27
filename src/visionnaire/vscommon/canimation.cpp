@@ -2,12 +2,12 @@
 
 #include <cstdlib>
 
-#include "Diagnostics.h"
-#include "TSprite.h"
+#include "datastruct/TSprite.h"
 #include "datastruct/visionaireobject.h"
 #include "graphicslib/graphics.h"
 #include "graphicslib/picture.h"
 #include "graphicslib/preloadedPicManager.h"
+#include "utils/Diagnostics.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

@@ -30,12 +30,12 @@
 
 #include <vector>
 
-#include "TCharHolder.h"
-#include "TSprite.h"
-#include "TTextLanguage.h"
-#include "WxStub.h"
+#include "baselib/TCharHolder.h"
+#include "baselib/TTextLanguage.h"
+#include "datastruct/TSprite.h"
 #include "datastruct/link.h"
 #include "datastruct/type.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -18,10 +18,10 @@
 #include <variant>
 #include <vector>
 
-#include "TCharHolder.h"
-#include "TSprite.h"
-#include "TTextLanguage.h"
-#include "WxStub.h"
+#include "baselib/TCharHolder.h"
+#include "datastruct/TSprite.h"
+#include "baselib/TTextLanguage.h"
+#include "stubs/WxStub.h"
 #include "datastruct/vlist.h"
 #include "datastruct/visobjref.h"
 

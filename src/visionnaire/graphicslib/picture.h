@@ -22,12 +22,12 @@
 
 #include <vector>
 
-#include "TPictureFormat.h"
-#include "TPictureMEM.h"
-#include "TPicturePreloader.h"
-#include "TSpriteHandle.h"
-#include "WxStub.h"
 #include "baselib/file.h"
+#include "graphicslib/TPictureFormat.h"
+#include "graphicslib/TPictureMEM.h"
+#include "graphicslib/TPicturePreloader.h"
+#include "graphicslib/TSpriteHandle.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

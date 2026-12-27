@@ -2,10 +2,10 @@
 // 129698-129823 and 120362-120390). The debugger itself - the remote console that stops a script at an error
 // (debugTCPLoop), the hook that profiles the Lua functions (lua_debughookf, profileClean) - serves the
 // developers of the game and is not reconstructed.
-#include "AppGlobals.h"
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/visLua.h"
 #include "vscommon/scripting/visLuaObjects.h"
+#include "vsplayer/main/AppGlobals.h"
 
 namespace Visionnaire {
 namespace Shared {

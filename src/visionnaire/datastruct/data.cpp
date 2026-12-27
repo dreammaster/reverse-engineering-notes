@@ -6,12 +6,12 @@
 #include <new>
 #include <string>
 
-#include "Diagnostics.h"
 #include "baselib/xmlCommon.h"
 #include "baselib/xmlWriter.h"
 #include "datastruct/datagrp.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
+#include "utils/Diagnostics.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

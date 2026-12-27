@@ -10,8 +10,8 @@
 // reversed.
 #pragma once
 
-#include "Event.h"
-#include "WxStub.h"
+#include "stubs/WxStub.h"
+#include "utils/Event.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -18,9 +18,9 @@
 #include <utility>
 #include <vector>
 
-#include "SdlStub.h"
 #include "graphicslib/graphics.h"
 #include "graphicslib/graphicsBackend.h"
+#include "stubs/SdlStub.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -35,14 +35,14 @@
 #include <unordered_map>
 #include <vector>
 
-#include "SdlStub.h"
-#include "TConsole.h"
-#include "TGCharacter.h"
-#include "TGDialog.h"
-#include "TGText.h"
-#include "Tween.h"
-#include "TSceneControl.h"
-#include "TSText.h"
+#include "stubs/SdlStub.h"
+#include "vsplayer/TConsole.h"
+#include "vsplayer/TGCharacter.h"
+#include "vsplayer/TGDialog.h"
+#include "vsplayer/TGText.h"
+#include "utils/Tween.h"
+#include "vsplayer/control/TSceneControl.h"
+#include "vstables/TSText.h"
 #include "datastruct/vlist.h"
 #include "vscommon/fontManager.h"
 #include "vsplayer/control/masterControl.h"

@@ -25,13 +25,13 @@
 #include <string>
 #include <vector>
 
-#include "TCharHolder.h"
-#include "TFieldValue.h"
-#include "TMemoryBuffer.h"
-#include "TSprite.h"
-#include "WxStub.h"
+#include "baselib/TCharHolder.h"
+#include "baselib/TFieldValue.h"
+#include "baselib/TMemoryBuffer.h"
+#include "datastruct/TSprite.h"
+#include "stubs/WxStub.h"
 #include "datastruct/vedfile.h"
-#include "TTextLanguage.h"
+#include "baselib/TTextLanguage.h"
 
 namespace Visionnaire {
 namespace Shared {

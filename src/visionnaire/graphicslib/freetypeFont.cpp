@@ -6,10 +6,10 @@
 #include <cstring>
 #include <map>
 
-#include "TComposedFileManager.h"
-#include "TMemoryBuffer.h"
-#include "AppGlobals.h"
-#include "TSpriteHandle.h"
+#include "baselib/TComposedFileManager.h"
+#include "baselib/TMemoryBuffer.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "graphicslib/TSpriteHandle.h"
 #include "baselib/file.h"
 #include "graphicslib/graphics.h"
 

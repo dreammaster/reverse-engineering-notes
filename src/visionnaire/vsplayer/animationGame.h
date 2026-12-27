@@ -28,8 +28,8 @@
 #include <list>
 #include <vector>
 
-#include "TAnimationOwner.h"
-#include "WxStub.h"
+#include "vsplayer/managed/TAnimationOwner.h"
+#include "stubs/WxStub.h"
 #include "datastruct/vlist.h"
 #include "datastruct/visobjref.h"
 #include "vscommon/canimation.h"

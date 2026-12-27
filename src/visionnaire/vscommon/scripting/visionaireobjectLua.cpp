@@ -18,8 +18,8 @@
 #include <utility>
 #include <vector>
 
-#include "Diagnostics.h"
-#include "TXMLNames.h"
+#include "utils/Diagnostics.h"
+#include "baselib/TXMLNames.h"
 #include "vscommon/scripting/luaApi.h"
 #include "datastruct/table.h"
 #include "datastruct/typegrp.h"

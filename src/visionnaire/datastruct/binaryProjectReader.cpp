@@ -3,14 +3,14 @@
 #include <cstring>
 #include <string>
 
-#include "Diagnostics.h"
-#include <EventHandler.h>
-#include "LoadSaveProgressEvent.h"
-#include "TCharHolder.h"
-#include "TSprite.h"
+#include "utils/Diagnostics.h"
+#include "utils/EventHandler.h"
+#include "datastruct/LoadSaveProgressEvent.h"
+#include "baselib/TCharHolder.h"
+#include "datastruct/TSprite.h"
 #include "baselib/xmlCommon.h"
 #include "baselib/xmlWriter.h"
-#include "TTextLanguage.h"
+#include "baselib/TTextLanguage.h"
 #include "datastruct/data.h"
 #include "datastruct/datagrp.h"
 #include "datastruct/link.h"

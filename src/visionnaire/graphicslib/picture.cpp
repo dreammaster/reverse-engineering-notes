@@ -3,11 +3,11 @@
 #include <algorithm>
 
 #include "baselib/file.h"
-#include "Diagnostics.h"
-#include "TPaintControl.h"
-#include "TComposedFileManager.h"
-#include "TFramebuffer.h"
-#include "TTimer.h"
+#include "utils/Diagnostics.h"
+#include "vsplayer/TPaintControl.h"
+#include "baselib/TComposedFileManager.h"
+#include "graphicslib/TFramebuffer.h"
+#include "baselib/TTimer.h"
 #include "graphicslib/graphics.h"
 #include "graphicslib/preloadedPicManager.h"
 

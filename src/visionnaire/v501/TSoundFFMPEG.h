@@ -15,8 +15,8 @@
 #include <vector>
 
 #include "TSoundBase.h"
-#include "TSoundStream.h"
-#include "WxStub.h"
+#include "soundengine/TSoundStream.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace V501 {

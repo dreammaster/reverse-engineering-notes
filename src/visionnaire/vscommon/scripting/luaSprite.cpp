@@ -5,8 +5,8 @@
 #include "vscommon/scripting/visLua.h"
 #include "vscommon/scripting/visLuaObjects.h"
 
-#include "TCharHolder.h"
-#include "TSprite.h"
+#include "baselib/TCharHolder.h"
+#include "datastruct/TSprite.h"
 #include "vscommon/scripting/luaApi.h"
 #include "graphicslib/graphics.h"
 #include "graphicslib/picture.h"

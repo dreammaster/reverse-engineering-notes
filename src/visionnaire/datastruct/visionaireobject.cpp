@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "Diagnostics.h"
 #include "datastruct/table.h"
 #include "datastruct/visionaire.h"
+#include "utils/Diagnostics.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

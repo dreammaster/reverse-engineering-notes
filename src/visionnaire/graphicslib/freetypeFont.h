@@ -22,7 +22,7 @@
 #include <string>
 #include <vector>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 struct FT_FaceRec_;
 struct hb_font_t;

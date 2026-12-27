@@ -1,7 +1,7 @@
 #include "datastruct/vlist.h"
 
-#include "Diagnostics.h"
 #include "datastruct/visionaireobject.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

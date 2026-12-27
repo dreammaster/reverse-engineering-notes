@@ -3,8 +3,8 @@
 #include <cmath>
 #include <cstring>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
+#include "vsplayer/main/AppGlobals.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -3,12 +3,12 @@
 #include <cstdio>
 #include <cstring>
 
-#include "Diagnostics.h"
-#include "AppGlobals.h"
-#include "EventHandler.h"
-#include "TTempFile.h"
+#include "utils/Diagnostics.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/EventHandler.h"
+#include "baselib/TTempFile.h"
 #include "baselib/BuildProgressEvent.h"
-#include "TComposedFileManager.h"
+#include "baselib/TComposedFileManager.h"
 #include "baselib/file.h"
 #include "baselib/memfile.h"
 

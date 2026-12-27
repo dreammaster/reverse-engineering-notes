@@ -14,7 +14,7 @@
 
 #include <vector>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/argument.h"
 #include "vscommon/scripting/argumentParser.h"
 #include "vscommon/scripting/argumentSyntax.h"

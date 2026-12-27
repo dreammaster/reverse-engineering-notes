@@ -10,10 +10,10 @@
 #include <filesystem>
 #include <string>
 
-#include "AppFunctions.h"
-#include "AppGlobals.h"
-#include "SdlStub.h"
-#include "WxStub.h"
+#include "vsplayer/main/AppFunctions.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "stubs/SdlStub.h"
+#include "stubs/WxStub.h"
 #include "baselib/composedfile.h"
 #include "detection.h"
 #include "graphicslib/picture.h"

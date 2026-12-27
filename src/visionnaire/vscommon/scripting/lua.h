@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 #include "vscommon/objAccess.h"
 #include "vscommon/scripting/visLua.h"
 

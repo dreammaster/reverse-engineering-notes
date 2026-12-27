@@ -1,7 +1,7 @@
-#include "AppGlobals.h"
 #include "datastruct/type.h"
+#include "vsplayer/main/AppGlobals.h"
 
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

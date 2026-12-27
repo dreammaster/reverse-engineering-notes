@@ -2,11 +2,11 @@
 
 #include <algorithm>
 
-#include "Diagnostics.h"
-#include "TXMLNames.h"
+#include "baselib/TXMLNames.h"
 #include "baselib/xmlWriter.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
+#include "utils/Diagnostics.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

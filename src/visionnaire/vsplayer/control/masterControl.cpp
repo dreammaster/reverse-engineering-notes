@@ -4,9 +4,9 @@
 #include <cmath>
 #include <cstdlib>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
-#include "TSceneControl.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/Diagnostics.h"
+#include "vsplayer/control/TSceneControl.h"
 #include "graphicslib/graphics.h"
 #include "vscommon/scripting/argument.h"
 #include "vscommon/scripting/lua.h"

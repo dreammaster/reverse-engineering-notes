@@ -26,10 +26,10 @@
 // honest gap rather than guessed at.
 #pragma once
 
-#include "TPaintControl.h"
-#include "TSoundManager.h"
-#include "WxStub.h"
 #include "graphicslib/picture.h"
+#include "soundengine/TSoundManager.h"
+#include "stubs/WxStub.h"
+#include "vsplayer/TPaintControl.h"
 
 namespace Visionnaire {
 namespace Shared {

@@ -1,7 +1,7 @@
 #include "baselib/memfile.h"
 
-#include "Diagnostics.h"
-#include "WxStub.h"
+#include "stubs/WxStub.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

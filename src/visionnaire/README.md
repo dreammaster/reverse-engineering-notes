@@ -27,13 +27,34 @@ the main archive, the MD5 is `head -c 5000 <file> | md5sum`, and the password co
 
 | Where | What | Namespace |
 |---|---|---|
-| everything not listed below | the engine, one copy of each class | `Visionnaire::Shared` |
+| the root | the launcher (`player.cpp`), the list of games (`detection.cpp`, `detectionTables.h`) | `Visionnaire` |
+| `main.cpp` (in the root) | `main()`; not used inside ScummVM | none |
+| `baselib/` | files, archives, XML, the string and buffer classes, hashes, timers, paths | `Visionnaire::Shared` |
+| `utils/` | assertions, events and signals, tweens and easing | `Visionnaire::Shared` |
+| `datastruct/` | the game's data: tables, records, fields, project readers | `Visionnaire::Shared` |
+| `vstables/` | the record schema, and the typed handles onto records (`TT*`, `TSText`) | `Visionnaire::Shared` |
+| `vscommon/`, `vscommon/scripting/` | fonts, animations, object access; the Lua bindings | `Visionnaire::Shared` |
+| `vsplayer/` | the running game's classes (`TG*`), the drawable base classes, the console | `Visionnaire::Shared` |
+| `vsplayer/actions/` | the running of actions (`TGAction`) | `Visionnaire::Shared` |
+| `vsplayer/handlers/` | the classes the game creates, which follow changes of their data (`TH*`) | `Visionnaire::Shared` |
+| `vsplayer/managed/` | the base classes of what is shown and animated (`TManagedObject`, `TM*`) | `Visionnaire::Shared` |
+| `vsplayer/control/`, `vsplayer/main/` | the game, scene, cursor and master controls; start-up and globals | `Visionnaire::Shared` |
+| `vsplayer/scripting/` | the player's Lua commands | `Visionnaire::Shared` |
+| `graphicslib/` | pictures, sprites, fonts, particles and the graphics backends | `Visionnaire::Shared` |
+| `soundengine/` | the mixer and the sound streams | `Visionnaire::Shared` |
+| `mmedialib/` | movies | `Visionnaire::Shared` |
+| `p2t/` | the triangulation library of the way system | `Visionnaire::Shared` |
 | `v501/` | the sound system of the releases before 5.0.3 (volumes in percent) | `Visionnaire::V501` |
 | `v503/` | the sound system of 5.0.3 and 5.3 (decibels, audio busses) | `Visionnaire::V503` |
 | `thirdparty/lua51.cpp`, `thirdparty/lua54.cpp` | the two Lua libraries, built as C++ | `...::Lua51`, `...::Lua54` |
-| `player.cpp`, `detection.cpp` | the launcher and the list of games | `Visionnaire` |
-| `main.cpp` | `main()`; not used inside ScummVM | none |
-| `SdlStub.h/.cpp`, `WxStub.h` | stand-ins with the names of the real libraries | as the originals (global) |
+| `stubs/` | stand-ins with the names of the real libraries (SDL, wxWidgets, glm) | as the originals (global; glm's in `Shared`) |
+
+A header is included by its path from this folder (`"vsplayer/managed/TMObject.h"`). Where the original engine's folder of a
+class is known, from the file names in its assertions (`manifest/source_layout.tsv`) or from its neighbours in the order of the
+binary (`manifest/proprietary_classes.tsv`), the class is in the folder of that name. `utils/` and `stubs/`, and the
+subfolders `actions/`, `handlers/` and `managed/` of `vsplayer/`, are groupings of this reconstruction. The tests of `tests/vis/`
+include headers by their bare names, as the other trees have them in their roots: `tools/tbuild.py` adds the folders to its
+search path, and a new folder has to be added there.
 
 The C media libraries (SDL, FreeType, HarfBuzz, Ogg, Vorbis, Opus, Theora, VPX, WebP, FAAD2, OpenH264) are linked
 unchanged, to be replaced by ScummVM's.
@@ -42,7 +63,7 @@ There are no version namespaces for the rest: a class exists once, and a bug is 
 
 ## Differences between releases
 
-`g_engineVersion` (`AppGlobals.h`, `enum class EngineVersion`: `k2009`, `k425`, `k501d2017`, `k501d2019`, `k503`, `k53`)
+`g_engineVersion` (`vsplayer/main/AppGlobals.h`, `enum class EngineVersion`: `k2009`, `k425`, `k501d2017`, `k501d2019`, `k503`, `k53`)
 is set from the list of games before anything else runs. The rule:
 
 - an older release behaves as its own tree did;

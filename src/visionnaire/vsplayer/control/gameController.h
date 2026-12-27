@@ -8,8 +8,8 @@
 #include <utility>
 #include <vector>
 
-#include "SdlStub.h"
-#include "WxStub.h"
+#include "stubs/SdlStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

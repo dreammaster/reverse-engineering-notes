@@ -1,10 +1,10 @@
 #include "datastruct/visobjref.h"
 
-#include "Diagnostics.h"
-#include "TSprite.h"
+#include "datastruct/TSprite.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
 #include "datastruct/vlist.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

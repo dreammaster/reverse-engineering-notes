@@ -13,7 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/argument.h"
 
 namespace Visionnaire {

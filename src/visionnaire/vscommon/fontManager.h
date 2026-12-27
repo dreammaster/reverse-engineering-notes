@@ -24,9 +24,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include "WxStub.h"
 #include "datastruct/visobjref.h"
 #include "datastruct/vlist.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

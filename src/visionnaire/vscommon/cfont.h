@@ -16,11 +16,11 @@
 #include <map>
 #include <vector>
 
-#include "WxStub.h"
 #include "datastruct/eventhandler.h"
 #include "datastruct/visobjref.h"
 #include "graphicslib/freetypeFont.h"
 #include "graphicslib/picture.h"
+#include "stubs/WxStub.h"
 #include "vscommon/fontManager.h"
 
 namespace Visionnaire {

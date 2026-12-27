@@ -4,7 +4,7 @@
 // the places for those it wants (a null place is a setting that is skipped).
 #pragma once
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

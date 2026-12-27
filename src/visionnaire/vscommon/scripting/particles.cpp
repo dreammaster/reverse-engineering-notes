@@ -13,8 +13,8 @@
 #include "vscommon/scripting/visLua.h"
 #include "vscommon/scripting/visLuaObjects.h"
 
-#include "TCharHolder.h"
-#include "WxStub.h"
+#include "baselib/TCharHolder.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/luaApi.h"
 #include "graphicslib/particleHaduken.h"
 #include "graphicslib/picture.h"

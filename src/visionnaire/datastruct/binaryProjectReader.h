@@ -33,8 +33,8 @@
 #include <cstdio>
 #include <vector>
 
-#include "TMemoryBuffer.h"
-#include "WxStub.h"
+#include "baselib/TMemoryBuffer.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

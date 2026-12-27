@@ -6,10 +6,10 @@
 
 #include <cwchar>
 
-#include "AppGlobals.h"
-#include "TXMLNames.h"
-#include "WxStub.h"
+#include "baselib/TXMLNames.h"
 #include "datastruct/visionaire.h"
+#include "stubs/WxStub.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vstables/visionaireGame.h"
 
 namespace Visionnaire {

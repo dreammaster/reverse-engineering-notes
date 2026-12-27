@@ -2,7 +2,7 @@
 
 #include <unordered_map>
 
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
 #include "vscommon/scripting/luaApi.h"
 #include "vscommon/objAccess.h"
 #include "vstables/visionaireGame.h"

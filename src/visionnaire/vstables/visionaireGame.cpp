@@ -4,18 +4,18 @@
 #include <cstdlib>
 #include "vstables/visionaireGameUpgrade.h"
 
-#include <EventHandler.h>
-#include "AppGlobals.h"
+#include "utils/EventHandler.h"
+#include "vsplayer/main/AppGlobals.h"
 
-#include "LoadSaveProgressEvent.h"
-#include "TXMLNames.h"
+#include "datastruct/LoadSaveProgressEvent.h"
+#include "baselib/TXMLNames.h"
 #include "datastruct/typegrp.h"
-#include "TSText.h"
-#include "TTAction.h"
-#include "TTButton.h"
-#include "TTScene.h"
-#include "TTText.h"
-#include "Diagnostics.h"
+#include "vstables/TSText.h"
+#include "vstables/TTAction.h"
+#include "vstables/TTButton.h"
+#include "vstables/TTScene.h"
+#include "vstables/TTText.h"
+#include "utils/Diagnostics.h"
 #include "datastruct/vlist.h"
 #include "datastruct/visionaireobject.h"
 #include "vstables/fieldIds.h"

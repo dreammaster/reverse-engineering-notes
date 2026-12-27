@@ -16,12 +16,12 @@
 
 #include <vector>
 
-#include "SCursor.h"
-#include "TAnimationOwner.h"
-#include "TPaintControl.h"
-#include "WxStub.h"
 #include "datastruct/visobjref.h"
+#include "stubs/WxStub.h"
 #include "vscommon/scripting/id.h"
+#include "vsplayer/TPaintControl.h"
+#include "vsplayer/control/SCursor.h"
+#include "vsplayer/managed/TAnimationOwner.h"
 
 namespace Visionnaire {
 namespace Shared {

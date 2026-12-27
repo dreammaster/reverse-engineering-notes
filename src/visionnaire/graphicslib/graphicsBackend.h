@@ -3,7 +3,7 @@
 // reconstructed (TODO.md), so the construction is behind this one function; the ScummVM engine will provide its own.
 #pragma once
 
-#include "WxStub.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

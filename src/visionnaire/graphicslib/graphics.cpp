@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cmath>
 
-#include "AppGlobals.h"
-#include "Diagnostics.h"
-#include "Easing.h"
-#include "TSignalData.h"
-#include "TSignalSlot.h"
-#include "TSpriteHandle.h"
-#include "TTimer.h"
-#include "Tween.h"
-#include "SdlStub.h"
-#include "TPictureMEM.h"
+#include "vsplayer/main/AppGlobals.h"
+#include "utils/Diagnostics.h"
+#include "utils/Easing.h"
+#include "utils/TSignalData.h"
+#include "utils/TSignalSlot.h"
+#include "graphicslib/TSpriteHandle.h"
+#include "baselib/TTimer.h"
+#include "utils/Tween.h"
+#include "stubs/SdlStub.h"
+#include "graphicslib/TPictureMEM.h"
 #include "graphicslib/picture.h"
 #include "graphicslib/preloadedPicManager.h"
 

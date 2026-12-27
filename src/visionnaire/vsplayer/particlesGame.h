@@ -4,9 +4,9 @@
 // emitter to a file and reads it) are in particlesFile.cpp.
 #pragma once
 
-#include "WxStub.h"
 #include "datastruct/visobjref.h"
 #include "graphicslib/particleSystem.h"
+#include "stubs/WxStub.h"
 
 namespace Visionnaire {
 namespace Shared {

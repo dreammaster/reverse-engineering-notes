@@ -2,13 +2,13 @@
 
 #include "vstables/records.h"
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 
-#include "TSText.h"
-#include "TTAction.h"
-#include "TTButton.h"
-#include "TTScene.h"
-#include "TTText.h"
+#include "vstables/TSText.h"
+#include "vstables/TTAction.h"
+#include "vstables/TTButton.h"
+#include "vstables/TTScene.h"
+#include "vstables/TTText.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {

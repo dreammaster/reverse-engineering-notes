@@ -12,9 +12,9 @@
 #include <climits>
 #include <cmath>
 
-#include "TTextLanguage.h"
-#include "TTText.h"
-#include "Diagnostics.h"
+#include "baselib/TTextLanguage.h"
+#include "vstables/TTText.h"
+#include "utils/Diagnostics.h"
 #include "datastruct/table.h"
 #include "datastruct/visionaireobject.h"
 #include "vstables/records.h"

@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "Diagnostics.h"
 #include "soundengine/audioMixer.h"
 #include "soundengine/sdlAudio.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace V501 {

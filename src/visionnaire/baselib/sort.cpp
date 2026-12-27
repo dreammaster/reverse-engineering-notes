@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#include "Diagnostics.h"
+#include "utils/Diagnostics.h"
 
 namespace Visionnaire {
 namespace Shared {

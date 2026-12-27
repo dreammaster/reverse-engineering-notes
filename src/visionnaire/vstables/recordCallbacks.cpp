@@ -2,16 +2,16 @@
 // callbacks - do not edit the generated statements; the functions marked FIXME were not
 // fully translatable and are finished by hand in vstables/recordCallbacksManual.cpp.
 
-#include "AppGlobals.h"
+#include "vsplayer/main/AppGlobals.h"
 #include "vstables/records.h"
 
-#include "TSText.h"
-#include "TTAction.h"
-#include "TTButton.h"
-#include "TTScene.h"
-#include "TTText.h"
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
+#include "vstables/TSText.h"
+#include "vstables/TTAction.h"
+#include "vstables/TTButton.h"
+#include "vstables/TTScene.h"
+#include "vstables/TTText.h"
 #include "vstables/fieldIds.h"
 
 namespace Visionnaire {
