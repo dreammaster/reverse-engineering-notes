@@ -108565,8 +108565,9 @@ sub_445D00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, aim, duration ms, value, fighter-like) the effect of Frost Bite
 
-sub_445DC0      proc near               ; CODE XREF: QGSpell_Execute+717↓p
+QGFrost_ctor    proc near               ; CODE XREF: QGSpell_Execute+717↓p
 
 var_AC          = qword ptr -0ACh
 var_90          = qword ptr -90h
@@ -108726,10 +108727,10 @@ arg_10          = dword ptr  14h
                 jmp     short loc_445F9A
 ; ---------------------------------------------------------------------------
 
-loc_445F98:                             ; CODE XREF: sub_445DC0+1C6↑j
+loc_445F98:                             ; CODE XREF: QGFrost_ctor+1C6↑j
                 xor     eax, eax
 
-loc_445F9A:                             ; CODE XREF: sub_445DC0+1D6↑j
+loc_445F9A:                             ; CODE XREF: QGFrost_ctor+1D6↑j
                 mov     edx, [eax]
                 push    0
                 push    0
@@ -108757,7 +108758,7 @@ loc_445F9A:                             ; CODE XREF: sub_445DC0+1D6↑j
                 add     esp, 90h
                 retn    14h
 ; } // starts at 445DC0
-sub_445DC0      endp
+QGFrost_ctor    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -108831,8 +108832,9 @@ sub_446020      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; after 600 ms, frame ms / 4 particles a frame through Particles slot +0x24 (or +0x28)
 
-sub_446090      proc near               ; DATA XREF: .rdata:00509BA4↓o
+QGFrost_Tick    proc near               ; DATA XREF: .rdata:00509BA4↓o
 
 var_8C          = qword ptr -8Ch
 var_84          = qword ptr -84h
@@ -108870,7 +108872,7 @@ var_4           = dword ptr -4
                 jmp     loc_4461E1
 ; ---------------------------------------------------------------------------
 
-loc_4460DF:                             ; CODE XREF: sub_446090+2F↑j
+loc_4460DF:                             ; CODE XREF: QGFrost_Tick+2F↑j
                 mov     ecx, [esi+44h]
                 sub     ecx, edi
                 mov     eax, ecx
@@ -108886,7 +108888,7 @@ loc_4460DF:                             ; CODE XREF: sub_446090+2F↑j
                 jmp     loc_4461E1
 ; ---------------------------------------------------------------------------
 
-loc_446102:                             ; CODE XREF: sub_446090+5B↑j
+loc_446102:                             ; CODE XREF: QGFrost_Tick+5B↑j
                 mov     eax, [esi+14h]
                 fld     qword ptr [eax+30h]
                 fst     [esp+94h+var_84]
@@ -108947,7 +108949,7 @@ loc_446102:                             ; CODE XREF: sub_446090+5B↑j
                 jmp     short loc_4461E1
 ; ---------------------------------------------------------------------------
 
-loc_4461CC:                             ; CODE XREF: sub_446090+123↑j
+loc_4461CC:                             ; CODE XREF: QGFrost_Tick+123↑j
                 mov     eax, [esi+48h]
                 sar     edi, 2
                 push    edi
@@ -108958,8 +108960,8 @@ loc_4461CC:                             ; CODE XREF: sub_446090+123↑j
                 push    eax
                 call    dword ptr [edx+28h]
 
-loc_4461E1:                             ; CODE XREF: sub_446090+3D↑j
-                                        ; sub_446090+4A↑j ...
+loc_4461E1:                             ; CODE XREF: QGFrost_Tick+3D↑j
+                                        ; QGFrost_Tick+4A↑j ...
                 mov     ecx, [esp+94h+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -108967,15 +108969,16 @@ loc_4461E1:                             ; CODE XREF: sub_446090+3D↑j
                 add     esp, 8Ch
                 retn    4
 ; } // starts at 446090
-sub_446090      endp
+QGFrost_Tick    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, aim, duration ms, value) the effect of spell 0x18D4E
 
-sub_446200      proc near               ; CODE XREF: QGSpell_Execute+32EE↓p
+QGFireCone_ctor proc near               ; CODE XREF: QGSpell_Execute+32EE↓p
 
 var_BC          = qword ptr -0BCh
 var_A0          = qword ptr -0A0h
@@ -109140,10 +109143,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_4463E0
 ; ---------------------------------------------------------------------------
 
-loc_4463DE:                             ; CODE XREF: sub_446200+1CC↑j
+loc_4463DE:                             ; CODE XREF: QGFireCone_ctor+1CC↑j
                 xor     eax, eax
 
-loc_4463E0:                             ; CODE XREF: sub_446200+1DC↑j
+loc_4463E0:                             ; CODE XREF: QGFireCone_ctor+1DC↑j
                 mov     edx, [eax]
                 push    0
                 push    0
@@ -109169,7 +109172,7 @@ loc_4463E0:                             ; CODE XREF: sub_446200+1DC↑j
                 add     esp, 0A0h
                 retn    10h
 ; } // starts at 446200
-sub_446200      endp
+QGFireCone_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109243,8 +109246,9 @@ sub_446460      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; frame ms / 4 particles through slot +0x2C
 
-sub_4464D0      proc near               ; DATA XREF: .rdata:00509BBC↓o
+QGFireCone_Tick proc near               ; DATA XREF: .rdata:00509BBC↓o
 
 var_8C          = qword ptr -8Ch
 var_84          = qword ptr -84h
@@ -109283,7 +109287,7 @@ var_4           = dword ptr -4
                 jmp     loc_4465DC
 ; ---------------------------------------------------------------------------
 
-loc_44651B:                             ; CODE XREF: sub_4464D0+36↑j
+loc_44651B:                             ; CODE XREF: QGFireCone_Tick+36↑j
                 mov     eax, [esi+14h]
                 fld     qword ptr [eax+30h]
                 fst     [esp+94h+var_84]
@@ -109339,8 +109343,8 @@ loc_44651B:                             ; CODE XREF: sub_4464D0+36↑j
                 mov     byte ptr [esp+0A4h+var_4], 3
                 call    dword ptr [edx+2Ch]
 
-loc_4465DC:                             ; CODE XREF: sub_4464D0+3A↑j
-                                        ; sub_4464D0+46↑j
+loc_4465DC:                             ; CODE XREF: QGFireCone_Tick+3A↑j
+                                        ; QGFireCone_Tick+46↑j
                 mov     ecx, [esp+94h+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -109348,15 +109352,16 @@ loc_4465DC:                             ; CODE XREF: sub_4464D0+3A↑j
                 add     esp, 8Ch
                 retn    4
 ; } // starts at 4464D0
-sub_4464D0      endp
+QGFireCone_Tick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, model node, duration ms, value) the effect of spells 0x18D44 to 0x18D46
 
-sub_446600      proc near               ; CODE XREF: QGSpell_Execute+28C8↓p
+QGNodeSpray_ctor proc near              ; CODE XREF: QGSpell_Execute+28C8↓p
                                         ; QGSpell_Execute+29E1↓p ...
 
 arg_0           = dword ptr  4
@@ -109395,7 +109400,7 @@ arg_C           = dword ptr  10h
                 mov     eax, esi
                 pop     esi
                 retn    10h
-sub_446600      endp
+QGNodeSpray_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109477,8 +109482,9 @@ sub_4466F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; frame ms / 2 particles from the node through slot +0x30
 
-sub_446710      proc near               ; DATA XREF: .rdata:00509BD4↓o
+QGNodeSpray_Tick proc near              ; DATA XREF: .rdata:00509BD4↓o
 
 var_54          = byte ptr -54h
 var_3C          = byte ptr -3Ch
@@ -109516,7 +109522,7 @@ var_4           = dword ptr -4
                 jmp     short loc_4467BF
 ; ---------------------------------------------------------------------------
 
-loc_446753:                             ; CODE XREF: sub_446710+35↑j
+loc_446753:                             ; CODE XREF: QGNodeSpray_Tick+35↑j
                 mov     eax, [esi+14h]
                 lea     edx, [esi+28h]
                 push    edx
@@ -109558,8 +109564,8 @@ loc_446753:                             ; CODE XREF: sub_446710+35↑j
                 mov     byte ptr [esp+74h+var_4], 3
                 call    dword ptr [edx+30h]
 
-loc_4467BF:                             ; CODE XREF: sub_446710+39↑j
-                                        ; sub_446710+41↑j
+loc_4467BF:                             ; CODE XREF: QGNodeSpray_Tick+39↑j
+                                        ; QGNodeSpray_Tick+41↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -109569,7 +109575,7 @@ loc_4467BF:                             ; CODE XREF: sub_446710+39↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 446710
-sub_446710      endp
+QGNodeSpray_Tick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109817,8 +109823,9 @@ QGBreath_Tick   endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, duration ms, value) the effect of spell 0x18D4C
 
-sub_4469F0      proc near               ; CODE XREF: QGSpell_Execute+312F↓p
+QGSpray4C_ctor  proc near               ; CODE XREF: QGSpell_Execute+312F↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -109852,7 +109859,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, esi
                 pop     esi
                 retn    0Ch
-sub_4469F0      endp
+QGSpray4C_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109893,8 +109900,9 @@ sub_446A80      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; from node 3 through slot +0x40
 
-sub_446AA0      proc near               ; DATA XREF: .rdata:00509C04↓o
+QGSpray4C_Tick  proc near               ; DATA XREF: .rdata:00509C04↓o
 
 var_54          = byte ptr -54h
 var_3C          = byte ptr -3Ch
@@ -109932,7 +109940,7 @@ var_4           = dword ptr -4
                 jmp     short loc_446B4B
 ; ---------------------------------------------------------------------------
 
-loc_446AE3:                             ; CODE XREF: sub_446AA0+35↑j
+loc_446AE3:                             ; CODE XREF: QGSpray4C_Tick+35↑j
                 mov     eax, [esi+14h]
                 lea     edx, [esi+28h]
                 push    edx
@@ -109972,8 +109980,8 @@ loc_446AE3:                             ; CODE XREF: sub_446AA0+35↑j
                 mov     byte ptr [esp+74h+var_4], 3
                 call    dword ptr [eax+40h]
 
-loc_446B4B:                             ; CODE XREF: sub_446AA0+39↑j
-                                        ; sub_446AA0+41↑j
+loc_446B4B:                             ; CODE XREF: QGSpray4C_Tick+39↑j
+                                        ; QGSpray4C_Tick+41↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -109983,13 +109991,14 @@ loc_446B4B:                             ; CODE XREF: sub_446AA0+39↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 446AA0
-sub_446AA0      endp
+QGSpray4C_Tick  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, duration ms, value) the effect of spell 0x18D4D
 
-sub_446B60      proc near               ; CODE XREF: QGSpell_Execute+3203↓p
+QGSpray4D_ctor  proc near               ; CODE XREF: QGSpell_Execute+3203↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -110022,7 +110031,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, esi
                 pop     esi
                 retn    0Ch
-sub_446B60      endp
+QGSpray4D_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -110063,8 +110072,9 @@ sub_446C00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; from node 10 through slot +0x44
 
-sub_446C20      proc near               ; DATA XREF: .rdata:00509C1C↓o
+QGSpray4D_Tick  proc near               ; DATA XREF: .rdata:00509C1C↓o
 
 var_54          = byte ptr -54h
 var_3C          = byte ptr -3Ch
@@ -110102,7 +110112,7 @@ var_4           = dword ptr -4
                 jmp     short loc_446CCB
 ; ---------------------------------------------------------------------------
 
-loc_446C63:                             ; CODE XREF: sub_446C20+35↑j
+loc_446C63:                             ; CODE XREF: QGSpray4D_Tick+35↑j
                 mov     eax, [esi+14h]
                 lea     edx, [esi+28h]
                 push    edx
@@ -110142,8 +110152,8 @@ loc_446C63:                             ; CODE XREF: sub_446C20+35↑j
                 mov     byte ptr [esp+74h+var_4], 3
                 call    dword ptr [eax+44h]
 
-loc_446CCB:                             ; CODE XREF: sub_446C20+39↑j
-                                        ; sub_446C20+41↑j
+loc_446CCB:                             ; CODE XREF: QGSpray4D_Tick+39↑j
+                                        ; QGSpray4D_Tick+41↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -110153,13 +110163,14 @@ loc_446CCB:                             ; CODE XREF: sub_446C20+39↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 446C20
-sub_446C20      endp
+QGSpray4D_Tick  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; (position, heading, value) the dragon that Dragon Fire calls up
 
-sub_446CE0      proc near               ; CODE XREF: QGSpell_Execute+1E7D↓p
+QGDragonFire_ctor proc near             ; CODE XREF: QGSpell_Execute+1E7D↓p
 
 var_10          = dword ptr -10h
 var_C           = byte ptr -0Ch
@@ -110210,10 +110221,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_446D64
 ; ---------------------------------------------------------------------------
 
-loc_446D62:                             ; CODE XREF: sub_446CE0+72↑j
+loc_446D62:                             ; CODE XREF: QGDragonFire_ctor+72↑j
                 xor     eax, eax
 
-loc_446D64:                             ; CODE XREF: sub_446CE0+80↑j
+loc_446D64:                             ; CODE XREF: QGDragonFire_ctor+80↑j
                 mov     edx, [eax]
                 push    edi
                 mov     ecx, eax
@@ -110290,10 +110301,10 @@ loc_446D64:                             ; CODE XREF: sub_446CE0+80↑j
                 jmp     short loc_446E98
 ; ---------------------------------------------------------------------------
 
-loc_446E96:                             ; CODE XREF: sub_446CE0+1A5↑j
+loc_446E96:                             ; CODE XREF: QGDragonFire_ctor+1A5↑j
                 xor     eax, eax
 
-loc_446E98:                             ; CODE XREF: sub_446CE0+1B4↑j
+loc_446E98:                             ; CODE XREF: QGDragonFire_ctor+1B4↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     byte ptr [esp+1Ch+var_4], 3
@@ -110307,7 +110318,7 @@ loc_446E98:                             ; CODE XREF: sub_446CE0+1B4↑j
                 add     esp, 10h
                 retn    10h
 ; } // starts at 446CE0
-sub_446CE0      endp
+QGDragonFire_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -110393,8 +110404,9 @@ sub_446EF0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; appears, breathes 3 s through slot +0x38, goes
 
-sub_446F70      proc near               ; DATA XREF: .rdata:00509C40↓o
+QGDragonFire_Tick proc near             ; DATA XREF: .rdata:00509C40↓o
 
 var_64          = qword ptr -64h
 var_54          = byte ptr -54h
@@ -110436,14 +110448,14 @@ arg_0           = dword ptr  4
                 mov     ecx, edi
                 call    dword ptr [edx+14h]
 
-loc_446FC9:                             ; CODE XREF: sub_446F70+38↑j
+loc_446FC9:                             ; CODE XREF: QGDragonFire_Tick+38↑j
                 mov     eax, [esi+64h]
                 cmp     eax, 3          ; switch 4 cases
                 ja      short def_446FD1 ; jumptable 00446FD1 default case
                 jmp     ds:jpt_446FD1[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_446FD8:                             ; CODE XREF: sub_446F70+61↑j
+loc_446FD8:                             ; CODE XREF: QGDragonFire_Tick+61↑j
                                         ; DATA XREF: .text:jpt_446FD1↓o
                 mov     eax, [esi+20h]  ; jumptable 00446FD1 case 0
                 lea     ecx, [esi+20h]
@@ -110460,12 +110472,12 @@ loc_446FD8:                             ; CODE XREF: sub_446F70+61↑j
                 mov     dword ptr [esi+58h], 0
                 mov     dword ptr [esi+64h], 1
 
-def_446FD1:                             ; CODE XREF: sub_446F70+5F↑j
-                                        ; sub_446F70+87↑j ...
+def_446FD1:                             ; CODE XREF: QGDragonFire_Tick+5F↑j
+                                        ; QGDragonFire_Tick+87↑j ...
                 mov     ecx, [esi+6Ch]  ; jumptable 00446FD1 default case
                 call    sub_482A90
 
-loc_44700F:                             ; CODE XREF: sub_446F70+1F6↓j
+loc_44700F:                             ; CODE XREF: QGDragonFire_Tick+1F6↓j
                 mov     ecx, [esp+5Ch+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -110474,7 +110486,7 @@ loc_44700F:                             ; CODE XREF: sub_446F70+1F6↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_447022:                             ; CODE XREF: sub_446F70+61↑j
+loc_447022:                             ; CODE XREF: QGDragonFire_Tick+61↑j
                                         ; DATA XREF: .text:jpt_446FD1↓o
                 mov     eax, [esi+58h]  ; jumptable 00446FD1 case 1
                 sar     eax, 3
@@ -110483,7 +110495,7 @@ loc_447022:                             ; CODE XREF: sub_446F70+61↑j
                 mov     dword ptr [esi+5Ch], 0BB8h
                 mov     dword ptr [esi+64h], 2
 
-loc_44703B:                             ; CODE XREF: sub_446F70+BB↑j
+loc_44703B:                             ; CODE XREF: QGDragonFire_Tick+BB↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -110491,7 +110503,7 @@ loc_44703B:                             ; CODE XREF: sub_446F70+BB↑j
                 jmp     short def_446FD1 ; jumptable 00446FD1 default case
 ; ---------------------------------------------------------------------------
 
-loc_447046:                             ; CODE XREF: sub_446F70+61↑j
+loc_447046:                             ; CODE XREF: QGDragonFire_Tick+61↑j
                                         ; DATA XREF: .text:jpt_446FD1↓o
                 mov     eax, [esi+58h]  ; jumptable 00446FD1 case 2
                 sar     eax, 3
@@ -110499,7 +110511,7 @@ loc_447046:                             ; CODE XREF: sub_446F70+61↑j
                 jle     short loc_447056
                 mov     eax, 32h ; '2'
 
-loc_447056:                             ; CODE XREF: sub_446F70+DF↑j
+loc_447056:                             ; CODE XREF: QGDragonFire_Tick+DF↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -110552,7 +110564,7 @@ loc_447056:                             ; CODE XREF: sub_446F70+DF↑j
                 jmp     def_446FD1      ; jumptable 00446FD1 default case
 ; ---------------------------------------------------------------------------
 
-loc_4470ED:                             ; CODE XREF: sub_446F70+106↑j
+loc_4470ED:                             ; CODE XREF: QGDragonFire_Tick+106↑j
                 mov     eax, [esi+20h]
                 push    1
                 push    3F60624Dh
@@ -110568,7 +110580,7 @@ loc_4470ED:                             ; CODE XREF: sub_446F70+106↑j
                 jmp     def_446FD1      ; jumptable 00446FD1 default case
 ; ---------------------------------------------------------------------------
 
-loc_447123:                             ; CODE XREF: sub_446F70+61↑j
+loc_447123:                             ; CODE XREF: QGDragonFire_Tick+61↑j
                                         ; DATA XREF: .text:jpt_446FD1↓o
                 mov     eax, [esi+58h]  ; jumptable 00446FD1 case 3
                 mov     ecx, [esi+60h]
@@ -110578,7 +110590,7 @@ loc_447123:                             ; CODE XREF: sub_446F70+61↑j
                 jl      short loc_447136
                 lea     eax, [ecx-1]
 
-loc_447136:                             ; CODE XREF: sub_446F70+1C1↑j
+loc_447136:                             ; CODE XREF: QGDragonFire_Tick+1C1↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -110608,11 +110620,11 @@ loc_447136:                             ; CODE XREF: sub_446F70+1C1↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 446F70
-sub_446F70      endp
+QGDragonFire_Tick endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_446FD1      dd offset loc_446FD8    ; DATA XREF: sub_446F70+61↑r
+jpt_446FD1      dd offset loc_446FD8    ; DATA XREF: QGDragonFire_Tick+61↑r
                 dd offset loc_447022    ; jump table for switch statement
                 dd offset loc_447046
                 dd offset loc_447123
@@ -110620,8 +110632,9 @@ jpt_446FD1      dd offset loc_446FD8    ; DATA XREF: sub_446F70+61↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; the same for spell 0x18D48
 
-sub_4471A0      proc near               ; CODE XREF: QGSpell_Execute+2DF3↓p
+QGDragonFire2_ctor proc near            ; CODE XREF: QGSpell_Execute+2DF3↓p
 
 var_10          = dword ptr -10h
 var_C           = byte ptr -0Ch
@@ -110673,10 +110686,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_447224
 ; ---------------------------------------------------------------------------
 
-loc_447222:                             ; CODE XREF: sub_4471A0+72↑j
+loc_447222:                             ; CODE XREF: QGDragonFire2_ctor+72↑j
                 xor     eax, eax
 
-loc_447224:                             ; CODE XREF: sub_4471A0+80↑j
+loc_447224:                             ; CODE XREF: QGDragonFire2_ctor+80↑j
                 mov     edx, [eax]
                 push    ebp
                 mov     ecx, eax
@@ -110754,10 +110767,10 @@ loc_447224:                             ; CODE XREF: sub_4471A0+80↑j
                 jmp     short loc_44735A
 ; ---------------------------------------------------------------------------
 
-loc_447358:                             ; CODE XREF: sub_4471A0+1A5↑j
+loc_447358:                             ; CODE XREF: QGDragonFire2_ctor+1A5↑j
                 xor     ebx, ebx
 
-loc_44735A:                             ; CODE XREF: sub_4471A0+1B6↑j
+loc_44735A:                             ; CODE XREF: QGDragonFire2_ctor+1B6↑j
                 mov     eax, [ebx]
                 push    ebp
                 push    ebp
@@ -110780,7 +110793,7 @@ loc_44735A:                             ; CODE XREF: sub_4471A0+1B6↑j
                 add     esp, 10h
                 retn    10h
 ; } // starts at 4471A0
-sub_4471A0      endp
+QGDragonFire2_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -110866,8 +110879,9 @@ sub_4473C0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the same through slot +0x3C
 
-sub_447440      proc near               ; DATA XREF: .rdata:00509C68↓o
+QGDragonFire2_Tick proc near            ; DATA XREF: .rdata:00509C68↓o
 
 var_64          = qword ptr -64h
 var_54          = byte ptr -54h
@@ -110909,14 +110923,14 @@ arg_0           = dword ptr  4
                 mov     ecx, edi
                 call    dword ptr [edx+14h]
 
-loc_447499:                             ; CODE XREF: sub_447440+38↑j
+loc_447499:                             ; CODE XREF: QGDragonFire2_Tick+38↑j
                 mov     eax, [esi+64h]
                 cmp     eax, 3          ; switch 4 cases
                 ja      short def_4474A1 ; jumptable 004474A1 default case
                 jmp     ds:jpt_4474A1[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4474A8:                             ; CODE XREF: sub_447440+61↑j
+loc_4474A8:                             ; CODE XREF: QGDragonFire2_Tick+61↑j
                                         ; DATA XREF: .text:jpt_4474A1↓o
                 mov     eax, [esi+20h]  ; jumptable 004474A1 case 0
                 lea     ecx, [esi+20h]
@@ -110933,12 +110947,12 @@ loc_4474A8:                             ; CODE XREF: sub_447440+61↑j
                 mov     dword ptr [esi+58h], 0
                 mov     dword ptr [esi+64h], 1
 
-def_4474A1:                             ; CODE XREF: sub_447440+5F↑j
-                                        ; sub_447440+87↑j ...
+def_4474A1:                             ; CODE XREF: QGDragonFire2_Tick+5F↑j
+                                        ; QGDragonFire2_Tick+87↑j ...
                 mov     ecx, [esi+6Ch]  ; jumptable 004474A1 default case
                 call    sub_482A90
 
-loc_4474DF:                             ; CODE XREF: sub_447440+1F6↓j
+loc_4474DF:                             ; CODE XREF: QGDragonFire2_Tick+1F6↓j
                 mov     ecx, [esp+5Ch+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -110947,7 +110961,7 @@ loc_4474DF:                             ; CODE XREF: sub_447440+1F6↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4474F2:                             ; CODE XREF: sub_447440+61↑j
+loc_4474F2:                             ; CODE XREF: QGDragonFire2_Tick+61↑j
                                         ; DATA XREF: .text:jpt_4474A1↓o
                 mov     eax, [esi+58h]  ; jumptable 004474A1 case 1
                 sar     eax, 3
@@ -110956,7 +110970,7 @@ loc_4474F2:                             ; CODE XREF: sub_447440+61↑j
                 mov     dword ptr [esi+5Ch], 0BB8h
                 mov     dword ptr [esi+64h], 2
 
-loc_44750B:                             ; CODE XREF: sub_447440+BB↑j
+loc_44750B:                             ; CODE XREF: QGDragonFire2_Tick+BB↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -110964,7 +110978,7 @@ loc_44750B:                             ; CODE XREF: sub_447440+BB↑j
                 jmp     short def_4474A1 ; jumptable 004474A1 default case
 ; ---------------------------------------------------------------------------
 
-loc_447516:                             ; CODE XREF: sub_447440+61↑j
+loc_447516:                             ; CODE XREF: QGDragonFire2_Tick+61↑j
                                         ; DATA XREF: .text:jpt_4474A1↓o
                 mov     eax, [esi+58h]  ; jumptable 004474A1 case 2
                 sar     eax, 3
@@ -110972,7 +110986,7 @@ loc_447516:                             ; CODE XREF: sub_447440+61↑j
                 jle     short loc_447526
                 mov     eax, 32h ; '2'
 
-loc_447526:                             ; CODE XREF: sub_447440+DF↑j
+loc_447526:                             ; CODE XREF: QGDragonFire2_Tick+DF↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -111025,7 +111039,7 @@ loc_447526:                             ; CODE XREF: sub_447440+DF↑j
                 jmp     def_4474A1      ; jumptable 004474A1 default case
 ; ---------------------------------------------------------------------------
 
-loc_4475BD:                             ; CODE XREF: sub_447440+106↑j
+loc_4475BD:                             ; CODE XREF: QGDragonFire2_Tick+106↑j
                 mov     eax, [esi+20h]
                 push    1
                 push    3F60624Dh
@@ -111041,7 +111055,7 @@ loc_4475BD:                             ; CODE XREF: sub_447440+106↑j
                 jmp     def_4474A1      ; jumptable 004474A1 default case
 ; ---------------------------------------------------------------------------
 
-loc_4475F3:                             ; CODE XREF: sub_447440+61↑j
+loc_4475F3:                             ; CODE XREF: QGDragonFire2_Tick+61↑j
                                         ; DATA XREF: .text:jpt_4474A1↓o
                 mov     eax, [esi+58h]  ; jumptable 004474A1 case 3
                 mov     ecx, [esi+60h]
@@ -111051,7 +111065,7 @@ loc_4475F3:                             ; CODE XREF: sub_447440+61↑j
                 jl      short loc_447606
                 lea     eax, [ecx-1]
 
-loc_447606:                             ; CODE XREF: sub_447440+1C1↑j
+loc_447606:                             ; CODE XREF: QGDragonFire2_Tick+1C1↑j
                 mov     ecx, [esi+6Ch]
                 push    eax
                 mov     edx, [ecx]
@@ -111081,11 +111095,11 @@ loc_447606:                             ; CODE XREF: sub_447440+1C1↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 447440
-sub_447440      endp
+QGDragonFire2_Tick endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4474A1      dd offset loc_4474A8    ; DATA XREF: sub_447440+61↑r
+jpt_4474A1      dd offset loc_4474A8    ; DATA XREF: QGDragonFire2_Tick+61↑r
                 dd offset loc_4474F2    ; jump table for switch statement
                 dd offset loc_447516
                 dd offset loc_4475F3
@@ -121445,7 +121459,7 @@ loc_44E15D:                             ; CODE XREF: QGSpell_Execute+709↑j
                 push    edi
                 push    esi
                 mov     ecx, eax
-                call    sub_445DC0
+                call    QGFrost_ctor
                 xor     edi, edi
                 jmp     short loc_44E174
 ; ---------------------------------------------------------------------------
@@ -123218,7 +123232,7 @@ loc_44F7E5:                             ; CODE XREF: QGSpell_Execute+1D7A↑j
                 fadd    dbl_566578
                 fstp    [esp+600h+var_604+4]
                 push    eax
-                call    sub_446CE0
+                call    QGDragonFire_ctor
                 jmp     short loc_44F8D6
 ; ---------------------------------------------------------------------------
 
@@ -123891,7 +123905,7 @@ loc_45026E:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    14h
                 push    esi
                 mov     ecx, eax
-                call    sub_446600
+                call    QGNodeSpray_ctor
                 jmp     short loc_450321
 ; ---------------------------------------------------------------------------
 
@@ -123969,7 +123983,7 @@ loc_450387:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    7
                 push    esi
                 mov     ecx, eax
-                call    sub_446600
+                call    QGNodeSpray_ctor
                 jmp     short loc_45043A
 ; ---------------------------------------------------------------------------
 
@@ -124047,7 +124061,7 @@ loc_4504A0:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    21h ; '!'
                 push    esi
                 mov     ecx, eax
-                call    sub_446600
+                call    QGNodeSpray_ctor
                 jmp     short loc_450553
 ; ---------------------------------------------------------------------------
 
@@ -124272,7 +124286,7 @@ loc_450702:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 fadd    dbl_566578
                 fstp    [esp+600h+var_604+4]
                 push    eax
-                call    sub_4471A0
+                call    QGDragonFire2_ctor
                 jmp     short loc_45084C
 ; ---------------------------------------------------------------------------
 
@@ -124520,7 +124534,7 @@ loc_450AD7:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    ebx
                 push    esi
                 mov     ecx, eax
-                call    sub_4469F0
+                call    QGSpray4C_ctor
                 jmp     short loc_450B88
 ; ---------------------------------------------------------------------------
 
@@ -124575,7 +124589,7 @@ loc_450BAB:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    ebx
                 push    esi
                 mov     ecx, eax
-                call    sub_446B60
+                call    QGSpray4D_ctor
                 jmp     short loc_450C5C
 ; ---------------------------------------------------------------------------
 
@@ -124647,7 +124661,7 @@ loc_450C7F:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    edx
                 push    edi
                 mov     ecx, eax
-                call    sub_446200
+                call    QGFireCone_ctor
                 jmp     short loc_450D47
 ; ---------------------------------------------------------------------------
 
@@ -256260,9 +256274,10 @@ sub_4A3580      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x24: a cone; every 32nd particle burns
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A3810      proc near               ; DATA XREF: .rdata:0050E624↓o
+Particles_Frost proc near               ; DATA XREF: .rdata:0050E624↓o
 
 var_224         = qword ptr -224h
 var_204         = qword ptr -204h
@@ -256365,7 +256380,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+214h+var_1F0], ebx
                 jle     loc_4A3D74
 
-loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
+loc_4A38C5:                             ; CODE XREF: Particles_Frost+55E↓j
                 push    ebx
                 mov     ecx, edi
                 call    Particles_Alloc
@@ -256669,7 +256684,7 @@ loc_4A38C5:                             ; CODE XREF: sub_4A3810+55E↓j
                 mov     dword ptr [esi+0A8h], 18C81h
                 mov     [esi+0A0h], ecx
 
-loc_4A3D5C:                             ; CODE XREF: sub_4A3810+533↑j
+loc_4A3D5C:                             ; CODE XREF: Particles_Frost+533↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
@@ -256677,8 +256692,8 @@ loc_4A3D5C:                             ; CODE XREF: sub_4A3810+533↑j
                 mov     [esp+214h+var_1F0], eax
                 jl      loc_4A38C5
 
-loc_4A3D74:                             ; CODE XREF: sub_4A3810+AF↑j
-                                        ; sub_4A3810+C1↑j ...
+loc_4A3D74:                             ; CODE XREF: Particles_Frost+AF↑j
+                                        ; Particles_Frost+C1↑j ...
                 mov     ecx, [esp+214h+var_C]
                 pop     edi
                 pop     esi
@@ -256688,16 +256703,17 @@ loc_4A3D74:                             ; CODE XREF: sub_4A3810+AF↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A3810
-sub_4A3810      endp
+Particles_Frost endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x28
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A3D90      proc near               ; DATA XREF: .rdata:0050E628↓o
+Particles_Frost2 proc near              ; DATA XREF: .rdata:0050E628↓o
 
 var_224         = qword ptr -224h
 var_204         = qword ptr -204h
@@ -256800,7 +256816,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+214h+var_1F0], ebx
                 jle     loc_4A42F4
 
-loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
+loc_4A3E45:                             ; CODE XREF: Particles_Frost2+55E↓j
                 push    ebx
                 mov     ecx, edi
                 call    Particles_Alloc
@@ -257104,7 +257120,7 @@ loc_4A3E45:                             ; CODE XREF: sub_4A3D90+55E↓j
                 mov     dword ptr [esi+0A8h], 18C81h
                 mov     [esi+0A0h], ecx
 
-loc_4A42DC:                             ; CODE XREF: sub_4A3D90+533↑j
+loc_4A42DC:                             ; CODE XREF: Particles_Frost2+533↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
@@ -257112,8 +257128,8 @@ loc_4A42DC:                             ; CODE XREF: sub_4A3D90+533↑j
                 mov     [esp+214h+var_1F0], eax
                 jl      loc_4A3E45
 
-loc_4A42F4:                             ; CODE XREF: sub_4A3D90+AF↑j
-                                        ; sub_4A3D90+C1↑j ...
+loc_4A42F4:                             ; CODE XREF: Particles_Frost2+AF↑j
+                                        ; Particles_Frost2+C1↑j ...
                 mov     ecx, [esp+214h+var_C]
                 pop     edi
                 pop     esi
@@ -257123,16 +257139,17 @@ loc_4A42F4:                             ; CODE XREF: sub_4A3D90+AF↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A3D90
-sub_4A3D90      endp
+Particles_Frost2 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x2C, spell 0x18D4E
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A4310      proc near               ; DATA XREF: .rdata:0050E62C↓o
+Particles_FireCone proc near            ; DATA XREF: .rdata:0050E62C↓o
 
 var_224         = qword ptr -224h
 var_204         = qword ptr -204h
@@ -257235,7 +257252,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+214h+var_1F0], ebx
                 jle     loc_4A486C
 
-loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
+loc_4A43C5:                             ; CODE XREF: Particles_FireCone+556↓j
                 push    ebx
                 mov     ecx, edi
                 call    Particles_Alloc
@@ -257539,7 +257556,7 @@ loc_4A43C5:                             ; CODE XREF: sub_4A4310+556↓j
                 mov     dword ptr [esi+0A8h], 18D4Eh
                 mov     [esi+0A0h], ecx
 
-loc_4A4854:                             ; CODE XREF: sub_4A4310+52B↑j
+loc_4A4854:                             ; CODE XREF: Particles_FireCone+52B↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
@@ -257547,8 +257564,8 @@ loc_4A4854:                             ; CODE XREF: sub_4A4310+52B↑j
                 mov     [esp+214h+var_1F0], eax
                 jl      loc_4A43C5
 
-loc_4A486C:                             ; CODE XREF: sub_4A4310+AF↑j
-                                        ; sub_4A4310+C1↑j ...
+loc_4A486C:                             ; CODE XREF: Particles_FireCone+AF↑j
+                                        ; Particles_FireCone+C1↑j ...
                 mov     ecx, [esp+214h+var_C]
                 pop     edi
                 pop     esi
@@ -257558,16 +257575,17 @@ loc_4A486C:                             ; CODE XREF: sub_4A4310+AF↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A4310
-sub_4A4310      endp
+Particles_FireCone endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x30, spells 0x18D44 to 0x18D46
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A4890      proc near               ; DATA XREF: .rdata:0050E630↓o
+Particles_Spray44 proc near             ; DATA XREF: .rdata:0050E630↓o
 
 var_11C         = qword ptr -11Ch
 var_114         = qword ptr -114h
@@ -257648,10 +257666,10 @@ arg_C           = dword ptr  14h
                 jmp     short loc_4A4923
 ; ---------------------------------------------------------------------------
 
-loc_4A4920:                             ; CODE XREF: sub_4A4890+428↓j
+loc_4A4920:                             ; CODE XREF: Particles_Spray44+428↓j
                 mov     edi, [ebp+arg_4]
 
-loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
+loc_4A4923:                             ; CODE XREF: Particles_Spray44+8E↑j
                 mov     ecx, [esp+10Ch+var_E8]
                 push    ebx
                 call    Particles_Alloc
@@ -257887,15 +257905,15 @@ loc_4A4923:                             ; CODE XREF: sub_4A4890+8E↑j
                 mov     dword ptr [esi+0A8h], 18D44h
                 mov     [esi+0A0h], ecx
 
-loc_4A4CAE:                             ; CODE XREF: sub_4A4890+405↑j
+loc_4A4CAE:                             ; CODE XREF: Particles_Spray44+405↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     dword ptr [esp+10Ch+var_F0+4], eax
                 jl      loc_4A4920
 
-loc_4A4CBE:                             ; CODE XREF: sub_4A4890+88↑j
-                                        ; sub_4A4890+A1↑j ...
+loc_4A4CBE:                             ; CODE XREF: Particles_Spray44+88↑j
+                                        ; Particles_Spray44+A1↑j ...
                 mov     ecx, [esp+10Ch+var_C]
                 pop     edi
                 pop     esi
@@ -257905,7 +257923,7 @@ loc_4A4CBE:                             ; CODE XREF: sub_4A4890+88↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A4890
-sub_4A4890      endp
+Particles_Spray44 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -258489,9 +258507,10 @@ Particles_Breath endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x38
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A5490      proc near               ; DATA XREF: .rdata:0050E638↓o
+Particles_DragonFire proc near          ; DATA XREF: .rdata:0050E638↓o
 
 var_1DC         = qword ptr -1DCh
 var_1D4         = qword ptr -1D4h
@@ -258582,7 +258601,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+1CCh+var_1A8], ebx
                 jle     loc_4A5C29
 
-loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
+loc_4A551F:                             ; CODE XREF: Particles_DragonFire+793↓j
                 mov     ecx, dword ptr [esp+1CCh+var_1B0+4]
                 push    ebx
                 call    Particles_Alloc
@@ -259042,15 +259061,15 @@ loc_4A551F:                             ; CODE XREF: sub_4A5490+793↓j
                 mov     dword ptr [esi+0A8h], 18C96h
                 mov     [esi+0A0h], ecx
 
-loc_4A5C19:                             ; CODE XREF: sub_4A5490+770↑j
+loc_4A5C19:                             ; CODE XREF: Particles_DragonFire+770↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     [esp+1CCh+var_1A8], eax
                 jl      loc_4A551F
 
-loc_4A5C29:                             ; CODE XREF: sub_4A5490+89↑j
-                                        ; sub_4A5490+9D↑j ...
+loc_4A5C29:                             ; CODE XREF: Particles_DragonFire+89↑j
+                                        ; Particles_DragonFire+9D↑j ...
                 mov     ecx, [esp+1CCh+var_C]
                 pop     edi
                 pop     esi
@@ -259060,14 +259079,15 @@ loc_4A5C29:                             ; CODE XREF: sub_4A5490+89↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A5490
-sub_4A5490      endp
+Particles_DragonFire endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x3C, spell 0x18D48
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A5C40      proc near               ; DATA XREF: .rdata:0050E63C↓o
+Particles_DragonFire2 proc near         ; DATA XREF: .rdata:0050E63C↓o
 
 var_1DC         = qword ptr -1DCh
 var_1D4         = qword ptr -1D4h
@@ -259158,7 +259178,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+1CCh+var_1A8], ebx
                 jle     loc_4A63D9
 
-loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
+loc_4A5CCF:                             ; CODE XREF: Particles_DragonFire2+793↓j
                 mov     ecx, dword ptr [esp+1CCh+var_1B0+4]
                 push    ebx
                 call    Particles_Alloc
@@ -259618,15 +259638,15 @@ loc_4A5CCF:                             ; CODE XREF: sub_4A5C40+793↓j
                 mov     dword ptr [esi+0A8h], 18D48h
                 mov     [esi+0A0h], ecx
 
-loc_4A63C9:                             ; CODE XREF: sub_4A5C40+770↑j
+loc_4A63C9:                             ; CODE XREF: Particles_DragonFire2+770↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     [esp+1CCh+var_1A8], eax
                 jl      loc_4A5CCF
 
-loc_4A63D9:                             ; CODE XREF: sub_4A5C40+89↑j
-                                        ; sub_4A5C40+9D↑j ...
+loc_4A63D9:                             ; CODE XREF: Particles_DragonFire2+89↑j
+                                        ; Particles_DragonFire2+9D↑j ...
                 mov     ecx, [esp+1CCh+var_C]
                 pop     edi
                 pop     esi
@@ -259636,14 +259656,15 @@ loc_4A63D9:                             ; CODE XREF: sub_4A5C40+89↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A5C40
-sub_4A5C40      endp
+Particles_DragonFire2 endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x40
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A63F0      proc near               ; DATA XREF: .rdata:0050E640↓o
+Particles_Spray4C proc near             ; DATA XREF: .rdata:0050E640↓o
 
 var_1DC         = qword ptr -1DCh
 var_1D4         = qword ptr -1D4h
@@ -259734,7 +259755,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+1CCh+var_1A8], ebx
                 jle     loc_4A6B89
 
-loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
+loc_4A647F:                             ; CODE XREF: Particles_Spray4C+793↓j
                 mov     ecx, dword ptr [esp+1CCh+var_1B0+4]
                 push    ebx
                 call    Particles_Alloc
@@ -260194,15 +260215,15 @@ loc_4A647F:                             ; CODE XREF: sub_4A63F0+793↓j
                 mov     dword ptr [esi+0A8h], 18D4Ch
                 mov     [esi+0A0h], ecx
 
-loc_4A6B79:                             ; CODE XREF: sub_4A63F0+770↑j
+loc_4A6B79:                             ; CODE XREF: Particles_Spray4C+770↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     [esp+1CCh+var_1A8], eax
                 jl      loc_4A647F
 
-loc_4A6B89:                             ; CODE XREF: sub_4A63F0+89↑j
-                                        ; sub_4A63F0+9D↑j ...
+loc_4A6B89:                             ; CODE XREF: Particles_Spray4C+89↑j
+                                        ; Particles_Spray4C+9D↑j ...
                 mov     ecx, [esp+1CCh+var_C]
                 pop     edi
                 pop     esi
@@ -260212,14 +260233,15 @@ loc_4A6B89:                             ; CODE XREF: sub_4A63F0+89↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A63F0
-sub_4A63F0      endp
+Particles_Spray4C endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x44
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A6BA0      proc near               ; DATA XREF: .rdata:0050E644↓o
+Particles_Spray4D proc near             ; DATA XREF: .rdata:0050E644↓o
 
 var_1DC         = qword ptr -1DCh
 var_1D4         = qword ptr -1D4h
@@ -260310,7 +260332,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+1CCh+var_1A8], ebx
                 jle     loc_4A7339
 
-loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
+loc_4A6C2F:                             ; CODE XREF: Particles_Spray4D+793↓j
                 mov     ecx, dword ptr [esp+1CCh+var_1B0+4]
                 push    ebx
                 call    Particles_Alloc
@@ -260770,15 +260792,15 @@ loc_4A6C2F:                             ; CODE XREF: sub_4A6BA0+793↓j
                 mov     dword ptr [esi+0A8h], 18D4Dh
                 mov     [esi+0A0h], ecx
 
-loc_4A7329:                             ; CODE XREF: sub_4A6BA0+770↑j
+loc_4A7329:                             ; CODE XREF: Particles_Spray4D+770↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     [esp+1CCh+var_1A8], eax
                 jl      loc_4A6C2F
 
-loc_4A7339:                             ; CODE XREF: sub_4A6BA0+89↑j
-                                        ; sub_4A6BA0+9D↑j ...
+loc_4A7339:                             ; CODE XREF: Particles_Spray4D+89↑j
+                                        ; Particles_Spray4D+9D↑j ...
                 mov     ecx, [esp+1CCh+var_C]
                 pop     edi
                 pop     esi
@@ -260788,7 +260810,7 @@ loc_4A7339:                             ; CODE XREF: sub_4A6BA0+89↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A6BA0
-sub_4A6BA0      endp
+Particles_Spray4D endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -399298,7 +399320,7 @@ SEH_445D00:                             ; DATA XREF: sub_445D00+2↑o
 ; END OF FUNCTION CHUNK FOR sub_445D00
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_445DC0
+; START OF FUNCTION CHUNK FOR QGFrost_ctor
 
 loc_4F91C0:                             ; DATA XREF: .rdata:stru_515B08↓o
 ; __unwind { // SEH_445DC0
@@ -399330,11 +399352,11 @@ loc_4F91E6:                             ; DATA XREF: .rdata:00515B28↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_445DC0:                             ; DATA XREF: sub_445DC0+2↑o
+SEH_445DC0:                             ; DATA XREF: QGFrost_ctor+2↑o
                 mov     eax, offset stru_515AE8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F91C0
-; END OF FUNCTION CHUNK FOR sub_445DC0
+; END OF FUNCTION CHUNK FOR QGFrost_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_446020
@@ -399358,7 +399380,7 @@ SEH_446020:                             ; DATA XREF: sub_446020+2↑o
 ; END OF FUNCTION CHUNK FOR sub_446020
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446090
+; START OF FUNCTION CHUNK FOR QGFrost_Tick
 
 loc_4F9220:                             ; DATA XREF: .rdata:stru_515B80↓o
 ; __unwind { // SEH_446090              ; void *
@@ -399377,14 +399399,14 @@ loc_4F9233:                             ; DATA XREF: .rdata:00515B90↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446090:                             ; DATA XREF: sub_446090+8↑o
+SEH_446090:                             ; DATA XREF: QGFrost_Tick+8↑o
                 mov     eax, offset stru_515B60
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9220
-; END OF FUNCTION CHUNK FOR sub_446090
+; END OF FUNCTION CHUNK FOR QGFrost_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446200
+; START OF FUNCTION CHUNK FOR QGFireCone_ctor
 
 loc_4F9250:                             ; DATA XREF: .rdata:stru_515BC0↓o
 ; __unwind { // SEH_446200
@@ -399416,11 +399438,11 @@ loc_4F9276:                             ; DATA XREF: .rdata:00515BE0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_446200:                             ; DATA XREF: sub_446200+2↑o
+SEH_446200:                             ; DATA XREF: QGFireCone_ctor+2↑o
                 mov     eax, offset stru_515BA0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9250
-; END OF FUNCTION CHUNK FOR sub_446200
+; END OF FUNCTION CHUNK FOR QGFireCone_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_446460
@@ -399444,7 +399466,7 @@ SEH_446460:                             ; DATA XREF: sub_446460+2↑o
 ; END OF FUNCTION CHUNK FOR sub_446460
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4464D0
+; START OF FUNCTION CHUNK FOR QGFireCone_Tick
 
 loc_4F92B0:                             ; DATA XREF: .rdata:stru_515C38↓o
 ; __unwind { // SEH_4464D0              ; void *
@@ -399463,14 +399485,14 @@ loc_4F92C3:                             ; DATA XREF: .rdata:00515C48↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4464D0:                             ; DATA XREF: sub_4464D0+8↑o
+SEH_4464D0:                             ; DATA XREF: QGFireCone_Tick+8↑o
                 mov     eax, offset stru_515C18
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F92B0
-; END OF FUNCTION CHUNK FOR sub_4464D0
+; END OF FUNCTION CHUNK FOR QGFireCone_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446710
+; START OF FUNCTION CHUNK FOR QGNodeSpray_Tick
 
 loc_4F92E0:                             ; DATA XREF: .rdata:stru_515C78↓o
 ; __unwind { // SEH_446710              ; void *
@@ -399489,11 +399511,11 @@ loc_4F92F0:                             ; DATA XREF: .rdata:00515C88↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446710:                             ; DATA XREF: sub_446710+8↑o
+SEH_446710:                             ; DATA XREF: QGNodeSpray_Tick+8↑o
                 mov     eax, offset stru_515C58
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F92E0
-; END OF FUNCTION CHUNK FOR sub_446710
+; END OF FUNCTION CHUNK FOR QGNodeSpray_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGBreath_Tick
@@ -399522,7 +399544,7 @@ SEH_446930:                             ; DATA XREF: QGBreath_Tick+8↑o
 ; END OF FUNCTION CHUNK FOR QGBreath_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446AA0
+; START OF FUNCTION CHUNK FOR QGSpray4C_Tick
 
 loc_4F9340:                             ; DATA XREF: .rdata:stru_515CF8↓o
 ; __unwind { // SEH_446AA0              ; void *
@@ -399541,14 +399563,14 @@ loc_4F9350:                             ; DATA XREF: .rdata:00515D08↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446AA0:                             ; DATA XREF: sub_446AA0+8↑o
+SEH_446AA0:                             ; DATA XREF: QGSpray4C_Tick+8↑o
                 mov     eax, offset stru_515CD8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9340
-; END OF FUNCTION CHUNK FOR sub_446AA0
+; END OF FUNCTION CHUNK FOR QGSpray4C_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446C20
+; START OF FUNCTION CHUNK FOR QGSpray4D_Tick
 
 loc_4F9370:                             ; DATA XREF: .rdata:stru_515D38↓o
 ; __unwind { // SEH_446C20              ; void *
@@ -399567,14 +399589,14 @@ loc_4F9380:                             ; DATA XREF: .rdata:00515D48↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446C20:                             ; DATA XREF: sub_446C20+8↑o
+SEH_446C20:                             ; DATA XREF: QGSpray4D_Tick+8↑o
                 mov     eax, offset stru_515D18
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9370
-; END OF FUNCTION CHUNK FOR sub_446C20
+; END OF FUNCTION CHUNK FOR QGSpray4D_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446CE0
+; START OF FUNCTION CHUNK FOR QGDragonFire_ctor
 
 loc_4F93A0:                             ; DATA XREF: .rdata:stru_515D78↓o
 ; __unwind { // SEH_446CE0
@@ -399616,11 +399638,11 @@ loc_4F93D7:                             ; DATA XREF: .rdata:00515DA0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_446CE0:                             ; DATA XREF: sub_446CE0+2↑o
+SEH_446CE0:                             ; DATA XREF: QGDragonFire_ctor+2↑o
                 mov     eax, offset stru_515D58
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F93A0
-; END OF FUNCTION CHUNK FOR sub_446CE0
+; END OF FUNCTION CHUNK FOR QGDragonFire_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_446EF0
@@ -399667,7 +399689,7 @@ SEH_446EF0:                             ; DATA XREF: sub_446EF0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_446EF0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446F70
+; START OF FUNCTION CHUNK FOR QGDragonFire_Tick
 
 loc_4F9440:                             ; DATA XREF: .rdata:stru_515E08↓o
 ; __unwind { // SEH_446F70              ; void *
@@ -399686,14 +399708,14 @@ loc_4F9450:                             ; DATA XREF: .rdata:00515E18↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446F70:                             ; DATA XREF: sub_446F70+8↑o
+SEH_446F70:                             ; DATA XREF: QGDragonFire_Tick+8↑o
                 mov     eax, offset stru_515DE8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9440
-; END OF FUNCTION CHUNK FOR sub_446F70
+; END OF FUNCTION CHUNK FOR QGDragonFire_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4471A0
+; START OF FUNCTION CHUNK FOR QGDragonFire2_ctor
 
 loc_4F9470:                             ; DATA XREF: .rdata:stru_515E48↓o
 ; __unwind { // SEH_4471A0
@@ -399735,11 +399757,11 @@ loc_4F94A7:                             ; DATA XREF: .rdata:00515E70↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4471A0:                             ; DATA XREF: sub_4471A0+2↑o
+SEH_4471A0:                             ; DATA XREF: QGDragonFire2_ctor+2↑o
                 mov     eax, offset stru_515E28
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9470
-; END OF FUNCTION CHUNK FOR sub_4471A0
+; END OF FUNCTION CHUNK FOR QGDragonFire2_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4473C0
@@ -399786,7 +399808,7 @@ SEH_4473C0:                             ; DATA XREF: sub_4473C0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4473C0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_447440
+; START OF FUNCTION CHUNK FOR QGDragonFire2_Tick
 
 loc_4F9510:                             ; DATA XREF: .rdata:stru_515ED8↓o
 ; __unwind { // SEH_447440              ; void *
@@ -399805,11 +399827,11 @@ loc_4F9520:                             ; DATA XREF: .rdata:00515EE8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_447440:                             ; DATA XREF: sub_447440+8↑o
+SEH_447440:                             ; DATA XREF: QGDragonFire2_Tick+8↑o
                 mov     eax, offset stru_515EB8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9510
-; END OF FUNCTION CHUNK FOR sub_447440
+; END OF FUNCTION CHUNK FOR QGDragonFire2_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_447690
@@ -419445,7 +419467,7 @@ SEH_4A3340:                             ; DATA XREF: sub_4A3340+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4A3340
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A3810
+; START OF FUNCTION CHUNK FOR Particles_Frost
 
 loc_5023D0:                             ; DATA XREF: .rdata:stru_51D830↓o
 ; __unwind { // SEH_4A3810              ; void *
@@ -419539,14 +419561,14 @@ loc_50247A:                             ; DATA XREF: .rdata:0051D8E0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A3810:                             ; DATA XREF: sub_4A3810+8↑o
+SEH_4A3810:                             ; DATA XREF: Particles_Frost+8↑o
                 mov     eax, offset stru_51D810
                 jmp     ___CxxFrameHandler
 ; } // starts at 5023D0
-; END OF FUNCTION CHUNK FOR sub_4A3810
+; END OF FUNCTION CHUNK FOR Particles_Frost
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A3D90
+; START OF FUNCTION CHUNK FOR Particles_Frost2
 
 loc_502490:                             ; DATA XREF: .rdata:stru_51D908↓o
 ; __unwind { // SEH_4A3D90              ; void *
@@ -419640,14 +419662,14 @@ loc_50253A:                             ; DATA XREF: .rdata:0051D9B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A3D90:                             ; DATA XREF: sub_4A3D90+8↑o
+SEH_4A3D90:                             ; DATA XREF: Particles_Frost2+8↑o
                 mov     eax, offset stru_51D8E8
                 jmp     ___CxxFrameHandler
 ; } // starts at 502490
-; END OF FUNCTION CHUNK FOR sub_4A3D90
+; END OF FUNCTION CHUNK FOR Particles_Frost2
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A4310
+; START OF FUNCTION CHUNK FOR Particles_FireCone
 
 loc_502550:                             ; DATA XREF: .rdata:stru_51D9E0↓o
 ; __unwind { // SEH_4A4310              ; void *
@@ -419741,14 +419763,14 @@ loc_5025FA:                             ; DATA XREF: .rdata:0051DA90↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A4310:                             ; DATA XREF: sub_4A4310+8↑o
+SEH_4A4310:                             ; DATA XREF: Particles_FireCone+8↑o
                 mov     eax, offset stru_51D9C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 502550
-; END OF FUNCTION CHUNK FOR sub_4A4310
+; END OF FUNCTION CHUNK FOR Particles_FireCone
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A4890
+; START OF FUNCTION CHUNK FOR Particles_Spray44
 
 loc_502610:                             ; DATA XREF: .rdata:stru_51DAB8↓o
 ; __unwind { // SEH_4A4890              ; void *
@@ -419776,11 +419798,11 @@ loc_502639:                             ; DATA XREF: .rdata:0051DAD8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A4890:                             ; DATA XREF: sub_4A4890+8↑o
+SEH_4A4890:                             ; DATA XREF: Particles_Spray44+8↑o
                 mov     eax, offset stru_51DA98
                 jmp     ___CxxFrameHandler
 ; } // starts at 502610
-; END OF FUNCTION CHUNK FOR sub_4A4890
+; END OF FUNCTION CHUNK FOR Particles_Spray44
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR Particles_Breath
@@ -419838,7 +419860,7 @@ SEH_4A4CE0:                             ; DATA XREF: Particles_Breath+8↑o
 ; END OF FUNCTION CHUNK FOR Particles_Breath
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A5490
+; START OF FUNCTION CHUNK FOR Particles_DragonFire
 
 loc_5026C0:                             ; DATA XREF: .rdata:stru_51DB68↓o
 ; __unwind { // SEH_4A5490              ; void *
@@ -419886,14 +419908,14 @@ loc_502718:                             ; DATA XREF: .rdata:0051DBA8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A5490:                             ; DATA XREF: sub_4A5490+8↑o
+SEH_4A5490:                             ; DATA XREF: Particles_DragonFire+8↑o
                 mov     eax, offset stru_51DB48
                 jmp     ___CxxFrameHandler
 ; } // starts at 5026C0
-; END OF FUNCTION CHUNK FOR sub_4A5490
+; END OF FUNCTION CHUNK FOR Particles_DragonFire
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A5C40
+; START OF FUNCTION CHUNK FOR Particles_DragonFire2
 
 loc_502730:                             ; DATA XREF: .rdata:stru_51DBD0↓o
 ; __unwind { // SEH_4A5C40              ; void *
@@ -419941,14 +419963,14 @@ loc_502788:                             ; DATA XREF: .rdata:0051DC10↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A5C40:                             ; DATA XREF: sub_4A5C40+8↑o
+SEH_4A5C40:                             ; DATA XREF: Particles_DragonFire2+8↑o
                 mov     eax, offset stru_51DBB0
                 jmp     ___CxxFrameHandler
 ; } // starts at 502730
-; END OF FUNCTION CHUNK FOR sub_4A5C40
+; END OF FUNCTION CHUNK FOR Particles_DragonFire2
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A63F0
+; START OF FUNCTION CHUNK FOR Particles_Spray4C
 
 loc_5027A0:                             ; DATA XREF: .rdata:stru_51DC38↓o
 ; __unwind { // SEH_4A63F0              ; void *
@@ -419996,14 +420018,14 @@ loc_5027F8:                             ; DATA XREF: .rdata:0051DC78↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A63F0:                             ; DATA XREF: sub_4A63F0+8↑o
+SEH_4A63F0:                             ; DATA XREF: Particles_Spray4C+8↑o
                 mov     eax, offset stru_51DC18
                 jmp     ___CxxFrameHandler
 ; } // starts at 5027A0
-; END OF FUNCTION CHUNK FOR sub_4A63F0
+; END OF FUNCTION CHUNK FOR Particles_Spray4C
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A6BA0
+; START OF FUNCTION CHUNK FOR Particles_Spray4D
 
 loc_502810:                             ; DATA XREF: .rdata:stru_51DCA0↓o
 ; __unwind { // SEH_4A6BA0              ; void *
@@ -420051,11 +420073,11 @@ loc_502868:                             ; DATA XREF: .rdata:0051DCE0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A6BA0:                             ; DATA XREF: sub_4A6BA0+8↑o
+SEH_4A6BA0:                             ; DATA XREF: Particles_Spray4D+8↑o
                 mov     eax, offset stru_51DC80
                 jmp     ___CxxFrameHandler
 ; } // starts at 502810
-; END OF FUNCTION CHUNK FOR sub_4A6BA0
+; END OF FUNCTION CHUNK FOR Particles_Spray4D
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4A7350
@@ -431560,7 +431582,7 @@ dbl_509778      dq -0.2                 ; DATA XREF: sub_441BC0+56↑r
 dbl_509780      dq -1.9                 ; DATA XREF: sub_441BC0+6F↑r
                                         ; sub_441BC0+7D↑r
 dbl_509788      dq -5.0                 ; DATA XREF: sub_441BC0+5F↑r
-                                        ; sub_446200+C4↑r ...
+                                        ; QGFireCone_ctor+C4↑r ...
                 dd 33333333h, 3FE33333h, 9999999Ah, 3FE99999h
 dbl_5097A0      dq -4.0                 ; DATA XREF: sub_441CA0+2F7↑r
                                         ; sub_4435D0+1D3↑r ...
@@ -431583,10 +431605,10 @@ dbl_5097E8      dq -3.5                 ; DATA XREF: sub_444870+12B↑r
 dbl_5097F0      dq -7.0                 ; DATA XREF: sub_4455D0+46↑r
 dbl_5097F8      dq 0.4                  ; DATA XREF: sub_445AC0+EE↑r
 dbl_509800      dq 0.0006666666666666666 ; DATA XREF: sub_445AC0+108↑r
-dbl_509808      dq -0.4                 ; DATA XREF: sub_445DC0+C4↑r
-                                        ; sub_445DC0+D8↑r ...
-dbl_509810      dq -6.0                 ; DATA XREF: sub_445DC0+EA↑r
-                                        ; sub_446090+DD↑r
+dbl_509808      dq -0.4                 ; DATA XREF: QGFrost_ctor+C4↑r
+                                        ; QGFrost_ctor+D8↑r ...
+dbl_509810      dq -6.0                 ; DATA XREF: QGFrost_ctor+EA↑r
+                                        ; QGFrost_Tick+DD↑r
 dbl_509818      dq 0.1                  ; DATA XREF: QGSpell_Execute+1D8F↑r
                 dd 66666666h, 3FE66666h
 dbl_509828      dq 1.5                  ; DATA XREF: sub_448200+C9↑r
@@ -431821,30 +431843,30 @@ off_509B80      dd offset loc_445C30    ; DATA XREF: sub_445AC0+4B↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset sub_445D00
-off_509B90      dd offset loc_451FD0    ; DATA XREF: sub_445DC0+5D↑o
+off_509B90      dd offset loc_451FD0    ; DATA XREF: QGFrost_ctor+5D↑o
                                         ; sub_446020+23↑o
                 align 8
-off_509B98      dd offset loc_445FF0    ; DATA XREF: sub_445DC0+57↑o
+off_509B98      dd offset loc_445FF0    ; DATA XREF: QGFrost_ctor+57↑o
                                         ; sub_446020+1D↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_446090
-off_509BA8      dd offset loc_452030    ; DATA XREF: sub_446200+52↑o
+                dd offset QGFrost_Tick
+off_509BA8      dd offset loc_452030    ; DATA XREF: QGFireCone_ctor+52↑o
                                         ; sub_446460+23↑o
                 align 10h
-off_509BB0      dd offset loc_446430    ; DATA XREF: sub_446200+49↑o
+off_509BB0      dd offset loc_446430    ; DATA XREF: QGFireCone_ctor+49↑o
                                         ; sub_446460+1D↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_4464D0
-off_509BC0      dd offset loc_452080    ; DATA XREF: sub_446600+31↑o
+                dd offset QGFireCone_Tick
+off_509BC0      dd offset loc_452080    ; DATA XREF: QGNodeSpray_ctor+31↑o
                                         ; sub_4466F0+6↑o
                 align 8
-off_509BC8      dd offset loc_4466C0    ; DATA XREF: sub_446600+2B↑o
+off_509BC8      dd offset loc_4466C0    ; DATA XREF: QGNodeSpray_ctor+2B↑o
                                         ; sub_4466F0↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_446710
+                dd offset QGNodeSpray_Tick
 off_509BD8      dd offset loc_451E30    ; DATA XREF: QGBreath_ctor+1F↑o
                                         ; sub_446910+6↑o
                 align 10h
@@ -431853,47 +431875,47 @@ off_509BE0      dd offset loc_4468E0    ; DATA XREF: QGBreath_ctor+19↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset QGBreath_Tick
-off_509BF0      dd offset loc_451E80    ; DATA XREF: sub_4469F0+22↑o
+off_509BF0      dd offset loc_451E80    ; DATA XREF: QGSpray4C_ctor+22↑o
                                         ; sub_446A80+6↑o
                 align 8
-off_509BF8      dd offset loc_446A50    ; DATA XREF: sub_4469F0+1C↑o
+off_509BF8      dd offset loc_446A50    ; DATA XREF: QGSpray4C_ctor+1C↑o
                                         ; sub_446A80↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_446AA0
-off_509C08      dd offset loc_451ED0    ; DATA XREF: sub_446B60+1F↑o
+                dd offset QGSpray4C_Tick
+off_509C08      dd offset loc_451ED0    ; DATA XREF: QGSpray4D_ctor+1F↑o
                                         ; sub_446C00+6↑o
                 align 10h
-off_509C10      dd offset loc_446BD0    ; DATA XREF: sub_446B60+19↑o
+off_509C10      dd offset loc_446BD0    ; DATA XREF: QGSpray4D_ctor+19↑o
                                         ; sub_446C00↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_446C20
-off_509C20      dd offset loc_451F50    ; DATA XREF: sub_446CE0+4F↑o
+                dd offset QGSpray4D_Tick
+off_509C20      dd offset loc_451F50    ; DATA XREF: QGDragonFire_ctor+4F↑o
                                         ; sub_446EF0+30↑o
                 dd offset sub_407D10
                 dd offset sub_4CF8D0
                 dd offset sub_4CF900
-off_509C30      dd offset loc_451F40    ; DATA XREF: sub_446CE0+48↑o
+off_509C30      dd offset loc_451F40    ; DATA XREF: QGDragonFire_ctor+48↑o
                                         ; sub_446EF0+29↑o
                 align 8
-off_509C38      dd offset loc_446EC0    ; DATA XREF: sub_446CE0+42↑o
+off_509C38      dd offset loc_446EC0    ; DATA XREF: QGDragonFire_ctor+42↑o
                                         ; sub_446EF0+23↑o
                 dd offset G2Node_Unlink
-                dd offset sub_446F70
+                dd offset QGDragonFire_Tick
                 dd offset sub_447670
-off_509C48      dd offset loc_452000    ; DATA XREF: sub_4471A0+50↑o
+off_509C48      dd offset loc_452000    ; DATA XREF: QGDragonFire2_ctor+50↑o
                                         ; sub_4473C0+30↑o
                 dd offset sub_407D10
                 dd offset sub_4CF8D0
                 dd offset sub_4CF900
-off_509C58      dd offset loc_451FF0    ; DATA XREF: sub_4471A0+49↑o
+off_509C58      dd offset loc_451FF0    ; DATA XREF: QGDragonFire2_ctor+49↑o
                                         ; sub_4473C0+29↑o
                 align 10h
-off_509C60      dd offset loc_447390    ; DATA XREF: sub_4471A0+43↑o
+off_509C60      dd offset loc_447390    ; DATA XREF: QGDragonFire2_ctor+43↑o
                                         ; sub_4473C0+23↑o
                 dd offset G2Node_Unlink
-                dd offset sub_447440
+                dd offset QGDragonFire2_Tick
                 dd offset sub_447670
 off_509C70      dd offset loc_452060    ; DATA XREF: sub_447690+35↑o
                                         ; sub_447790+23↑o
@@ -433939,13 +433961,13 @@ dbl_50E4F8      dq 0.02                 ; DATA XREF: sub_4A2FD0+1BD↑r
                                         ; sub_4A31C0+88↑r ...
 dbl_50E500      dq 0.00008000000000000001 ; DATA XREF: sub_4A3580+9F↑r
                                         ; sub_4A3580+E1↑r ...
-dbl_50E508      dq 0.001                ; DATA XREF: sub_4A3810+176↑r
-                                        ; sub_4A3810+382↑r ...
-dbl_50E510      dq 0.03                 ; DATA XREF: sub_4A4890+60↑r
+dbl_50E508      dq 0.001                ; DATA XREF: Particles_Frost+176↑r
+                                        ; Particles_Frost+382↑r ...
+dbl_50E510      dq 0.03                 ; DATA XREF: Particles_Spray44+60↑r
                                         ; Particles_Breath+60↑r ...
-dbl_50E518      dq -0.0008              ; DATA XREF: sub_4A4890+3CF↑r
+dbl_50E518      dq -0.0008              ; DATA XREF: Particles_Spray44+3CF↑r
                                         ; Particles_Breath+566↑r ...
-dbl_50E520      dq 0.1                  ; DATA XREF: sub_4A4890+3D5↑r
+dbl_50E520      dq 0.1                  ; DATA XREF: Particles_Spray44+3D5↑r
                                         ; Particles_Breath+56C↑r ...
 dbl_50E528      dq 0.00003              ; DATA XREF: Particles_Breath+170↑r
                                         ; Particles_Breath+182↑r ...
@@ -433997,15 +434019,15 @@ off_50E600      dd offset Particles_Burst
                 dd offset sub_4A31C0
                 dd offset sub_4A3340
                 dd offset sub_4A3580
-                dd offset sub_4A3810
-                dd offset sub_4A3D90
-                dd offset sub_4A4310
-                dd offset sub_4A4890
+                dd offset Particles_Frost
+                dd offset Particles_Frost2
+                dd offset Particles_FireCone
+                dd offset Particles_Spray44
                 dd offset Particles_Breath
-                dd offset sub_4A5490
-                dd offset sub_4A5C40
-                dd offset sub_4A63F0
-                dd offset sub_4A6BA0
+                dd offset Particles_DragonFire
+                dd offset Particles_DragonFire2
+                dd offset Particles_Spray4C
+                dd offset Particles_Spray4D
                 dd offset sub_4A7350
                 dd offset Particles_Trail
                 dd offset Particles_TrailColour
@@ -438027,7 +438049,7 @@ stru_515AD8     UnwindMapEntry <-1, offset loc_4F91A0>
                                         ; DATA XREF: .rdata:stru_515AB8↑o
                 UnwindMapEntry <0, offset loc_4F91A8>
 stru_515AE8     FuncInfoV1 <19930520h, 5, offset stru_515B08, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_445DC0:SEH_445DC0↑o
+                                        ; DATA XREF: QGFrost_ctor:SEH_445DC0↑o
                 align 8
 stru_515B08     UnwindMapEntry <-1, offset loc_4F91C0>
                                         ; DATA XREF: .rdata:stru_515AE8↑o
@@ -438042,7 +438064,7 @@ stru_515B50     UnwindMapEntry <-1, offset loc_4F9200>
                                         ; DATA XREF: .rdata:stru_515B30↑o
                 UnwindMapEntry <0, offset unknown_libname_71> ; Microsoft VisualC 2-14/net runtime
 stru_515B60     FuncInfoV1 <19930520h, 4, offset stru_515B80, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446090:SEH_446090↑o
+                                        ; DATA XREF: QGFrost_Tick:SEH_446090↑o
                 align 10h
 stru_515B80     UnwindMapEntry <-1, offset loc_4F9220>
                                         ; DATA XREF: .rdata:stru_515B60↑o
@@ -438050,7 +438072,7 @@ stru_515B80     UnwindMapEntry <-1, offset loc_4F9220>
                 UnwindMapEntry <1, offset loc_4F9233>
                 UnwindMapEntry <0, offset loc_4F9233>
 stru_515BA0     FuncInfoV1 <19930520h, 5, offset stru_515BC0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446200:SEH_446200↑o
+                                        ; DATA XREF: QGFireCone_ctor:SEH_446200↑o
                 align 10h
 stru_515BC0     UnwindMapEntry <-1, offset loc_4F9250>
                                         ; DATA XREF: .rdata:stru_515BA0↑o
@@ -438065,7 +438087,7 @@ stru_515C08     UnwindMapEntry <-1, offset loc_4F9290>
                                         ; DATA XREF: .rdata:stru_515BE8↑o
                 UnwindMapEntry <0, offset unknown_libname_72> ; Microsoft VisualC 2-14/net runtime
 stru_515C18     FuncInfoV1 <19930520h, 4, offset stru_515C38, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4464D0:SEH_4464D0↑o
+                                        ; DATA XREF: QGFireCone_Tick:SEH_4464D0↑o
                 align 8
 stru_515C38     UnwindMapEntry <-1, offset loc_4F92B0>
                                         ; DATA XREF: .rdata:stru_515C18↑o
@@ -438073,7 +438095,7 @@ stru_515C38     UnwindMapEntry <-1, offset loc_4F92B0>
                 UnwindMapEntry <1, offset loc_4F92C3>
                 UnwindMapEntry <0, offset loc_4F92C3>
 stru_515C58     FuncInfoV1 <19930520h, 4, offset stru_515C78, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446710:SEH_446710↑o
+                                        ; DATA XREF: QGNodeSpray_Tick:SEH_446710↑o
                 align 8
 stru_515C78     UnwindMapEntry <-1, offset loc_4F92E0>
                                         ; DATA XREF: .rdata:stru_515C58↑o
@@ -438089,7 +438111,7 @@ stru_515CB8     UnwindMapEntry <-1, offset loc_4F9310>
                 UnwindMapEntry <1, offset loc_4F9320>
                 UnwindMapEntry <0, offset loc_4F9320>
 stru_515CD8     FuncInfoV1 <19930520h, 4, offset stru_515CF8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446AA0:SEH_446AA0↑o
+                                        ; DATA XREF: QGSpray4C_Tick:SEH_446AA0↑o
                 align 8
 stru_515CF8     UnwindMapEntry <-1, offset loc_4F9340>
                                         ; DATA XREF: .rdata:stru_515CD8↑o
@@ -438097,7 +438119,7 @@ stru_515CF8     UnwindMapEntry <-1, offset loc_4F9340>
                 UnwindMapEntry <1, offset loc_4F9350>
                 UnwindMapEntry <0, offset loc_4F9350>
 stru_515D18     FuncInfoV1 <19930520h, 4, offset stru_515D38, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446C20:SEH_446C20↑o
+                                        ; DATA XREF: QGSpray4D_Tick:SEH_446C20↑o
                 align 8
 stru_515D38     UnwindMapEntry <-1, offset loc_4F9370>
                                         ; DATA XREF: .rdata:stru_515D18↑o
@@ -438105,7 +438127,7 @@ stru_515D38     UnwindMapEntry <-1, offset loc_4F9370>
                 UnwindMapEntry <1, offset loc_4F9380>
                 UnwindMapEntry <0, offset loc_4F9380>
 stru_515D58     FuncInfoV1 <19930520h, 6, offset stru_515D78, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446CE0:SEH_446CE0↑o
+                                        ; DATA XREF: QGDragonFire_ctor:SEH_446CE0↑o
                 align 8
 stru_515D78     UnwindMapEntry <-1, offset loc_4F93A0>
                                         ; DATA XREF: .rdata:stru_515D58↑o
@@ -438123,7 +438145,7 @@ stru_515DC8     UnwindMapEntry <-1, offset loc_4F93F0>
                 UnwindMapEntry <1, offset loc_4F9418>
                 UnwindMapEntry <2, offset loc_4F9423>
 stru_515DE8     FuncInfoV1 <19930520h, 4, offset stru_515E08, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446F70:SEH_446F70↑o
+                                        ; DATA XREF: QGDragonFire_Tick:SEH_446F70↑o
                 align 8
 stru_515E08     UnwindMapEntry <-1, offset loc_4F9440>
                                         ; DATA XREF: .rdata:stru_515DE8↑o
@@ -438131,7 +438153,7 @@ stru_515E08     UnwindMapEntry <-1, offset loc_4F9440>
                 UnwindMapEntry <1, offset loc_4F9450>
                 UnwindMapEntry <0, offset loc_4F9450>
 stru_515E28     FuncInfoV1 <19930520h, 6, offset stru_515E48, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4471A0:SEH_4471A0↑o
+                                        ; DATA XREF: QGDragonFire2_ctor:SEH_4471A0↑o
                 align 8
 stru_515E48     UnwindMapEntry <-1, offset loc_4F9470>
                                         ; DATA XREF: .rdata:stru_515E28↑o
@@ -438149,7 +438171,7 @@ stru_515E98     UnwindMapEntry <-1, offset loc_4F94C0>
                 UnwindMapEntry <1, offset loc_4F94E8>
                 UnwindMapEntry <2, offset loc_4F94F3>
 stru_515EB8     FuncInfoV1 <19930520h, 4, offset stru_515ED8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_447440:SEH_447440↑o
+                                        ; DATA XREF: QGDragonFire2_Tick:SEH_447440↑o
                 align 8
 stru_515ED8     UnwindMapEntry <-1, offset loc_4F9510>
                                         ; DATA XREF: .rdata:stru_515EB8↑o
@@ -442134,7 +442156,7 @@ stru_51D7E8     FuncInfoV1 <19930520h, 1, offset stru_51D808, 0, 0, 0, 0>
 stru_51D808     UnwindMapEntry <-1, offset loc_5023B0>
                                         ; DATA XREF: .rdata:stru_51D7E8↑o
 stru_51D810     FuncInfoV1 <19930520h, 23, offset stru_51D830, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A3810:SEH_4A3810↑o
+                                        ; DATA XREF: Particles_Frost:SEH_4A3810↑o
                 align 10h
 stru_51D830     UnwindMapEntry <-1, offset loc_5023D0>
                                         ; DATA XREF: .rdata:stru_51D810↑o
@@ -442161,7 +442183,7 @@ stru_51D830     UnwindMapEntry <-1, offset loc_5023D0>
                 UnwindMapEntry <20, offset loc_50246F>
                 UnwindMapEntry <21, offset loc_50247A>
 stru_51D8E8     FuncInfoV1 <19930520h, 23, offset stru_51D908, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A3D90:SEH_4A3D90↑o
+                                        ; DATA XREF: Particles_Frost2:SEH_4A3D90↑o
                 align 8
 stru_51D908     UnwindMapEntry <-1, offset loc_502490>
                                         ; DATA XREF: .rdata:stru_51D8E8↑o
@@ -442188,7 +442210,7 @@ stru_51D908     UnwindMapEntry <-1, offset loc_502490>
                 UnwindMapEntry <20, offset loc_50252F>
                 UnwindMapEntry <21, offset loc_50253A>
 stru_51D9C0     FuncInfoV1 <19930520h, 23, offset stru_51D9E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A4310:SEH_4A4310↑o
+                                        ; DATA XREF: Particles_FireCone:SEH_4A4310↑o
                 align 10h
 stru_51D9E0     UnwindMapEntry <-1, offset loc_502550>
                                         ; DATA XREF: .rdata:stru_51D9C0↑o
@@ -442215,7 +442237,7 @@ stru_51D9E0     UnwindMapEntry <-1, offset loc_502550>
                 UnwindMapEntry <20, offset loc_5025EF>
                 UnwindMapEntry <21, offset loc_5025FA>
 stru_51DA98     FuncInfoV1 <19930520h, 5, offset stru_51DAB8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A4890:SEH_4A4890↑o
+                                        ; DATA XREF: Particles_Spray44:SEH_4A4890↑o
                 align 8
 stru_51DAB8     UnwindMapEntry <-1, offset loc_502610>
                                         ; DATA XREF: .rdata:stru_51DA98↑o
@@ -442237,7 +442259,7 @@ stru_51DB00     UnwindMapEntry <-1, offset loc_502650>
                 UnwindMapEntry <0, offset loc_50269D>
                 UnwindMapEntry <0, offset loc_5026A8>
 stru_51DB48     FuncInfoV1 <19930520h, 9, offset stru_51DB68, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A5490:SEH_4A5490↑o
+                                        ; DATA XREF: Particles_DragonFire:SEH_4A5490↑o
                 align 8
 stru_51DB68     UnwindMapEntry <-1, offset loc_5026C0>
                                         ; DATA XREF: .rdata:stru_51DB48↑o
@@ -442250,7 +442272,7 @@ stru_51DB68     UnwindMapEntry <-1, offset loc_5026C0>
                 UnwindMapEntry <0, offset loc_50270D>
                 UnwindMapEntry <0, offset loc_502718>
 stru_51DBB0     FuncInfoV1 <19930520h, 9, offset stru_51DBD0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A5C40:SEH_4A5C40↑o
+                                        ; DATA XREF: Particles_DragonFire2:SEH_4A5C40↑o
                 align 10h
 stru_51DBD0     UnwindMapEntry <-1, offset loc_502730>
                                         ; DATA XREF: .rdata:stru_51DBB0↑o
@@ -442263,7 +442285,7 @@ stru_51DBD0     UnwindMapEntry <-1, offset loc_502730>
                 UnwindMapEntry <0, offset loc_50277D>
                 UnwindMapEntry <0, offset loc_502788>
 stru_51DC18     FuncInfoV1 <19930520h, 9, offset stru_51DC38, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A63F0:SEH_4A63F0↑o
+                                        ; DATA XREF: Particles_Spray4C:SEH_4A63F0↑o
                 align 8
 stru_51DC38     UnwindMapEntry <-1, offset loc_5027A0>
                                         ; DATA XREF: .rdata:stru_51DC18↑o
@@ -442276,7 +442298,7 @@ stru_51DC38     UnwindMapEntry <-1, offset loc_5027A0>
                 UnwindMapEntry <0, offset loc_5027ED>
                 UnwindMapEntry <0, offset loc_5027F8>
 stru_51DC80     FuncInfoV1 <19930520h, 9, offset stru_51DCA0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A6BA0:SEH_4A6BA0↑o
+                                        ; DATA XREF: Particles_Spray4D:SEH_4A6BA0↑o
                 align 10h
 stru_51DCA0     UnwindMapEntry <-1, offset loc_502810>
                                         ; DATA XREF: .rdata:stru_51DC80↑o

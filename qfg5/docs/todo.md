@@ -15,8 +15,9 @@ What is known to be missing from the port. The documents named hold the details.
 
 * The dragon (model 100) taking to the air and landing, and choosing whom to breathe on (`QGMonster_IdleTick`).
 * Posts (`QGCharacter` +0x54; rooms 460 and 735): going back to them, and attacking whoever comes near.
-* The spells made of particles other than the dragon's breath (Frost Bite, Dragon Fire and five of the monsters'): each still strikes once with what
-  is a rate of damage. The breath should burn the companions too.
+* The spells made of particles (Frost Bite, Dragon Fire and the monsters'): the summoned dragon that breathes Dragon Fire is not drawn, the
+  particles are the port's own, and only the hero's Frost Bite and Dragon Fire have been tried by casting them; the monsters' were tried by lending
+  them to another creature.
 * The dragon's battle has not been played through: rooms 735 and 740 were each entered directly, and the hero there is a new one.
 * Monsters dodging what flies at them as the original times it (`QGMonster_IdleTick`, `sub_423530`).
 * The projectiles' own effects: the port draws its own particles, and nothing flies for a thrown weapon or an arrow.

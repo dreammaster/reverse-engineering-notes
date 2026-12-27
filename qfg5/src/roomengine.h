@@ -76,6 +76,7 @@ struct Foe {
 	combat::Monster monster;
 	int health;
 	bool fighting, dead, calm, canAttack;
+	uint32_t burn;         ///< what particles have burnt and is not yet taken off, in 65536ths of a point
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
 	/**
@@ -109,17 +110,18 @@ struct SpellBolt {
 	bool missed;           ///< its target has stepped aside: it flies on past
 };
 
-/// A creature's fiery breath: the particles of it that burn whoever they come near.
-struct Breath {
+/// A spell made of particles: it pours from its caster and burns whoever it flies close to (Particles_Update, 0x49FED0).
+struct SpellStream {
 	struct Ember {
 		double pos[2], vel[2];     ///< feet, and feet a millisecond
 		uint32_t dieMs;
 	};
-	uint32_t caster;
+	uint32_t caster;               ///< the creature that casts it, 0 the hero
+	int spell;
 	int value;                     ///< what one particle burns, in 65536ths of a point a millisecond
-	uint32_t stepMs, endMs;
-	uint32_t burn;                 ///< burning not yet taken off the hero, in 65536ths of a point
-	int burnt;                     ///< what has been taken off so far
+	uint32_t stepMs, fromMs, endMs;
+	double way[2], from[2];        ///< where it is aimed, and where from, for those that do not follow their caster
+	std::map<uint32_t, int> burnt; ///< what it has taken off whom so far (0 the hero)
 	std::vector<Ember> embers;
 };
 
@@ -621,7 +623,8 @@ private:
 
 	std::vector<Foe> _foes;
 	std::vector<SpellBolt> _bolts;              ///< spells in the air
-	std::vector<Breath> _breaths;
+	std::vector<SpellStream> _streams;
+	uint32_t _heroBurn;       ///< burning not yet taken off the hero, in 65536ths of a point
 	std::vector<std::string> _combatLog;
 	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
@@ -650,8 +653,10 @@ private:
 	void launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
 	/// Move the bolts on, leaving their trails, and let those that have arrived strike.
 	void updateBolts();
-	void startBreath(Foe &f, const combat::SpellStrength &s);
-	void updateBreaths();
+	/// Caster and target: a creature, or 0 the hero.
+	void startStream(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
+	void updateStreams();
+	void burnFoe(uint32_t obj, SpellStream &stream);
 	bool dodges(Foe &f);
 	int wardOff(const combat::Blow &blow);
 	void heroHurtBy(int damage, bool flinch);

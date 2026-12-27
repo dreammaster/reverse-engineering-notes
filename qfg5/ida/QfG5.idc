@@ -39103,6 +39103,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X445DB4,	0XC);
 	create_insn	(0X445DC0);
+	set_name	(0X445DC0,	"QGFrost_ctor");
 	create_insn	(x=0X445DC2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39222,6 +39223,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X446084,	0XC);
 	create_insn	(0X446090);
+	set_name	(0X446090,	"QGFrost_Tick");
 	create_insn	(x=0X446098);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39289,6 +39291,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X4461FA,	0X6);
 	create_insn	(0X446200);
+	set_name	(0X446200,	"QGFireCone_ctor");
 	create_insn	(x=0X446202);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39412,6 +39415,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X4464C4,	0XC);
 	create_insn	(0X4464D0);
+	set_name	(0X4464D0,	"QGFireCone_Tick");
 	create_insn	(x=0X4464D8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39471,6 +39475,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X4465F5,	0XB);
 	create_insn	(0X446600);
+	set_name	(0X446600,	"QGNodeSpray_ctor");
 	create_insn	(x=0X446608);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X44660C);
@@ -39508,6 +39513,7 @@ static Bytes_6(void) {
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X446702,	0XE);
 	create_insn	(0X446710);
+	set_name	(0X446710,	"QGNodeSpray_Tick");
 	create_insn	(x=0X446718);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39628,6 +39634,7 @@ static Bytes_6(void) {
 	create_insn	(x=0X4469EA);
 	op_hex		(x,	1);
 	create_insn	(0X4469F0);
+	set_name	(0X4469F0,	"QGSpray4C_ctor");
 	create_insn	(x=0X4469F8);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4469FC);
@@ -39654,6 +39661,7 @@ static Bytes_6(void) {
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X446A92,	0XE);
 	create_insn	(0X446AA0);
+	set_name	(0X446AA0,	"QGSpray4C_Tick");
 	create_insn	(x=0X446AA8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39685,6 +39693,7 @@ static Bytes_6(void) {
 	create_insn	(x=0X446B5A);
 	op_hex		(x,	1);
 	create_insn	(0X446B60);
+	set_name	(0X446B60,	"QGSpray4D_ctor");
 	create_insn	(x=0X446B68);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X446B6C);
@@ -39712,6 +39721,7 @@ static Bytes_6(void) {
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X446C12,	0XE);
 	create_insn	(0X446C20);
+	set_name	(0X446C20,	"QGSpray4D_Tick");
 	create_insn	(x=0X446C28);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39743,6 +39753,7 @@ static Bytes_6(void) {
 	create_insn	(x=0X446CDA);
 	op_hex		(x,	1);
 	create_insn	(0X446CE0);
+	set_name	(0X446CE0,	"QGDragonFire_ctor");
 	create_insn	(x=0X446CE2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39838,6 +39849,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X446F6D,	0X3);
 	create_insn	(0X446F70);
+	set_name	(0X446F70,	"QGDragonFire_Tick");
 	create_insn	(x=0X446F78);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -39913,6 +39925,7 @@ static Bytes_6(void) {
 	set_name	(0X447188,	"jpt_446FD1");
 	make_array	(0X447198,	0X8);
 	create_insn	(0X4471A0);
+	set_name	(0X4471A0,	"QGDragonFire2_ctor");
 	create_insn	(x=0X4471A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -40012,6 +40025,7 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	make_array	(0X44743D,	0X3);
 	create_insn	(0X447440);
+	set_name	(0X447440,	"QGDragonFire2_Tick");
 	create_insn	(x=0X447448);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -42141,6 +42155,15 @@ static Bytes_6(void) {
 	create_insn	(x=0X44AA62);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_7(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X44AAE8);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44AAF0);
@@ -42181,15 +42204,6 @@ static Bytes_6(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X44ABB8);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_7(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X44ABBC);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44ABC2);
@@ -47962,6 +47976,15 @@ static Bytes_7(void) {
 	create_insn	(0X453BFB);
 	create_insn	(x=0X453C18);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_8(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X453C27);
 	op_hex		(x,	1);
 	make_array	(0X453C2B,	0X5);
@@ -47999,15 +48022,6 @@ static Bytes_7(void) {
 	create_insn	(x=0X453E2B);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_8(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X453E37);
 	op_hex		(x,	1);
 	create_insn	(x=0X453E3D);
@@ -53849,6 +53863,15 @@ static Bytes_8(void) {
 	create_insn	(x=0X45DB48);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_9(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X45DB4E);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X45DB59);
@@ -53881,15 +53904,6 @@ static Bytes_8(void) {
 	op_plain_offset	(x,	129,	0);
 	set_cmt	(0X45DC10,	"jumptable 0045DBEB cases 1,4",	1);
 	create_insn	(0X45DC10);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_9(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X45DC16);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -59864,6 +59878,15 @@ static Bytes_9(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X467CD4);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_10(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X467CD7);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X467CE1);
@@ -59908,15 +59931,6 @@ static Bytes_9(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X467DCA);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_10(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X467DCD);
 	op_hex		(x,	1);
 	create_insn	(x=0X467DD0);
@@ -65965,6 +65979,15 @@ static Bytes_10(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4713F5);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_11(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X47143B);
 	create_insn	(0X4714D0);
 	create_insn	(x=0X4714DD);
@@ -66007,15 +66030,6 @@ static Bytes_10(void) {
 	create_insn	(x=0X471785);
 	op_stkvar	(x,	0);
 	create_insn	(0X471793);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_11(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X4717AD);
 	create_insn	(0X4717C8);
 	create_insn	(x=0X4717D3);
@@ -71956,6 +71970,15 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BDFB);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_12(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X47BE05);
 	op_hex		(x,	1);
 	create_insn	(x=0X47BE0B);
@@ -71993,15 +72016,6 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X47BE8B);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_12(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X47BE8F);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47BE99);
@@ -77731,6 +77745,15 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484BA1);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_13(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X484BA6);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484BAB);
@@ -77769,15 +77792,6 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484C46);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_13(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X484C4B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484C59);
@@ -83679,6 +83693,15 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C231);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_14(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X48C238);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X48C244);
@@ -83716,15 +83739,6 @@ static Bytes_13(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X48C2FA);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_14(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X48C2FE);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48C305);
@@ -89681,6 +89695,15 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X493294);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_15(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X49329A);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4932BD);
@@ -89724,15 +89747,6 @@ static Bytes_14(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4933E2);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_15(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4933E6);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4933EA);
@@ -95757,6 +95771,15 @@ static Bytes_15(void) {
 	create_insn	(0X49BFFD);
 	create_insn	(x=0X49BFFF);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_16(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X49C002);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49C00C);
@@ -95800,15 +95823,6 @@ static Bytes_15(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X49C09E);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_16(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X49C0A6);
 	op_stkvar	(x,	0);
 	create_insn	(0X49C0B5);
@@ -100594,6 +100608,7 @@ static Bytes_16(void) {
 	op_stkvar	(x,	0);
 	make_array	(0X4A380D,	0X3);
 	create_insn	(0X4A3810);
+	set_name	(0X4A3810,	"Particles_Frost");
 	create_insn	(x=0X4A3813);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A3818);
@@ -100863,6 +100878,7 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4A3D8B,	0X5);
 	create_insn	(0X4A3D90);
+	set_name	(0X4A3D90,	"Particles_Frost2");
 	create_insn	(x=0X4A3D93);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A3D98);
@@ -101132,6 +101148,7 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4A430B,	0X5);
 	create_insn	(0X4A4310);
+	set_name	(0X4A4310,	"Particles_FireCone");
 	create_insn	(x=0X4A4313);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A4318);
@@ -101401,6 +101418,7 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4A4883,	0XD);
 	create_insn	(0X4A4890);
+	set_name	(0X4A4890,	"Particles_Spray44");
 	create_insn	(x=0X4A4893);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A4898);
@@ -101877,6 +101895,7 @@ static Bytes_16(void) {
 	create_insn	(x=0X4A5479);
 	op_stkvar	(x,	1);
 	create_insn	(0X4A5490);
+	set_name	(0X4A5490,	"Particles_DragonFire");
 	create_insn	(x=0X4A5493);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A5498);
@@ -101886,6 +101905,15 @@ static Bytes_16(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4A54B4);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_17(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4A54B7);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A54BA);
@@ -101941,15 +101969,6 @@ static Bytes_16(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4A55C1);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_17(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4A55DA);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4A55E3);
@@ -102188,6 +102207,7 @@ static Bytes_17(void) {
 	create_insn	(x=0X4A5C29);
 	op_stkvar	(x,	1);
 	create_insn	(0X4A5C40);
+	set_name	(0X4A5C40,	"Particles_DragonFire2");
 	create_insn	(x=0X4A5C43);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A5C48);
@@ -102490,6 +102510,7 @@ static Bytes_17(void) {
 	create_insn	(x=0X4A63D9);
 	op_stkvar	(x,	1);
 	create_insn	(0X4A63F0);
+	set_name	(0X4A63F0,	"Particles_Spray4C");
 	create_insn	(x=0X4A63F3);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A63F8);
@@ -102792,6 +102813,7 @@ static Bytes_17(void) {
 	create_insn	(x=0X4A6B89);
 	op_stkvar	(x,	1);
 	create_insn	(0X4A6BA0);
+	set_name	(0X4A6BA0,	"Particles_Spray4D");
 	create_insn	(x=0X4A6BA3);
 	op_hex		(x,	1);
 	create_insn	(x=0X4A6BA8);
@@ -107824,6 +107846,15 @@ static Bytes_17(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4AE804);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_18(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4AE814);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4AE826);
@@ -107894,15 +107925,6 @@ static Bytes_17(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4AEABD);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_18(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X4AEAC8);
 	create_insn	(x=0X4AEACA);
 	op_hex		(x,	1);
@@ -113449,6 +113471,15 @@ static Bytes_18(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4B87F5);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_19(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4B87FC);
 	op_stkvar	(x,	1);
 	make_array	(0X4B8807,	0X9);
@@ -113497,15 +113528,6 @@ static Bytes_18(void) {
 	set_name	(0X4B8900,	"QGScript_ToggleFlag");
 	create_insn	(x=0X4B890F);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_19(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4B8916);
 	op_stkvar	(x,	1);
 	make_array	(0X4B8921,	0XF);
@@ -118682,6 +118704,15 @@ static Bytes_19(void) {
 	make_array	(0X4C06BB,	0X5);
 	create_insn	(0X4C06C0);
 	make_array	(0X4C06E7,	0X9);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_20(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4C06F0);
 	make_array	(0X4C0717,	0X9);
 	create_insn	(x=0X4C0720);
@@ -118740,15 +118771,6 @@ static Bytes_19(void) {
 	create_insn	(x=0X4C08FE);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_20(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X4C0903,	"pExceptionObject",	0);
 	create_insn	(x=0X4C0904);
 	op_stkvar	(x,	0);
@@ -124398,6 +124420,15 @@ static Bytes_20(void) {
 	create_insn	(x=0X4CB105);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_21(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4CB10B,	"switch jump",	0);
 	create_insn	(x=0X4CB10B);
 	op_plain_offset	(x,	0,	0);
@@ -124463,15 +124494,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CB288);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_21(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4CB28D);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CB2A0);
@@ -130316,6 +130338,15 @@ static Bytes_21(void) {
 	op_plain_offset	(x,	129,	0);
 	create_insn	(x=0X4D58AD);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_22(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4D58BA);
 	op_hex		(x,	1);
 	make_array	(0X4D58C3,	0XD);
@@ -130375,15 +130406,6 @@ static Bytes_21(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D59E7);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_22(void) {
-        auto x;
-#define id x
-
 	make_array	(0X4D59ED,	0X3);
 	create_insn	(0X4D59F0);
 	create_insn	(x=0X4D59F2);
@@ -135211,6 +135233,15 @@ static Bytes_22(void) {
 	set_cmt	(0X4DC41C,	"int",	0);
 	set_cmt	(0X4DC41E,	"int",	0);
 	set_cmt	(0X4DC423,	"pExceptionObject",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_23(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4DC436);
 	op_hex		(x,	1);
 	create_insn	(x=0X4DC439);
@@ -135269,15 +135300,6 @@ static Bytes_22(void) {
 	set_cmt	(0X4DC567,	"int",	0);
 	set_cmt	(0X4DC569,	"int",	0);
 	set_cmt	(0X4DC56A,	"pExceptionObject",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_23(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4DC571);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4DC585);
@@ -141300,6 +141322,15 @@ static Bytes_23(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E3C88);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_24(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4E3C8D);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E3C9D);
@@ -141372,15 +141403,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E3DA3);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_24(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4E3DAC);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E3DB0);
@@ -147617,6 +147639,15 @@ static Bytes_24(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E9E4F);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_25(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4E9E5B);
 	create_insn	(x=0X4E9E5E);
 	op_stkvar	(x,	1);
@@ -147688,15 +147719,6 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E9F9D);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_25(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4E9FA4);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E9FB0);
@@ -152857,6 +152879,15 @@ static Bytes_25(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EF561);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_26(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4EF576);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EF579);
@@ -152933,15 +152964,6 @@ static Bytes_25(void) {
 	set_cmt	(0X4EF69D,	"double",	0);
 	create_insn	(x=0X4EF6A3);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_26(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4EF6A7);
 	op_hex		(x,	1);
 	create_insn	(x=0X4EF6AA);
@@ -157962,6 +157984,15 @@ static Bytes_26(void) {
 	op_plain_offset	(x,	129,	0);
 	set_name	(0X4F52C8,	"SEH_40FAD0");
 	make_array	(0X4F52D2,	0XE);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_27(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4F52E0,	"void *",	0);
 	create_insn	(0X4F52E0);
 	create_insn	(x=0X4F52E8);
@@ -158010,15 +158041,6 @@ static Bytes_26(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	set_name	(0X4F53B8,	"SEH_4114D0");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_27(void) {
-        auto x;
-#define id x
-
 	make_array	(0X4F53C2,	0XE);
 	set_cmt	(0X4F53D0,	"void *",	0);
 	create_insn	(0X4F53D0);
@@ -162590,6 +162612,15 @@ static Bytes_27(void) {
 	create_insn	(0X4FA9E8);
 	set_cmt	(0X4FA9F0,	"void *",	0);
 	create_insn	(0X4FA9F0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_28(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4FA9F8,	"void *",	0);
 	create_insn	(0X4FA9F8);
 	create_insn	(x=0X4FAA00);
@@ -162633,15 +162664,6 @@ static Bytes_27(void) {
 	set_name	(0X4FAA9B,	"SEH_454070");
 	make_array	(0X4FAAA5,	0XB);
 	create_insn	(0X4FAAB0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_28(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4FAABB);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -167038,6 +167060,15 @@ static Bytes_28(void) {
 	set_cmt	(0X5004B7,	"void *",	0);
 	create_insn	(x=0X5004B7);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_29(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X5004C2,	"void *",	0);
 	create_insn	(x=0X5004C2);
 	op_stkvar	(x,	1);
@@ -167089,15 +167120,6 @@ static Bytes_28(void) {
 	make_array	(0X500552,	0XE);
 	set_cmt	(0X500560,	"void *",	0);
 	create_insn	(0X500560);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_29(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X500568);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -171713,6 +171735,15 @@ static Bytes_29(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	set_name	(0X505D7D,	"SEH_4D7C60");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_30(void) {
+        auto x;
+#define id x
+
 	make_array	(0X505D87,	0X9);
 	set_cmt	(0X505D90,	"Microsoft VisualC 2-14/net runtime",	1);
 	create_insn	(0X505D90);
@@ -171748,15 +171779,6 @@ static Bytes_29(void) {
 	make_array	(0X505E05,	0XB);
 	set_cmt	(0X505E10,	"void *",	0);
 	create_insn	(0X505E10);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_30(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X505E18);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -177064,6 +177086,15 @@ static Bytes_30(void) {
 	create_dword	(x=0X509ED0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_31(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X509ED4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -177126,15 +177157,6 @@ static Bytes_30(void) {
 	make_array	(0X509F34,	0X4);
 	create_dword	(0X509F44);
 	make_array	(0X509F44,	0XC);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_31(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X509F74);
 	make_array	(0X509F74,	0X2);
 	create_dword	(0X509F7C);
@@ -182592,6 +182614,15 @@ static Bytes_31(void) {
 	create_dword	(x=0X50F158);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_32(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X50F15C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -182655,15 +182686,6 @@ static Bytes_31(void) {
 	create_dword	(x=0X50F1AC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_32(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X50F1B0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -185996,6 +186018,15 @@ static Bytes_32(void) {
 	make_array	(0X51585C,	0X4);
 	MakeStruct	(0X515860,	"UnwindMapEntry");
 	MakeStruct	(0X515868,	"FuncInfoV1");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_33(void) {
+        auto x;
+#define id x
+
 	make_array	(0X515884,	0X4);
 	MakeStruct	(0X515888,	"UnwindMapEntry");
 	MakeStruct	(0X515890,	"UnwindMapEntry");
@@ -186024,15 +186055,6 @@ static Bytes_32(void) {
 	MakeStruct	(0X515998,	"UnwindMapEntry");
 	MakeStruct	(0X5159A0,	"UnwindMapEntry");
 	MakeStruct	(0X5159A8,	"FuncInfoV1");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_33(void) {
-        auto x;
-#define id x
-
 	make_array	(0X5159C4,	0X4);
 	MakeStruct	(0X5159C8,	"UnwindMapEntry");
 	MakeStruct	(0X5159D0,	"FuncInfoV1");
@@ -188504,6 +188526,15 @@ static Bytes_33(void) {
 	op_dec		(x,	0);
 	set_cmt	(0X51B858,	"reference to optional copy constructor",	0);
 	create_dword	(0X51B858);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_34(void) {
+        auto x;
+#define id x
+
 	make_array	(0X51B85C,	0X4);
 	set_cmt	(0X51B860,	"count of catchable type addresses following",	0);
 	create_dword	(x=0X51B860);
@@ -188530,15 +188561,6 @@ static Bytes_33(void) {
 	MakeStruct	(0X51B8B0,	"UnwindMapEntry");
 	MakeStruct	(0X51B8B8,	"FuncInfoV1");
 	make_array	(0X51B8D4,	0X4);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_34(void) {
-        auto x;
-#define id x
-
 	MakeStruct	(0X51B8D8,	"UnwindMapEntry");
 	MakeStruct	(0X51B8E0,	"UnwindMapEntry");
 	MakeStruct	(0X51B8E8,	"UnwindMapEntry");
@@ -190999,6 +191021,15 @@ static Bytes_34(void) {
 	MakeStruct	(0X521228,	"UnwindMapEntry");
 	MakeStruct	(0X521230,	"UnwindMapEntry");
 	MakeStruct	(0X521238,	"UnwindMapEntry");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_35(void) {
+        auto x;
+#define id x
+
 	MakeStruct	(0X521240,	"UnwindMapEntry");
 	MakeStruct	(0X521248,	"UnwindMapEntry");
 	MakeStruct	(0X521250,	"UnwindMapEntry");
@@ -191023,15 +191054,6 @@ static Bytes_34(void) {
 	MakeStruct	(0X5212E8,	"UnwindMapEntry");
 	MakeStruct	(0X5212F0,	"UnwindMapEntry");
 	MakeStruct	(0X5212F8,	"UnwindMapEntry");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_35(void) {
-        auto x;
-#define id x
-
 	MakeStruct	(0X521300,	"UnwindMapEntry");
 	MakeStruct	(0X521308,	"UnwindMapEntry");
 	MakeStruct	(0X521310,	"UnwindMapEntry");
@@ -195550,6 +195572,15 @@ static Bytes_35(void) {
 	create_dword	(x=0X52BC94);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_36(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X52BC98);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -195608,15 +195639,6 @@ static Bytes_35(void) {
 	create_dword	(x=0X52BCE4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_36(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X52BCE8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -200443,6 +200465,15 @@ static Bytes_36(void) {
 	create_dword	(x=0X536600);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_37(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X536604);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -200495,15 +200526,6 @@ static Bytes_36(void) {
 	make_array	(0X53678C,	0X7);
 	create_dword	(0X5367A8);
 	make_array	(0X5367A8,	0X2);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_37(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5367B0);
 	make_array	(0X5367B0,	0X4);
 	create_dword	(0X5367C0);
@@ -205336,6 +205358,15 @@ static Bytes_37(void) {
 	make_array	(0X5462B8,	0X9);
 	create_dword	(0X5462DC);
 	make_array	(0X5462DC,	0X3);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_38(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X5462E8);
 	make_array	(0X5462E8,	0X6);
 	create_dword	(0X546300);
@@ -205384,15 +205415,6 @@ static Bytes_37(void) {
 	make_array	(0X5465BC,	0X2);
 	create_dword	(0X5465C4);
 	make_array	(0X5465C4,	0X9);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_38(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5465E8);
 	make_array	(0X5465E8,	0X9);
 	create_dword	(0X54660C);
@@ -209912,6 +209934,15 @@ static Bytes_38(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	make_array	(0X550E44,	0X4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_39(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X550E48);
 	make_array	(0X550E48,	0X4);
 	create_dword	(x=0X550E58);
@@ -209963,15 +209994,6 @@ static Bytes_38(void) {
 	make_array	(0X551038,	0X4);
 	create_word	(0X551048);
 	make_array	(0X55104A,	0X2);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_39(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X55104C);
 	make_array	(0X55104C,	0X4);
 	create_dword	(0X55105C);
@@ -214369,6 +214391,15 @@ static Bytes_39(void) {
 	make_array	(0X5596C4,	0X5);
 	create_strlit	(0X5596D8,	0X9);
 	set_name	(0X5596D8,	"aFmapmsg8");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_40(void) {
+        auto x;
+#define id x
+
 	make_array	(0X5596E1,	0X3);
 	create_dword	(0X5596E4);
 	make_array	(0X5596E4,	0X5);
@@ -214408,15 +214439,6 @@ static Bytes_39(void) {
 	make_array	(0X5597C8,	0X4);
 	create_strlit	(0X5597D8,	0XE);
 	set_name	(0X5597D8,	"aFmarriednawar");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_40(void) {
-        auto x;
-#define id x
-
 	make_array	(0X5597E6,	0X2);
 	create_dword	(0X5597E8);
 	make_array	(0X5597E8,	0X4);
@@ -218299,6 +218321,15 @@ static Bytes_40(void) {
 	create_dword	(0X562EF0);
 	create_byte	(0X562EF4);
 	make_array	(0X562EF5,	0X3);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_41(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X562EF8);
 	make_array	(0X562EF8,	0X4);
 	create_dword	(0X562F08);
@@ -218356,15 +218387,6 @@ static Bytes_40(void) {
 	create_dword	(0X56305C);
 	create_dword	(0X563060);
 	create_dword	(0X563064);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_41(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X563068);
 	create_dword	(0X56306C);
 	create_double	(0X563070);
@@ -224150,24 +224172,29 @@ static Functions_1(void) {
 	set_frame_size(0X445D00, 0X4C, 0, 0X4);
 	add_func    (0X445DC0,0X445FE8);
 	set_func_flags(0X445DC0,0x5400);
+	set_func_cmt(0X445DC0,	"(caster, aim, duration ms, value, fighter-like) the effect of Frost Bite", 0);
 	set_frame_size(0X445DC0, 0XAC, 0, 0X14);
 	add_func    (0X446020,0X446084);
 	set_func_flags(0X446020,0x5400);
 	set_frame_size(0X446020, 0X1C, 0, 0);
 	add_func    (0X446090,0X4461FA);
 	set_func_flags(0X446090,0x5400);
+	set_func_cmt(0X446090,	"after 600 ms, frame ms / 4 particles a frame through Particles slot +0x24 (or +0x28)", 0);
 	set_frame_size(0X446090, 0X94, 0, 0X4);
 	add_func    (0X446200,0X446427);
 	set_func_flags(0X446200,0x5400);
+	set_func_cmt(0X446200,	"(caster, aim, duration ms, value) the effect of spell 0x18D4E", 0);
 	set_frame_size(0X446200, 0XBC, 0, 0X10);
 	add_func    (0X446460,0X4464C4);
 	set_func_flags(0X446460,0x5400);
 	set_frame_size(0X446460, 0X1C, 0, 0);
 	add_func    (0X4464D0,0X4465F5);
 	set_func_flags(0X4464D0,0x5400);
+	set_func_cmt(0X4464D0,	"frame ms / 4 particles through slot +0x2C", 0);
 	set_frame_size(0X4464D0, 0X94, 0, 0X4);
 	add_func    (0X446600,0X446677);
 	set_func_flags(0X446600,0x5400);
+	set_func_cmt(0X446600,	"(caster, model node, duration ms, value) the effect of spells 0x18D44 to 0x18D46", 0);
 	set_frame_size(0X446600, 0X4, 0, 0X10);
 	add_func    (0X446680,0X4466BE);
 	set_func_flags(0X446680,0x5400);
@@ -224177,6 +224204,7 @@ static Functions_1(void) {
 	set_frame_size(0X4466F0, 0, 0, 0);
 	add_func    (0X446710,0X4467D4);
 	set_func_flags(0X446710,0x5400);
+	set_func_cmt(0X446710,	"frame ms / 2 particles from the node through slot +0x30", 0);
 	set_frame_size(0X446710, 0X6C, 0, 0X4);
 	add_func    (0X4467E0,0X44684E);
 	set_func_flags(0X4467E0,0x5400);
@@ -224194,39 +224222,47 @@ static Functions_1(void) {
 	set_frame_size(0X446930, 0X6C, 0, 0X4);
 	add_func    (0X4469F0,0X446A4F);
 	set_func_flags(0X4469F0,0x5400);
+	set_func_cmt(0X4469F0,	"(caster, duration ms, value) the effect of spell 0x18D4C", 0);
 	set_frame_size(0X4469F0, 0X4, 0, 0XC);
 	add_func    (0X446A80,0X446A92);
 	set_func_flags(0X446A80,0x5400);
 	set_frame_size(0X446A80, 0, 0, 0);
 	add_func    (0X446AA0,0X446B60);
 	set_func_flags(0X446AA0,0x5400);
+	set_func_cmt(0X446AA0,	"from node 3 through slot +0x40", 0);
 	set_frame_size(0X446AA0, 0X6C, 0, 0X4);
 	add_func    (0X446B60,0X446BCE);
 	set_func_flags(0X446B60,0x5400);
+	set_func_cmt(0X446B60,	"(caster, duration ms, value) the effect of spell 0x18D4D", 0);
 	set_frame_size(0X446B60, 0X4, 0, 0XC);
 	add_func    (0X446C00,0X446C12);
 	set_func_flags(0X446C00,0x5400);
 	set_frame_size(0X446C00, 0, 0, 0);
 	add_func    (0X446C20,0X446CE0);
 	set_func_flags(0X446C20,0x5400);
+	set_func_cmt(0X446C20,	"from node 10 through slot +0x44", 0);
 	set_frame_size(0X446C20, 0X6C, 0, 0X4);
 	add_func    (0X446CE0,0X446EBA);
 	set_func_flags(0X446CE0,0x5400);
+	set_func_cmt(0X446CE0,	"(position, heading, value) the dragon that Dragon Fire calls up", 0);
 	set_frame_size(0X446CE0, 0X1C, 0, 0X10);
 	add_func    (0X446EF0,0X446F6D);
 	set_func_flags(0X446EF0,0x5400);
 	set_frame_size(0X446EF0, 0X1C, 0, 0);
 	add_func    (0X446F70,0X447187);
 	set_func_flags(0X446F70,0x5400);
+	set_func_cmt(0X446F70,	"appears, breathes 3 s through slot +0x38, goes", 0);
 	set_frame_size(0X446F70, 0X7C, 0, 0X4);
 	add_func    (0X4471A0,0X44738E);
 	set_func_flags(0X4471A0,0x5400);
+	set_func_cmt(0X4471A0,	"the same for spell 0x18D48", 0);
 	set_frame_size(0X4471A0, 0X24, 0, 0X10);
 	add_func    (0X4473C0,0X44743D);
 	set_func_flags(0X4473C0,0x5400);
 	set_frame_size(0X4473C0, 0X1C, 0, 0);
 	add_func    (0X447440,0X447657);
 	set_func_flags(0X447440,0x5400);
+	set_func_cmt(0X447440,	"the same through slot +0x3C", 0);
 	set_frame_size(0X447440, 0X7C, 0, 0X4);
 	add_func    (0X447670,0X447686);
 	set_func_flags(0X447670,0x5400);
@@ -226211,6 +226247,10 @@ static Functions_1(void) {
 	set_func_flags(0X47C160,0x5400);
 	set_func_cmt(0X47C160,	"slot 43 (+0xAC) NewQGElement args=3 heap=QGElement subs=-", 0);
 	set_frame_size(0X47C160, 0X10, 0, 0XC);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X47C1E0,0X47C245);
 	set_func_flags(0X47C1E0,0x5400);
 	set_func_cmt(0X47C1E0,	"slot +0xB4 NewSound(resId, flag): flag 1 in 59 of 66 traced calls, 0 in 7. New 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs", 0);
@@ -226235,10 +226275,6 @@ static Functions_1(void) {
 	set_func_flags(0X47C700,0x5400);
 	set_func_cmt(0X47C700,	"slot +0xC0 StartMusic(track, fadeMs, fadeMs2) (traced: (9 or 0..0x11, 1000, 1000)): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)", 0);
 	set_frame_size(0X47C700, 0X2C, 0, 0XC);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X47CE60,0X47CE9E);
 	set_func_flags(0X47CE60,0x5400);
 	set_func_cmt(0X47CE60,	"slot +0xC4 StopMusic(fadeMs): fades out (QGSound slot +0x48) and releases the QGSound at QGGame+0x24, then clears the field (30 uses / 22 DLLs); Init calls it before StartMusic", 0);
@@ -227817,15 +227853,19 @@ static Functions_2(void) {
 	set_frame_size(0X4A3580, 0X30, 4, 0XC);
 	add_func    (0X4A3810,0X4A3D8B);
 	set_func_flags(0X4A3810,0x5c10);
+	set_func_cmt(0X4A3810,	"slot +0x24: a cone; every 32nd particle burns", 0);
 	set_frame_size(0X4A3810, 0X234, 4, 0X10);
 	add_func    (0X4A3D90,0X4A430B);
 	set_func_flags(0X4A3D90,0x5c10);
+	set_func_cmt(0X4A3D90,	"slot +0x28", 0);
 	set_frame_size(0X4A3D90, 0X234, 4, 0X10);
 	add_func    (0X4A4310,0X4A4883);
 	set_func_flags(0X4A4310,0x5c10);
+	set_func_cmt(0X4A4310,	"slot +0x2C, spell 0x18D4E", 0);
 	set_frame_size(0X4A4310, 0X234, 4, 0X10);
 	add_func    (0X4A4890,0X4A4CD5);
 	set_func_flags(0X4A4890,0x5c10);
+	set_func_cmt(0X4A4890,	"slot +0x30, spells 0x18D44 to 0x18D46", 0);
 	set_frame_size(0X4A4890, 0X130, 4, 0X10);
 	add_func    (0X4A4CE0,0X4A5490);
 	set_func_flags(0X4A4CE0,0x5c10);
@@ -227833,15 +227873,19 @@ static Functions_2(void) {
 	set_frame_size(0X4A4CE0, 0X21C, 4, 0X10);
 	add_func    (0X4A5490,0X4A5C40);
 	set_func_flags(0X4A5490,0x5c10);
+	set_func_cmt(0X4A5490,	"slot +0x38", 0);
 	set_frame_size(0X4A5490, 0X21C, 4, 0X10);
 	add_func    (0X4A5C40,0X4A63F0);
 	set_func_flags(0X4A5C40,0x5c10);
+	set_func_cmt(0X4A5C40,	"slot +0x3C, spell 0x18D48", 0);
 	set_frame_size(0X4A5C40, 0X21C, 4, 0X10);
 	add_func    (0X4A63F0,0X4A6BA0);
 	set_func_flags(0X4A63F0,0x5c10);
+	set_func_cmt(0X4A63F0,	"slot +0x40", 0);
 	set_frame_size(0X4A63F0, 0X21C, 4, 0X10);
 	add_func    (0X4A6BA0,0X4A7350);
 	set_func_flags(0X4A6BA0,0x5c10);
+	set_func_cmt(0X4A6BA0,	"slot +0x44", 0);
 	set_frame_size(0X4A6BA0, 0X21C, 4, 0X10);
 	add_func    (0X4A7350,0X4A759B);
 	set_func_flags(0X4A7350,0x5c10);
@@ -228449,6 +228493,10 @@ static Functions_2(void) {
 	set_func_flags(0X4B7B30,0x5400);
 	set_func_cmt(0X4B7B30,	"QGScript slot +0x0B0: type 0x14 with a 0x400 byte string buffer copied from arg (operator_new)", 0);
 	set_frame_size(0X4B7B30, 0X4, 0, 0X14);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4B7B90,0X4B7BB1);
 	set_func_flags(0X4B7B90,0x5400);
 	set_func_cmt(0X4B7B90,	"QGScript slot +0x0BC: adds a step of type 0x1B: target->+0x20 object, vtbl slot +4 (G2Node_Unlink on a QGSound?)", 0);
@@ -228487,10 +228535,6 @@ static Functions_2(void) {
 	set_func_flags(0X4B7D70,0x5400);
 	set_func_cmt(0X4B7D70,	"QGScript slot +0x04C: adds a step of type 0x02: posts target command 0x105", 0);
 	set_frame_size(0X4B7D70, 0, 0, 0X10);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4B7DA0,0X4B7DC3);
 	set_func_flags(0X4B7DA0,0x5400);
 	set_frame_size(0X4B7DA0, 0, 0, 0X14);
@@ -230623,6 +230667,10 @@ static Functions_3(void) {
 	add_func    (0X4DDEE0,0X4DDF33);
 	set_func_flags(0X4DDEE0,0x5400);
 	set_frame_size(0X4DDEE0, 0XC, 0, 0X4);
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4DDF40,0X4DDFD4);
 	set_func_flags(0X4DDF40,0x5400);
 	set_frame_size(0X4DDF40, 0X8, 0, 0X8);
@@ -230691,10 +230739,6 @@ static Functions_3(void) {
 	add_func    (0X4DEEB0,0X4DEFF7);
 	set_func_flags(0X4DEEB0,0x5400);
 	set_frame_size(0X4DEEB0, 0X18, 0, 0X4);
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4DF000,0X4DF010);
 	set_func_flags(0X4DF000,0x5400);
 	set_frame_size(0X4DF000, 0, 0, 0X4);

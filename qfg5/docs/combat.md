@@ -213,15 +213,23 @@ The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fir
 Once a second (`sub_4C2AE0`) the whirlwind batters what it holds, and models 83 and 85 within 15 ft of a hero without Aura drain
 stamina (8 and 4).
 
-**Spells made of particles.** The area spells 0x18C81 (Frost Bite), 0x18C96 (Dragon Fire), 0x18D44, 0x18D47, 0x18D48, 0x18D4C, 0x18D4D and 0x18D4E
-do nothing when cast: `QGGame`'s effect pours out particles (`Particles` slots +0x24 to +0x44), some of which carry damage. `Particles_Update` adds
-each such particle's damage for every millisecond it is near a character and still coming closer (+0x350, in 65536ths of a point), and the whole
-points are taken off as a blow (`sub_421A00`).
+**Spells made of particles.** The area spells 0x18C81 (Frost Bite), 0x18C96 (Dragon Fire), 0x18D44 to 0x18D48, 0x18D4C, 0x18D4D and 0x18D4E
+do nothing when cast: `QGSpell_Execute` makes an effect that pours out particles every frame (`Particles` slots +0x24 to +0x44), a few of which carry
+damage. `Particles_Update` adds each such particle's damage for every millisecond it is near a character and still coming closer (+0x350, in
+65536ths of a point), and the whole points are taken off as a blow (`sub_421A00`). So whoever is in the way burns, friend or foe.
 
-Of these the port has the **dragon's breath** (0x18D47; `startBreath` / `updateBreaths`): for level * 10 ms particles leave its mouth at 30 ft a
-second, scattered, living 1 to 1.5 s; one within 10 ft of the hero burns 30 * (difficulty + 50) per millisecond. The original sends one burning
-particle a frame; the port takes 30 frames a second (?), works along the ground only, and burns no one but the hero. The other particle spells still
-strike once, at the moment of casting, with what is really a rate: far too hard.
+| spell | begins | lasts | from and towards | spread |
+|---|---|---|---|---|
+| 18C81 Frost Bite | after 600 ms | the spell's time | the caster, at the target | a cone, up to 0.255 |
+| 18C96 Dragon Fire, 18D48 | after 176 ms | 3 s | a dragon called up 20 ft short of the target | a box, 3e-5 ft/ms |
+| 18D44, 18D45, 18D46 | at once | the spell's time | a part of the creature, the way it faces | a box, 4e-5 |
+| 18D47 (the dragon's breath), 18D4C, 18D4D | at once | the spell's time | the same | a box, 3e-5 |
+| 18D4E | at once | the spell's time | the caster, at the target | a cone, up to 0.255 |
+
+Particles fly 30 ft a second and live 1 to 1.5 s; one burns within 10 ft. The port does this in `startStream` / `updateStreams` (table `kStreams`).
+Its choices: one burning particle every 33 ms (the original sends one a frame, so what it does depends on the frame rate (?)); only the ground
+plane counts; particles start at the caster's radius rather than at a part of its model; the summoned dragon is never behind its caster; the hero
+with no target of their own aims at the nearest creature that is fighting. A creature is unharmed by the elemental spells of its own list.
 
 ## Poison and the hero's tick
 

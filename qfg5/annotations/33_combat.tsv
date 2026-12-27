@@ -58,3 +58,25 @@
 4219B0	QGActor_AddBurning	-	(amount in 65536ths, direction, spell) +0x350
 421A00	QGActor_TakeBurning	-	the whole points of +0x350 as a blow
 42CAB0	QGCharacter_GetStats	-	sub slot +0xD8: the QGStats at +0x608
+445DC0	QGFrost_ctor	-	(caster, aim, duration ms, value, fighter-like) the effect of Frost Bite
+446090	QGFrost_Tick	-	after 600 ms, frame ms / 4 particles a frame through Particles slot +0x24 (or +0x28)
+446200	QGFireCone_ctor	-	(caster, aim, duration ms, value) the effect of spell 0x18D4E
+4464D0	QGFireCone_Tick	-	frame ms / 4 particles through slot +0x2C
+446600	QGNodeSpray_ctor	-	(caster, model node, duration ms, value) the effect of spells 0x18D44 to 0x18D46
+446710	QGNodeSpray_Tick	-	frame ms / 2 particles from the node through slot +0x30
+4469F0	QGSpray4C_ctor	-	(caster, duration ms, value) the effect of spell 0x18D4C
+446AA0	QGSpray4C_Tick	-	from node 3 through slot +0x40
+446B60	QGSpray4D_ctor	-	(caster, duration ms, value) the effect of spell 0x18D4D
+446C20	QGSpray4D_Tick	-	from node 10 through slot +0x44
+446CE0	QGDragonFire_ctor	-	(position, heading, value) the dragon that Dragon Fire calls up
+446F70	QGDragonFire_Tick	-	appears, breathes 3 s through slot +0x38, goes
+4471A0	QGDragonFire2_ctor	-	the same for spell 0x18D48
+447440	QGDragonFire2_Tick	-	the same through slot +0x3C
+4A3810	Particles_Frost	-	slot +0x24: a cone; every 32nd particle burns
+4A3D90	Particles_Frost2	-	slot +0x28
+4A4310	Particles_FireCone	-	slot +0x2C, spell 0x18D4E
+4A4890	Particles_Spray44	-	slot +0x30, spells 0x18D44 to 0x18D46
+4A5490	Particles_DragonFire	-	slot +0x38
+4A5C40	Particles_DragonFire2	-	slot +0x3C, spell 0x18D48
+4A63F0	Particles_Spray4C	-	slot +0x40
+4A6BA0	Particles_Spray4D	-	slot +0x44
