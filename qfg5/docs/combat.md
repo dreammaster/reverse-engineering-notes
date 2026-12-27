@@ -170,4 +170,8 @@ scene. Saved games keep the choice (save version 6).
 * Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room calms them.
 * The hero is drawn only during a fight, and walks only to reach a foe.
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.
-* Spells and shots take effect the moment they are let go: nothing flies across the room.
+* Force Bolt, Flame Dart and Lightning Ball fly, at the original's 60 feet a second (0x5098C8) from 4.45 feet above the caster's feet, and
+  take effect when they arrive. A creature decides whether to step aside as the bolt leaves; the hero avoids one by being in a side step when
+  it lands. They are drawn with the port's trail and burst particles in the colour the original bursts each in where it lands; the original's
+  own emitters (the projectile classes at vtables 0x50ED98 and 0x50EDF8) are not reproduced.
+* Thrown weapons and arrows take effect the moment they are let go: nothing flies.

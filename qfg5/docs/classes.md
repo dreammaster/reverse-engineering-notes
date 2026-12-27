@@ -300,7 +300,8 @@ A step that answers 0x20000000 runs again next frame while the seconds it has ru
 `QGGame` +0x1F8 (cond, graphic, gesture) fills the middle of the view with a picture (graphic 130000 unless another is given; an ordinary picture
 stored by rows, not a panorama overlay) and reads out line `(noun 2, verb 8, cond)` of message tree 109 inside it. Step 0x14 does the same:
 `p48` 0 is the default page (cond 0x39, the verse on a hero's grave, also shown when the hero dies), 1 the page `p50` with picture `p58`, 2 a text
-the room wrote (`+0x1F4`, not shown by the port).
+the caller's with the buttons Restart, Restore and Quit (`+0x1F4`). Only `QGScript` +0xB0 makes that kind of step and no room DLL was found
+calling it, so the port does not show it.
 
 ## Patrols
 

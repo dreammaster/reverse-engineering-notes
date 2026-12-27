@@ -80,6 +80,17 @@ struct Foe {
 	double reach() const;
 };
 
+/// A spell's bolt on its way: it takes effect when it gets there.
+struct SpellBolt {
+	int spell;
+	combat::SpellStrength strength;
+	uint32_t caster;       ///< the creature that sent it, 0 the hero
+	uint32_t target;       ///< the creature it is sent at, 0 the hero
+	double from[3], to[3];
+	uint32_t startMs, hitMs, trailMs;
+	bool missed;           ///< its target has stepped aside: it flies on past
+};
+
 struct RoomExitRequest {
 	int room, view, entry;
 };
@@ -476,6 +487,7 @@ private:
 	uint32_t heroCall(int slot, int offset, const uint32_t *a);
 
 	std::vector<Foe> _foes;
+	std::vector<SpellBolt> _bolts;              ///< spells in the air
 	std::vector<std::string> _combatLog;
 	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
@@ -500,6 +512,10 @@ private:
 	void spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s);
 	void spellOnHero(Foe &f, int spell, const combat::SpellStrength &s);
 	void releaseFoeSpell(Foe &f);
+	/// Send a bolt from `caster` to `target`, each a creature or 0 for the hero.
+	void launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
+	/// Move the bolts on, leaving their trails, and let those that have arrived strike.
+	void updateBolts();
 	bool dodges(Foe &f);
 	int wardOff(const combat::Blow &blow);
 	void heroHurtBy(int damage, bool flinch);

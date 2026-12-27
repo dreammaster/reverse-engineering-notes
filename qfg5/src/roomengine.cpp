@@ -454,6 +454,7 @@ void RoomEngine::leaveRoom() {
 	_heroEntry = -1;
 	_people.clear();
 	_foes.clear();
+	_bolts.clear();
 	_foes.reserve(256);       // the rooms' callbacks can add some while the fighting code holds on to others
 	_combatLog.clear();
 	_heroActor = _heroAction = _heroStrike = 0;

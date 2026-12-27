@@ -43,6 +43,14 @@ const int kCombatSpells[] = {
 	combat::kSummonStaff
 };
 const uint32_t kHeroModels[3] = {10, 20, 25};   // fighter (and paladin), mage, thief: monsters 1 to 3 are the same figures
+const double kBoltSpeed = 0.06;                 // feet per ms (0x5098C8)
+const double kBoltHeight = 4.45;                // above the feet of who casts it (0x5098B8)
+
+/// The colour of a bolt: the one the original bursts it in where it lands.
+const double *boltColour(int spell) {
+	static const double kForce[3] = {0.25, 0.4, 0.5}, kFlame[3] = {0.5, 0.5, 0.2}, kLightning[3] = {0.2, 0.8, 1.0};
+	return spell == combat::kFlameDart ? kFlame : spell == combat::kLightningBall ? kLightning : kForce;
+}
 
 double along(const double a[3], const double b[3]) {
 	return hypot(b[0] - a[0], b[1] - a[1]);
@@ -485,6 +493,10 @@ void RoomEngine::releaseSpell() {
 	if (!combat::isAreaSpell(spell)) {
 		if (!aimed || aimed->dead)
 			return;
+		if (isProjectile(spell)) {
+			launchBolt(spell, s, 0, aimed->obj);
+			return;
+		}
 		spellOnFoe(*aimed, spell, s);
 		if (spell != combat::kWhirlwind)
 			return;
@@ -575,12 +587,10 @@ void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
 			}
 		if (magic->reversal && isProjectile(spell)) {
 			combatMessage(f, "your spell comes back off %s", 0, 0);
-			spellOnHero(f, spell, s);
+			launchBolt(spell, s, f.obj, 0);
 			return;
 		}
 	}
-	if (isProjectile(spell) && dodges(f))
-		return;
 	engage(f);
 	damageFoe(f, blow, "your spell hits %s for %d, %d left");
 }
@@ -648,11 +658,79 @@ void RoomEngine::releaseFoeSpell(Foe &f) {
 	for (int i = 0; i < magic->count; i++)
 		if (magic->spells[i].spell == spell) {
 			const int level = (_difficulty + 0xDD) * magic->spells[i].level >> 8;
-			spellOnHero(f, spell, combat::spellStrength(spell, level, _difficulty, [this](uint32_t n) {
+			const combat::SpellStrength s = combat::spellStrength(spell, level, _difficulty, [this](uint32_t n) {
 				return random(n);
-			}));
+			});
+			if (isProjectile(spell))
+				launchBolt(spell, s, f.obj, 0);
+			else
+				spellOnHero(f, spell, s);
 			return;
 		}
+}
+
+void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target) {
+	SpellBolt b = {spell, s, caster, target, {0, 0, 0}, {0, 0, 0}, _clock, _clock, _clock, false};
+	Foe *from = caster ? foeOf(caster) : 0, *to = target ? foeOf(target) : 0;
+	double hero[3], yaw;
+	heroPosition(hero);
+	for (int i = 0; i < 3; i++)
+		b.from[i] = b.to[i] = hero[i];
+	if (from)
+		_world->actorPlace(from->actor, b.from, &yaw);
+	if (to) {
+		_world->actorPlace(to->actor, b.to, &yaw);
+		engage(*to);
+		b.missed = dodges(*to);           // it sees the thing coming
+	}
+	b.from[2] += kBoltHeight;
+	b.to[2] += kBoltHeight;
+	const double gap = hypot(along(b.from, b.to), b.to[2] - b.from[2]);
+	b.hitMs = _clock + std::max(1u, (uint32_t)(gap / kBoltSpeed));
+	_bolts.push_back(b);
+}
+
+void RoomEngine::updateBolts() {
+	std::vector<SpellBolt> arrived;
+	for (size_t i = 0; i < _bolts.size();) {
+		SpellBolt &b = _bolts[i];
+		const uint32_t now = std::min(_clock, b.hitMs);
+		double pos[3], vel[3];
+		for (int k = 0; k < 3; k++) {
+			vel[k] = (b.to[k] - b.from[k]) / (b.hitMs - b.startMs);
+			pos[k] = b.from[k] + vel[k] * (now - b.startMs);
+		}
+		if (now > b.trailMs)
+			_world->spawnTrail(pos, vel, (now - b.trailMs + 1) / 2, boltColour(b.spell));    // it takes half the frame time
+		b.trailMs = now;
+		if (_clock >= b.hitMs) {
+			arrived.push_back(b);
+			_bolts.erase(_bolts.begin() + i);
+		} else
+			i++;
+	}
+	// what they do may change the room, and with it the list
+	for (const SpellBolt &b : arrived) {
+		if (b.missed)
+			continue;
+		if (b.target) {
+			Foe *f = foeOf(b.target);
+			if (!f || f->dead)
+				continue;
+			_world->spawnBurst(b.to, boltColour(b.spell), 200);
+			spellOnFoe(*f, b.spell, b.strength);
+		} else {
+			Foe *f = foeOf(b.caster);
+			if (!f || heroDead())
+				continue;
+			if (_heroAction == kStateStepLeft || _heroAction == kStateStepRight) {
+				combatMessage(*f, "you step out of the way of %s", 0, 0);
+				continue;
+			}
+			_world->spawnBurst(b.to, boltColour(b.spell), 200);
+			spellOnHero(*f, b.spell, b.strength);
+		}
+	}
 }
 
 /* Once a second (sub_4C2AE0): the whirlwind batters what it holds, and the undead close by sap the hero unless Aura keeps them off. */
@@ -944,6 +1022,7 @@ void RoomEngine::updateCombat() {
 		}
 	}
 	tickEffects();
+	updateBolts();
 
 	for (Foe &f : _foes) {
 		if (f.dead || !_world->actors()[f.actor - 1].present)
