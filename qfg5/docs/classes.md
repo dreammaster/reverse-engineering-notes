@@ -269,3 +269,28 @@ The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a st
 * PathTo state (nav object): number of legs `+0x1008`, region id per leg `+0xCE8 + 4*k`, leg points as 16-byte (x, y) records from `+0x68`; `sub_488F70` then validates every consecutive pair of points with two line tests
   (nav vtbl `+0x20` and `+0x2C`), and `sub_488430` copies the polyline to the caller.
 * Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge(i,j)` (= link[i][j]), `specialHop(i,j)` (= hop[i][j]) for experiments; mind the [target][cur] indexing.
+
+## QGScript's two subclasses
+
+`QGGame` +0x30 makes a `QGScript` subclass for one character (vtable 0x50DBF0, 180 slots) and +0x34 a second one derived from it (vtable 0x508F40,
+214 slots). The second argument is the character; it is kept at script +0x3C/+0x40. Their `Update` (0x484170, 0x432480) and `Execute`
+(0x4850D0, 0x432D90) differ from QGScript's:
+
+* every step type below 0x25 gets the script's character as its `p48`, whatever it was given;
+* the extra helpers (slots +0x21C to +0x354) make steps without naming the character, and several more kinds of step:
+
+| type | what it does |
+|------|--------------|
+| 0x51 | a number (often a field of an earlier step, found by its type) goes to a target over time |
+| 0x62 | the character's height does |
+| 0x63 | moves it: mode 0 at a velocity, 1 gathering speed and shaking, 4 shaking |
+| 0x64 | turns it, at rates or gathering speed |
+| 0x66 | bobs it about where it was, `p70` times a second |
+| 0x67 | circles it about a character or point |
+| 0x69 | moves it, gathering speed |
+| 0x6C | the script takes another character |
+| 0x65, 0x68, 0x6A, 0x6D | other changes the port does not show |
+
+A step that answers 0x20000000 runs again next frame while the seconds it has run add up at +0x40. `SetRepeat(0, ms)` ends such a step after `ms`
+(sub_4B7660). `src/tools/helpermap.cpp` reads what each helper puts into a step out of the executable (`src/roomvm_subhelpers.inc`);
+`src/roommotion.cpp` runs them.

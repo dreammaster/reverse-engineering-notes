@@ -413,6 +413,15 @@ private:
 	void finishAtom(uint32_t script, uint32_t atom);
 	void deleteScript(uint32_t script);
 
+	/* the two subclasses of QGScript (roommotion.cpp) */
+	bool isSubScript(uint32_t script);
+	void setScriptActor(uint32_t script, uint32_t actor);
+	uint32_t subHelperAtom(uint32_t script, int offset, const uint32_t *a, int n, bool *known);
+	uint32_t motionStep(uint32_t script, uint32_t atom, uint32_t type);
+	void countStepDown(uint32_t atom, uint32_t ms);
+	void placePerson(const RoomPerson &p, const double pos[3], double yaw);
+	double _stepSeconds = 0;                 ///< the frame the steps are being run for
+
 	uint32_t newPerson(uint32_t id, int model, uint32_t name, int entry, uint32_t callback);
 	RoomPerson *personAt(uint32_t address);
 	bool isHero(uint32_t address) const;

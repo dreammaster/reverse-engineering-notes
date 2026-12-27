@@ -797,6 +797,13 @@ void RoomEngine::moveTo(uint32_t target, int entry) {
 	}
 }
 
+/// Where a character now is and faces, told to the world and to rooms that read its position.
+void RoomEngine::placePerson(const RoomPerson &p, const double pos[3], double yaw) {
+	_world->placeActor(p.actor, pos, yaw);
+	for (int i = 0; i < 3; i++)
+		writeDouble(p.obj + kCharPos + 8 * i, pos[i]);
+}
+
 /*------------------------------------------------------------------------ speech and menus -----------------------------------------------------*/
 
 uint32_t RoomEngine::newMessageTree(int number) {
@@ -950,9 +957,29 @@ uint32_t RoomEngine::addAtom(uint32_t script, uint32_t timeCode, uint32_t delay,
 /// The typed AddAtom slots of QGScript. Most just put their arguments into an atom (roomvm_helpers.inc, read from the executable); the rest
 /// compute something first and are written out here.
 uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, int n, bool *known) {
+	if (offset >= 0x21C && isSubScript(script))
+		return subHelperAtom(script, offset, a, n, known);
 	*known = true;
 	const uint32_t time = n > 0 ? a[0] : 0, delay = n > 1 ? a[1] : 0;
 	switch (offset) {
+	case 0x1C8:     // change the number at a[4] to a[5,6] in a[8] seconds, as a[7] says
+	case 0x210: {   // the same for the height of the character a[2]: to a[3,4] in a[6] seconds, as a[5] says
+		const bool number = offset == 0x1C8;
+		if (n < (number ? 9 : 7))
+			break;
+		const uint32_t atom = number ? addAtom(script, time, delay, 0x51, a[7], 0, a[4]) : addAtom(script, time, delay, 0x62, a[5], 0, a[2]);
+		if (!atom)
+			return 0;
+		if (number) {
+			write32(atom + 0x10, a[2]);
+			write32(atom + 0x14, a[3]);
+			write32(atom + 0x1C, a[3]);
+		}
+		write32(atom + 0x50, a[number ? 5 : 3]);
+		write32(atom + 0x54, a[number ? 6 : 4]);
+		writeDouble(atom + 0x70, (double)(int32_t)a[number ? 8 : 6]);
+		return atom;
+	}
 	case 0x44:   // walk to an entry point
 	case 0x54:
 		return addAtom(script, time, delay, 0x06, a[2], a[3]);
@@ -978,8 +1005,6 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 		               a[2]);
 	case 0x10C:   // fade a sound
 		return addAtom(script, time, delay, 0x2D, a[4], a[3], a[2]);
-	case 0x2C4:   // (subclass of QGScript) throw something from a point: nothing to show yet
-		return addAtom(script, time, delay, 0x23, a[2], a[3], a[4]);
 	case 0x154:
 		return addAtom(script, time, delay, 0x15, a[2], a[5], a[3], 0, a[7]);
 	case 0x174:   // ShowDialogPage(tree, noun, verb, cond, function, 1)
@@ -1073,6 +1098,7 @@ bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
 	if (s == _scripts.end())
 		return false;
 	const uint32_t atoms = s->second.atoms;
+	_stepSeconds = ms / 1000.0;
 	for (uint32_t i = 0; _scripts.count(script) && i < read32(script + 0x34) && i < read32(script + 0x30); i++) {
 		const uint32_t a = atoms + i * kAtomSize;
 		const int32_t t = (int32_t)read32(a + 8);
@@ -1123,6 +1149,11 @@ bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
 			wait = newTime > 0;
 		}
 		if (!wait) {
+			// how long the step has been running
+			if (read32(a + 8) == kNotYet)
+				writeDouble(a + 0x40, readDouble(a + 0x40) + _stepSeconds);
+			else if (readDouble(a + 0x40) == 0)
+				writeDouble(a + 0x40, _stepSeconds);
 			const uint32_t before = read32(a + 8), callback = _scripts[script].callback;
 			uint32_t status;
 			if (callback) {
@@ -1135,6 +1166,7 @@ bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
 				return false;
 			if (read32(a + 8) == before)
 				setStatus(a, status);
+			countStepDown(a, ms);
 		}
 		if (wait && !(read32(a + 0x18) & 0x04000000))
 			while (i + 1 < read32(script + 0x34) && (read32(atoms + (i + 1) * kAtomSize + 8) & 0x40000000))
@@ -1161,6 +1193,9 @@ bool RoomEngine::updateScript(uint32_t script, uint32_t ms) {
 
 /* QGScriptAtom_Execute (0x4B9910): the step types, see docs/script_step_types.tsv. Returns the atom's new status. */
 uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
+	// a subclass's script fills in its character, whatever the step says
+	if (read32(atom + 0x3C) < 0x25 && isSubScript(script))
+		write32(atom + 0x48, read32(script + 0x40));
 	const uint32_t type = read32(atom + 0x3C), p48 = read32(atom + 0x48), p50 = read32(atom + 0x50), p58 = read32(atom + 0x58);
 	const uint32_t p54 = read32(atom + 0x54), p68 = read32(atom + 0x68), p70 = read32(atom + 0x70);
 	switch (type) {
@@ -1178,6 +1213,28 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		_sequences.push_back(std::move(q));
 		return kPending;
 	}
+	case 0x01:     // go to a position
+	case 0x04:     // (the same along the floor)
+	case 0x07:     // (and another way of saying it)
+		if (RoomPerson *p = personAt(p48)) {
+			const double to[3] = {readDouble(atom + 0x50), readDouble(atom + 0x58), readDouble(atom + 0x68)};
+			Sequence q;
+			q.proxy.reset(new ScriptAtom());
+			q.proxy->time = ST_PENDING;
+			q.atom = atom;
+			q.script = script;
+			// rooms reading the position see where the character is bound for
+			for (int i = 0; i < 3; i++)
+				writeDouble(p->obj + kCharPos + 8 * i, to[i]);
+			if (_world->walkActorTo(p->actor, to, q.proxy.get())) {
+				_sequences.push_back(std::move(q));
+				return kPending;
+			}
+			double pos[3], yaw;
+			if (_world->actorPlace(p->actor, pos, &yaw))
+				_world->placeActor(p->actor, to, yaw);
+		}
+		return kDone;
 	case 0x06:     // walk to an entry point
 		if (RoomPerson *p = personAt(p48)) {
 			Sequence q;
@@ -1246,6 +1303,19 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	case 0x44:     // take object p48 out of the world
 		removeWorldObject((int)p48);
 		return kDone;
+	case 0x51:     // a number changes over time
+	case 0x62:     // so does a character's height
+	case 0x63:     // and the motions of a subclass's script
+	case 0x64:
+	case 0x65:
+	case 0x66:
+	case 0x67:
+	case 0x68:
+	case 0x69:
+	case 0x6A:
+	case 0x6C:
+	case 0x6D:
+		return motionStep(script, atom, type);
 	case 0x5D:     // a word of the conversation window
 		write32(_talk + 0x84, p48);
 		return kDone;
@@ -1790,9 +1860,11 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x2C:   // NewScript, and two subclasses of QGScript with further helpers
 		return newScript(kVmScript, a[0]);
 	case 0x30:
-		return newScript(kVmScript2, a[0]);
-	case 0x34:
-		return newScript(kVmScript3, a[0]);
+	case 0x34: {
+		const uint32_t s = newScript(offset == 0x30 ? kVmScript2 : kVmScript3, a[0]);
+		setScriptActor(s, a[1]);
+		return s;
+	}
 	case 0x38:   // ChangeRoom(destination {room, view, entry}, mode)
 		if (a[0]) {
 			const RoomExitRequest exit = {(int)read32(a[0]), (int)read32(a[0] + 4), (int)read32(a[0] + 8)};

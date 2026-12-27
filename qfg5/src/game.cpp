@@ -143,6 +143,38 @@ bool Game::actorPlace(int h, double pos[3], double *yaw) const {
 	return true;
 }
 
+bool Game::walkActorTo(int h, const double to[3], ScriptAtom *finish) {
+	double from[3], yaw, speed = 0;
+	uint32_t anim = 0;
+	if (!walkInfo || !actorPlace(h, from, &yaw))
+		return false;
+	GameActor &a = _actors[h - 1];
+	if (!walkInfo(a.objId, &anim, &speed) || speed <= 0 || hypot(to[0] - from[0], to[1] - from[1]) < 0.5)
+		return false;
+	if (a.walkDone)   // a new destination replaces the old one
+		a.walkDone->time = ST_DONE;
+	NavPoint start, end;
+	start.x = from[0];
+	start.y = from[1];
+	start.z = from[2];
+	end.x = to[0];
+	end.y = to[1];
+	end.z = to[2];
+	a.path.clear();
+	if (!_nav.findPath(start, end, a.path) || a.path.empty())
+		a.path.assign(1, end);
+	a.pathPos = 0;
+	for (int i = 0; i < 3; i++)
+		a.pos[i] = from[i];
+	a.yaw = atan2(a.path[0].y - from[1], a.path[0].x - from[0]);
+	a.walking = a.placed = true;   // it stays where it arrives
+	a.walkSpeed = speed;
+	a.walkAnim = anim;
+	a.walkStartMs = _clock;
+	a.walkDone = finish;
+	return true;
+}
+
 void Game::turnActor(int h, double yaw) {
 	double pos[3], was;
 	if (h < 1 || h > (int)_actors.size() || _actors[h - 1].walking || !actorPlace(h, pos, &was))

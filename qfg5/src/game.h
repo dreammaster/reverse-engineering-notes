@@ -190,6 +190,8 @@ public:
 	/// Let an actor walk to an entry point, finishing `finish` when it is there. False, with nothing changed, if there is no way to show it
 	/// walking (walkInfo), or nowhere to go.
 	bool walkActor(int handle, int entrySlot, ScriptAtom *finish);
+	/// The same to a point, where it then stays.
+	bool walkActorTo(int handle, const double to[3], ScriptAtom *finish);
 	/// The walk cycle of a model and the speed (feet per second) it covers ground at, supplied by the view layer; without it actors do not walk.
 	std::function<bool(uint32_t objId, uint32_t *anim, double *speed)> walkInfo;
 	/// The message sequence cursors (nextSeq), so that a later room can carry them on.
