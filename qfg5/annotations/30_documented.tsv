@@ -15,8 +15,8 @@
 41BAB0	QGPanorama_SetSway	-	camera sway sine table
 485B70	NavSet_Load	-	RGD loader
 48AFE0	NavSet_EntryPoint	-	entry point lookup
-488500	Nav_RegionLinks_488500	-	walks the region link list
-488B30	Nav_RegionLinks_488B30	-	walks the region link list
+488500	Nav_BuildRoute	-	path planner: the route through the hub regions
+488B30	Nav_NearestHub	-	path planner: the nearest hub that can be walked to or from
 48B450	Nav_RegionBit4	-	tests region flag bit 4
 4864F0	Nav_FindRegion	-	nav vtbl +0x0C: regions tried from last to first
 424170	QGCharacter_PathMove	-	(?) moves along the nav path, speed from the animation

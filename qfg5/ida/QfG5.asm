@@ -211606,7 +211606,7 @@ loc_4865B9:                             ; CODE XREF: Nav_FindRegion+B5↑j
                 push    esi
                 push    eax
                 mov     ecx, edi
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      loc_486699
                 mov     eax, [esi+30h]
@@ -211787,7 +211787,7 @@ Nav_FindRegion  endp
 
 
 ; int __stdcall sub_486790(int, int, int, int, int, int, char, double)
-sub_486790      proc near               ; CODE XREF: sub_487180+232↓p
+sub_486790      proc near               ; CODE XREF: Nav_RayExit+232↓p
                                         ; Nav_RegionBit4+1968↓p ...
 
 var_110         = dword ptr -110h
@@ -212432,9 +212432,10 @@ sub_486790      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (point*, region record*)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_486E10      proc near               ; CODE XREF: Nav_FindRegion+D1↑p
+Nav_PointInRegion proc near             ; CODE XREF: Nav_FindRegion+D1↑p
                                         ; sub_4870E0+F↓p ...
 
 var_4C          = dword ptr -4Ch
@@ -212476,7 +212477,7 @@ arg_4           = dword ptr  0Ch
                 add     eax, 4
                 mov     [esp+58h+var_44], eax
 
-loc_486E56:                             ; CODE XREF: sub_486E10+24F↓j
+loc_486E56:                             ; CODE XREF: Nav_PointInRegion+24F↓j
                 mov     ecx, [esp+58h+var_44]
                 fld     qword ptr [ebx+8]
                 mov     eax, [ecx]
@@ -212544,10 +212545,10 @@ loc_486E56:                             ; CODE XREF: sub_486E10+24F↓j
                 jmp     short loc_486F08
 ; ---------------------------------------------------------------------------
 
-loc_486F06:                             ; CODE XREF: sub_486E10+C6↑j
+loc_486F06:                             ; CODE XREF: Nav_PointInRegion+C6↑j
                 fstp    st
 
-loc_486F08:                             ; CODE XREF: sub_486E10+F4↑j
+loc_486F08:                             ; CODE XREF: Nav_PointInRegion+F4↑j
                 fld     [esp+58h+var_8]
                 fcomp   qword ptr [ebx+8]
                 fnstsw  ax
@@ -212559,7 +212560,7 @@ loc_486F08:                             ; CODE XREF: sub_486E10+F4↑j
                 test    ah, 1
                 jnz     short loc_486F48
 
-loc_486F24:                             ; CODE XREF: sub_486E10+104↑j
+loc_486F24:                             ; CODE XREF: Nav_PointInRegion+104↑j
                 fld     [esp+58h+var_18]
                 fcomp   qword ptr [ebx+8]
                 fnstsw  ax
@@ -212571,7 +212572,7 @@ loc_486F24:                             ; CODE XREF: sub_486E10+104↑j
                 test    ah, 1
                 jz      loc_486FDC
 
-loc_486F48:                             ; CODE XREF: sub_486E10+112↑j
+loc_486F48:                             ; CODE XREF: Nav_PointInRegion+112↑j
                 fcom    st(1)
                 fnstsw  ax
                 test    ah, 1
@@ -212580,10 +212581,10 @@ loc_486F48:                             ; CODE XREF: sub_486E10+112↑j
                 jmp     short loc_486F57
 ; ---------------------------------------------------------------------------
 
-loc_486F55:                             ; CODE XREF: sub_486E10+13F↑j
+loc_486F55:                             ; CODE XREF: Nav_PointInRegion+13F↑j
                 fld     st(1)
 
-loc_486F57:                             ; CODE XREF: sub_486E10+143↑j
+loc_486F57:                             ; CODE XREF: Nav_PointInRegion+143↑j
                 fcomp   qword ptr [ebx]
                 fnstsw  ax
                 test    ah, 1
@@ -212597,7 +212598,7 @@ loc_486F57:                             ; CODE XREF: sub_486E10+143↑j
                 jmp     loc_487045
 ; ---------------------------------------------------------------------------
 
-loc_486F77:                             ; CODE XREF: sub_486E10+14E↑j
+loc_486F77:                             ; CODE XREF: Nav_PointInRegion+14E↑j
                 fcomp   st(1)
                 fnstsw  ax
                 test    ah, 41h
@@ -212605,7 +212606,7 @@ loc_486F77:                             ; CODE XREF: sub_486E10+14E↑j
                 fstp    st
                 fld     [esp+58h+var_10]
 
-loc_486F86:                             ; CODE XREF: sub_486E10+16E↑j
+loc_486F86:                             ; CODE XREF: Nav_PointInRegion+16E↑j
                 fcomp   qword ptr [ebx]
                 fnstsw  ax
                 test    ah, 41h
@@ -212627,7 +212628,7 @@ loc_486F86:                             ; CODE XREF: sub_486E10+16E↑j
                 jmp     short loc_487045
 ; ---------------------------------------------------------------------------
 
-loc_486FC7:                             ; CODE XREF: sub_486E10+19C↑j
+loc_486FC7:                             ; CODE XREF: Nav_PointInRegion+19C↑j
                 test    ah, 1
                 jz      short loc_487045
                 inc     edx
@@ -212637,8 +212638,8 @@ loc_486FC7:                             ; CODE XREF: sub_486E10+19C↑j
                 jmp     short loc_487045
 ; ---------------------------------------------------------------------------
 
-loc_486FDC:                             ; CODE XREF: sub_486E10+120↑j
-                                        ; sub_486E10+132↑j
+loc_486FDC:                             ; CODE XREF: Nav_PointInRegion+120↑j
+                                        ; Nav_PointInRegion+132↑j
                 fstp    st
                 fld     [esp+58h+var_18]
                 fcomp   qword ptr [ebx+8]
@@ -212656,7 +212657,7 @@ loc_486FDC:                             ; CODE XREF: sub_486E10+120↑j
                 jnz     short loc_487045
                 mov     ecx, 1
 
-loc_48700D:                             ; CODE XREF: sub_486E10+22F↓j
+loc_48700D:                             ; CODE XREF: Nav_PointInRegion+22F↓j
                 mov     edx, [esp+58h+var_48]
                 lea     eax, [ecx+edx]
                 cdq
@@ -212676,12 +212677,12 @@ loc_48700D:                             ; CODE XREF: sub_486E10+22F↓j
                 fstp    st
                 jnz     short loc_48700D
 
-loc_487041:                             ; CODE XREF: sub_486E10+2A7↓j
-                                        ; sub_486E10+2B7↓j
+loc_487041:                             ; CODE XREF: Nav_PointInRegion+2A7↓j
+                                        ; Nav_PointInRegion+2B7↓j
                 mov     edx, [esp+58h+var_4C]
 
-loc_487045:                             ; CODE XREF: sub_486E10+162↑j
-                                        ; sub_486E10+17D↑j ...
+loc_487045:                             ; CODE XREF: Nav_PointInRegion+162↑j
+                                        ; Nav_PointInRegion+17D↑j ...
                 mov     ecx, [esp+58h+var_44]
                 mov     eax, [esp+58h+var_48]
                 add     ecx, 4
@@ -212702,7 +212703,7 @@ loc_487045:                             ; CODE XREF: sub_486E10+162↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_487076:                             ; CODE XREF: sub_486E10+EE↑j
+loc_487076:                             ; CODE XREF: Nav_PointInRegion+EE↑j
                 fstp    st
                 fstp    st
                 mov     eax, 1
@@ -212714,8 +212715,8 @@ loc_487076:                             ; CODE XREF: sub_486E10+EE↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_487088:                             ; CODE XREF: sub_486E10+15C↑j
-                                        ; sub_486E10+1AF↑j ...
+loc_487088:                             ; CODE XREF: Nav_PointInRegion+15C↑j
+                                        ; Nav_PointInRegion+1AF↑j ...
                 xor     eax, eax
                 pop     edi
                 pop     esi
@@ -212725,7 +212726,7 @@ loc_487088:                             ; CODE XREF: sub_486E10+15C↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_487093:                             ; CODE XREF: sub_486E10+2D↑j
+loc_487093:                             ; CODE XREF: Nav_PointInRegion+2D↑j
                 movsx   eax, dl
                 and     eax, 1
                 pop     edi
@@ -212737,7 +212738,7 @@ loc_487093:                             ; CODE XREF: sub_486E10+2D↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4870A4:                             ; CODE XREF: sub_486E10+22A↑j
+loc_4870A4:                             ; CODE XREF: Nav_PointInRegion+22A↑j
                 fsub    [esp+58h+var_18]
                 fmul    [esp+58h+var_28]
                 fcomp   ds:dbl_50DF58
@@ -212752,10 +212753,10 @@ loc_4870A4:                             ; CODE XREF: sub_486E10+22A↑j
                 jmp     loc_487041
 ; ---------------------------------------------------------------------------
 
-loc_4870CC:                             ; CODE XREF: sub_486E10+1DA↑j
+loc_4870CC:                             ; CODE XREF: Nav_PointInRegion+1DA↑j
                 fstp    st
                 jmp     loc_487045
-sub_486E10      endp
+Nav_PointInRegion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -212765,7 +212766,7 @@ sub_486E10      endp
 
 ; int __stdcall sub_4870E0(int, int, double)
 sub_4870E0      proc near               ; CODE XREF: sub_485DB0+8F↑p
-                                        ; sub_487B50+2A4↓p ...
+                                        ; Nav_CanWalkBetween+2A4↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -212779,7 +212780,7 @@ arg_8           = qword ptr  0Ch
                 mov     ebx, ecx
                 push    edi
                 push    esi
-                call    sub_486E10
+                call    Nav_PointInRegion
                 mov     edx, eax
                 test    edx, edx
                 jz      short loc_487175
@@ -212858,11 +212859,12 @@ sub_4870E0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the edge by which a segment leaves a region
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_487180(int, int, int, int, int, double)
-sub_487180      proc near               ; CODE XREF: sub_487B50+14F↓p
-                                        ; sub_48A500+39↓p ...
+; int __stdcall Nav_RayExit(int, int, int, int, int, double)
+Nav_RayExit     proc near               ; CODE XREF: Nav_CanWalkBetween+14F↓p
+                                        ; Nav_WalkStep+39↓p ...
 
 var_A4          = dword ptr -0A4h
 var_A0          = dword ptr -0A0h
@@ -212965,10 +212967,10 @@ arg_14          = qword ptr  1Ch
                 jmp     short loc_487270
 ; ---------------------------------------------------------------------------
 
-loc_48726E:                             ; CODE XREF: sub_487180+E8↑j
+loc_48726E:                             ; CODE XREF: Nav_RayExit+E8↑j
                 xor     al, al
 
-loc_487270:                             ; CODE XREF: sub_487180+EC↑j
+loc_487270:                             ; CODE XREF: Nav_RayExit+EC↑j
                 test    al, al
                 mov     byte ptr [esp+0B4h+var_4], bl
                 jz      short loc_487294
@@ -212983,7 +212985,7 @@ loc_487270:                             ; CODE XREF: sub_487180+EC↑j
                 retn    1Ch
 ; ---------------------------------------------------------------------------
 
-loc_487294:                             ; CODE XREF: sub_487180+F9↑j
+loc_487294:                             ; CODE XREF: Nav_RayExit+F9↑j
                 mov     ecx, [ebp+arg_8]
                 mov     eax, [esi+58h]
                 xor     edi, edi
@@ -213015,7 +213017,7 @@ loc_487294:                             ; CODE XREF: sub_487180+F9↑j
                 jle     loc_48743F
                 mov     ebx, edx
 
-loc_487300:                             ; CODE XREF: sub_487180+287↓j
+loc_487300:                             ; CODE XREF: Nav_RayExit+287↓j
                 mov     eax, [ebx]
                 mov     edx, [esi+28h]
                 mov     ecx, [esi+1014h]
@@ -213078,7 +213080,7 @@ loc_487300:                             ; CODE XREF: sub_487180+287↓j
                 test    edi, edi
                 jnz     short loc_48740F
 
-loc_4873BD:                             ; CODE XREF: sub_487180+205↑j
+loc_4873BD:                             ; CODE XREF: Nav_RayExit+205↑j
                 mov     eax, dword ptr [esp+0B4h+var_7C]
                 mov     ecx, [esp+0B4h+var_84]
                 mov     edx, [esp+0B4h+var_84+4]
@@ -213102,7 +213104,7 @@ loc_4873BD:                             ; CODE XREF: sub_487180+205↑j
                 jmp     short loc_48743F
 ; ---------------------------------------------------------------------------
 
-loc_48740F:                             ; CODE XREF: sub_487180+23B↑j
+loc_48740F:                             ; CODE XREF: Nav_RayExit+23B↑j
                 cmp     edi, 1
                 jnz     short loc_48741F
                 mov     ecx, [ebp+arg_C]
@@ -213111,7 +213113,7 @@ loc_48740F:                             ; CODE XREF: sub_487180+23B↑j
                 jmp     short loc_487437
 ; ---------------------------------------------------------------------------
 
-loc_48741F:                             ; CODE XREF: sub_487180+292↑j
+loc_48741F:                             ; CODE XREF: Nav_RayExit+292↑j
                 push    0
                 push    offset aShouldNotHitTh ; "Should not hit this code 1!\n"
                 call    QG_ThrowFatal   ; throw QG::Fatal(const char *msg, const char *arg)
@@ -213121,11 +213123,11 @@ loc_48741F:                             ; CODE XREF: sub_487180+292↑j
                 add     esp, 8
                 mov     [eax], ecx
 
-loc_487437:                             ; CODE XREF: sub_487180+29D↑j
+loc_487437:                             ; CODE XREF: Nav_RayExit+29D↑j
                 mov     byte ptr [esp+0B4h+var_4], 4
 
-loc_48743F:                             ; CODE XREF: sub_487180+178↑j
-                                        ; sub_487180+28D↑j
+loc_48743F:                             ; CODE XREF: Nav_RayExit+178↑j
+                                        ; Nav_RayExit+28D↑j
                 test    edi, edi
                 jz      short loc_487459
                 mov     ebx, [ebp+arg_10]
@@ -213135,10 +213137,10 @@ loc_48743F:                             ; CODE XREF: sub_487180+178↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
                 fstp    qword ptr [ebx+10h]
 
-loc_487459:                             ; CODE XREF: sub_487180+2C1↑j
+loc_487459:                             ; CODE XREF: Nav_RayExit+2C1↑j
                 mov     ecx, [esp+0B4h+var_C]
                 mov     eax, edi
                 pop     edi
@@ -213149,15 +213151,16 @@ loc_487459:                             ; CODE XREF: sub_487180+2C1↑j
                 pop     ebp
                 retn    1Ch
 ; } // starts at 487180
-sub_487180      endp
+Nav_RayExit     endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; height of the segment at a point of it
 
-sub_487480      proc near               ; CODE XREF: sub_487180+2D1↑p
+Nav_RayHeight   proc near               ; CODE XREF: Nav_RayExit+2D1↑p
                                         ; Nav_RegionBit4+7CC↓p ...
 
 var_8           = qword ptr -8
@@ -213180,7 +213183,7 @@ arg_8           = dword ptr  0Ch
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4874A9:                             ; CODE XREF: sub_487480+1C↑j
+loc_4874A9:                             ; CODE XREF: Nav_RayHeight+1C↑j
                 fld     qword ptr [edx]
                 fsub    qword ptr [ecx]
                 fld     qword ptr [edx+8]
@@ -213202,7 +213205,7 @@ loc_4874A9:                             ; CODE XREF: sub_487480+1C↑j
                 jmp     short loc_4874EA
 ; ---------------------------------------------------------------------------
 
-loc_4874D8:                             ; CODE XREF: sub_487480+4C↑j
+loc_4874D8:                             ; CODE XREF: Nav_RayHeight+4C↑j
                 mov     eax, [esp+8+arg_8]
                 fstp    st
                 fld     qword ptr [eax+8]
@@ -213210,7 +213213,7 @@ loc_4874D8:                             ; CODE XREF: sub_487480+4C↑j
                 fld     [esp+8+var_8]
                 fxch    st(1)
 
-loc_4874EA:                             ; CODE XREF: sub_487480+56↑j
+loc_4874EA:                             ; CODE XREF: Nav_RayHeight+56↑j
                 fabs
                 fld     st(1)
                 fcomp   ds:dbl_50DF60
@@ -213227,7 +213230,7 @@ loc_4874EA:                             ; CODE XREF: sub_487480+56↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_48750E:                             ; CODE XREF: sub_487480+79↑j
+loc_48750E:                             ; CODE XREF: Nav_RayHeight+79↑j
                 fstp    st
                 fstp    st
                 fstp    st
@@ -213236,7 +213239,7 @@ loc_48750E:                             ; CODE XREF: sub_487480+79↑j
                 fmul    ds:dbl_50DF78
                 add     esp, 8
                 retn    0Ch
-sub_487480      endp
+Nav_RayHeight   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -213919,10 +213922,11 @@ sub_487A70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; walk from one region's centre to another's, floor heights only
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_487B50      proc near               ; CODE XREF: Nav_RegionLinks_488B30+199↓p
-                                        ; Nav_RegionLinks_488B30+1AF↓p
+Nav_CanWalkBetween proc near            ; CODE XREF: Nav_NearestHub+199↓p
+                                        ; Nav_NearestHub+1AF↓p
 
 var_79          = byte ptr -79h
 var_78          = dword ptr -78h
@@ -214047,7 +214051,7 @@ arg_4           = dword ptr  0Ch
                 fstp    [esp+8Ch+var_44]
                 fstp    st
 
-loc_487C71:                             ; CODE XREF: sub_487B50+279↓j
+loc_487C71:                             ; CODE XREF: Nav_CanWalkBetween+279↓j
                 mov     [esp+8Ch+var_79], 0
                 push    3F1A36E2h
                 lea     edx, [esp+90h+var_24]
@@ -214062,7 +214066,7 @@ loc_487C71:                             ; CODE XREF: sub_487B50+279↓j
                 push    edx             ; int
                 mov     ecx, esi
                 mov     byte ptr [esp+0A8h+var_4], 2
-                call    sub_487180
+                call    Nav_RayExit
                 test    eax, eax
                 jz      loc_487DE8
                 jle     loc_487DBB
@@ -214101,7 +214105,7 @@ loc_487C71:                             ; CODE XREF: sub_487B50+279↓j
                 jle     loc_487DBB
                 lea     ebx, [eax+4]
 
-loc_487D2B:                             ; CODE XREF: sub_487B50+24D↓j
+loc_487D2B:                             ; CODE XREF: Nav_CanWalkBetween+24D↓j
                 mov     edi, [ebx]
                 mov     edx, [esi+54h]
                 lea     ecx, [edi+edi*8]
@@ -214141,11 +214145,11 @@ loc_487D2B:                             ; CODE XREF: sub_487B50+24D↓j
                 jmp     short loc_487D8B
 ; ---------------------------------------------------------------------------
 
-loc_487D89:                             ; CODE XREF: sub_487B50+225↑j
+loc_487D89:                             ; CODE XREF: Nav_CanWalkBetween+225↑j
                 fstp    st
 
-loc_487D8B:                             ; CODE XREF: sub_487B50+1F8↑j
-                                        ; sub_487B50+20B↑j ...
+loc_487D8B:                             ; CODE XREF: Nav_CanWalkBetween+1F8↑j
+                                        ; Nav_CanWalkBetween+20B↑j ...
                 mov     eax, dword ptr [esp+8Ch+var_70+4]
                 mov     ecx, [esp+8Ch+var_68+4]
                 inc     eax
@@ -214156,7 +214160,7 @@ loc_487D8B:                             ; CODE XREF: sub_487B50+1F8↑j
                 jmp     short loc_487DB7
 ; ---------------------------------------------------------------------------
 
-loc_487DA1:                             ; CODE XREF: sub_487B50+235↑j
+loc_487DA1:                             ; CODE XREF: Nav_CanWalkBetween+235↑j
                 mov     edx, [esi+54h]
                 lea     ecx, [edi+edi*8]
                 mov     [esp+8Ch+var_74], edi
@@ -214164,17 +214168,17 @@ loc_487DA1:                             ; CODE XREF: sub_487B50+235↑j
                 lea     eax, [edx+ecx*8]
                 mov     [esp+8Ch+var_78], eax
 
-loc_487DB7:                             ; CODE XREF: sub_487B50+24F↑j
+loc_487DB7:                             ; CODE XREF: Nav_CanWalkBetween+24F↑j
                 mov     ebx, [esp+8Ch+var_78]
 
-loc_487DBB:                             ; CODE XREF: sub_487B50+15C↑j
-                                        ; sub_487B50+165↑j ...
+loc_487DBB:                             ; CODE XREF: Nav_CanWalkBetween+15C↑j
+                                        ; Nav_CanWalkBetween+165↑j ...
                 mov     al, [esp+8Ch+var_79]
                 mov     byte ptr [esp+8Ch+var_4], 1
                 test    al, al
                 jnz     loc_487C71
 
-loc_487DCF:                             ; CODE XREF: sub_487B50+2AB↓j
+loc_487DCF:                             ; CODE XREF: Nav_CanWalkBetween+2AB↓j
                 xor     al, al
                 mov     ecx, [esp+8Ch+var_C]
                 mov     large fs:0, ecx
@@ -214186,7 +214190,7 @@ loc_487DCF:                             ; CODE XREF: sub_487B50+2AB↓j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_487DE8:                             ; CODE XREF: sub_487B50+156↑j
+loc_487DE8:                             ; CODE XREF: Nav_CanWalkBetween+156↑j
                 push    0
                 push    0               ; double
                 lea     ecx, [esp+94h+var_54]
@@ -214209,7 +214213,7 @@ loc_487DE8:                             ; CODE XREF: sub_487B50+156↑j
                 pop     ebp
                 retn    8
 ; } // starts at 487B50
-sub_487B50      endp
+Nav_CanWalkBetween endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -214449,8 +214453,9 @@ sub_487E80      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10(start*, region, headroom, step, drop, flag, flag, end*, region, count*, points**, regions**): route, check, smoothing
 
-sub_487FB0      proc near               ; DATA XREF: .rdata:0050DF30↓o
+Nav_PathTo      proc near               ; DATA XREF: .rdata:0050DF30↓o
 
 var_18C         = byte ptr -18Ch
 var_188         = dword ptr -188h
@@ -214507,7 +214512,7 @@ arg_38          = dword ptr  3Ch
                 jmp     loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_487FF2:                             ; CODE XREF: sub_487FB0+29↑j
+loc_487FF2:                             ; CODE XREF: Nav_PathTo+29↑j
                 mov     eax, [esp+19Ch+arg_4]
                 cmp     eax, 0FFFFFFFFh
                 jnz     short loc_488015
@@ -214519,7 +214524,7 @@ loc_487FF2:                             ; CODE XREF: sub_487FB0+29↑j
                 jmp     loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_488015:                             ; CODE XREF: sub_487FB0+4C↑j
+loc_488015:                             ; CODE XREF: Nav_PathTo+4C↑j
                 mov     ecx, [esi+54h]
                 mov     edi, [esp+19Ch+arg_0]
                 lea     eax, [eax+eax*8]
@@ -214527,7 +214532,7 @@ loc_488015:                             ; CODE XREF: sub_487FB0+4C↑j
                 mov     ecx, esi
                 push    ebx
                 push    edi
-                call    sub_486E10
+                call    Nav_PointInRegion
                 mov     ebp, [esp+19Ch+arg_28]
                 test    eax, eax
                 jnz     loc_48818C
@@ -214569,7 +214574,7 @@ loc_488015:                             ; CODE XREF: sub_487FB0+4C↑j
                 fxch    st(2)
                 fxch    st(1)
 
-loc_4880A2:                             ; CODE XREF: sub_487FB0+D8↑j
+loc_4880A2:                             ; CODE XREF: Nav_PathTo+D8↑j
                 fstp    st
                 fxch    st(1)
                 fmul    ds:dbl_50DF88
@@ -214595,7 +214600,7 @@ loc_4880A2:                             ; CODE XREF: sub_487FB0+D8↑j
                 mov     ecx, esi
                 fstp    qword ptr [edi]
                 fstp    qword ptr [edi+10h]
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     loc_488181
                 lea     eax, [esp+19Ch+var_17C]
@@ -214618,7 +214623,7 @@ loc_4880A2:                             ; CODE XREF: sub_487FB0+D8↑j
                 fld     qword ptr [edi+10h]
                 fsub    qword ptr [eax+10h]
                 fstp    qword ptr [edi+10h]
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     short loc_488181
                 mov     ecx, [esp+19Ch+arg_C]
@@ -214644,15 +214649,15 @@ loc_4880A2:                             ; CODE XREF: sub_487FB0+D8↑j
                 jmp     loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_488176:                             ; CODE XREF: sub_487FB0+1AD↑j
+loc_488176:                             ; CODE XREF: Nav_PathTo+1AD↑j
                 mov     eax, dword ptr [esp+19Ch+var_18C]
                 mov     [esp+19Ch+arg_4], eax
 
-loc_488181:                             ; CODE XREF: sub_487FB0+141↑j
-                                        ; sub_487FB0+183↑j
+loc_488181:                             ; CODE XREF: Nav_PathTo+141↑j
+                                        ; Nav_PathTo+183↑j
                 mov     [esp+19Ch+var_4], 0FFFFFFFFh
 
-loc_48818C:                             ; CODE XREF: sub_487FB0+87↑j
+loc_48818C:                             ; CODE XREF: Nav_PathTo+87↑j
                 mov     ebx, [esp+19Ch+arg_2C]
                 mov     edx, [esi+54h]
                 lea     ecx, [ebx+ebx*8]
@@ -214660,7 +214665,7 @@ loc_48818C:                             ; CODE XREF: sub_487FB0+87↑j
                 mov     ecx, esi
                 push    eax
                 push    ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     short loc_488216
                 mov     edx, [esp+19Ch+arg_C]
@@ -214694,7 +214699,7 @@ loc_48818C:                             ; CODE XREF: sub_487FB0+87↑j
                 mov     ecx, esi
                 push    eax
                 push    ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     short loc_488216
                 mov     ecx, g_talkMgr
@@ -214705,8 +214710,8 @@ loc_48818C:                             ; CODE XREF: sub_487FB0+87↑j
                 jmp     loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_488216:                             ; CODE XREF: sub_487FB0+1F7↑j
-                                        ; sub_487FB0+21A↑j ...
+loc_488216:                             ; CODE XREF: Nav_PathTo+1F7↑j
+                                        ; Nav_PathTo+21A↑j ...
                 mov     eax, [esp+19Ch+arg_20]
                 mov     ecx, [esp+19Ch+arg_1C]
                 mov     edx, [esp+19Ch+arg_18]
@@ -214727,12 +214732,12 @@ loc_488216:                             ; CODE XREF: sub_487FB0+1F7↑j
                 push    ecx
                 push    edi
                 mov     ecx, esi
-                call    Nav_RegionLinks_488500
+                call    Nav_BuildRoute
                 test    al, al
                 jnz     loc_4882EF
                 or      ecx, 0FFFFFFFFh
 
-loc_48826B:                             ; CODE XREF: sub_487FB0+2CA↓j
+loc_48826B:                             ; CODE XREF: Nav_PathTo+2CA↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, byte_55D42C[ecx]
@@ -214767,7 +214772,7 @@ loc_48826B:                             ; CODE XREF: sub_487FB0+2CA↓j
                 jmp     loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_4882EF:                             ; CODE XREF: sub_487FB0+2B2↑j
+loc_4882EF:                             ; CODE XREF: Nav_PathTo+2B2↑j
                 mov     edi, [esp+19Ch+arg_24]
                 mov     eax, [esp+19Ch+arg_20]
                 mov     ecx, [esp+19Ch+arg_1C]
@@ -214785,7 +214790,7 @@ loc_4882EF:                             ; CODE XREF: sub_487FB0+2B2↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_488F70
+                call    Nav_CheckPath
                 lea     ecx, [esp+19Ch+var_180]
                 lea     edx, [esp+19Ch+var_184]
                 push    ecx
@@ -214812,7 +214817,7 @@ loc_4882EF:                             ; CODE XREF: sub_487FB0+2B2↑j
                 push    ecx
                 push    edx
                 mov     ecx, esi
-                call    sub_489140
+                call    Nav_SmoothPath
                 test    al, al
                 jz      short loc_4883BA
                 mov     edi, [esp+19Ch+arg_30]
@@ -214826,7 +214831,7 @@ loc_4882EF:                             ; CODE XREF: sub_487FB0+2B2↑j
                 jmp     short loc_4883E2
 ; ---------------------------------------------------------------------------
 
-loc_4883BA:                             ; CODE XREF: sub_487FB0+3E1↑j
+loc_4883BA:                             ; CODE XREF: Nav_PathTo+3E1↑j
                 mov     edi, [esp+19Ch+arg_30]
                 mov     eax, [esi+1008h]
                 lea     ecx, [esi+68h]
@@ -214836,7 +214841,7 @@ loc_4883BA:                             ; CODE XREF: sub_487FB0+3E1↑j
                 mov     [eax], ecx
                 mov     ecx, [esp+19Ch+arg_38]
 
-loc_4883E2:                             ; CODE XREF: sub_487FB0+408↑j
+loc_4883E2:                             ; CODE XREF: Nav_PathTo+408↑j
                 mov     [ecx], edx
                 mov     ecx, edx
                 mov     edx, [eax]
@@ -214844,7 +214849,7 @@ loc_4883E2:                             ; CODE XREF: sub_487FB0+408↑j
                 push    edx
                 push    edi
                 mov     ecx, esi
-                call    sub_488430
+                call    Nav_CopyPath
                 cmp     dword ptr [edi], 1
                 jg      short loc_48840B
                 mov     ecx, g_talkMgr
@@ -214855,11 +214860,11 @@ loc_4883E2:                             ; CODE XREF: sub_487FB0+408↑j
                 jmp     short loc_48840D
 ; ---------------------------------------------------------------------------
 
-loc_48840B:                             ; CODE XREF: sub_487FB0+445↑j
+loc_48840B:                             ; CODE XREF: Nav_PathTo+445↑j
                 mov     al, 1
 
-loc_48840D:                             ; CODE XREF: sub_487FB0+3D↑j
-                                        ; sub_487FB0+60↑j ...
+loc_48840D:                             ; CODE XREF: Nav_PathTo+3D↑j
+                                        ; Nav_PathTo+60↑j ...
                 mov     ecx, [esp+19Ch+var_C]
                 pop     edi
                 pop     esi
@@ -214869,16 +214874,17 @@ loc_48840D:                             ; CODE XREF: sub_487FB0+3D↑j
                 add     esp, 18Ch
                 retn    3Ch ; '<'
 ; } // starts at 487FB0
-sub_487FB0      endp
+Nav_PathTo      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the points to the caller, without repeats
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_488430      proc near               ; CODE XREF: sub_487FB0+43D↑p
+Nav_CopyPath    proc near               ; CODE XREF: Nav_PathTo+43D↑p
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -214904,7 +214910,7 @@ arg_8           = dword ptr  10h
                 mov     [esp+18h+var_8], eax
                 mov     [esp+18h+var_4], ebx
 
-loc_488460:                             ; CODE XREF: sub_488430+BD↓j
+loc_488460:                             ; CODE XREF: Nav_CopyPath+BD↓j
                 fld     qword ptr [ebx-10h]
                 fcomp   qword ptr [ebx]
                 fnstsw  ax
@@ -214919,11 +214925,11 @@ loc_488460:                             ; CODE XREF: sub_488430+BD↓j
                 jmp     short loc_488482
 ; ---------------------------------------------------------------------------
 
-loc_488480:                             ; CODE XREF: sub_488430+3A↑j
-                                        ; sub_488430+47↑j
+loc_488480:                             ; CODE XREF: Nav_CopyPath+3A↑j
+                                        ; Nav_CopyPath+47↑j
                 xor     eax, eax
 
-loc_488482:                             ; CODE XREF: sub_488430+4E↑j
+loc_488482:                             ; CODE XREF: Nav_CopyPath+4E↑j
                 test    al, al
                 jz      short loc_4884D6
                 mov     ecx, g_talkMgr
@@ -214938,7 +214944,7 @@ loc_488482:                             ; CODE XREF: sub_488430+4E↑j
                 mov     ecx, [esp+18h+var_8]
                 lea     eax, [ebx+10h]
 
-loc_4884A6:                             ; CODE XREF: sub_488430+9E↓j
+loc_4884A6:                             ; CODE XREF: Nav_CopyPath+9E↓j
                 mov     ebx, [eax]
                 inc     edx
                 mov     [eax-10h], ebx
@@ -214958,10 +214964,10 @@ loc_4884A6:                             ; CODE XREF: sub_488430+9E↓j
                 jl      short loc_4884A6
                 mov     ebx, [esp+18h+var_4]
 
-loc_4884D4:                             ; CODE XREF: sub_488430+6D↑j
+loc_4884D4:                             ; CODE XREF: Nav_CopyPath+6D↑j
                 dec     dword ptr [esi]
 
-loc_4884D6:                             ; CODE XREF: sub_488430+54↑j
+loc_4884D6:                             ; CODE XREF: Nav_CopyPath+54↑j
                 mov     ecx, [esp+18h+var_8]
                 mov     eax, [esi]
                 inc     edi
@@ -214972,24 +214978,24 @@ loc_4884D6:                             ; CODE XREF: sub_488430+54↑j
                 mov     [esp+18h+var_8], ecx
                 jl      loc_488460
 
-loc_4884F3:                             ; CODE XREF: sub_488430+16↑j
+loc_4884F3:                             ; CODE XREF: Nav_CopyPath+16↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    0Ch
-sub_488430      endp
+Nav_CopyPath    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; walks the region link list
+; path planner: the route through the hub regions
 ; Attributes: bp-based frame fuzzy-sp
 
-Nav_RegionLinks_488500 proc near        ; CODE XREF: sub_487FB0+2AB↑p
+Nav_BuildRoute  proc near               ; CODE XREF: Nav_PathTo+2AB↑p
 
 var_6C          = dword ptr -6Ch
 var_68          = dword ptr -68h
@@ -215089,7 +215095,7 @@ arg_28          = dword ptr  30h
                 retn    2Ch ; ','
 ; ---------------------------------------------------------------------------
 
-loc_4885D6:                             ; CODE XREF: Nav_RegionLinks_488500+78↑j
+loc_4885D6:                             ; CODE XREF: Nav_BuildRoute+78↑j
                 mov     edx, [esi+54h]
                 lea     ecx, [ebx+ebx*8]
                 mov     eax, [edx+ecx*8+40h]
@@ -215105,7 +215111,7 @@ loc_4885D6:                             ; CODE XREF: Nav_RegionLinks_488500+78�
                 jle     short loc_488606
                 mov     ecx, [esi+3Ch]
 
-loc_4885FA:                             ; CODE XREF: Nav_RegionLinks_488500+104↓j
+loc_4885FA:                             ; CODE XREF: Nav_BuildRoute+104↓j
                 cmp     [ecx], ebx
                 jz      short loc_488606
                 inc     eax
@@ -215113,8 +215119,8 @@ loc_4885FA:                             ; CODE XREF: Nav_RegionLinks_488500+104�
                 cmp     eax, edx
                 jl      short loc_4885FA
 
-loc_488606:                             ; CODE XREF: Nav_RegionLinks_488500+F5↑j
-                                        ; Nav_RegionLinks_488500+FC↑j
+loc_488606:                             ; CODE XREF: Nav_BuildRoute+F5↑j
+                                        ; Nav_BuildRoute+FC↑j
                 cmp     eax, edx
                 jnz     short loc_488615
                 mov     edi, 0FFFFFFFEh
@@ -215122,18 +215128,18 @@ loc_488606:                             ; CODE XREF: Nav_RegionLinks_488500+F5�
                 jmp     short loc_488627
 ; ---------------------------------------------------------------------------
 
-loc_488615:                             ; CODE XREF: Nav_RegionLinks_488500+108↑j
+loc_488615:                             ; CODE XREF: Nav_BuildRoute+108↑j
                 mov     [esp+7Ch+var_6C], eax
                 jmp     short loc_488623
 ; ---------------------------------------------------------------------------
 
-loc_48861B:                             ; CODE XREF: Nav_RegionLinks_488500+EC↑j
+loc_48861B:                             ; CODE XREF: Nav_BuildRoute+EC↑j
                 mov     [esp+7Ch+var_6C], 0FFFFFFFEh
 
-loc_488623:                             ; CODE XREF: Nav_RegionLinks_488500+119↑j
+loc_488623:                             ; CODE XREF: Nav_BuildRoute+119↑j
                 mov     edi, [esp+7Ch+var_6C]
 
-loc_488627:                             ; CODE XREF: Nav_RegionLinks_488500+113↑j
+loc_488627:                             ; CODE XREF: Nav_BuildRoute+113↑j
                 cmp     edi, 0FFFFFFFEh
                 jnz     short loc_48867C
                 mov     edx, dword ptr [ebp+arg_20]
@@ -215167,13 +215173,13 @@ loc_488627:                             ; CODE XREF: Nav_RegionLinks_488500+113�
                 push    edx
                 push    eax             ; double
                 mov     ecx, esi
-                call    Nav_RegionLinks_488B30
+                call    Nav_NearestHub
                 mov     edi, eax
                 mov     [esp+7Ch+var_6C], eax
                 cmp     edi, 0FFFFFFFEh
                 jz      loc_488B08
 
-loc_48867C:                             ; CODE XREF: Nav_RegionLinks_488500+12A↑j
+loc_48867C:                             ; CODE XREF: Nav_BuildRoute+12A↑j
                 mov     ecx, [esi+3Ch]
                 mov     eax, [ebp+arg_28]
                 mov     edx, [ecx+edi*4]
@@ -215192,7 +215198,7 @@ loc_48867C:                             ; CODE XREF: Nav_RegionLinks_488500+12A�
                 test    edx, edx
                 jle     short loc_4886BC
 
-loc_4886AA:                             ; CODE XREF: Nav_RegionLinks_488500+1B7↓j
+loc_4886AA:                             ; CODE XREF: Nav_BuildRoute+1B7↓j
                 mov     ebx, [ebp+arg_28]
                 cmp     [ecx], ebx
                 jz      short loc_4886B9
@@ -215201,17 +215207,17 @@ loc_4886AA:                             ; CODE XREF: Nav_RegionLinks_488500+1B7�
                 cmp     eax, edx
                 jl      short loc_4886AA
 
-loc_4886B9:                             ; CODE XREF: Nav_RegionLinks_488500+1AF↑j
+loc_4886B9:                             ; CODE XREF: Nav_BuildRoute+1AF↑j
                 mov     ebx, [ebp+arg_4]
 
-loc_4886BC:                             ; CODE XREF: Nav_RegionLinks_488500+1A8↑j
+loc_4886BC:                             ; CODE XREF: Nav_BuildRoute+1A8↑j
                 cmp     eax, edx
                 jnz     short loc_4886C5
 
-loc_4886C0:                             ; CODE XREF: Nav_RegionLinks_488500+19F↑j
+loc_4886C0:                             ; CODE XREF: Nav_BuildRoute+19F↑j
                 mov     eax, 0FFFFFFFEh
 
-loc_4886C5:                             ; CODE XREF: Nav_RegionLinks_488500+1BE↑j
+loc_4886C5:                             ; CODE XREF: Nav_BuildRoute+1BE↑j
                 cmp     eax, 0FFFFFFFEh
                 mov     [esp+7Ch+var_68], eax
                 jnz     short loc_488721
@@ -215248,12 +215254,12 @@ loc_4886C5:                             ; CODE XREF: Nav_RegionLinks_488500+1BE�
                 push    edx
                 push    eax             ; double
                 mov     ecx, esi
-                call    Nav_RegionLinks_488B30
+                call    Nav_NearestHub
                 cmp     eax, 0FFFFFFFEh
                 mov     [esp+7Ch+var_68], eax
                 jz      loc_488B08
 
-loc_488721:                             ; CODE XREF: Nav_RegionLinks_488500+1CC↑j
+loc_488721:                             ; CODE XREF: Nav_BuildRoute+1CC↑j
                 mov     ecx, [esi+3Ch]
                 mov     edx, [ecx+eax*4]
                 mov     ecx, eax
@@ -215310,7 +215316,7 @@ loc_488721:                             ; CODE XREF: Nav_RegionLinks_488500+1CC�
                 inc     ecx
                 mov     [esi+1008h], ecx
 
-loc_4887E0:                             ; CODE XREF: Nav_RegionLinks_488500+29B↑j
+loc_4887E0:                             ; CODE XREF: Nav_BuildRoute+29B↑j
                 mov     ebx, [esi+38h]
                 mov     [esp+7Ch+var_64], edx
                 imul    eax, ebx
@@ -215328,7 +215334,7 @@ loc_4887E0:                             ; CODE XREF: Nav_RegionLinks_488500+29B�
                 mov     [esp+7Ch+var_54], edi
                 jz      loc_488A5D
 
-loc_48881B:                             ; CODE XREF: Nav_RegionLinks_488500+557↓j
+loc_48881B:                             ; CODE XREF: Nav_BuildRoute+557↓j
                 cmp     edx, 0FFFFFFFFh
                 jz      loc_488B08
                 cmp     edx, 0FFFFFFFEh
@@ -215427,10 +215433,10 @@ loc_48881B:                             ; CODE XREF: Nav_RegionLinks_488500+557�
                 jmp     short loc_48896A
 ; ---------------------------------------------------------------------------
 
-loc_488968:                             ; CODE XREF: Nav_RegionLinks_488500+448↑j
+loc_488968:                             ; CODE XREF: Nav_BuildRoute+448↑j
                 fstp    st
 
-loc_48896A:                             ; CODE XREF: Nav_RegionLinks_488500+466↑j
+loc_48896A:                             ; CODE XREF: Nav_BuildRoute+466↑j
                 lea     eax, [esp+7Ch+var_3C]
                 lea     ecx, [esp+7Ch+var_1C]
                 push    eax             ; int
@@ -215460,8 +215466,8 @@ loc_48896A:                             ; CODE XREF: Nav_RegionLinks_488500+466�
                 mov     [esi+1008h], eax
                 mov     ecx, eax
 
-loc_4889D4:                             ; CODE XREF: Nav_RegionLinks_488500+34D↑j
-                                        ; Nav_RegionLinks_488500+356↑j
+loc_4889D4:                             ; CODE XREF: Nav_BuildRoute+34D↑j
+                                        ; Nav_BuildRoute+356↑j
                 mov     eax, [esp+7Ch+var_60]
                 mov     ebx, [esi+4Ch]
                 shl     eax, 4
@@ -215501,7 +215507,7 @@ loc_4889D4:                             ; CODE XREF: Nav_RegionLinks_488500+34D�
                 cmp     edx, eax
                 jnz     loc_48881B
 
-loc_488A5D:                             ; CODE XREF: Nav_RegionLinks_488500+315↑j
+loc_488A5D:                             ; CODE XREF: Nav_BuildRoute+315↑j
                 mov     edx, [ebp+arg_28]
                 mov     eax, [esp+7Ch+var_50]
                 cmp     edx, eax
@@ -215527,7 +215533,7 @@ loc_488A5D:                             ; CODE XREF: Nav_RegionLinks_488500+315�
                 mov     [esi+1008h], eax
                 mov     ecx, eax
 
-loc_488AAC:                             ; CODE XREF: Nav_RegionLinks_488500+566↑j
+loc_488AAC:                             ; CODE XREF: Nav_BuildRoute+566↑j
                 mov     eax, [ebp+arg_24]
                 shl     ecx, 4
                 mov     edi, [eax]
@@ -215557,8 +215563,8 @@ loc_488AAC:                             ; CODE XREF: Nav_RegionLinks_488500+566�
                 retn    2Ch ; ','
 ; ---------------------------------------------------------------------------
 
-loc_488B08:                             ; CODE XREF: Nav_RegionLinks_488500+176↑j
-                                        ; Nav_RegionLinks_488500+21B↑j ...
+loc_488B08:                             ; CODE XREF: Nav_BuildRoute+176↑j
+                                        ; Nav_BuildRoute+21B↑j ...
                 mov     ecx, [esp+7Ch+var_C]
                 pop     edi
                 pop     esi
@@ -215570,24 +215576,24 @@ loc_488B08:                             ; CODE XREF: Nav_RegionLinks_488500+176�
                 retn    2Ch ; ','
 ; ---------------------------------------------------------------------------
 
-loc_488B1E:                             ; CODE XREF: Nav_RegionLinks_488500+333↑j
+loc_488B1E:                             ; CODE XREF: Nav_BuildRoute+333↑j
                 mov     ecx, g_talkMgr
                 push    offset aMovetoUnoptimi ; "MoveTo unoptimized path length exceeded"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
                 jmp     short loc_488B08
 ; } // starts at 488500
-Nav_RegionLinks_488500 endp
+Nav_BuildRoute  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
-; walks the region link list
+; path planner: the nearest hub that can be walked to or from
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall Nav_RegionLinks_488B30(double, double, double, int, int, int, int, int, int, int, char, double, char, int, char)
-Nav_RegionLinks_488B30 proc near        ; CODE XREF: Nav_RegionLinks_488500+168↑p
-                                        ; Nav_RegionLinks_488500+20F↑p ...
+; int __stdcall Nav_NearestHub(double, double, double, int, int, int, int, int, int, int, char, double, char, int, char)
+Nav_NearestHub  proc near               ; CODE XREF: Nav_BuildRoute+168↑p
+                                        ; Nav_BuildRoute+20F↑p ...
 
 var_54          = dword ptr -54h
 var_50          = qword ptr -50h
@@ -215647,7 +215653,7 @@ arg_48          = byte ptr  50h
                 mov     [esi+10h], eax
                 mov     dword ptr [esi+14h], 416312D0h
 
-loc_488B7E:                             ; CODE XREF: Nav_RegionLinks_488B30+42↑j
+loc_488B7E:                             ; CODE XREF: Nav_NearestHub+42↑j
                 mov     ecx, [ebp+arg_1C]
                 mov     edx, [ebp+arg_20]
                 mov     edi, [esi+54h]
@@ -215667,7 +215673,7 @@ loc_488B7E:                             ; CODE XREF: Nav_RegionLinks_488B30+42�
                 jle     loc_488D78
                 mov     esi, [esi+3Ch]
 
-loc_488BB4:                             ; CODE XREF: Nav_RegionLinks_488B30+92↓j
+loc_488BB4:                             ; CODE XREF: Nav_NearestHub+92↓j
                 cmp     [esi], edx
                 jz      loc_488D78
                 inc     eax
@@ -215684,7 +215690,7 @@ loc_488BB4:                             ; CODE XREF: Nav_RegionLinks_488B30+92�
                 retn    4Ch ; 'L'
 ; ---------------------------------------------------------------------------
 
-loc_488BD8:                             ; CODE XREF: Nav_RegionLinks_488B30+74↑j
+loc_488BD8:                             ; CODE XREF: Nav_NearestHub+74↑j
                 mov     edx, [esi+38h]
                 xor     ecx, ecx
                 cmp     edx, eax
@@ -215697,7 +215703,7 @@ loc_488BD8:                             ; CODE XREF: Nav_RegionLinks_488B30+74�
                 mov     eax, [edx+20h]
                 mov     dword ptr [esp+64h+var_50+4], eax
 
-loc_488C0A:                             ; CODE XREF: Nav_RegionLinks_488B30+23E↓j
+loc_488C0A:                             ; CODE XREF: Nav_NearestHub+23E↓j
                 mov     edx, [esi+3Ch]
                 mov     edi, [edx+ecx*4]
                 mov     eax, [esi+4Ch]
@@ -215757,7 +215763,7 @@ loc_488C0A:                             ; CODE XREF: Nav_RegionLinks_488B30+23E�
                 test    ah, 41h
                 jz      loc_488D58
 
-loc_488CBB:                             ; CODE XREF: Nav_RegionLinks_488B30+175↑j
+loc_488CBB:                             ; CODE XREF: Nav_NearestHub+175↑j
                 mov     al, [ebp+arg_40]
                 test    al, al
                 jz      short loc_488CD8
@@ -215765,18 +215771,18 @@ loc_488CBB:                             ; CODE XREF: Nav_RegionLinks_488B30+175�
                 push    edi
                 push    ecx
                 mov     ecx, esi
-                call    sub_487B50
+                call    Nav_CanWalkBetween
                 test    al, al
                 jz      loc_488D58
                 jmp     short loc_488D40
 ; ---------------------------------------------------------------------------
 
-loc_488CD8:                             ; CODE XREF: Nav_RegionLinks_488B30+190↑j
+loc_488CD8:                             ; CODE XREF: Nav_NearestHub+190↑j
                 mov     edx, [ebp+arg_18]
                 mov     ecx, esi
                 push    edx
                 push    edi
-                call    sub_487B50
+                call    Nav_CanWalkBetween
                 test    al, al
                 jz      short loc_488D58
                 mov     ebx, [ebp+arg_44]
@@ -215797,7 +215803,7 @@ loc_488CD8:                             ; CODE XREF: Nav_RegionLinks_488B30+190�
                 jle     short loc_488D21
                 mov     edx, [esi+3Ch]
 
-loc_488D15:                             ; CODE XREF: Nav_RegionLinks_488B30+1EF↓j
+loc_488D15:                             ; CODE XREF: Nav_NearestHub+1EF↓j
                 cmp     [edx], edi
                 jz      short loc_488D21
                 inc     eax
@@ -215805,15 +215811,15 @@ loc_488D15:                             ; CODE XREF: Nav_RegionLinks_488B30+1EF�
                 cmp     eax, ecx
                 jl      short loc_488D15
 
-loc_488D21:                             ; CODE XREF: Nav_RegionLinks_488B30+1E0↑j
-                                        ; Nav_RegionLinks_488B30+1E7↑j
+loc_488D21:                             ; CODE XREF: Nav_NearestHub+1E0↑j
+                                        ; Nav_NearestHub+1E7↑j
                 cmp     eax, ecx
                 jnz     short loc_488D2A
 
-loc_488D25:                             ; CODE XREF: Nav_RegionLinks_488B30+1D7↑j
+loc_488D25:                             ; CODE XREF: Nav_NearestHub+1D7↑j
                 mov     eax, 0FFFFFFFEh
 
-loc_488D2A:                             ; CODE XREF: Nav_RegionLinks_488B30+1F3↑j
+loc_488D2A:                             ; CODE XREF: Nav_NearestHub+1F3↑j
                 imul    eax, [esi+38h]
                 mov     ecx, [esi+40h]
                 add     eax, ebx
@@ -215823,8 +215829,8 @@ loc_488D2A:                             ; CODE XREF: Nav_RegionLinks_488B30+1F3�
                 cmp     eax, 0FFFFFFFEh
                 jz      short loc_488D58
 
-loc_488D40:                             ; CODE XREF: Nav_RegionLinks_488B30+1A6↑j
-                                        ; Nav_RegionLinks_488B30+1BE↑j
+loc_488D40:                             ; CODE XREF: Nav_NearestHub+1A6↑j
+                                        ; Nav_NearestHub+1BE↑j
                 mov     edx, [esp+64h+var_54]
                 mov     eax, dword ptr [esp+64h+var_40]
                 mov     ecx, dword ptr [esp+64h+var_40+4]
@@ -215832,8 +215838,8 @@ loc_488D40:                             ; CODE XREF: Nav_RegionLinks_488B30+1A6�
                 mov     dword ptr [esp+64h+var_48], eax
                 mov     dword ptr [esp+64h+var_48+4], ecx
 
-loc_488D58:                             ; CODE XREF: Nav_RegionLinks_488B30+16A↑j
-                                        ; Nav_RegionLinks_488B30+185↑j ...
+loc_488D58:                             ; CODE XREF: Nav_NearestHub+16A↑j
+                                        ; Nav_NearestHub+185↑j ...
                 mov     ecx, [esp+64h+var_54]
                 mov     eax, [esi+38h]
                 inc     ecx
@@ -215842,11 +215848,11 @@ loc_488D58:                             ; CODE XREF: Nav_RegionLinks_488B30+16A�
                 mov     [esp+64h+var_54], ecx
                 jl      loc_488C0A
 
-loc_488D74:                             ; CODE XREF: Nav_RegionLinks_488B30+CB↑j
+loc_488D74:                             ; CODE XREF: Nav_NearestHub+CB↑j
                 mov     eax, dword ptr [esp+64h+var_50]
 
-loc_488D78:                             ; CODE XREF: Nav_RegionLinks_488B30+7B↑j
-                                        ; Nav_RegionLinks_488B30+86↑j
+loc_488D78:                             ; CODE XREF: Nav_NearestHub+7B↑j
+                                        ; Nav_NearestHub+86↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -215856,7 +215862,7 @@ loc_488D78:                             ; CODE XREF: Nav_RegionLinks_488B30+7B�
                 pop     ebp
                 retn    4Ch ; 'L'
 ; } // starts at 488B30
-Nav_RegionLinks_488B30 endp
+Nav_NearestHub  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -215979,7 +215985,7 @@ loc_488DF0:                             ; CODE XREF: sub_488D90+59↑j
                 push    edx
                 push    eax             ; double
                 mov     ecx, esi
-                call    Nav_RegionLinks_488B30
+                call    Nav_NearestHub
                 cmp     eax, 0FFFFFFFEh
                 mov     dword ptr [esp+4Ch+var_40], eax
                 jnz     short loc_488E5F
@@ -216099,9 +216105,10 @@ sub_488D90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; ends the route at the first leg that cannot be walked straight
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_488F70      proc near               ; CODE XREF: sub_487FB0+381↑p
+Nav_CheckPath   proc near               ; CODE XREF: Nav_PathTo+381↑p
 
 var_74          = dword ptr -74h
 var_70          = dword ptr -70h
@@ -216164,11 +216171,11 @@ arg_1C          = dword ptr  24h
                 jmp     short loc_488FD6
 ; ---------------------------------------------------------------------------
 
-loc_488FCE:                             ; CODE XREF: sub_488F70+155↓j
+loc_488FCE:                             ; CODE XREF: Nav_CheckPath+155↓j
                 mov     eax, dword ptr [esp+84h+var_64]
                 mov     ecx, dword ptr [esp+84h+var_64+4]
 
-loc_488FD6:                             ; CODE XREF: sub_488F70+5C↑j
+loc_488FD6:                             ; CODE XREF: Nav_CheckPath+5C↑j
                 mov     edx, [edi]
                 mov     edi, [edi+4]
                 mov     [esp+84h+var_3C], edx
@@ -216260,7 +216267,7 @@ loc_488FD6:                             ; CODE XREF: sub_488F70+5C↑j
                 retn    20h ; ' '
 ; ---------------------------------------------------------------------------
 
-loc_4890DF:                             ; CODE XREF: sub_488F70+13B↑j
+loc_4890DF:                             ; CODE XREF: Nav_CheckPath+13B↑j
                 mov     eax, [esp+84h+var_74]
                 push    offset aPathtoCutShort ; "PathTo cut short!\n"
                 fld     [esp+88h+var_24]
@@ -216279,7 +216286,7 @@ loc_4890DF:                             ; CODE XREF: sub_488F70+13B↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
 
-loc_48911F:                             ; CODE XREF: sub_488F70+34↑j
+loc_48911F:                             ; CODE XREF: Nav_CheckPath+34↑j
                 mov     ecx, [esp+84h+var_C]
                 pop     edi
                 pop     esi
@@ -216289,16 +216296,17 @@ loc_48911F:                             ; CODE XREF: sub_488F70+34↑j
                 pop     ebp
                 retn    20h ; ' '
 ; } // starts at 488F70
-sub_488F70      endp
+Nav_CheckPath   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; cuts corners: a walker stepping along the path looks for the farthest part it can walk to
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_489140      proc near               ; CODE XREF: sub_487FB0+3DA↑p
+Nav_SmoothPath  proc near               ; CODE XREF: Nav_PathTo+3DA↑p
 
 var_1A4         = dword ptr -1A4h
 var_1A0         = qword ptr -1A0h
@@ -216403,10 +216411,10 @@ arg_34          = dword ptr  3Ch
                 jmp     short loc_4891BA
 ; ---------------------------------------------------------------------------
 
-loc_4891B8:                             ; CODE XREF: sub_489140+5A↑j
+loc_4891B8:                             ; CODE XREF: Nav_SmoothPath+5A↑j
                 xor     eax, eax
 
-loc_4891BA:                             ; CODE XREF: sub_489140+76↑j
+loc_4891BA:                             ; CODE XREF: Nav_SmoothPath+76↑j
                 mov     esi, [ebp+arg_30]
                 mov     edi, [ebp+arg_2C]
                 mov     [esp+1B4h+var_4], 0FFFFFFFFh
@@ -216418,7 +216426,7 @@ loc_4891BA:                             ; CODE XREF: sub_489140+76↑j
                 test    eax, eax
                 jle     loc_489296
 
-loc_4891F1:                             ; CODE XREF: sub_489140+150↓j
+loc_4891F1:                             ; CODE XREF: Nav_SmoothPath+150↓j
                 mov     eax, [edi]
                 mov     ecx, [esi]
                 shl     eax, 4
@@ -216464,7 +216472,7 @@ loc_4891F1:                             ; CODE XREF: sub_489140+150↓j
                 fadd    [esp+1B4h+var_178]
                 fstp    [esp+1B4h+var_178]
 
-loc_489281:                             ; CODE XREF: sub_489140+D9↑j
+loc_489281:                             ; CODE XREF: Nav_SmoothPath+D9↑j
                 mov     edx, [edi]
                 inc     edx
                 mov     [edi], edx
@@ -216473,7 +216481,7 @@ loc_489281:                             ; CODE XREF: sub_489140+D9↑j
                 cmp     eax, ecx
                 jl      loc_4891F1
 
-loc_489296:                             ; CODE XREF: sub_489140+AB↑j
+loc_489296:                             ; CODE XREF: Nav_SmoothPath+AB↑j
                 mov     eax, dword ptr [esp+1B4h+var_1A0]
                 lea     ecx, ds:0[eax*4]
                 push    ecx
@@ -216486,7 +216494,7 @@ loc_489296:                             ; CODE XREF: sub_489140+AB↑j
                 test    eax, eax
                 jle     short loc_4892E1
 
-loc_4892BF:                             ; CODE XREF: sub_489140+19F↓j
+loc_4892BF:                             ; CODE XREF: Nav_SmoothPath+19F↓j
                 mov     ecx, [ebp+arg_34]
                 mov     eax, [edi]
                 mov     edx, [ecx]
@@ -216500,7 +216508,7 @@ loc_4892BF:                             ; CODE XREF: sub_489140+19F↓j
                 cmp     eax, ecx
                 jl      short loc_4892BF
 
-loc_4892E1:                             ; CODE XREF: sub_489140+17D↑j
+loc_4892E1:                             ; CODE XREF: Nav_SmoothPath+17D↑j
                 mov     al, [ebx+44h]
                 test    al, al
                 jz      loc_48A01E
@@ -216511,7 +216519,7 @@ loc_4892E1:                             ; CODE XREF: sub_489140+17D↑j
                 fstp    st
                 fld     ds:dbl_50DFA0
 
-loc_489309:                             ; CODE XREF: sub_489140+1BF↑j
+loc_489309:                             ; CODE XREF: Nav_SmoothPath+1BF↑j
                 fld     [esp+1B4h+var_178]
                 fcomp   ds:dbl_50DFA8
                 fnstsw  ax
@@ -216520,7 +216528,7 @@ loc_489309:                             ; CODE XREF: sub_489140+1BF↑j
                 fstp    st
                 fld     ds:dbl_50DFB0
 
-loc_489322:                             ; CODE XREF: sub_489140+1D8↑j
+loc_489322:                             ; CODE XREF: Nav_SmoothPath+1D8↑j
                 fld     [esp+1B4h+var_178]
                 fmul    ds:dbl_50DFB8
                 fst     [esp+1B4h+var_178]
@@ -216531,7 +216539,7 @@ loc_489322:                             ; CODE XREF: sub_489140+1D8↑j
                 mov     dword ptr [esp+1B4h+var_178], 0
                 mov     dword ptr [esp+1B4h+var_178+4], 40000000h
 
-loc_48934D:                             ; CODE XREF: sub_489140+1FB↑j
+loc_48934D:                             ; CODE XREF: Nav_SmoothPath+1FB↑j
                 fld     [esp+1B4h+var_178]
                 fcomp   st(1)
                 fnstsw  ax
@@ -216541,10 +216549,10 @@ loc_48934D:                             ; CODE XREF: sub_489140+1FB↑j
                 jmp     short loc_489362
 ; ---------------------------------------------------------------------------
 
-loc_489360:                             ; CODE XREF: sub_489140+218↑j
+loc_489360:                             ; CODE XREF: Nav_SmoothPath+218↑j
                 fstp    st
 
-loc_489362:                             ; CODE XREF: sub_489140+21E↑j
+loc_489362:                             ; CODE XREF: Nav_SmoothPath+21E↑j
                 mov     dword ptr [esp+1B4h+var_198+4], 0
                 mov     eax, [esi]
                 mov     [esp+1B4h+var_4], 2
@@ -216594,7 +216602,7 @@ loc_489362:                             ; CODE XREF: sub_489140+21E↑j
                 mov     byte ptr [esp+1B4h+var_1A4+2], 0
                 jle     loc_48A01E
 
-loc_48940A:                             ; CODE XREF: sub_489140+ED8↓j
+loc_48940A:                             ; CODE XREF: Nav_SmoothPath+ED8↓j
                 mov     edx, dword ptr [esp+1B4h+var_198+4]
                 mov     ecx, eax
                 mov     dword ptr [esp+1B4h+var_1A0+4], ecx
@@ -216613,7 +216621,7 @@ loc_48940A:                             ; CODE XREF: sub_489140+ED8↓j
                 mov     dword ptr [esp+1B4h+var_190], ecx
                 mov     dword ptr [esp+1B4h+var_198], eax
 
-loc_489443:                             ; CODE XREF: sub_489140+B87↓j
+loc_489443:                             ; CODE XREF: Nav_SmoothPath+B87↓j
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 mov     ecx, [esi]
                 fld     ds:dbl_50DF58
@@ -216685,7 +216693,7 @@ loc_489443:                             ; CODE XREF: sub_489140+B87↓j
                 fxch    st(2)
                 fxch    st(1)
 
-loc_48953C:                             ; CODE XREF: sub_489140+3DE↑j
+loc_48953C:                             ; CODE XREF: Nav_SmoothPath+3DE↑j
                 fstp    st
                 fxch    st(2)
                 fmul    [esp+1B4h+var_178]
@@ -216713,7 +216721,7 @@ loc_48953C:                             ; CODE XREF: sub_489140+3DE↑j
                 fstp    qword ptr [esp+1B4h+var_108]
                 mov     dword ptr [esp+1B4h+var_188], 1
 
-loc_4895B4:                             ; CODE XREF: sub_489140+682↓j
+loc_4895B4:                             ; CODE XREF: Nav_SmoothPath+682↓j
                 lea     ecx, [esp+1B4h+var_6C]
                 push    0
                 lea     edx, [esp+1B8h+var_8C+4]
@@ -216790,7 +216798,7 @@ loc_4895B4:                             ; CODE XREF: sub_489140+682↓j
                 fxch    st(3)
                 fstp    [esp+1B4h+var_E0]
 
-loc_4896AB:                             ; CODE XREF: sub_489140+547↑j
+loc_4896AB:                             ; CODE XREF: Nav_SmoothPath+547↑j
                 fstp    st
                 fild    dword ptr [esp+1B4h+var_188]
                 lea     ecx, [esp+1B4h+var_E8]
@@ -216868,7 +216876,7 @@ loc_4896AB:                             ; CODE XREF: sub_489140+547↑j
                 jmp     loc_4895B4
 ; ---------------------------------------------------------------------------
 
-loc_4897C7:                             ; CODE XREF: sub_489140+4C9↑j
+loc_4897C7:                             ; CODE XREF: Nav_SmoothPath+4C9↑j
                 mov     al, byte ptr [esp+1B4h+var_1A4+3]
                 test    al, al
                 jz      loc_4899A4
@@ -216910,7 +216918,7 @@ loc_4897C7:                             ; CODE XREF: sub_489140+4C9↑j
                 mov     dword ptr [esp+1B4h+var_1A0], eax
                 shl     edx, 4
 
-loc_489852:                             ; CODE XREF: sub_489140+761↓j
+loc_489852:                             ; CODE XREF: Nav_SmoothPath+761↓j
                 mov     eax, [esi]
                 add     ecx, 10h
                 add     edx, 10h
@@ -216938,7 +216946,7 @@ loc_489852:                             ; CODE XREF: sub_489140+761↓j
                 jl      short loc_489852
                 mov     ebx, [esp+68h]
 
-loc_4898A7:                             ; CODE XREF: sub_489140+6EF↑j
+loc_4898A7:                             ; CODE XREF: Nav_SmoothPath+6EF↑j
                 mov     ecx, dword ptr [esp+1B4h+var_198+4]
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 sub     ecx, eax
@@ -216952,13 +216960,13 @@ loc_4898A7:                             ; CODE XREF: sub_489140+6EF↑j
                 jz      short loc_4898C7
                 mov     byte ptr [esp+1B4h+var_1A4+2], 1
 
-loc_4898C7:                             ; CODE XREF: sub_489140+6AA↑j
-                                        ; sub_489140+780↑j
+loc_4898C7:                             ; CODE XREF: Nav_SmoothPath+6AA↑j
+                                        ; Nav_SmoothPath+780↑j
                 mov     al, byte ptr [esp+1B4h+var_1A4+1]
                 test    al, al
                 jnz     loc_489C8E
 
-loc_4898D3:                             ; CODE XREF: sub_489140+699↑j
+loc_4898D3:                             ; CODE XREF: Nav_SmoothPath+699↑j
                 mov     edx, [esi]
                 mov     eax, dword ptr [esp+1B4h+var_190]
                 fld     qword ptr [esp+1B4h+var_118]
@@ -216985,7 +216993,7 @@ loc_4898D3:                             ; CODE XREF: sub_489140+699↑j
                 mov     dword ptr [esp+1B4h+var_188+4], edx
                 lea     edx, [eax+10h]
 
-loc_48992D:                             ; CODE XREF: sub_489140+83C↓j
+loc_48992D:                             ; CODE XREF: Nav_SmoothPath+83C↓j
                 mov     eax, [esi]
                 add     ecx, 10h
                 add     edx, 10h
@@ -217013,7 +217021,7 @@ loc_48992D:                             ; CODE XREF: sub_489140+83C↓j
                 jl      short loc_48992D
                 mov     ebx, [esp+68h]
 
-loc_489982:                             ; CODE XREF: sub_489140+7D9↑j
+loc_489982:                             ; CODE XREF: Nav_SmoothPath+7D9↑j
                 mov     ecx, dword ptr [esp+1B4h+var_198+4]
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 sub     ecx, eax
@@ -217021,14 +217029,14 @@ loc_489982:                             ; CODE XREF: sub_489140+7D9↑j
                 add     ecx, 2
                 add     [eax], ecx
 
-loc_489994:                             ; CODE XREF: sub_489140+7CA↑j
+loc_489994:                             ; CODE XREF: Nav_SmoothPath+7CA↑j
                 mov     al, [ebx+60h]
                 test    al, al
                 jz      loc_489C8E
                 jmp     loc_489C89
 ; ---------------------------------------------------------------------------
 
-loc_4899A4:                             ; CODE XREF: sub_489140+68D↑j
+loc_4899A4:                             ; CODE XREF: Nav_SmoothPath+68D↑j
                 mov     edx, dword ptr [esp+1B4h+var_180]
                 mov     ecx, dword ptr [esp+1B4h+var_1A0+4]
                 lea     eax, [edx+1]
@@ -217061,7 +217069,7 @@ loc_4899A4:                             ; CODE XREF: sub_489140+68D↑j
                 mov     dword ptr [esp+1B4h+var_188], edx
                 lea     edx, [eax+10h]
 
-loc_489A0F:                             ; CODE XREF: sub_489140+91E↓j
+loc_489A0F:                             ; CODE XREF: Nav_SmoothPath+91E↓j
                 mov     eax, [esi]
                 add     ecx, 10h
                 add     edx, 10h
@@ -217089,7 +217097,7 @@ loc_489A0F:                             ; CODE XREF: sub_489140+91E↓j
                 jl      short loc_489A0F
                 mov     ebx, [esp+68h]
 
-loc_489A64:                             ; CODE XREF: sub_489140+8B7↑j
+loc_489A64:                             ; CODE XREF: Nav_SmoothPath+8B7↑j
                 mov     ecx, dword ptr [esp+1B4h+var_198+4]
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 sub     ecx, eax
@@ -217103,7 +217111,7 @@ loc_489A64:                             ; CODE XREF: sub_489140+8B7↑j
                 test    al, al
                 jnz     loc_489B1E
 
-loc_489A8A:                             ; CODE XREF: sub_489140+8A4↑j
+loc_489A8A:                             ; CODE XREF: Nav_SmoothPath+8A4↑j
                 mov     edx, [ebp+arg_2C]
                 mov     edi, dword ptr [esp+1B4h+var_1A0+4]
                 mov     dword ptr [esp+1B4h+var_1A0], edi
@@ -217116,7 +217124,7 @@ loc_489A8A:                             ; CODE XREF: sub_489140+8A4↑j
                 mov     dword ptr [esp+1B4h+var_188+4], eax
                 add     edx, 20h ; ' '
 
-loc_489AAF:                             ; CODE XREF: sub_489140+9BE↓j
+loc_489AAF:                             ; CODE XREF: Nav_SmoothPath+9BE↓j
                 mov     eax, [esi]
                 add     ecx, 10h
                 add     edx, 10h
@@ -217144,7 +217152,7 @@ loc_489AAF:                             ; CODE XREF: sub_489140+9BE↓j
                 jl      short loc_489AAF
                 mov     ebx, [esp+68h]
 
-loc_489B04:                             ; CODE XREF: sub_489140+957↑j
+loc_489B04:                             ; CODE XREF: Nav_SmoothPath+957↑j
                 mov     ecx, dword ptr [esp+1B4h+var_198+4]
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 sub     ecx, eax
@@ -217155,7 +217163,7 @@ loc_489B04:                             ; CODE XREF: sub_489140+957↑j
                 mov     [eax], edx
                 mov     edx, dword ptr [esp+1B4h+var_190]
 
-loc_489B1E:                             ; CODE XREF: sub_489140+944↑j
+loc_489B1E:                             ; CODE XREF: Nav_SmoothPath+944↑j
                 mov     eax, [esi]
                 mov     edi, dword ptr [esp+1B4h+var_198]
                 fld     qword ptr [esp+1B4h+var_118]
@@ -217170,10 +217178,10 @@ loc_489B1E:                             ; CODE XREF: sub_489140+944↑j
                 jmp     short loc_489B4F
 ; ---------------------------------------------------------------------------
 
-loc_489B4B:                             ; CODE XREF: sub_489140+871↑j
+loc_489B4B:                             ; CODE XREF: Nav_SmoothPath+871↑j
                 mov     edx, dword ptr [esp+1B4h+var_190]
 
-loc_489B4F:                             ; CODE XREF: sub_489140+A09↑j
+loc_489B4F:                             ; CODE XREF: Nav_SmoothPath+A09↑j
                 mov     ecx, dword ptr [esp+1B4h+var_180]
                 lea     eax, [ecx+1]
                 mov     ecx, dword ptr [esp+1B4h+var_1A0+4]
@@ -217196,7 +217204,7 @@ loc_489B4F:                             ; CODE XREF: sub_489140+A09↑j
                 jmp     loc_489C3B
 ; ---------------------------------------------------------------------------
 
-loc_489B92:                             ; CODE XREF: sub_489140+A28↑j
+loc_489B92:                             ; CODE XREF: Nav_SmoothPath+A28↑j
                 mov     ecx, [esi]
                 mov     edi, dword ptr [esp+1B4h+var_198]
                 fld     [esp+1B4h+var_168+4]
@@ -217217,7 +217225,7 @@ loc_489B92:                             ; CODE XREF: sub_489140+A28↑j
                 shl     eax, 4
                 mov     dword ptr [esp+1B4h+var_1A0], eax
 
-loc_489BCB:                             ; CODE XREF: sub_489140+AC6↓j
+loc_489BCB:                             ; CODE XREF: Nav_SmoothPath+AC6↓j
                 mov     edi, [esi]
                 add     eax, edi
                 mov     edi, [eax-10h]
@@ -217242,7 +217250,7 @@ loc_489BCB:                             ; CODE XREF: sub_489140+AC6↓j
                 jg      short loc_489BCB
                 mov     eax, [ebp+arg_2C]
 
-loc_489C0B:                             ; CODE XREF: sub_489140+A80↑j
+loc_489C0B:                             ; CODE XREF: Nav_SmoothPath+A80↑j
                 mov     ecx, [eax]
                 mov     edi, dword ptr [esp+1B4h+var_198]
                 fld     qword ptr [esp+1B4h+var_118]
@@ -217258,8 +217266,8 @@ loc_489C0B:                             ; CODE XREF: sub_489140+A80↑j
                 mov     ecx, dword ptr [esp+1B4h+var_180+4]
                 mov     [eax+edi+4], ecx
 
-loc_489C3B:                             ; CODE XREF: sub_489140+A1C↑j
-                                        ; sub_489140+A4D↑j
+loc_489C3B:                             ; CODE XREF: Nav_SmoothPath+A1C↑j
+                                        ; Nav_SmoothPath+A4D↑j
                 mov     eax, dword ptr [esp+1B4h+var_198]
                 mov     ecx, dword ptr [esp+1B4h+var_198+4]
                 add     eax, 4
@@ -217285,11 +217293,11 @@ loc_489C3B:                             ; CODE XREF: sub_489140+A1C↑j
                 mov     [esp+1B4h+var_158], edx
                 jz      short loc_489C8E
 
-loc_489C89:                             ; CODE XREF: sub_489140+85F↑j
+loc_489C89:                             ; CODE XREF: Nav_SmoothPath+85F↑j
                 mov     byte ptr [esp+1B4h+var_1A4+2], 1
 
-loc_489C8E:                             ; CODE XREF: sub_489140+78D↑j
-                                        ; sub_489140+859↑j ...
+loc_489C8E:                             ; CODE XREF: Nav_SmoothPath+78D↑j
+                                        ; Nav_SmoothPath+859↑j ...
                 mov     ecx, [esi]
                 mov     eax, dword ptr [esp+1B4h+var_190]
                 mov     edi, dword ptr [esp+1B4h+var_168]
@@ -217299,8 +217307,8 @@ loc_489C8E:                             ; CODE XREF: sub_489140+78D↑j
                 fld     qword ptr [eax+ecx+8]
                 fstp    [esp+1B4h+var_140]
 
-loc_489CAF:                             ; CODE XREF: sub_489140+4DE↑j
-                                        ; sub_489140+625↑j
+loc_489CAF:                             ; CODE XREF: Nav_SmoothPath+4DE↑j
+                                        ; Nav_SmoothPath+625↑j
                 mov     eax, dword ptr [esp+1B4h+var_1A0+4]
                 mov     ecx, dword ptr [esp+1B4h+var_180]
                 dec     eax
@@ -217310,7 +217318,7 @@ loc_489CAF:                             ; CODE XREF: sub_489140+4DE↑j
                 mov     dword ptr [esp+1B4h+var_1A0+4], eax
                 jg      loc_489443
 
-loc_489CCD:                             ; CODE XREF: sub_489140+2D9↑j
+loc_489CCD:                             ; CODE XREF: Nav_SmoothPath+2D9↑j
                 mov     edx, [ebp+arg_2C]
                 mov     ecx, [ebx+1008h]
                 mov     eax, [edx]
@@ -217354,7 +217362,7 @@ loc_489CCD:                             ; CODE XREF: sub_489140+2D9↑j
                 jmp     loc_48A010
 ; ---------------------------------------------------------------------------
 
-loc_489D63:                             ; CODE XREF: sub_489140+BB9↑j
+loc_489D63:                             ; CODE XREF: Nav_SmoothPath+BB9↑j
                 mov     byte ptr [esp+1B4h+var_1A4+3], 0
                 fld     [esp+1B4h+var_140]
                 fld     [esp+1B4h+var_148]
@@ -217390,7 +217398,7 @@ loc_489D63:                             ; CODE XREF: sub_489140+BB9↑j
                 fstp    [esp+1B4h+var_100]
                 fstp    [esp+1B4h+var_F8]
 
-loc_489DFB:                             ; CODE XREF: sub_489140+C82↑j
+loc_489DFB:                             ; CODE XREF: Nav_SmoothPath+C82↑j
                 mov     edx, dword ptr [esp+1B4h+var_178+4]
                 mov     eax, dword ptr [esp+1B4h+var_178]
                 push    edx
@@ -217467,7 +217475,7 @@ loc_489DFB:                             ; CODE XREF: sub_489140+C82↑j
                 jmp     loc_489FC6
 ; ---------------------------------------------------------------------------
 
-loc_489F3B:                             ; CODE XREF: sub_489140+D69↑j
+loc_489F3B:                             ; CODE XREF: Nav_SmoothPath+D69↑j
                 mov     ecx, dword ptr [esp+1B4h+var_190+4]
                 lea     eax, [esp+1B4h+var_130]
                 push    eax
@@ -217516,7 +217524,7 @@ loc_489F3B:                             ; CODE XREF: sub_489140+D69↑j
                 call    [esp+1BCh+var_16C]
                 fstp    [esp+1B4h+var_120]
 
-loc_489FC6:                             ; CODE XREF: sub_489140+DF6↑j
+loc_489FC6:                             ; CODE XREF: Nav_SmoothPath+DF6↑j
                 mov     edx, dword ptr [esp+1B4h+var_130]
                 mov     eax, dword ptr [esp+1B4h+var_130+4]
                 mov     ecx, dword ptr [esp+1B4h+var_128]
@@ -217531,15 +217539,15 @@ loc_489FC6:                             ; CODE XREF: sub_489140+DF6↑j
                 mov     dword ptr [esp+1B4h+var_154+4], ecx
                 mov     byte ptr [esp+1B4h+var_4], 3
 
-loc_48A010:                             ; CODE XREF: sub_489140+C1E↑j
+loc_48A010:                             ; CODE XREF: Nav_SmoothPath+C1E↑j
                 mov     edx, [ebp+arg_2C]
                 mov     eax, [edx]
                 dec     eax
                 cmp     edi, eax
                 jl      loc_48940A
 
-loc_48A01E:                             ; CODE XREF: sub_489140+1A6↑j
-                                        ; sub_489140+2C4↑j ...
+loc_48A01E:                             ; CODE XREF: Nav_SmoothPath+1A6↑j
+                                        ; Nav_SmoothPath+2C4↑j ...
                 mov     al, 1
                 mov     ecx, dword ptr [esp+1B4h+var_C]
                 mov     large fs:0, ecx
@@ -217551,7 +217559,7 @@ loc_48A01E:                             ; CODE XREF: sub_489140+1A6↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-loc_48A037:                             ; CODE XREF: sub_489140+B9E↑j
+loc_48A037:                             ; CODE XREF: Nav_SmoothPath+B9E↑j
                 mov     ecx, g_talkMgr
                 push    offset aMovetoOptimize ; "MoveTo optimized path length exceeded!"...
                 mov     eax, [ecx]
@@ -217570,7 +217578,7 @@ loc_48A037:                             ; CODE XREF: sub_489140+B9E↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_48A06A:                             ; CODE XREF: sub_489140+F0B↑j
+loc_48A06A:                             ; CODE XREF: Nav_SmoothPath+F0B↑j
                 mov     edx, [ebp+arg_34]
                 mov     eax, [edx]
                 push    eax
@@ -217586,16 +217594,17 @@ loc_48A06A:                             ; CODE XREF: sub_489140+F0B↑j
                 pop     ebp
                 retn    38h ; '8'
 ; } // starts at 489140
-sub_489140      endp
+Nav_SmoothPath  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x2C
 
-; int __stdcall sub_48A0A0(int, int, double, double, double, char, char, int, int, int, char)
-sub_48A0A0      proc near               ; DATA XREF: .rdata:0050DF4C↓o
+; int __stdcall Nav_StraightPathTo(int, int, double, double, double, char, char, int, int, int, char)
+Nav_StraightPathTo proc near            ; DATA XREF: .rdata:0050DF4C↓o
 
 var_58          = dword ptr -58h
 var_54          = dword ptr -54h
@@ -217660,7 +217669,7 @@ arg_34          = byte ptr  38h
                 jnz     short loc_48A10F
                 mov     byte ptr [esp+68h+arg_0], 0
 
-loc_48A10F:                             ; CODE XREF: sub_48A0A0+68↑j
+loc_48A10F:                             ; CODE XREF: Nav_StraightPathTo+68↑j
                 mov     edx, [ebx+28h]
                 mov     eax, [ebx+2Ch]
                 push    ebx
@@ -217668,7 +217677,7 @@ loc_48A10F:                             ; CODE XREF: sub_48A0A0+68↑j
                 mov     ecx, edi
                 mov     [esp+70h+var_4C], edx
                 mov     [esp+70h+var_48], eax
-                call    sub_486E10
+                call    Nav_PointInRegion
                 mov     ebp, [esp+68h+arg_28]
                 test    eax, eax
                 jnz     loc_48A276
@@ -217710,7 +217719,7 @@ loc_48A10F:                             ; CODE XREF: sub_48A0A0+68↑j
                 fxch    st(2)
                 fxch    st(1)
 
-loc_48A197:                             ; CODE XREF: sub_48A0A0+DD↑j
+loc_48A197:                             ; CODE XREF: Nav_StraightPathTo+DD↑j
                 fstp    st
                 fmul    ds:dbl_50DF88
                 fxch    st(1)
@@ -217733,7 +217742,7 @@ loc_48A197:                             ; CODE XREF: sub_48A0A0+DD↑j
                 fstp    qword ptr [esi+8]
                 mov     ecx, edi
                 fstp    qword ptr [esi+10h]
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     loc_48A26E
                 lea     edx, [esp+68h+var_3C]
@@ -217756,7 +217765,7 @@ loc_48A197:                             ; CODE XREF: sub_48A0A0+DD↑j
                 fld     qword ptr [esi+10h]
                 fsub    qword ptr [eax+10h]
                 fstp    qword ptr [esi+10h]
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jnz     short loc_48A26E
                 mov     ecx, dword ptr [esp+68h+arg_8+4]
@@ -217782,22 +217791,22 @@ loc_48A197:                             ; CODE XREF: sub_48A0A0+DD↑j
                 jmp     def_48A3C1      ; jumptable 0048A3C1 default case
 ; ---------------------------------------------------------------------------
 
-loc_48A25C:                             ; CODE XREF: sub_48A0A0+1A5↑j
+loc_48A25C:                             ; CODE XREF: Nav_StraightPathTo+1A5↑j
                 mov     eax, [esp+68h+arg_28]
                 mov     [ebx], eax
                 mov     ecx, [edi+54h]
                 lea     eax, [eax+eax*8]
                 lea     ebx, [ecx+eax*8]
 
-loc_48A26E:                             ; CODE XREF: sub_48A0A0+13E↑j
-                                        ; sub_48A0A0+17F↑j
+loc_48A26E:                             ; CODE XREF: Nav_StraightPathTo+13E↑j
+                                        ; Nav_StraightPathTo+17F↑j
                 mov     [esp+68h+var_4], 0FFFFFFFFh
 
-loc_48A276:                             ; CODE XREF: sub_48A0A0+8F↑j
+loc_48A276:                             ; CODE XREF: Nav_StraightPathTo+8F↑j
                 push    ebx
                 push    ebp
                 mov     ecx, edi
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      loc_48A346
                 mov     ebx, [esp+68h+arg_4]
@@ -217845,8 +217854,8 @@ loc_48A276:                             ; CODE XREF: sub_48A0A0+8F↑j
                 test    ah, 1
                 jnz     short loc_48A34A
 
-loc_48A30A:                             ; CODE XREF: sub_48A0A0+240↑j
-                                        ; sub_48A0A0+24B↑j ...
+loc_48A30A:                             ; CODE XREF: Nav_StraightPathTo+240↑j
+                                        ; Nav_StraightPathTo+24B↑j ...
                 mov     eax, [esp+68h+arg_30]
                 mov     ecx, [ebp+0]
                 mov     [eax], ecx
@@ -217867,11 +217876,11 @@ loc_48A30A:                             ; CODE XREF: sub_48A0A0+240↑j
                 jmp     loc_48A41A
 ; ---------------------------------------------------------------------------
 
-loc_48A346:                             ; CODE XREF: sub_48A0A0+1E1↑j
+loc_48A346:                             ; CODE XREF: Nav_StraightPathTo+1E1↑j
                 mov     ebx, [esp+68h+arg_4]
 
-loc_48A34A:                             ; CODE XREF: sub_48A0A0+219↑j
-                                        ; sub_48A0A0+22F↑j ...
+loc_48A34A:                             ; CODE XREF: Nav_StraightPathTo+219↑j
+                                        ; Nav_StraightPathTo+22F↑j ...
                 mov     edx, [ebx]
                 mov     ebx, [esp+68h+arg_30]
                 lea     eax, [esp+68h+var_54]
@@ -217902,14 +217911,14 @@ loc_48A34A:                             ; CODE XREF: sub_48A0A0+219↑j
                 push    esi             ; int
                 mov     ecx, edi
                 mov     [esp+0A0h+var_54], 0FFFFFFFFh
-                call    sub_48A450
+                call    Nav_WalkRay
                 dec     eax             ; switch 5 cases
                 cmp     eax, 4
                 ja      short def_48A3C1 ; jumptable 0048A3C1 default case
                 jmp     ds:jpt_48A3C1[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_48A3C8:                             ; CODE XREF: sub_48A0A0+321↑j
+loc_48A3C8:                             ; CODE XREF: Nav_StraightPathTo+321↑j
                                         ; DATA XREF: .text:jpt_48A3C1↓o
                 mov     edx, [esp+68h+arg_2C] ; jumptable 0048A3C1 case 1
                 mov     eax, [esp+68h+var_58]
@@ -217930,7 +217939,7 @@ loc_48A3C8:                             ; CODE XREF: sub_48A0A0+321↑j
                 jmp     short loc_48A41A
 ; ---------------------------------------------------------------------------
 
-loc_48A3FC:                             ; CODE XREF: sub_48A0A0+321↑j
+loc_48A3FC:                             ; CODE XREF: Nav_StraightPathTo+321↑j
                                         ; DATA XREF: .text:jpt_48A3C1↓o
                 mov     ecx, [esp+68h+arg_2C] ; jumptable 0048A3C1 case 4
                 mov     edx, [esp+68h+var_58]
@@ -217938,18 +217947,18 @@ loc_48A3FC:                             ; CODE XREF: sub_48A0A0+321↑j
                 jmp     short def_48A3C1 ; jumptable 0048A3C1 default case
 ; ---------------------------------------------------------------------------
 
-loc_48A40B:                             ; CODE XREF: sub_48A0A0+321↑j
+loc_48A40B:                             ; CODE XREF: Nav_StraightPathTo+321↑j
                                         ; DATA XREF: .text:jpt_48A3C1↓o
                 mov     eax, [esp+68h+arg_2C] ; jumptable 0048A3C1 cases 2,3,5
                 mov     ecx, [esp+68h+var_58]
                 mov     [eax], ecx
 
-def_48A3C1:                             ; CODE XREF: sub_48A0A0+1B7↑j
-                                        ; sub_48A0A0+31F↑j ...
+def_48A3C1:                             ; CODE XREF: Nav_StraightPathTo+1B7↑j
+                                        ; Nav_StraightPathTo+31F↑j ...
                 xor     al, al          ; jumptable 0048A3C1 default case
 
-loc_48A41A:                             ; CODE XREF: sub_48A0A0+2A1↑j
-                                        ; sub_48A0A0+35A↑j
+loc_48A41A:                             ; CODE XREF: Nav_StraightPathTo+2A1↑j
+                                        ; Nav_StraightPathTo+35A↑j
                 mov     ecx, dword ptr [esp+68h+var_C]
                 pop     edi
                 pop     esi
@@ -217959,11 +217968,11 @@ loc_48A41A:                             ; CODE XREF: sub_48A0A0+2A1↑j
                 add     esp, 58h
                 retn    38h ; '8'
 ; } // starts at 48A0A0
-sub_48A0A0      endp
+Nav_StraightPathTo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
-jpt_48A3C1      dd offset loc_48A3C8    ; DATA XREF: sub_48A0A0+321↑r
+jpt_48A3C1      dd offset loc_48A3C8    ; DATA XREF: Nav_StraightPathTo+321↑r
                 dd offset loc_48A40B    ; jump table for switch statement
                 dd offset loc_48A40B
                 dd offset loc_48A3FC
@@ -217972,10 +217981,11 @@ jpt_48A3C1      dd offset loc_48A3C8    ; DATA XREF: sub_48A0A0+321↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; steps region to region until the walk ends
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_48A450(int, int, double, double, double, char, char, char, int, int, int)
-sub_48A450      proc near               ; CODE XREF: sub_48A0A0+316↑p
+; int __stdcall Nav_WalkRay(int, int, double, double, double, char, char, char, int, int, int)
+Nav_WalkRay     proc near               ; CODE XREF: Nav_StraightPathTo+316↑p
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  8
@@ -218002,8 +218012,8 @@ arg_34          = dword ptr  3Ch
                 mov     edi, [ebp+arg_30]
                 mov     [esp+10h+var_4], ecx
 
-def_48A4A4:                             ; CODE XREF: sub_48A450+52↓j
-                                        ; sub_48A450+54↓j
+def_48A4A4:                             ; CODE XREF: Nav_WalkRay+52↓j
+                                        ; Nav_WalkRay+54↓j
                                         ; DATA XREF: ...
                 mov     eax, dword ptr [ebp+arg_28] ; jumptable 0048A4A4 default case, case 0
                 mov     ecx, dword ptr [ebp+arg_24]
@@ -218031,13 +218041,13 @@ def_48A4A4:                             ; CODE XREF: sub_48A450+52↓j
                 push    eax             ; int
                 push    ecx             ; int
                 mov     ecx, [esp+48h+var_4]
-                call    sub_48A500
+                call    Nav_WalkStep
                 cmp     eax, 6          ; switch 7 cases
                 ja      short def_48A4A4 ; jumptable 0048A4A4 default case, case 0
                 jmp     ds:jpt_48A4A4[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_48A4AB:                             ; CODE XREF: sub_48A450+54↑j
+loc_48A4AB:                             ; CODE XREF: Nav_WalkRay+54↑j
                                         ; DATA XREF: .text:jpt_48A4A4↓o
                 mov     eax, 1          ; jumptable 0048A4A4 case 1
                 pop     edi
@@ -218048,7 +218058,7 @@ loc_48A4AB:                             ; CODE XREF: sub_48A450+54↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-loc_48A4B9:                             ; CODE XREF: sub_48A450+54↑j
+loc_48A4B9:                             ; CODE XREF: Nav_WalkRay+54↑j
                                         ; DATA XREF: .text:jpt_48A4A4↓o
                 mov     eax, 4          ; jumptable 0048A4A4 case 4
                 pop     edi
@@ -218059,12 +218069,12 @@ loc_48A4B9:                             ; CODE XREF: sub_48A450+54↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-loc_48A4C7:                             ; CODE XREF: sub_48A450+54↑j
+loc_48A4C7:                             ; CODE XREF: Nav_WalkRay+54↑j
                                         ; DATA XREF: .text:jpt_48A4A4↓o
                 push    0               ; jumptable 0048A4A4 cases 2,3,5,6
                 push    offset aInvalidValue1 ; "Invalid value 1\n"
                 call    QG_ThrowFatal   ; throw QG::Fatal(const char *msg, const char *arg)
-sub_48A450      endp
+Nav_WalkRay     endp
 
 ; ---------------------------------------------------------------------------
                 add     esp, 8
@@ -218076,7 +218086,7 @@ sub_48A450      endp
                 pop     ebp
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
-jpt_48A4A4      dd offset def_48A4A4    ; DATA XREF: sub_48A450+54↑r
+jpt_48A4A4      dd offset def_48A4A4    ; DATA XREF: Nav_WalkRay+54↑r
                 dd offset loc_48A4AB    ; jump table for switch statement
                 dd offset loc_48A4C7
                 dd offset loc_48A4C7
@@ -218086,10 +218096,11 @@ jpt_48A4A4      dd offset def_48A4A4    ; DATA XREF: sub_48A450+54↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; one edge crossing: which neighbour can be entered
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_48A500(int, int, double, double, double, char, char, char, int, int, int)
-sub_48A500      proc near               ; CODE XREF: sub_48A450+4A↑p
+; int __stdcall Nav_WalkStep(int, int, double, double, double, char, char, char, int, int, int)
+Nav_WalkStep    proc near               ; CODE XREF: Nav_WalkRay+4A↑p
 
 var_20          = qword ptr -20h
 var_18          = qword ptr -18h
@@ -218132,13 +218143,13 @@ arg_34          = dword ptr  3Ch
                 push    ecx             ; int
                 push    edx             ; int
                 mov     ecx, edi
-                call    sub_487180
+                call    Nav_RayExit
                 cmp     eax, 4          ; switch 5 cases
                 ja      def_48A547      ; jumptable 0048A547 default case, cases 0,3,4
                 jmp     ds:jpt_48A547[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_48A54E:                             ; CODE XREF: sub_48A500+47↑j
+loc_48A54E:                             ; CODE XREF: Nav_WalkStep+47↑j
                                         ; DATA XREF: .text:jpt_48A547↓o
                 mov     ecx, [ebx]      ; jumptable 0048A547 cases 1,2
                 mov     edx, [esi+38h]
@@ -218161,7 +218172,7 @@ loc_48A54E:                             ; CODE XREF: sub_48A500+47↑j
                 lea     eax, [ecx+eax+4]
                 mov     dword ptr [esp+30h+var_18], eax
 
-loc_48A59D:                             ; CODE XREF: sub_48A500+264↓j
+loc_48A59D:                             ; CODE XREF: Nav_WalkStep+264↓j
                 mov     esi, [eax]
                 mov     eax, [edi+54h]
                 lea     edx, [esi+esi*8]
@@ -218182,7 +218193,7 @@ loc_48A59D:                             ; CODE XREF: sub_48A500+264↓j
                 test    al, al
                 jnz     loc_48A74A
 
-loc_48A5D3:                             ; CODE XREF: sub_48A500+BC↑j
+loc_48A5D3:                             ; CODE XREF: Nav_WalkStep+BC↑j
                 mov     ecx, [ebx+40h]
                 xor     edx, edx
                 and     ecx, 1000h
@@ -218233,8 +218244,8 @@ loc_48A5D3:                             ; CODE XREF: sub_48A500+BC↑j
                 jmp     loc_48A74A
 ; ---------------------------------------------------------------------------
 
-loc_48A664:                             ; CODE XREF: sub_48A500+10C↑j
-                                        ; sub_48A500+113↑j ...
+loc_48A664:                             ; CODE XREF: Nav_WalkStep+10C↑j
+                                        ; Nav_WalkStep+113↑j ...
                 mov     ecx, [ebp+arg_2C]
                 mov     eax, [ebp+arg_30]
                 push    eax
@@ -218257,7 +218268,7 @@ loc_48A664:                             ; CODE XREF: sub_48A500+10C↑j
                 test    ah, 1
                 jnz     loc_48A748
 
-loc_48A6A0:                             ; CODE XREF: sub_48A500+189↑j
+loc_48A6A0:                             ; CODE XREF: Nav_WalkStep+189↑j
                 mov     eax, [ebp+arg_30]
                 fld     qword ptr [eax+10h]
                 fadd    [ebp+arg_10]
@@ -218266,7 +218277,7 @@ loc_48A6A0:                             ; CODE XREF: sub_48A500+189↑j
                 test    ah, 1
                 jnz     loc_48A748
 
-loc_48A6B8:                             ; CODE XREF: sub_48A500+182↑j
+loc_48A6B8:                             ; CODE XREF: Nav_WalkStep+182↑j
                 fld     [esp+30h+var_10]
                 fcomp   ds:dbl_50DF58
                 fnstsw  ax
@@ -218283,11 +218294,11 @@ loc_48A6B8:                             ; CODE XREF: sub_48A500+182↑j
                 jmp     short loc_48A74A
 ; ---------------------------------------------------------------------------
 
-loc_48A6E0:                             ; CODE XREF: sub_48A500+1C7↑j
-                                        ; sub_48A500+1CE↑j
+loc_48A6E0:                             ; CODE XREF: Nav_WalkStep+1C7↑j
+                                        ; Nav_WalkStep+1CE↑j
                 fstp    st
 
-loc_48A6E2:                             ; CODE XREF: sub_48A500+1DC↑j
+loc_48A6E2:                             ; CODE XREF: Nav_WalkStep+1DC↑j
                 fld     qword ptr [ebx+8]
                 fsub    qword ptr [ebx]
                 fcomp   [ebp+arg_8]
@@ -218295,14 +218306,14 @@ loc_48A6E2:                             ; CODE XREF: sub_48A500+1DC↑j
                 test    ah, 1
                 jnz     short loc_48A74A
 
-loc_48A6F1:                             ; CODE XREF: sub_48A500+159↑j
+loc_48A6F1:                             ; CODE XREF: Nav_WalkStep+159↑j
                 mov     ecx, [ebp+arg_2C]
                 push    ebx
                 mov     ebx, [ebp+arg_4]
                 mov     [ecx], esi
                 push    ebx
                 mov     ecx, edi
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      loc_48A7AB
                 fld     [esp+30h+var_10]
@@ -218331,12 +218342,12 @@ loc_48A6F1:                             ; CODE XREF: sub_48A500+159↑j
                 jmp     short loc_48A74A
 ; ---------------------------------------------------------------------------
 
-loc_48A748:                             ; CODE XREF: sub_48A500+19A↑j
-                                        ; sub_48A500+1B2↑j ...
+loc_48A748:                             ; CODE XREF: Nav_WalkStep+19A↑j
+                                        ; Nav_WalkStep+1B2↑j ...
                 fstp    st
 
-loc_48A74A:                             ; CODE XREF: sub_48A500+CD↑j
-                                        ; sub_48A500+E9↑j ...
+loc_48A74A:                             ; CODE XREF: Nav_WalkStep+CD↑j
+                                        ; Nav_WalkStep+E9↑j ...
                 mov     ecx, dword ptr [esp+30h+var_20+4]
                 mov     eax, dword ptr [esp+30h+var_18]
                 mov     edx, dword ptr [esp+30h+var_18+4]
@@ -218355,8 +218366,8 @@ loc_48A74A:                             ; CODE XREF: sub_48A500+CD↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-loc_48A778:                             ; CODE XREF: sub_48A500+219↑j
-                                        ; sub_48A500+220↑j ...
+loc_48A778:                             ; CODE XREF: Nav_WalkStep+219↑j
+                                        ; Nav_WalkStep+220↑j ...
                 mov     eax, [ebp+arg_30]
                 mov     edx, [ebx]
                 mov     [eax], edx
@@ -218379,7 +218390,7 @@ loc_48A778:                             ; CODE XREF: sub_48A500+219↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-loc_48A7AB:                             ; CODE XREF: sub_48A500+204↑j
+loc_48A7AB:                             ; CODE XREF: Nav_WalkStep+204↑j
                 xor     eax, eax
                 pop     edi
                 pop     esi
@@ -218389,8 +218400,8 @@ loc_48A7AB:                             ; CODE XREF: sub_48A500+204↑j
                 retn    38h ; '8'
 ; ---------------------------------------------------------------------------
 
-def_48A547:                             ; CODE XREF: sub_48A500+41↑j
-                                        ; sub_48A500+47↑j ...
+def_48A547:                             ; CODE XREF: Nav_WalkStep+41↑j
+                                        ; Nav_WalkStep+47↑j ...
                 pop     edi             ; jumptable 0048A547 default case, cases 0,3,4
                 pop     esi
                 mov     eax, 4
@@ -218398,10 +218409,10 @@ def_48A547:                             ; CODE XREF: sub_48A500+41↑j
                 mov     esp, ebp
                 pop     ebp
                 retn    38h ; '8'
-sub_48A500      endp
+Nav_WalkStep    endp
 
 ; ---------------------------------------------------------------------------
-jpt_48A547      dd offset def_48A547    ; DATA XREF: sub_48A500+47↑r
+jpt_48A547      dd offset def_48A547    ; DATA XREF: Nav_WalkStep+47↑r
                 dd offset loc_48A54E    ; jump table for switch statement
                 dd offset loc_48A54E
                 dd offset def_48A547
@@ -219421,7 +219432,7 @@ sub_48B180      endp
 
 
 ; int __cdecl sub_48B220(int, double, int)
-sub_48B220      proc near               ; CODE XREF: Nav_RegionLinks_488500+482↑p
+sub_48B220      proc near               ; CODE XREF: Nav_BuildRoute+482↑p
                                         ; sub_48F7F0+252↓p ...
 
 var_4           = dword ptr -4
@@ -220335,7 +220346,7 @@ loc_48BC05:                             ; CODE XREF: Nav_RegionBit4+77B↑j
                 push    edx
                 push    eax
                 mov     ecx, edi
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_48BC21:                             ; CODE XREF: Nav_RegionBit4+7B3↑j
                 fstp    [esp+72Ch+var_6E4+4]
@@ -220437,7 +220448,7 @@ loc_48BD83:                             ; CODE XREF: Nav_RegionBit4+8F9↑j
                 push    edx
                 push    eax
                 mov     ecx, edi
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_48BD9F:                             ; CODE XREF: Nav_RegionBit4+931↑j
                 fstp    [esp+72Ch+var_6E4+4]
@@ -220534,7 +220545,7 @@ loc_48BEF5:                             ; CODE XREF: Nav_RegionBit4+A6B↑j
                 push    edx
                 push    eax
                 mov     ecx, edi
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_48BF11:                             ; CODE XREF: Nav_RegionBit4+AA3↑j
                 fstp    [esp+72Ch+var_6E4+4]
@@ -222725,7 +222736,7 @@ loc_48D8AE:                             ; CODE XREF: sub_48D620+BB↑j
                 mov     ecx, edi
                 push    eax
                 push    ebx
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      loc_48D978
                 mov     edx, [esp+28h+var_18]
@@ -222816,7 +222827,7 @@ loc_48D978:                             ; CODE XREF: sub_48D620+29D↑j
                 mov     ebx, [ebp+arg_0]
                 mov     ecx, edi
                 push    ebx             ; int
-                call    sub_487180
+                call    Nav_RayExit
                 cmp     eax, 1
                 jnz     loc_48DA47
                 mov     edx, [esp+28h+var_18]
@@ -223860,7 +223871,7 @@ arg_24          = byte ptr  28h
                 push    ebx             ; int
                 mov     ecx, ebp
                 mov     [esp+80h+var_4], 0
-                call    sub_487180
+                call    Nav_RayExit
                 cmp     eax, 1
                 jnz     loc_48E3A6
                 mov     eax, [edi+30h]
@@ -224009,7 +224020,7 @@ loc_48E3A6:                             ; CODE XREF: sub_48E270+59↑j
                 push    edi
                 push    esi
                 mov     ecx, ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      short loc_48E4E4
                 mov     eax, [esp+64h+arg_20]
@@ -224047,7 +224058,7 @@ loc_48E4E4:                             ; CODE XREF: sub_48E270+20D↑j
                 push    edi
                 push    edx
                 mov     ecx, ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      short loc_48E520
                 fld     [esp+64h+var_44]
@@ -224110,7 +224121,7 @@ loc_48E525:                             ; CODE XREF: sub_48E270+175↑j
                 push    edi
                 push    esi
                 mov     ecx, ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      short loc_48E605
                 mov     eax, [esp+64h+arg_20]
@@ -224149,7 +224160,7 @@ loc_48E605:                             ; CODE XREF: sub_48E270+32C↑j
                 push    edi
                 push    eax
                 mov     ecx, ebp
-                call    sub_486E10
+                call    Nav_PointInRegion
                 test    eax, eax
                 jz      short loc_48E63E
                 fld     [esp+64h+var_44]
@@ -225522,7 +225533,7 @@ loc_48F32B:                             ; CODE XREF: NavSet_CrossesTrigger+1AE�
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
                 mov     edx, [ebp+arg_4]
                 lea     ecx, [esp+0ACh+var_54]
                 fstp    [esp+0ACh+var_60]
@@ -225530,7 +225541,7 @@ loc_48F32B:                             ; CODE XREF: NavSet_CrossesTrigger+1AE�
                 push    ebx
                 push    edx
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
                 fsub    [esp+0ACh+var_60]
                 fcom    ds:dbl_50DF58
                 fnstsw  ax
@@ -226720,7 +226731,7 @@ loc_4901A7:                             ; CODE XREF: sub_48F7F0+840↑j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_487480
+                call    Nav_RayHeight
                 fstp    [esp+4CCh+var_368+4]
                 mov     al, byte ptr [esp+4CCh+var_4C0+3]
                 fld     qword ptr [esp+4CCh+var_3A0+4]
@@ -227971,7 +227982,7 @@ loc_491143:                             ; CODE XREF: sub_490E00+32C↑j
                 mov     ecx, [esp+290h+var_27C]
                 push    edi
                 push    edx
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_491157:                             ; CODE XREF: sub_490E00+341↑j
                 fstp    [esp+28Ch+var_248]
@@ -229064,7 +229075,7 @@ loc_491FA5:                             ; CODE XREF: sub_491460+B14↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
                 mov     edx, [ebp+arg_C]
                 lea     ecx, [esp+324h+var_200+4]
                 fstp    [esp+324h+var_1BC]
@@ -229073,7 +229084,7 @@ loc_491FA5:                             ; CODE XREF: sub_491460+B14↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_491FE2:                             ; CODE XREF: sub_491460+B43↑j
                 fstp    [esp+324h+var_1EC]
@@ -229364,7 +229375,7 @@ loc_492329:                             ; CODE XREF: sub_491460+EB2↑j
                 push    ecx
                 push    edx
                 mov     ecx, esi
-                call    sub_487480
+                call    Nav_RayHeight
 
 loc_492344:                             ; CODE XREF: sub_491460+EC7↑j
                 mov     eax, dword ptr [esp+324h+var_2C4+4]
@@ -231011,7 +231022,7 @@ loc_4933BC:                             ; CODE XREF: sub_493300+B5↑j
                 push    ecx             ; double
                 mov     ecx, esi
                 mov     [esp+78h+var_4], 0
-                call    Nav_RegionLinks_488B30
+                call    Nav_NearestHub
                 mov     edi, eax
                 mov     [esp+2Ch+var_4], 0FFFFFFFFh
 
@@ -231098,7 +231109,7 @@ loc_493487:                             ; CODE XREF: sub_493300+180↑j
                 push    edx             ; double
                 mov     ecx, esi
                 mov     [esp+78h+var_4], 1
-                call    Nav_RegionLinks_488B30
+                call    Nav_NearestHub
                 cmp     eax, 0FFFFFFFEh
                 mov     [esp+2Ch+var_4], 0FFFFFFFFh
                 jz      short loc_493567
@@ -414070,7 +414081,7 @@ SEH_486790:                             ; DATA XREF: sub_486790+2↑o
 ; END OF FUNCTION CHUNK FOR sub_486790
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_487180
+; START OF FUNCTION CHUNK FOR Nav_RayExit
 
 loc_4FFD70:                             ; DATA XREF: .rdata:stru_51B790↓o
 ; __unwind { // SEH_487180              ; void *
@@ -414103,11 +414114,11 @@ loc_4FFD9E:                             ; DATA XREF: .rdata:0051B7B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_487180:                             ; DATA XREF: sub_487180+8↑o
+SEH_487180:                             ; DATA XREF: Nav_RayExit+8↑o
                 mov     eax, offset stru_51B770
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFD70
-; END OF FUNCTION CHUNK FOR sub_487180
+; END OF FUNCTION CHUNK FOR Nav_RayExit
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR sub_487530
 
@@ -414199,7 +414210,7 @@ SEH_487940:                             ; DATA XREF: sub_487940+8↑o
 ; END OF FUNCTION CHUNK FOR sub_487940
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_487B50
+; START OF FUNCTION CHUNK FOR Nav_CanWalkBetween
 
 loc_4FFE60:                             ; DATA XREF: .rdata:stru_51B8D8↓o
 ; __unwind { // SEH_487B50              ; void *
@@ -414217,14 +414228,14 @@ loc_4FFE70:                             ; DATA XREF: .rdata:0051B8E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_487B50:                             ; DATA XREF: sub_487B50+8↑o
+SEH_487B50:                             ; DATA XREF: Nav_CanWalkBetween+8↑o
                 mov     eax, offset stru_51B8B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFE60
-; END OF FUNCTION CHUNK FOR sub_487B50
+; END OF FUNCTION CHUNK FOR Nav_CanWalkBetween
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_487FB0
+; START OF FUNCTION CHUNK FOR Nav_PathTo
 
 loc_4FFE90:                             ; DATA XREF: .rdata:stru_51B910↓o
 ; __unwind { // SEH_487FB0              ; void *
@@ -414252,14 +414263,14 @@ loc_4FFEBC:                             ; DATA XREF: .rdata:0051B930↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_487FB0:                             ; DATA XREF: sub_487FB0+8↑o
+SEH_487FB0:                             ; DATA XREF: Nav_PathTo+8↑o
                 mov     eax, offset stru_51B8F0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFE90
-; END OF FUNCTION CHUNK FOR sub_487FB0
+; END OF FUNCTION CHUNK FOR Nav_PathTo
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR Nav_RegionLinks_488500
+; START OF FUNCTION CHUNK FOR Nav_BuildRoute
 
 loc_4FFED0:                             ; DATA XREF: .rdata:stru_51B958↓o
 ; __unwind { // SEH_488500              ; void *
@@ -414272,14 +414283,14 @@ loc_4FFED8:                             ; DATA XREF: .rdata:0051B960↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_488500:                             ; DATA XREF: Nav_RegionLinks_488500+8↑o
+SEH_488500:                             ; DATA XREF: Nav_BuildRoute+8↑o
                 mov     eax, offset stru_51B938
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFED0
-; END OF FUNCTION CHUNK FOR Nav_RegionLinks_488500
+; END OF FUNCTION CHUNK FOR Nav_BuildRoute
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR Nav_RegionLinks_488B30
+; START OF FUNCTION CHUNK FOR Nav_NearestHub
 
 loc_4FFEF0:                             ; DATA XREF: .rdata:stru_51B988↓o
 ; __unwind { // SEH_488B30              ; void *
@@ -414287,11 +414298,11 @@ loc_4FFEF0:                             ; DATA XREF: .rdata:stru_51B988↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_488B30:                             ; DATA XREF: Nav_RegionLinks_488B30+8↑o
+SEH_488B30:                             ; DATA XREF: Nav_NearestHub+8↑o
                 mov     eax, offset stru_51B968
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFEF0
-; END OF FUNCTION CHUNK FOR Nav_RegionLinks_488B30
+; END OF FUNCTION CHUNK FOR Nav_NearestHub
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_488D90
@@ -414309,7 +414320,7 @@ SEH_488D90:                             ; DATA XREF: sub_488D90+8↑o
 ; END OF FUNCTION CHUNK FOR sub_488D90
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_488F70
+; START OF FUNCTION CHUNK FOR Nav_CheckPath
 
 loc_4FFF30:                             ; DATA XREF: .rdata:stru_51B9D8↓o
 ; __unwind { // SEH_488F70              ; void *
@@ -414327,14 +414338,14 @@ loc_4FFF40:                             ; DATA XREF: .rdata:0051B9E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_488F70:                             ; DATA XREF: sub_488F70+8↑o
+SEH_488F70:                             ; DATA XREF: Nav_CheckPath+8↑o
                 mov     eax, offset stru_51B9B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFF30
-; END OF FUNCTION CHUNK FOR sub_488F70
+; END OF FUNCTION CHUNK FOR Nav_CheckPath
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_489140
+; START OF FUNCTION CHUNK FOR Nav_SmoothPath
 
 loc_4FFF60:                             ; DATA XREF: .rdata:stru_51BA10↓o
 ; __unwind { // SEH_489140
@@ -414415,14 +414426,14 @@ loc_4FFFF7:                             ; DATA XREF: .rdata:0051BA80↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_489140:                             ; DATA XREF: sub_489140+8↑o
+SEH_489140:                             ; DATA XREF: Nav_SmoothPath+8↑o
                 mov     eax, offset stru_51B9F0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FFF60
-; END OF FUNCTION CHUNK FOR sub_489140
+; END OF FUNCTION CHUNK FOR Nav_SmoothPath
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_48A0A0
+; START OF FUNCTION CHUNK FOR Nav_StraightPathTo
 
 loc_500010:                             ; DATA XREF: .rdata:stru_51BAA8↓o
 ; __unwind { // SEH_48A0A0              ; void *
@@ -414430,11 +414441,11 @@ loc_500010:                             ; DATA XREF: .rdata:stru_51BAA8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_48A0A0:                             ; DATA XREF: sub_48A0A0+2↑o
+SEH_48A0A0:                             ; DATA XREF: Nav_StraightPathTo+2↑o
                 mov     eax, offset stru_51BA88
                 jmp     ___CxxFrameHandler
 ; } // starts at 500010
-; END OF FUNCTION CHUNK FOR sub_48A0A0
+; END OF FUNCTION CHUNK FOR Nav_StraightPathTo
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_48A7E0
@@ -433606,14 +433617,14 @@ off_50DF20      dd offset sub_487E20    ; DATA XREF: sub_485A50+1F↑o
                 dd offset sub_485CB0
                 dd offset sub_48A7E0
                 dd offset Nav_FindRegion
-                dd offset sub_487FB0
+                dd offset Nav_PathTo
                 dd offset sub_487A70
                 dd offset sub_493590
                 dd offset sub_487530
                 dd offset sub_4935D0
                 dd offset sub_493640
                 dd offset sub_48A9D0
-                dd offset sub_48A0A0
+                dd offset Nav_StraightPathTo
                 dd offset sub_48EC80
                 align 8
 dbl_50DF58      dq 0.0                  ; DATA XREF: sub_485DB0+EE↑r
@@ -433624,22 +433635,22 @@ dbl_50DF68      dq -0.0001              ; DATA XREF: Nav_FindRegion+178↑r
                                         ; Nav_FindRegion:loc_486720↑r ...
 dbl_50DF70      dq 1.0                  ; DATA XREF: sub_486790+3FD↑r
                                         ; sub_486790+5F2↑r ...
-dbl_50DF78      dq 0.5                  ; DATA XREF: sub_487480+9A↑r
-                                        ; sub_487B50+90↑r ...
+dbl_50DF78      dq 0.5                  ; DATA XREF: Nav_RayHeight+9A↑r
+                                        ; Nav_CanWalkBetween+90↑r ...
 dbl_50DF80      dq 3.0                  ; DATA XREF: sub_487A70+9E↑r
-dbl_50DF88      dq 0.2                  ; DATA XREF: sub_487FB0+F6↑r
-                                        ; sub_487FB0+100↑r ...
+dbl_50DF88      dq 0.2                  ; DATA XREF: Nav_PathTo+F6↑r
+                                        ; Nav_PathTo+100↑r ...
                 dd 0
                 dd 416312D0h
-dbl_50DF98      dq 2.5                  ; DATA XREF: sub_489140+1B2↑r
-dbl_50DFA0      dq 6.0                  ; DATA XREF: sub_489140+1C3↑r
-dbl_50DFA8      dq 900.0                ; DATA XREF: sub_489140+1CD↑r
-dbl_50DFB0      dq 9.0                  ; DATA XREF: sub_489140+1DC↑r
-dbl_50DFB8      dq 0.03333333333333333  ; DATA XREF: sub_489140+1E6↑r
-dbl_50DFC0      dq 2.0                  ; DATA XREF: sub_489140+1F0↑r
+dbl_50DF98      dq 2.5                  ; DATA XREF: Nav_SmoothPath+1B2↑r
+dbl_50DFA0      dq 6.0                  ; DATA XREF: Nav_SmoothPath+1C3↑r
+dbl_50DFA8      dq 900.0                ; DATA XREF: Nav_SmoothPath+1CD↑r
+dbl_50DFB0      dq 9.0                  ; DATA XREF: Nav_SmoothPath+1DC↑r
+dbl_50DFB8      dq 0.03333333333333333  ; DATA XREF: Nav_SmoothPath+1E6↑r
+dbl_50DFC0      dq 2.0                  ; DATA XREF: Nav_SmoothPath+1F0↑r
                                         ; sub_48F7F0+41B↑r ...
-dbl_50DFC8      dq 0.05                 ; DATA XREF: sub_489140+3B6↑r
-dbl_50DFD0      dq 0.001                ; DATA XREF: sub_48A0A0+5D↑r
+dbl_50DFC8      dq 0.05                 ; DATA XREF: Nav_SmoothPath+3B6↑r
+dbl_50DFD0      dq 0.001                ; DATA XREF: Nav_StraightPathTo+5D↑r
                                         ; sub_48A9D0+11C↑r ...
 dbl_50DFD8      dq 1000.0               ; DATA XREF: sub_48A9D0+2F9↑r
                                         ; sub_48A9D0+32C↑r ...
@@ -441040,7 +441051,7 @@ stru_51B720     UnwindMapEntry <-1, offset loc_4FFD00>
                 UnwindMapEntry <7, offset loc_4FFD52>
                 UnwindMapEntry <6, offset loc_4FFD5A>
 stru_51B770     FuncInfoV1 <19930520h, 6, offset stru_51B790, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_487180:SEH_487180↑o
+                                        ; DATA XREF: Nav_RayExit:SEH_487180↑o
                 align 10h
 stru_51B790     UnwindMapEntry <-1, offset loc_4FFD70>
                                         ; DATA XREF: .rdata:stru_51B770↑o
@@ -441091,14 +441102,14 @@ stru_51B898     UnwindMapEntry <-1, offset loc_4FFE30>
                 UnwindMapEntry <1, offset loc_4FFE40>
                 UnwindMapEntry <1, offset loc_4FFE48>
 stru_51B8B8     FuncInfoV1 <19930520h, 3, offset stru_51B8D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_487B50:SEH_487B50↑o
+                                        ; DATA XREF: Nav_CanWalkBetween:SEH_487B50↑o
                 align 8
 stru_51B8D8     UnwindMapEntry <-1, offset loc_4FFE60>
                                         ; DATA XREF: .rdata:stru_51B8B8↑o
                 UnwindMapEntry <0, offset loc_4FFE68>
                 UnwindMapEntry <1, offset loc_4FFE70>
 stru_51B8F0     FuncInfoV1 <19930520h, 5, offset stru_51B910, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_487FB0:SEH_487FB0↑o
+                                        ; DATA XREF: Nav_PathTo:SEH_487FB0↑o
                 align 10h
 stru_51B910     UnwindMapEntry <-1, offset loc_4FFE90>
                                         ; DATA XREF: .rdata:stru_51B8F0↑o
@@ -441107,13 +441118,13 @@ stru_51B910     UnwindMapEntry <-1, offset loc_4FFE90>
                 UnwindMapEntry <2, offset loc_4FFEB1>
                 UnwindMapEntry <3, offset loc_4FFEBC>
 stru_51B938     FuncInfoV1 <19930520h, 2, offset stru_51B958, 0, 0, 0, 0>
-                                        ; DATA XREF: Nav_RegionLinks_488500:SEH_488500↑o
+                                        ; DATA XREF: Nav_BuildRoute:SEH_488500↑o
                 align 8
 stru_51B958     UnwindMapEntry <-1, offset loc_4FFED0>
                                         ; DATA XREF: .rdata:stru_51B938↑o
                 UnwindMapEntry <0, offset loc_4FFED8>
 stru_51B968     FuncInfoV1 <19930520h, 1, offset stru_51B988, 0, 0, 0, 0>
-                                        ; DATA XREF: Nav_RegionLinks_488B30:SEH_488B30↑o
+                                        ; DATA XREF: Nav_NearestHub:SEH_488B30↑o
                 align 8
 stru_51B988     UnwindMapEntry <-1, offset loc_4FFEF0>
                                         ; DATA XREF: .rdata:stru_51B968↑o
@@ -441123,14 +441134,14 @@ stru_51B990     FuncInfoV1 <19930520h, 1, offset stru_51B9B0, 0, 0, 0, 0>
 stru_51B9B0     UnwindMapEntry <-1, offset loc_4FFF10>
                                         ; DATA XREF: .rdata:stru_51B990↑o
 stru_51B9B8     FuncInfoV1 <19930520h, 3, offset stru_51B9D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_488F70:SEH_488F70↑o
+                                        ; DATA XREF: Nav_CheckPath:SEH_488F70↑o
                 align 8
 stru_51B9D8     UnwindMapEntry <-1, offset loc_4FFF30>
                                         ; DATA XREF: .rdata:stru_51B9B8↑o
                 UnwindMapEntry <0, offset loc_4FFF38>
                 UnwindMapEntry <1, offset loc_4FFF40>
 stru_51B9F0     FuncInfoV1 <19930520h, 15, offset stru_51BA10, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_489140:SEH_489140↑o
+                                        ; DATA XREF: Nav_SmoothPath:SEH_489140↑o
                 align 10h
 stru_51BA10     UnwindMapEntry <-1, offset loc_4FFF60>
                                         ; DATA XREF: .rdata:stru_51B9F0↑o
@@ -441149,7 +441160,7 @@ stru_51BA10     UnwindMapEntry <-1, offset loc_4FFF60>
                 UnwindMapEntry <12, offset loc_4FFFEF>
                 UnwindMapEntry <12, offset loc_4FFFF7>
 stru_51BA88     FuncInfoV1 <19930520h, 1, offset stru_51BAA8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_48A0A0:SEH_48A0A0↑o
+                                        ; DATA XREF: Nav_StraightPathTo:SEH_48A0A0↑o
                 align 8
 stru_51BAA8     UnwindMapEntry <-1, offset loc_500010>
                                         ; DATA XREF: .rdata:stru_51BA88↑o
@@ -458569,7 +458580,7 @@ aTheheap        db 'TheHeap',0          ; DATA XREF: TheHeap_Init+5↑o
                 dd 0                    ; internal runtime reference
 aAvexception    db '.?AVException@@',0  ; type descriptor name
 aShouldNotHitTh db 'Should not hit this code 1!',0Ah,0
-                                        ; DATA XREF: sub_487180+2A1↑o
+                                        ; DATA XREF: Nav_RayExit+2A1↑o
                 align 10h
 aErrorInRegionL db 'Error in region list count ',0Ah,0
                                         ; DATA XREF: sub_487530+1F6↑o
@@ -458586,40 +458597,40 @@ aRegionNumberDH db 'Region number %d has zero volume.',0
                                         ; DATA XREF: sub_487940+8B↑o
                 align 10h
 aPathtoComputes db 'PathTo computes to zero move!',0Ah,0
-                                        ; DATA XREF: sub_487FB0+44D↑o
+                                        ; DATA XREF: Nav_PathTo+44D↑o
                 align 10h
-aToRegion       db ' to region ',0      ; DATA XREF: sub_487FB0+2F7↑o
-byte_55D42C     db 50h                  ; DATA XREF: sub_487FB0+2BE↑r
+aToRegion       db ' to region ',0      ; DATA XREF: Nav_PathTo+2F7↑o
+byte_55D42C     db 50h                  ; DATA XREF: Nav_PathTo+2BE↑r
 aAthUndetermine db 'ath undetermined from region ',0
                 align 4
 aInvalidPathtoE db 'Invalid PathTo, end point not in end region!',0Ah,0
-                                        ; DATA XREF: sub_487FB0+255↑o
+                                        ; DATA XREF: Nav_PathTo+255↑o
                 align 4
 aInvalidPathtoS db 'Invalid PathTo, start point not in start region!',0Ah,0
-                                        ; DATA XREF: sub_487FB0+1B5↑o
+                                        ; DATA XREF: Nav_PathTo+1B5↑o
                 align 10h
 aPathtoStartReg db 'PathTo start region is NOT_A_REGION',0Ah,0
-                                        ; DATA XREF: sub_487FB0+54↑o
+                                        ; DATA XREF: Nav_PathTo+54↑o
                                         ; sub_48A7E0+32↑o
                 align 4
 aNoValidBasisTa db 'No valid basis tables!!',0Ah,0
-                                        ; DATA XREF: sub_487FB0+31↑o
+                                        ; DATA XREF: Nav_PathTo+31↑o
                 align 4
 aDuplicateNodes db 'Duplicate  nodes in Path removed!',0Ah,0
-                                        ; DATA XREF: sub_488430+5C↑o
+                                        ; DATA XREF: Nav_CopyPath+5C↑o
                 align 4
 aMovetoUnoptimi db 'MoveTo unoptimized path length exceeded!',0Ah,0
-                                        ; DATA XREF: Nav_RegionLinks_488500+624↑o
+                                        ; DATA XREF: Nav_BuildRoute+624↑o
                 align 4
 aPathtoCutShort db 'PathTo cut short!',0Ah,0
-                                        ; DATA XREF: sub_488F70+173↑o
+                                        ; DATA XREF: Nav_CheckPath+173↑o
                 align 4
 aMovetoOptimize db 'MoveTo optimized path length exceeded!',0Ah,0
-                                        ; DATA XREF: sub_489140+EFD↑o
+                                        ; DATA XREF: Nav_SmoothPath+EFD↑o
 aInvalidStraigh db 'Invalid StraightPathTo, start point not in start region!',0Ah,0
-                                        ; DATA XREF: sub_48A0A0+1AD↑o
+                                        ; DATA XREF: Nav_StraightPathTo+1AD↑o
                 align 4
-aInvalidValue1  db 'Invalid value 1',0Ah,0 ; DATA XREF: sub_48A450+79↑o
+aInvalidValue1  db 'Invalid value 1',0Ah,0 ; DATA XREF: Nav_WalkRay+79↑o
                                         ; sub_48D540+A4↑o
                 align 10h
 aIsNegative     db ' is negative',0Ah,0 ; DATA XREF: NavSet_EntryPoint+D2↑o

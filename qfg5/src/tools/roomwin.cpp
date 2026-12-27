@@ -398,6 +398,8 @@ struct Viewer {
 		fullScreen = front->fullScreen();
 		compass = front->compass();
 		engine->setRunsByDefault(front->runs());
+		if (game)
+			game->nav().setCoarsePaths(detail < 50);
 	}
 
 	/// Do what the menu on screen has decided.
@@ -1300,6 +1302,7 @@ struct Viewer {
 		heard = 0;
 		faults = engine->log.size();
 		game.reset(new Game());
+		game->nav().setCoarsePaths(detail < 50);
 		game->animFrames = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
 			return a ? a->numFrames : 1;

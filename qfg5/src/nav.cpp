@@ -171,7 +171,18 @@ bool Nav::walkStraight(int start, double ax, double ay, double bx, double by, do
 	return false;
 }
 
+bool Nav::inRegion(int r, double x, double y) const {
+	return inPoly(_rgd.regions[r], x, y);
+}
+
 bool Nav::findPath(const NavPoint &from, const NavPoint &to, std::vector<NavPoint> &wp, std::vector<int> *outRegions) const {
+	int a = findRegion(from.x, from.y, from.z, 1.0), b = findRegion(to.x, to.y, to.z, 1.0);
+	if (planPath(from, a, to, b, wp, outRegions) && wp.size() >= 2 && hypot(wp.back().x - to.x, wp.back().y - to.y) < 0.01)
+		return true;
+	return searchPath(from, to, wp, outRegions);
+}
+
+bool Nav::searchPath(const NavPoint &from, const NavPoint &to, std::vector<NavPoint> &wp, std::vector<int> *outRegions) const {
 	wp.clear();
 	int a = findRegion(from.x, from.y, from.z, 1.0), b = findRegion(to.x, to.y, to.z, 1.0);
 	if (a < 0 || b < 0)

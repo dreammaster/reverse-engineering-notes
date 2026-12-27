@@ -310,13 +310,13 @@ int main(int argc, char **argv) {
 		static double P0 = getenv("P0") ? atof(getenv("P0")) : 0.3, P1 = getenv("P1") ? atof(getenv("P1")) : 0.8, P2 = getenv("P2") ? atof(getenv("P2")) : 1.6;
 		int F0 = getenv("F0") ? atoi(getenv("F0")) : 0, F1 = getenv("F1") ? atoi(getenv("F1")) : 0;
 		char ok = path(nav, sp, ra, P0, P1, P2, F0, F1, ep, rb, &count, &pts, &regs);
-		printf("%d %d S(%.2f,%.2f,%.2f) E(%.2f,%.2f,%.2f) %s legs %d:", ra, rb, sp[0], sp[1], sp[2], ep[0], ep[1], ep[2], ok ? "ok" : "FAIL", ok ? count : 0);
+		printf("%d %d S(%.9f,%.9f,%.9f) E(%.9f,%.9f,%.9f) %s legs %d:", ra, rb, sp[0], sp[1], sp[2], ep[0], ep[1], ep[2], ok ? "ok" : "FAIL", ok ? count : 0);
 		if (ok) {
 			for (int i = 0; i < count; i++)
 				printf(" %d", regs ? regs[i] : -1);
 			printf(" |");
 			for (int i = 0; i < count; i++)
-				printf(" (%.2f,%.2f)", pts[2 * i], pts[2 * i + 1]);
+				printf(" (%.6f,%.6f)", pts[2 * i], pts[2 * i + 1]);
 		}
 		printf("\n");
 		fflush(stdout);

@@ -36,10 +36,10 @@ int main(int argc, char **argv) {
 		}
 		if (getenv("OPEN_ALL"))
 			nav.openAll();
-		if (getenv("COMPARE") && argc > 2) {   /* COMPARE=<navtrace output file>: path length of the original planner vs Nav::findPath for the same queries */
+		if (getenv("COMPARE") && argc > 2) {   /* COMPARE=<navtrace output file>: the original planner's paths against Nav::planPath for the same queries */
 			FILE *f = fopen(getenv("COMPARE"), "r");
 			char line[8192];
-			int n = 0, found = 0;
+			int n = 0, found = 0, same = 0;
 			double sumRatio = 0, worst = 1, best = 1;
 			while (f && fgets(line, sizeof(line), f)) {
 				int ra, rb, legs;
@@ -53,6 +53,7 @@ int main(int argc, char **argv) {
 					continue;
 				double len = 0, px = 0, py = 0;
 				bool first = true;
+				std::vector<std::pair<double, double> > theirs;
 				for (const char *q = strchr(bar, '('); q; q = strchr(q + 1, '(')) {
 					double x, y;
 					if (sscanf(q, "(%lf,%lf)", &x, &y) != 2)
@@ -62,20 +63,35 @@ int main(int argc, char **argv) {
 					px = x;
 					py = y;
 					first = false;
+					theirs.push_back(std::make_pair(x, y));
 				}
 				std::vector<NavPoint> wp;
 				NavPoint a0 = {sx, sy, sz}, b0 = {ex, ey, ez};
 				n++;
 				std::vector<int> seqv;
-				if (!nav.findPath(a0, b0, wp, &seqv) || wp.size() < 2) {
+				if (!nav.planPath(a0, ra, b0, rb, wp, &seqv) || wp.size() < 2) {
 					if (getenv("VERBOSE"))
-						printf("  no A* path %d -> %d (regions %d, %d)\n", ra, rb, nav.findRegion(sx, sy, sz, 1.0), nav.findRegion(ex, ey, ez, 1.0));
+						printf("  no path %d -> %d\n", ra, rb);
 					continue;
 				}
 				double my = 0;
 				for (size_t k = 1; k < wp.size(); k++)
 					my += hypot(wp[k].x - wp[k - 1].x, wp[k].y - wp[k - 1].y);
 				found++;
+				bool equal = wp.size() == theirs.size();
+				for (size_t k = 0; equal && k < wp.size(); k++)
+					equal = fabs(wp[k].x - theirs[k].first) < 0.01 && fabs(wp[k].y - theirs[k].second) < 0.01;
+				if (equal)
+					same++;
+				else if (getenv("VERBOSE")) {
+					printf("  differs %d -> %d\n    engine:", ra, rb);
+					for (size_t k = 0; k < theirs.size(); k++)
+						printf(" (%.2f,%.2f)", theirs[k].first, theirs[k].second);
+					printf("\n    port:  ");
+					for (size_t k = 0; k < wp.size(); k++)
+						printf(" (%.2f,%.2f)", wp[k].x, wp[k].y);
+					printf("\n");
+				}
 				if (getenv("VERBOSE") && my > 1.5 * len + 1) {
 					printf("  long %d -> %d: A* %.1f engine %.1f  seq:", ra, rb, my, len);
 					for (size_t k = 0; k < seqv.size(); k++)
@@ -91,7 +107,7 @@ int main(int argc, char **argv) {
 			}
 			if (f)
 				fclose(f);
-			printf("compare: %d engine paths, A* found %d, mean length ratio (A*/engine) %.3f, min %.3f, max %.3f\n", n, found, found ? sumRatio / found : 0, best, worst);
+			printf("compare: %d engine paths, %d found, %d the same, mean length ratio (port/engine) %.3f, min %.3f, max %.3f\n", n, found, same, found ? sumRatio / found : 0, best, worst);
 			free(d);
 			continue;
 		}

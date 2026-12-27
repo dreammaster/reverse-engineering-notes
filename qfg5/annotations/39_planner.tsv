@@ -1,0 +1,12 @@
+# The path planner (docs/classes.md "Nav manager path planner").   addr	name	decl	comment
+487FB0	Nav_PathTo	-	slot +0x10(start*, region, headroom, step, drop, flag, flag, end*, region, count*, points**, regions**): route, check, smoothing
+486E10	Nav_PointInRegion	-	(point*, region record*)
+487B50	Nav_CanWalkBetween	-	walk from one region's centre to another's, floor heights only
+487180	Nav_RayExit	-	the edge by which a segment leaves a region
+487480	Nav_RayHeight	-	height of the segment at a point of it
+488F70	Nav_CheckPath	-	ends the route at the first leg that cannot be walked straight
+489140	Nav_SmoothPath	-	cuts corners: a walker stepping along the path looks for the farthest part it can walk to
+488430	Nav_CopyPath	-	the points to the caller, without repeats
+48A0A0	Nav_StraightPathTo	-	slot +0x2C
+48A450	Nav_WalkRay	-	steps region to region until the walk ends
+48A500	Nav_WalkStep	-	one edge crossing: which neighbour can be entered

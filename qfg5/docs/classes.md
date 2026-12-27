@@ -231,44 +231,41 @@ with the voice file name (`qgm_voice_name`) and finishes the pending atom when t
   0x10E, and calls the completion callback at `+0x32C` (a room function, `callback(character)`).
 * Entry point commands (`PostCmd107/102_EntryPoint`, 0x107/0x102) copy `(+0x2B8, +0x2BC)` to `(+0x2C0, +0x2C4)` first (a saved heading), i.e. they place/turn the character rather than walk.
 * Speed: not a constant - see "ANM frame time" in formats.md (in-place animations, per-animation scale). The port keeps a per-object `walkSpeed` (7 ft/s for the hero walk).
-* Still undecoded: `FindRegionAt` / the nav path planner `sub_48F520` (it routes around obstacles with its own graph - the A* in `Nav::findPath` is a stand-in), turning rates, the animation selection per state, the follow commands.
+* Still undecoded: `FindRegionAt` / turning rates, the animation selection per state, the follow commands.
 
-## Nav manager path planner (structure only)
+## Nav manager path planner (ported: `src/navplan.cpp`)
 
 `g_navMgr` vtable at 0x50DF20: +0 `sub_487E20`, +4 `sub_485CB0`, +8 `sub_48A7E0` (PathTo variant used by `sub_48F670`), **+0x0C `sub_4864F0` FindRegion**, **+0x10 `sub_487FB0` PathTo** (used by `sub_48F520`; the character walk
-start `sub_423E50` calls it through these forwarders), +0x14 `sub_487A70`, +0x1C `sub_487530`, +0x28 `sub_48A9D0`, +0x2C `sub_48A0A0`, +0x30 `sub_48EC80`.
-`sub_487FB0` (PathTo) strings: "No valid basis tables!!", "PathTo start region is NOT_A_REGION", "Invalid PathTo, start point not in start region", "... end point not in end region", " to region ", "PathTo computes to zero move!".
-Call chain: validate the start/end region (`FindRegion`, `sub_486E10` = point in polygon) -> `sub_488500` (region route search: region-flag tests bit 1 / list at nav `+0x38/+0x3C`, bit 0 / 0x1000) -> `sub_488F70` / `sub_489140`
-(1300 lines of floating-point geometry: portal crossing and path shortening over precomputed "basis tables", probably the RGD tables at `hdr[19..21]`, 3600 bytes each = 30 x 30 x 4 bytes, `hdr[18]` = 30) -> `sub_488430` (copy the polyline out).
-The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a stand-in; porting `sub_488500`/`sub_489140` and decoding the 30 x 30 tables is the next step for exact character routes.
+start `sub_423E50` calls it through these forwarders), +0x14 `sub_487A70`, +0x1C `sub_487530`, +0x18 ceiling height of a region at a point, +0x20 floor height, +0x28 `sub_48A9D0`, +0x2C `sub_48A0A0` StraightPathTo, +0x30 `sub_48EC80`.
+
+PathTo takes three distances (0.3 headroom, 0.8 step up, 1.6 drop) and two flags, and runs in four steps.
+
+1. **Route** (`sub_488500`). Raw legs: start point, centre of the start region, centre of its hub (if it is not one), then for each hub step the middle of the portal edge (moved 1e-4 back into the hub being left) and the centre of the next
+   hub, then the centre of the end region (if it is not the end hub) and the end point. "Centre" is the area centroid of the outline. A start or end region that is not a hub takes the nearest one (`sub_488B30`: distance from the point, taken at
+   height 0, to the hub's centre on its floor) that can be walked to straight from the region's centre (for the end: from the hub, and the hub table must lead there from the start's hub). The walk test there (`sub_487B50`) compares floor heights only.
+2. **Check** (`sub_488F70`). `StraightPathTo` on every consecutive pair of legs; the first that fails ends the route at the point where it was barred ("PathTo cut short!").
+3. **Smoothing** (`sub_489140`). The step is t = clamp(length / 30, 2, m) feet, with m = 2.5, or 6 when the detail setting (`g_config+0xD0`) is under 50, or 9 for paths over 900 feet. A walker starts on the first point. It tries the path's points from
+   the far end: the point itself, then points 2t, 3t ... back along the leg that ends there (each step of that must itself be walkable), and takes the first it can walk to straight, dropping what lies between. It then moves t along its leg, or onto
+   the next point when t would pass it, and tries again. At most 2 x legs + 19 points.
+4. **Copy** (`sub_488430`), removing repeated points.
+
+**StraightPathTo** (`sub_48A0A0` -> `sub_48A450` -> `sub_48A500`) walks region to region along the line **in space**: the two ends carry heights, and the line's height at a crossing is interpolated between them (`sub_487480`). A neighbour is taken if it
+is open, has 0.3 of headroom, and its floor is at most 0.8 above the floor being left **or** at most 0.8 above the line there. There is no drop limit with the flags zero. This is what carries paths up stairs and ramps. The first neighbour of the edge
+that qualifies is taken. A far end on the edge of the region reached counts as inside it. The smoothing keeps the walker's height as a value of its own (it is not recomputed from the region when the walker reaches a path point).
 
 ### Planner tables (verified on all 111 RGD files; `RgdFile::special/hop/link`, `navtest` with `CHECK_TABLES=1`)
-* `hdr[17]` (nav `+0x100C`) = "basis tables valid" (set in 110 of 111 files; PathTo prints "No valid basis tables!!" otherwise). `hdr[18]` = n hubs, `hdr[21]` = the hub region ids, `hdr[19]` = **hop matrix** (nav `+0x40`),
-  `hdr[20]` = **link matrix** (nav `+0x2C`), both n x n int32 (3600 bytes for n = 30).
-* **Hubs are exactly the regions whose flag word has bit 1 set** (1545 of 1545 over all files; `sub_488500` tests `flags & 2` and looks the region up in the hub list, -2 = not a hub).
-* **Link matrix** `link[next][cur]` (indexed target-major!): -1 on the diagonal, -2 for unrelated pairs; a non-negative value means hub `next` is adjacent to hub `cur`, and the value is the **index into `cur`'s polygon edge list of the shared edge**
-  (529 of 532 links over all files; the 3 outliers are unexplained). The route passes through that edge's midpoint (the engine averages the two edge vertices).
-* **Hop matrix** `hop[target][cur]`: the **next hub** to head for from hub `cur` on the way to hub `target` (following it terminates for 78 % of all pairs, the rest are different connected components / default 0). Consecutive hubs are *not* necessarily
-  adjacent (only 12 of 870 pairs are in set 200); the stretch between them is bridged by the local search `sub_488B30`, which is not decoded. The tables are therefore only an acceleration structure: a region-graph shortest path gives the same
-  connectivity.
-* **Route builder `sub_488500`** (traced live with `navtrace`, TRACE_ROUTE=1): raw leg list = [start point, area centroid of the start region (nav `+0x4C` table, one (x,y) per region = polygon *area centroid*), (if start is not a hub: its hub's centroid), then per
-  hub step: portal edge midpoint + next hub centroid ..., end region centroid, end point]. Region id per leg alongside. Example set 200, 52 -> 1191: `r52(-30.94,-40.75) r52(-30.91,-40.54) r52(-31.12,-44.25 portal) r1191(-24.80,-48.59) r1191(end)`.
-  `sub_488F70` then runs `StraightPathTo` (nav vtbl `+0x2C`, sub_48A0A0: args startPos*, startRegion*, 3 doubles, 2 flags, endPos*, endRegion*, out*, 0) on every consecutive leg pair and truncates the list at the first failing one (message
-  "PathTo cut short!"); `sub_489140` smooths the remainder with a g_config(+0xD0)-dependent tolerance and `sub_488430` hands out the polyline.
-* **Ground-truth harness** `src/tools/navtrace.cpp` (32-bit MinGW, not in CMake): maps QfG5.exe at 0x400000, replaces operator new/delete and fakes g_talkMgr (prints the engine's messages) and g_config, constructs the real nav manager and calls the original
-  PathTo; hooks (TRACE_ROUTE / TRACE_STRAIGHT / TRACE_WALK) log the raw leg list, every StraightPathTo and every region visited by the ray walker (sub_48A450 loop over sub_48A500 / sub_487180 = ray exit edge of the current region, then the open neighbour
-  across it, with step-height checks).
-  **Result: all 870 hub pairs of set 200 route successfully.** (My first attempts failed only because I had set flag bit 0 on every region; bit 0 closes regions, see room_api.md.) `navtest` with `COMPARE=<navtrace output>` compares lengths against
-  `Nav::findPath` (region A* + funnel smoothing + all neighbours of multi-neighbour edges): mean ratio 1.02, min 0.86, 870/870 found. The outliers (up to 4x longer) are steep "ladder-like" regions (e.g. 70 -> 39 climbs region 41, floor 0.46 -> 9.9 ft
-  over 1.4 ft) where the engine's final straight-line smoothing (sub_489140) accepts a segment that the neighbour graph does not contain.
-* **Smoothing `sub_489140`** (read, constants decoded, not ported 1:1): tolerance t = clamp(pathLength/30, 2.0, m) with m = 6.0 if g_config+0xD0 < 50 else 2.5 (m = 9.0 when the path is over 900 ft; buffer limit 2*legs+20 points, else "MoveTo optimized path
-  length exceeded!"). It probes sample points every t ft along the straight line from the current point towards a later leg point and keeps the furthest one from which the target is visible (TRACE_WALK shows the 2.5 ft sample steps). `Nav::findPath`
-  does the equivalent with a funnel plus a visibility shortcut pass (`Nav::walkStraight`, a port of the ray walker sub_48A500: exit edge, open neighbour containing the point just beyond, floor step <= maxStep); this changes nothing measurable because the
-  funnel is already tight. Over the 870 hub pairs of set 200, 864 agree within a few percent; the 6 outliers (all ending in hubs 39/119) are the engine accepting a final jump from the foot of the steep region 41 (region 1079 has no neighbour record
-  there) - a ladder/climb quirk that the neighbour graph cannot express and which is left open.
-* PathTo state (nav object): number of legs `+0x1008`, region id per leg `+0xCE8 + 4*k`, leg points as 16-byte (x, y) records from `+0x68`; `sub_488F70` then validates every consecutive pair of points with two line tests
-  (nav vtbl `+0x20` and `+0x2C`), and `sub_488430` copies the polyline to the caller.
-* Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge(i,j)` (= link[i][j]), `specialHop(i,j)` (= hop[i][j]) for experiments; mind the [target][cur] indexing.
+* `hdr[17]` (nav `+0x100C`) = "basis tables valid" (set in 110 of 111 files). `hdr[18]` = n hubs, `hdr[21]` = the hub region ids, `hdr[19]` = **hop matrix** (nav `+0x40`), `hdr[20]` = **link matrix** (nav `+0x2C`), both n x n int32.
+* **Hubs are exactly the regions whose flag word has bit 1 set** (1545 of 1545 over all files).
+* **Link matrix** `link[next][cur]` (indexed target-major): -1 on the diagonal, -2 for unrelated pairs; a non-negative value means hub `next` is adjacent to hub `cur`, and the value is the index into `cur`'s polygon edge list of the shared edge.
+* **Hop matrix** `hop[target][cur]`: the next hub to head for from hub `cur` on the way to hub `target`. Consecutive hubs need not touch; the leg between their centres is then left to the check and the smoothing.
+
+### Checking the port against the original
+`src/tools/navtrace.cpp` (32-bit MinGW, not in CMake) maps QfG5.exe at 0x400000, builds the real nav manager and calls the original PathTo; `navtrace <exe> <CDN.SPK> <set> hubs` prints every hub-to-hub path, and
+`COMPARE=<that output> navtest <CDN.SPK> <set>` compares them point for point with `Nav::planPath` (`VERBOSE=1` shows the differences; `TRACE_STRAIGHT=1` on the harness logs each walk test). With `NOENABLE=1` (regions as the files have them):
+**35,128 of 35,166 paths over all room sets are the same to 0.01 foot**; 27 of the rest are in set 720.
+
+`Nav::findPath` returns the planner's path when it reaches the destination. When it does not (the original then walks part of the way) or finds no route, it falls back to a shortest path over the region graph, because the port still asks for some
+walks that the original may make differently (characters sent across closed regions).
 
 ## QGScript's two subclasses
 
