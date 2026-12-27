@@ -343,6 +343,8 @@ bool RoomEngine::skillCheck(int stat, int difficulty, int bonus) {
 
 uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 	switch (offset) {
+	case 0x94:   // QGActor_HasSize: the hero has a picture loaded
+		return 1;
 	case 0x04:   // SetHealth
 		setHeroStat(kStatHealth, (int)a[0]);
 		return _health;

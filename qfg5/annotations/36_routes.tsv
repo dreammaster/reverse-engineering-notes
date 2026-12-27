@@ -1,0 +1,6 @@
+# addr	name	decl	comment
+429F70	QGCharacter_AddRouteLeg	-	+0x58(entry, ms): append a leg to the patrol (list +0x544, count +0x548, next +0x54C)
+429FE0	QGCharacter_RouteEntry	-	+0x20: the entry point of the current leg, 0 without a patrol
+42A000	QGCharacter_ClearRoute	-	+0x5C(keepCommand): forget the patrol; unless set, post command 0x1C (stand)
+427340	QGMonster_IdleTick	-	per frame (this = secondary base); with no command starts the next patrol leg as a one-shot QGScript
+4C14D0	QGSoundMgr_Preload	-	step 0x30: load the sound resource if it is not held yet

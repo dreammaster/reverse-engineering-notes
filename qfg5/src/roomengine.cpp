@@ -549,6 +549,7 @@ void RoomEngine::update(uint32_t ms) {
 	setTimeOfDay(now);
 	_world->update(ms);
 	updateCombat();
+	patrol();
 	// once the hero has had time to fall, the verse on a hero's grave
 	const uint32_t kFallMs = 2000;
 	if (!heroDead())
@@ -1744,6 +1745,46 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	return ignore(cls, slot, 0);
 }
 
+/* QGCharacter +0x58 queues (entry point, ms) pairs; with no command to carry out the character goes round them (sub_427340): it takes the
+ * entry point's heading, waits, and walks there. A route of one is walked once. */
+void RoomEngine::patrol() {
+	if (locked() || menuOpen())
+		return;
+	for (size_t i = 0; i < _people.size(); i++) {
+		RoomPerson &p = _people[i];
+		if (p.route.empty() || p.hidden || _world->actors()[p.actor - 1].walking)
+			continue;
+		const Foe *f = foeOf(p.obj);
+		if (f && (f->fighting || f->dead || f->action))
+			continue;
+		const std::pair<int, uint32_t> leg = p.route[p.leg % p.route.size()];
+		if (!p.legDueMs) {
+			NavPoint pos;
+			double heading;
+			int region;
+			if (_world->nav().getEntryPoint(leg.first, &pos, &heading, &region))
+				_world->turnActor(p.actor, heading);
+			p.legDueMs = _clock + leg.second + 1;
+		} else if (_clock >= p.legDueMs) {
+			p.legDueMs = 0;
+			p.leg = (p.leg + 1) % p.route.size();
+			if (p.route.size() == 1)
+				p.route.clear();
+			NavPoint pos;
+			double heading;
+			int region;
+			if (_world->walkActor(p.actor, leg.first, 0) && _world->nav().getEntryPoint(leg.first, &pos, &heading, &region)) {
+				p.entry = leg.first;
+				writeDouble(p.obj + kCharPos, pos.x);   // rooms reading the position see where it is bound for
+				writeDouble(p.obj + kCharPos + 8, pos.y);
+				writeDouble(p.obj + kCharPos + 16, pos.z);
+			} else {
+				moveTo(p.obj, leg.first);
+			}
+		}
+	}
+}
+
 /* Characters are turned at once; the original turns them over a few frames. Headings are in radians, as the entry points have them. */
 void RoomEngine::turnTo(uint32_t object, double heading) {
 	RoomPerson *p = personAt(object);
@@ -1792,6 +1833,20 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 			turnTo(self, heading + 3.14159265358979323846);
 		return 0;
 	}
+	if (cls == kVmChar && p && offset == 0x58) {   // add a place to its patrol(entry, ms to wait first)
+		p->route.push_back(std::make_pair((int)a[0], a[1]));
+		return 0;
+	}
+	if (cls == kVmChar && p && offset == 0x5C) {   // forget the patrol; unless the argument says so, stand where it is
+		p->route.clear();
+		p->leg = 0;
+		p->legDueMs = 0;
+		if (!a[0])
+			_world->stopActor(p->actor);
+		return 0;
+	}
+	if (cls == kVmChar && p && offset == 0x20)     // the entry point of the leg it is on
+		return p->route.empty() ? 0 : (uint32_t)p->route[(p->leg + p->route.size() - 1) % p->route.size()].first;
 	if (cls == kVmCharSub && characterQuery(offset, self, a))
 		return 0;
 	if (cls == kVmCharSub) {

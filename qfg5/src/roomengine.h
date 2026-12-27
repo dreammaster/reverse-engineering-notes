@@ -59,6 +59,9 @@ struct RoomPerson {
 	bool hidden;           ///< its model is out of the scene
 	int item;              ///< an item lying there, 0 for a character
 	int count;             ///< and how many of it
+	std::vector<std::pair<int, uint32_t> > route;   ///< its patrol: entry points to walk to, with the wait in ms before each
+	size_t leg;            ///< the next of them
+	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
 };
 
 /// A character that is a monster.
@@ -398,6 +401,8 @@ private:
 	uint32_t gameCall(int offset, uint32_t self, const uint32_t *a, int n);
 	uint32_t scriptCall(int offset, uint32_t self, const uint32_t *a, int n);
 	void turnTo(uint32_t object, double heading);
+	/// The characters that have a patrol and nothing else to do walk on.
+	void patrol();
 	void face(uint32_t object, uint32_t other);
 	void setAttitude(uint32_t object, int attitude);
 	uint32_t charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n);

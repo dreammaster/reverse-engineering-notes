@@ -30482,7 +30482,7 @@ loc_4151E5:                             ; CODE XREF: sub_4150C0+121↑j
                 mov     ecx, g_soundMgr
                 push    0EBA4h
                 mov     byte ptr [esp+0E4h+var_4], 0Ah
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, esi
                 call    sub_4153E0
                 mov     ecx, [esp+0E0h+var_C]
@@ -32330,13 +32330,13 @@ loc_4166D3:                             ; CODE XREF: sub_415F30+79F↑j
                 mov     ecx, g_soundMgr
                 push    0ECE9h
                 mov     byte ptr [esp+58h+var_4], 4
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0ECEAh
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0ECEBh
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     [esi+150h], ebx
                 mov     [esi+8Ch], ebx
                 mov     [esi+90h], ebx
@@ -32436,7 +32436,7 @@ sub_416810      endp
 ; thiscall: out = this + arg
 
 Vec3_Add        proc near               ; CODE XREF: sub_414530+134↑p
-                                        ; sub_427340+B6E↓p ...
+                                        ; QGMonster_IdleTick+B6E↓p ...
 
 var_8           = qword ptr -8
 arg_0           = dword ptr  4
@@ -50481,7 +50481,7 @@ sub_421090      endp
 ; (?) idle timer +0x288
 ; Attributes: fuzzy-sp
 
-QGCharacter_IdleTick proc near          ; CODE XREF: sub_427340+16B2↓p
+QGCharacter_IdleTick proc near          ; CODE XREF: QGMonster_IdleTick+16B2↓p
                                         ; sub_4AB780+12D↓p ...
 
 var_4C          = qword ptr -4Ch
@@ -53868,7 +53868,7 @@ sub_423410      endp
 
 ; (?) when an approaching projectile arrives
 
-QGMonster_TimeToImpact proc near        ; CODE XREF: sub_427340+D79↓p
+QGMonster_TimeToImpact proc near        ; CODE XREF: QGMonster_IdleTick+D79↓p
 
 var_1C          = qword ptr -1Ch
 var_8           = qword ptr -8
@@ -57310,8 +57310,8 @@ sub_425510      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_425530      proc near               ; CODE XREF: sub_427340+54B↓p
-                                        ; sub_427340+F68↓p ...
+sub_425530      proc near               ; CODE XREF: QGMonster_IdleTick+54B↓p
+                                        ; QGMonster_IdleTick+F68↓p ...
 
 var_8           = qword ptr -8
 arg_0           = dword ptr  4
@@ -60352,9 +60352,10 @@ sub_427310      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; per frame (this = secondary base); with no command starts the next patrol leg as a one-shot QGScript
 ; Attributes: fuzzy-sp
 
-sub_427340      proc near               ; DATA XREF: .rdata:005089D8↓o
+QGMonster_IdleTick proc near            ; DATA XREF: .rdata:005089D8↓o
                                         ; .rdata:00508B70↓o ...
 
 var_B8          = qword ptr -0B8h
@@ -60436,8 +60437,8 @@ var_4           = dword ptr -4
                 push    1
                 call    dword ptr [edx]
 
-loc_4273DB:                             ; CODE XREF: sub_427340+7E↑j
-                                        ; sub_427340+88↑j ...
+loc_4273DB:                             ; CODE XREF: QGMonster_IdleTick+7E↑j
+                                        ; QGMonster_IdleTick+88↑j ...
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+80h]
                 test    ecx, ecx
@@ -60476,11 +60477,11 @@ loc_4273DB:                             ; CODE XREF: sub_427340+7E↑j
                 jmp     short loc_42746F
 ; ---------------------------------------------------------------------------
 
-loc_42746D:                             ; CODE XREF: sub_427340+126↑j
+loc_42746D:                             ; CODE XREF: QGMonster_IdleTick+126↑j
                 xor     eax, eax
 
-loc_42746F:                             ; CODE XREF: sub_427340+117↑j
-                                        ; sub_427340+12B↑j
+loc_42746F:                             ; CODE XREF: QGMonster_IdleTick+117↑j
+                                        ; QGMonster_IdleTick+12B↑j
                 mov     edx, [esi-10h]
                 lea     ecx, [esi-10h]
                 push    0
@@ -60495,8 +60496,8 @@ loc_42746F:                             ; CODE XREF: sub_427340+117↑j
                 mov     [esi+5B8h], eax
                 mov     dword ptr [esi+5B4h], 1388h
 
-loc_42749B:                             ; CODE XREF: sub_427340+BE↑j
-                                        ; sub_427340+D2↑j ...
+loc_42749B:                             ; CODE XREF: QGMonster_IdleTick+BE↑j
+                                        ; QGMonster_IdleTick+D2↑j ...
                 cmp     dword ptr [esi+2DCh], 3
                 jl      loc_42871C
                 mov     eax, [esi+20h]
@@ -60508,7 +60509,7 @@ loc_42749B:                             ; CODE XREF: sub_427340+BE↑j
                 jnz     short loc_4274C9
                 mov     eax, [esi+474h]
 
-loc_4274C9:                             ; CODE XREF: sub_427340+181↑j
+loc_4274C9:                             ; CODE XREF: QGMonster_IdleTick+181↑j
                 cmp     eax, 11Dh
                 jz      loc_42871C
                 mov     ecx, [esi+5F8h]
@@ -60533,11 +60534,11 @@ loc_4274C9:                             ; CODE XREF: sub_427340+181↑j
                 jmp     short loc_427527
 ; ---------------------------------------------------------------------------
 
-loc_427522:                             ; CODE XREF: sub_427340+1B3↑j
-                                        ; sub_427340+1C4↑j
+loc_427522:                             ; CODE XREF: QGMonster_IdleTick+1B3↑j
+                                        ; QGMonster_IdleTick+1C4↑j
                 mov     ebx, 4
 
-loc_427527:                             ; CODE XREF: sub_427340+1E0↑j
+loc_427527:                             ; CODE XREF: QGMonster_IdleTick+1E0↑j
                 mov     eax, [esi+2DCh]
                 mov     ebp, 6
                 cmp     eax, ebp
@@ -60562,16 +60563,16 @@ loc_427527:                             ; CODE XREF: sub_427340+1E0↑j
                 jmp     short loc_42758D
 ; ---------------------------------------------------------------------------
 
-loc_42757E:                             ; CODE XREF: sub_427340+224↑j
+loc_42757E:                             ; CODE XREF: QGMonster_IdleTick+224↑j
                 push    1
                 push    40008CA0h
                 call    Time_ApplyJitter
                 add     esp, 8
 
-loc_42758D:                             ; CODE XREF: sub_427340+23C↑j
+loc_42758D:                             ; CODE XREF: QGMonster_IdleTick+23C↑j
                 mov     [esi+5E0h], eax
 
-loc_427593:                             ; CODE XREF: sub_427340+21F↑j
+loc_427593:                             ; CODE XREF: QGMonster_IdleTick+21F↑j
                 cmp     [esi+5DCh], ebx
                 jnz     short loc_4275B4
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -60580,7 +60581,7 @@ loc_427593:                             ; CODE XREF: sub_427340+21F↑j
                 sub     eax, ecx
                 mov     [esi+5E0h], eax
 
-loc_4275B4:                             ; CODE XREF: sub_427340+259↑j
+loc_4275B4:                             ; CODE XREF: QGMonster_IdleTick+259↑j
                 mov     eax, [esi+5E0h]
                 test    eax, eax
                 jg      loc_427804
@@ -60593,7 +60594,7 @@ loc_4275B4:                             ; CODE XREF: sub_427340+259↑j
                 lea     eax, [edx+eax+1]
                 mov     [esi+54Ch], eax
 
-loc_4275E8:                             ; CODE XREF: sub_427340+296↑j
+loc_4275E8:                             ; CODE XREF: QGMonster_IdleTick+296↑j
                 cmp     [esi+5DCh], ebx
                 jnz     short loc_427632
                 mov     edi, [esi]
@@ -60611,7 +60612,7 @@ loc_4275E8:                             ; CODE XREF: sub_427340+296↑j
                 jmp     loc_427804
 ; ---------------------------------------------------------------------------
 
-loc_427632:                             ; CODE XREF: sub_427340+2AE↑j
+loc_427632:                             ; CODE XREF: QGMonster_IdleTick+2AE↑j
                 mov     ecx, g_navMgr
                 mov     edx, [esi+70h]
                 lea     edi, [esi+30h]
@@ -60637,7 +60638,7 @@ loc_427632:                             ; CODE XREF: sub_427340+2AE↑j
                 jmp     short loc_4276CB
 ; ---------------------------------------------------------------------------
 
-loc_427687:                             ; CODE XREF: sub_427340+333↑j
+loc_427687:                             ; CODE XREF: QGMonster_IdleTick+333↑j
                 fld     [esp+0ACh+var_98]
                 fcomp   ds:dbl_508608
                 fnstsw  ax
@@ -60648,7 +60649,7 @@ loc_427687:                             ; CODE XREF: sub_427340+333↑j
                 jmp     short loc_4276CB
 ; ---------------------------------------------------------------------------
 
-loc_4276AA:                             ; CODE XREF: sub_427340+356↑j
+loc_4276AA:                             ; CODE XREF: QGMonster_IdleTick+356↑j
                 fld     [esp+0ACh+var_98]
                 fcomp   ds:dbl_508610
                 fnstsw  ax
@@ -60657,8 +60658,8 @@ loc_4276AA:                             ; CODE XREF: sub_427340+356↑j
                 mov     dword ptr [esp+0ACh+var_98], 47AE147Bh
                 mov     dword ptr [esp+0ACh+var_98+4], 0BF747AE1h
 
-loc_4276CB:                             ; CODE XREF: sub_427340+345↑j
-                                        ; sub_427340+368↑j ...
+loc_4276CB:                             ; CODE XREF: QGMonster_IdleTick+345↑j
+                                        ; QGMonster_IdleTick+368↑j ...
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 fld     [esp+0ACh+var_98]
                 fld     qword ptr [ecx+118h]
@@ -60673,10 +60674,10 @@ loc_4276CB:                             ; CODE XREF: sub_427340+345↑j
                 jmp     short loc_4276FA
 ; ---------------------------------------------------------------------------
 
-loc_4276F8:                             ; CODE XREF: sub_427340+3AF↑j
+loc_4276F8:                             ; CODE XREF: QGMonster_IdleTick+3AF↑j
                 xor     ecx, ecx
 
-loc_4276FA:                             ; CODE XREF: sub_427340+3B6↑j
+loc_4276FA:                             ; CODE XREF: QGMonster_IdleTick+3B6↑j
                 fxch    st(1)
                 fcomp   st(1)
                 fnstsw  ax
@@ -60688,11 +60689,11 @@ loc_4276FA:                             ; CODE XREF: sub_427340+3B6↑j
                 jmp     short loc_427714
 ; ---------------------------------------------------------------------------
 
-loc_427710:                             ; CODE XREF: sub_427340+3C5↑j
+loc_427710:                             ; CODE XREF: QGMonster_IdleTick+3C5↑j
                 xor     edi, edi
                 xor     eax, eax
 
-loc_427714:                             ; CODE XREF: sub_427340+3CE↑j
+loc_427714:                             ; CODE XREF: QGMonster_IdleTick+3CE↑j
                 cmp     ecx, eax
                 jnz     short loc_427792
                 fld     qword ptr [esp+0ACh+var_78]
@@ -60712,7 +60713,7 @@ loc_427714:                             ; CODE XREF: sub_427340+3CE↑j
                 test    ah, 40h
                 jnz     short loc_427776
 
-loc_427755:                             ; CODE XREF: sub_427340+400↑j
+loc_427755:                             ; CODE XREF: QGMonster_IdleTick+400↑j
                 mov     edx, [esi]
                 lea     eax, [esp+0ACh+var_88]
                 push    edi
@@ -60724,8 +60725,8 @@ loc_427755:                             ; CODE XREF: sub_427340+400↑j
                 mov     [esp+0B4h+var_7C], edi
                 call    dword ptr [edx+70h]
 
-loc_427776:                             ; CODE XREF: sub_427340+3E7↑j
-                                        ; sub_427340+413↑j
+loc_427776:                             ; CODE XREF: QGMonster_IdleTick+3E7↑j
+                                        ; QGMonster_IdleTick+413↑j
                 mov     ecx, dword ptr [esp+0ACh+var_98]
                 mov     edx, dword ptr [esp+0ACh+var_98+4]
                 mov     [esi+88h], ecx
@@ -60734,7 +60735,7 @@ loc_427776:                             ; CODE XREF: sub_427340+3E7↑j
                 jmp     short loc_427804
 ; ---------------------------------------------------------------------------
 
-loc_427792:                             ; CODE XREF: sub_427340+3D6↑j
+loc_427792:                             ; CODE XREF: QGMonster_IdleTick+3D6↑j
                 xor     eax, eax
                 mov     edi, [esi]
                 mov     [esi+88h], eax
@@ -60762,8 +60763,8 @@ loc_427792:                             ; CODE XREF: sub_427340+3D6↑j
                 add     eax, [ecx+0ECh]
                 mov     [esi+54Ch], eax
 
-loc_427804:                             ; CODE XREF: sub_427340+202↑j
-                                        ; sub_427340+211↑j ...
+loc_427804:                             ; CODE XREF: QGMonster_IdleTick+202↑j
+                                        ; QGMonster_IdleTick+211↑j ...
                 cmp     [esi+2DCh], ebp
                 jnz     loc_4279DC
                 mov     eax, [esi+4A4h]
@@ -60788,10 +60789,10 @@ loc_427804:                             ; CODE XREF: sub_427340+202↑j
                 jmp     short loc_427876
 ; ---------------------------------------------------------------------------
 
-loc_427874:                             ; CODE XREF: sub_427340+52D↑j
+loc_427874:                             ; CODE XREF: QGMonster_IdleTick+52D↑j
                 xor     ebx, ebx
 
-loc_427876:                             ; CODE XREF: sub_427340+532↑j
+loc_427876:                             ; CODE XREF: QGMonster_IdleTick+532↑j
                 mov     edx, [esi]
                 push    ebx
                 mov     ecx, esi
@@ -60810,7 +60811,7 @@ loc_427876:                             ; CODE XREF: sub_427340+532↑j
                 fchs
                 fstp    qword ptr [esp+0ACh+var_90]
 
-loc_4278AB:                             ; CODE XREF: sub_427340+55F↑j
+loc_4278AB:                             ; CODE XREF: QGMonster_IdleTick+55F↑j
                 fld     qword ptr [esp+0ACh+var_90]
                 fcomp   ds:dbl_508728
                 fnstsw  ax
@@ -60824,14 +60825,14 @@ loc_4278AB:                             ; CODE XREF: sub_427340+55F↑j
                 mov     dword ptr [esp+0ACh+var_98], 0
                 mov     dword ptr [esp+0ACh+var_98+4], 40440000h
 
-loc_4278DD:                             ; CODE XREF: sub_427340+57A↑j
-                                        ; sub_427340+58B↑j
+loc_4278DD:                             ; CODE XREF: QGMonster_IdleTick+57A↑j
+                                        ; QGMonster_IdleTick+58B↑j
                 mov     ecx, g_sys_566540
                 mov     edi, [ecx+8]
                 test    edi, edi
                 jz      loc_42799B
 
-loc_4278EE:                             ; CODE XREF: sub_427340+655↓j
+loc_4278EE:                             ; CODE XREF: QGMonster_IdleTick+655↓j
                 mov     ecx, [edi+280h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
@@ -60851,7 +60852,7 @@ loc_4278EE:                             ; CODE XREF: sub_427340+655↓j
                 jz      short loc_427929
                 fchs
 
-loc_427929:                             ; CODE XREF: sub_427340+5E5↑j
+loc_427929:                             ; CODE XREF: QGMonster_IdleTick+5E5↑j
                 fcom    dbl_566588
                 fnstsw  ax
                 test    ah, 1
@@ -60874,20 +60875,20 @@ loc_427929:                             ; CODE XREF: sub_427340+5E5↑j
                 jmp     short loc_42796D
 ; ---------------------------------------------------------------------------
 
-loc_42796B:                             ; CODE XREF: sub_427340+605↑j
+loc_42796B:                             ; CODE XREF: QGMonster_IdleTick+605↑j
                 fstp    st
 
-loc_42796D:                             ; CODE XREF: sub_427340+629↑j
+loc_42796D:                             ; CODE XREF: QGMonster_IdleTick+629↑j
                 test    edi, edi
                 jz      short loc_427976
                 lea     ebx, [edi+10h]
                 jmp     short loc_427978
 ; ---------------------------------------------------------------------------
 
-loc_427976:                             ; CODE XREF: sub_427340+62F↑j
+loc_427976:                             ; CODE XREF: QGMonster_IdleTick+62F↑j
                 xor     ebx, ebx
 
-loc_427978:                             ; CODE XREF: sub_427340+634↑j
+loc_427978:                             ; CODE XREF: QGMonster_IdleTick+634↑j
                 mov     eax, [edi+5B0h]
                 mov     ecx, [edi+5B4h]
                 mov     dword ptr [esp+0ACh+var_98], eax
@@ -60895,37 +60896,37 @@ loc_427978:                             ; CODE XREF: sub_427340+634↑j
                 jmp     short loc_427990
 ; ---------------------------------------------------------------------------
 
-loc_42798E:                             ; CODE XREF: sub_427340+5F4↑j
-                                        ; sub_427340+61C↑j
+loc_42798E:                             ; CODE XREF: QGMonster_IdleTick+5F4↑j
+                                        ; QGMonster_IdleTick+61C↑j
                 fstp    st
 
-loc_427990:                             ; CODE XREF: sub_427340+5BB↑j
-                                        ; sub_427340+5D2↑j ...
+loc_427990:                             ; CODE XREF: QGMonster_IdleTick+5BB↑j
+                                        ; QGMonster_IdleTick+5D2↑j ...
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     loc_4278EE
 
-loc_42799B:                             ; CODE XREF: sub_427340+5A8↑j
+loc_42799B:                             ; CODE XREF: QGMonster_IdleTick+5A8↑j
                 cmp     [esi+4A4h], ebx
                 jz      short loc_4279DC
                 cmp     dword ptr [esi+5DCh], 8
                 jz      short loc_4279B6
                 mov     dword ptr [esi+5D0h], 1388h
 
-loc_4279B6:                             ; CODE XREF: sub_427340+66A↑j
+loc_4279B6:                             ; CODE XREF: QGMonster_IdleTick+66A↑j
                 mov     [esi+4A4h], ebx
                 mov     eax, [esi+278h]
                 cmp     eax, 113h
                 jnz     short loc_4279CF
                 mov     eax, [esi+474h]
 
-loc_4279CF:                             ; CODE XREF: sub_427340+687↑j
+loc_4279CF:                             ; CODE XREF: QGMonster_IdleTick+687↑j
                 cmp     eax, 112h
                 jnz     short loc_4279DC
                 mov     [esi+450h], ebx
 
-loc_4279DC:                             ; CODE XREF: sub_427340+1F4↑j
-                                        ; sub_427340+4CA↑j ...
+loc_4279DC:                             ; CODE XREF: QGMonster_IdleTick+1F4↑j
+                                        ; QGMonster_IdleTick+4CA↑j ...
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [esi+5B4h]
                 mov     eax, [edx+114h]
@@ -60935,7 +60936,7 @@ loc_4279DC:                             ; CODE XREF: sub_427340+1F4↑j
                 test    byte ptr [esi+5B8h], 80h
                 jz      loc_427F95
 
-loc_427A05:                             ; CODE XREF: sub_427340+6B6↑j
+loc_427A05:                             ; CODE XREF: QGMonster_IdleTick+6B6↑j
                 mov     edi, [esi+4A4h]
                 test    edi, edi
                 jnz     short loc_427A26
@@ -60947,11 +60948,11 @@ loc_427A05:                             ; CODE XREF: sub_427340+6B6↑j
                 jmp     short loc_427A26
 ; ---------------------------------------------------------------------------
 
-loc_427A24:                             ; CODE XREF: sub_427340+6DD↑j
+loc_427A24:                             ; CODE XREF: QGMonster_IdleTick+6DD↑j
                 xor     edi, edi
 
-loc_427A26:                             ; CODE XREF: sub_427340+6CD↑j
-                                        ; sub_427340+6E2↑j
+loc_427A26:                             ; CODE XREF: QGMonster_IdleTick+6CD↑j
+                                        ; QGMonster_IdleTick+6E2↑j
                 mov     edx, [edi+30h]
                 lea     ebx, [edi+30h]
                 lea     ebp, [esi+4B0h]
@@ -60979,7 +60980,7 @@ loc_427A26:                             ; CODE XREF: sub_427340+6CD↑j
                 jz      short loc_427A7E
                 fchs
 
-loc_427A7E:                             ; CODE XREF: sub_427340+73A↑j
+loc_427A7E:                             ; CODE XREF: QGMonster_IdleTick+73A↑j
                 fld     qword ptr [esi+38h]
                 fsub    qword ptr [edi+38h]
                 fcom    ds:dbl_5085C8
@@ -60988,7 +60989,7 @@ loc_427A7E:                             ; CODE XREF: sub_427340+73A↑j
                 jz      short loc_427A93
                 fchs
 
-loc_427A93:                             ; CODE XREF: sub_427340+74F↑j
+loc_427A93:                             ; CODE XREF: QGMonster_IdleTick+74F↑j
                 faddp   st(1), st
                 fsub    qword ptr [esi+90h]
                 fsub    qword ptr [edi+90h]
@@ -61001,21 +61002,21 @@ loc_427A93:                             ; CODE XREF: sub_427340+74F↑j
                 jmp     short loc_427ABE
 ; ---------------------------------------------------------------------------
 
-loc_427AB8:                             ; CODE XREF: sub_427340+76C↑j
+loc_427AB8:                             ; CODE XREF: QGMonster_IdleTick+76C↑j
                 fsub    ds:dbl_508690
 
-loc_427ABE:                             ; CODE XREF: sub_427340+776↑j
+loc_427ABE:                             ; CODE XREF: QGMonster_IdleTick+776↑j
                 test    cl, 12h
                 jnz     short loc_427AC9
                 fmul    ds:dbl_5086B8
 
-loc_427AC9:                             ; CODE XREF: sub_427340+781↑j
+loc_427AC9:                             ; CODE XREF: QGMonster_IdleTick+781↑j
                 call    __ftol
                 cmp     eax, 28h ; '('
                 jle     short loc_427AD8
                 mov     eax, 28h ; '('
 
-loc_427AD8:                             ; CODE XREF: sub_427340+791↑j
+loc_427AD8:                             ; CODE XREF: QGMonster_IdleTick+791↑j
                 lea     ecx, [eax+80000000h]
                 mov     ebx, eax
                 push    1
@@ -61043,14 +61044,14 @@ loc_427AD8:                             ; CODE XREF: sub_427340+791↑j
                 neg     ecx
                 mov     dword ptr [esp+0ACh+var_98], ecx
 
-loc_427B2B:                             ; CODE XREF: sub_427340+7DF↑j
+loc_427B2B:                             ; CODE XREF: QGMonster_IdleTick+7DF↑j
                 test    al, 40h
                 jz      short loc_427B39
                 mov     eax, [esp+0ACh+var_90]
                 neg     eax
                 mov     [esp+0ACh+var_90], eax
 
-loc_427B39:                             ; CODE XREF: sub_427340+7ED↑j
+loc_427B39:                             ; CODE XREF: QGMonster_IdleTick+7ED↑j
                 fild    [esp+0ACh+var_90]
                 fild    dword ptr [esp+0ACh+var_98]
                 lea     ebx, [esi+30h]
@@ -61077,7 +61078,7 @@ loc_427B39:                             ; CODE XREF: sub_427340+7ED↑j
                 mov     [esi+5A0h], eax
                 mov     [esi+5A4h], eax
 
-loc_427BA5:                             ; CODE XREF: sub_427340+855↑j
+loc_427BA5:                             ; CODE XREF: QGMonster_IdleTick+855↑j
                 lea     eax, [edi+30h]
                 push    eax
                 push    ebx
@@ -61093,7 +61094,7 @@ loc_427BA5:                             ; CODE XREF: sub_427340+855↑j
                 jmp     loc_427F66
 ; ---------------------------------------------------------------------------
 
-loc_427BD1:                             ; CODE XREF: sub_427340+87D↑j
+loc_427BD1:                             ; CODE XREF: QGMonster_IdleTick+87D↑j
                 fmul    ds:dbl_508738
                 call    __ftol
                 mov     ecx, 5DCh
@@ -61102,8 +61103,8 @@ loc_427BD1:                             ; CODE XREF: sub_427340+87D↑j
                 jmp     loc_427F66
 ; ---------------------------------------------------------------------------
 
-loc_427BEE:                             ; CODE XREF: sub_427340+71B↑j
-                                        ; sub_427340+724↑j
+loc_427BEE:                             ; CODE XREF: QGMonster_IdleTick+71B↑j
+                                        ; QGMonster_IdleTick+724↑j
                 lea     eax, [esi+30h]
                 push    eax
                 push    ebp
@@ -61120,7 +61121,7 @@ loc_427BEE:                             ; CODE XREF: sub_427340+71B↑j
                 jz      short loc_427C21
                 fchs
 
-loc_427C21:                             ; CODE XREF: sub_427340+8DD↑j
+loc_427C21:                             ; CODE XREF: QGMonster_IdleTick+8DD↑j
                 fcom    dbl_5665A8
                 fnstsw  ax
                 test    ah, 1
@@ -61130,14 +61131,14 @@ loc_427C21:                             ; CODE XREF: sub_427340+8DD↑j
                 jmp     short loc_427C47
 ; ---------------------------------------------------------------------------
 
-loc_427C34:                             ; CODE XREF: sub_427340+8EC↑j
+loc_427C34:                             ; CODE XREF: QGMonster_IdleTick+8EC↑j
                 fcomp   ds:dbl_508740
                 xor     cl, cl
                 fnstsw  ax
                 test    ah, 41h
                 jnz     loc_427D6D
 
-loc_427C47:                             ; CODE XREF: sub_427340+8F2↑j
+loc_427C47:                             ; CODE XREF: QGMonster_IdleTick+8F2↑j
                 test    cl, cl
                 jz      loc_427CCF
                 fld     qword ptr [edi+498h]
@@ -61155,7 +61156,7 @@ loc_427C47:                             ; CODE XREF: sub_427340+8F2↑j
                 fcos
                 fstp    qword ptr [edi+490h]
 
-loc_427C86:                             ; CODE XREF: sub_427340+929↑j
+loc_427C86:                             ; CODE XREF: QGMonster_IdleTick+929↑j
                 fld     qword ptr [edi+490h]
                 fmul    st, st(1)
                 fadd    qword ptr [ebp+0]
@@ -61173,14 +61174,14 @@ loc_427C86:                             ; CODE XREF: sub_427340+929↑j
                 fcos
                 fstp    qword ptr [edi+490h]
 
-loc_427CBF:                             ; CODE XREF: sub_427340+962↑j
+loc_427CBF:                             ; CODE XREF: QGMonster_IdleTick+962↑j
                 fld     qword ptr [edi+488h]
                 fmul    st, st(1)
                 fadd    qword ptr [esi+4B8h]
                 jmp     short loc_427D47
 ; ---------------------------------------------------------------------------
 
-loc_427CCF:                             ; CODE XREF: sub_427340+909↑j
+loc_427CCF:                             ; CODE XREF: QGMonster_IdleTick+909↑j
                 fld     qword ptr [edi+90h]
                 fld     qword ptr [edi+498h]
                 fcomp   qword ptr [edi+48h]
@@ -61195,7 +61196,7 @@ loc_427CCF:                             ; CODE XREF: sub_427340+909↑j
                 fcos
                 fstp    qword ptr [edi+490h]
 
-loc_427D00:                             ; CODE XREF: sub_427340+9A3↑j
+loc_427D00:                             ; CODE XREF: QGMonster_IdleTick+9A3↑j
                 fld     qword ptr [edi+490h]
                 fmul    st, st(1)
                 fsubr   qword ptr [ebp+0]
@@ -61213,12 +61214,12 @@ loc_427D00:                             ; CODE XREF: sub_427340+9A3↑j
                 fcos
                 fstp    qword ptr [edi+490h]
 
-loc_427D39:                             ; CODE XREF: sub_427340+9DC↑j
+loc_427D39:                             ; CODE XREF: QGMonster_IdleTick+9DC↑j
                 fld     qword ptr [edi+488h]
                 fmul    st, st(1)
                 fsubr   qword ptr [esi+4B8h]
 
-loc_427D47:                             ; CODE XREF: sub_427340+98D↑j
+loc_427D47:                             ; CODE XREF: QGMonster_IdleTick+98D↑j
                 fstp    qword ptr [esi+4B8h]
                 lea     eax, [esi+30h]
                 push    eax
@@ -61232,11 +61233,11 @@ loc_427D47:                             ; CODE XREF: sub_427340+98D↑j
                 jmp     short loc_427D6D
 ; ---------------------------------------------------------------------------
 
-loc_427D6B:                             ; CODE XREF: sub_427340+8CC↑j
+loc_427D6B:                             ; CODE XREF: QGMonster_IdleTick+8CC↑j
                 fstp    st
 
-loc_427D6D:                             ; CODE XREF: sub_427340+901↑j
-                                        ; sub_427340+A29↑j
+loc_427D6D:                             ; CODE XREF: QGMonster_IdleTick+901↑j
+                                        ; QGMonster_IdleTick+A29↑j
                 lea     eax, [esi+30h]
                 push    eax
                 push    ebp
@@ -61253,7 +61254,7 @@ loc_427D6D:                             ; CODE XREF: sub_427340+901↑j
                 mov     [esi+5A0h], eax
                 mov     [esi+5A4h], eax
 
-loc_427DA7:                             ; CODE XREF: sub_427340+A57↑j
+loc_427DA7:                             ; CODE XREF: QGMonster_IdleTick+A57↑j
                 mov     eax, [esi+5B8h]
                 test    al, 80h
                 jz      loc_427F38
@@ -61283,7 +61284,7 @@ loc_427DA7:                             ; CODE XREF: sub_427340+A57↑j
                 mov     [esp+0B4h+var_7C], ebp
                 call    dword ptr [edx+70h]
 
-loc_427E04:                             ; CODE XREF: sub_427340+AA1↑j
+loc_427E04:                             ; CODE XREF: QGMonster_IdleTick+AA1↑j
                 mov     eax, [esi+5B8h]
                 and     al, 7Fh
                 mov     [esi+5B8h], eax
@@ -61291,7 +61292,7 @@ loc_427E04:                             ; CODE XREF: sub_427340+AA1↑j
                 jmp     loc_427F66
 ; ---------------------------------------------------------------------------
 
-loc_427E21:                             ; CODE XREF: sub_427340+A7F↑j
+loc_427E21:                             ; CODE XREF: QGMonster_IdleTick+A7F↑j
                 and     al, 5Fh
                 mov     [esi+5B8h], eax
                 mov     eax, [esi+4A4h]
@@ -61356,7 +61357,7 @@ loc_427E21:                             ; CODE XREF: sub_427340+A7F↑j
                 jmp     short loc_427F66
 ; ---------------------------------------------------------------------------
 
-loc_427F38:                             ; CODE XREF: sub_427340+A6F↑j
+loc_427F38:                             ; CODE XREF: QGMonster_IdleTick+A6F↑j
                 fld     qword ptr [esi+5A0h]
                 fcomp   ds:dbl_5085D8
                 fnstsw  ax
@@ -61366,16 +61367,16 @@ loc_427F38:                             ; CODE XREF: sub_427340+A6F↑j
                 jmp     short loc_427F60
 ; ---------------------------------------------------------------------------
 
-loc_427F4F:                             ; CODE XREF: sub_427340+C09↑j
+loc_427F4F:                             ; CODE XREF: QGMonster_IdleTick+C09↑j
                 fld     qword ptr [esi+5A0h]
                 fmul    ds:dbl_508748
                 call    __ftol
 
-loc_427F60:                             ; CODE XREF: sub_427340+C0D↑j
+loc_427F60:                             ; CODE XREF: QGMonster_IdleTick+C0D↑j
                 mov     [esi+5B4h], eax
 
-loc_427F66:                             ; CODE XREF: sub_427340+88C↑j
-                                        ; sub_427340+8A9↑j ...
+loc_427F66:                             ; CODE XREF: QGMonster_IdleTick+88C↑j
+                                        ; QGMonster_IdleTick+8A9↑j ...
                 test    byte ptr [esi+5B8h], 20h
                 jnz     short loc_427F85
                 mov     edx, [esi-10h]
@@ -61387,14 +61388,14 @@ loc_427F66:                             ; CODE XREF: sub_427340+88C↑j
                 call    dword ptr [edx+28h]
                 mov     [esi+5B8h], eax
 
-loc_427F85:                             ; CODE XREF: sub_427340+C2D↑j
+loc_427F85:                             ; CODE XREF: QGMonster_IdleTick+C2D↑j
                 mov     eax, [esi+5B8h]
                 test    eax, eax
                 jnz     short loc_427F95
                 sar     dword ptr [esi+5B4h], 1
 
-loc_427F95:                             ; CODE XREF: sub_427340+6BF↑j
-                                        ; sub_427340+C4D↑j
+loc_427F95:                             ; CODE XREF: QGMonster_IdleTick+6BF↑j
+                                        ; QGMonster_IdleTick+C4D↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+114h]
                 mov     eax, [esi+5ACh]
@@ -61408,17 +61409,17 @@ loc_427F95:                             ; CODE XREF: sub_427340+6BF↑j
                 jmp     short loc_427FCB
 ; ---------------------------------------------------------------------------
 
-loc_427FC9:                             ; CODE XREF: sub_427340+C7F↑j
+loc_427FC9:                             ; CODE XREF: QGMonster_IdleTick+C7F↑j
                 mov     ecx, eax
 
-loc_427FCB:                             ; CODE XREF: sub_427340+C87↑j
+loc_427FCB:                             ; CODE XREF: QGMonster_IdleTick+C87↑j
                 cmp     ecx, 118h
                 jz      loc_428186
                 cmp     eax, 113h
                 jnz     short loc_427FE4
                 mov     eax, [esi+474h]
 
-loc_427FE4:                             ; CODE XREF: sub_427340+C9C↑j
+loc_427FE4:                             ; CODE XREF: QGMonster_IdleTick+C9C↑j
                 cmp     eax, 107h
                 jz      loc_428186
                 mov     ecx, [esi+5F8h]
@@ -61458,7 +61459,7 @@ loc_427FE4:                             ; CODE XREF: sub_427340+C9C↑j
                 test    edi, edi
                 jz      loc_428186
 
-loc_428095:                             ; CODE XREF: sub_427340+D89↓j
+loc_428095:                             ; CODE XREF: QGMonster_IdleTick+D89↓j
                 cmp     dword ptr [edi+10h], 1
                 jnz     short loc_4280C4
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -61474,15 +61475,15 @@ loc_428095:                             ; CODE XREF: sub_427340+D89↓j
                 test    ebp, ebp
                 jnz     short loc_4280D0
 
-loc_4280C4:                             ; CODE XREF: sub_427340+D59↑j
-                                        ; sub_427340+D74↑j
+loc_4280C4:                             ; CODE XREF: QGMonster_IdleTick+D59↑j
+                                        ; QGMonster_IdleTick+D74↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_428095
                 jmp     loc_428186
 ; ---------------------------------------------------------------------------
 
-loc_4280D0:                             ; CODE XREF: sub_427340+D82↑j
+loc_4280D0:                             ; CODE XREF: QGMonster_IdleTick+D82↑j
                 cmp     ebp, 15Eh
                 jge     short loc_42813B
                 mov     ecx, [esi+270h]
@@ -61501,7 +61502,7 @@ loc_4280D0:                             ; CODE XREF: sub_427340+D82↑j
                 jmp     short loc_428186
 ; ---------------------------------------------------------------------------
 
-loc_428110:                             ; CODE XREF: sub_427340+DC3↑j
+loc_428110:                             ; CODE XREF: QGMonster_IdleTick+DC3↑j
                 mov     edx, [esi]
                 xor     eax, eax
                 mov     [esp+0ACh+var_80], eax
@@ -61517,8 +61518,8 @@ loc_428110:                             ; CODE XREF: sub_427340+DC3↑j
                 jmp     short loc_428186
 ; ---------------------------------------------------------------------------
 
-loc_42813B:                             ; CODE XREF: sub_427340+D96↑j
-                                        ; sub_427340+DAC↑j
+loc_42813B:                             ; CODE XREF: QGMonster_IdleTick+D96↑j
+                                        ; QGMonster_IdleTick+DAC↑j
                 mov     eax, [esi+520h]
                 test    eax, eax
                 jnz     short loc_428186
@@ -61539,12 +61540,12 @@ loc_42813B:                             ; CODE XREF: sub_427340+D96↑j
                 jmp     short loc_428186
 ; ---------------------------------------------------------------------------
 
-loc_42817C:                             ; CODE XREF: sub_427340+CF1↑j
-                                        ; sub_427340+D04↑j ...
+loc_42817C:                             ; CODE XREF: QGMonster_IdleTick+CF1↑j
+                                        ; QGMonster_IdleTick+D04↑j ...
                 mov     dword ptr [esi+5ACh], 7FFFFFFFh
 
-loc_428186:                             ; CODE XREF: sub_427340+C6E↑j
-                                        ; sub_427340+C91↑j ...
+loc_428186:                             ; CODE XREF: QGMonster_IdleTick+C6E↑j
+                                        ; QGMonster_IdleTick+C91↑j ...
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [esi+54Ch]
                 mov     edx, [ecx+0ECh]
@@ -61574,10 +61575,10 @@ loc_428186:                             ; CODE XREF: sub_427340+C6E↑j
                 jmp     short loc_428204
 ; ---------------------------------------------------------------------------
 
-loc_428202:                             ; CODE XREF: sub_427340+EBB↑j
+loc_428202:                             ; CODE XREF: QGMonster_IdleTick+EBB↑j
                 xor     ebx, ebx
 
-loc_428204:                             ; CODE XREF: sub_427340+EC0↑j
+loc_428204:                             ; CODE XREF: QGMonster_IdleTick+EC0↑j
                 xor     ebp, ebp
                 cmp     ecx, 6
                 jnz     loc_42848E
@@ -61590,7 +61591,7 @@ loc_428204:                             ; CODE XREF: sub_427340+EC0↑j
                 jmp     loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_428229:                             ; CODE XREF: sub_427340+EE0↑j
+loc_428229:                             ; CODE XREF: QGMonster_IdleTick+EE0↑j
                 mov     eax, [edx+7Ch]
                 cmp     eax, 4
                 jl      short loc_42823D
@@ -61600,11 +61601,11 @@ loc_428229:                             ; CODE XREF: sub_427340+EE0↑j
                 jmp     short loc_42823F
 ; ---------------------------------------------------------------------------
 
-loc_42823D:                             ; CODE XREF: sub_427340+EEF↑j
-                                        ; sub_427340+EF4↑j
+loc_42823D:                             ; CODE XREF: QGMonster_IdleTick+EEF↑j
+                                        ; QGMonster_IdleTick+EF4↑j
                 xor     eax, eax
 
-loc_42823F:                             ; CODE XREF: sub_427340+EFB↑j
+loc_42823F:                             ; CODE XREF: QGMonster_IdleTick+EFB↑j
                 neg     eax
                 sbb     eax, eax
                 and     eax, 4
@@ -61613,7 +61614,7 @@ loc_42823F:                             ; CODE XREF: sub_427340+EFB↑j
                 jmp     loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_428254:                             ; CODE XREF: sub_427340+ED6↑j
+loc_428254:                             ; CODE XREF: QGMonster_IdleTick+ED6↑j
                 fld     dbl_566588
                 lea     ecx, [esi+30h]
                 lea     edi, [ebx+30h]
@@ -61649,12 +61650,12 @@ loc_428254:                             ; CODE XREF: sub_427340+ED6↑j
                 jmp     short loc_42830A
 ; ---------------------------------------------------------------------------
 
-loc_4282C4:                             ; CODE XREF: sub_427340+F78↑j
+loc_4282C4:                             ; CODE XREF: QGMonster_IdleTick+F78↑j
                 mov     dword ptr [esp+0ACh+var_98], 1
                 jmp     short loc_42830A
 ; ---------------------------------------------------------------------------
 
-loc_4282CE:                             ; CODE XREF: sub_427340+F63↑j
+loc_4282CE:                             ; CODE XREF: QGMonster_IdleTick+F63↑j
                 fld     qword ptr [esp+0ACh+var_78]
                 fsub    ds:dbl_508758
                 fld     qword ptr [esp+0ACh+var_88]
@@ -61676,17 +61677,17 @@ loc_4282CE:                             ; CODE XREF: sub_427340+F63↑j
                 jz      short loc_428306
                 fchs
 
-loc_428306:                             ; CODE XREF: sub_427340+FC2↑j
+loc_428306:                             ; CODE XREF: QGMonster_IdleTick+FC2↑j
                 fstp    [esp+0ACh+var_70]
 
-loc_42830A:                             ; CODE XREF: sub_427340+F82↑j
-                                        ; sub_427340+F8C↑j ...
+loc_42830A:                             ; CODE XREF: QGMonster_IdleTick+F82↑j
+                                        ; QGMonster_IdleTick+F8C↑j ...
                 mov     edx, g_sys_566540
                 mov     edi, [edx+8]
                 test    edi, edi
                 jz      loc_4283EE
 
-loc_42831B:                             ; CODE XREF: sub_427340+10A8↓j
+loc_42831B:                             ; CODE XREF: QGMonster_IdleTick+10A8↓j
                 mov     ecx, [edi+280h]
                 mov     eax, [ecx]
                 call    dword ptr [eax+0Ch]
@@ -61713,12 +61714,12 @@ loc_42831B:                             ; CODE XREF: sub_427340+10A8↓j
                 jmp     short loc_4283E3
 ; ---------------------------------------------------------------------------
 
-loc_428371:                             ; CODE XREF: sub_427340+1029↑j
+loc_428371:                             ; CODE XREF: QGMonster_IdleTick+1029↑j
                 inc     dword ptr [esp+0ACh+var_98]
                 jmp     short loc_4283E3
 ; ---------------------------------------------------------------------------
 
-loc_428377:                             ; CODE XREF: sub_427340+1016↑j
+loc_428377:                             ; CODE XREF: QGMonster_IdleTick+1016↑j
                 fld     qword ptr [edi+5B0h]
                 fcomp   ds:dbl_508768
                 fnstsw  ax
@@ -61731,7 +61732,7 @@ loc_428377:                             ; CODE XREF: sub_427340+1016↑j
                 jz      short loc_42839F
                 fchs
 
-loc_42839F:                             ; CODE XREF: sub_427340+105B↑j
+loc_42839F:                             ; CODE XREF: QGMonster_IdleTick+105B↑j
                 fcom    [esp+0ACh+var_70]
                 fnstsw  ax
                 test    ah, 1
@@ -61748,7 +61749,7 @@ loc_42839F:                             ; CODE XREF: sub_427340+105B↑j
                 test    ah, 41h
                 jnz     short loc_4283E1
 
-loc_4283CC:                             ; CODE XREF: sub_427340+1079↑j
+loc_4283CC:                             ; CODE XREF: QGMonster_IdleTick+1079↑j
                 test    edi, edi
                 jz      short loc_4283D9
                 fstp    [esp+0ACh+var_70]
@@ -61756,23 +61757,23 @@ loc_4283CC:                             ; CODE XREF: sub_427340+1079↑j
                 jmp     short loc_4283E3
 ; ---------------------------------------------------------------------------
 
-loc_4283D9:                             ; CODE XREF: sub_427340+108E↑j
+loc_4283D9:                             ; CODE XREF: QGMonster_IdleTick+108E↑j
                 fstp    [esp+0ACh+var_70]
                 xor     ebp, ebp
                 jmp     short loc_4283E3
 ; ---------------------------------------------------------------------------
 
-loc_4283E1:                             ; CODE XREF: sub_427340+1068↑j
-                                        ; sub_427340+1075↑j ...
+loc_4283E1:                             ; CODE XREF: QGMonster_IdleTick+1068↑j
+                                        ; QGMonster_IdleTick+1075↑j ...
                 fstp    st
 
-loc_4283E3:                             ; CODE XREF: sub_427340+FE8↑j
-                                        ; sub_427340+FFF↑j ...
+loc_4283E3:                             ; CODE XREF: QGMonster_IdleTick+FE8↑j
+                                        ; QGMonster_IdleTick+FFF↑j ...
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     loc_42831B
 
-loc_4283EE:                             ; CODE XREF: sub_427340+FD5↑j
+loc_4283EE:                             ; CODE XREF: QGMonster_IdleTick+FD5↑j
                 test    ebp, ebp
                 jz      short loc_428433
                 mov     eax, [esi+524h]
@@ -61789,15 +61790,15 @@ loc_4283EE:                             ; CODE XREF: sub_427340+FD5↑j
                 cmp     eax, 40h ; '@'
                 jle     short loc_428433
 
-loc_42841E:                             ; CODE XREF: sub_427340+10BE↑j
-                                        ; sub_427340+10C7↑j
+loc_42841E:                             ; CODE XREF: QGMonster_IdleTick+10BE↑j
+                                        ; QGMonster_IdleTick+10C7↑j
                 mov     [esi+450h], ebp
                 mov     dword ptr [esi+5DCh], 0Dh
                 jmp     loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_428433:                             ; CODE XREF: sub_427340+10B0↑j
-                                        ; sub_427340+10BA↑j ...
+loc_428433:                             ; CODE XREF: QGMonster_IdleTick+10B0↑j
+                                        ; QGMonster_IdleTick+10BA↑j ...
                 cmp     dword ptr [esi+5DCh], 4
                 jnz     loc_428518
                 mov     eax, [esi+544h]
@@ -61825,7 +61826,7 @@ loc_428433:                             ; CODE XREF: sub_427340+10B0↑j
                 jmp     loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_42848E:                             ; CODE XREF: sub_427340+EC9↑j
+loc_42848E:                             ; CODE XREF: QGMonster_IdleTick+EC9↑j
                 fild    dword ptr [esi+548h]
                 fcom    qword ptr [esi+5A0h]
                 fnstsw  ax
@@ -61847,8 +61848,8 @@ loc_42848E:                             ; CODE XREF: sub_427340+EC9↑j
                 cmp     ecx, 9
                 jnz     short loc_428518
 
-loc_4284CD:                             ; CODE XREF: sub_427340+1173↑j
-                                        ; sub_427340+1186↑j
+loc_4284CD:                             ; CODE XREF: QGMonster_IdleTick+1173↑j
+                                        ; QGMonster_IdleTick+1186↑j
                 mov     eax, [esi+4A4h]
                 test    eax, eax
                 jz      short loc_4284DB
@@ -61856,7 +61857,7 @@ loc_4284CD:                             ; CODE XREF: sub_427340+1173↑j
                 jmp     short loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_4284DB:                             ; CODE XREF: sub_427340+1195↑j
+loc_4284DB:                             ; CODE XREF: QGMonster_IdleTick+1195↑j
                 mov     eax, [esi+34Ch]
                 test    eax, eax
                 jnz     short loc_428518
@@ -61864,7 +61865,7 @@ loc_4284DB:                             ; CODE XREF: sub_427340+1195↑j
                 jmp     short loc_428518
 ; ---------------------------------------------------------------------------
 
-loc_4284E9:                             ; CODE XREF: sub_427340+115F↑j
+loc_4284E9:                             ; CODE XREF: QGMonster_IdleTick+115F↑j
                 fld     qword ptr [esi+5A0h]
                 fsub    st, st(1)
                 fmul    ds:dbl_508748
@@ -61876,8 +61877,8 @@ loc_4284E9:                             ; CODE XREF: sub_427340+115F↑j
                 add     ecx, eax
                 mov     [esi+54Ch], ecx
 
-loc_428518:                             ; CODE XREF: sub_427340+EE4↑j
-                                        ; sub_427340+F0F↑j ...
+loc_428518:                             ; CODE XREF: QGMonster_IdleTick+EE4↑j
+                                        ; QGMonster_IdleTick+F0F↑j ...
                 test    ebp, ebp
                 jz      loc_4286A6
                 mov     ecx, [esi+270h]
@@ -61890,11 +61891,11 @@ loc_428518:                             ; CODE XREF: sub_427340+EE4↑j
                 jmp     short loc_42853C
 ; ---------------------------------------------------------------------------
 
-loc_42853A:                             ; CODE XREF: sub_427340+11EC↑j
-                                        ; sub_427340+11F1↑j
+loc_42853A:                             ; CODE XREF: QGMonster_IdleTick+11EC↑j
+                                        ; QGMonster_IdleTick+11F1↑j
                 xor     eax, eax
 
-loc_42853C:                             ; CODE XREF: sub_427340+11F8↑j
+loc_42853C:                             ; CODE XREF: QGMonster_IdleTick+11F8↑j
                 xor     ebx, ebx
                 test    eax, eax
                 setnz   bl
@@ -61911,13 +61912,13 @@ loc_42853C:                             ; CODE XREF: sub_427340+11F8↑j
                 test    ah, 40h
                 jnz     short loc_428576
 
-loc_42856D:                             ; CODE XREF: sub_427340+1218↑j
+loc_42856D:                             ; CODE XREF: QGMonster_IdleTick+1218↑j
                 push    0
                 mov     ecx, esi
                 call    sub_423C40
 
-loc_428576:                             ; CODE XREF: sub_427340+1205↑j
-                                        ; sub_427340+122B↑j
+loc_428576:                             ; CODE XREF: QGMonster_IdleTick+1205↑j
+                                        ; QGMonster_IdleTick+122B↑j
                 mov     edi, [esi]
                 lea     edx, [ebp+30h]
                 push    edx
@@ -61943,7 +61944,7 @@ loc_428576:                             ; CODE XREF: sub_427340+1205↑j
                 jmp     short loc_4285EA
 ; ---------------------------------------------------------------------------
 
-loc_4285CD:                             ; CODE XREF: sub_427340+1284↑j
+loc_4285CD:                             ; CODE XREF: QGMonster_IdleTick+1284↑j
                 mov     edx, [esi+544h]
                 push    1
                 push    edx
@@ -61952,7 +61953,7 @@ loc_4285CD:                             ; CODE XREF: sub_427340+1284↑j
                 add     esp, 8
                 add     eax, [ecx+0ECh]
 
-loc_4285EA:                             ; CODE XREF: sub_427340+128B↑j
+loc_4285EA:                             ; CODE XREF: QGMonster_IdleTick+128B↑j
                 mov     [esi+54Ch], eax
                 mov     eax, [esi+2DCh]
                 cmp     eax, 6
@@ -61963,7 +61964,7 @@ loc_4285EA:                             ; CODE XREF: sub_427340+128B↑j
                 add     ebx, 4
                 mov     [esi+5DCh], ebx
 
-loc_42860B:                             ; CODE XREF: sub_427340+12B9↑j
+loc_42860B:                             ; CODE XREF: QGMonster_IdleTick+12B9↑j
                 mov     eax, [esi+508h]
                 test    eax, eax
                 jz      short loc_42864A
@@ -61979,14 +61980,14 @@ loc_42860B:                             ; CODE XREF: sub_427340+12B9↑j
                 call    sub_4ADBF0
                 mov     dword ptr [esi+5E8h], 1
 
-loc_42863D:                             ; CODE XREF: sub_427340+12DD↑j
-                                        ; sub_427340+12E7↑j
+loc_42863D:                             ; CODE XREF: QGMonster_IdleTick+12DD↑j
+                                        ; QGMonster_IdleTick+12E7↑j
                 lea     ecx, [esi-10h]
                 call    sub_42C910
                 jmp     loc_42871C
 ; ---------------------------------------------------------------------------
 
-loc_42864A:                             ; CODE XREF: sub_427340+12D3↑j
+loc_42864A:                             ; CODE XREF: QGMonster_IdleTick+12D3↑j
                 push    0FFFFFFFFh
                 push    ebp
                 mov     ecx, esi
@@ -61994,7 +61995,7 @@ loc_42864A:                             ; CODE XREF: sub_427340+12D3↑j
                 jmp     loc_42871C
 ; ---------------------------------------------------------------------------
 
-loc_42865A:                             ; CODE XREF: sub_427340+127C↑j
+loc_42865A:                             ; CODE XREF: QGMonster_IdleTick+127C↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+0ECh]
                 mov     edx, [esi+54Ch]
@@ -62011,7 +62012,7 @@ loc_42865A:                             ; CODE XREF: sub_427340+127C↑j
                 jmp     short loc_42871C
 ; ---------------------------------------------------------------------------
 
-loc_4286A6:                             ; CODE XREF: sub_427340+11DA↑j
+loc_4286A6:                             ; CODE XREF: QGMonster_IdleTick+11DA↑j
                 mov     eax, [esi+278h]
                 cmp     eax, 113h
                 jnz     short loc_4286BB
@@ -62019,10 +62020,10 @@ loc_4286A6:                             ; CODE XREF: sub_427340+11DA↑j
                 jmp     short loc_4286BD
 ; ---------------------------------------------------------------------------
 
-loc_4286BB:                             ; CODE XREF: sub_427340+1371↑j
+loc_4286BB:                             ; CODE XREF: QGMonster_IdleTick+1371↑j
                 mov     edx, eax
 
-loc_4286BD:                             ; CODE XREF: sub_427340+1379↑j
+loc_4286BD:                             ; CODE XREF: QGMonster_IdleTick+1379↑j
                 mov     ecx, [esi+270h]
                 fld     qword ptr [ecx+0C0h]
                 fcomp   ds:dbl_5085C8
@@ -62038,16 +62039,16 @@ loc_4286BD:                             ; CODE XREF: sub_427340+1379↑j
                 jmp     short loc_4286F7
 ; ---------------------------------------------------------------------------
 
-loc_4286F0:                             ; CODE XREF: sub_427340+13A7↑j
+loc_4286F0:                             ; CODE XREF: QGMonster_IdleTick+13A7↑j
                 or      eax, 0FFFFFFFFh
                 jmp     short loc_4286F7
 ; ---------------------------------------------------------------------------
 
-loc_4286F5:                             ; CODE XREF: sub_427340+1394↑j
+loc_4286F5:                             ; CODE XREF: QGMonster_IdleTick+1394↑j
                 xor     eax, eax
 
-loc_4286F7:                             ; CODE XREF: sub_427340+13AE↑j
-                                        ; sub_427340+13B3↑j
+loc_4286F7:                             ; CODE XREF: QGMonster_IdleTick+13AE↑j
+                                        ; QGMonster_IdleTick+13B3↑j
                 test    eax, eax
                 jz      short loc_42871C
                 cmp     edx, 11Ah
@@ -62055,19 +62056,19 @@ loc_4286F7:                             ; CODE XREF: sub_427340+13AE↑j
                 test    edx, edx
                 jge     short loc_42871C
 
-loc_428707:                             ; CODE XREF: sub_427340+13C1↑j
+loc_428707:                             ; CODE XREF: QGMonster_IdleTick+13C1↑j
                 push    3
                 mov     ecx, esi
                 call    sub_423C40
                 jmp     short loc_42871C
 ; ---------------------------------------------------------------------------
 
-loc_428712:                             ; CODE XREF: sub_427340+E8B↑j
-                                        ; sub_427340+E94↑j ...
+loc_428712:                             ; CODE XREF: QGMonster_IdleTick+E8B↑j
+                                        ; QGMonster_IdleTick+E94↑j ...
                 mov     dword ptr [esi+54Ch], 7FFFFFFFh
 
-loc_42871C:                             ; CODE XREF: sub_427340+162↑j
-                                        ; sub_427340+170↑j ...
+loc_42871C:                             ; CODE XREF: QGMonster_IdleTick+162↑j
+                                        ; QGMonster_IdleTick+170↑j ...
                 mov     eax, [esi+534h]
                 xor     edi, edi
                 cmp     eax, edi
@@ -62093,7 +62094,7 @@ loc_42871C:                             ; CODE XREF: sub_427340+162↑j
                 call    sub_432360
                 mov     edi, eax
 
-loc_42877A:                             ; CODE XREF: sub_427340+1423↑j
+loc_42877A:                             ; CODE XREF: QGMonster_IdleTick+1423↑j
                 mov     ecx, [esi+53Ch]
                 mov     edx, [esi+534h]
                 mov     ebp, [edi]
@@ -62139,14 +62140,14 @@ loc_42877A:                             ; CODE XREF: sub_427340+1423↑j
                 jmp     short loc_428821
 ; ---------------------------------------------------------------------------
 
-loc_42881F:                             ; CODE XREF: sub_427340+14BE↑j
+loc_42881F:                             ; CODE XREF: QGMonster_IdleTick+14BE↑j
                 xor     eax, eax
 
-loc_428821:                             ; CODE XREF: sub_427340+14DD↑j
+loc_428821:                             ; CODE XREF: QGMonster_IdleTick+14DD↑j
                 mov     [esi+53Ch], eax
 
-loc_428827:                             ; CODE XREF: sub_427340+13E6↑j
-                                        ; sub_427340+13F3↑j ...
+loc_428827:                             ; CODE XREF: QGMonster_IdleTick+13E6↑j
+                                        ; QGMonster_IdleTick+13F3↑j ...
                 mov     eax, [esi+2DCh]
                 mov     edi, 1
                 cmp     eax, edi
@@ -62181,23 +62182,23 @@ loc_428827:                             ; CODE XREF: sub_427340+13E6↑j
                 jmp     short loc_4288B7
 ; ---------------------------------------------------------------------------
 
-loc_4288B0:                             ; CODE XREF: sub_427340+156A↑j
+loc_4288B0:                             ; CODE XREF: QGMonster_IdleTick+156A↑j
                 or      eax, 0FFFFFFFFh
                 jmp     short loc_4288B7
 ; ---------------------------------------------------------------------------
 
-loc_4288B5:                             ; CODE XREF: sub_427340+1557↑j
+loc_4288B5:                             ; CODE XREF: QGMonster_IdleTick+1557↑j
                 xor     eax, eax
 
-loc_4288B7:                             ; CODE XREF: sub_427340+156E↑j
-                                        ; sub_427340+1573↑j
+loc_4288B7:                             ; CODE XREF: QGMonster_IdleTick+156E↑j
+                                        ; QGMonster_IdleTick+1573↑j
                 test    eax, eax
                 jz      short loc_4288BF
                 push    3
                 jmp     short loc_4288D2
 ; ---------------------------------------------------------------------------
 
-loc_4288BF:                             ; CODE XREF: sub_427340+1579↑j
+loc_4288BF:                             ; CODE XREF: QGMonster_IdleTick+1579↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    3
                 mov     eax, [ecx]
@@ -62206,7 +62207,7 @@ loc_4288BF:                             ; CODE XREF: sub_427340+1579↑j
                 add     eax, 4
                 push    eax
 
-loc_4288D2:                             ; CODE XREF: sub_427340+157D↑j
+loc_4288D2:                             ; CODE XREF: QGMonster_IdleTick+157D↑j
                 mov     ecx, esi
                 call    sub_423C40
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -62215,7 +62216,7 @@ loc_4288D2:                             ; CODE XREF: sub_427340+157D↑j
                 call    dword ptr [edx+0Ch]
                 mov     [esi+5D0h], eax
 
-loc_4288EF:                             ; CODE XREF: sub_427340+153E↑j
+loc_4288EF:                             ; CODE XREF: QGMonster_IdleTick+153E↑j
                 mov     eax, [esi+5BCh]
                 test    eax, eax
                 mov     eax, [esi+5D4h]
@@ -62231,7 +62232,7 @@ loc_4288EF:                             ; CODE XREF: sub_427340+153E↑j
                 jmp     loc_4289F0
 ; ---------------------------------------------------------------------------
 
-loc_42892C:                             ; CODE XREF: sub_427340+15C5↑j
+loc_42892C:                             ; CODE XREF: QGMonster_IdleTick+15C5↑j
                 mov     ecx, g_navMgr
                 mov     edi, [esi+70h]
                 lea     ebx, [esi+30h]
@@ -62257,7 +62258,7 @@ loc_42892C:                             ; CODE XREF: sub_427340+15C5↑j
                 mov     [esi+40h], eax
                 mov     [esi+44h], ecx
 
-loc_428978:                             ; CODE XREF: sub_427340+1628↑j
+loc_428978:                             ; CODE XREF: QGMonster_IdleTick+1628↑j
                 mov     ecx, g_navMgr
                 push    ebx
                 push    edi
@@ -62273,7 +62274,7 @@ loc_428978:                             ; CODE XREF: sub_427340+1628↑j
                 jmp     short loc_4289F0
 ; ---------------------------------------------------------------------------
 
-loc_4289A0:                             ; CODE XREF: sub_427340+15BD↑j
+loc_4289A0:                             ; CODE XREF: QGMonster_IdleTick+15BD↑j
                 test    eax, eax
                 jge     short loc_4289F0
                 mov     [esi+5BCh], edi
@@ -62293,17 +62294,17 @@ loc_4289A0:                             ; CODE XREF: sub_427340+15BD↑j
                 jmp     short loc_4289F0
 ; ---------------------------------------------------------------------------
 
-loc_4289E0:                             ; CODE XREF: sub_427340+1690↑j
+loc_4289E0:                             ; CODE XREF: QGMonster_IdleTick+1690↑j
                 fld     ds:dbl_508788
                 fstp    qword ptr [esi+5C8h]
                 jmp     short loc_4289F0
 ; ---------------------------------------------------------------------------
 
-loc_4289EE:                             ; CODE XREF: sub_427340+1659↑j
+loc_4289EE:                             ; CODE XREF: QGMonster_IdleTick+1659↑j
                 fstp    st
 
-loc_4289F0:                             ; CODE XREF: sub_427340+A8↑j
-                                        ; sub_427340+B0↑j ...
+loc_4289F0:                             ; CODE XREF: QGMonster_IdleTick+A8↑j
+                                        ; QGMonster_IdleTick+B0↑j ...
                 mov     ecx, esi
                 call    QGCharacter_IdleTick
                 mov     ecx, [esp+0ACh+var_C]
@@ -62316,7 +62317,7 @@ loc_4289F0:                             ; CODE XREF: sub_427340+A8↑j
                 pop     ebp
                 retn
 ; } // starts at 427340
-sub_427340      endp
+QGMonster_IdleTick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -64293,8 +64294,9 @@ QGMonster_SetupStats endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; +0x58(entry, ms): append a leg to the patrol (list +0x544, count +0x548, next +0x54C)
 
-sub_429F70      proc near               ; DATA XREF: .rdata:00508B18↓o
+QGCharacter_AddRouteLeg proc near       ; DATA XREF: .rdata:00508B18↓o
                                         ; .rdata:00508CB0↓o ...
 
 arg_0           = dword ptr  4
@@ -64312,7 +64314,7 @@ arg_4           = dword ptr  8
                 mov     dword ptr [esi+548h], 0
                 mov     dword ptr [esi+54Ch], 0
 
-loc_429FA1:                             ; CODE XREF: sub_429F70+B↑j
+loc_429FA1:                             ; CODE XREF: QGCharacter_AddRouteLeg+B↑j
                 mov     eax, [esi+548h]
                 mov     ecx, [esi+544h]
                 mov     edx, [esp+4+arg_0]
@@ -64326,15 +64328,16 @@ loc_429FA1:                             ; CODE XREF: sub_429F70+B↑j
                 mov     [esi+548h], eax
                 pop     esi
                 retn    8
-sub_429F70      endp
+QGCharacter_AddRouteLeg endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; +0x20: the entry point of the current leg, 0 without a patrol
 
-sub_429FE0      proc near               ; DATA XREF: .rdata:00508AE0↓o
+QGCharacter_RouteEntry proc near        ; DATA XREF: .rdata:00508AE0↓o
                                         ; .rdata:00508C78↓o ...
                 mov     edx, [ecx+544h]
                 xor     eax, eax
@@ -64346,18 +64349,19 @@ sub_429FE0      proc near               ; DATA XREF: .rdata:00508AE0↓o
                 mov     eax, [ecx+548h]
                 dec     eax
 
-loc_429FFC:                             ; CODE XREF: sub_429FE0+13↑j
+loc_429FFC:                             ; CODE XREF: QGCharacter_RouteEntry+13↑j
                 mov     eax, [edx+eax*8]
 
-locret_429FFF:                          ; CODE XREF: sub_429FE0+A↑j
+locret_429FFF:                          ; CODE XREF: QGCharacter_RouteEntry+A↑j
                 retn
-sub_429FE0      endp
+QGCharacter_RouteEntry endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; +0x5C(keepCommand): forget the patrol; unless set, post command 0x1C (stand)
 
-sub_42A000      proc near               ; DATA XREF: .rdata:00508B1C↓o
+QGCharacter_ClearRoute proc near        ; DATA XREF: .rdata:00508B1C↓o
                                         ; .rdata:00508CB4↓o ...
 
 var_10          = dword ptr -10h
@@ -64385,7 +64389,7 @@ arg_0           = dword ptr  4
                 push    edi
                 call    dword ptr [edx+10h]
 
-loc_42A03A:                             ; CODE XREF: sub_42A000+32↑j
+loc_42A03A:                             ; CODE XREF: QGCharacter_ClearRoute+32↑j
                 cmp     [esp+18h+arg_0], edi
                 jnz     short loc_42A063
                 mov     eax, [esi+10h]
@@ -64399,12 +64403,12 @@ loc_42A03A:                             ; CODE XREF: sub_42A000+32↑j
                 mov     [esp+20h+var_4], edi
                 call    dword ptr [eax+70h]
 
-loc_42A063:                             ; CODE XREF: sub_42A000+3E↑j
+loc_42A063:                             ; CODE XREF: QGCharacter_ClearRoute+3E↑j
                 pop     edi
                 pop     esi
                 add     esp, 10h
                 retn    4
-sub_42A000      endp
+QGCharacter_ClearRoute endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -68380,7 +68384,7 @@ sub_42C850      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_42C910      proc near               ; CODE XREF: sub_427340+1300↑p
+sub_42C910      proc near               ; CODE XREF: QGMonster_IdleTick+1300↑p
 
 var_24          = qword ptr -24h
 var_1C          = qword ptr -1Ch
@@ -71836,7 +71840,7 @@ sub_42E970      endp
 
 
 sub_42E9B0      proc near               ; CODE XREF: sub_41D750+188↑p
-                                        ; sub_427340+830↑p ...
+                                        ; QGMonster_IdleTick+830↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -76956,7 +76960,7 @@ loc_432350:                             ; DATA XREF: .rdata:off_508F08↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_432360      proc near               ; CODE XREF: sub_427340+1433↑p
+sub_432360      proc near               ; CODE XREF: QGMonster_IdleTick+1433↑p
                                         ; QGGame_v034_NewQGScript+45↓p
 
 var_10          = dword ptr -10h
@@ -96119,37 +96123,37 @@ var_4           = dword ptr -4
                 xor     ebp, ebp
                 mov     [esp+38h+var_24], ebx
                 mov     dword_56699C, edi
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBADh
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBAEh
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBAFh
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB0h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB1h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB4h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB5h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB6h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB2h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     ecx, g_soundMgr
                 push    0EBB3h
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -193102,7 +193106,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+74h]
                 push    eax
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 retn    4
 QGGame_GetSound endp
 
@@ -193131,7 +193135,7 @@ loc_47C274:                             ; CODE XREF: QGGame_GetSoundsLength+28�
                 mov     eax, [esi]
                 mov     ecx, [ebp+74h]
                 push    eax
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     edx, [eax+14h]
                 add     esi, 4
                 add     ebx, edx
@@ -290669,7 +290673,7 @@ loc_4BA370:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     eax, [esi+48h]  ; jumptable 004B995A case 48
                 mov     ecx, g_soundMgr
                 push    eax
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 jmp     loc_4BB023      ; jumptable 004B995A cases 31,60,69,70
 ; ---------------------------------------------------------------------------
 
@@ -298876,7 +298880,7 @@ arg_4           = dword ptr  8
                 mov     [esi+10h], eax
                 push    ecx
                 mov     ecx, g_soundMgr
-                call    sub_4C14D0
+                call    QGSoundMgr_Preload
                 mov     [esi+14h], eax
                 mov     edx, [eax+18h]
                 inc     edx
@@ -302147,7 +302151,7 @@ jpt_4C0A99      dd offset loc_4C0AA0    ; DATA XREF: sub_4C09C0+D9↑r
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4C0C90      proc near               ; CODE XREF: sub_4C14D0+5B↓p
+sub_4C0C90      proc near               ; CODE XREF: QGSoundMgr_Preload+5B↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -303241,9 +303245,10 @@ loc_4C14BA:                             ; CODE XREF: std::ios_base::~ios_base(vo
 
 ; =============== S U B R O U T I N E =======================================
 
+; step 0x30: load the sound resource if it is not held yet
 ; Attributes: library function
 
-sub_4C14D0      proc near               ; CODE XREF: sub_4150C0+229↑p
+QGSoundMgr_Preload proc near            ; CODE XREF: sub_4150C0+229↑p
                                         ; sub_415F30+7B9↑p ...
 
 var_C           = dword ptr -0Ch
@@ -303268,17 +303273,17 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jz      short loc_4C1508
 
-loc_4C14F8:                             ; CODE XREF: sub_4C14D0+36↓j
+loc_4C14F8:                             ; CODE XREF: QGSoundMgr_Preload+36↓j
                 cmp     [eax+4], edi
                 jz      loc_4C15FD
                 mov     eax, [eax+0Ch]
                 test    eax, eax
                 jnz     short loc_4C14F8
 
-loc_4C1508:                             ; CODE XREF: sub_4C14D0+26↑j
+loc_4C1508:                             ; CODE XREF: QGSoundMgr_Preload+26↑j
                 xor     esi, esi
 
-loc_4C150A:                             ; CODE XREF: sub_4C14D0+12F↓j
+loc_4C150A:                             ; CODE XREF: QGSoundMgr_Preload+12F↓j
                 test    esi, esi
                 jnz     loc_4C15A4
                 push    20h ; ' '
@@ -303295,10 +303300,10 @@ loc_4C150A:                             ; CODE XREF: sub_4C14D0+12F↓j
                 jmp     short loc_4C1536
 ; ---------------------------------------------------------------------------
 
-loc_4C1534:                             ; CODE XREF: sub_4C14D0+56↑j
+loc_4C1534:                             ; CODE XREF: QGSoundMgr_Preload+56↑j
                 xor     esi, esi
 
-loc_4C1536:                             ; CODE XREF: sub_4C14D0+62↑j
+loc_4C1536:                             ; CODE XREF: QGSoundMgr_Preload+62↑j
                 mov     edi, [ebx+8]
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 mov     eax, [edi+8]
@@ -303316,7 +303321,7 @@ loc_4C1536:                             ; CODE XREF: sub_4C14D0+62↑j
                 test    ecx, ecx
                 jz      short loc_4C159F
 
-loc_4C1566:                             ; CODE XREF: sub_4C14D0+BC↓j
+loc_4C1566:                             ; CODE XREF: QGSoundMgr_Preload+BC↓j
                 mov     eax, [edi+10h]
                 mov     edx, [edi+0Ch]
                 cmp     eax, edx
@@ -303333,8 +303338,8 @@ loc_4C1566:                             ; CODE XREF: sub_4C14D0+BC↓j
                 push    1
                 call    dword ptr [edx]
 
-loc_4C1588:                             ; CODE XREF: sub_4C14D0+A5↑j
-                                        ; sub_4C14D0+AC↑j ...
+loc_4C1588:                             ; CODE XREF: QGSoundMgr_Preload+A5↑j
+                                        ; QGSoundMgr_Preload+AC↑j ...
                 test    ebx, ebx
                 mov     ecx, ebx
                 jnz     short loc_4C1566
@@ -303342,19 +303347,19 @@ loc_4C1588:                             ; CODE XREF: sub_4C14D0+A5↑j
                 jmp     short loc_4C15E7
 ; ---------------------------------------------------------------------------
 
-loc_4C1593:                             ; CODE XREF: sub_4C14D0+76↑j
+loc_4C1593:                             ; CODE XREF: QGSoundMgr_Preload+76↑j
                 mov     [edi+8], esi
                 mov     [edi+4], esi
                 mov     eax, [esi+14h]
                 mov     [edi+10h], eax
 
-loc_4C159F:                             ; CODE XREF: sub_4C14D0+94↑j
-                                        ; sub_4C14D0+9E↑j
+loc_4C159F:                             ; CODE XREF: QGSoundMgr_Preload+94↑j
+                                        ; QGSoundMgr_Preload+9E↑j
                 mov     [esi+10h], edi
                 jmp     short loc_4C15E7
 ; ---------------------------------------------------------------------------
 
-loc_4C15A4:                             ; CODE XREF: sub_4C14D0+3C↑j
+loc_4C15A4:                             ; CODE XREF: QGSoundMgr_Preload+3C↑j
                 mov     eax, [esi+10h]
                 cmp     esi, [eax+8]
                 jz      short loc_4C15E7
@@ -303364,20 +303369,20 @@ loc_4C15A4:                             ; CODE XREF: sub_4C14D0+3C↑j
                 mov     edx, [esi+0Ch]
                 mov     [ecx+0Ch], edx
 
-loc_4C15B9:                             ; CODE XREF: sub_4C14D0+E1↑j
+loc_4C15B9:                             ; CODE XREF: QGSoundMgr_Preload+E1↑j
                 mov     ecx, [esi+0Ch]
                 test    ecx, ecx
                 jz      short loc_4C15C6
                 mov     edx, [esi+8]
                 mov     [ecx+8], edx
 
-loc_4C15C6:                             ; CODE XREF: sub_4C14D0+EE↑j
+loc_4C15C6:                             ; CODE XREF: QGSoundMgr_Preload+EE↑j
                 cmp     [eax+4], esi
                 jnz     short loc_4C15D1
                 mov     ecx, [esi+0Ch]
                 mov     [eax+4], ecx
 
-loc_4C15D1:                             ; CODE XREF: sub_4C14D0+F9↑j
+loc_4C15D1:                             ; CODE XREF: QGSoundMgr_Preload+F9↑j
                 mov     edx, [eax+8]
                 mov     [edx+0Ch], esi
                 mov     ecx, [eax+8]
@@ -303385,8 +303390,8 @@ loc_4C15D1:                             ; CODE XREF: sub_4C14D0+F9↑j
                 mov     dword ptr [esi+0Ch], 0
                 mov     [eax+8], esi
 
-loc_4C15E7:                             ; CODE XREF: sub_4C14D0+C1↑j
-                                        ; sub_4C14D0+D2↑j ...
+loc_4C15E7:                             ; CODE XREF: QGSoundMgr_Preload+C1↑j
+                                        ; QGSoundMgr_Preload+D2↑j ...
                 mov     ecx, [esp+18h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -303397,11 +303402,11 @@ loc_4C15E7:                             ; CODE XREF: sub_4C14D0+C1↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C15FD:                             ; CODE XREF: sub_4C14D0+2B↑j
+loc_4C15FD:                             ; CODE XREF: QGSoundMgr_Preload+2B↑j
                 mov     esi, eax
                 jmp     loc_4C150A
 ; } // starts at 4C14D0
-sub_4C14D0      endp
+QGSoundMgr_Preload endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306108,7 +306113,7 @@ QGStats_HasEffect endp
 ; once a second: whirlwind damage, the undead draining the hero
 ; Attributes: fuzzy-sp
 
-QGStats_Tick    proc near               ; CODE XREF: sub_427340+E9↑p
+QGStats_Tick    proc near               ; CODE XREF: QGMonster_IdleTick+E9↑p
                                         ; sub_4AFD80+97↑p
 
 var_4C          = dword ptr -4Ch
@@ -341433,7 +341438,7 @@ sub_4D81C0      endp
 
 
 ; int __cdecl sub_4D8240(int pExceptionObject)
-sub_4D8240      proc near               ; CODE XREF: sub_427340+D3E↑p
+sub_4D8240      proc near               ; CODE XREF: QGMonster_IdleTick+D3E↑p
                                         ; sub_4488B0+157↑p ...
 
 var_10          = dword ptr -10h
@@ -393554,7 +393559,7 @@ SEH_427020:                             ; DATA XREF: sub_427020+2↑o
 ; END OF FUNCTION CHUNK FOR sub_427020
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_427340
+; START OF FUNCTION CHUNK FOR QGMonster_IdleTick
 
 loc_4F69C0:                             ; DATA XREF: .rdata:stru_5139B8↓o
 ; __unwind { // SEH_427340              ; void *
@@ -393580,11 +393585,11 @@ loc_4F69D8:                             ; DATA XREF: .rdata:005139D0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_427340:                             ; DATA XREF: sub_427340+E↑o
+SEH_427340:                             ; DATA XREF: QGMonster_IdleTick+E↑o
                 mov     eax, offset stru_513998
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F69C0
-; END OF FUNCTION CHUNK FOR sub_427340
+; END OF FUNCTION CHUNK FOR QGMonster_IdleTick
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR QGMonster_TickCommand
 
@@ -424073,7 +424078,7 @@ SEH_4C1370:                             ; DATA XREF: sub_4C1370+2↑o
                 align 10h
 ; [00000020 BYTES: COLLAPSED CHUNK OF FUNCTION std::ios_base::~ios_base(void). PRESS NUMPAD+ TO EXPAND]
 ; ---------------------------------------------------------------------------
-; [00000015 BYTES: COLLAPSED CHUNK OF FUNCTION sub_4C14D0. PRESS NUMPAD+ TO EXPAND]
+; [00000015 BYTES: COLLAPSED CHUNK OF FUNCTION QGSoundMgr_Preload. PRESS NUMPAD+ TO EXPAND]
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C1800
 
@@ -430398,7 +430403,7 @@ dbl_5085C8      dq 0.0                  ; DATA XREF: QGCharacter_IdleTick+1DB↑
 dbl_5085D0      dq 12.0                 ; DATA XREF: QGCharacter_IdleTick+2A3↑r
                                         ; sub_42A950+A94↑r ...
 dbl_5085D8      dq 20.0                 ; DATA XREF: QGCharacter_IdleTick+2BB↑r
-                                        ; sub_427340+86F↑r ...
+                                        ; QGMonster_IdleTick+86F↑r ...
                 dd 0
                 dd 41CDCD65h
 dbl_5085E8      dq 1.0                  ; DATA XREF: sub_421C30+16D↑r
@@ -430435,13 +430440,13 @@ dbl_508660      dq 7.0                  ; DATA XREF: sub_423080+7A↑r
 dbl_508668      dq 2.0                  ; DATA XREF: sub_423080:loc_42314E↑r
                                         ; sub_4255D0+8A↑r ...
 dbl_508670      dq 0.0005               ; DATA XREF: sub_423080:loc_42316E↑r
-                                        ; sub_427340+31E↑r
+                                        ; QGMonster_IdleTick+31E↑r
 dbl_508678      dq -6.0                 ; DATA XREF: sub_423080+1AC↑r
                                         ; sub_423280+134↑r ...
 dbl_508680      dq 0.3                  ; DATA XREF: sub_423280+3C↑r
 dbl_508688      dq 0.667                ; DATA XREF: sub_423280+76↑r
 dbl_508690      dq -5.0                 ; DATA XREF: sub_423280+9C↑r
-                                        ; sub_427340:loc_427AB8↑r
+                                        ; QGMonster_IdleTick:loc_427AB8↑r
 dbl_508698      dq 1.8                  ; DATA XREF: QGMonster_TimeToImpact+1F↑r
 dbl_5086A0      dq 1.0e7                ; DATA XREF: QGMonster_TimeToImpact:loc_423580↑r
 dbl_5086A8      dq 1.25                 ; DATA XREF: QGMonster_TimeToImpact+BB↑r
@@ -430463,30 +430468,31 @@ dbl_5086E8      dq -4.0                 ; DATA XREF: sub_4250E0:loc_4253D1↑r
 dbl_5086F8      dq 0.4                  ; DATA XREF: QGMonster_TickCommand:loc_4295C5↑r
 dbl_508700      dq 11.0                 ; DATA XREF: sub_4255D0+6C↑r
 dbl_508708      dq 100.0                ; DATA XREF: sub_427020+9C↑r
-dbl_508710      dq 16.0                 ; DATA XREF: sub_427340+102↑r
-dbl_508718      dq -8.4                 ; DATA XREF: sub_427340+305↑r
-dbl_508720      dq 0.001                ; DATA XREF: sub_427340+328↑r
-dbl_508728      dq 1.5                  ; DATA XREF: sub_427340+56F↑r
-                                        ; sub_427340+761↑r ...
-dbl_508730      dq 40.0                 ; DATA XREF: sub_427340+580↑r
-dbl_508738      dq -25.0                ; DATA XREF: sub_427340:loc_427BD1↑r
+dbl_508710      dq 16.0                 ; DATA XREF: QGMonster_IdleTick+102↑r
+dbl_508718      dq -8.4                 ; DATA XREF: QGMonster_IdleTick+305↑r
+dbl_508720      dq 0.001                ; DATA XREF: QGMonster_IdleTick+328↑r
+dbl_508728      dq 1.5                  ; DATA XREF: QGMonster_IdleTick+56F↑r
+                                        ; QGMonster_IdleTick+761↑r ...
+dbl_508730      dq 40.0                 ; DATA XREF: QGMonster_IdleTick+580↑r
+dbl_508738      dq -25.0                ; DATA XREF: QGMonster_IdleTick:loc_427BD1↑r
                                         ; sub_42EA80+4↑r
-dbl_508740      dq 2.356                ; DATA XREF: sub_427340:loc_427C34↑r
+dbl_508740      dq 2.356                ; DATA XREF: QGMonster_IdleTick:loc_427C34↑r
                                         ; QGMonster_ThinkFight+64A↑r
-dbl_508748      dq 25.0                 ; DATA XREF: sub_427340+C15↑r
-                                        ; sub_427340+11B1↑r ...
-dbl_508750      dq -8.0                 ; DATA XREF: sub_427340+F49↑r
+dbl_508748      dq 25.0                 ; DATA XREF: QGMonster_IdleTick+C15↑r
+                                        ; QGMonster_IdleTick+11B1↑r ...
+dbl_508750      dq -8.0                 ; DATA XREF: QGMonster_IdleTick+F49↑r
                                         ; sub_42A950+915↑r
-dbl_508758      dq -22.0                ; DATA XREF: sub_427340+F92↑r
-dbl_508760      dq 8.0                  ; DATA XREF: sub_427340+100B↑r
+dbl_508758      dq -22.0                ; DATA XREF: QGMonster_IdleTick+F92↑r
+dbl_508760      dq 8.0                  ; DATA XREF: QGMonster_IdleTick+100B↑r
                                         ; QGMonster_TickCommand+95B↑r ...
-dbl_508768      dq 30.0                 ; DATA XREF: sub_427340+103D↑r
-dbl_508770      dq 6.0                  ; DATA XREF: sub_427340+117B↑r
+dbl_508768      dq 30.0                 ; DATA XREF: QGMonster_IdleTick+103D↑r
+dbl_508770      dq 6.0                  ; DATA XREF: QGMonster_IdleTick+117B↑r
                                         ; QGMonster_TickCommand+320↑r ...
-dbl_508778      dq -3.0001              ; DATA XREF: sub_427340+160B↑r
-dbl_508780      dq 0.0005999999999999999 ; DATA XREF: sub_427340+1692↑r
+dbl_508778      dq -3.0001              ; DATA XREF: QGMonster_IdleTick+160B↑r
+dbl_508780      dq 0.0005999999999999999
+                                        ; DATA XREF: QGMonster_IdleTick+1692↑r
 dbl_508788      dq -0.0005999999999999999
-                                        ; DATA XREF: sub_427340:loc_4289E0↑r
+                                        ; DATA XREF: QGMonster_IdleTick:loc_4289E0↑r
 dbl_508790      dq 0.833                ; DATA XREF: QGMonster_TickCommand+6E2↑r
 dbl_508798      dq -0.25                ; DATA XREF: QGMonster_TickCommand+A31↑r
                                         ; sub_42A950+2A1↑r
@@ -430622,7 +430628,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_425D40
                 dd offset sub_425F50
                 dd offset sub_420FD0
-                dd offset sub_427340
+                dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
                 dd offset sub_428A10
                 dd offset sub_4D73D0
@@ -430689,7 +430695,7 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                 dd offset sub_42A930
                 dd offset sub_429C00
                 dd offset sub_429BD0
-                dd offset sub_429FE0
+                dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset sub_42CAC0
                 dd offset QGCharacter_Set_cmd1C
@@ -430703,8 +430709,8 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                 dd offset QGCharacter_Set_cmd10
                 dd offset sub_42A520
                 dd offset sub_42A460
-                dd offset sub_429F70
-                dd offset sub_42A000
+                dd offset QGCharacter_AddRouteLeg
+                dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
                 dd offset sub_426370
@@ -430729,7 +430735,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_425D40
                 dd offset sub_425F50
                 dd offset sub_420FD0
-                dd offset sub_427340
+                dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
                 dd offset sub_428A10
                 dd offset sub_4D73D0
@@ -430797,7 +430803,7 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                 dd offset sub_42A930
                 dd offset sub_429C00
                 dd offset sub_429BD0
-                dd offset sub_429FE0
+                dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset sub_42CAC0
                 dd offset QGCharacter_Set_cmd1C
@@ -430811,8 +430817,8 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                 dd offset QGCharacter_Set_cmd10
                 dd offset sub_42A520
                 dd offset sub_42A460
-                dd offset sub_429F70
-                dd offset sub_42A000
+                dd offset QGCharacter_AddRouteLeg
+                dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
                 dd offset sub_426370
@@ -430834,7 +430840,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_425D40
                 dd offset sub_425F50
                 dd offset sub_420FD0
-                dd offset sub_427340
+                dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
                 dd offset sub_428A10
                 dd offset sub_4D73D0
@@ -430901,7 +430907,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset sub_42A930
                 dd offset sub_429C00
                 dd offset sub_429BD0
-                dd offset sub_429FE0
+                dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset sub_42CAC0
                 dd offset QGCharacter_Set_cmd1C
@@ -430915,8 +430921,8 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset QGCharacter_Set_cmd10
                 dd offset sub_42A520
                 dd offset sub_42A460
-                dd offset sub_429F70
-                dd offset sub_42A000
+                dd offset QGCharacter_AddRouteLeg
+                dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
                 dd offset sub_426370
@@ -436869,7 +436875,7 @@ stru_513980     UnwindMapEntry <-1, offset loc_4F6980>
                 UnwindMapEntry <-1, offset loc_4F6988>
                 UnwindMapEntry <1, offset loc_4F6993>
 stru_513998     FuncInfoV1 <19930520h, 4, offset stru_5139B8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_427340:SEH_427340↑o
+                                        ; DATA XREF: QGMonster_IdleTick:SEH_427340↑o
                 align 8
 stru_5139B8     UnwindMapEntry <-1, offset loc_4F69C0>
                                         ; DATA XREF: .rdata:stru_513998↑o
@@ -443187,7 +443193,7 @@ stru_51FA70     UnwindMapEntry <-1, offset loc_504680>
                                         ; DATA XREF: .rdata:stru_51FA50↑o
                 UnwindMapEntry <0, offset loc_50468B>
 stru_51FA80     FuncInfoV1 <19930520h, 1, offset stru_51FAA0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4C14D0:SEH_4C14D0↑o
+                                        ; DATA XREF: QGSoundMgr_Preload:SEH_4C14D0↑o
                 align 10h
 stru_51FAA0     UnwindMapEntry <-1, offset loc_5046A0>
                                         ; DATA XREF: .rdata:stru_51FA80↑o
@@ -460981,7 +460987,7 @@ dbl_566590      dq ?                    ; DATA XREF: sub_41E850+C↑w
 dbl_566598      dq ?                    ; DATA XREF: sub_41E7D0+C↑w
 dbl_5665A0      dq ?                    ; DATA XREF: sub_41E6E0+C↑w
 dbl_5665A8      dq ?                    ; DATA XREF: sub_41E710+C↑w
-                                        ; sub_427340:loc_427C21↑r ...
+                                        ; QGMonster_IdleTick:loc_427C21↑r ...
 dbl_5665B0      dq ?                    ; DATA XREF: sub_41E800+8↑w
                                         ; sub_425570:loc_425584↑r ...
 g_app           dd ?                    ; DATA XREF: sub_4011F0+1A↑r
@@ -461833,7 +461839,7 @@ g_config        dd ?                    ; DATA XREF: sub_408810:loc_408F9A↑r
 dword_5687A8    dd ?                    ; DATA XREF: QGSave_BuildFileName+406↑r
                                         ; QGConfig_ctor:loc_4B5E47↑w ...
                 align 10h
-g_heap_QGScript dd 7 dup(?)             ; DATA XREF: sub_427340+13FE↑o
+g_heap_QGScript dd 7 dup(?)             ; DATA XREF: QGMonster_IdleTick+13FE↑o
                                         ; sub_43C020+4C1↑o ...
                                         ; Class heap (0x3C byte QGScript objects, ctor sub_4B7030)
 byte_5687CC     db ?                    ; DATA XREF: sub_4B7010↑r

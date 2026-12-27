@@ -301,3 +301,9 @@ A step that answers 0x20000000 runs again next frame while the seconds it has ru
 stored by rows, not a panorama overlay) and reads out line `(noun 2, verb 8, cond)` of message tree 109 inside it. Step 0x14 does the same:
 `p48` 0 is the default page (cond 0x39, the verse on a hero's grave, also shown when the hero dies), 1 the page `p50` with picture `p58`, 2 a text
 the room wrote (`+0x1F4`, not shown by the port).
+
+## Patrols
+
+`QGCharacter` +0x58 `(entry, ms)` appends a place to a character's round (list at +0x544, count +0x548, next +0x54C), +0x5C forgets it (standing
+the character up unless its argument is set) and +0x20 gives the entry of the current leg. While the character has no command (`sub_427340`) it
+takes the entry point's heading, waits `ms` and walks there, as a one-shot script; a round of one place is done once.
