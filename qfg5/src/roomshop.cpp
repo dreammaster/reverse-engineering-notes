@@ -9,7 +9,7 @@
 
 namespace {
 enum {
-	kItemTree = 101, kGameTree = 160, kNoMoneyNoun = 0x74, kTradeSound = 0xEB8C
+	kItemTree = 101, kGameTree = 160, kNoMoneyNoun = 0x74, kTradeSound = 0xEB8C, kJewelry = 0x18B42, kHerasRing = 0x18B37, kRingPrice = 500
 };
 } // End of anonymous namespace
 
@@ -29,6 +29,18 @@ uint32_t RoomEngine::shopCall(int offset, uint32_t self, const uint32_t *a) {
 		break;
 	}
 	case 0x24:   // Show
+		if (_options.moreRings && shop.buying) {
+			// Room 200's jeweller leaves Hera's ring out once the hero has one or is married: put it back among the wares
+			bool jeweller = false, offered = false;
+			for (const Ware &w : shop.wares) {
+				jeweller |= w.item == kJewelry;
+				offered |= w.item == kHerasRing;
+			}
+			if (jeweller && !offered) {
+				const Ware ring = {kHerasRing, kRingPrice, 1, -1};
+				shop.wares.push_back(ring);
+			}
+		}
 		if (!shop.wares.empty()) {
 			_shop = self;
 			listShop();

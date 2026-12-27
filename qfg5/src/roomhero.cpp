@@ -26,13 +26,6 @@ enum {
 	kPoisonedFlag = 0x172, kDesertFlag = 0x227, kPoisonedLine = 0x38
 };
 
-// Strength, Intelligence, Agility, Vitality, Luck, Honor, Offense, Defense, Magic, Climbing, Acrobatics, Throwing, Stealth, Lock Picking,
-// Pickpocket, Swimming
-const int kFighterStart[kStats] = {350, 300, 320, 320, 300, 300, 350, 350, 0, 300, 0, 300, 0, 0, 0, 0};
-const int kMageStart[kStats] = {250, 350, 300, 300, 300, 300, 300, 300, 350, 0, 0, 0, 0, 0, 0, 0};
-const int kThiefStart[kStats] = {250, 300, 350, 250, 300, 250, 300, 320, 0, 350, 300, 300, 300, 300, 0, 0};
-// the paladin's row is the fighter's
-
 /// A full rest gives this many times (Agility + Vitality) / 2 back (dbl_510798, negated).
 const int kStaminaPerRest = 8;
 
@@ -71,7 +64,10 @@ void RoomEngine::setHeroClass(uint32_t heroClass) {
 	_heroClass = heroClass;
 	_stats = Hero();
 	_stats.classFlags = heroClass;
-	const int *start = (heroClass & Hero::kMage) ? kMageStart : (heroClass & Hero::kThief) ? kThiefStart : kFighterStart;
+	// the paladin's figures are the fighter's
+	const int *start = _options.baseStats[(heroClass & Hero::kMage) ? 1 : (heroClass & Hero::kThief) ? 2 : 0];
+	_stats.cap = _options.skillCap;
+	_stats.capFavoured = _options.skillCapFavoured;
 	for (int i = 0; i < kStats; i++)
 		_stats.value[i] = start[i];
 	_stats.random = [](void *engine, uint32_t n) {
@@ -204,6 +200,7 @@ void RoomEngine::giveStartingKit() {
 	_inventory = Inventory();
 	addWorldStock();
 	_inventory.add(Inventory::kDrachmas, 200);
+	_inventory.savings = _options.bankMoney;
 	std::vector<std::pair<int, int> > kit;
 	if (_heroClass & Hero::kMage)
 		kit = {{0x18AF6, 1}};                                              // dagger
@@ -213,6 +210,12 @@ void RoomEngine::giveStartingKit() {
 		kit = {{0x18B03, 1}, {0x18AEE, 1}, {0x18AF0, 1}};                  // sword, shield, armour
 	else
 		kit = {{0x18B01, 1}, {0x18AED, 1}, {0x18AF0, 1}};
+	// a bow, a shield and a staff that are in the item table but that no room sells or gives
+	if (_options.cutWeapons)
+		for (int item : {
+		            0x18AFA, 0x18B74, 0x18B75
+		        })
+			kit.push_back(std::make_pair(item, 1));
 	for (const std::pair<int, int> &item : kit)
 		_inventory.add(item.first, item.second);
 }
@@ -271,13 +274,13 @@ void RoomEngine::syncHeroStats() {
 void RoomEngine::setHeroStat(int stat, int value) {
 	switch (stat) {
 	case kStatHealth:
-		_health = std::max(0, std::min(value, maxStat(stat)));
+		_health = _options.unlimitedHealth ? maxStat(stat) : std::max(0, std::min(value, maxStat(stat)));
 		break;
 	case kStatStamina:
-		_stamina = std::max(0, std::min(value, maxStat(stat)));
+		_stamina = _options.unlimitedStamina ? maxStat(stat) : std::max(0, std::min(value, maxStat(stat)));
 		break;
 	case kStatMana:
-		_mana = std::max(0, std::min(value, maxStat(stat)));
+		_mana = _options.unlimitedMana ? maxStat(stat) : std::max(0, std::min(value, maxStat(stat)));
 		break;
 	default:
 		if (stat >= 0 && stat < kStats)
@@ -293,7 +296,7 @@ void RoomEngine::useStamina(int amount) {
 		_stats.awardStat(kStatVitality, (amount + 4) / 8);
 	const int left = _stamina - amount;
 	setHeroStat(kStatStamina, left);
-	if (left < 0)
+	if (left < 0 && !_options.unlimitedStamina)
 		setHeroStat(kStatHealth, _health - std::min(-left, 5));
 }
 

@@ -53,6 +53,9 @@ returns. Saved games are `*.sav` files in the directory roomwin is run from, and
 A Paladin is played by importing a character of Quest for Glory IV (the game's `IMPORTS\Paladin.sav` is one). See [docs/frontend.md](docs/frontend.md) for what follows the
 original and what does not.
 
+Optional changes to the game, such as skill costs, unlimited health or the Mystic Magnet's destination, go in `qfg5-options.ini`: see
+[docs/options.md](docs/options.md).
+
 ## Walk around the views
 
 ```powershell

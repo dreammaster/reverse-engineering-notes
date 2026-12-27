@@ -48,7 +48,7 @@ bool Hero::awardStat(int stat, int amount) {
 	experience[stat] += amount;
 	if (experience[stat] >= level) {
 		uint32_t c = classFlags;
-		int cap = 500;
+		int most = cap;
 		bool fav = false;
 		if ((c & 1) && !(c & 0x28))
 			fav = stat == 0 || stat == 6;
@@ -63,12 +63,12 @@ bool Hero::awardStat(int stat, int amount) {
 		if (!fav && (c & 8))
 			fav = stat == 0 || stat == 3 || stat == 5;
 		if (fav)
-			cap = 550;
+			most = capFavoured;
 		do {
 			experience[stat] -= value[stat];
 			value[stat] += rnd(5);
-			if (value[stat] > cap)
-				value[stat] = cap;
+			if (value[stat] > most)
+				value[stat] = most;
 		} while (experience[stat] >= value[stat]);
 	}
 	while (experience[stat] < 0) {

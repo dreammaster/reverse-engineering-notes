@@ -11,13 +11,6 @@
 
 namespace {
 
-// the starting figures of fighter, wizard and thief (0x5564D0: 19 words per class)
-const int kClassStats[CharacterSheet::kClasses][16] = {
-	{350, 300, 320, 320, 300, 300, 350, 350, 0, 300, 0, 300, 0, 0, 0, 0},
-	{250, 350, 300, 300, 300, 300, 300, 300, 350, 0, 0, 0, 0, 0, 0, 0},
-	{250, 300, 350, 250, 300, 250, 300, 320, 0, 350, 300, 300, 300, 300, 0, 0}
-};
-
 // the figures the creation screen offers to change, in its two columns (0x556788)
 const int kLeftStats[] = {0, 1, 2, 3, 4, 8};
 const int kRightStats[] = {15, 6, 7, 9, 10, 11, 12, 13};
@@ -74,19 +67,20 @@ bool readAll(const std::string &path, std::vector<uint8_t> &out) {
 
 void CharacterSheet::reset(int index) {
 	_class = (index % kClasses + kClasses) % kClasses;
-	_points = kPoints;
+	_points = _options.creationPoints;
 	_imported = ImportedHero();
 	_imported.heroClass = 0;
 	for (int i = 0; i < 16; i++)
-		_stats[i] = _start[i] = kClassStats[_class][i];
+		_stats[i] = _start[i] = _options.baseStats[_class][i];
 }
 
 void CharacterSheet::import(const ImportedHero &imported) {
 	_imported = imported;
 	_class = imported.heroClass & Hero::kMage ? 1 : imported.heroClass & Hero::kThief ? 2 : 0;
-	_points = imported.heroClass & Hero::kPaladin ? 0 : kPoints;
+	const bool keep = _options.keepImported;
+	_points = keep || (imported.heroClass & Hero::kPaladin) ? 0 : _options.creationPoints;
 	for (int i = 0; i < 16; i++)
-		_stats[i] = _start[i] = (imported.stats[i] + 9) / 10 * 10;
+		_stats[i] = _start[i] = keep ? imported.stats[i] : (imported.stats[i] + 9) / 10 * 10;
 }
 
 uint32_t CharacterSheet::classFlag() const {
@@ -98,20 +92,20 @@ uint32_t CharacterSheet::classFlag() const {
 CharacterSheet::Refusal CharacterSheet::raise(int i) {
 	if (i < 0 || i >= 16)
 		return kDone;
-	if (_points < kStep)
+	if (_stats[i] && _points < _options.raiseCost)
 		return kNoPoints;
-	if (_stats[i] > kHighest)
+	if (_stats[i] + kStep > _options.creationMax)
 		return kAtTop;
 	if (!_stats[i]) {
 		// a skill the class lacks is learnt whole
-		if (_points < kLearn)
-			return kLearnCosts;
+		if (_points < _options.learnCost)
+			return _points < _options.raiseCost ? kNoPoints : kLearnCosts;
 		_stats[i] = kLearn;
-		_points -= kLearn;
+		_points -= _options.learnCost;
 		return i == 8 && _class != 1 ? kNewSkill : kDone;
 	}
 	_stats[i] += kStep;
-	_points -= kStep;
+	_points -= _options.raiseCost;
 	return kDone;
 }
 
@@ -123,10 +117,10 @@ CharacterSheet::Refusal CharacterSheet::lower(int i) {
 		return kAtStart;
 	if (_stats[i] == kLearn && !least) {
 		_stats[i] = 0;
-		_points += kLearn;
+		_points += _options.learnCost;
 	} else {
 		_stats[i] -= kStep;
-		_points += kStep;
+		_points += _options.raiseCost;
 	}
 	return kDone;
 }

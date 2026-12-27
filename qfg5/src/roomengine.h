@@ -18,6 +18,7 @@
 #include "inventory.h"
 #include "mixer.h"
 #include "music.h"
+#include "options.h"
 #include "roomvm.h"
 #include <map>
 #include <set>
@@ -109,6 +110,10 @@ public:
 	/* the story */
 	/// Forget everything: flags, time, inventory, message cursors.
 	void newGame();
+	/// What the player has chosen to change (options.h). Set it before the hero is made.
+	void setOptions(const Options &options) {
+		_options = options;
+	}
 	/// The hero's class (Hero::kFighter and so on) with a new hero's statistics. A fighter until told otherwise; newGame() keeps the class.
 	void setHeroClass(uint32_t heroClass);
 	const Hero &heroStats() const {
@@ -474,6 +479,7 @@ private:
 	uint32_t jitter(uint32_t spec);
 
 	uint32_t _heroClass;
+	Options _options;
 	Hero _stats;
 	void syncHeroFlags(bool toHero);
 	bool useSkill(int id);
@@ -481,6 +487,8 @@ private:
 	int maxStat(int stat) const;
 	void setHeroStat(int stat, int value);
 	void useStamina(int amount);
+	/// Go where the Mystic Magnet pulls.
+	void useMagnet();
 	void useMana(int amount);
 	void hurtHero(int amount);
 	void restHero(double part);

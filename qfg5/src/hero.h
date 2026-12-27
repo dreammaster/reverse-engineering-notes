@@ -24,6 +24,7 @@ public:
 	int skillTotal;                    /* +0x3A0: "learn by doing" points, capped at 1000 */
 	uint32_t flags[kNumFlagWords];     /* QGGame+0x90 bitfield: skill first-use bits, milestone bits */
 	int specialUses;                   /* QGGame+0x594: uses of skills 0xEA 0xF5 0x138 0x14D 0x203 */
+	int cap, capFavoured;              /* how far use raises a stat: 500, and 550 for the class's own (options.h) */
 
 	bool flag(int bit) const;
 	void setFlag(int bit, bool on);

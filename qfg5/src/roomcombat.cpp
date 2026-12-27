@@ -758,10 +758,14 @@ void RoomEngine::tickEffects() {
 /* The pills and potions of QGHeroChar_OnClickEvent: what they give back. */
 bool RoomEngine::useOnSelf(int item) {
 	enum { kHealingPills = 0x18B09, kStaminaPills = 0x18B0B, kManaPills = 0x18B0C, kHealthPotion = 0x18B0D, kVitalityPotion = 0x18B0E,
-	       kManaPotion = 0x18B0F
+	       kManaPotion = 0x18B0F, kMagnet = 0x18B4A, kMagnet2 = 0x18B4B
 	     };
 	if (heroDead() || !_inventory.find(item))
 		return false;
+	if (item == kMagnet || item == kMagnet2) {
+		useMagnet();
+		return false;      // nothing is used up
+	}
 	switch (item) {
 	case kHealingPills:
 	case kHealthPotion:
@@ -797,6 +801,21 @@ bool RoomEngine::useOnSelf(int item) {
 	}
 	_inventory.add(item, -1);
 	return true;
+}
+
+/* The Mystic Magnet (QGHeroChar_OnClickEvent, 0x457503): to the inn's bedroom, entry point 4, unless the hero is there already. */
+void RoomEngine::useMagnet() {
+	enum { kEntry = 4, kSound = 0xEA90, kFirstUseSkill = 0x2CF, kAlreadyThere = 0x61 };
+	if (_number == _options.magnetRoom) {
+		systemLine(kAlreadyThere);
+		return;
+	}
+	useSkill(kFirstUseSkill);
+	const uint32_t sound = newSound(kSound);
+	if (sound)
+		startSound(sound, 0);
+	const RoomExitRequest exit = {_options.magnetRoom, 0, kEntry};
+	_exits.push_back(exit);
 }
 
 /// What a monster does while it waits to strike again: guard, step aside or just wait.

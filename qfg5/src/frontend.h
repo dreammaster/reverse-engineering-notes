@@ -11,6 +11,7 @@
 #include "gfx.h"
 #include "mixer.h"
 #include "movie.h"
+#include "options.h"
 #include "qgm.h"
 #include "spk.h"
 #include "import.h"
@@ -40,12 +41,16 @@ struct HeroStatus {
 /// The rules of spending the points of a new character.
 class CharacterSheet {
 public:
-	enum { kPoints = 150, kStep = 10, kLearn = 100, kHighest = 390, kClasses = 3 };
+	enum { kStep = 10, kLearn = 100, kClasses = Options::kClasses };
 	/// What a change was refused for, as the line of tree 0 (noun 1, verb 8) that says so; 0 if it was made.
 	enum Refusal { kDone = 0, kNewSkill = 31, kLearnCosts = 32, kAtTop = 33, kAtStart = 34, kNoPoints = 35 };
 
 	CharacterSheet() {
 		reset(0);
+	}
+	void setOptions(const Options &options) {
+		_options = options;
+		reset(_class);
 	}
 	/// Start over as class `index`: 0 fighter, 1 wizard, 2 thief.
 	void reset(int index);
@@ -73,6 +78,7 @@ public:
 	NewHero hero(const std::string &name) const;
 
 private:
+	Options _options;
 	int _class, _points;
 	int _stats[16];
 	int _start[16];              ///< what cannot be taken back
@@ -95,6 +101,10 @@ public:
 	bool open(const std::string &dataDir, std::string *err);
 	/// Set the volumes from the file `path` and keep them there; without it they are only set for this run.
 	void loadSettings(const std::string &path);
+	/// What the player has chosen to change (options.h).
+	void setOptions(const Options &options) {
+		_sheet.setOptions(options);
+	}
 	/// The company's and the maker's films, then the menu.
 	void start(bool withFilms);
 	void showMenu();

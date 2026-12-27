@@ -30,6 +30,7 @@
 #include "../caption.h"
 #include "../game.h"
 #include "../npcseq.h"
+#include "../options.h"
 #include "../render.h"
 #include "../roomassets.h"
 #include "../roomengine.h"
@@ -2337,6 +2338,8 @@ int main(int argc, char **argv) {
 	uint32_t pano = 2100;
 	int quitAfter = 0;
 	uint32_t heroClass = Hero::kFighter;
+	std::string optionsPath;
+	std::vector<std::string> chosen;      // options given one by one, over those of the file
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--script") && i + 1 < argc)
 			script = argv[++i];
@@ -2351,6 +2354,10 @@ int main(int argc, char **argv) {
 			game = true;
 		else if (!strcmp(argv[i], "--no-films"))
 			films = false;
+		else if (!strcmp(argv[i], "--options") && i + 1 < argc)
+			optionsPath = argv[++i];
+		else if (!strcmp(argv[i], "--option") && i + 1 < argc)
+			chosen.push_back(argv[++i]);
 		else if (dataDir.empty())
 			dataDir = argv[i];
 		else {
@@ -2360,9 +2367,21 @@ int main(int argc, char **argv) {
 	}
 	if (dataDir.empty()) {
 		fprintf(stderr, "usage: roomwin <DATA dir> [panoId] [--game] [--no-films] [--script \"commands\"] [--class fighter|mage|thief|paladin] "
-		                "[--record file.wav] [--quit-after ms]\n"
+		                "[--record file.wav] [--quit-after ms] [--options file] [--option name=value]\n"
 		                "Without a panoId the game starts from the beginning.\n");
 		return 2;
+	}
+	Options options;
+	if (!options.load(optionsPath.empty() ? "qfg5-options.ini" : optionsPath) && !optionsPath.empty()) {
+		fprintf(stderr, "cannot read %s\n", optionsPath.c_str());
+		return 2;
+	}
+	for (const std::string &line : chosen) {
+		std::string err;
+		if (!options.set(line, &err)) {
+			fprintf(stderr, "%s\n", err.c_str());
+			return 2;
+		}
 	}
 	Viewer v;
 	v.audible = script.empty() || !recordPath.empty();
@@ -2370,6 +2389,9 @@ int main(int argc, char **argv) {
 	v.echo = !script.empty();
 	if (!v.open(dataDir))
 		return 1;
+	v.engine->setOptions(options);
+	if (v.front)
+		v.front->setOptions(options);
 	v.engine->setHeroClass(heroClass);
 	v.showFilms = game || script.empty();
 	if (v.front && (game || (!havePano && script.empty()))) {

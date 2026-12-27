@@ -408,7 +408,8 @@ const uint32_t magic = get(), version = get();
 	_health = health;
 	_stamina = stamina;
 	_mana = mana;
-	syncHeroStats();
+	for (int pool = 16; pool <= 18; pool++)      // unlimited ones come back full
+		setHeroStat(pool, heroStat(pool));
 	return true;
 }
 
@@ -544,9 +545,11 @@ void RoomEngine::update(uint32_t ms) {
 	_clock += ms;
 	for (_heroTickMs += ms; _heroTickMs >= 3000; _heroTickMs -= 3000)
 		heroTick();
-	const double now = timeOfDay() + _world->timeScale * ms / 1000.0;
+	const double now = timeOfDay() + _world->timeScale * _options.clockSpeed * ms / 1000.0;
 	if (now >= 86400.0)
 		write32(_game + kGameDay, read32(_game + kGameDay) + 1);
+	else if (now < 0 && read32(_game + kGameDay))        // a clock running backwards stops counting at the first day
+		write32(_game + kGameDay, read32(_game + kGameDay) - 1);
 	setTimeOfDay(now);
 	_world->update(ms);
 	updateCombat();
