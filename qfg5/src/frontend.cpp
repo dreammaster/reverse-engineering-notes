@@ -710,10 +710,24 @@ void FrontEnd::drawRoomPanel() {
 	draw(kRoomArt, 80, 80);
 	text(kTitleFont, 320, 116, _room.title, kGold, kAlignCentre);
 	text(kBlankFont, 320, 138, _room.motto, kDim, kAlignCentre);
-	int y = 172;
-	for (const std::string &line : _room.lines) {
-		text(kBlankFont, 320, y, line, kWhite, kAlignCentre);
-		y += 18;
+	for (const RoomPanel::Text &t : _room.texts) {
+		int y = t.y;
+		size_t from = 0;
+		while (from <= t.text.size()) {
+			const size_t stop = std::min(t.text.find('\n', from), t.text.size());
+			std::string left = t.text.substr(from, stop - from);
+			from = stop + 1;
+			do {   // as many words as fit on a line
+				size_t end = left.size();
+				while (end && _fonts[kBlankFont].textWidth(left.substr(0, end)) > 420) {
+					const size_t space = left.rfind(' ', end - 1);
+					end = space == std::string::npos ? end - 1 : space;
+				}
+				text(kBlankFont, 320, y, left.substr(0, end), t.heading ? kGold : kWhite, kAlignCentre);
+				left.erase(0, end < left.size() ? end + 1 : end);
+				y += 14;
+			} while (!left.empty());
+		}
 	}
 	if (!_room.entryLabel.empty()) {
 		text(kBlankFont, 320, 236, _room.entryLabel, kGold, kAlignCentre);

@@ -16,7 +16,12 @@ struct RoomPanel {
 		Look look;                      ///< the small button, the wide one of the menus, or a sign to step a number with
 	};
 	std::string title, motto;
-	std::vector<std::string> lines;     ///< an empty one leaves a gap
+	struct Text {
+		int y;                          ///< the first line's base line
+		bool heading;
+		std::string text;               ///< wrapped by the host; "\n" breaks a line
+	};
+	std::vector<Text> texts;            ///< centred on the page
 	std::string entryLabel;             ///< the field a number is typed into, if it has one
 	std::string entry;
 	std::vector<Button> buttons;

@@ -1882,6 +1882,13 @@ bool runScript(Viewer &v, const std::string &script) {
 				return false;
 			}
 		}
+		if (!strcmp(word, "noun") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // act on a noun that is not on the screen
+			const bool taken = v.engine->click(x, kVerbAct, 13);
+			v.engine->update(0);
+			v.sync();
+			printf("noun %d: %s\n", x, taken ? "taken" : "left");
+			continue;
+		}
 		if ((!strcmp(word, "look") || !strcmp(word, "act")) && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
 			const int said = v.said;
 			const int noun = v.nounAt(x, y);

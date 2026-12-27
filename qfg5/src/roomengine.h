@@ -352,11 +352,15 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel };
 	void openBank(uint32_t done, int roomTree, int labels);
 	void showBank();
 	void bankButton(int id);
 	void closePanel();
+	void openNews();
+	void showNews();
+	void newsButton(int id);
+	std::string newsStandings(int stage) const;
 	uint32_t newTrigger(const uint32_t *a);
 	void heroGesture(const uint32_t *a);
 	struct ScriptObject {
@@ -459,6 +463,9 @@ private:
 	uint32_t _panelDone = 0;             ///< the room's function, called when the page closes
 	int _panelTree = 0, _panelLabels = 0, _panelNumber = 0, _motto = 1;
 	bool _bankDeposit = true, _bankDeposited = false;
+	uint32_t _news[4] = {};              ///< per section of the news board, a bit for each story that has happened
+	int _newsAt[4] = {};                 ///< the story each section is showing
+	int _newsSection = -1;               ///< the section being read, -1 the board itself
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
 	uint32_t _shop;                          ///< the one that is open, 0 none

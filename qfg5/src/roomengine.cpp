@@ -2285,6 +2285,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x25C:   // the bank: (function for when it is left, the room's tree, the tree of its labels)
 		openBank(a[0], treeNumber(a[1]), treeNumber(a[2]));
 		return 0;
+	case 0x24C:   // the news board
+		openNews();
+		return 0;
 	case 0x148:   // the hero's gesture, a line and the room's function
 		heroGesture(a);
 		return 0;

@@ -12,3 +12,10 @@
 401500	BankPage_SetAmount	-	(absolute, value or change): clamps the amount to what can be moved
 401770	BankPage_OnAction	-	Deposit, Withdraw, OK, leave and the entry fee
 401B60	BankPage_ShowFee	-	the fee button or the line saying the hero has entered, by flag 390
+40B620	NewsPage_Open	-	QGGame +0x24C: the news board of room 220 (docs/panels.md)
+4095D0	NewsPage_FindStories	-	which stories of the four sections have happened, from the story flags
+409DF0	NewsPage_Build	-	lays out the board
+40A710	NewsPage_ShowStory	-	(section, unused, -1 previous / 0 / 1 next): shows one story
+40AB10	NewsPage_Standings	-	(noun, stage): the contestants standings after each rite
+40B130	NewsPage_AppendLine	-	appends line 1/8/n of the tree
+40B010	NewsPage_InsertHeroName	-	replaces %s with the hero name

@@ -12,3 +12,14 @@ Arguments: a room function called when the page is left, the room's tree (340) a
   can be moved; it starts on Deposit when the purse holds more than the account.
 * **The King's Rite** takes the 1,000 drachma entry fee of the Rites of Rulership: from the purse if it holds that much, else from the
   account first. It sets story flag 390 (`game+0xC0` bit 6) and the banker congratulates the hero (`1/8/32` of the room's tree).
+
+## The news board (`QGGame` +0x24C, `sub_40B620`, room 220, noun 2)
+
+Tree 227, in four sections. Line `1/8/(5+s)` names section `s`, `1/8/(40+s)/n` is the headline of its story `n` and `1/8/(9+s)/n` the story
+itself (its first line the headline again): the Rites of Rulership (9), the islands (10), Silmaria (11) and the Rites' current events (12).
+Which stories have happened is a matter of story flags (`sub_4095D0`); the board shows each section's latest, and reading one can step back
+and forth among those that happened.
+
+Under a current event the contestants' standings follow (`sub_40AB10`), made of lines `1/8/20..36` (their names, "tied", "winner of this
+Rite"), with the hero's name put in: a starting order set by how the Rite of Freedom and Conquest went, then each later Rite's winner moving
+up a place (flags of `game+0xC0`; Gort's disqualification is flag `game+0xC4` bit 22).

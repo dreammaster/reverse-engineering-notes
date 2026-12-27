@@ -12140,7 +12140,7 @@ sub_409310      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_409340      proc near               ; CODE XREF: sub_40B620+62↓p
+sub_409340      proc near               ; CODE XREF: NewsPage_Open+62↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -12256,7 +12256,7 @@ arg_0           = dword ptr  4
                 jz      short locret_409485
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_409DF0
+                call    NewsPage_Build
                 add     esp, 4
 
 locret_409485:                          ; CODE XREF: sub_409470+7↑j
@@ -12291,13 +12291,13 @@ arg_0           = dword ptr  4
                 jnz     short loc_4094C4
                 mov     eax, dword_56345C
                 push    eax
-                call    sub_409DF0
+                call    NewsPage_Build
                 add     esp, 4
 
 loc_4094C4:                             ; CODE XREF: sub_409490+24↑j
                 mov     ecx, dword_563458
                 push    ecx
-                call    sub_409DF0
+                call    NewsPage_Build
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -12343,7 +12343,7 @@ loc_409538:                             ; CODE XREF: sub_409490+9E↑j
                 push    ecx
 
 loc_40953F:                             ; CODE XREF: sub_409490+A6↑j
-                call    sub_409DF0
+                call    NewsPage_Build
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -12393,8 +12393,9 @@ sub_409490      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; which stories of the four sections have happened, from the story flags
 
-sub_4095D0      proc near               ; CODE XREF: sub_40B620+78↓p
+NewsPage_FindStories proc near          ; CODE XREF: NewsPage_Open+78↓p
 
 var_4           = dword ptr -4
 
@@ -12418,7 +12419,7 @@ var_4           = dword ptr -4
                 mov     [esp+14h+var_4], eax
                 mov     esi, offset word_54AD82
 
-loc_409605:                             ; CODE XREF: sub_4095D0+50↓j
+loc_409605:                             ; CODE XREF: NewsPage_FindStories+50↓j
                 mov     ecx, 12h
                 xor     eax, eax
                 lea     edi, [esi+2]
@@ -12436,7 +12437,7 @@ loc_409605:                             ; CODE XREF: sub_4095D0+50↓j
                 jmp     loc_409709
 ; ---------------------------------------------------------------------------
 
-loc_409640:                             ; CODE XREF: sub_4095D0+63↑j
+loc_409640:                             ; CODE XREF: NewsPage_FindStories+63↑j
                 mov     eax, [edx+0C0h]
                 not     eax
                 shr     eax, 0Ah
@@ -12452,14 +12453,14 @@ loc_409640:                             ; CODE XREF: sub_4095D0+63↑j
                 jz      short loc_40967F
                 mov     dword_54AD90, ebx
 
-loc_40967F:                             ; CODE XREF: sub_4095D0+A7↑j
+loc_40967F:                             ; CODE XREF: NewsPage_FindStories+A7↑j
                 mov     eax, [edx+0C0h]
                 mov     dword_54AD94, 0
                 test    eax, 10400000h
                 jz      short loc_40969C
                 mov     dword_54AD94, ebx
 
-loc_40969C:                             ; CODE XREF: sub_4095D0+C4↑j
+loc_40969C:                             ; CODE XREF: NewsPage_FindStories+C4↑j
                 mov     eax, [edx+0C0h]
                 test    eax, 800000h
                 jnz     short loc_4096B6
@@ -12470,46 +12471,46 @@ loc_40969C:                             ; CODE XREF: sub_4095D0+C4↑j
                 jmp     short loc_4096BE
 ; ---------------------------------------------------------------------------
 
-loc_4096B6:                             ; CODE XREF: sub_4095D0+D7↑j
-                                        ; sub_4095D0+DB↑j
+loc_4096B6:                             ; CODE XREF: NewsPage_FindStories+D7↑j
+                                        ; NewsPage_FindStories+DB↑j
                 mov     dword_54AD98, ebx
                 xor     eax, eax
 
-loc_4096BE:                             ; CODE XREF: sub_4095D0+E4↑j
+loc_4096BE:                             ; CODE XREF: NewsPage_FindStories+E4↑j
                 test    byte ptr [edx+0C0h], 8
                 jnz     short loc_4096D4
                 test    [edx+0BCh], ecx
                 mov     dword_54AD9C, eax
                 jz      short loc_4096DA
 
-loc_4096D4:                             ; CODE XREF: sub_4095D0+F5↑j
+loc_4096D4:                             ; CODE XREF: NewsPage_FindStories+F5↑j
                 mov     dword_54AD9C, ebx
 
-loc_4096DA:                             ; CODE XREF: sub_4095D0+102↑j
+loc_4096DA:                             ; CODE XREF: NewsPage_FindStories+102↑j
                 test    [edx+0BCh], edi
                 jnz     short loc_4096EF
                 test    [edx+0C0h], esi
                 mov     dword_54ADA0, eax
                 jz      short loc_4096F5
 
-loc_4096EF:                             ; CODE XREF: sub_4095D0+110↑j
+loc_4096EF:                             ; CODE XREF: NewsPage_FindStories+110↑j
                 mov     dword_54ADA0, ebx
 
-loc_4096F5:                             ; CODE XREF: sub_4095D0+11D↑j
+loc_4096F5:                             ; CODE XREF: NewsPage_FindStories+11D↑j
                 test    byte ptr [edx+0C2h], 12h
                 mov     dword_54ADA4, eax
                 jz      short loc_409709
                 mov     dword_54ADA4, ebx
 
-loc_409709:                             ; CODE XREF: sub_4095D0+6B↑j
-                                        ; sub_4095D0+131↑j
+loc_409709:                             ; CODE XREF: NewsPage_FindStories+6B↑j
+                                        ; NewsPage_FindStories+131↑j
                 cmp     ebp, eax
                 jz      short loc_409718
                 mov     dword_54ADD8, ebx
                 jmp     loc_4098A9
 ; ---------------------------------------------------------------------------
 
-loc_409718:                             ; CODE XREF: sub_4095D0+13B↑j
+loc_409718:                             ; CODE XREF: NewsPage_FindStories+13B↑j
                 mov     eax, [edx+0C0h]
                 not     eax
                 shr     eax, 0Ah
@@ -12557,7 +12558,7 @@ loc_409718:                             ; CODE XREF: sub_4095D0+13B↑j
                 jz      short loc_4097D7
                 mov     dword_54AE04, ebx
 
-loc_4097D7:                             ; CODE XREF: sub_4095D0+1FF↑j
+loc_4097D7:                             ; CODE XREF: NewsPage_FindStories+1FF↑j
                 mov     eax, [edx+0A0h]
                 shr     eax, 1Dh
                 and     eax, ebx
@@ -12570,64 +12571,64 @@ loc_4097D7:                             ; CODE XREF: sub_4095D0+1FF↑j
                 test    al, 2
                 jz      short loc_40980E
 
-loc_409804:                             ; CODE XREF: sub_4095D0+222↑j
+loc_409804:                             ; CODE XREF: NewsPage_FindStories+222↑j
                 mov     dword_54AE0C, 0
 
-loc_40980E:                             ; CODE XREF: sub_4095D0+232↑j
+loc_40980E:                             ; CODE XREF: NewsPage_FindStories+232↑j
                 mov     eax, [edx+0C0h]
                 test    eax, 800000h
                 jnz     short loc_40981F
                 test    al, 4
                 jz      short loc_40982F
 
-loc_40981F:                             ; CODE XREF: sub_4095D0+249↑j
+loc_40981F:                             ; CODE XREF: NewsPage_FindStories+249↑j
                 mov     eax, [edx+0BCh]
                 mov     dword_54AE10, ebx
                 test    ecx, eax
                 jz      short loc_409839
 
-loc_40982F:                             ; CODE XREF: sub_4095D0+24D↑j
+loc_40982F:                             ; CODE XREF: NewsPage_FindStories+24D↑j
                 mov     dword_54AE10, 0
 
-loc_409839:                             ; CODE XREF: sub_4095D0+25D↑j
+loc_409839:                             ; CODE XREF: NewsPage_FindStories+25D↑j
                 mov     eax, [edx+0C0h]
                 test    al, 8
                 jnz     short loc_40984B
                 test    [edx+0BCh], ecx
                 jz      short loc_409855
 
-loc_40984B:                             ; CODE XREF: sub_4095D0+271↑j
+loc_40984B:                             ; CODE XREF: NewsPage_FindStories+271↑j
                 test    esi, eax
                 mov     dword_54AE14, ebx
                 jz      short loc_40985F
 
-loc_409855:                             ; CODE XREF: sub_4095D0+279↑j
+loc_409855:                             ; CODE XREF: NewsPage_FindStories+279↑j
                 mov     dword_54AE14, 0
 
-loc_40985F:                             ; CODE XREF: sub_4095D0+283↑j
+loc_40985F:                             ; CODE XREF: NewsPage_FindStories+283↑j
                 test    [edx+0BCh], edi
                 jnz     short loc_40986F
                 test    [edx+0C0h], esi
                 jz      short loc_409882
 
-loc_40986F:                             ; CODE XREF: sub_4095D0+295↑j
+loc_40986F:                             ; CODE XREF: NewsPage_FindStories+295↑j
                 mov     eax, [edx+0C0h]
                 mov     dword_54AE18, ebx
                 test    eax, 20000h
                 jz      short loc_40988C
 
-loc_409882:                             ; CODE XREF: sub_4095D0+29D↑j
+loc_409882:                             ; CODE XREF: NewsPage_FindStories+29D↑j
                 mov     dword_54AE18, 0
 
-loc_40988C:                             ; CODE XREF: sub_4095D0+2B0↑j
+loc_40988C:                             ; CODE XREF: NewsPage_FindStories+2B0↑j
                 mov     eax, [edx+0C0h]
                 mov     dword_54AE1C, 0
                 test    eax, 120000h
                 jz      short loc_4098A9
                 mov     dword_54AE1C, ebx
 
-loc_4098A9:                             ; CODE XREF: sub_4095D0+143↑j
-                                        ; sub_4095D0+2D1↑j
+loc_4098A9:                             ; CODE XREF: NewsPage_FindStories+143↑j
+                                        ; NewsPage_FindStories+2D1↑j
                 mov     eax, [edx+0C0h]
                 not     eax
                 shr     eax, 0Ah
@@ -12643,14 +12644,14 @@ loc_4098A9:                             ; CODE XREF: sub_4095D0+143↑j
                 jz      short loc_4098E8
                 mov     dword_54AE38, ebx
 
-loc_4098E8:                             ; CODE XREF: sub_4095D0+310↑j
+loc_4098E8:                             ; CODE XREF: NewsPage_FindStories+310↑j
                 mov     eax, [edx+0C0h]
                 mov     dword_54AE3C, 0
                 test    eax, 10400000h
                 jz      short loc_409905
                 mov     dword_54AE3C, ebx
 
-loc_409905:                             ; CODE XREF: sub_4095D0+32D↑j
+loc_409905:                             ; CODE XREF: NewsPage_FindStories+32D↑j
                 mov     eax, [edx+0C0h]
                 test    eax, 800000h
                 jnz     short loc_40992E
@@ -12663,30 +12664,30 @@ loc_409905:                             ; CODE XREF: sub_4095D0+32D↑j
                 jmp     short loc_409936
 ; ---------------------------------------------------------------------------
 
-loc_409925:                             ; CODE XREF: sub_4095D0+344↑j
+loc_409925:                             ; CODE XREF: NewsPage_FindStories+344↑j
                 xor     eax, eax
                 mov     dword_54AE40, eax
                 jmp     short loc_409936
 ; ---------------------------------------------------------------------------
 
-loc_40992E:                             ; CODE XREF: sub_4095D0+340↑j
+loc_40992E:                             ; CODE XREF: NewsPage_FindStories+340↑j
                 xor     eax, eax
 
-loc_409930:                             ; CODE XREF: sub_4095D0+34C↑j
+loc_409930:                             ; CODE XREF: NewsPage_FindStories+34C↑j
                 mov     dword_54AE40, ebx
 
-loc_409936:                             ; CODE XREF: sub_4095D0+353↑j
-                                        ; sub_4095D0+35C↑j
+loc_409936:                             ; CODE XREF: NewsPage_FindStories+353↑j
+                                        ; NewsPage_FindStories+35C↑j
                 test    byte ptr [edx+0C0h], 8
                 jnz     short loc_40994C
                 test    [edx+0BCh], ecx
                 mov     dword_54AE44, eax
                 jz      short loc_409952
 
-loc_40994C:                             ; CODE XREF: sub_4095D0+36D↑j
+loc_40994C:                             ; CODE XREF: NewsPage_FindStories+36D↑j
                 mov     dword_54AE44, ebx
 
-loc_409952:                             ; CODE XREF: sub_4095D0+37A↑j
+loc_409952:                             ; CODE XREF: NewsPage_FindStories+37A↑j
                 test    [edx+0BCh], edi
                 jnz     short loc_409969
                 mov     ecx, [edx+0C0h]
@@ -12694,24 +12695,24 @@ loc_409952:                             ; CODE XREF: sub_4095D0+37A↑j
                 test    esi, ecx
                 jz      short loc_40996F
 
-loc_409969:                             ; CODE XREF: sub_4095D0+388↑j
+loc_409969:                             ; CODE XREF: NewsPage_FindStories+388↑j
                 mov     dword_54AE48, ebx
 
-loc_40996F:                             ; CODE XREF: sub_4095D0+397↑j
+loc_40996F:                             ; CODE XREF: NewsPage_FindStories+397↑j
                 mov     ecx, [edx+0C0h]
                 mov     dword_54AE4C, eax
                 test    ecx, 120000h
                 jz      short loc_409988
                 mov     dword_54AE4C, ebx
 
-loc_409988:                             ; CODE XREF: sub_4095D0+3B0↑j
+loc_409988:                             ; CODE XREF: NewsPage_FindStories+3B0↑j
                 cmp     ebp, eax
                 jz      short loc_409997
                 mov     dword_54AE80, ebx
                 jmp     loc_409A98
 ; ---------------------------------------------------------------------------
 
-loc_409997:                             ; CODE XREF: sub_4095D0+3BA↑j
+loc_409997:                             ; CODE XREF: NewsPage_FindStories+3BA↑j
                 mov     dword_54AE84, ebx
                 mov     ecx, [edx+0B4h]
                 mov     eax, 4000000h
@@ -12723,7 +12724,7 @@ loc_409997:                             ; CODE XREF: sub_4095D0+3BA↑j
                 shr     ecx, 1Bh
                 mov     dword_54AE80[ecx*4], ebx
 
-loc_4099C8:                             ; CODE XREF: sub_4095D0+3DA↑j
+loc_4099C8:                             ; CODE XREF: NewsPage_FindStories+3DA↑j
                 mov     ecx, [edx+94h]
                 shr     ecx, 1Ah
                 and     ecx, ebx
@@ -12742,8 +12743,8 @@ loc_4099C8:                             ; CODE XREF: sub_4095D0+3DA↑j
                 and     ecx, ebx
                 mov     dword_54AE98, ecx
 
-loc_409A0D:                             ; CODE XREF: sub_4095D0+412↑j
-                                        ; sub_4095D0+41A↑j
+loc_409A0D:                             ; CODE XREF: NewsPage_FindStories+412↑j
+                                        ; NewsPage_FindStories+41A↑j
                 mov     eax, [edx+0BCh]
                 test    eax, 8000000h
                 jz      short loc_409A3D
@@ -12757,8 +12758,8 @@ loc_409A0D:                             ; CODE XREF: sub_4095D0+412↑j
                 and     eax, ebx
                 mov     dword_54AEA0, eax
 
-loc_409A3D:                             ; CODE XREF: sub_4095D0+448↑j
-                                        ; sub_4095D0+451↑j
+loc_409A3D:                             ; CODE XREF: NewsPage_FindStories+448↑j
+                                        ; NewsPage_FindStories+451↑j
                 push    1C3h
                 mov     ecx, edx
                 call    sub_40B6E0
@@ -12771,10 +12772,10 @@ loc_409A3D:                             ; CODE XREF: sub_4095D0+448↑j
                 mov     dword_54AEA4, ebx
                 jz      short loc_409A71
 
-loc_409A67:                             ; CODE XREF: sub_4095D0+47B↑j
+loc_409A67:                             ; CODE XREF: NewsPage_FindStories+47B↑j
                 mov     dword_54AEA4, 0
 
-loc_409A71:                             ; CODE XREF: sub_4095D0+495↑j
+loc_409A71:                             ; CODE XREF: NewsPage_FindStories+495↑j
                 mov     ecx, dword_5633E8
                 push    1B6h
                 call    sub_40B6E0
@@ -12784,19 +12785,19 @@ loc_409A71:                             ; CODE XREF: sub_4095D0+495↑j
                 call    sub_40B6E0
                 mov     dword_54AEAC, eax
 
-loc_409A98:                             ; CODE XREF: sub_4095D0+3C2↑j
+loc_409A98:                             ; CODE XREF: NewsPage_FindStories+3C2↑j
                 mov     edx, offset word_54AD82
 
-loc_409A9D:                             ; CODE XREF: sub_4095D0+4ED↓j
+loc_409A9D:                             ; CODE XREF: NewsPage_FindStories+4ED↓j
                 xor     eax, eax
                 lea     ecx, [edx+2]
 
-loc_409AA2:                             ; CODE XREF: sub_4095D0+4E2↓j
+loc_409AA2:                             ; CODE XREF: NewsPage_FindStories+4E2↓j
                 cmp     dword ptr [ecx], 0
                 jz      short loc_409AAA
                 mov     [edx], ax
 
-loc_409AAA:                             ; CODE XREF: sub_4095D0+4D5↑j
+loc_409AAA:                             ; CODE XREF: NewsPage_FindStories+4D5↑j
                 inc     eax
                 add     ecx, 4
                 cmp     ax, 11h
@@ -12810,7 +12811,7 @@ loc_409AAA:                             ; CODE XREF: sub_4095D0+4D5↑j
                 pop     ebx
                 pop     ecx
                 retn
-sub_4095D0      endp
+NewsPage_FindStories endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -12818,7 +12819,7 @@ sub_4095D0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_409AD0      proc near               ; CODE XREF: sub_40B620+96↓p
+sub_409AD0      proc near               ; CODE XREF: NewsPage_Open+96↓p
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -13019,7 +13020,7 @@ sub_409AD0      endp
 
 
 sub_409D30      proc near               ; CODE XREF: sub_409AD0:loc_409CCD↑p
-                                        ; sub_409DF0+765↓p ...
+                                        ; NewsPage_Build+765↓p ...
 
 var_4           = dword ptr -4
 
@@ -13107,8 +13108,9 @@ sub_409D30      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; lays out the board
 
-sub_409DF0      proc near               ; CODE XREF: sub_409470+D↑p
+NewsPage_Build  proc near               ; CODE XREF: sub_409470+D↑p
                                         ; sub_409490+2C↑p ...
 
 var_1C          = dword ptr -1Ch
@@ -13148,7 +13150,7 @@ arg_0           = dword ptr  4
                 sub     ecx, eax
                 lea     ecx, ds:54AEDCh[ecx*4]
 
-loc_409E44:                             ; CODE XREF: sub_409DF0+65↓j
+loc_409E44:                             ; CODE XREF: NewsPage_Build+65↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -13157,7 +13159,7 @@ loc_409E44:                             ; CODE XREF: sub_409DF0+65↓j
                 cmp     eax, edi
                 jle     short loc_409E44
 
-loc_409E57:                             ; CODE XREF: sub_409DF0+43↑j
+loc_409E57:                             ; CODE XREF: NewsPage_Build+43↑j
                 mov     eax, dword_56343C
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -13232,24 +13234,24 @@ loc_409E57:                             ; CODE XREF: sub_409DF0+43↑j
                 jmp     short loc_409F88
 ; ---------------------------------------------------------------------------
 
-loc_409F6E:                             ; CODE XREF: sub_409DF0+168↑j
-                                        ; sub_409DF0+170↑j
+loc_409F6E:                             ; CODE XREF: NewsPage_Build+168↑j
+                                        ; NewsPage_Build+170↑j
                 mov     dword_563CC0, 2
                 jmp     short loc_409F88
 ; ---------------------------------------------------------------------------
 
-loc_409F7A:                             ; CODE XREF: sub_409DF0+158↑j
-                                        ; sub_409DF0+160↑j
+loc_409F7A:                             ; CODE XREF: NewsPage_Build+158↑j
+                                        ; NewsPage_Build+160↑j
                 mov     dword_563CC0, ebx
                 jmp     short loc_409F88
 ; ---------------------------------------------------------------------------
 
-loc_409F82:                             ; CODE XREF: sub_409DF0+148↑j
-                                        ; sub_409DF0+150↑j
+loc_409F82:                             ; CODE XREF: NewsPage_Build+148↑j
+                                        ; NewsPage_Build+150↑j
                 mov     dword_563CC0, esi
 
-loc_409F88:                             ; CODE XREF: sub_409DF0+17C↑j
-                                        ; sub_409DF0+188↑j ...
+loc_409F88:                             ; CODE XREF: NewsPage_Build+17C↑j
+                                        ; NewsPage_Build+188↑j ...
                 mov     eax, dword_563440
                 push    ebx
                 lea     ecx, [eax+eax*2]
@@ -13283,7 +13285,7 @@ loc_409F88:                             ; CODE XREF: sub_409DF0+17C↑j
                 lea     edx, [ecx-1]
                 lea     ecx, [eax-1]
 
-loc_409FFF:                             ; CODE XREF: sub_409DF0+219↓j
+loc_409FFF:                             ; CODE XREF: NewsPage_Build+219↓j
                 inc     ecx
                 xor     eax, eax
                 inc     edx
@@ -13302,7 +13304,7 @@ loc_409FFF:                             ; CODE XREF: sub_409DF0+219↓j
                 jb      loc_40A189
                 mov     [esp+2Ch+arg_0], offset word_563412
 
-loc_40A035:                             ; CODE XREF: sub_409DF0+38E↓j
+loc_40A035:                             ; CODE XREF: NewsPage_Build+38E↓j
                 mov     ecx, edx
                 shl     ecx, 3
                 sub     ecx, edx
@@ -13331,7 +13333,7 @@ loc_40A035:                             ; CODE XREF: sub_409DF0+38E↓j
                 jmp     short loc_40A0BB
 ; ---------------------------------------------------------------------------
 
-loc_40A08D:                             ; CODE XREF: sub_409DF0+269↑j
+loc_40A08D:                             ; CODE XREF: NewsPage_Build+269↑j
                 mov     ax, word_54AD7A[eax]
                 push    ebp
                 push    eax
@@ -13347,7 +13349,7 @@ loc_40A08D:                             ; CODE XREF: sub_409DF0+269↑j
                 lea     ecx, [eax+eax*2]
                 mov     dx, word_54AD78[ecx*4]
 
-loc_40A0BB:                             ; CODE XREF: sub_409DF0+29B↑j
+loc_40A0BB:                             ; CODE XREF: NewsPage_Build+29B↑j
                 mov     ecx, dword_563CB4
                 push    edx
                 push    8
@@ -13397,7 +13399,7 @@ loc_40A0BB:                             ; CODE XREF: sub_409DF0+29B↑j
                 mov     [esp+2Ch+arg_0], eax
                 xor     esi, esi
 
-loc_40A165:                             ; CODE XREF: sub_409DF0+259↑j
+loc_40A165:                             ; CODE XREF: NewsPage_Build+259↑j
                 mov     eax, edx
                 xor     ecx, ecx
                 shl     eax, 3
@@ -13410,7 +13412,7 @@ loc_40A165:                             ; CODE XREF: sub_409DF0+259↑j
                 jle     loc_40A035
                 mov     ebx, 1
 
-loc_40A189:                             ; CODE XREF: sub_409DF0+237↑j
+loc_40A189:                             ; CODE XREF: NewsPage_Build+237↑j
                 mov     eax, dword_563458
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -13437,8 +13439,8 @@ loc_40A189:                             ; CODE XREF: sub_409DF0+237↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A1DC:                             ; CODE XREF: sub_409DF0+2D↑j
-                                        ; sub_409DF0+3B↑j
+loc_40A1DC:                             ; CODE XREF: NewsPage_Build+2D↑j
+                                        ; NewsPage_Build+3B↑j
                 cmp     edx, dword_563CA0
                 jl      loc_40A351
                 cmp     edx, dword_563400
@@ -13475,7 +13477,7 @@ loc_40A1DC:                             ; CODE XREF: sub_409DF0+2D↑j
                 sub     ecx, eax
                 lea     ecx, ds:54AEDCh[ecx*4]
 
-loc_40A26C:                             ; CODE XREF: sub_409DF0+48D↓j
+loc_40A26C:                             ; CODE XREF: NewsPage_Build+48D↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -13484,7 +13486,7 @@ loc_40A26C:                             ; CODE XREF: sub_409DF0+48D↓j
                 cmp     eax, edi
                 jle     short loc_40A26C
 
-loc_40A27F:                             ; CODE XREF: sub_409DF0+46B↑j
+loc_40A27F:                             ; CODE XREF: NewsPage_Build+46B↑j
                 mov     edi, dword_563CAC
                 mov     eax, dword_563444
                 cmp     edi, eax
@@ -13499,7 +13501,7 @@ loc_40A27F:                             ; CODE XREF: sub_409DF0+46B↑j
                 lea     ecx, ds:54AEDCh[ecx*4]
                 lea     eax, ds:54AEDCh[eax*4]
 
-loc_40A2B1:                             ; CODE XREF: sub_409DF0+4DF↓j
+loc_40A2B1:                             ; CODE XREF: NewsPage_Build+4DF↓j
                 mov     ebp, [eax]
                 mov     ebx, 1
                 inc     edi
@@ -13512,7 +13514,7 @@ loc_40A2B1:                             ; CODE XREF: sub_409DF0+4DF↓j
                 cmp     edi, ebx
                 jle     short loc_40A2B1
 
-loc_40A2D1:                             ; CODE XREF: sub_409DF0+49C↑j
+loc_40A2D1:                             ; CODE XREF: NewsPage_Build+49C↑j
                 mov     eax, dword_563460
                 push    esi
                 lea     ecx, [eax+eax*2]
@@ -13539,7 +13541,7 @@ loc_40A2D1:                             ; CODE XREF: sub_409DF0+49C↑j
                 mov     word_54AD82[eax], dx
                 lea     eax, word_54AD78[eax]
                 push    eax
-                call    sub_40A710
+                call    NewsPage_ShowStory
                 add     esp, 0Ch
                 mov     ecx, [esp+2Ch+var_C]
                 mov     large fs:0, ecx
@@ -13551,8 +13553,8 @@ loc_40A2D1:                             ; CODE XREF: sub_409DF0+49C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A351:                             ; CODE XREF: sub_409DF0+3F2↑j
-                                        ; sub_409DF0+3FE↑j
+loc_40A351:                             ; CODE XREF: NewsPage_Build+3F2↑j
+                                        ; NewsPage_Build+3FE↑j
                 cmp     edx, dword_563480
                 jnz     short loc_40A38F
                 mov     ecx, dword_563CC0
@@ -13564,7 +13566,7 @@ loc_40A351:                             ; CODE XREF: sub_409DF0+3F2↑j
                 lea     ecx, [eax+eax*2]
                 lea     edx, ds:54AD78h[ecx*4]
                 push    edx
-                call    sub_40A710
+                call    NewsPage_ShowStory
                 add     esp, 0Ch
                 mov     ecx, [esp+2Ch+var_C]
                 mov     large fs:0, ecx
@@ -13576,7 +13578,7 @@ loc_40A351:                             ; CODE XREF: sub_409DF0+3F2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A38F:                             ; CODE XREF: sub_409DF0+567↑j
+loc_40A38F:                             ; CODE XREF: NewsPage_Build+567↑j
                 cmp     edx, dword_563408
                 jnz     short loc_40A3CD
                 mov     ecx, dword_563CC0
@@ -13588,7 +13590,7 @@ loc_40A38F:                             ; CODE XREF: sub_409DF0+567↑j
                 lea     eax, [eax+eax*2]
                 lea     ecx, ds:54AD78h[eax*4]
                 push    ecx
-                call    sub_40A710
+                call    NewsPage_ShowStory
                 add     esp, 0Ch
                 mov     ecx, [esp+2Ch+var_C]
                 mov     large fs:0, ecx
@@ -13600,7 +13602,7 @@ loc_40A38F:                             ; CODE XREF: sub_409DF0+567↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A3CD:                             ; CODE XREF: sub_409DF0+5A5↑j
+loc_40A3CD:                             ; CODE XREF: NewsPage_Build+5A5↑j
                 cmp     edx, dword_563458
                 jnz     short loc_40A432
                 mov     ecx, dword_563CB4
@@ -13611,7 +13613,7 @@ loc_40A3CD:                             ; CODE XREF: sub_409DF0+5A5↑j
                 call    dword ptr [edx]
                 mov     dword_563CB4, esi
 
-loc_40A3EB:                             ; CODE XREF: sub_409DF0+5ED↑j
+loc_40A3EB:                             ; CODE XREF: NewsPage_Build+5ED↑j
                 mov     eax, dword_563CB0
                 cmp     eax, esi
                 jz      short loc_40A403
@@ -13620,7 +13622,7 @@ loc_40A3EB:                             ; CODE XREF: sub_409DF0+5ED↑j
                 add     esp, 4
                 mov     dword_563CB0, esi
 
-loc_40A403:                             ; CODE XREF: sub_409DF0+602↑j
+loc_40A403:                             ; CODE XREF: NewsPage_Build+602↑j
                 call    sub_40A6C0
                 mov     eax, dword_563CBC
                 mov     ecx, g_talkMgr
@@ -13637,7 +13639,7 @@ loc_40A403:                             ; CODE XREF: sub_409DF0+602↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A432:                             ; CODE XREF: sub_409DF0+5E3↑j
+loc_40A432:                             ; CODE XREF: NewsPage_Build+5E3↑j
                 cmp     edx, dword_563460
                 jnz     loc_40A5AD
                 mov     eax, dword_56340C
@@ -13672,7 +13674,7 @@ loc_40A432:                             ; CODE XREF: sub_409DF0+5E3↑j
                 sub     ecx, eax
                 lea     ecx, ds:54AEDCh[ecx*4]
 
-loc_40A4B6:                             ; CODE XREF: sub_409DF0+6D7↓j
+loc_40A4B6:                             ; CODE XREF: NewsPage_Build+6D7↓j
                 mov     edx, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -13681,7 +13683,7 @@ loc_40A4B6:                             ; CODE XREF: sub_409DF0+6D7↓j
                 cmp     eax, edx
                 jle     short loc_40A4B6
 
-loc_40A4C9:                             ; CODE XREF: sub_409DF0+6B5↑j
+loc_40A4C9:                             ; CODE XREF: NewsPage_Build+6B5↑j
                 mov     eax, dword_56343C
                 mov     edi, 1
                 lea     ecx, [eax+eax*2]
@@ -13709,7 +13711,7 @@ loc_40A4C9:                             ; CODE XREF: sub_409DF0+6B5↑j
                 sub     ecx, eax
                 lea     ecx, ds:54AEDCh[ecx*4]
 
-loc_40A52F:                             ; CODE XREF: sub_409DF0+750↓j
+loc_40A52F:                             ; CODE XREF: NewsPage_Build+750↓j
                 mov     edx, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -13718,7 +13720,7 @@ loc_40A52F:                             ; CODE XREF: sub_409DF0+750↓j
                 cmp     eax, edx
                 jle     short loc_40A52F
 
-loc_40A542:                             ; CODE XREF: sub_409DF0+72E↑j
+loc_40A542:                             ; CODE XREF: NewsPage_Build+72E↑j
                 mov     eax, dword_563CB0
                 push    eax
                 push    offset dword_5633F0
@@ -13751,7 +13753,7 @@ loc_40A542:                             ; CODE XREF: sub_409DF0+72E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A5AD:                             ; CODE XREF: sub_409DF0+648↑j
+loc_40A5AD:                             ; CODE XREF: NewsPage_Build+648↑j
                 cmp     edx, dword_56345C
                 jnz     loc_40A69F
                 mov     eax, dword_563CA8
@@ -13785,7 +13787,7 @@ loc_40A5AD:                             ; CODE XREF: sub_409DF0+648↑j
                 lea     edx, ds:54AEDCh[edx*4]
                 lea     ecx, ds:54AEDCh[ecx*4]
 
-loc_40A62F:                             ; CODE XREF: sub_409DF0+859↓j
+loc_40A62F:                             ; CODE XREF: NewsPage_Build+859↓j
                 mov     edi, [ecx]
                 inc     eax
                 add     ecx, 5Ch ; '\'
@@ -13797,7 +13799,7 @@ loc_40A62F:                             ; CODE XREF: sub_409DF0+859↓j
                 cmp     eax, edi
                 jle     short loc_40A62F
 
-loc_40A64B:                             ; CODE XREF: sub_409DF0+819↑j
+loc_40A64B:                             ; CODE XREF: NewsPage_Build+819↑j
                 mov     edx, dword_563CB0
                 push    edx
                 push    offset dword_5633F0
@@ -13817,10 +13819,10 @@ loc_40A64B:                             ; CODE XREF: sub_409DF0+819↑j
                 mov     [edx+18h], esi
                 mov     eax, dword_563460
                 push    eax
-                call    sub_409DF0
+                call    NewsPage_Build
                 add     esp, 4
 
-loc_40A69F:                             ; CODE XREF: sub_409DF0+7C3↑j
+loc_40A69F:                             ; CODE XREF: NewsPage_Build+7C3↑j
                 mov     ecx, [esp+2Ch+var_C]
                 pop     edi
                 pop     esi
@@ -13830,7 +13832,7 @@ loc_40A69F:                             ; CODE XREF: sub_409DF0+7C3↑j
                 add     esp, 1Ch
                 retn
 ; } // starts at 409DF0
-sub_409DF0      endp
+NewsPage_Build  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -13838,7 +13840,7 @@ sub_409DF0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40A6C0      proc near               ; CODE XREF: sub_409DF0:loc_40A403↑p
+sub_40A6C0      proc near               ; CODE XREF: NewsPage_Build:loc_40A403↑p
                                         ; sub_40B260:loc_40B2D4↓p
                 mov     ecx, dword_563CB8
                 test    ecx, ecx
@@ -13875,9 +13877,10 @@ sub_40A6C0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (section, unused, -1 previous / 0 / 1 next): shows one story
 
-sub_40A710      proc near               ; CODE XREF: sub_409DF0+546↑p
-                                        ; sub_409DF0+584↑p ...
+NewsPage_ShowStory proc near            ; CODE XREF: NewsPage_Build+546↑p
+                                        ; NewsPage_Build+584↑p ...
 
 arg_0           = dword ptr  4
 arg_8           = word ptr  0Ch
@@ -13902,7 +13905,7 @@ arg_8           = word ptr  0Ch
                 jmp     short loc_40A752
 ; ---------------------------------------------------------------------------
 
-loc_40A741:                             ; CODE XREF: sub_40A710+13↑j
+loc_40A741:                             ; CODE XREF: NewsPage_ShowStory+13↑j
                 mov     ax, [esi+0Ah]
                 lea     ecx, [esi+0Ch]
                 push    eax
@@ -13910,10 +13913,10 @@ loc_40A741:                             ; CODE XREF: sub_40A710+13↑j
                 call    sub_40A940
                 add     esp, 8
 
-loc_40A752:                             ; CODE XREF: sub_40A710+2F↑j
+loc_40A752:                             ; CODE XREF: NewsPage_ShowStory+2F↑j
                 mov     [esi+0Ah], ax
 
-loc_40A756:                             ; CODE XREF: sub_40A710+17↑j
+loc_40A756:                             ; CODE XREF: NewsPage_ShowStory+17↑j
                 mov     eax, dword_563CA8
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -13947,25 +13950,25 @@ loc_40A756:                             ; CODE XREF: sub_40A710+17↑j
                 jmp     short loc_40A813
 ; ---------------------------------------------------------------------------
 
-loc_40A7CA:                             ; CODE XREF: sub_40A710+96↑j
+loc_40A7CA:                             ; CODE XREF: NewsPage_ShowStory+96↑j
                 mov     cx, [esi]
                 cmp     cx, 0Ch
                 jnz     short loc_40A7E2
                 and     eax, 0FFFFh
                 push    eax
                 push    0Ch
-                call    sub_40AB10
+                call    NewsPage_Standings
                 jmp     short loc_40A7F4
 ; ---------------------------------------------------------------------------
 
-loc_40A7E2:                             ; CODE XREF: sub_40A710+C1↑j
+loc_40A7E2:                             ; CODE XREF: NewsPage_ShowStory+C1↑j
                 and     eax, 0FFFFh
                 and     ecx, 0FFFFh
                 push    eax
                 push    ecx
                 call    sub_40A9B0
 
-loc_40A7F4:                             ; CODE XREF: sub_40A710+D0↑j
+loc_40A7F4:                             ; CODE XREF: NewsPage_ShowStory+D0↑j
                 mov     ecx, dword_563CB4
                 add     esp, 8
                 mov     dword_563434, eax
@@ -13977,7 +13980,7 @@ loc_40A7F4:                             ; CODE XREF: sub_40A710+D0↑j
                 push    edi
                 call    QGMessageTree_FindNode
 
-loc_40A813:                             ; CODE XREF: sub_40A710+B8↑j
+loc_40A813:                             ; CODE XREF: NewsPage_ShowStory+B8↑j
                 mov     edx, dword_563CB4
                 mov     ecx, [eax+2CCh]
                 mov     eax, [edx+10h]
@@ -14011,7 +14014,7 @@ loc_40A813:                             ; CODE XREF: sub_40A710+B8↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_40A88C:                             ; CODE XREF: sub_40A710+1FE↓j
+loc_40A88C:                             ; CODE XREF: NewsPage_ShowStory+1FE↓j
                 mov     eax, dword_563408
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -14028,7 +14031,7 @@ loc_40A88C:                             ; CODE XREF: sub_40A710+1FE↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40A8B8:                             ; CODE XREF: sub_40A710+161↑j
+loc_40A8B8:                             ; CODE XREF: NewsPage_ShowStory+161↑j
                 lea     edi, [esi+0Ch]
                 push    eax
                 push    edi
@@ -14046,14 +14049,14 @@ loc_40A8B8:                             ; CODE XREF: sub_40A710+161↑j
                 jmp     short loc_40A8F7
 ; ---------------------------------------------------------------------------
 
-loc_40A8E6:                             ; CODE XREF: sub_40A710+1C1↑j
+loc_40A8E6:                             ; CODE XREF: NewsPage_ShowStory+1C1↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 mov     ecx, dword_54AEDC[ecx*4]
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_40A8F7:                             ; CODE XREF: sub_40A710+1D4↑j
+loc_40A8F7:                             ; CODE XREF: NewsPage_ShowStory+1D4↑j
                 mov     ax, [esi+4]
                 mov     cx, [esi+0Ah]
                 push    eax
@@ -14077,14 +14080,14 @@ loc_40A8F7:                             ; CODE XREF: sub_40A710+1D4↑j
                 pop     edi
                 pop     esi
                 retn
-sub_40A710      endp
+NewsPage_ShowStory endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40A940      proc near               ; CODE XREF: sub_40A710+3A↑p
-                                        ; sub_40A710+1AD↑p ...
+sub_40A940      proc near               ; CODE XREF: NewsPage_ShowStory+3A↑p
+                                        ; NewsPage_ShowStory+1AD↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -14117,8 +14120,8 @@ sub_40A940      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40A970      proc near               ; CODE XREF: sub_40A710+27↑p
-                                        ; sub_40A710+1F2↑p ...
+sub_40A970      proc near               ; CODE XREF: NewsPage_ShowStory+27↑p
+                                        ; NewsPage_ShowStory+1F2↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -14157,8 +14160,8 @@ sub_40A970      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40A9B0      proc near               ; CODE XREF: sub_40A710+DF↑p
-                                        ; sub_40AB10+57↓p
+sub_40A9B0      proc near               ; CODE XREF: NewsPage_ShowStory+DF↑p
+                                        ; NewsPage_Standings+57↓p
 
 var_100C        = byte ptr -100Ch
 var_80C         = byte ptr -80Ch
@@ -14308,8 +14311,9 @@ sub_40A9B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (noun, stage): the contestants standings after each rite
 
-sub_40AB10      proc near               ; CODE XREF: sub_40A710+CB↑p
+NewsPage_Standings proc near            ; CODE XREF: NewsPage_ShowStory+CB↑p
 
 var_2C          = dword ptr -2Ch
 var_28          = dword ptr -28h
@@ -14341,7 +14345,7 @@ arg_4           = dword ptr  8
                 call    _atexit
                 add     esp, 4
 
-loc_40AB3C:                             ; CODE XREF: sub_40AB10+13↑j
+loc_40AB3C:                             ; CODE XREF: NewsPage_Standings+13↑j
                 mov     al, byte_563C9C
                 test    al, 2
                 jnz     short loc_40AB5D
@@ -14352,7 +14356,7 @@ loc_40AB3C:                             ; CODE XREF: sub_40AB10+13↑j
                 call    _atexit
                 add     esp, 4
 
-loc_40AB5D:                             ; CODE XREF: sub_40AB10+33↑j
+loc_40AB5D:                             ; CODE XREF: NewsPage_Standings+33↑j
                 mov     ebp, [esp+3Ch+arg_4]
                 mov     eax, [esp+3Ch+arg_0]
                 push    ebp
@@ -14364,7 +14368,7 @@ loc_40AB5D:                             ; CODE XREF: sub_40AB10+33↑j
                 dec     ecx
                 sub     edx, offset byte_563888
 
-loc_40AB7D:                             ; CODE XREF: sub_40AB10+77↓j
+loc_40AB7D:                             ; CODE XREF: NewsPage_Standings+77↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -14395,10 +14399,10 @@ loc_40AB7D:                             ; CODE XREF: sub_40AB10+77↓j
                 jmp     short loc_40ABE9
 ; ---------------------------------------------------------------------------
 
-loc_40ABE4:                             ; CODE XREF: sub_40AB10+B3↑j
+loc_40ABE4:                             ; CODE XREF: NewsPage_Standings+B3↑j
                 mov     ebx, 19h
 
-loc_40ABE9:                             ; CODE XREF: sub_40AB10+D2↑j
+loc_40ABE9:                             ; CODE XREF: NewsPage_Standings+D2↑j
                 cmp     ebp, 3
                 jb      loc_40ACCE
                 mov     ecx, dword_5633E8
@@ -14413,7 +14417,7 @@ loc_40ABE9:                             ; CODE XREF: sub_40AB10+D2↑j
                 jmp     loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40AC20:                             ; CODE XREF: sub_40AB10+F1↑j
+loc_40AC20:                             ; CODE XREF: NewsPage_Standings+F1↑j
                 test    ah, 40h
                 jz      short loc_40AC98
                 mov     [esp+3Ch+var_20], 15h
@@ -14429,8 +14433,8 @@ loc_40AC20:                             ; CODE XREF: sub_40AB10+F1↑j
                 jmp     short loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40AC55:                             ; CODE XREF: sub_40AB10+130↑j
-                                        ; sub_40AB10+139↑j
+loc_40AC55:                             ; CODE XREF: NewsPage_Standings+130↑j
+                                        ; NewsPage_Standings+139↑j
                 test    eax, eax
                 jz      short loc_40AC6B
                 mov     [esp+3Ch+var_14], esi
@@ -14439,7 +14443,7 @@ loc_40AC55:                             ; CODE XREF: sub_40AB10+130↑j
                 jmp     short loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40AC6B:                             ; CODE XREF: sub_40AB10+147↑j
+loc_40AC6B:                             ; CODE XREF: NewsPage_Standings+147↑j
                 test    byte ptr [ecx+0D0h], 8
                 jz      short loc_40AC86
                 mov     [esp+3Ch+var_14], edx
@@ -14448,14 +14452,14 @@ loc_40AC6B:                             ; CODE XREF: sub_40AB10+147↑j
                 jmp     short loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40AC86:                             ; CODE XREF: sub_40AB10+162↑j
+loc_40AC86:                             ; CODE XREF: NewsPage_Standings+162↑j
                 mov     [esp+3Ch+var_14], 14h
                 mov     [esp+3Ch+var_10], esi
                 mov     [esp+3Ch+var_C], edx
                 jmp     short loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40AC98:                             ; CODE XREF: sub_40AB10+113↑j
+loc_40AC98:                             ; CODE XREF: NewsPage_Standings+113↑j
                 test    ah, 1
                 jz      short loc_40ACAB
                 mov     [esp+3Ch+var_20], ebx
@@ -14464,7 +14468,7 @@ loc_40AC98:                             ; CODE XREF: sub_40AB10+113↑j
                 jmp     short loc_40ACCA
 ; ---------------------------------------------------------------------------
 
-loc_40ACAB:                             ; CODE XREF: sub_40AB10+18B↑j
+loc_40ACAB:                             ; CODE XREF: NewsPage_Standings+18B↑j
                 test    ah, 2
                 mov     [esp+3Ch+var_20], ebx
                 jz      short loc_40ACC2
@@ -14474,15 +14478,15 @@ loc_40ACAB:                             ; CODE XREF: sub_40AB10+18B↑j
                 jmp     short loc_40ACCE
 ; ---------------------------------------------------------------------------
 
-loc_40ACC2:                             ; CODE XREF: sub_40AB10+1A2↑j
+loc_40ACC2:                             ; CODE XREF: NewsPage_Standings+1A2↑j
                 mov     [esp+3Ch+var_1C], edi
                 mov     [esp+3Ch+var_18], esi
 
-loc_40ACCA:                             ; CODE XREF: sub_40AB10+199↑j
+loc_40ACCA:                             ; CODE XREF: NewsPage_Standings+199↑j
                 mov     [esp+3Ch+var_14], edx
 
-loc_40ACCE:                             ; CODE XREF: sub_40AB10+DC↑j
-                                        ; sub_40AB10+10B↑j ...
+loc_40ACCE:                             ; CODE XREF: NewsPage_Standings+DC↑j
+                                        ; NewsPage_Standings+10B↑j ...
                 cmp     ebp, 4
                 jb      loc_40AF3D
                 lea     ecx, [esp+3Ch+var_20]
@@ -14525,7 +14529,7 @@ loc_40ACCE:                             ; CODE XREF: sub_40AB10+DC↑j
                 jmp     short loc_40AD8F
 ; ---------------------------------------------------------------------------
 
-loc_40AD59:                             ; CODE XREF: sub_40AB10+233↑j
+loc_40AD59:                             ; CODE XREF: NewsPage_Standings+233↑j
                 test    eax, 2000000h
                 jz      short loc_40AD79
                 lea     edx, [esp+3Ch+var_2C]
@@ -14537,7 +14541,7 @@ loc_40AD59:                             ; CODE XREF: sub_40AB10+233↑j
                 jmp     short loc_40AD8F
 ; ---------------------------------------------------------------------------
 
-loc_40AD79:                             ; CODE XREF: sub_40AB10+24E↑j
+loc_40AD79:                             ; CODE XREF: NewsPage_Standings+24E↑j
                 lea     eax, [esp+3Ch+var_2C]
                 push    esi
                 push    eax
@@ -14545,8 +14549,8 @@ loc_40AD79:                             ; CODE XREF: sub_40AB10+24E↑j
                 add     esp, 8
                 mov     [esp+3Ch+var_20], 1Fh
 
-loc_40AD8F:                             ; CODE XREF: sub_40AB10+247↑j
-                                        ; sub_40AB10+267↑j
+loc_40AD8F:                             ; CODE XREF: NewsPage_Standings+247↑j
+                                        ; NewsPage_Standings+267↑j
                 mov     ecx, [esp+3Ch+var_2C]
                 mov     edx, [esp+3Ch+var_28]
                 mov     eax, [esp+3Ch+var_24]
@@ -14574,7 +14578,7 @@ loc_40AD8F:                             ; CODE XREF: sub_40AB10+247↑j
                 jmp     short loc_40AE02
 ; ---------------------------------------------------------------------------
 
-loc_40ADEC:                             ; CODE XREF: sub_40AB10+2C2↑j
+loc_40ADEC:                             ; CODE XREF: NewsPage_Standings+2C2↑j
                 lea     edx, [esp+3Ch+var_2C]
                 push    esi
                 push    edx
@@ -14582,7 +14586,7 @@ loc_40ADEC:                             ; CODE XREF: sub_40AB10+2C2↑j
                 add     esp, 8
                 mov     [esp+3Ch+var_20], 1Fh
 
-loc_40AE02:                             ; CODE XREF: sub_40AB10+2DA↑j
+loc_40AE02:                             ; CODE XREF: NewsPage_Standings+2DA↑j
                 mov     eax, [esp+3Ch+var_2C]
                 mov     ecx, [esp+3Ch+var_28]
                 mov     edx, [esp+3Ch+var_24]
@@ -14609,7 +14613,7 @@ loc_40AE02:                             ; CODE XREF: sub_40AB10+2DA↑j
                 jmp     short loc_40AE72
 ; ---------------------------------------------------------------------------
 
-loc_40AE5C:                             ; CODE XREF: sub_40AB10+332↑j
+loc_40AE5C:                             ; CODE XREF: NewsPage_Standings+332↑j
                 lea     ecx, [esp+3Ch+var_2C]
                 push    esi
                 push    ecx
@@ -14617,7 +14621,7 @@ loc_40AE5C:                             ; CODE XREF: sub_40AB10+332↑j
                 add     esp, 8
                 mov     [esp+3Ch+var_20], 1Fh
 
-loc_40AE72:                             ; CODE XREF: sub_40AB10+34A↑j
+loc_40AE72:                             ; CODE XREF: NewsPage_Standings+34A↑j
                 mov     edx, [esp+3Ch+var_2C]
                 mov     eax, [esp+3Ch+var_28]
                 mov     ecx, [esp+3Ch+var_24]
@@ -14642,7 +14646,7 @@ loc_40AE72:                             ; CODE XREF: sub_40AB10+34A↑j
                 add     esp, 8
                 mov     [esp+3Ch+var_20], 1Dh
 
-loc_40AECD:                             ; CODE XREF: sub_40AB10+3A5↑j
+loc_40AECD:                             ; CODE XREF: NewsPage_Standings+3A5↑j
                 mov     eax, dword_5633E8
                 test    dword ptr [eax+0C4h], 400000h
                 jz      short loc_40AF25
@@ -14659,23 +14663,23 @@ loc_40AECD:                             ; CODE XREF: sub_40AB10+3A5↑j
                 jmp     short loc_40AF21
 ; ---------------------------------------------------------------------------
 
-loc_40AF03:                             ; CODE XREF: sub_40AB10+3E7↑j
+loc_40AF03:                             ; CODE XREF: NewsPage_Standings+3E7↑j
                 cmp     [esp+3Ch+var_28], eax
                 jnz     short loc_40AF13
                 mov     [esp+3Ch+var_28], 0
                 jmp     short loc_40AF21
 ; ---------------------------------------------------------------------------
 
-loc_40AF13:                             ; CODE XREF: sub_40AB10+3F7↑j
+loc_40AF13:                             ; CODE XREF: NewsPage_Standings+3F7↑j
                 cmp     [esp+3Ch+var_24], eax
                 jnz     short loc_40AF21
                 mov     [esp+3Ch+var_24], 0
 
-loc_40AF21:                             ; CODE XREF: sub_40AB10+3F1↑j
-                                        ; sub_40AB10+401↑j ...
+loc_40AF21:                             ; CODE XREF: NewsPage_Standings+3F1↑j
+                                        ; NewsPage_Standings+401↑j ...
                 mov     [esp+3Ch+var_10], ebx
 
-loc_40AF25:                             ; CODE XREF: sub_40AB10+3CC↑j
+loc_40AF25:                             ; CODE XREF: NewsPage_Standings+3CC↑j
                 mov     edx, [esp+3Ch+var_2C]
                 mov     eax, [esp+3Ch+var_28]
                 mov     ecx, [esp+3Ch+var_24]
@@ -14683,41 +14687,41 @@ loc_40AF25:                             ; CODE XREF: sub_40AB10+3CC↑j
                 mov     [esp+3Ch+var_18], eax
                 mov     [esp+3Ch+var_14], ecx
 
-loc_40AF3D:                             ; CODE XREF: sub_40AB10+1C1↑j
-                                        ; sub_40AB10+20B↑j ...
+loc_40AF3D:                             ; CODE XREF: NewsPage_Standings+1C1↑j
+                                        ; NewsPage_Standings+20B↑j ...
                 mov     edx, [esp+3Ch+var_20]
                 push    edx
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 mov     eax, [esp+44h+var_1C]
                 add     esp, 8
                 push    eax
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 mov     ecx, [esp+44h+var_18]
                 add     esp, 8
                 push    ecx
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 mov     edx, [esp+44h+var_14]
                 add     esp, 8
                 push    edx
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 mov     eax, [esp+44h+var_10]
                 add     esp, 8
                 push    eax
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 mov     ecx, [esp+44h+var_C]
                 add     esp, 8
                 push    ecx
                 push    offset byte_563888
-                call    sub_40B130
+                call    NewsPage_AppendLine
                 add     esp, 8
                 or      ecx, 0FFFFFFFFh
 
-loc_40AFAC:                             ; CODE XREF: sub_40AB10+4AD↓j
+loc_40AFAC:                             ; CODE XREF: NewsPage_Standings+4AD↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, byte_563888[ecx]
@@ -14731,18 +14735,18 @@ loc_40AFAC:                             ; CODE XREF: sub_40AB10+4AD↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_40AFD8:                             ; CODE XREF: sub_40AB10+4D2↓j
+loc_40AFD8:                             ; CODE XREF: NewsPage_Standings+4D2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
                 test    eax, eax
                 mov     [ecx], al
                 jnz     short loc_40AFD8
-                call    sub_40B010
+                call    NewsPage_InsertHeroName
                 add     esp, 400h
                 or      edx, 0FFFFFFFFh
 
-loc_40AFF2:                             ; CODE XREF: sub_40AB10+4F0↓j
+loc_40AFF2:                             ; CODE XREF: NewsPage_Standings+4F0↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [edx+eax]
@@ -14750,7 +14754,7 @@ loc_40AFF2:                             ; CODE XREF: sub_40AB10+4F0↓j
                 mov     byte_563888[edx], cl
                 jnz     short loc_40AFF2
 
-loc_40B002:                             ; CODE XREF: sub_40AB10+9B↑j
+loc_40B002:                             ; CODE XREF: NewsPage_Standings+9B↑j
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -14758,15 +14762,16 @@ loc_40B002:                             ; CODE XREF: sub_40AB10+9B↑j
                 pop     ebx
                 add     esp, 2Ch
                 retn
-sub_40AB10      endp
+NewsPage_Standings endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; replaces %s with the hero name
 
-sub_40B010      proc near               ; CODE XREF: sub_40AB10+4D4↑p
+NewsPage_InsertHeroName proc near       ; CODE XREF: NewsPage_Standings+4D4↑p
 
 var_42C         = byte ptr -42Ch
 var_40C         = byte ptr -40Ch
@@ -14793,7 +14798,7 @@ arg_1           = byte ptr  5
                 jz      short loc_40B062
                 lea     ecx, [esp+434h+arg_1]
 
-loc_40B04C:                             ; CODE XREF: sub_40B010+50↓j
+loc_40B04C:                             ; CODE XREF: NewsPage_InsertHeroName+50↓j
                 cmp     al, 25h ; '%'
                 jnz     short loc_40B05B
                 mov     al, [ecx]
@@ -14802,17 +14807,17 @@ loc_40B04C:                             ; CODE XREF: sub_40B010+50↓j
                 cmp     al, 53h ; 'S'
                 jnz     short loc_40B05B
 
-loc_40B05A:                             ; CODE XREF: sub_40B010+44↑j
+loc_40B05A:                             ; CODE XREF: NewsPage_InsertHeroName+44↑j
                 inc     edi
 
-loc_40B05B:                             ; CODE XREF: sub_40B010+3E↑j
-                                        ; sub_40B010+48↑j
+loc_40B05B:                             ; CODE XREF: NewsPage_InsertHeroName+3E↑j
+                                        ; NewsPage_InsertHeroName+48↑j
                 mov     al, [ecx]
                 inc     ecx
                 test    al, al
                 jnz     short loc_40B04C
 
-loc_40B062:                             ; CODE XREF: sub_40B010+33↑j
+loc_40B062:                             ; CODE XREF: NewsPage_InsertHeroName+33↑j
                 test    edi, edi
                 jnz     short loc_40B084
                 lea     eax, [esp+434h+arg_0]
@@ -14824,7 +14829,7 @@ loc_40B062:                             ; CODE XREF: sub_40B010+33↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40B084:                             ; CODE XREF: sub_40B010+54↑j
+loc_40B084:                             ; CODE XREF: NewsPage_InsertHeroName+54↑j
                 mov     ecx, dword_5633E8
                 lea     edx, [esp+434h+var_42C]
                 mov     eax, [ecx+54h]
@@ -14834,7 +14839,7 @@ loc_40B084:                             ; CODE XREF: sub_40B010+54↑j
                 dec     edx
                 sub     esi, eax
 
-loc_40B0A4:                             ; CODE XREF: sub_40B010+9E↓j
+loc_40B0A4:                             ; CODE XREF: NewsPage_InsertHeroName+9E↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -14851,7 +14856,7 @@ loc_40B0A4:                             ; CODE XREF: sub_40B010+9E↓j
                 jle     short loc_40B109
                 mov     esi, edi
 
-loc_40B0CB:                             ; CODE XREF: sub_40B010+F7↓j
+loc_40B0CB:                             ; CODE XREF: NewsPage_InsertHeroName+F7↓j
                 mov     ecx, dword_5633E8
                 lea     eax, [esp+434h+var_42C]
                 push    eax
@@ -14871,7 +14876,7 @@ loc_40B0CB:                             ; CODE XREF: sub_40B010+F7↓j
                 dec     esi
                 jnz     short loc_40B0CB
 
-loc_40B109:                             ; CODE XREF: sub_40B010+B7↑j
+loc_40B109:                             ; CODE XREF: NewsPage_InsertHeroName+B7↑j
                 mov     ecx, [esp+434h+var_C]
                 pop     edi
                 lea     eax, [esp+430h+var_40C]
@@ -14880,16 +14885,17 @@ loc_40B109:                             ; CODE XREF: sub_40B010+B7↑j
                 add     esp, 42Ch
                 retn
 ; } // starts at 40B010
-sub_40B010      endp
+NewsPage_InsertHeroName endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; appends line 1/8/n of the tree
 
-sub_40B130      proc near               ; CODE XREF: sub_40AB10+437↑p
-                                        ; sub_40AB10+449↑p ...
+NewsPage_AppendLine proc near           ; CODE XREF: NewsPage_Standings+437↑p
+                                        ; NewsPage_Standings+449↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -14911,7 +14917,7 @@ arg_4           = dword ptr  8
                 jnz     short loc_40B160
                 mov     byte ptr [eax+esi], 0
 
-loc_40B160:                             ; CODE XREF: sub_40B130+2A↑j
+loc_40B160:                             ; CODE XREF: NewsPage_AppendLine+2A↑j
                 cmp     ebx, 24h ; '$'
                 jz      short loc_40B17D
                 cmp     ebx, 18h
@@ -14926,17 +14932,17 @@ loc_40B160:                             ; CODE XREF: sub_40B130+2A↑j
                 jmp     short loc_40B17F
 ; ---------------------------------------------------------------------------
 
-loc_40B17D:                             ; CODE XREF: sub_40B130+33↑j
-                                        ; sub_40B130+38↑j ...
+loc_40B17D:                             ; CODE XREF: NewsPage_AppendLine+33↑j
+                                        ; NewsPage_AppendLine+38↑j ...
                 mov     al, 1
 
-loc_40B17F:                             ; CODE XREF: sub_40B130+4B↑j
+loc_40B17F:                             ; CODE XREF: NewsPage_AppendLine+4B↑j
                 test    al, al
                 mov     edi, offset asc_54C8DC ; "\n   "
                 jnz     short loc_40B18D
                 mov     edi, offset dword_54C8D8
 
-loc_40B18D:                             ; CODE XREF: sub_40B130+56↑j
+loc_40B18D:                             ; CODE XREF: NewsPage_AppendLine+56↑j
                 mov     ecx, dword_5633E8
                 push    esi
                 mov     edx, [ecx]
@@ -14968,10 +14974,10 @@ loc_40B18D:                             ; CODE XREF: sub_40B130+56↑j
                 pop     esi
                 pop     edi
 
-loc_40B1E5:                             ; CODE XREF: sub_40B130+7↑j
+loc_40B1E5:                             ; CODE XREF: NewsPage_AppendLine+7↑j
                 pop     ebx
                 retn
-sub_40B130      endp
+NewsPage_AppendLine endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -14979,8 +14985,8 @@ sub_40B130      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40B1F0      proc near               ; CODE XREF: sub_40AB10+1D1↑p
-                                        ; sub_40AB10+21B↑p ...
+sub_40B1F0      proc near               ; CODE XREF: NewsPage_Standings+1D1↑p
+                                        ; NewsPage_Standings+21B↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -15029,8 +15035,8 @@ sub_40B1F0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40B230      proc near               ; CODE XREF: sub_40AB10+1DF↑p
-                                        ; sub_40AB10+23B↑p ...
+sub_40B230      proc near               ; CODE XREF: NewsPage_Standings+1DF↑p
+                                        ; NewsPage_Standings+23B↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -15065,7 +15071,7 @@ sub_40B230      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40B260      proc near               ; CODE XREF: sub_40A710+124↑p
+sub_40B260      proc near               ; CODE XREF: NewsPage_ShowStory+124↑p
 
 var_3C          = dword ptr -3Ch
 var_38          = dword ptr -38h
@@ -15437,8 +15443,9 @@ sub_40B260      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGGame +0x24C: the news board of room 220 (docs/panels.md)
 
-sub_40B620      proc near               ; CODE XREF: QGGame_v24C_Impl↓j
+NewsPage_Open   proc near               ; CODE XREF: QGGame_v24C_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -15476,15 +15483,15 @@ var_4           = dword ptr -4
                 jmp     short loc_40B68B
 ; ---------------------------------------------------------------------------
 
-loc_40B689:                             ; CODE XREF: sub_40B620+5E↑j
+loc_40B689:                             ; CODE XREF: NewsPage_Open+5E↑j
                 xor     eax, eax
 
-loc_40B68B:                             ; CODE XREF: sub_40B620+67↑j
+loc_40B68B:                             ; CODE XREF: NewsPage_Open+67↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_563CBC, eax
-                call    sub_4095D0
+                call    NewsPage_FindStories
                 push    0
-                push    offset sub_409DF0
+                push    offset NewsPage_Build
                 push    offset dword_54AEC8
                 push    offset dword_563CBC
                 call    sub_406FB0
@@ -15495,7 +15502,7 @@ loc_40B68B:                             ; CODE XREF: sub_40B620+67↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40B620
-sub_40B620      endp
+NewsPage_Open   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -15509,8 +15516,8 @@ loc_40B6D0:                             ; DATA XREF: .rdata:off_5071DC↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40B6E0      proc near               ; CODE XREF: sub_4095D0+474↑p
-                                        ; sub_4095D0+488↑p ...
+sub_40B6E0      proc near               ; CODE XREF: NewsPage_FindStories+474↑p
+                                        ; NewsPage_FindStories+488↑p ...
 
 arg_0           = dword ptr  4
 
@@ -26836,8 +26843,8 @@ sub_412AC0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_412B60      proc near               ; CODE XREF: sub_409DF0+75D↑p
-                                        ; sub_409DF0+867↑p ...
+sub_412B60      proc near               ; CODE XREF: NewsPage_Build+75D↑p
+                                        ; NewsPage_Build+867↑p ...
 
 var_1C          = dword ptr -1Ch
 var_18          = dword ptr -18h
@@ -200185,7 +200192,7 @@ QGGame_v1AC_Impl endp
 ; Attributes: thunk
 
 QGGame_v24C_Impl proc near              ; DATA XREF: .rdata:0050D964↓o
-                jmp     sub_40B620
+                jmp     NewsPage_Open
 QGGame_v24C_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -337049,7 +337056,7 @@ sub_4D5F40      endp
 ; FindNode(noun, verb, cond, seq): descends the tree comparing 4 shorts (sub_4D6460 = CompareKey); nodes are 0x2E4 bytes
 
 QGMessageTree_FindNode proc near        ; CODE XREF: sub_409D30+52↑p
-                                        ; sub_409DF0+2D6↑p ...
+                                        ; NewsPage_Build+2D6↑p ...
 
 var_2DC         = word ptr -2DCh
 var_2DA         = word ptr -2DAh
@@ -389760,7 +389767,7 @@ SEH_409AD0:                             ; DATA XREF: sub_409AD0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_409AD0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_409DF0
+; START OF FUNCTION CHUNK FOR NewsPage_Build
 
 loc_4F4F20:                             ; DATA XREF: .rdata:stru_511E00↓o
 ; __unwind { // SEH_409DF0              ; void *
@@ -389768,11 +389775,11 @@ loc_4F4F20:                             ; DATA XREF: .rdata:stru_511E00↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_409DF0:                             ; DATA XREF: sub_409DF0+2↑o
+SEH_409DF0:                             ; DATA XREF: NewsPage_Build+2↑o
                 mov     eax, offset stru_511DE0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4F20
-; END OF FUNCTION CHUNK FOR sub_409DF0
+; END OF FUNCTION CHUNK FOR NewsPage_Build
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40A9B0
@@ -389794,7 +389801,7 @@ SEH_40A9B0:                             ; DATA XREF: sub_40A9B0+8↑o
 ; } // starts at 4F4F40
 ; END OF FUNCTION CHUNK FOR sub_40A9B0
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40B010
+; START OF FUNCTION CHUNK FOR NewsPage_InsertHeroName
 
 loc_4F4F60:                             ; DATA XREF: .rdata:stru_511E58↓o
 ; __unwind { // SEH_40B010              ; void *
@@ -389812,11 +389819,11 @@ loc_4F4F73:                             ; DATA XREF: .rdata:00511E68↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_40B010:                             ; DATA XREF: sub_40B010+2↑o
+SEH_40B010:                             ; DATA XREF: NewsPage_InsertHeroName+2↑o
                 mov     eax, offset stru_511E38
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4F60
-; END OF FUNCTION CHUNK FOR sub_40B010
+; END OF FUNCTION CHUNK FOR NewsPage_InsertHeroName
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40B260
@@ -389834,7 +389841,7 @@ SEH_40B260:                             ; DATA XREF: sub_40B260+2↑o
 ; END OF FUNCTION CHUNK FOR sub_40B260
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40B620
+; START OF FUNCTION CHUNK FOR NewsPage_Open
 
 unknown_libname_31:                     ; DATA XREF: .rdata:stru_511EB8↓o
 ; __unwind { // SEH_40B620              ; Microsoft VisualC 2-14/net runtime
@@ -389845,11 +389852,11 @@ unknown_libname_31:                     ; DATA XREF: .rdata:stru_511EB8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40B620:                             ; DATA XREF: sub_40B620+2↑o
+SEH_40B620:                             ; DATA XREF: NewsPage_Open+2↑o
                 mov     eax, offset stru_511E98
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4FB0
-; END OF FUNCTION CHUNK FOR sub_40B620
+; END OF FUNCTION CHUNK FOR NewsPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40B790
@@ -436000,7 +436007,7 @@ stru_511DB8     FuncInfoV1 <19930520h, 1, offset stru_511DD8, 0, 0, 0, 0>
 stru_511DD8     UnwindMapEntry <-1, offset loc_4F4F00>
                                         ; DATA XREF: .rdata:stru_511DB8↑o
 stru_511DE0     FuncInfoV1 <19930520h, 1, offset stru_511E00, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_409DF0:SEH_409DF0↑o
+                                        ; DATA XREF: NewsPage_Build:SEH_409DF0↑o
                 align 10h
 stru_511E00     UnwindMapEntry <-1, offset loc_4F4F20>
                                         ; DATA XREF: .rdata:stru_511DE0↑o
@@ -436011,7 +436018,7 @@ stru_511E28     UnwindMapEntry <-1, offset loc_4F4F40>
                                         ; DATA XREF: .rdata:stru_511E08↑o
                 UnwindMapEntry <0, offset loc_4F4F4B>
 stru_511E38     FuncInfoV1 <19930520h, 3, offset stru_511E58, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40B010:SEH_40B010↑o
+                                        ; DATA XREF: NewsPage_InsertHeroName:SEH_40B010↑o
                 align 8
 stru_511E58     UnwindMapEntry <-1, offset loc_4F4F60>
                                         ; DATA XREF: .rdata:stru_511E38↑o
@@ -436023,7 +436030,7 @@ stru_511E70     FuncInfoV1 <19930520h, 1, offset stru_511E90, 0, 0, 0, 0>
 stru_511E90     UnwindMapEntry <-1, offset loc_4F4F90>
                                         ; DATA XREF: .rdata:stru_511E70↑o
 stru_511E98     FuncInfoV1 <19930520h, 1, offset stru_511EB8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40B620:SEH_40B620↑o
+                                        ; DATA XREF: NewsPage_Open:SEH_40B620↑o
                 align 8
 stru_511EB8     UnwindMapEntry <-1, offset unknown_libname_31>
                                         ; DATA XREF: .rdata:stru_511E98↑o
@@ -453014,96 +453021,96 @@ word_54AD60     dw 50h                  ; DATA XREF: sub_409210+11↑r
 byte_54AD70     db 1                    ; DATA XREF: sub_4093B0↑r
                                         ; sub_409490+1D↑r ...
                 align 8
-word_54AD78     dw 0Ch                  ; DATA XREF: sub_409DF0+2C3↑r
-                                        ; sub_409DF0+53F↑o
-word_54AD7A     dw 2Bh                  ; DATA XREF: sub_409DF0:loc_40A08D↑r
+word_54AD78     dw 0Ch                  ; DATA XREF: NewsPage_Build+2C3↑r
+                                        ; NewsPage_Build+53F↑o
+word_54AD7A     dw 2Bh                  ; DATA XREF: NewsPage_Build:loc_40A08D↑r
 word_54AD7C     dw 8                    ; DATA XREF: sub_409D30+12↑o
-                                        ; sub_409DF0+230↑r ...
-word_54AD7E     dw 21h                  ; DATA XREF: sub_409DF0+293↑r
-word_54AD80     dw 27h                  ; DATA XREF: sub_409DF0+26B↑r
-word_54AD82     dw 0                    ; DATA XREF: sub_4095D0+30↑o
-                                        ; sub_4095D0:loc_409A98↑o ...
-dword_54AD84    dd 0                    ; DATA XREF: sub_4095D0+65↑w
+                                        ; NewsPage_Build+230↑r ...
+word_54AD7E     dw 21h                  ; DATA XREF: NewsPage_Build+293↑r
+word_54AD80     dw 27h                  ; DATA XREF: NewsPage_Build+26B↑r
+word_54AD82     dw 0                    ; DATA XREF: NewsPage_FindStories+30↑o
+                                        ; NewsPage_FindStories:loc_409A98↑o ...
+dword_54AD84    dd 0                    ; DATA XREF: NewsPage_FindStories+65↑w
                                         ; sub_409D30+30↑r ...
-dword_54AD88    dd 0                    ; DATA XREF: sub_4095D0+7D↑w
-dword_54AD8C    dd 0                    ; DATA XREF: sub_4095D0+8D↑w
-dword_54AD90    dd 0                    ; DATA XREF: sub_4095D0+9D↑w
-                                        ; sub_4095D0+A9↑w
-dword_54AD94    dd 0                    ; DATA XREF: sub_4095D0+B5↑w
-                                        ; sub_4095D0+C6↑w
-dword_54AD98    dd 0                    ; DATA XREF: sub_4095D0+DF↑w
-                                        ; sub_4095D0:loc_4096B6↑w
-dword_54AD9C    dd 0                    ; DATA XREF: sub_4095D0+FD↑w
-                                        ; sub_4095D0:loc_4096D4↑w
-dword_54ADA0    dd 0                    ; DATA XREF: sub_4095D0+118↑w
-                                        ; sub_4095D0:loc_4096EF↑w
-dword_54ADA4    dd 0                    ; DATA XREF: sub_4095D0+12C↑w
-                                        ; sub_4095D0+133↑w
+dword_54AD88    dd 0                    ; DATA XREF: NewsPage_FindStories+7D↑w
+dword_54AD8C    dd 0                    ; DATA XREF: NewsPage_FindStories+8D↑w
+dword_54AD90    dd 0                    ; DATA XREF: NewsPage_FindStories+9D↑w
+                                        ; NewsPage_FindStories+A9↑w
+dword_54AD94    dd 0                    ; DATA XREF: NewsPage_FindStories+B5↑w
+                                        ; NewsPage_FindStories+C6↑w
+dword_54AD98    dd 0                    ; DATA XREF: NewsPage_FindStories+DF↑w
+                                        ; NewsPage_FindStories:loc_4096B6↑w
+dword_54AD9C    dd 0                    ; DATA XREF: NewsPage_FindStories+FD↑w
+                                        ; NewsPage_FindStories:loc_4096D4↑w
+dword_54ADA0    dd 0                    ; DATA XREF: NewsPage_FindStories+118↑w
+                                        ; NewsPage_FindStories:loc_4096EF↑w
+dword_54ADA4    dd 0                    ; DATA XREF: NewsPage_FindStories+12C↑w
+                                        ; NewsPage_FindStories+133↑w
                 dd 9 dup(0)
                 dd 29000Ah, 130011h, 25h
-dword_54ADD8    dd 0                    ; DATA XREF: sub_4095D0+13D↑w
-dword_54ADDC    dd 0                    ; DATA XREF: sub_4095D0+155↑w
-dword_54ADE0    dd 0                    ; DATA XREF: sub_4095D0+165↑w
-dword_54ADE4    dd 0                    ; DATA XREF: sub_4095D0+175↑w
-dword_54ADE8    dd 0                    ; DATA XREF: sub_4095D0+185↑w
-dword_54ADEC    dd 0                    ; DATA XREF: sub_4095D0+195↑w
-dword_54ADF0    dd 0                    ; DATA XREF: sub_4095D0+1A5↑w
-dword_54ADF4    dd 0                    ; DATA XREF: sub_4095D0+1B5↑w
-dword_54ADF8    dd 0                    ; DATA XREF: sub_4095D0+1C5↑w
-dword_54ADFC    dd 0                    ; DATA XREF: sub_4095D0+1D5↑w
-dword_54AE00    dd 0                    ; DATA XREF: sub_4095D0+1E5↑w
-dword_54AE04    dd 0                    ; DATA XREF: sub_4095D0+1F5↑w
-                                        ; sub_4095D0+201↑w
-dword_54AE08    dd 0                    ; DATA XREF: sub_4095D0+212↑w
-dword_54AE0C    dd 0                    ; DATA XREF: sub_4095D0+22A↑w
-                                        ; sub_4095D0:loc_409804↑w
-dword_54AE10    dd 0                    ; DATA XREF: sub_4095D0+255↑w
-                                        ; sub_4095D0:loc_40982F↑w
-dword_54AE14    dd 0                    ; DATA XREF: sub_4095D0+27D↑w
-                                        ; sub_4095D0:loc_409855↑w
-dword_54AE18    dd 0                    ; DATA XREF: sub_4095D0+2A5↑w
-                                        ; sub_4095D0:loc_409882↑w
-dword_54AE1C    dd 0                    ; DATA XREF: sub_4095D0+2C2↑w
-                                        ; sub_4095D0+2D3↑w
+dword_54ADD8    dd 0                    ; DATA XREF: NewsPage_FindStories+13D↑w
+dword_54ADDC    dd 0                    ; DATA XREF: NewsPage_FindStories+155↑w
+dword_54ADE0    dd 0                    ; DATA XREF: NewsPage_FindStories+165↑w
+dword_54ADE4    dd 0                    ; DATA XREF: NewsPage_FindStories+175↑w
+dword_54ADE8    dd 0                    ; DATA XREF: NewsPage_FindStories+185↑w
+dword_54ADEC    dd 0                    ; DATA XREF: NewsPage_FindStories+195↑w
+dword_54ADF0    dd 0                    ; DATA XREF: NewsPage_FindStories+1A5↑w
+dword_54ADF4    dd 0                    ; DATA XREF: NewsPage_FindStories+1B5↑w
+dword_54ADF8    dd 0                    ; DATA XREF: NewsPage_FindStories+1C5↑w
+dword_54ADFC    dd 0                    ; DATA XREF: NewsPage_FindStories+1D5↑w
+dword_54AE00    dd 0                    ; DATA XREF: NewsPage_FindStories+1E5↑w
+dword_54AE04    dd 0                    ; DATA XREF: NewsPage_FindStories+1F5↑w
+                                        ; NewsPage_FindStories+201↑w
+dword_54AE08    dd 0                    ; DATA XREF: NewsPage_FindStories+212↑w
+dword_54AE0C    dd 0                    ; DATA XREF: NewsPage_FindStories+22A↑w
+                                        ; NewsPage_FindStories:loc_409804↑w
+dword_54AE10    dd 0                    ; DATA XREF: NewsPage_FindStories+255↑w
+                                        ; NewsPage_FindStories:loc_40982F↑w
+dword_54AE14    dd 0                    ; DATA XREF: NewsPage_FindStories+27D↑w
+                                        ; NewsPage_FindStories:loc_409855↑w
+dword_54AE18    dd 0                    ; DATA XREF: NewsPage_FindStories+2A5↑w
+                                        ; NewsPage_FindStories:loc_409882↑w
+dword_54AE1C    dd 0                    ; DATA XREF: NewsPage_FindStories+2C2↑w
+                                        ; NewsPage_FindStories+2D3↑w
                 text "UTF-16LE", 9,'(',8,0
                 align 10h
-dword_54AE30    dd 0                    ; DATA XREF: sub_4095D0+2E6↑w
-dword_54AE34    dd 0                    ; DATA XREF: sub_4095D0+2F6↑w
-dword_54AE38    dd 0                    ; DATA XREF: sub_4095D0+306↑w
-                                        ; sub_4095D0+312↑w
-dword_54AE3C    dd 0                    ; DATA XREF: sub_4095D0+31E↑w
-                                        ; sub_4095D0+32F↑w
-dword_54AE40    dd 0                    ; DATA XREF: sub_4095D0+34E↑w
-                                        ; sub_4095D0+357↑w ...
-dword_54AE44    dd 0                    ; DATA XREF: sub_4095D0+375↑w
-                                        ; sub_4095D0:loc_40994C↑w
-dword_54AE48    dd 0                    ; DATA XREF: sub_4095D0+390↑w
-                                        ; sub_4095D0:loc_409969↑w
-dword_54AE4C    dd 0                    ; DATA XREF: sub_4095D0+3A5↑w
-                                        ; sub_4095D0+3B2↑w
+dword_54AE30    dd 0                    ; DATA XREF: NewsPage_FindStories+2E6↑w
+dword_54AE34    dd 0                    ; DATA XREF: NewsPage_FindStories+2F6↑w
+dword_54AE38    dd 0                    ; DATA XREF: NewsPage_FindStories+306↑w
+                                        ; NewsPage_FindStories+312↑w
+dword_54AE3C    dd 0                    ; DATA XREF: NewsPage_FindStories+31E↑w
+                                        ; NewsPage_FindStories+32F↑w
+dword_54AE40    dd 0                    ; DATA XREF: NewsPage_FindStories+34E↑w
+                                        ; NewsPage_FindStories+357↑w ...
+dword_54AE44    dd 0                    ; DATA XREF: NewsPage_FindStories+375↑w
+                                        ; NewsPage_FindStories:loc_40994C↑w
+dword_54AE48    dd 0                    ; DATA XREF: NewsPage_FindStories+390↑w
+                                        ; NewsPage_FindStories:loc_409969↑w
+dword_54AE4C    dd 0                    ; DATA XREF: NewsPage_FindStories+3A5↑w
+                                        ; NewsPage_FindStories+3B2↑w
                 dd 9 dup(0)
                 text "UTF-16LE", 0Bh,'*',0Bh
                 dw 12h
                 dd 26h
-dword_54AE80    dd 0                    ; DATA XREF: sub_4095D0+3BC↑w
-                                        ; sub_4095D0+3F1↑w
-dword_54AE84    dd 0                    ; DATA XREF: sub_4095D0:loc_409997↑w
+dword_54AE80    dd 0                    ; DATA XREF: NewsPage_FindStories+3BC↑w
+                                        ; NewsPage_FindStories+3F1↑w
+dword_54AE84    dd 0                    ; DATA XREF: NewsPage_FindStories:loc_409997↑w
                 align 10h
-dword_54AE90    dd 0                    ; DATA XREF: sub_4095D0+403↑w
-dword_54AE94    dd 0                    ; DATA XREF: sub_4095D0+427↑w
-dword_54AE98    dd 0                    ; DATA XREF: sub_4095D0+437↑w
-dword_54AE9C    dd 0                    ; DATA XREF: sub_4095D0+458↑w
-dword_54AEA0    dd 0                    ; DATA XREF: sub_4095D0+468↑w
-dword_54AEA4    dd 0                    ; DATA XREF: sub_4095D0+48F↑w
-                                        ; sub_4095D0:loc_409A67↑w
-dword_54AEA8    dd 0                    ; DATA XREF: sub_4095D0+4B9↑w
-dword_54AEAC    dd 0                    ; DATA XREF: sub_4095D0+4C3↑w
+dword_54AE90    dd 0                    ; DATA XREF: NewsPage_FindStories+403↑w
+dword_54AE94    dd 0                    ; DATA XREF: NewsPage_FindStories+427↑w
+dword_54AE98    dd 0                    ; DATA XREF: NewsPage_FindStories+437↑w
+dword_54AE9C    dd 0                    ; DATA XREF: NewsPage_FindStories+458↑w
+dword_54AEA0    dd 0                    ; DATA XREF: NewsPage_FindStories+468↑w
+dword_54AEA4    dd 0                    ; DATA XREF: NewsPage_FindStories+48F↑w
+                                        ; NewsPage_FindStories:loc_409A67↑w
+dword_54AEA8    dd 0                    ; DATA XREF: NewsPage_FindStories+4B9↑w
+dword_54AEAC    dd 0                    ; DATA XREF: NewsPage_FindStories+4C3↑w
                 dd 6 dup(0)
-dword_54AEC8    dd 3                    ; DATA XREF: sub_40B620+84↑o
+dword_54AEC8    dd 3                    ; DATA XREF: NewsPage_Open+84↑o
 dword_54AECC    dd 1                    ; DATA XREF: sub_409D30+9F↑o
                 db 2 dup(0)
-word_54AED2     dw 0                    ; DATA XREF: sub_4095D0+4A↑o
-                                        ; sub_4095D0+4E7↑o
+word_54AED2     dw 0                    ; DATA XREF: NewsPage_FindStories+4A↑o
+                                        ; NewsPage_FindStories+4E7↑o
                 align 8
                 dd 1
 dword_54AEDC    dd 0                    ; DATA XREF: sub_4093B0+27↑r
@@ -453538,15 +453545,15 @@ off_54C8A8      dd offset dword_563C8C  ; DATA XREF: sub_409D30+D↑o
                 dd offset dword_563470
                 dd offset dword_56344C
                 dd offset dword_56347C
-word_54C8B8     dw 8                    ; DATA XREF: sub_409DF0+1DD↑r
+word_54C8B8     dw 8                    ; DATA XREF: NewsPage_Build+1DD↑r
                 dw 8
                 dd 60006h, 50005h, 70007h
-word_54C8C8     dw 4                    ; DATA XREF: sub_409DF0+DD↑r
+word_54C8C8     dw 4                    ; DATA XREF: NewsPage_Build+DD↑r
                 dw 4
                 dd 30003h, 40004h, 30003h
-dword_54C8D8    dd 0A0Ah                ; DATA XREF: sub_40B130+58↑o
+dword_54C8D8    dd 0A0Ah                ; DATA XREF: NewsPage_AppendLine+58↑o
                                         ; QGMenuDlg_ShowItemInfo+FB↑o ...
-asc_54C8DC      db 0Ah                  ; DATA XREF: sub_40B130+51↑o
+asc_54C8DC      db 0Ah                  ; DATA XREF: NewsPage_AppendLine+51↑o
                 db '   ',0
                 align 8
 word_54C8E8     dw 3Ch                  ; DATA XREF: sub_40B980+1BC↑r
@@ -460291,8 +460298,8 @@ dword_5633DC    dd ?                    ; DATA XREF: sub_408120+3↑r
 dword_5633E0    dd ?                    ; DATA XREF: sub_409210+9↑r
                                         ; sub_409210+6D↑r ...
                 align 8
-dword_5633E8    dd ?                    ; DATA XREF: sub_4095D0+1↑r
-                                        ; sub_4095D0+47D↑r ...
+dword_5633E8    dd ?                    ; DATA XREF: NewsPage_FindStories+1↑r
+                                        ; NewsPage_FindStories+47D↑r ...
                 align 10h
 dword_5633F0    dd ?                    ; DATA XREF: sub_4092C0+F↑w
                                         ; sub_409310+5↑r ...
@@ -460302,86 +460309,86 @@ dword_5633F8    dd ?                    ; DATA XREF: sub_4092C0+14↑w
                                         ; sub_409310↑r
 dword_5633FC    dd ?                    ; DATA XREF: sub_4092C0+1E↑w
                                         ; sub_409310+13↑r
-dword_563400    dd ?                    ; DATA XREF: sub_409DF0+3F8↑r
-                                        ; sub_409DF0+465↑r ...
-dword_563404    dd ?                    ; DATA XREF: sub_409DF0+1F2↑w
-                                        ; sub_409DF0+282↑w ...
-dword_563408    dd ?                    ; DATA XREF: sub_409DF0:loc_40A38F↑r
-                                        ; sub_409DF0+7F7↑r ...
-dword_56340C    dd ?                    ; DATA XREF: sub_409DF0+104↑r
-                                        ; sub_409DF0+404↑r ...
+dword_563400    dd ?                    ; DATA XREF: NewsPage_Build+3F8↑r
+                                        ; NewsPage_Build+465↑r ...
+dword_563404    dd ?                    ; DATA XREF: NewsPage_Build+1F2↑w
+                                        ; NewsPage_Build+282↑w ...
+dword_563408    dd ?                    ; DATA XREF: NewsPage_Build:loc_40A38F↑r
+                                        ; NewsPage_Build+7F7↑r ...
+dword_56340C    dd ?                    ; DATA XREF: NewsPage_Build+104↑r
+                                        ; NewsPage_Build+404↑r ...
                 db 2 dup(?)
-word_563412     dw ?                    ; DATA XREF: sub_409DF0+23D↑o
-                                        ; sub_409DF0+52A↑r
+word_563412     dw ?                    ; DATA XREF: NewsPage_Build+23D↑o
+                                        ; NewsPage_Build+52A↑r
                 dd 8 dup(?)
-dword_563434    dd ?                    ; DATA XREF: sub_40A710+B2↑w
-                                        ; sub_40A710+ED↑w ...
-dword_563438    dd ?                    ; DATA XREF: sub_409DF0+1B0↑r
-                                        ; sub_409DF0+432↑r ...
-dword_56343C    dd ?                    ; DATA XREF: sub_409DF0:loc_409E57↑r
-                                        ; sub_409DF0:loc_40A4C9↑r ...
-dword_563440    dd ?                    ; DATA XREF: sub_409DF0:loc_409F88↑r
-                                        ; sub_409DF0+41B↑r ...
+dword_563434    dd ?                    ; DATA XREF: NewsPage_ShowStory+B2↑w
+                                        ; NewsPage_ShowStory+ED↑w ...
+dword_563438    dd ?                    ; DATA XREF: NewsPage_Build+1B0↑r
+                                        ; NewsPage_Build+432↑r ...
+dword_56343C    dd ?                    ; DATA XREF: NewsPage_Build:loc_409E57↑r
+                                        ; NewsPage_Build:loc_40A4C9↑r ...
+dword_563440    dd ?                    ; DATA XREF: NewsPage_Build:loc_409F88↑r
+                                        ; NewsPage_Build+41B↑r ...
 dword_563444    dd ?                    ; DATA XREF: sub_409AD0+DC↑r
                                         ; sub_409AD0+1E3↑r ...
 dword_563448    dd ?                    ; DATA XREF: sub_40B260+3B↑w
                                         ; sub_40B260+61↑r ...
-dword_56344C    dd ?                    ; DATA XREF: sub_409DF0+162↑r
+dword_56344C    dd ?                    ; DATA XREF: NewsPage_Build+162↑r
                                         ; .data:0054B1C0↑o ...
 dword_563450    dd ?                    ; DATA XREF: sub_4093B0+5C↑r
-                                        ; sub_409DF0+16A↑r ...
+                                        ; NewsPage_Build+16A↑r ...
 dword_563454    dd ?                    ; DATA XREF: sub_409AD0+57↑w
-                                        ; sub_409DF0+E7↑r
+                                        ; NewsPage_Build+E7↑r
 dword_563458    dd ?                    ; DATA XREF: sub_409490:loc_4094C4↑r
                                         ; sub_409490+A0↑r ...
 dword_56345C    dd ?                    ; DATA XREF: sub_409490+26↑r
                                         ; sub_409490:loc_409538↑r ...
-dword_563460    dd ?                    ; DATA XREF: sub_409DF0+3B0↑r
-                                        ; sub_409DF0:loc_40A2D1↑r ...
+dword_563460    dd ?                    ; DATA XREF: NewsPage_Build+3B0↑r
+                                        ; NewsPage_Build:loc_40A2D1↑r ...
 dword_563464    dd ?                    ; DATA XREF: sub_409AD0+17A↑w
                                         ; sub_40B260:loc_40B2A7↑r ...
 dword_563468    dd ?                    ; DATA XREF: sub_409AD0+1C↑r
                                         ; sub_409AD0+47↑r ...
 dword_56346C    dd ?                    ; DATA XREF: sub_4093B0+36↑r
-                                        ; sub_409DF0+15A↑r ...
-dword_563470    dd ?                    ; DATA XREF: sub_409DF0+152↑r
+                                        ; NewsPage_Build+15A↑r ...
+dword_563470    dd ?                    ; DATA XREF: NewsPage_Build+152↑r
                                         ; .data:0054B108↑o ...
 dword_563474    dd ?                    ; DATA XREF: sub_409AD0+EE↑r
-                                        ; sub_409DF0+49E↑r ...
+                                        ; NewsPage_Build+49E↑r ...
 dword_563478    dd ?                    ; DATA XREF: sub_4093B0+82↑r
-                                        ; sub_409DF0+33↑r ...
+                                        ; NewsPage_Build+33↑r ...
 dword_56347C    dd ?                    ; DATA XREF: .data:0054B278↑o
                                         ; .data:0054C8B4↑o
-dword_563480    dd ?                    ; DATA XREF: sub_409DF0:loc_40A351↑r
-                                        ; sub_409DF0+7E0↑r ...
+dword_563480    dd ?                    ; DATA XREF: NewsPage_Build:loc_40A351↑r
+                                        ; NewsPage_Build+7E0↑r ...
                 align 8
-byte_563488     db ?                    ; DATA XREF: sub_40AB10+4A7↑w
-                                        ; sub_40AB10+4B5↑o
+byte_563488     db ?                    ; DATA XREF: NewsPage_Standings+4A7↑w
+                                        ; NewsPage_Standings+4B5↑o
                 align 4
                 dd 0FFh dup(?)
-byte_563888     db ?                    ; DATA XREF: sub_40AB10+5C↑o
-                                        ; sub_40AB10+67↑o ...
+byte_563888     db ?                    ; DATA XREF: NewsPage_Standings+5C↑o
+                                        ; NewsPage_Standings+67↑o ...
                 align 4
                 dd 0FFh dup(?)
 dword_563C88    dd ?                    ; DATA XREF: sub_409AD0+15A↑w
                                         ; sub_40B260+2D4↑r
-dword_563C8C    dd ?                    ; DATA XREF: sub_409DF0+20↑r
-                                        ; sub_409DF0+B1↑r ...
+dword_563C8C    dd ?                    ; DATA XREF: NewsPage_Build+20↑r
+                                        ; NewsPage_Build+B1↑r ...
 dword_563C90    dd ?                    ; DATA XREF: sub_4093B0+10↑r
-                                        ; sub_409DF0+14A↑r ...
-dword_563C94    dd ?                    ; DATA XREF: sub_409DF0+7E↑r
-                                        ; sub_409DF0+6F5↑r ...
-dword_563C98    dd ?                    ; DATA XREF: sub_409DF0+95↑r
-                                        ; sub_409DF0+70C↑r ...
-byte_563C9C     db ?                    ; DATA XREF: sub_40AB10↑r
-                                        ; sub_40AB10+1E↑w ...
+                                        ; NewsPage_Build+14A↑r ...
+dword_563C94    dd ?                    ; DATA XREF: NewsPage_Build+7E↑r
+                                        ; NewsPage_Build+6F5↑r ...
+dword_563C98    dd ?                    ; DATA XREF: NewsPage_Build+95↑r
+                                        ; NewsPage_Build+70C↑r ...
+byte_563C9C     db ?                    ; DATA XREF: NewsPage_Standings↑r
+                                        ; NewsPage_Standings+1E↑w ...
                 align 10h
-dword_563CA0    dd ?                    ; DATA XREF: sub_409DF0+2EE↑r
-                                        ; sub_409DF0:loc_40A1DC↑r ...
+dword_563CA0    dd ?                    ; DATA XREF: NewsPage_Build+2EE↑r
+                                        ; NewsPage_Build:loc_40A1DC↑r ...
 dword_563CA4    dd ?                    ; DATA XREF: sub_409310+20↑w
                                         ; sub_409AD0+21D↑r
 dword_563CA8    dd ?                    ; DATA XREF: sub_409AD0+124↑r
-                                        ; sub_409DF0+7C9↑r ...
+                                        ; NewsPage_Build+7C9↑r ...
 dword_563CAC    dd ?                    ; DATA XREF: sub_409AD0+B3↑r
                                         ; sub_409AD0+D6↑r ...
 dword_563CB0    dd ?                    ; DATA XREF: sub_409AD0+214↑r
@@ -460391,11 +460398,11 @@ dword_563CB4    dd ?                    ; DATA XREF: sub_409D30+23↑r
 dword_563CB8    dd ?                    ; DATA XREF: sub_40A6C0↑r
                                         ; sub_40A6C0+19↑r ...
 dword_563CBC    dd ?                    ; DATA XREF: sub_409AD0+208↑r
-                                        ; sub_409DF0+3C7↑r ...
-dword_563CC0    dd ?                    ; DATA XREF: sub_409DF0+172↑w
-                                        ; sub_409DF0:loc_409F6E↑w ...
-dword_563CC4    dd ?                    ; DATA XREF: sub_409DF0+142↑w
-                                        ; sub_409DF0+1C7↑r
+                                        ; NewsPage_Build+3C7↑r ...
+dword_563CC0    dd ?                    ; DATA XREF: NewsPage_Build+172↑w
+                                        ; NewsPage_Build:loc_409F6E↑w ...
+dword_563CC4    dd ?                    ; DATA XREF: NewsPage_Build+142↑w
+                                        ; NewsPage_Build+1C7↑r
 dword_563CC8    dd ?                    ; DATA XREF: sub_40B8C0+D↑r
                                         ; sub_40B980:loc_40B9EF↑r ...
 dword_563CCC    dd ?                    ; DATA XREF: sub_40BFC0+7F↑r
