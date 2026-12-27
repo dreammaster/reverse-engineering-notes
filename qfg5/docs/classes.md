@@ -294,3 +294,10 @@ The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a st
 A step that answers 0x20000000 runs again next frame while the seconds it has run add up at +0x40. `SetRepeat(0, ms)` ends such a step after `ms`
 (sub_4B7660). `src/tools/helpermap.cpp` reads what each helper puts into a step out of the executable (`src/roomvm_subhelpers.inc`);
 `src/roommotion.cpp` runs them.
+
+## Close-up pages
+
+`QGGame` +0x1F8 (cond, graphic, gesture) fills the middle of the view with a picture (graphic 130000 unless another is given; an ordinary picture
+stored by rows, not a panorama overlay) and reads out line `(noun 2, verb 8, cond)` of message tree 109 inside it. Step 0x14 does the same:
+`p48` 0 is the default page (cond 0x39, the verse on a hero's grave, also shown when the hero dies), 1 the page `p50` with picture `p58`, 2 a text
+the room wrote (`+0x1F4`, not shown by the port).

@@ -392,7 +392,7 @@ struct Viewer {
 			return;
 		}
 		deadMs += ms;
-		if (deadMs < kDeathMs)
+		if (deadMs < kDeathMs || engine->page())   // the verse is read first
 			return;
 		deadMs = 0;
 		silence();
@@ -970,7 +970,9 @@ struct Viewer {
 		std::unique_ptr<GraImage> g(new GraImage());
 		const SpkEntry *e = spkFindId(&cdn, 2, id);
 		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
-		if (!data || !graDecode(data, e->size, *g, true) || g->frames.empty() || g->frames[0].subs.empty())
+		// room graphics are stored by columns, the close-ups (130000 up) by rows like any picture
+		const bool columns = id < 130000 || id >= 200000;
+		if (!data || !graDecode(data, e->size, *g, columns) || g->frames.empty() || g->frames[0].subs.empty())
 			g.reset();
 		free(data);
 		return (graphics[id] = std::move(g)).get();
@@ -1473,9 +1475,18 @@ struct Viewer {
 			drawOutlines(px);
 			drawWays(px);
 		}
+		const bool page = !onMap && engine->inRoom() && engine->page();
+		if (page)
+			drawPage(px, engine->page());
 		if (captionShown()) {
 			const uint8_t white[3] = {255, 255, 255};
-			captionDraw(*font, caption, px, kWidth, kHeight, white);
+			Caption shown = caption;
+			if (page) {   // the text of a close-up stands inside its frame
+				const int height = shown.y1 - shown.y0;
+				shown.y0 = 285 - height / 2;
+				shown.y1 = shown.y0 + height;
+			}
+			captionDraw(*font, shown, px, kWidth, kHeight, white);
 		}
 		const std::vector<std::string> status = menuOpen() ? std::vector<std::string>() : fightLines();
 		if (!status.empty()) {
@@ -1487,6 +1498,25 @@ struct Viewer {
 			captionDraw(*font, menuBox, px, kWidth, kHeight, white, menuMarked, yellow);
 		}
 		return px;
+	}
+
+	/// A close-up over the view: its picture is placed on the screen, not in the panorama. Index 0 lets the view through.
+	void drawPage(std::vector<uint8_t> &px, uint32_t id) {
+		const GraImage *gra = graphic(id);
+		if (!gra || gra->frames.empty() || gra->frames[0].subs.empty())
+			return;
+		const GraFrame &f = gra->frames[0];
+		for (int y = std::max(0, -f.y); y < f.h && f.y + y < kHeight; y++)
+			for (int x = std::max(0, -f.x); x < f.w && f.x + x < kWidth; x++) {
+				const uint8_t index = f.subs[0][(size_t)y * f.w + x];
+				if (!index)
+					continue;
+				const uint16_t c = gra->palette[index];
+				uint8_t *p = &px[4 * ((size_t)(f.y + y) * kWidth + f.x + x)];
+				p[0] = (uint8_t)(((c >> 10) & 31) * 255 / 31);
+				p[1] = (uint8_t)(((c >> 5) & 31) * 255 / 31);
+				p[2] = (uint8_t)((c & 31) * 255 / 31);
+			}
 	}
 
 	/// Draw the characters over `px`, noting which pixels each one covers.

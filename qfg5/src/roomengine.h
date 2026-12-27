@@ -230,6 +230,10 @@ public:
 	void choose(size_t index);
 	/// Drop the conversation menu or shop window.
 	void closeMenu();
+	/// The close-up picture filling the view, 0 none.
+	uint32_t page() const {
+		return _page;
+	}
 	/// The room change asked for since the last call, if any.
 	bool takeExit(RoomExitRequest *exit);
 	/// The film (DATA/MOV number) a room has asked for, 0 none. Whoever shows it calls filmEnded() afterwards and does not update() until then;
@@ -278,6 +282,7 @@ private:
 		uint32_t fn, a, b;                   ///< call fn(a, b)
 		int menuTree, menuNoun, menuVerb, menuCond;
 		uint32_t menuFn;
+		uint32_t page;                       ///< the close-up to take down, by its serial number
 	};
 	struct Sequence {                        ///< a step waiting for a character's sequence to end
 		std::unique_ptr<ScriptAtom> proxy;
@@ -432,6 +437,11 @@ private:
 
 	/// Speak a line; `done` runs when it is over, or soon if there is nothing to say.
 	void speak(uint32_t treeObject, int noun, int verb, int cond, const Later &done);
+	void sayLine(int tree, int noun, int verb, int cond, const Later &done);
+	/// A close-up with its text (`cond` of the pages' message tree), read out; `done` runs when it has been.
+	void showPage(int cond, uint32_t graphic, const Later &done);
+	uint32_t _page = 0, _pageSerial = 0;     ///< the picture of the close-up shown, and how many there have been
+	uint32_t _deadMs = 0;                    ///< how long the hero has lain dead, while that is short
 	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);
 	uint32_t askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase);
 	void run(const Later &l);

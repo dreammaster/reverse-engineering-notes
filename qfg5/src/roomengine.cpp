@@ -417,6 +417,7 @@ const uint32_t magic = get(), version = get();
 bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *world, bool restoring, std::string *error) {
 	leaveRoom();
 	log.clear();
+	_page = 0;
 	_world = world;
 	_world->seqCursors() = _cursors;
 	_number = number;
@@ -546,6 +547,12 @@ void RoomEngine::update(uint32_t ms) {
 	setTimeOfDay(now);
 	_world->update(ms);
 	updateCombat();
+	// once the hero has had time to fall, the verse on a hero's grave
+	const uint32_t kFallMs = 2000;
+	if (!heroDead())
+		_deadMs = 0;
+	else if (_deadMs < kFallMs && (_deadMs += ms) >= kFallMs)
+		showPage(0x39, 0, later(0));
 	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
 	updateSounds();
 	updatePictures();
@@ -595,6 +602,8 @@ void RoomEngine::filmEnded() {
 }
 
 void RoomEngine::run(const Later &l) {
+	if (l.page && l.page == _pageSerial)
+		_page = 0;
 	if (l.atom)
 		finishAtom(l.script, l.atom);
 	if (l.fn) {
@@ -826,7 +835,21 @@ int RoomEngine::treeNumber(uint32_t object) const {
 }
 
 void RoomEngine::speak(uint32_t treeObject, int noun, int verb, int cond, const Later &done) {
-	const int number = treeNumber(treeObject);
+	sayLine(treeNumber(treeObject), noun, verb, cond, done);
+}
+
+/* QGPage: a picture that fills the view, with a line of message tree 109 (QGGame +0x1F8, step 0x14). */
+void RoomEngine::showPage(int cond, uint32_t graphic, const Later &done) {
+	const uint32_t kPageGraphic = 130000;
+	const int kPageTree = 109;
+	newMessageTree(kPageTree);
+	_page = graphic ? graphic : kPageGraphic;
+	Later after = done;
+	after.page = ++_pageSerial;
+	sayLine(kPageTree, 2, 8, cond, after);
+}
+
+void RoomEngine::sayLine(int number, int noun, int verb, int cond, const Later &done) {
 	std::shared_ptr<bool> said(new bool(false));
 	const bool started = number >= 0 && _world->say(number, noun, verb, cond, [this, done, said]() {
 		*said = true;
@@ -962,6 +985,8 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 	*known = true;
 	const uint32_t time = n > 0 ? a[0] : 0, delay = n > 1 ? a[1] : 0;
 	switch (offset) {
+	case 0xB4:      // a close-up page(number, picture, gesture)
+		return addAtom(script, time, delay, 0x14, 1, a[2] & 0xFFFF, a[3], a[4]);
 	case 0x1C8:     // change the number at a[4] to a[5,6] in a[8] seconds, as a[7] says
 	case 0x210: {   // the same for the height of the character a[2]: to a[3,4] in a[6] seconds, as a[5] says
 		const bool number = offset == 0x1C8;
@@ -1316,6 +1341,15 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	case 0x6C:
 	case 0x6D:
 		return motionStep(script, atom, type);
+	case 0x14: {   // a close-up page: the usual one, one of the game's (p50, picture p58), or one the room wrote
+		if (p48 > 1)
+			return kDone;
+		Later l = later(0);
+		l.script = script;
+		l.atom = atom;
+		showPage(p48 ? (int)p50 : 0x39, p48 ? p58 : 0, l);
+		return kPending;
+	}
 	case 0x5D:     // a word of the conversation window
 		write32(_talk + 0x84, p48);
 		return kDone;
@@ -2025,6 +2059,10 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		for (size_t k = 0; k < _people.size(); k++)
 			if (_people[k].item && _people[k].item == (int)a[0] && !_people[k].hidden)
 				return _people[k].obj;
+		return 0;
+	case 0x1F8:   // show a close-up page(number, picture, the hero's gesture)
+		if ((int32_t)a[0] > 0)
+			showPage((int)a[0], a[1], later(0));
 		return 0;
 	default:
 		return ignore(kVmGame, offset / 4, 0);
