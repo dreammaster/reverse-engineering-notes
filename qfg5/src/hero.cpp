@@ -14,7 +14,7 @@ const SkillEntry kSkills[] = {
 
 } // namespace
 
-Hero::Hero() : random(0), randomCtx(0), classFlags(0), statTotal(0), skillTotal(0), specialUses(0) {
+Hero::Hero() : random(0), randomCtx(0), classFlags(0), statTotal(0), skillTotal(0), specialUses(0), cap(500), capFavoured(550) {
 	for (int i = 0; i < kNumStats; i++)
 		value[i] = experience[i] = 0;
 	for (int i = 0; i < kNumFlagWords; i++)
