@@ -89,6 +89,8 @@ struct Person {
 	double pos[3], yaw;
 	bool inSight;        // covered any pixel the last time it was drawn
 	std::string name;    // empty if the room gives none
+	double unitsPerFoot = 12;
+	bool clickable = true;
 };
 
 /// A line with a recording.
@@ -973,6 +975,8 @@ struct Viewer {
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
+			p.unitsPerFoot = r.scale ? 1 / r.scale : 12;
+			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
 			p.actor = r.actor;
 			p.name = r.name;
 			p.inSight = false;
@@ -1570,12 +1574,13 @@ struct Viewer {
 			const AnmAnim *anim = poseOf(p, frame);
 			if (!anim)
 				continue;
-			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw);
+			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot);
 			const std::vector<uint8_t> &now = renderer->rgba();
 			for (size_t k = 0; k < mask.size(); k++)
 				if (memcmp(&now[4 * k], &px[4 * k], 4)) {
 					p.inSight = true;
-					mask[k] = (uint8_t)(i + 1);
+					if (p.clickable)
+						mask[k] = (uint8_t)(i + 1);
 					memcpy(&px[4 * k], &now[4 * k], 4);
 				}
 		}

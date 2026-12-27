@@ -307,3 +307,8 @@ the room wrote (`+0x1F4`, not shown by the port).
 `QGCharacter` +0x58 `(entry, ms)` appends a place to a character's round (list at +0x544, count +0x548, next +0x54C), +0x5C forgets it (standing
 the character up unless its argument is set) and +0x20 gives the entry of the current leg. While the character has no command (`sub_427340`) it
 takes the entry point's heading, waits `ms` and walks there, as a one-shot script; a round of one place is done once.
+
+## Props
+
+`QGGame` +0x10C `NewQGFreeModel(model, entry point, scale)` puts a 3-D model that is no character into the scene (a ferry, a lever): `scale` is a
+double, feet per model unit (characters are 1/12). It is animated like a character, from animation `model * 100`, and takes the same orders.

@@ -718,6 +718,23 @@ void RoomEngine::trigger(int id) {
 
 /*------------------------------------------------------------------------ people ---------------------------------------------------------------*/
 
+uint32_t RoomEngine::newProp(int model, int entry, double scale) {
+	const uint32_t o = makeActorLike(kVmFreeModel, 0x700);
+	write32(o + kObjNested, read32(o + kObjModel));
+	RoomPerson p = RoomPerson();
+	p.obj = o;
+	p.id = 0xFFFFFFFF;
+	p.model = model;
+	p.entry = entry;
+	p.scale = scale > 0 && scale < 100 ? scale : 0;
+	p.actor = _world->spawnActor((uint32_t)model, entry);
+	_world->setActorPresent(p.actor, true);
+	_world->setActorRest(p.actor, (uint32_t)model * 100, 0);
+	_people.push_back(p);
+	moveTo(o, entry);
+	return o;
+}
+
 uint32_t RoomEngine::newPerson(uint32_t id, int model, uint32_t name, int entry, uint32_t callback) {
 	const uint32_t o = makeActorLike(kVmChar, 0x700);
 	write32(o + kObjSecondary, vtable(kVmCharSub));
@@ -2072,10 +2089,10 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		write32(o + kObjNested, read32(o + kObjModel));
 		return o;
 	}
-	case 0x10C: {
-		const uint32_t o = makeActorLike(kVmFreeModel, 0x700);
-		write32(o + kObjNested, read32(o + kObjModel));
-		return o;
+	case 0x10C: {   // NewQGFreeModel(model, entry point, scale as a double)
+		double scale;
+		memcpy(&scale, a + 2, sizeof scale);
+		return newProp((int)a[0], (int)a[1], scale);
 	}
 	// further factories: pages, interface elements and other objects nothing is done with yet
 	case 0x80: {  // NewMenuDlg(buying, owner): a shop window

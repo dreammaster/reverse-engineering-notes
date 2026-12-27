@@ -62,6 +62,7 @@ struct RoomPerson {
 	std::vector<std::pair<int, uint32_t> > route;   ///< its patrol: entry points to walk to, with the wait in ms before each
 	size_t leg;            ///< the next of them
 	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
+	double scale;          ///< feet per unit of a prop's model, 0 for a character (a twelfth)
 };
 
 /// A character that is a monster.
@@ -403,6 +404,8 @@ private:
 	void turnTo(uint32_t object, double heading);
 	/// The characters that have a patrol and nothing else to do walk on.
 	void patrol();
+	/// A 3-D prop (QGFreeModel): a model at an entry point, at its own scale.
+	uint32_t newProp(int model, int entry, double scale);
 	void face(uint32_t object, uint32_t other);
 	void setAttitude(uint32_t object, int attitude);
 	uint32_t charCall(VmClassId cls, int offset, uint32_t self, const uint32_t *a, int n);
