@@ -335,6 +335,15 @@ private:
 		std::unique_ptr<ScriptAtom> proxy;
 		uint32_t atom, script;
 	};
+	/// A point of the room that calls its function when the hero comes within `radius` of it, and again when the hero leaves (QGRoom +0x4).
+	struct Trigger {
+		uint32_t fn, object;            ///< the function, and the object it is handed
+		double pos[3], radius;
+		bool flat, inside;              ///< flat: only the distance along the floor counts
+	};
+	void checkTriggers();
+	uint32_t newTrigger(const uint32_t *a);
+	void heroGesture(const uint32_t *a);
 	struct ScriptObject {
 		uint32_t atoms;
 		uint32_t callback;
@@ -429,6 +438,7 @@ private:
 	std::map<uint32_t, int> _pageTrees;
 	std::vector<Later> _later;
 	std::vector<Sequence> _sequences;
+	std::vector<Trigger> _triggers;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
 	uint32_t _shop;                          ///< the one that is open, 0 none

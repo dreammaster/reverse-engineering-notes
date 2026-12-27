@@ -1,0 +1,9 @@
+# Calls rooms make that the port took up later (docs/classes.md "Triggers and gestures").   addr	name	decl	comment
+47E3F0	QGGame_HeroGestureSay	-	slot +0x148(tree, noun, verb, cond, function, argument): the hero gestures (animation 52), the line is said, then the function is called
+49F7B0	QGRoom_AddTrigger	-	slot +0x04(function, position*, radius as a double, flat): a QGTrigger on the room's list
+4CFBC0	QGTrigger_ctor	-	0x3C bytes: position +0x10, radius +0x28, flat +0x30, function +0x34, inside +0x38
+4CFCA0	QGTrigger_Update	-	per frame: function(trigger, 1) when the hero comes within the radius, (trigger, 0) when it leaves
+42A720	QGCharacter_PlaceAt	-	slot +0x0C(walk region, entry point, turned about): puts the character there
+424E20	QGPlayer_PlaceAt	-	secondary slot +0x9C(entry point, turned about)
+424BA0	QGPlayer_WalkTo	-	secondary slot +0x48(entry point): posts a walking order
+41D160	QGSys566540_AddEntry	-	slot (walk region, entry point, turned about), reached through QGGame +0x40: keeps a placed entry point in the container

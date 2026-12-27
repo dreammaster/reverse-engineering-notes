@@ -43159,8 +43159,9 @@ sub_41D120      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot (walk region, entry point, turned about), reached through QGGame +0x40: keeps a placed entry point in the container
 
-sub_41D160      proc near               ; DATA XREF: .rdata:off_508338↓o
+QGSys566540_AddEntry proc near          ; DATA XREF: .rdata:off_508338↓o
 
 var_34          = qword ptr -34h
 var_2C          = dword ptr -2Ch
@@ -43193,7 +43194,7 @@ arg_8           = dword ptr  0Ch
                 fadd    [esp+38h+var_34]
                 fstp    [esp+38h+var_34]
 
-loc_41D1A7:                             ; CODE XREF: sub_41D160+37↑j
+loc_41D1A7:                             ; CODE XREF: QGSys566540_AddEntry+37↑j
                 mov     ecx, [esp+38h+arg_0]
                 mov     edx, [esi]
                 lea     eax, [esp+38h+var_34]
@@ -43207,7 +43208,7 @@ loc_41D1A7:                             ; CODE XREF: sub_41D160+37↑j
                 add     esp, 34h
                 retn    0Ch
 ; } // starts at 41D160
-sub_41D160      endp
+QGSys566540_AddEntry endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -56235,8 +56236,9 @@ sub_424AD0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; secondary slot +0x48(entry point): posts a walking order
 
-sub_424BA0      proc near               ; DATA XREF: .rdata:005088D8↓o
+QGPlayer_WalkTo proc near               ; DATA XREF: .rdata:005088D8↓o
                                         ; .rdata:005089F8↓o ...
 
 var_44          = dword ptr -44h
@@ -56282,7 +56284,7 @@ arg_0           = dword ptr  4
                 add     esp, 44h
                 retn    4
 ; } // starts at 424BA0
-sub_424BA0      endp
+QGPlayer_WalkTo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -56548,8 +56550,9 @@ sub_424DF0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; secondary slot +0x9C(entry point, turned about)
 
-sub_424E20      proc near               ; DATA XREF: .rdata:0050892C↓o
+QGPlayer_PlaceAt proc near              ; DATA XREF: .rdata:0050892C↓o
                                         ; .rdata:00508A4C↓o ...
 
 var_28          = qword ptr -28h
@@ -56578,10 +56581,10 @@ arg_4           = dword ptr  8
                 jmp     short loc_424E4C
 ; ---------------------------------------------------------------------------
 
-loc_424E48:                             ; CODE XREF: sub_424E20+1A↑j
+loc_424E48:                             ; CODE XREF: QGPlayer_PlaceAt+1A↑j
                 fld     [esp+2Ch+var_28]
 
-loc_424E4C:                             ; CODE XREF: sub_424E20+26↑j
+loc_424E4C:                             ; CODE XREF: QGPlayer_PlaceAt+26↑j
                 mov     ecx, [esp+2Ch+var_18]
                 mov     edx, [esp+2Ch+var_14]
                 mov     eax, [esp+2Ch+var_10]
@@ -56600,7 +56603,7 @@ loc_424E4C:                             ; CODE XREF: sub_424E20+26↑j
                 pop     esi
                 add     esp, 28h
                 retn    8
-sub_424E20      endp
+QGPlayer_PlaceAt endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -65129,8 +65132,9 @@ sub_42A5A0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C(walk region, entry point, turned about): puts the character there
 
-sub_42A720      proc near               ; DATA XREF: .rdata:00508ACC↓o
+QGCharacter_PlaceAt proc near           ; DATA XREF: .rdata:00508ACC↓o
                                         ; .rdata:00508C64↓o ...
 
 var_34          = qword ptr -34h
@@ -65164,7 +65168,7 @@ arg_8           = dword ptr  0Ch
                 fadd    [esp+38h+var_34]
                 fstp    [esp+38h+var_34]
 
-loc_42A767:                             ; CODE XREF: sub_42A720+37↑j
+loc_42A767:                             ; CODE XREF: QGCharacter_PlaceAt+37↑j
                 mov     ecx, [esp+38h+arg_0]
                 mov     edx, [esi]
                 lea     eax, [esp+38h+var_34]
@@ -65178,7 +65182,7 @@ loc_42A767:                             ; CODE XREF: sub_42A720+37↑j
                 add     esp, 34h
                 retn    0Ch
 ; } // starts at 42A720
-sub_42A720      endp
+QGCharacter_PlaceAt endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -196904,9 +196908,9 @@ QGGame_v140_Fwd_sys_567394 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 82 (+0x148) Impl args=6 heap=- subs=-
+; slot +0x148(tree, noun, verb, cond, function, argument): the hero gestures (animation 52), the line is said, then the function is called
 
-QGGame_v148_Impl proc near              ; DATA XREF: .rdata:0050D860↓o
+QGGame_HeroGestureSay proc near         ; DATA XREF: .rdata:0050D860↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -196936,10 +196940,10 @@ arg_14          = dword ptr  18h
                 jmp     short loc_47E420
 ; ---------------------------------------------------------------------------
 
-loc_47E41E:                             ; CODE XREF: QGGame_v148_Impl+27↑j
+loc_47E41E:                             ; CODE XREF: QGGame_HeroGestureSay+27↑j
                 xor     eax, eax
 
-loc_47E420:                             ; CODE XREF: QGGame_v148_Impl+2C↑j
+loc_47E420:                             ; CODE XREF: QGGame_HeroGestureSay+2C↑j
                 push    0
                 push    34h ; '4'
                 push    eax
@@ -196972,8 +196976,8 @@ loc_47E420:                             ; CODE XREF: QGGame_v148_Impl+2C↑j
                 mov     ecx, esi
                 call    dword ptr [edi+0F4h]
 
-loc_47E47A:                             ; CODE XREF: QGGame_v148_Impl+5B↑j
-                                        ; QGGame_v148_Impl+64↑j
+loc_47E47A:                             ; CODE XREF: QGGame_HeroGestureSay+5B↑j
+                                        ; QGGame_HeroGestureSay+64↑j
                 mov     edx, [esp+0Ch+arg_14]
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
@@ -196987,7 +196991,7 @@ loc_47E47A:                             ; CODE XREF: QGGame_v148_Impl+5B↑j
                 pop     esi
                 pop     ebx
                 retn    18h
-QGGame_v148_Impl endp
+QGGame_HeroGestureSay endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -199633,7 +199637,7 @@ QGGame_v284_NewObj endp
 
 ; QGEntryPoint_Init(this, id): fills a 0x38+ byte record by calling QGGame_GetEntryPoint(id, &rec+0x10 (double pos[3]), &rec+0 (double heading), &rec+8 (region)). Used by QGScript helpers and character code to turn an 'entry point' id into a position/orientation
 
-QGEntryPoint_Init proc near             ; CODE XREF: sub_41D160+24↑p
+QGEntryPoint_Init proc near             ; CODE XREF: QGSys566540_AddEntry+24↑p
                                         ; sub_424A10+24↑p ...
 
 var_10          = dword ptr -10h
@@ -250492,8 +250496,9 @@ sub_49F6A0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x04(function, position*, radius as a double, flat): a QGTrigger on the room's list
 
-sub_49F7B0      proc near               ; DATA XREF: .rdata:0050E374↓o
+QGRoom_AddTrigger proc near             ; DATA XREF: .rdata:0050E374↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -250533,14 +250538,14 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    sub_4CFBC0
+                call    QGTrigger_ctor
                 jmp     short loc_49F807
 ; ---------------------------------------------------------------------------
 
-loc_49F805:                             ; CODE XREF: sub_49F7B0+31↑j
+loc_49F805:                             ; CODE XREF: QGRoom_AddTrigger+31↑j
                 xor     eax, eax
 
-loc_49F807:                             ; CODE XREF: sub_49F7B0+53↑j
+loc_49F807:                             ; CODE XREF: QGRoom_AddTrigger+53↑j
                 mov     edx, [esi+64h]
                 lea     ecx, [esi+5Ch]
                 test    edx, edx
@@ -250552,11 +250557,11 @@ loc_49F807:                             ; CODE XREF: sub_49F7B0+53↑j
                 jmp     short loc_49F825
 ; ---------------------------------------------------------------------------
 
-loc_49F81F:                             ; CODE XREF: sub_49F7B0+5F↑j
+loc_49F81F:                             ; CODE XREF: QGRoom_AddTrigger+5F↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
 
-loc_49F825:                             ; CODE XREF: sub_49F7B0+6D↑j
+loc_49F825:                             ; CODE XREF: QGRoom_AddTrigger+6D↑j
                 mov     [eax+0Ch], ecx
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -250564,7 +250569,7 @@ loc_49F825:                             ; CODE XREF: sub_49F7B0+6D↑j
                 add     esp, 10h
                 retn    14h
 ; } // starts at 49F7B0
-sub_49F7B0      endp
+QGRoom_AddTrigger endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -250583,7 +250588,7 @@ QGRoom_Update   proc near               ; CODE XREF: QG_DrawDebugInfo+89E↑p
 
 loc_49F84B:                             ; CODE XREF: QGRoom_Update+17↓j
                 mov     ecx, esi
-                call    sub_4CFCA0
+                call    QGTrigger_Update
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_49F84B
@@ -327022,8 +327027,9 @@ QGTimer_Start   endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; 0x3C bytes: position +0x10, radius +0x28, flat +0x30, function +0x34, inside +0x38
 
-sub_4CFBC0      proc near               ; CODE XREF: sub_49F7B0+4E↑p
+QGTrigger_ctor  proc near               ; CODE XREF: QGRoom_AddTrigger+4E↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -327062,7 +327068,7 @@ arg_10          = dword ptr  14h
                 mov     [eax+34h], ecx
                 pop     esi
                 retn    14h
-sub_4CFBC0      endp
+QGTrigger_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -327133,8 +327139,9 @@ sub_4CFC40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; per frame: function(trigger, 1) when the hero comes within the radius, (trigger, 0) when it leaves
 
-sub_4CFCA0      proc near               ; CODE XREF: QGRoom_Update+D↑p
+QGTrigger_Update proc near              ; CODE XREF: QGRoom_Update+D↑p
 
 var_18          = qword ptr -18h
 var_10          = qword ptr -10h
@@ -327174,7 +327181,7 @@ var_10          = qword ptr -10h
                 jmp     short loc_4CFD5A
 ; ---------------------------------------------------------------------------
 
-loc_4CFCFB:                             ; CODE XREF: sub_4CFCA0+19↑j
+loc_4CFCFB:                             ; CODE XREF: QGTrigger_Update+19↑j
                 lea     edx, [esi+10h]
                 lea     eax, [esp+1Ch+var_18]
                 push    edx
@@ -327212,12 +327219,12 @@ loc_4CFCFB:                             ; CODE XREF: sub_4CFCA0+19↑j
                 jmp     short loc_4CFD5A
 ; ---------------------------------------------------------------------------
 
-loc_4CFD58:                             ; CODE XREF: sub_4CFCA0+52↑j
-                                        ; sub_4CFCA0+AF↑j
+loc_4CFD58:                             ; CODE XREF: QGTrigger_Update+52↑j
+                                        ; QGTrigger_Update+AF↑j
                 xor     eax, eax
 
-loc_4CFD5A:                             ; CODE XREF: sub_4CFCA0+59↑j
-                                        ; sub_4CFCA0+B6↑j
+loc_4CFD5A:                             ; CODE XREF: QGTrigger_Update+59↑j
+                                        ; QGTrigger_Update+B6↑j
                 test    eax, eax
                 mov     eax, [esi+38h]
                 jz      short loc_4CFD7A
@@ -327233,7 +327240,7 @@ loc_4CFD5A:                             ; CODE XREF: sub_4CFCA0+59↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CFD7A:                             ; CODE XREF: sub_4CFCA0+BF↑j
+loc_4CFD7A:                             ; CODE XREF: QGTrigger_Update+BF↑j
                 test    eax, eax
                 jz      short loc_4CFD8E
                 push    0
@@ -327242,12 +327249,12 @@ loc_4CFD7A:                             ; CODE XREF: sub_4CFCA0+BF↑j
                 add     esp, 8
                 mov     dword ptr [esi+38h], 0
 
-loc_4CFD8E:                             ; CODE XREF: sub_4CFCA0+C3↑j
-                                        ; sub_4CFCA0+DC↑j
+loc_4CFD8E:                             ; CODE XREF: QGTrigger_Update+C3↑j
+                                        ; QGTrigger_Update+DC↑j
                 pop     esi
                 add     esp, 18h
                 retn
-sub_4CFCA0      endp
+QGTrigger_Update endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -392525,7 +392532,7 @@ SEH_41D0A0:                             ; DATA XREF: sub_41D0A0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_41D0A0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_41D160
+; START OF FUNCTION CHUNK FOR QGSys566540_AddEntry
 
 loc_4F6240:                             ; DATA XREF: .rdata:stru_5131A8↓o
 ; __unwind { // SEH_41D160              ; void *
@@ -392533,11 +392540,11 @@ loc_4F6240:                             ; DATA XREF: .rdata:stru_5131A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_41D160:                             ; DATA XREF: sub_41D160+2↑o
+SEH_41D160:                             ; DATA XREF: QGSys566540_AddEntry+2↑o
                 mov     eax, offset stru_513188
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F6240
-; END OF FUNCTION CHUNK FOR sub_41D160
+; END OF FUNCTION CHUNK FOR QGSys566540_AddEntry
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_41D750
@@ -393322,7 +393329,7 @@ SEH_424AD0:                             ; DATA XREF: sub_424AD0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_424AD0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_424BA0
+; START OF FUNCTION CHUNK FOR QGPlayer_WalkTo
 
 loc_4F67F0:                             ; DATA XREF: .rdata:stru_5137C0↓o
 ; __unwind { // SEH_424BA0              ; void *
@@ -393330,11 +393337,11 @@ loc_4F67F0:                             ; DATA XREF: .rdata:stru_5137C0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_424BA0:                             ; DATA XREF: sub_424BA0+2↑o
+SEH_424BA0:                             ; DATA XREF: QGPlayer_WalkTo+2↑o
                 mov     eax, offset stru_5137A0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F67F0
-; END OF FUNCTION CHUNK FOR sub_424BA0
+; END OF FUNCTION CHUNK FOR QGPlayer_WalkTo
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_424C40
@@ -393638,7 +393645,7 @@ SEH_42A5A0:                             ; DATA XREF: sub_42A5A0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_42A5A0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_42A720
+; START OF FUNCTION CHUNK FOR QGCharacter_PlaceAt
 
 loc_4F6A30:                             ; DATA XREF: .rdata:stru_513A50↓o
 ; __unwind { // SEH_42A720              ; void *
@@ -393646,11 +393653,11 @@ loc_4F6A30:                             ; DATA XREF: .rdata:stru_513A50↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_42A720:                             ; DATA XREF: sub_42A720+2↑o
+SEH_42A720:                             ; DATA XREF: QGCharacter_PlaceAt+2↑o
                 mov     eax, offset stru_513A30
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F6A30
-; END OF FUNCTION CHUNK FOR sub_42A720
+; END OF FUNCTION CHUNK FOR QGCharacter_PlaceAt
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_42A950
@@ -419211,7 +419218,7 @@ SEH_49F6A0:                             ; DATA XREF: sub_49F6A0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_49F6A0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_49F7B0
+; START OF FUNCTION CHUNK FOR QGRoom_AddTrigger
 
 unknown_libname_158:                    ; DATA XREF: .rdata:stru_51D6B8↓o
 ; __unwind { // SEH_49F7B0              ; Microsoft VisualC 2-14/net runtime
@@ -419222,11 +419229,11 @@ unknown_libname_158:                    ; DATA XREF: .rdata:stru_51D6B8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_49F7B0:                             ; DATA XREF: sub_49F7B0+2↑o
+SEH_49F7B0:                             ; DATA XREF: QGRoom_AddTrigger+2↑o
                 mov     eax, offset stru_51D698
                 jmp     ___CxxFrameHandler
 ; } // starts at 502280
-; END OF FUNCTION CHUNK FOR sub_49F7B0
+; END OF FUNCTION CHUNK FOR QGRoom_AddTrigger
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGRoom_Create
@@ -430316,7 +430323,8 @@ dbl_508328      dq 0.0005               ; DATA XREF: Monster_Number+210↑r
                                         ; Monster_Number+345↑r
 dbl_508330      dq 100.0                ; DATA XREF: Monster_Number+21A↑r
                                         ; Monster_Number+34D↑r
-off_508338      dd offset sub_41D160    ; DATA XREF: QGSys566540_ctor+21↑o
+off_508338      dd offset QGSys566540_AddEntry
+                                        ; DATA XREF: QGSys566540_ctor+21↑o
                                         ; sub_41D0A0+18↑o
                 dd offset sub_41D1D0
 byte_508340     db 60h                  ; DATA XREF: QGCharacter_SetAnimState+108↑r
@@ -430571,7 +430579,7 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset sub_421C30
                 dd offset sub_4AF280
@@ -430592,7 +430600,7 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset sub_424ED0
                 dd offset sub_424F30
                 dd offset sub_424F40
@@ -430648,7 +430656,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
@@ -430669,7 +430677,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset QGMonster_StartFight
                 dd offset QGMonster_StopFight
                 dd offset QGCharacter_TakeBlow
@@ -430702,7 +430710,7 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                                         ; sub_4257A0+67↑o ...
                 dd offset G2Node_Unlink
                 dd offset sub_42CA60
-                dd offset sub_42A720
+                dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
                 dd offset sub_429C00
@@ -430755,7 +430763,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
@@ -430776,7 +430784,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset QGMonster_StartFight
                 dd offset QGMonster_StopFight
                 dd offset sub_42E320
@@ -430810,7 +430818,7 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                                         ; QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)
                 dd offset G2Node_Unlink
                 dd offset sub_42E440
-                dd offset sub_42A720
+                dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
                 dd offset sub_429C00
@@ -430860,7 +430868,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset QGMonster_TickCommand
                 dd offset sub_4AF280
@@ -430881,7 +430889,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset QGMonster_StartFight
                 dd offset QGMonster_StopFight
                 dd offset QGCharacter_TakeBlow
@@ -430914,7 +430922,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                                         ; sub_42E940↑o
                 dd offset G2Node_Unlink
                 dd offset sub_42CA60
-                dd offset sub_42A720
+                dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
                 dd offset sub_429C00
@@ -433138,7 +433146,7 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_RunDialogPage
                 dd offset QGGame_v140_Fwd_sys_567394
                 dd offset QGGame_v144_NewObj
-                dd offset QGGame_v148_Impl
+                dd offset QGGame_HeroGestureSay
                 dd offset QGGame_v14C_NewQGPage
                 dd offset QGGame_v150_NewQGPage
                 dd offset QGGame_v154_NewQGPage
@@ -433801,7 +433809,7 @@ off_50E368      dd offset loc_49FC00    ; DATA XREF: QGPanorama_ctor+2C↑o
                 dd offset G2Node_Unlink
 off_50E370      dd offset sub_49F6A0    ; DATA XREF: QGRoom_ctor+44↑o
                                         ; QGRoom_dtor+1F↑o
-                dd offset sub_49F7B0
+                dd offset QGRoom_AddTrigger
 off_50E378      dd offset sub_49FCB0    ; DATA XREF: QGRoom_ctor+37↑o
                                         ; QGRoom_dtor+1BB↑o ...
 off_50E37C      dd offset loc_49FC70    ; DATA XREF: QGRoom_ctor+27↑o
@@ -434053,7 +434061,7 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset sub_421C30
                 dd offset sub_4AF280
@@ -434074,7 +434082,7 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset sub_424ED0
                 dd offset sub_424F30
                 dd offset sub_424F40
@@ -434132,7 +434140,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset sub_4B01F0
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset sub_421C30
                 dd offset sub_4AF280
@@ -434153,7 +434161,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset sub_4B0230
                 dd offset sub_4B02D0
                 dd offset sub_42D860
@@ -434211,7 +434219,7 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 dd offset QGCharacter_ForwardCommand
-                dd offset sub_424BA0
+                dd offset QGPlayer_WalkTo
                 dd offset sub_424AD0
                 dd offset sub_421C30
                 dd offset sub_4AF280
@@ -434232,7 +434240,7 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_424D30
                 dd offset sub_424CC0
                 dd offset sub_424DF0
-                dd offset sub_424E20
+                dd offset QGPlayer_PlaceAt
                 dd offset sub_424ED0
                 dd offset sub_424F30
                 dd offset sub_424F40
@@ -435176,7 +435184,7 @@ off_510AAC      dd offset loc_4CFE30    ; DATA XREF: QGTimer_ctor+20↑o
 off_510AB0      dd offset loc_4CFDC0    ; DATA XREF: sub_4CFAF0+3C↑o
                                         ; .text:004CFDC9↑o
                 dd offset G2Node_Unlink
-off_510AB8      dd offset loc_4CFC20    ; DATA XREF: sub_4CFBC0+12↑o
+off_510AB8      dd offset loc_4CFC20    ; DATA XREF: QGTrigger_ctor+12↑o
                 dd offset G2Node_Unlink
 off_510AC0      dd offset loc_4CFE60    ; DATA XREF: sub_4CFC40+3↑o
                                         ; .text:004CFE69↑o
@@ -436628,7 +436636,7 @@ stru_513160     FuncInfoV1 <19930520h, 1, offset stru_513180, 0, 0, 0, 0>
 stru_513180     UnwindMapEntry <-1, offset loc_4F6220>
                                         ; DATA XREF: .rdata:stru_513160↑o
 stru_513188     FuncInfoV1 <19930520h, 1, offset stru_5131A8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_41D160:SEH_41D160↑o
+                                        ; DATA XREF: QGSys566540_AddEntry:SEH_41D160↑o
                 align 8
 stru_5131A8     UnwindMapEntry <-1, offset loc_4F6240>
                                         ; DATA XREF: .rdata:stru_513188↑o
@@ -436824,7 +436832,7 @@ stru_513778     FuncInfoV1 <19930520h, 1, offset stru_513798, 0, 0, 0, 0>
 stru_513798     UnwindMapEntry <-1, offset loc_4F67D0>
                                         ; DATA XREF: .rdata:stru_513778↑o
 stru_5137A0     FuncInfoV1 <19930520h, 1, offset stru_5137C0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_424BA0:SEH_424BA0↑o
+                                        ; DATA XREF: QGPlayer_WalkTo:SEH_424BA0↑o
                 align 10h
 stru_5137C0     UnwindMapEntry <-1, offset loc_4F67F0>
                                         ; DATA XREF: .rdata:stru_5137A0↑o
@@ -436906,7 +436914,7 @@ stru_513A08     FuncInfoV1 <19930520h, 1, offset stru_513A28, 0, 0, 0, 0>
 stru_513A28     UnwindMapEntry <-1, offset loc_4F6A10>
                                         ; DATA XREF: .rdata:stru_513A08↑o
 stru_513A30     FuncInfoV1 <19930520h, 1, offset stru_513A50, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_42A720:SEH_42A720↑o
+                                        ; DATA XREF: QGCharacter_PlaceAt:SEH_42A720↑o
                 align 10h
 stru_513A50     UnwindMapEntry <-1, offset loc_4F6A30>
                                         ; DATA XREF: .rdata:stru_513A30↑o
@@ -442021,7 +442029,7 @@ stru_51D688     UnwindMapEntry <-1, offset loc_502260>
                                         ; DATA XREF: .rdata:stru_51D668↑o
                 UnwindMapEntry <0, offset loc_502268>
 stru_51D698     FuncInfoV1 <19930520h, 1, offset stru_51D6B8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_49F7B0:SEH_49F7B0↑o
+                                        ; DATA XREF: QGRoom_AddTrigger:SEH_49F7B0↑o
                 align 8
 stru_51D6B8     UnwindMapEntry <-1, offset unknown_libname_158>
                                         ; DATA XREF: .rdata:stru_51D698↑o
@@ -460992,7 +461000,7 @@ dbl_566568      dq ?                    ; DATA XREF: sub_41E8B0+14↑w
                                         ; QGPanorama_ctor+237↑r ...
 dbl_566570      dq ?                    ; DATA XREF: sub_41E820+C↑w
 ; double dbl_566578
-dbl_566578      dq ?                    ; DATA XREF: sub_41D160+39↑r
+dbl_566578      dq ?                    ; DATA XREF: QGSys566540_AddEntry+39↑r
                                         ; sub_41E680+10↑w ...
 dbl_566580      dq ?                    ; DATA XREF: sub_41E7A0+C↑w
                                         ; sub_441CA0+450↑r ...

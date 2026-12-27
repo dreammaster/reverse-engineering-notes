@@ -315,6 +315,18 @@ Whatever can be clicked has a flag (+0x68 of the clickable base, +0x78 of a `QGC
 through to the scenery: the market does so for Sarra, whose menu belongs to noun 79 of the panorama behind. A click on a model that is no
 character goes to the room's `OnEvent` with the object at message +8.
 
+## Triggers and gestures
+
+`QGRoom` +0x04 `(function, position, radius, flat)` puts a trigger on the room's list: each frame, `function(trigger, 1)` when the hero comes
+within the radius (flat: along the floor only), and `function(trigger, 0)` when the hero leaves (`QGTrigger_Update`). Rooms 560, 565 and 720
+make them.
+
+`QGGame` +0x148 `(tree, noun, verb, cond, function, argument)` is a small script of the engine's own: controls locked, the hero's gesture
+(animation 52), controls back, the line said, then the room's function. Rooms use it for what people say when spoken to.
+
+The `Set_cmd` slots of characters (+0x2C to +0x60, and +0xEC to +0xF4 on their second base) only post messages for other players
+(`QGNet_Post`), so nothing happens in a game of one.
+
 ## Props
 
 `QGGame` +0x10C `NewQGFreeModel(model, entry point, scale)` puts a 3-D model that is no character into the scene (a ferry, a lever): `scale` is a

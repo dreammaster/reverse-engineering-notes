@@ -517,6 +517,7 @@ void RoomEngine::leaveRoom() {
 	_sounds.clear();
 	_nodeCallbacks.clear();
 	_timers.clear();
+	_triggers.clear();
 	for (size_t i = 0; i < _dead.size(); i++)
 		engineFree(_dead[i].atoms);
 	_dead.clear();
@@ -575,6 +576,7 @@ void RoomEngine::update(uint32_t ms) {
 		heroTick(false);
 		_walkMs -= std::min<uint32_t>(_walkMs, 1000);
 	}
+	checkTriggers();
 	const double now = timeOfDay() + _world->timeScale * _options.clockSpeed * ms / 1000.0;
 	if (now >= 86400.0)
 		write32(_game + kGameDay, read32(_game + kGameDay) + 1);
@@ -624,6 +626,69 @@ void RoomEngine::update(uint32_t ms) {
 		if (!updateScript(running[i], ms))
 			deleteScript(running[i]);
 	}
+}
+
+/// QGRoom +0x4(function, position, radius as a double, flat): made by rooms whose floor does something where the hero steps.
+uint32_t RoomEngine::newTrigger(const uint32_t *a) {
+	if (!isCode(a[0]) || !a[1])
+		return 0;
+	Trigger t = Trigger();
+	t.fn = a[0];
+	for (int k = 0; k < 3; k++) {
+		const uint64_t bits = read32(a[1] + 8 * k) | (uint64_t)read32(a[1] + 8 * k + 4) << 32;
+		memcpy(&t.pos[k], &bits, sizeof(double));
+	}
+	const uint64_t bits = a[2] | (uint64_t)a[3] << 32;
+	memcpy(&t.radius, &bits, sizeof(double));
+	t.flat = a[4] != 0;
+	// the object the function is handed, laid out as the original's (position at +0x10, radius at +0x28, flag at +0x30, function at +0x34)
+	t.object = make(kVmNull, 0x40);
+	for (int k = 0; k < 6; k++)
+		write32(t.object + 0x10 + 4 * k, read32(a[1] + 4 * k));
+	write32(t.object + 0x28, a[2]);
+	write32(t.object + 0x2C, a[3]);
+	write32(t.object + 0x30, a[4]);
+	write32(t.object + 0x34, a[0]);
+	_triggers.push_back(t);
+	return t.object;
+}
+
+void RoomEngine::checkTriggers() {
+	if (_triggers.empty())
+		return;
+	double hero[3];
+	heroPosition(hero);
+	const uint32_t room = _room;
+	for (size_t i = 0; i < _triggers.size() && room == _room; i++) {
+		const Trigger t = _triggers[i];
+		const double dx = hero[0] - t.pos[0], dy = hero[1] - t.pos[1], dz = t.flat ? 0 : hero[2] - t.pos[2];
+		const bool inside = dx * dx + dy * dy + dz * dz <= t.radius * t.radius;
+		if (inside == t.inside)
+			continue;
+		_triggers[i].inside = inside;
+		write32(t.object + 0x38, inside);
+		call(t.fn, 0, 2, t.object, inside ? 1 : 0);
+	}
+}
+
+/* QGGame +0x148(tree, noun, verb, condition, function, argument): the hero makes a gesture (animation 52), the line is said, and the room's
+   function is called. It is a script of the original's own, built with the calls rooms build theirs with. */
+void RoomEngine::heroGesture(const uint32_t *a) {
+	const uint32_t s = newScript(kVmScript, 4), relative = 0xC0000000u;
+	bool known;
+	const uint32_t lock[] = {0, 0}, gesture[] = {relative, 500, _player + kObjSecondary, 0x34, 0}, unlock[] = {relative, 0, 1};
+	helperAtom(s, 0xD0, lock, 2, &known);
+	helperAtom(s, 0x40, gesture, 5, &known);
+	helperAtom(s, 0xD4, unlock, 3, &known);
+	if (a[0] && (a[1] & 0xFFFF)) {
+		const uint32_t say[] = {relative, 250, a[0], a[1], a[2], a[3], 0, 0xFFFFFFFFu, 0};
+		helperAtom(s, 0xF4, say, 9, &known);
+	}
+	if (isCode(a[4])) {
+		const NodeCallback c = {a[4], a[5]};
+		_nodeCallbacks[s] = c;
+	}
+	scriptCall(0x08, s, a, 0);
 }
 
 void RoomEngine::filmEnded() {
@@ -1816,11 +1881,19 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		break;
 	case kVmHero:
 		return heroCall(slot, offset, a);
+	case kVmRoom:
+		if (offset == 0x04)
+			return newTrigger(a);
+		break;
 	case kVmPlayerSub:
 		if (characterQuery(offset, self, a))
 			return 0;
 		if (offset == 0xD8)
 			return _hero;
+		if (offset == 0x48 || offset == 0x9C) {   // walk to an entry point, or be put there
+			moveTo(self, (int)a[0]);
+			return 0;
+		}
 		if (offset == 0xE4 || offset == 0xEC || offset == 0xF0 || offset == 0xF4)
 			return ignore(cls, slot, 0);
 		break;
@@ -2207,6 +2280,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		for (size_t k = 0; k < _people.size(); k++)
 			if (_people[k].item && _people[k].item == (int)a[0] && !_people[k].hidden)
 				return _people[k].obj;
+		return 0;
+	case 0x148:   // the hero's gesture, a line and the room's function
+		heroGesture(a);
 		return 0;
 	case 0x1F8:   // show a close-up page(number, picture, the hero's gesture)
 		if ((int32_t)a[0] > 0)
