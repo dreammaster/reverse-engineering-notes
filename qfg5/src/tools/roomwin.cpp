@@ -859,6 +859,41 @@ struct Viewer {
 		return ok;
 	}
 
+	/// Cast a spell at what is at (x, y): a foe is fought with it, anything else is for the room.
+	bool castAt(int spell, int x, int y) {
+		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
+			return false;
+		const int person = personAt(x, y);
+		if (combat::isSelfSpell(spell) || combat::isAreaSpell(spell))
+			return cast(spell, -1);
+		if (person >= 0 && people[person].index == kHeroPerson)
+			return false;
+		if (person >= 0 && engine->heroCast(spell, people[person].index)) {
+			held = 0;
+			captionEnd = 0;
+			sync();
+			return true;
+		}
+		const bool ok = engine->heroCastAt(spell, person >= 0 ? 0 : nounAt(x, y), person >= 0 ? (int)people[person].index : -1);
+		if (ok) {
+			held = 0;
+			captionEnd = 0;
+		}
+		sync();
+		return ok;
+	}
+
+	/// The K key: the ready spell at the foe in view, or at what the pointer is on.
+	bool castReady(int x, int y) {
+		if (!spellChosen)
+			return false;
+		if (combat::isSelfSpell(spellChosen) || combat::isAreaSpell(spellChosen))
+			return cast(spellChosen, -1);
+		if (!combat::isUtilitySpell(spellChosen) && personAt(x, y) < 0 && cast(spellChosen, -1))
+			return true;
+		return castAt(spellChosen, x, y);
+	}
+
 	/// Throw a dagger or spear at that person or whoever is in view (-1).
 	bool throwAt(int person) {
 		if (onMap || !engine->inRoom() || engine->locked() || menuOpen())
@@ -1291,7 +1326,13 @@ struct Viewer {
 		const int person = personAt(x, y);
 		const int noun = nounAt(x, y);
 		captionEnd = 0;
-		if (person >= 0) {
+		if (combat::spellData(item) && engine->spellLevel(item)) {   // a spell taken from the pack is cast, not used
+			if (!castAt(item, x, y)) {
+				message = "nothing comes of " + engine->itemName(item) + " there";
+				messageEnd = clock + 2500;
+			}
+			held = 0;
+		} else if (person >= 0) {
 			engine->useItemOn(people[person].index, item);
 		} else if (noun > 0) {
 			if (!engine->inRoom() || !engine->useItem(item, noun)) {
@@ -1831,19 +1872,37 @@ bool runScript(Viewer &v, const std::string &script) {
 				{"dragonfire", combat::kDragonFire}, {"firstaid", combat::kFirstAid}, {"shrink", combat::kShrink},
 				{"heal", combat::kHeal}, {"shield", combat::kHonorShield}, {"ward", combat::kMagicWard},
 				{"undead", combat::kDestroyUndead}, {"peace", combat::kPeace}, {"strength", combat::kHolyStrength},
-				{"awe", combat::kAwe}
+				{"awe", combat::kAwe}, {"open", combat::kOpen}, {"fetch", combat::kFetch}, {"trigger", combat::kTrigger},
+				{"glide", combat::kGlide}, {"detect", combat::kDetectMagic}, {"levitate", combat::kLevitate},
+				{"lights", combat::kJugglingLights}, {"staff", combat::kSummonStaff}
 			};
 			int spell = 0;
 			for (const auto &n : kNames)
 				if (!strcmp(file, n.name))
 					spell = n.spell;
 			x = -1;
-			sscanf(cmd.c_str(), "%*s %*s %d", &x);
-			printf("cast %s: %s\n", file, spell && v.cast(spell, x >= 0 && x < (int)v.people.size() ? x : -1) ? "casting" : "not possible");
+			y = -1;
+			if (sscanf(cmd.c_str(), "%*s %*s %d %d", &x, &y) == 2)   // at a point of the screen
+				printf("cast %s: %s\n", file, spell && v.castAt(spell, x, y) ? "casting" : "not possible");
+			else
+				printf("cast %s: %s\n", file, spell && v.cast(spell, x >= 0 && x < (int)v.people.size() ? x : -1) ? "casting" : "not possible");
 		} else if (!strcmp(word, "throw")) {
 			x = -1;
 			sscanf(cmd.c_str(), "%*s %d", &x);
 			printf("throw: %s\n", v.throwAt(x >= 0 && x < (int)v.people.size() ? x : -1) ? "thrown" : "not possible");
+		} else if (!strcmp(word, "nouns")) {   // a point of each thing in view
+			std::map<int, std::pair<int, int> > seen;
+			std::map<int, int> count;
+			for (int py = 8; py < kHeight; py += 16)
+				for (int px = 8; px < kWidth; px += 16) {
+					const int noun = v.nounAt(px, py);
+					if (noun > 0 && !count[noun]++)
+						seen[noun] = std::make_pair(px, py);
+				}
+			printf("nouns:");
+			for (const auto &n : seen)
+				printf(" %d at %d %d,", n.first, n.second.first, n.second.second);
+			printf("\n");
 		} else if (!strcmp(word, "spells")) {
 			printf("spells:");
 			for (int spell : v.engine->knownSpells())
@@ -2134,7 +2193,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			v.nextSpell();
 			redraw(hwnd);
 		} else if (wparam == 'K') {
-			if (v.cast(v.spellChosen, -1))
+			POINT p;
+			GetCursorPos(&p);
+			ScreenToClient(hwnd, &p);
+			if (v.castReady(p.x, p.y))
 				redraw(hwnd);
 		} else if (wparam == 'Y') {
 			if (v.throwAt(-1))

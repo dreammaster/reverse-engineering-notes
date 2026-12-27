@@ -460,6 +460,8 @@ void RoomEngine::leaveRoom() {
 	_heroUntilMs = _heroTarget = _heroLingerMs = 0;
 	_heroSpell = 0;
 	_heroSpellCost = _heroThrown = 0;
+	_spellNoun = 0;
+	_spellPerson = 0;
 	_heroCharge = _augment = 0;
 	_effectTickMs = 0;
 	_unknownObjects.clear();

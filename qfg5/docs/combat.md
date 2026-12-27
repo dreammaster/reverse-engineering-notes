@@ -101,8 +101,10 @@ abilities. `sub_44DA50` carries a cast out, `sub_4CB860` hands the spell to one 
 | Reversal, Aura | send bolts back; keep the undead from draining |
 | Holy Strength | adds half the stamina to Strength |
 
-Not ported: the spells with no part in fighting (Open, Fetch, Trigger, Glide, Detect Magic, Levitate, Juggling Lights, Summon Staff,
-RIP, Sense Aura) beyond what rooms do with them.
+Open, Fetch, Trigger, Glide, Detect Magic, Levitate, Juggling Lights and Summon Staff do nothing by themselves. They are aimed at a thing, and
+when the casting is done the room hears of it as it hears of a key item used there (the spell's item: verb = its name's number, event 15), so the
+room's code or its lines say what comes of it. A fighting spell aimed at something that is no foe does the same. What the original does beyond
+that (Levitate on the hero, the lights of Juggling Lights) is not ported.
 
 In the port a mage knows the spells the original gives a new one; any spell item carried counts as learned (?).
 

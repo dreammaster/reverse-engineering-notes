@@ -144,6 +144,11 @@ bool isAreaSpell(int spell) {
 	       spell == kPeace || spell == kAwe || spell == kBoom;
 }
 
+bool isUtilitySpell(int spell) {
+	return spell == kOpen || spell == kFetch || spell == kTrigger || spell == kGlide || spell == kDetectMagic || spell == kLevitate ||
+	       spell == kJugglingLights || spell == kSummonStaff;
+}
+
 bool isSelfSpell(int spell) {
 	switch (spell) {
 	case kHide:

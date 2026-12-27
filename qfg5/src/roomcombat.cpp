@@ -38,7 +38,9 @@ const int kCombatSpells[] = {
 	combat::kForceBolt, combat::kFlameDart, combat::kFrostBite, combat::kLightningBall, combat::kDazzle, combat::kCalm, combat::kHide,
 	combat::kReversal, combat::kProtection, combat::kResistance, combat::kAura, combat::kZap, combat::kWhirlwind, combat::kAugment,
 	combat::kBoom, combat::kFascination, combat::kThermonuclear, combat::kDragonFire, combat::kFirstAid, combat::kShrink,
-	combat::kHeal, combat::kHonorShield, combat::kMagicWard, combat::kDestroyUndead, combat::kPeace, combat::kHolyStrength, combat::kAwe
+	combat::kHeal, combat::kHonorShield, combat::kMagicWard, combat::kDestroyUndead, combat::kPeace, combat::kHolyStrength, combat::kAwe,
+	combat::kOpen, combat::kFetch, combat::kTrigger, combat::kGlide, combat::kDetectMagic, combat::kLevitate, combat::kJugglingLights,
+	combat::kSummonStaff
 };
 const uint32_t kHeroModels[3] = {10, 20, 25};   // fighter (and paladin), mage, thief: monsters 1 to 3 are the same figures
 
@@ -341,9 +343,56 @@ std::vector<int> RoomEngine::knownSpells() const {
 	return known;
 }
 
-bool RoomEngine::heroCast(int spell, size_t index) {
-	if (!_room || heroDead() || heroBusy() || !spellLevel(spell))
+bool RoomEngine::heroCastAt(int spell, int noun, int index) {
+	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || combat::ability(spell) || combat::isSelfSpell(spell) ||
+	        combat::isAreaSpell(spell))
 		return false;
+	const bool person = index >= 0 && index < (int)_people.size();
+	const int cost = combat::spellData(spell)->cost;
+	if ((!person && noun <= 0) || _mana < cost)
+		return false;
+	_effects.erase(combat::kHide);
+	showHero();
+	_heroSpell = spell;
+	_heroSpellCost = cost;
+	_spellNoun = person ? 0 : noun;
+	_spellPerson = person ? _people[index].obj : 0;
+	useMana(cost);
+	double hero[3], at[3], yaw;
+	heroPosition(hero);
+	if (person && _world->actorPlace(_people[index].actor, at, &yaw))
+		_world->placeActor(_heroActor, hero, facing(hero, at));
+	if (!act(_heroActor, kStateCast, 0, &_heroAction, &_heroUntilMs))
+		spellArrives(spell);
+	return true;
+}
+
+/// The spell has reached the thing it was cast at: to the room it is the spell's item used there.
+void RoomEngine::spellArrives(int spell) {
+	const int noun = _spellNoun;
+	const uint32_t person = _spellPerson;
+	_heroSpell = _spellNoun = 0;
+	_spellPerson = 0;
+	for (size_t i = 0; person && i < _people.size(); i++)
+		if (_people[i].obj == person) {
+			if (!useItemOn(i, spell) && spell == combat::kFetch && _people[i].item)
+				clickPerson(i, 13);       // fetched is taken (the port's reading)
+			return;
+		}
+	if (noun <= 0 || useItem(spell, noun))
+		return;
+	// the room leaves it to the words
+	const int number = contextTree();
+	const QgmTree *t = number ? _client->tree(number) : 0;
+	if (t)
+		sayLine(number, noun, qgmFind(*t, noun, itemVerb(spell), 0, 1) ? itemVerb(spell) : 0xB5, 0, later(0));
+}
+
+bool RoomEngine::heroCast(int spell, size_t index) {
+	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || combat::isUtilitySpell(spell))
+		return false;
+	_spellNoun = 0;
+	_spellPerson = 0;
 	const bool able = combat::ability(spell) != 0;
 	const int cost = able ? combat::abilityCost(spell, _stamina, maxStat(kStatHealth) - _health, _stats.value[kStatHonor]) :
 	                 combat::spellData(spell)->cost;
@@ -385,6 +434,10 @@ void RoomEngine::releaseSpell() {
 	_heroSpell = 0;
 	if (!spell)
 		return;
+	if (_spellNoun || _spellPerson) {
+		spellArrives(spell);
+		return;
+	}
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};

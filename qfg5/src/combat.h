@@ -14,7 +14,9 @@ enum {
 	kDefaultDifficulty = 35,       ///< QGGame+0x100, percent: the preferences' default (QGPrefs_SetDefaults)
 	kNoRoll = 10000,               ///< an attack roll that defence does not reduce
 	kBareWeapon = 0x18BB4,         ///< what a monster without a weapon hits with
-	// spells (the names are the game's own item names)
+	// spells (the names are the game's own item names): first those with no part in fighting
+	kOpen = 0x18C7C, kFetch = 0x18C7D, kTrigger = 0x18C7E, kGlide = 0x18C86, kDetectMagic = 0x18C87, kLevitate = 0x18C88,
+	kJugglingLights = 0x18C8D, kSummonStaff = 0x18C8E,
 	kForceBolt = 0x18C7F, kFlameDart = 0x18C80, kFrostBite = 0x18C81, kLightningBall = 0x18C82, kDazzle = 0x18C83, kCalm = 0x18C84,
 	kHide = 0x18C85, kReversal = 0x18C89, kProtection = 0x18C8A, kResistance = 0x18C8B, kAura = 0x18C8C, kZap = 0x18C8F,
 	kWhirlwind = 0x18C90, kAugment = 0x18C91, kBoom = 0x18C93, kFascination = 0x18C94, kThermonuclear = 0x18C95, kDragonFire = 0x18C96,
@@ -114,6 +116,8 @@ Blow spellBlow(int spell, int value);
 bool isAreaSpell(int spell);
 /// Spells cast on the caster himself.
 bool isSelfSpell(int spell);
+/// A spell that does nothing by itself: it is for the room to say what comes of casting it at something.
+bool isUtilitySpell(int spell);
 /// What a creature's immunities leave of a spell's blow.
 int resistSpell(int model, const Blow &blow);
 /// Resistance works against these.

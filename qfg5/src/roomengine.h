@@ -165,12 +165,15 @@ public:
 	/// Raise the guard, or step aside.
 	bool heroGuard();
 	bool heroDodge(bool left);
-	/// The level the hero knows a combat spell at (a mage, or one the pack holds), 1 for a paladin's ability, 0 not at all.
+	/// The level the hero knows a spell at (a mage, or one the pack holds), 1 for a paladin's ability, 0 not at all.
 	int spellLevel(int spell) const;
 	std::vector<int> knownSpells() const;
 	/// Cast a spell or use an ability. `index` matters only for those aimed at one of the people(). False without the knowledge, the mana
 	/// or stamina, or a target.
 	bool heroCast(int spell, size_t index);
+	/// Cast a spell at a thing of the room: the noun `noun`, or (person >= 0) people()[person]. The room hears of it when the casting is
+	/// done, as it hears of a key item used on the thing. False without the knowledge or the mana, or for a spell that is not aimed.
+	bool heroCastAt(int spell, int noun, int person);
 	/// Throw a dagger or spear at people()[index].
 	bool heroThrow(size_t index);
 	/// Is a spell's (or potion's) effect on the hero?
@@ -470,6 +473,9 @@ private:
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
 	int _heroSpell;                              ///< the spell the hero is casting
 	int _heroSpellCost;                          ///< what the ability being used took
+	int _spellNoun = 0;                          ///< the thing of the room the spell is aimed at
+	uint32_t _spellPerson = 0;                   ///< or the person or lying item, by its object
+	void spellArrives(int spell);
 	int _heroThrown;                             ///< the item in the air
 	int _poison, _poisonDose;                    ///< what is still to come out of the poison, and how much at a time
 	uint32_t _heroTickMs;
