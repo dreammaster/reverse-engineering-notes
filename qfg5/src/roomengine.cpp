@@ -1740,8 +1740,13 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 		removeObject(self);
 		return 0;
 	}
-	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point
+	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point, or its back turned to that heading
 		moveTo(self, (int)a[1]);
+		NavPoint pos;
+		double heading = 0;
+		int region;
+		if (a[2] && _world->nav().getEntryPoint((int)a[1], &pos, &heading, &region))
+			turnTo(self, heading + 3.14159265358979323846);
 		return 0;
 	}
 	if (cls == kVmCharSub && characterQuery(offset, self, a))
@@ -2016,6 +2021,11 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		write32(o + 0x40, vtable(kVmNodeSub));
 		return o;
 	}
+	case 0x104:   // FindSceneItem(item): one lying in the room, if there is one
+		for (size_t k = 0; k < _people.size(); k++)
+			if (_people[k].item && _people[k].item == (int)a[0] && !_people[k].hidden)
+				return _people[k].obj;
+		return 0;
 	default:
 		return ignore(kVmGame, offset / 4, 0);
 	}
