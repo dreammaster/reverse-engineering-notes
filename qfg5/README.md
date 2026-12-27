@@ -54,7 +54,7 @@ A Paladin is played by importing a character of Quest for Glory IV (the game's `
 original and what does not.
 
 Optional changes to the game, such as skill costs, unlimited health or the Mystic Magnet's destination, go in `qfg5-options.ini`: see
-[docs/options.md](docs/options.md).
+[docs/options.md](docs/options.md). What is still missing is listed in [docs/todo.md](docs/todo.md).
 
 ## Walk around the views
 

@@ -178,8 +178,7 @@ scene. Saved games keep the choice (save version 6).
 
 ## Choices the port makes (?)
 
-* The difficulty is 35, the default of the game's preferences (config +0xC0, read from WDATA\QFG5.PRF when there is one; the port has
-  no setting for it yet).
+* The difficulty starts at 35, the default of the game's preferences (config +0xC0); the control panel changes it.
 * Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room calms them.
 * The hero is drawn only during a fight, and walks only to reach a foe.
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.
