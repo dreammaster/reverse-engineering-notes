@@ -1698,6 +1698,13 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmModel:
 		if (offset == 0x18)   // a pointer into the model's data
 			return make(kVmNull, 0x400);
+		if (offset == 0x04 || offset == 0x08) {   // stop and start drawing the body it belongs to
+			for (size_t i = 0; i < _people.size(); i++)
+				if (read32(_people[i].obj + kObjModel) == self) {
+					_people[i].hidden = offset == 0x04;
+					return 0;
+				}
+		}
 		break;
 	case kVmStandIn:
 		if (offset == 0xD8)
