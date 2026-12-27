@@ -1997,6 +1997,10 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 			turnTo(self, heading + 3.14159265358979323846);
 		return 0;
 	}
+	if (cls == kVmChar && p && (offset == 0x50 || offset == 0x54)) {   // forget its post; keep a post(place)
+		p->posted = offset == 0x54 && a[0];
+		return 0;
+	}
 	if (cls == kVmChar && p && offset == 0x58) {   // add a place to its patrol(entry, ms to wait first)
 		p->route.push_back(std::make_pair((int)a[0], a[1]));
 		return 0;

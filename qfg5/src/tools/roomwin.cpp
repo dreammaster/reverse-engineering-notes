@@ -21,7 +21,7 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "pack",
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "wear id" (take that one up), "pack",
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
 // run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
@@ -2018,6 +2018,8 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "money") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
 			v.engine->inventory().add(Inventory::kDrachmas, x);
 			printf("money: %d drachmas\n", v.engine->inventory().money());
+		} else if (!strcmp(word, "wear") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
+			printf("wear: item %X %s\n", x, v.engine->wear(x) ? "readied" : "not carried");
 		} else if (!strcmp(word, "give") && sscanf(cmd.c_str(), "%*s %x", (unsigned *)&x) == 1) {
 			v.engine->inventory().add(x, 1);
 			printf("give: item %X\n", x);

@@ -35,6 +35,11 @@ const double kPi = 3.14159265358979323846;
 const double kCloseRange = 6.0, kShotRange = 50.0, kFacingArc = 3 * kPi / 8;
 const double kGiveUpRange = 150.0;   // further off than this a creature that keeps its distance does nothing
 const uint32_t kWalkLimitMs = 10000; // ours: a walk that gets nowhere is given up
+// a guard: how far it sees and to either side, how near it takes a weapon amiss and how far round, how far it turns to follow the hero
+const double kSightRange = 50.0, kSightArc = 1.0, kWarnRange = 8.0, kWarnArc = 1.178, kWatchRange = 20.0, kWatchSlack = 0.589;
+// an area attacker's four attacks, by the way each goes from the way it faces, and how wide each is to either side
+const double kAttackCentres[4] = {-kPi / 8, kPi / 8, 2.35, -2.35}, kAttackArc = kPi / 3;
+const int kWarningTree = 160, kWarningNoun = 175, kWarningVerb = 8, kWarningCond = 110;   // the guard's line
 // how far a thrown weapon carries, how close Boom and the whirlwind take people, and how close the undead must be to drain
 const double kThrowRange = 40.0, kBoomRange = 20.0, kWhirlwindRange = 10.0, kDrainRange = 15.0;
 // what can be thrown, the first carried goes first
@@ -795,6 +800,15 @@ void RoomEngine::useMagnet() {
 
 /* The monsters' decisions (QGMonster_ThinkFight, 0x42C1A0) and how their commands run (QGMonster_TickCommand). */
 void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) {
+	const int kind = combat::monsterKind(f.model);
+	// A guard with no post to keep does not strike back (sub_42B580).
+	if (kind == combat::kGuardian) {
+		const RoomPerson *p = personAt(f.obj);
+		if (!p || !p->posted) {
+			_world->stopActor(f.actor);
+			return;
+		}
+	}
 	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
 	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
 	const combat::Random rnd = [this](uint32_t n) {
@@ -804,6 +818,16 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	const double towards = facing(pos, hero), off = remainder(towards - yaw, 2 * kPi);   // how far round it has to turn
 	const bool inReach = f.canAttack && gap <= f.reach(), due = _clock >= f.nextAttackMs;
 	const bool shoots = magic || f.monster.thrown;
+	// an area attacker lashes out at whatever side the hero is on, without turning to it
+	if (kind == combat::kAreaCaster && due && f.canAttack) {
+		const int block = attackReaching(f, hero, pos, yaw);
+		if (block >= 0) {
+			_world->stopActor(f.actor);
+			attack(f, block);
+			f.nextAttackMs = _clock + combat::jitterTime(f.monster.attackSpec, rnd);
+			return;
+		}
+	}
 	const auto stand = [&]() {                   // where it is, facing the hero
 		_world->stopActor(f.actor);
 		_world->placeActor(f.actor, pos, towards);
@@ -824,7 +848,6 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 		return;
 	}
 
-	const int kind = combat::monsterKind(f.model);
 	if ((kind == combat::kHighHitAndRun || kind == combat::kLowHitAndRun) && f.canAttack) {
 		thinkHitAndRun(f, hero, pos, yaw);
 		return;
@@ -901,12 +924,70 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	f.movedMs = _clock;
 }
 
-void RoomEngine::attack(Foe &f) {
+void RoomEngine::attack(Foe &f, int block) {
 	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
 	const int blocks = blocksOf(_world->actors()[f.actor - 1], kStateAttack);
 	const int attacks = data.attacks > 0 ? std::min(data.attacks, blocks) : blocks;
-	act(f.actor, kStateAttack, (int)random(attacks), &f.action, &f.actionUntilMs);
+	f.strikeBlock = block >= 0 && block < blocks ? block : (int)random(attacks);
+	act(f.actor, kStateAttack, f.strikeBlock, &f.action, &f.actionUntilMs);
 	f.lastAttackMs = _clock;
+}
+
+/* sub_42B580, kind 6: it counts its enemies in front to either side and behind to either side, and attacks where most are. */
+int RoomEngine::attackReaching(const Foe &f, const double hero[3], const double pos[3], double yaw) const {
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const double d = along(pos, hero), rel = remainder(facing(pos, hero) - yaw, 2 * kPi);
+	const double radii = f.radius() + kHeroRadius;
+	// with only the hero to count, the first sector that holds it is the fullest
+	if (fabs(rel) <= kPi / 2) {
+		if (fabs(rel) >= kPi / 4 || d >= radii + data.reach)
+			return -1;
+		return rel < kPi / 8 ? 0 : 1;
+	}
+	if (d >= radii + data.back)
+		return -1;
+	return rel > 0 || rel < kAttackCentres[3] ? 2 : 3;
+}
+
+bool RoomEngine::attackCatches(const Foe &f, const double hero[3], const double pos[3], double yaw) const {
+	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	const double centre = kAttackCentres[f.strikeBlock % 4];
+	const double reach = fabs(centre) > kPi / 2 ? data.back : data.reach;
+	return along(pos, hero) - f.radius() - kHeroRadius <= reach + kReachSlack &&
+	       fabs(remainder(facing(pos, hero) - yaw - centre, 2 * kPi)) <= kAttackArc;
+}
+
+bool RoomEngine::armed() const {
+	// ASSUMPTION: the hero's weapon is out once the player has taken one up from the pack
+	return _worn[0] && equipped(2) == _worn[0];
+}
+
+/* sub_42B580, kind 3 with nothing to fight: it raises its guard at a drawn weapon, and otherwise turns to keep the hero in view. */
+void RoomEngine::watch(Foe &f, const double hero[3], const double pos[3], double yaw) {
+	const double gap = along(pos, hero) - f.radius() - kHeroRadius;
+	const double towards = facing(pos, hero), off = fabs(remainder(towards - yaw, 2 * kPi));
+	if (gap >= kSightRange)
+		f.aware = false;
+	else if (off < kSightArc)
+		f.aware = true;
+	const bool warns = f.aware && gap < kWarnRange && off < kWarnArc && armed();
+	if (f.action == kStateGuard) {
+		if (warns)
+			f.actionUntilMs = _clock + kActionTimeoutMs;    // it stays up
+		else
+			act(f.actor, kStateUnguard, 0, &f.action, &f.actionUntilMs);
+		return;
+	}
+	if (f.action || !f.aware)
+		return;
+	if (warns) {
+		if (act(f.actor, kStateGuard, 0, &f.action, &f.actionUntilMs)) {
+			newMessageTree(kWarningTree);   // it may not have been asked for yet
+			sayLine(kWarningTree, kWarningNoun, kWarningVerb, kWarningCond, later(0));
+		}
+	} else if (gap < kWatchRange && off > kWatchSlack) {
+		_world->placeActor(f.actor, pos, towards);
+	}
 }
 
 bool RoomEngine::walkFoe(Foe &f, const double pos[3], const double to[3], double speed) {
@@ -1286,7 +1367,8 @@ void RoomEngine::updateCombat() {
 				combatMessage(f, "you step out of the way of %s", 0, 0);
 			else if (shot)
 				strikeHero(f, s.second, combat::kMissile, f.monster.thrown);
-			else if (along(pos, hero) - f.radius() - kHeroRadius <= f.reach() + kReachSlack)
+			else if (combat::monsterKind(f.model) == combat::kAreaCaster ? attackCatches(f, hero, pos, yaw) :
+			         along(pos, hero) - f.radius() - kHeroRadius <= f.reach() + kReachSlack)
 				strikeHero(f, s.second, combat::kStrike, f.monster.weapon);
 		}
 	}
@@ -1310,6 +1392,11 @@ void RoomEngine::updateCombat() {
 		const bool struck = f.action && f.action != kStateGuard && f.action != kStateUnguard;   // flinching, or stepping aside
 		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || hidden || !carryOn(f, hero, pos, yaw)))
 			endCommand(f);
+		if (!f.fighting && !held && !locked() && !menuOpen() && !hidden && combat::monsterKind(f.model) == combat::kGuardian && !heroDead()) {
+			const RoomPerson *p = personAt(f.obj);
+			if (p && p->route.empty())
+				watch(f, hero, pos, yaw);
+		}
 		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || hidden)
 			continue;
 		if (held) {

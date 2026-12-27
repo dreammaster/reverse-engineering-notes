@@ -61,8 +61,8 @@ When a monster is free, `QGMonster_Decide` (0x42B580) chooses by its kind (+0x2E
 | 4 | 30 and up, apart from those below | trades blows: `QGMonster_ThinkFight` (0x42C1A0) |
 | 7 | 81, 82 | hit and run, keeping 15 to 19 ft off |
 | 8 | 95, 96 (the bats of room 730), 114 | hit and run, keeping 10 to 14 ft off |
-| 3 | 69 | stands guard (not ported: fights as kind 4) |
-| 6 | 100 | picks its attack by where the enemies stand (not ported: fights as kind 4) |
+| 3 | 69 | stands guard |
+| 6 | 100 (the dragon) | picks its attack by where its enemies stand |
 
 Kind 4, ported (`RoomEngine::think` / `carryOn`):
 
@@ -92,7 +92,31 @@ A pass turns into a retreat at 7 ft. A retreat veers off to one side of the hero
 farthest away, goes half as fast again, and stops at keep - 2 ft or after 2.5 s + keep / 10 s. Casters among them (81, 114) still cast from range, and
 break off an approach to do so (?). The original turns these creatures at a limited rate, so their paths curve; the port steers them straight.
 
-Not ported: the guard's and the area attacker's own decisions (kinds 3 and 6), and the original's watch for what flies at a monster (every 200 ms in
+**Guard** (kind 3; `watch`). It never strikes back unless the room has given it a post (`QGCharacter` +0x54). With nothing to fight and no round to walk,
+once it has seen the hero (within 50 ft and a radian of where it faces, `Monster_Detect`, 0x42CAC0):
+
+* a drawn weapon within 8 ft and 67.5 degrees: it raises its guard, and the line "the guard sees your drawn weapon" (tree 160, 175/8/110) is said;
+* otherwise a raised guard is lowered;
+* otherwise within 20 ft and more than 34 degrees off, it turns to face the hero.
+
+The port takes the weapon as drawn once the player has taken one up from the pack (?). No room stands a guard within 8 ft of where the hero is put, so the
+warning was only seen with that range widened.
+
+**Area attacker** (kind 6; `attackReaching` / `attackCatches`). When its attack is due it looks where its enemies are, without turning, and uses the attack
+for the fullest quarter; with none in a quarter it fights as kind 4. Each attack catches what lies within 60 degrees of its own direction
+(`sub_424600`), those to the rear reaching twice as far (10 ft, the class record's +0x18).
+
+| attack | way, from where it faces | counts an enemy |
+|---|---|---|
+| 0 | -22.5 degrees | within 45 degrees, below 22.5 |
+| 1 | +22.5 degrees | within 45 degrees, above -22.5 |
+| 2 | +135 degrees | behind: above 0 or below -135 |
+| 3 | -135 degrees | behind: below 0 or above 135 |
+
+The port has only the hero to count, not the others who fight it.
+
+Not ported: the dragon's taking to the air and landing (states 4, 8 and 13 at +0x5EC, run by `QGMonster_IdleTick`) and its choice of target for its
+breath; the return to a post and the attack on whoever comes near it; and the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
 their circling share (?), as it is thrown.
 

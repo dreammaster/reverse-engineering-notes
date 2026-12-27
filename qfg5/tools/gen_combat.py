@@ -89,15 +89,15 @@ def main():
     out.append("};")
 
     classes = max(pe.rd(CLASS_OF, OBJECTS)) + 1
-    out.append("// radius, reach, run speed and walk speed (feet per ms), attacks, extra attacks on guard, hit variants, fights with skill")
+    out.append("// radius, reach, run speed and walk speed (feet per ms), attacks, extra attacks on guard, hit variants, fights with skill, reach behind")
     out.append("static const ClassData kCombatClasses[%d] = {" % classes)
     for c in range(classes):
         p = u32(CLASS_RECORDS + 4 * c) if c else 0
         if not 0x500000 <= p < 0x600000:
-            out.append("\t{0, 0, 0, 0, 0, 0, 0, 0},")
+            out.append("\t{0, 0, 0, 0, 0, 0, 0, 0, 0},")
             continue
-        out.append("\t{%g, %g, %g, %g, %d, %d, %d, %d}," % (dbl(p + 8), dbl(p + 0x10), dbl(p + 0x20), dbl(p + 0x28), u32(p + 0x78), u32(p + 0x7C),
-                                                    u32(p + 0x84), 1 if u32(p + 0x88) else 0))
+        out.append("\t{%g, %g, %g, %g, %d, %d, %d, %d, %g}," % (dbl(p + 8), dbl(p + 0x10), dbl(p + 0x20), dbl(p + 0x28), u32(p + 0x78), u32(p + 0x7C),
+                                                    u32(p + 0x84), 1 if u32(p + 0x88) else 0, dbl(p + 0x18)))
     out.append("};")
     with open(os.path.join(ROOT, "src", "combat_data.inc"), "w", newline="\n") as f:
         f.write("\n".join(out) + "\n")

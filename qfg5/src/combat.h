@@ -43,6 +43,7 @@ struct ClassData {
 	double run, walk;              ///< feet per millisecond
 	int attacks, guardAttacks, hitVariants;
 	int skilled;                   ///< guards and dodges like a swordsman
+	double back;                   ///< how far an attack behind it reaches, feet
 };
 
 struct SpellData {

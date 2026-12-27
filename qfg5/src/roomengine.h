@@ -62,6 +62,7 @@ struct RoomPerson {
 	int item;              ///< an item lying there, 0 for a character
 	int count;             ///< and how many of it
 	std::vector<std::pair<int, uint32_t> > route;   ///< its patrol: entry points to walk to, with the wait in ms before each
+	bool posted;           ///< the room has given it a post to keep
 	size_t leg;            ///< the next of them
 	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
 	double scale;          ///< feet per unit of a prop's model, 0 for a character (a twelfth)
@@ -87,6 +88,8 @@ struct Foe {
 	int circling;          ///< +1 round to its right, -1 to its left
 	double keep;           ///< how far off the hero it likes to be, for those that keep their distance
 	double goal[3];        ///< where a retreat is heading
+	int strikeBlock;       ///< which of its attacks it is making
+	bool aware;            ///< a guard has seen the hero
 	int spell;             ///< what it is casting, 0 nothing
 	std::map<int, uint32_t> effects;    ///< spells on it, by when they wear off
 	double radius() const;
@@ -654,7 +657,16 @@ private:
 	/// The decisions and movement of the creatures that keep their distance (kinds 7 and 8).
 	void thinkHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw);
 	bool carryOnHitAndRun(Foe &f, const double hero[3], const double pos[3], double yaw);
-	void attack(Foe &f);
+	/// Strike with attack `block`, -1 whichever it likes.
+	void attack(Foe &f, int block = -1);
+	/// Which of an area attacker's four attacks reaches the hero from where it stands (the fuller sector), -1 none.
+	int attackReaching(const Foe &f, const double hero[3], const double pos[3], double yaw) const;
+	/// Whether an attack of an area attacker catches the hero.
+	bool attackCatches(const Foe &f, const double hero[3], const double pos[3], double yaw) const;
+	/// A guard that is not fighting watches the hero.
+	void watch(Foe &f, const double hero[3], const double pos[3], double yaw);
+	/// Whether the hero has a weapon out.
+	bool armed() const;
 	/// Set it walking to `to` if nothing is in the way.
 	bool walkFoe(Foe &f, const double pos[3], const double to[3], double speed);
 	void strikeFoe(Foe &f, int strength);

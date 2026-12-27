@@ -46,3 +46,7 @@
 42B580	QGMonster_Decide	-	what a free monster does, by its kind (+0x2EC): ThinkFight, hit and run (7, 8), flight (2); (distance in +0x5B0)
 42A950	QGMonster_ExecuteCommand	-	starts the fighting commands 0x103, 0x111..0x118, 0x11B, 0x126
 42C850	QGMonster_Attack	-	(anim index, -1 random) posts the attack 0x0C with QGMonster_OnStrike; time in +0x5F4
+42CAC0	QGMonster_Detect	-	(target, mask, angle) awareness bits for +0x5C8: 0x20 has seen the target (sight range, view arc, line of sight)
+42A460	QGCharacter_SetPost	-	+0x54(place: heading +0, position +0x10): the post to keep, +0x540
+42A520	QGCharacter_ClearPost	-	+0x50: forget the post
+424600	QGCharacter_AttackArc	-	(angle) lists those an attack in that direction reaches: within reach (+0x18 of the class record behind) and 60 degrees
