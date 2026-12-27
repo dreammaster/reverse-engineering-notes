@@ -62,6 +62,12 @@ const double *boltColour(int spell) {
 	return spell == combat::kFlameDart ? kFlame : spell == combat::kLightningBall ? kLightning : kForce;
 }
 
+// The dragon's breath (sub_446930, sub_4A4CE0, Particles_Update): the spell it is, and its burning particles' speed, scatter and life
+const int kBreathSpell = 0x18D47;
+const double kEmberSpeed = 0.03, kEmberScatter = 0.00003, kEmberReach = 10.0, kEmberClosing = -0.05;
+const uint32_t kEmberLifeMs = 1000, kEmberLifeSpread = 0x1FF;
+const uint32_t kBreathStepMs = 33;     // ASSUMPTION: the original sends one burning particle a frame; the port takes 30 frames a second
+
 double along(const double a[3], const double b[3]) {
 	return hypot(b[0] - a[0], b[1] - a[1]);
 }
@@ -117,6 +123,41 @@ Foe *RoomEngine::foeOf(uint32_t obj) {
 		if (f.obj == obj || f.obj + kObjSecondary == obj)
 			return &f;
 	return 0;
+}
+
+/* The object at QGCharacter +0x608 (sub-vtable slot +0xD8): sixteen statistics from +8, the health limit at +0x48, health at +0x4C and, at +0x158,
+ * the character it belongs to, which is left empty here: rooms only test it before working the limit out again. */
+uint32_t RoomEngine::statsOf(uint32_t character) {
+	const Foe *f = foeOf(character);
+	uint32_t &object = _statsObjects[character];
+	if (!object) {
+		object = make(kVmVoice, 0x160);
+		for (int i = 0; i < 16; i++)
+			write32(object + 8 + 4 * i, f ? (uint32_t)f->monster.stats.value[i] : 300);
+		write32(object + 0x48, f ? (uint32_t)f->monster.health : 300);
+	}
+	write32(object + 0x4C, f ? (uint32_t)f->health : 300);
+	return object;
+}
+
+bool RoomEngine::setStatsHealth(uint32_t object, int health) {
+	for (const std::pair<const uint32_t, uint32_t> &entry : _statsObjects) {
+		if (entry.second != object)
+			continue;
+		const int limit = (int)read32(object + 0x48);
+		health = std::max(0, std::min(health, limit));
+		write32(object + 0x4C, (uint32_t)health);
+		if (Foe *f = foeOf(entry.first)) {
+			f->monster.health = limit;
+			f->health = health;
+			if (!health && f->monster.side) {    // a companion that did not live through it: the room lays them out
+				f->dead = true;
+				f->fighting = false;
+			}
+		}
+		return true;
+	}
+	return false;
 }
 
 std::vector<std::string> RoomEngine::takeCombatLog() {
@@ -689,9 +730,11 @@ void RoomEngine::releaseFoeSpell(Foe &f) {
 			const combat::SpellStrength s = combat::spellStrength(spell, level, _difficulty, [this](uint32_t n) {
 				return random(n);
 			});
-			if (isProjectile(spell))
-				launchBolt(spell, s, f.obj, 0);
-			else
+			if (spell == kBreathSpell)
+				startBreath(f, s);
+			else if (isProjectile(spell))
+				launchBolt(spell, s, f.obj, f.against);
+			else if (!f.against)
 				spellOnHero(f, spell, s);
 			return;
 		}
@@ -716,6 +759,75 @@ void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t 
 	const double gap = hypot(along(b.from, b.to), b.to[2] - b.from[2]);
 	b.hitMs = _clock + std::max(1u, (uint32_t)(gap / kBoltSpeed));
 	_bolts.push_back(b);
+}
+
+void RoomEngine::startBreath(Foe &f, const combat::SpellStrength &s) {
+	Breath b;
+	b.caster = f.obj;
+	b.value = s.value;
+	b.stepMs = _clock;
+	b.endMs = _clock + s.durationMs;
+	b.burn = 0;
+	b.burnt = 0;
+	_breaths.push_back(b);
+}
+
+/* It pours from the creature's mouth the way it faces for as long as the spell lasts. A particle burns the hero while it is near and still coming
+ * closer; what has burnt is taken off as whole points, each time as a blow of its own for the wards to work on. */
+void RoomEngine::updateBreaths() {
+	double hero[3];
+	heroPosition(hero);
+	for (size_t i = 0; i < _breaths.size();) {
+		Breath &b = _breaths[i];
+		Foe *f = foeOf(b.caster);
+		double pos[3], yaw = 0;
+		const bool breathing = f && !f->dead && _world->actorPlace(f->actor, pos, &yaw);
+		for (; b.stepMs <= _clock && !heroDead(); b.stepMs += kBreathStepMs) {
+			for (size_t k = 0; k < b.embers.size();) {
+				Breath::Ember &e = b.embers[k];
+				for (int a = 0; a < 2; a++)
+					e.pos[a] += e.vel[a] * kBreathStepMs;
+				const double dx = e.pos[0] - hero[0], dy = e.pos[1] - hero[1];
+				if (hypot(dx, dy) < kEmberReach && dx * e.vel[0] + dy * e.vel[1] < kEmberClosing)
+					b.burn += b.value * kBreathStepMs;
+				if (b.stepMs >= e.dieMs)
+					b.embers.erase(b.embers.begin() + k);
+				else
+					k++;
+			}
+			if (breathing && b.stepMs < b.endMs) {
+				Breath::Ember e;
+				const double facingWay[2] = {cos(yaw), sin(yaw)};
+				for (int a = 0; a < 2; a++) {
+					e.pos[a] = pos[a] + facingWay[a] * f->radius();
+					e.vel[a] = facingWay[a] * kEmberSpeed + ((int)random(256) - 128) * kEmberScatter;
+				}
+				e.dieMs = b.stepMs + kEmberLifeMs + random(kEmberLifeSpread);
+				b.embers.push_back(e);
+				const double at[3] = {e.pos[0], e.pos[1], pos[2] + f->radius() / 2}, vel[3] = {e.vel[0], e.vel[1], 0};
+				_world->spawnTrail(at, vel, kBreathStepMs / 2, boltColour(combat::kFlameDart));
+			}
+			if (b.burn >= 0x10000) {
+				const int damage = wardOff(combat::spellBlow(kBreathSpell, (int)(b.burn >> 16)));
+				b.burn &= 0xFFFF;
+				if (damage > 0) {
+					showHero();
+					heroHurtBy(damage, !b.burnt);
+					b.burnt += damage;
+				}
+			}
+		}
+		if (heroDead() || (b.embers.empty() && (!breathing || _clock >= b.endMs))) {
+			if (f) {
+				if (b.burnt)
+					combatMessage(*f, "the fire of %s burns you for %d, %d left", b.burnt, _health);
+				else
+					combatMessage(*f, "the fire of %s does not reach you", 0, 0);
+			}
+			_breaths.erase(_breaths.begin() + i);
+		} else
+			i++;
+	}
 }
 
 void RoomEngine::updateBolts() {
@@ -746,7 +858,12 @@ void RoomEngine::updateBolts() {
 			if (!f || f->dead)
 				continue;
 			_world->spawnBurst(b.to, boltColour(b.spell), 200);
-			spellOnFoe(*f, b.spell, b.strength);
+			if (const Foe *from = b.caster ? foeOf(b.caster) : 0) {     // one creature's at another
+				engage(*f);
+				damageFoe(*f, combat::spellBlow(b.spell, b.strength.value), "%s is hit for %d, %d left", from);
+			} else {
+				spellOnFoe(*f, b.spell, b.strength);
+			}
 		} else {
 			Foe *f = foeOf(b.caster);
 			if (!f || heroDead())
@@ -843,7 +960,10 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 			if (!act(f.actor, kStateCast, 0, &f.action, &f.actionUntilMs))
 				releaseFoeSpell(f);
 		} else if (!act(f.actor, kStateThrow, 0, &f.action, &f.actionUntilMs)) {
-			strikeHero(f, 0, combat::kMissile, f.monster.thrown);
+			if (Foe *o = f.against ? foeOf(f.against) : 0)
+				strikeCreature(f, *o, 0, combat::kMissile, f.monster.thrown);
+			else
+				strikeHero(f, 0, combat::kMissile, f.monster.thrown);
 		}
 		return;
 	}
@@ -1199,7 +1319,7 @@ void RoomEngine::strikeFoe(Foe &f, int strength) {
 	damageFoe(f, blow, "you hit %s for %d, %d left");
 }
 
-void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message) {
+void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by) {
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};
@@ -1207,7 +1327,9 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message) {
 	write32(record, blow.kind);
 	write32(record + 4, blow.damage);
 	write32(record + 8, blow.attack);
-	write32(record + 0x20, _player + kObjSecondary);
+	write32(record + 0x20, by ? by->obj + kObjSecondary : _player + kObjSecondary);
+	if (!by)
+		f.turned = true;
 	write32(record + 0x24, blow.weapon);
 	const uint32_t filter = read32(f.obj + kOnBlow);
 	if (isCode(filter) && !(call(filter, 0, 3, f.obj + kObjSecondary, record, animation) & 0xFF))
@@ -1232,7 +1354,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message) {
 			f.health = 1;
 			return;
 		}
-		kill(f, damage);
+		kill(f, damage, !by);
 		return;
 	}
 	if (!damage)
@@ -1251,7 +1373,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message) {
 		act(f.actor, kStateHit, variants ? (int)random(variants) : 0, &f.action, &f.actionUntilMs);
 }
 
-void RoomEngine::kill(Foe &f, int damage) {
+void RoomEngine::kill(Foe &f, int damage, bool byHero) {
 	f.dead = true;
 	f.fighting = false;
 	f.action = kStateDie;
@@ -1262,13 +1384,54 @@ void RoomEngine::kill(Foe &f, int damage) {
 		_world->killActor(f.actor);
 	else
 		_world->seqStart(f.actor, kStateDie, std::min(damage >= 40 ? 1 : 0, blocksOf(_world->actors()[f.actor - 1], kStateDie) - 1));
-	const int skill = combat::killSkill(f.model);
+	const int skill = byHero ? combat::killSkill(f.model) : 0;
 	if (skill)
 		useSkill(skill);
 	if (f.model == 0x45)
 		setFlag(kDeadWordFlag, true);
 	rememberGone(f.obj);
 	combatMessage(f, "%s dies", 0, 0);
+}
+
+/* The original has no sides: a creature goes for whoever goes for it, nearest and most ahead first, and for the hero if none does
+ * (QGMonster_IdleTick). ASSUMPTION: in the port the townsfolk's side fights the wild creatures for as long as the hero has not hurt them, which is how
+ * the dragon's battle goes. */
+Foe *RoomEngine::opponentOf(const Foe &f) {
+	double pos[3], at[3], hero[3], yaw;
+	if (f.turned || !_world->actorPlace(f.actor, pos, &yaw))
+		return 0;
+	heroPosition(hero);
+	Foe *best = 0;
+	double nearest = f.monster.side ? HUGE_VAL : along(pos, hero);
+	for (Foe &o : _foes) {
+		if (&o == &f || o.dead || !o.monster.side == !f.monster.side || !_world->actors()[o.actor - 1].present)
+			continue;
+		if (!f.monster.side && (!o.fighting || o.against != f.obj))    // only those that are after it
+			continue;
+		if (_world->actorPlace(o.actor, at, &yaw) && along(pos, at) < nearest) {
+			nearest = along(pos, at);
+			best = &o;
+		}
+	}
+	return best;
+}
+
+void RoomEngine::opponentPlace(const Foe *o, const double pos[3], const double hero[3], double out[3]) {
+	double yaw;
+	if (!o || !_world->actorPlace(o->actor, out, &yaw)) {
+		for (int i = 0; i < 3; i++)
+			out[i] = hero[i];
+		return;
+	}
+	const double d = along(pos, out), k = d > 0 ? std::max(0.0, d - o->radius() + kHeroRadius) / d : 0;
+	for (int i = 0; i < 3; i++)
+		out[i] = pos[i] + (out[i] - pos[i]) * k;
+}
+
+void RoomEngine::strikeCreature(Foe &from, Foe &to, int strength, int kind, int weapon) {
+	const combat::Blow blow = combat::makeBlow(from.monster.stats, weapon, combat::scaledStrength(strength, _difficulty), kind);
+	engage(to);
+	damageFoe(to, blow, to.monster.side ? "%s is hit for %d, %d left" : "a companion hits %s for %d, %d left", &from);
 }
 
 /// A monster's blow or shot arrives (sub_42DB70 builds it; the hero takes it with sub_4C4300 and sub_4C2190).
@@ -1363,17 +1526,41 @@ void RoomEngine::updateCombat() {
 			if (f.actor != s.first || f.dead || !f.fighting || heroDead() || !_world->actorPlace(f.actor, pos, &yaw))
 				continue;
 			const bool shot = f.action == kStateThrow;
-			if (_heroAction == kStateStepLeft || _heroAction == kStateStepRight)
+			const bool aside = _heroAction == kStateStepLeft || _heroAction == kStateStepRight;
+			if (!shot && combat::monsterKind(f.model) == combat::kAreaCaster) {   // it catches everyone in its way
+				if (attackCatches(f, hero, pos, yaw)) {
+					if (aside)
+						combatMessage(f, "you step out of the way of %s", 0, 0);
+					else
+						strikeHero(f, s.second, combat::kStrike, f.monster.weapon);
+				}
+				for (Foe &o : _foes) {
+					double at[3];
+					opponentPlace(&o, pos, hero, at);
+					if (!o.dead && o.fighting && o.against == f.obj && attackCatches(f, at, pos, yaw))
+						strikeCreature(f, o, s.second, combat::kStrike, f.monster.weapon);
+				}
+				continue;
+			}
+			Foe *o = f.against ? foeOf(f.against) : 0;
+			if (f.against && (!o || o->dead))
+				continue;
+			double at[3];
+			opponentPlace(o, pos, hero, at);
+			if (!o && aside)
 				combatMessage(f, "you step out of the way of %s", 0, 0);
-			else if (shot)
-				strikeHero(f, s.second, combat::kMissile, f.monster.thrown);
-			else if (combat::monsterKind(f.model) == combat::kAreaCaster ? attackCatches(f, hero, pos, yaw) :
-			         along(pos, hero) - f.radius() - kHeroRadius <= f.reach() + kReachSlack)
-				strikeHero(f, s.second, combat::kStrike, f.monster.weapon);
+			else if (shot || along(pos, at) - f.radius() - kHeroRadius <= f.reach() + kReachSlack) {
+				const int kind = shot ? combat::kMissile : combat::kStrike, weapon = shot ? f.monster.thrown : f.monster.weapon;
+				if (o)
+					strikeCreature(f, *o, s.second, kind, weapon);
+				else
+					strikeHero(f, s.second, kind, weapon);
+			}
 		}
 	}
 	tickEffects();
 	updateBolts();
+	updateBreaths();
 
 	for (Foe &f : _foes) {
 		if (f.dead || !_world->actors()[f.actor - 1].present)
@@ -1390,20 +1577,28 @@ void RoomEngine::updateCombat() {
 			engage(f);
 		const bool held = underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination);
 		const bool struck = f.action && f.action != kStateGuard && f.action != kStateUnguard;   // flinching, or stepping aside
-		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || hidden || !carryOn(f, hero, pos, yaw)))
+		Foe *o = f.fighting ? opponentOf(f) : 0;
+		if (f.fighting && !o && f.against && f.monster.side && !f.turned) {   // a companion with nothing left to fight
+			f.fighting = false;
+			_world->stopActor(f.actor);
+		}
+		f.against = o ? o->obj : 0;
+		double at[3];
+		opponentPlace(o, pos, hero, at);
+		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || (hidden && !o) || !carryOn(f, at, pos, yaw)))
 			endCommand(f);
 		if (!f.fighting && !held && !locked() && !menuOpen() && !hidden && combat::monsterKind(f.model) == combat::kGuardian && !heroDead()) {
 			const RoomPerson *p = personAt(f.obj);
 			if (p && p->route.empty())
 				watch(f, hero, pos, yaw);
 		}
-		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || hidden)
+		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || (hidden && !o))
 			continue;
 		if (held) {
 			_world->stopActor(f.actor);
 			continue;
 		}
-		think(f, hero, pos, yaw);
+		think(f, at, pos, yaw);
 	}
 
 	if (!_heroActor)

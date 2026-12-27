@@ -113,7 +113,18 @@ for the fullest quarter; with none in a quarter it fights as kind 4. Each attack
 | 2 | +135 degrees | behind: above 0 or below -135 |
 | 3 | -135 degrees | behind: below 0 or above 135 |
 
-The port has only the hero to count, not the others who fight it.
+Choosing, the port counts only the hero; the attack it makes catches whoever stands in its way.
+
+**Whom it goes for.** The original has no sides. `QGMonster_IdleTick` looks through the characters for those whose target it is and takes the nearest
+and most ahead as its own (+0x4A4), else the hero. The port's rule (?) for who is after whom (`opponentOf`): a creature of the townsfolk's side that
+the hero has not hurt fights the wild creatures of the room, and stands down when none is left; a wild creature goes for the nearest of the hero and
+those after it. This is how the dragon's battle (rooms 735 and 740) goes. There the rooms' blow filters take what the companions do to the dragon
+down to nothing, and keep some of them on their feet. A companion whose health a room sets to 0 (one that did not live through the first half) stays
+down.
+
+**The statistics object** (`QGStats`, `QGCharacter` +0x608, sub-vtable slot +0xD8). Rooms read and set health through it: sixteen statistics from +8,
+the limit at +0x48, health at +0x4C, the owner at +0x158, and `SetHealth` at slot +4. Room 735 puts the dragon at nine tenths, and keeps everyone's
+health for room 740 in its numbers.
 
 Not ported: the dragon's taking to the air and landing (states 4, 8 and 13 at +0x5EC, run by `QGMonster_IdleTick`) and its choice of target for its
 breath; the return to a post and the attack on whoever comes near it; and the original's watch for what flies at a monster (every 200 ms in
@@ -201,6 +212,16 @@ The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fir
 
 Once a second (`sub_4C2AE0`) the whirlwind batters what it holds, and models 83 and 85 within 15 ft of a hero without Aura drain
 stamina (8 and 4).
+
+**Spells made of particles.** The area spells 0x18C81 (Frost Bite), 0x18C96 (Dragon Fire), 0x18D44, 0x18D47, 0x18D48, 0x18D4C, 0x18D4D and 0x18D4E
+do nothing when cast: `QGGame`'s effect pours out particles (`Particles` slots +0x24 to +0x44), some of which carry damage. `Particles_Update` adds
+each such particle's damage for every millisecond it is near a character and still coming closer (+0x350, in 65536ths of a point), and the whole
+points are taken off as a blow (`sub_421A00`).
+
+Of these the port has the **dragon's breath** (0x18D47; `startBreath` / `updateBreaths`): for level * 10 ms particles leave its mouth at 30 ft a
+second, scattered, living 1 to 1.5 s; one within 10 ft of the hero burns 30 * (difficulty + 50) per millisecond. The original sends one burning
+particle a frame; the port takes 30 frames a second (?), works along the ground only, and burns no one but the hero. The other particle spells still
+strike once, at the moment of casting, with what is really a rate: far too hard.
 
 ## Poison and the hero's tick
 

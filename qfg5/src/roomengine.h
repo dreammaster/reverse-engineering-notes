@@ -90,6 +90,8 @@ struct Foe {
 	double goal[3];        ///< where a retreat is heading
 	int strikeBlock;       ///< which of its attacks it is making
 	bool aware;            ///< a guard has seen the hero
+	uint32_t against;      ///< the creature it fights, 0 the hero
+	bool turned;           ///< the hero has hurt it: of the townsfolk's side or not, it is no companion now
 	int spell;             ///< what it is casting, 0 nothing
 	std::map<int, uint32_t> effects;    ///< spells on it, by when they wear off
 	double radius() const;
@@ -105,6 +107,20 @@ struct SpellBolt {
 	double from[3], to[3];
 	uint32_t startMs, hitMs, trailMs;
 	bool missed;           ///< its target has stepped aside: it flies on past
+};
+
+/// A creature's fiery breath: the particles of it that burn whoever they come near.
+struct Breath {
+	struct Ember {
+		double pos[2], vel[2];     ///< feet, and feet a millisecond
+		uint32_t dieMs;
+	};
+	uint32_t caster;
+	int value;                     ///< what one particle burns, in 65536ths of a point a millisecond
+	uint32_t stepMs, endMs;
+	uint32_t burn;                 ///< burning not yet taken off the hero, in 65536ths of a point
+	int burnt;                     ///< what has been taken off so far
+	std::vector<Ember> embers;
 };
 
 struct RoomExitRequest {
@@ -483,6 +499,7 @@ private:
 	std::vector<RoomPerson> _people;
 	std::map<uint32_t, int> _trees;          ///< tree object to number
 	std::map<int, uint32_t> _treeObjects;
+	std::map<uint32_t, uint32_t> _statsObjects;     ///< the statistics of the characters asked for, by character
 	std::map<std::vector<int>, uint32_t> _strings;
 	std::map<uint32_t, ScriptObject> _scripts;
 	std::vector<uint32_t> _started;          ///< scripts in the order they were started
@@ -604,6 +621,7 @@ private:
 
 	std::vector<Foe> _foes;
 	std::vector<SpellBolt> _bolts;              ///< spells in the air
+	std::vector<Breath> _breaths;
 	std::vector<std::string> _combatLog;
 	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
@@ -632,15 +650,28 @@ private:
 	void launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
 	/// Move the bolts on, leaving their trails, and let those that have arrived strike.
 	void updateBolts();
+	void startBreath(Foe &f, const combat::SpellStrength &s);
+	void updateBreaths();
 	bool dodges(Foe &f);
 	int wardOff(const combat::Blow &blow);
 	void heroHurtBy(int damage, bool flinch);
 	void calmFoe(Foe &f, int durationMs, const char *message);
 	bool underSpell(const Foe &f, int spell) const;
 	void tickEffects();
-	void damageFoe(Foe &f, combat::Blow blow, const char *message);
+	/// `by` is the creature that dealt it, null the hero.
+	void damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by = 0);
+	/// Whom a fighting creature goes for: another creature, or null for the hero.
+	Foe *opponentOf(const Foe &f);
+	/// Where a creature takes its opponent to be: the hero's place, or another creature's brought nearer by the difference in their girth.
+	void opponentPlace(const Foe *o, const double pos[3], const double hero[3], double out[3]);
+	/// A creature's blow or shot arrives at another.
+	void strikeCreature(Foe &from, Foe &to, int strength, int kind, int weapon);
 	void addFoe(const RoomPerson &p);
 	Foe *foeOf(uint32_t obj);
+	/// The statistics object of a character that is not the hero (QGStats).
+	uint32_t statsOf(uint32_t character);
+	/// A room has set the health of one of those; false if `object` is not one.
+	bool setStatsHealth(uint32_t object, int health);
 	void engage(Foe &f);
 	bool act(int actor, int state, int block, int *action, uint32_t *untilMs);
 	void settle(int actor, int *action, uint32_t *untilMs);
@@ -671,7 +702,7 @@ private:
 	bool walkFoe(Foe &f, const double pos[3], const double to[3], double speed);
 	void strikeFoe(Foe &f, int strength);
 	void strikeHero(Foe &f, int strength, int kind, int weapon);
-	void kill(Foe &f, int damage);
+	void kill(Foe &f, int damage, bool byHero = true);
 	void writePosition(uint32_t obj, const double pos[3]);
 	void combatMessage(const Foe &f, const char *format, int a, int b);
 	void updateCombat();

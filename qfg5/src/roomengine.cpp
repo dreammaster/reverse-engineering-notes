@@ -489,6 +489,7 @@ void RoomEngine::leaveRoom() {
 	_people.clear();
 	_foes.clear();
 	_bolts.clear();
+	_breaths.clear();
 	_foes.reserve(256);       // the rooms' callbacks can add some while the fighting code holds on to others
 	_combatLog.clear();
 	_heroActor = _heroAction = _heroStrike = 0;
@@ -505,6 +506,7 @@ void RoomEngine::leaveRoom() {
 	_scriptWaiters.clear();
 	_trees.clear();
 	_treeObjects.clear();
+	_statsObjects.clear();
 	_strings.clear();
 	_scripts.clear();
 	_started.clear();
@@ -1865,6 +1867,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 				}
 		}
 		break;
+	case kVmVoice:
+		if (offset == 0x04 && n > 0 && setStatsHealth(self, (int)a[0]))
+			return 0;
+		break;
 	case kVmStandIn:
 		if (offset == 0xD8)
 			return make(kVmVoice, 0x100);
@@ -2026,7 +2032,7 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 			}
 			return 0;
 		case 0xD8: {   // its voice and body stats; the hero's are the hero's own
-			return isHero(self) ? _hero : make(kVmVoice, 0x100);
+			return isHero(self) ? _hero : statsOf(p ? p->obj : self);
 		}
 		case 0x94: {   // turn to a heading, a double
 			double heading;

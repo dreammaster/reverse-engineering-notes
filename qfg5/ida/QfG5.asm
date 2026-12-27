@@ -51253,8 +51253,9 @@ QGCharacter_IdleTick endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (amount in 65536ths, direction, spell) +0x350
 
-sub_4219B0      proc near               ; CODE XREF: Particles_Update+432↓p
+QGActor_AddBurning proc near            ; CODE XREF: Particles_Update+432↓p
                                         ; Particles_Update+523↓p
 
 arg_0           = dword ptr  4
@@ -51277,15 +51278,16 @@ arg_8           = dword ptr  0Ch
                 mov     [ecx+364h], eax
                 mov     [ecx+368h], edx
                 retn    0Ch
-sub_4219B0      endp
+QGActor_AddBurning endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the whole points of +0x350 as a blow
 
-sub_421A00      proc near               ; CODE XREF: sub_428A10↓j
+QGActor_TakeBurning proc near           ; CODE XREF: j_QGActor_TakeBurning↓j
                                         ; DATA XREF: .rdata:005088C0↓o ...
 
 var_34          = dword ptr -34h
@@ -51342,7 +51344,7 @@ var_4           = dword ptr -4
                 and     eax, 0FFFFh
                 mov     [esi+350h], eax
 
-loc_421AA5:                             ; CODE XREF: sub_421A00+26↑j
+loc_421AA5:                             ; CODE XREF: QGActor_TakeBurning+26↑j
                 mov     ecx, esi
                 call    j_nullsub_2
                 mov     ecx, [esp+38h+var_C]
@@ -51351,7 +51353,7 @@ loc_421AA5:                             ; CODE XREF: sub_421A00+26↑j
                 add     esp, 34h
                 retn
 ; } // starts at 421A00
-sub_421A00      endp
+QGActor_TakeBurning endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -56676,8 +56678,9 @@ sub_424E90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (who, 0 the hero) whom it fights, +0x4A4
 
-sub_424ED0      proc near               ; CODE XREF: QGMonster_StartFight+19A↓p
+QGActor_SetOpponent proc near           ; CODE XREF: QGMonster_StartFight+19A↓p
                                         ; sub_4B0230+87↓p
                                         ; DATA XREF: ...
 
@@ -56694,11 +56697,11 @@ arg_0           = dword ptr  4
                 jmp     short loc_424EEE
 ; ---------------------------------------------------------------------------
 
-loc_424EEC:                             ; CODE XREF: sub_424ED0+15↑j
+loc_424EEC:                             ; CODE XREF: QGActor_SetOpponent+15↑j
                 xor     eax, eax
 
-loc_424EEE:                             ; CODE XREF: sub_424ED0+6↑j
-                                        ; sub_424ED0+1A↑j
+loc_424EEE:                             ; CODE XREF: QGActor_SetOpponent+6↑j
+                                        ; QGActor_SetOpponent+1A↑j
                 mov     edx, [ecx+34Ch]
                 mov     dword ptr [ecx+334h], 1
                 test    edx, edx
@@ -56713,25 +56716,26 @@ loc_424EEE:                             ; CODE XREF: sub_424ED0+6↑j
                 push    0
                 call    dword ptr [edx+0ECh]
 
-locret_424F24:                          ; CODE XREF: sub_424ED0+36↑j
-                                        ; sub_424ED0+40↑j ...
+locret_424F24:                          ; CODE XREF: QGActor_SetOpponent+36↑j
+                                        ; QGActor_SetOpponent+40↑j ...
                 retn    4
-sub_424ED0      endp
+QGActor_SetOpponent endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; forget it
 
-sub_424F30      proc near               ; CODE XREF: QGMonster_StopFight+BB↓p
+QGActor_ClearOpponent proc near         ; CODE XREF: QGMonster_StopFight+BB↓p
                                         ; sub_4B02D0+5F↓p
                                         ; DATA XREF: ...
                 xor     eax, eax
                 mov     [ecx+334h], eax
                 mov     [ecx+4A4h], eax
                 retn
-sub_424F30      endp
+QGActor_ClearOpponent endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -62363,10 +62367,10 @@ QGMonster_IdleTick endp
 
 ; Attributes: thunk
 
-sub_428A10      proc near               ; DATA XREF: .rdata:005089E0↓o
+j_QGActor_TakeBurning proc near         ; DATA XREF: .rdata:005089E0↓o
                                         ; .rdata:00508B78↓o ...
-                jmp     sub_421A00
-sub_428A10      endp
+                jmp     QGActor_TakeBurning
+j_QGActor_TakeBurning endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -63793,7 +63797,7 @@ loc_4299F0:                             ; CODE XREF: QGMonster_StartFight+14D↑
 loc_4299F7:                             ; CODE XREF: QGMonster_StartFight+149↑j
                 push    ebx
                 mov     ecx, ebp
-                call    sub_424ED0
+                call    QGActor_SetOpponent
                 mov     dword ptr [ebp+348h], 0
                 mov     al, [ebp+5B8h]
                 test    al, 20h
@@ -63960,7 +63964,7 @@ loc_429B91:                             ; CODE XREF: QGMonster_StopFight+74↑j
 
 loc_429BA9:                             ; CODE XREF: QGMonster_StopFight+AE↑j
                 mov     ecx, edi
-                call    sub_424F30
+                call    QGActor_ClearOpponent
                 mov     eax, [edi+320h]
                 cmp     eax, ebp
                 jz      short loc_429BC4
@@ -68614,12 +68618,13 @@ sub_42CA70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; sub slot +0xD8: the QGStats at +0x608
 
-sub_42CAB0      proc near               ; DATA XREF: .rdata:00508A88↓o
+QGCharacter_GetStats proc near          ; DATA XREF: .rdata:00508A88↓o
                                         ; .rdata:00508C20↓o ...
                 mov     eax, [ecx+5F8h]
                 retn
-sub_42CAB0      endp
+QGCharacter_GetStats endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109571,8 +109576,9 @@ sub_446710      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (caster, duration ms, damage per particle) the dragon breath effect
 
-sub_4467E0      proc near               ; CODE XREF: QGSpell_Execute+2C47↓p
+QGBreath_ctor   proc near               ; CODE XREF: QGSpell_Execute+2C47↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -109605,7 +109611,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, esi
                 pop     esi
                 retn    0Ch
-sub_4467E0      endp
+QGBreath_ctor   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109715,8 +109721,9 @@ sub_446910      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; each frame: from the two points of the mouth, frame ms / 2 particles through Particles slot +0x34
 
-sub_446930      proc near               ; DATA XREF: .rdata:00509BEC↓o
+QGBreath_Tick   proc near               ; DATA XREF: .rdata:00509BEC↓o
 
 var_54          = byte ptr -54h
 var_3C          = byte ptr -3Ch
@@ -109754,7 +109761,7 @@ var_4           = dword ptr -4
                 jmp     short loc_4469DB
 ; ---------------------------------------------------------------------------
 
-loc_446973:                             ; CODE XREF: sub_446930+35↑j
+loc_446973:                             ; CODE XREF: QGBreath_Tick+35↑j
                 mov     eax, [esi+14h]
                 lea     edx, [esi+28h]
                 push    edx
@@ -109794,8 +109801,8 @@ loc_446973:                             ; CODE XREF: sub_446930+35↑j
                 mov     byte ptr [esp+74h+var_4], 3
                 call    dword ptr [eax+34h]
 
-loc_4469DB:                             ; CODE XREF: sub_446930+39↑j
-                                        ; sub_446930+41↑j
+loc_4469DB:                             ; CODE XREF: QGBreath_Tick+39↑j
+                                        ; QGBreath_Tick+41↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -109805,7 +109812,7 @@ loc_4469DB:                             ; CODE XREF: sub_446930+39↑j
                 add     esp, 54h
                 retn    4
 ; } // starts at 446930
-sub_446930      endp
+QGBreath_Tick   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -124145,7 +124152,7 @@ loc_4505EF:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    esi
                 push    ebx
                 mov     ecx, eax
-                call    sub_4467E0
+                call    QGBreath_ctor
                 jmp     short loc_4506A0
 ; ---------------------------------------------------------------------------
 
@@ -251790,7 +251797,7 @@ loc_4A0247:                             ; CODE XREF: Particles_Update+373↑j
                 push    eax
                 mov     ecx, edi
                 mov     byte ptr [esp+268h+var_4], 8
-                call    sub_4219B0
+                call    QGActor_AddBurning
                 mov     byte ptr [esp+25Ch+var_4], 7
 
 loc_4A030F:                             ; CODE XREF: Particles_Update+3CB↑j
@@ -251862,7 +251869,7 @@ loc_4A0320:                             ; CODE XREF: Particles_Update+535↓j
                 push    edx
                 lea     ecx, [edi+10h]
                 mov     byte ptr [esp+268h+var_4], 9
-                call    sub_4219B0
+                call    QGActor_AddBurning
                 mov     byte ptr [esp+25Ch+var_4], 7
 
 loc_4A0400:                             ; CODE XREF: Particles_Update+458↑j
@@ -257905,9 +257912,10 @@ sub_4A4890      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x34 (from, direction, damage, n): every 32nd particle burns
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A4CE0      proc near               ; DATA XREF: .rdata:0050E634↓o
+Particles_Breath proc near              ; DATA XREF: .rdata:0050E634↓o
 
 var_1DC         = qword ptr -1DCh
 var_1D4         = qword ptr -1D4h
@@ -257998,7 +258006,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+1CCh+var_1A8], ebx
                 jle     loc_4A5479
 
-loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
+loc_4A4D6F:                             ; CODE XREF: Particles_Breath+793↓j
                 mov     ecx, dword ptr [esp+1CCh+var_1B0+4]
                 push    ebx
                 call    Particles_Alloc
@@ -258458,15 +258466,15 @@ loc_4A4D6F:                             ; CODE XREF: sub_4A4CE0+793↓j
                 mov     dword ptr [esi+0A8h], 18D47h
                 mov     [esi+0A0h], ecx
 
-loc_4A5469:                             ; CODE XREF: sub_4A4CE0+770↑j
+loc_4A5469:                             ; CODE XREF: Particles_Breath+770↑j
                 mov     ecx, [ebp+arg_C]
                 inc     eax
                 cmp     eax, ecx
                 mov     [esp+1CCh+var_1A8], eax
                 jl      loc_4A4D6F
 
-loc_4A5479:                             ; CODE XREF: sub_4A4CE0+89↑j
-                                        ; sub_4A4CE0+9D↑j ...
+loc_4A5479:                             ; CODE XREF: Particles_Breath+89↑j
+                                        ; Particles_Breath+9D↑j ...
                 mov     ecx, [esp+1CCh+var_C]
                 pop     edi
                 pop     esi
@@ -258476,7 +258484,7 @@ loc_4A5479:                             ; CODE XREF: sub_4A4CE0+89↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A4CE0
-sub_4A4CE0      endp
+Particles_Breath endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -272639,7 +272647,7 @@ loc_4B02B4:                             ; CODE XREF: sub_4B0230+43↑j
                                         ; sub_4B0230+48↑j ...
                 push    edi
                 mov     ecx, esi
-                call    sub_424ED0
+                call    QGActor_SetOpponent
                 pop     edi
 
 loc_4B02BD:                             ; CODE XREF: sub_4B0230+13↑j
@@ -272700,7 +272708,7 @@ loc_4B030D:                             ; CODE XREF: sub_4B02D0+39↑j
 
 loc_4B032D:                             ; CODE XREF: sub_4B02D0+1F↑j
                 mov     ecx, esi
-                call    sub_424F30
+                call    QGActor_ClearOpponent
 
 loc_4B0334:                             ; CODE XREF: sub_4B02D0+13↑j
                 pop     esi
@@ -339553,7 +339561,7 @@ QG2DObject_Update endp
 
 ; Attributes: thunk
 
-j_nullsub_2     proc near               ; CODE XREF: sub_421A00+A7↑p
+j_nullsub_2     proc near               ; CODE XREF: QGActor_TakeBurning+A7↑p
                                         ; sub_474740+7↑j ...
                 jmp     nullsub_2
 j_nullsub_2     endp
@@ -393220,7 +393228,7 @@ SEH_421090:                             ; DATA XREF: sub_421090+8↑o
 ; END OF FUNCTION CHUNK FOR sub_421090
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_421A00
+; START OF FUNCTION CHUNK FOR QGActor_TakeBurning
 
 loc_4F66C0:                             ; DATA XREF: .rdata:stru_513638↓o
 ; __unwind { // SEH_421A00              ; void *
@@ -393228,11 +393236,11 @@ loc_4F66C0:                             ; DATA XREF: .rdata:stru_513638↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_421A00:                             ; DATA XREF: sub_421A00+8↑o
+SEH_421A00:                             ; DATA XREF: QGActor_TakeBurning+8↑o
                 mov     eax, offset stru_513618
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F66C0
-; END OF FUNCTION CHUNK FOR sub_421A00
+; END OF FUNCTION CHUNK FOR QGActor_TakeBurning
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_421C30
@@ -399488,7 +399496,7 @@ SEH_446710:                             ; DATA XREF: sub_446710+8↑o
 ; END OF FUNCTION CHUNK FOR sub_446710
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_446930
+; START OF FUNCTION CHUNK FOR QGBreath_Tick
 
 loc_4F9310:                             ; DATA XREF: .rdata:stru_515CB8↓o
 ; __unwind { // SEH_446930              ; void *
@@ -399507,11 +399515,11 @@ loc_4F9320:                             ; DATA XREF: .rdata:00515CC8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_446930:                             ; DATA XREF: sub_446930+8↑o
+SEH_446930:                             ; DATA XREF: QGBreath_Tick+8↑o
                 mov     eax, offset stru_515C98
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9310
-; END OF FUNCTION CHUNK FOR sub_446930
+; END OF FUNCTION CHUNK FOR QGBreath_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_446AA0
@@ -419775,7 +419783,7 @@ SEH_4A4890:                             ; DATA XREF: sub_4A4890+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4A4890
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A4CE0
+; START OF FUNCTION CHUNK FOR Particles_Breath
 
 loc_502650:                             ; DATA XREF: .rdata:stru_51DB00↓o
 ; __unwind { // SEH_4A4CE0              ; void *
@@ -419823,11 +419831,11 @@ loc_5026A8:                             ; DATA XREF: .rdata:0051DB40↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A4CE0:                             ; DATA XREF: sub_4A4CE0+8↑o
+SEH_4A4CE0:                             ; DATA XREF: Particles_Breath+8↑o
                 mov     eax, offset stru_51DAE0
                 jmp     ___CxxFrameHandler
 ; } // starts at 502650
-; END OF FUNCTION CHUNK FOR sub_4A4CE0
+; END OF FUNCTION CHUNK FOR Particles_Breath
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4A5490
@@ -430622,7 +430630,7 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_420FD0
                 dd offset QGCharacter_IdleTick
                 dd offset sub_4B1000
-                dd offset sub_421A00
+                dd offset QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -430650,8 +430658,8 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset QGPlayer_PlaceAt
-                dd offset sub_424ED0
-                dd offset sub_424F30
+                dd offset QGActor_SetOpponent
+                dd offset QGActor_ClearOpponent
                 dd offset sub_424F40
                 dd offset sub_4250E0
                 dd offset sub_423DA0
@@ -430699,7 +430707,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_420FD0
                 dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
-                dd offset sub_428A10
+                dd offset j_QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -430741,7 +430749,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_42D030
-                dd offset sub_42CAB0
+                dd offset QGCharacter_GetStats
                 dd offset sub_424E90
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
@@ -430806,7 +430814,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_420FD0
                 dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
-                dd offset sub_428A10
+                dd offset j_QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -430848,7 +430856,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset QGCharacter_DistanceTo
                 dd offset QGMonster_CastSpell
                 dd offset sub_42D030
-                dd offset sub_42CAB0
+                dd offset QGCharacter_GetStats
                 dd offset sub_424E90
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
@@ -430911,7 +430919,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_420FD0
                 dd offset QGMonster_IdleTick
                 dd offset sub_4B1000
-                dd offset sub_428A10
+                dd offset j_QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -430953,7 +430961,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset QGCharacter_DistanceTo
                 dd offset nullsub_7
                 dd offset sub_42D030
-                dd offset sub_42CAB0
+                dd offset QGCharacter_GetStats
                 dd offset sub_424E90
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
@@ -431837,14 +431845,14 @@ off_509BC8      dd offset loc_4466C0    ; DATA XREF: sub_446600+2B↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset sub_446710
-off_509BD8      dd offset loc_451E30    ; DATA XREF: sub_4467E0+1F↑o
+off_509BD8      dd offset loc_451E30    ; DATA XREF: QGBreath_ctor+1F↑o
                                         ; sub_446910+6↑o
                 align 10h
-off_509BE0      dd offset loc_4468E0    ; DATA XREF: sub_4467E0+19↑o
+off_509BE0      dd offset loc_4468E0    ; DATA XREF: QGBreath_ctor+19↑o
                                         ; sub_446910↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_446930
+                dd offset QGBreath_Tick
 off_509BF0      dd offset loc_451E80    ; DATA XREF: sub_4469F0+22↑o
                                         ; sub_446A80+6↑o
                 align 8
@@ -433934,13 +433942,13 @@ dbl_50E500      dq 0.00008000000000000001 ; DATA XREF: sub_4A3580+9F↑r
 dbl_50E508      dq 0.001                ; DATA XREF: sub_4A3810+176↑r
                                         ; sub_4A3810+382↑r ...
 dbl_50E510      dq 0.03                 ; DATA XREF: sub_4A4890+60↑r
-                                        ; sub_4A4CE0+60↑r ...
+                                        ; Particles_Breath+60↑r ...
 dbl_50E518      dq -0.0008              ; DATA XREF: sub_4A4890+3CF↑r
-                                        ; sub_4A4CE0+566↑r ...
+                                        ; Particles_Breath+566↑r ...
 dbl_50E520      dq 0.1                  ; DATA XREF: sub_4A4890+3D5↑r
-                                        ; sub_4A4CE0+56C↑r ...
-dbl_50E528      dq 0.00003              ; DATA XREF: sub_4A4CE0+170↑r
-                                        ; sub_4A4CE0+182↑r ...
+                                        ; Particles_Breath+56C↑r ...
+dbl_50E528      dq 0.00003              ; DATA XREF: Particles_Breath+170↑r
+                                        ; Particles_Breath+182↑r ...
 dbl_50E530      dq -0.0000025           ; DATA XREF: sub_4A7350+1AC↑r
 dbl_50E538      dq -0.02                ; DATA XREF: sub_4A7350+1F4↑r
 dbl_50E540      dq -0.04                ; DATA XREF: sub_4A7D90+1FB↑r
@@ -433993,7 +434001,7 @@ off_50E600      dd offset Particles_Burst
                 dd offset sub_4A3D90
                 dd offset sub_4A4310
                 dd offset sub_4A4890
-                dd offset sub_4A4CE0
+                dd offset Particles_Breath
                 dd offset sub_4A5490
                 dd offset sub_4A5C40
                 dd offset sub_4A63F0
@@ -434104,7 +434112,7 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_4AB770
                 dd offset sub_4AB780
                 dd offset sub_4B1000
-                dd offset sub_421A00
+                dd offset QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -434132,8 +434140,8 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset QGPlayer_PlaceAt
-                dd offset sub_424ED0
-                dd offset sub_424F30
+                dd offset QGActor_SetOpponent
+                dd offset QGActor_ClearOpponent
                 dd offset sub_424F40
                 dd offset sub_4250E0
                 dd offset sub_423DA0
@@ -434183,7 +434191,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset sub_4AB770
                 dd offset sub_4AFD80
                 dd offset sub_4B1000
-                dd offset sub_421A00
+                dd offset QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -434262,7 +434270,7 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_4AB770
                 dd offset sub_4AB780
                 dd offset sub_4B1000
-                dd offset sub_421A00
+                dd offset QGActor_TakeBurning
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
@@ -434290,8 +434298,8 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_424CC0
                 dd offset sub_424DF0
                 dd offset QGPlayer_PlaceAt
-                dd offset sub_424ED0
-                dd offset sub_424F30
+                dd offset QGActor_SetOpponent
+                dd offset QGActor_ClearOpponent
                 dd offset sub_424F40
                 dd offset sub_4250E0
                 dd offset sub_423DA0
@@ -436832,7 +436840,7 @@ stru_5135F0     FuncInfoV1 <19930520h, 1, offset stru_513610, 0, 0, 0, 0>
 stru_513610     UnwindMapEntry <-1, offset loc_4F66A0>
                                         ; DATA XREF: .rdata:stru_5135F0↑o
 stru_513618     FuncInfoV1 <19930520h, 1, offset stru_513638, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_421A00:SEH_421A00↑o
+                                        ; DATA XREF: QGActor_TakeBurning:SEH_421A00↑o
                 align 8
 stru_513638     UnwindMapEntry <-1, offset loc_4F66C0>
                                         ; DATA XREF: .rdata:stru_513618↑o
@@ -438073,7 +438081,7 @@ stru_515C78     UnwindMapEntry <-1, offset loc_4F92E0>
                 UnwindMapEntry <1, offset loc_4F92F0>
                 UnwindMapEntry <0, offset loc_4F92F0>
 stru_515C98     FuncInfoV1 <19930520h, 4, offset stru_515CB8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_446930:SEH_446930↑o
+                                        ; DATA XREF: QGBreath_Tick:SEH_446930↑o
                 align 8
 stru_515CB8     UnwindMapEntry <-1, offset loc_4F9310>
                                         ; DATA XREF: .rdata:stru_515C98↑o
@@ -442216,7 +442224,7 @@ stru_51DAB8     UnwindMapEntry <-1, offset loc_502610>
                 UnwindMapEntry <0, offset loc_50262E>
                 UnwindMapEntry <0, offset loc_502639>
 stru_51DAE0     FuncInfoV1 <19930520h, 9, offset stru_51DB00, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A4CE0:SEH_4A4CE0↑o
+                                        ; DATA XREF: Particles_Breath:SEH_4A4CE0↑o
                 align 10h
 stru_51DB00     UnwindMapEntry <-1, offset loc_502650>
                                         ; DATA XREF: .rdata:stru_51DAE0↑o

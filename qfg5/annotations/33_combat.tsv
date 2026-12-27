@@ -50,3 +50,11 @@
 42A460	QGCharacter_SetPost	-	+0x54(place: heading +0, position +0x10): the post to keep, +0x540
 42A520	QGCharacter_ClearPost	-	+0x50: forget the post
 424600	QGCharacter_AttackArc	-	(angle) lists those an attack in that direction reaches: within reach (+0x18 of the class record behind) and 60 degrees
+424ED0	QGActor_SetOpponent	-	(who, 0 the hero) whom it fights, +0x4A4
+424F30	QGActor_ClearOpponent	-	forget it
+4467E0	QGBreath_ctor	-	(caster, duration ms, damage per particle) the dragon breath effect
+446930	QGBreath_Tick	-	each frame: from the two points of the mouth, frame ms / 2 particles through Particles slot +0x34
+4A4CE0	Particles_Breath	-	slot +0x34 (from, direction, damage, n): every 32nd particle burns
+4219B0	QGActor_AddBurning	-	(amount in 65536ths, direction, spell) +0x350
+421A00	QGActor_TakeBurning	-	the whole points of +0x350 as a blow
+42CAB0	QGCharacter_GetStats	-	sub slot +0xD8: the QGStats at +0x608
