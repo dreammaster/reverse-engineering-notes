@@ -25,7 +25,7 @@
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
 // run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
-// "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
+// "flag n" (set a story flag), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../frontend.h"
 #include "../audio.h"
 #include "../caption.h"
@@ -1884,6 +1884,14 @@ bool runScript(Viewer &v, const std::string &script) {
 				fprintf(stderr, "a menu is up: %s\n", cmd.c_str());
 				return false;
 			}
+		}
+		if (!strcmp(word, "flag") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // set a story flag
+			v.engine->setFlag(x, true);
+			continue;
+		}
+		if (!strcmp(word, "day") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // go on to a later day
+			v.engine->setDay(x);
+			continue;
 		}
 		if (!strcmp(word, "noun") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // act on a noun that is not on the screen
 			const bool taken = v.engine->click(x, kVerbAct, 13);

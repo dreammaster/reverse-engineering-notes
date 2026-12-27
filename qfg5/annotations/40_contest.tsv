@@ -1,0 +1,10 @@
+# The Chief Thief contest (docs/panels.md).   addr	name	decl	comment
+4110F0	Contest_Open	-	the Chief Thief contest page (QGGame +0x258): trees 199 and 285, days, widgets
+40FEB0	Contest_SimulateDays	-	the rivals' turns for each day since the page was last open
+4103D0	Contest_RivalTurn	-	(heroRaised, rival, state, amount)
+4104E0	Contest_Setup	-	fills the players' rows and sets what is enabled
+4107B0	Contest_OnClick	-	(widget)
+410930	Contest_CallOrRaise	-	-
+410BC0	Contest_Enter	-	pay the fee, UseSkill(143)
+40FAD0	Contest_ChangeBet	-	(delta): never below the least bet
+40F8B0	Contest_OnKey	-	digits typed on the bet

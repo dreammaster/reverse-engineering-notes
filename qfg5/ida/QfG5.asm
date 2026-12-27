@@ -7999,8 +7999,8 @@ sub_406720      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4067F0      proc near               ; CODE XREF: sub_410930+DF↓p
-                                        ; sub_410930+12A↓p ...
+sub_4067F0      proc near               ; CODE XREF: Contest_CallOrRaise+DF↓p
+                                        ; Contest_CallOrRaise+12A↓p ...
 
 var_28          = byte ptr -28h
 arg_0           = dword ptr  4
@@ -21817,7 +21817,7 @@ loc_40F6A0:                             ; DATA XREF: .rdata:off_50730C↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40F6B0      proc near               ; CODE XREF: sub_4110F0+6E↓p
+sub_40F6B0      proc near               ; CODE XREF: Contest_Open+6E↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -21877,7 +21877,7 @@ arg_0           = dword ptr  4
                 jz      short locret_40F735
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_4107B0
+                call    Contest_OnClick
                 add     esp, 4
 
 locret_40F735:                          ; CODE XREF: sub_40F720+7↑j
@@ -21921,7 +21921,7 @@ arg_0           = dword ptr  4
                 test    al, al
                 jz      short loc_40F7AB
                 push    ebx
-                call    sub_40F8B0
+                call    Contest_OnKey
                 add     esp, 4
                 test    al, al
                 jz      short loc_40F798
@@ -21946,7 +21946,7 @@ loc_40F7AB:                             ; CODE XREF: sub_40F740+34↑j
                 jnz     short loc_40F7D1
                 mov     eax, dword_563FB0
                 push    eax
-                call    sub_4107B0
+                call    Contest_OnClick
                 add     esp, 4
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -21984,7 +21984,7 @@ loc_40F802:                             ; CODE XREF: sub_40F740+BE↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563F50
                 push    eax
-                call    sub_4107B0
+                call    Contest_OnClick
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -22047,8 +22047,9 @@ sub_40F890      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; digits typed on the bet
 
-sub_40F8B0      proc near               ; CODE XREF: sub_40F740+44↑p
+Contest_OnKey   proc near               ; CODE XREF: sub_40F740+44↑p
 
 var_30          = byte ptr -30h
 var_20          = dword ptr -20h
@@ -22109,7 +22110,7 @@ arg_0           = byte ptr  4
                 jmp     ds:jpt_40F96B[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_40F972:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40F972:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     eax, dword_563F6C ; jumptable 0040F96B case 8
                 test    eax, eax
@@ -22124,7 +22125,7 @@ loc_40F972:                             ; CODE XREF: sub_40F8B0+BB↑j
                 jmp     loc_40FA57
 ; ---------------------------------------------------------------------------
 
-loc_40F993:                             ; CODE XREF: sub_40F8B0+C9↑j
+loc_40F993:                             ; CODE XREF: Contest_OnKey+C9↑j
                 neg     ebp
                 cmp     eax, ebp
                 jle     short loc_40F9CF
@@ -22150,12 +22151,12 @@ loc_40F993:                             ; CODE XREF: sub_40F8B0+C9↑j
                 jmp     loc_40FA55
 ; ---------------------------------------------------------------------------
 
-loc_40F9CF:                             ; CODE XREF: sub_40F8B0+E7↑j
+loc_40F9CF:                             ; CODE XREF: Contest_OnKey+E7↑j
                 mov     ecx, esi
                 jmp     loc_40FA57
 ; ---------------------------------------------------------------------------
 
-loc_40F9D6:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40F9D6:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     eax, dword_563F6C ; jumptable 0040F96B case 28
                 dec     eax
@@ -22169,7 +22170,7 @@ loc_40F9D6:                             ; CODE XREF: sub_40F8B0+BB↑j
                 jmp     short def_40F96B ; jumptable 0040F96B default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40F9F5:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40F9F5:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     eax, dword_563F6C ; jumptable 0040F96B case 29
                 inc     eax
@@ -22178,25 +22179,25 @@ loc_40F9F5:                             ; CODE XREF: sub_40F8B0+BB↑j
                 jle     short loc_40FA0E
                 mov     dword_563F6C, 0
 
-loc_40FA0E:                             ; CODE XREF: sub_40F8B0+137↑j
-                                        ; sub_40F8B0+152↑j
+loc_40FA0E:                             ; CODE XREF: Contest_OnKey+137↑j
+                                        ; Contest_OnKey+152↑j
                 mov     bl, 1
                 jmp     short def_40F96B ; jumptable 0040F96B default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40FA12:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40FA12:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     ecx, 0Ah        ; jumptable 0040F96B case 30
                 jmp     short def_40F96B ; jumptable 0040F96B default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40FA19:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40FA19:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     ecx, 0FFFFFFF6h ; jumptable 0040F96B case 31
                 jmp     short def_40F96B ; jumptable 0040F96B default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_40FA20:                             ; CODE XREF: sub_40F8B0+BB↑j
+loc_40FA20:                             ; CODE XREF: Contest_OnKey+BB↑j
                                         ; DATA XREF: .text:jpt_40F96B↓o
                 mov     eax, dword_563F6C ; jumptable 0040F96B cases 48-57
                 test    eax, eax
@@ -22206,7 +22207,7 @@ loc_40FA20:                             ; CODE XREF: sub_40F8B0+BB↑j
                 jmp     short loc_40FA57
 ; ---------------------------------------------------------------------------
 
-loc_40FA32:                             ; CODE XREF: sub_40F8B0+177↑j
+loc_40FA32:                             ; CODE XREF: Contest_OnKey+177↑j
                 lea     ecx, ds:0[eax*4]
                 lea     edx, [esp+40h+var_20]
                 sub     edx, ecx
@@ -22221,26 +22222,26 @@ loc_40FA32:                             ; CODE XREF: sub_40F8B0+177↑j
                 imul    ecx, ebp
                 idiv    ebp
 
-loc_40FA55:                             ; CODE XREF: sub_40F8B0+11A↑j
+loc_40FA55:                             ; CODE XREF: Contest_OnKey+11A↑j
                 add     ecx, edx
 
-loc_40FA57:                             ; CODE XREF: sub_40F8B0+DE↑j
-                                        ; sub_40F8B0+121↑j ...
+loc_40FA57:                             ; CODE XREF: Contest_OnKey+DE↑j
+                                        ; Contest_OnKey+121↑j ...
                 sub     ecx, esi
 
-def_40F96B:                             ; CODE XREF: sub_40F8B0+AD↑j
-                                        ; sub_40F8B0+BB↑j ...
+def_40F96B:                             ; CODE XREF: Contest_OnKey+AD↑j
+                                        ; Contest_OnKey+BB↑j ...
                 test    ecx, ecx        ; jumptable 0040F96B default case, cases 9-27,32-47
                 jz      short loc_40FA71
                 lea     edx, [ecx+esi]
                 cmp     edx, 98967Fh
                 jg      short loc_40FA71
                 push    ecx
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 add     esp, 4
 
-loc_40FA71:                             ; CODE XREF: sub_40F8B0+1AB↑j
-                                        ; sub_40F8B0+1B6↑j
+loc_40FA71:                             ; CODE XREF: Contest_OnKey+1AB↑j
+                                        ; Contest_OnKey+1B6↑j
                 pop     edi
                 pop     esi
                 mov     al, bl
@@ -22248,11 +22249,11 @@ loc_40FA71:                             ; CODE XREF: sub_40F8B0+1AB↑j
                 pop     ebx
                 add     esp, 30h
                 retn
-sub_40F8B0      endp
+Contest_OnKey   endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_40F96B      dd offset loc_40F972    ; DATA XREF: sub_40F8B0+BB↑r
+jpt_40F96B      dd offset loc_40F972    ; DATA XREF: Contest_OnKey+BB↑r
                 dd offset loc_40F9D6    ; jump table for switch statement
                 dd offset loc_40F9F5
                 dd offset loc_40FA12
@@ -22260,7 +22261,7 @@ jpt_40F96B      dd offset loc_40F972    ; DATA XREF: sub_40F8B0+BB↑r
                 dd offset loc_40FA20
                 dd offset def_40F96B
 byte_40FA98     db      0,     6,     6,     6
-                                        ; DATA XREF: sub_40F8B0+B5↑r
+                                        ; DATA XREF: Contest_OnKey+B5↑r
                 db      6,     6,     6,     6 ; indirect table for switch statement
                 db      6,     6,     6,     6
                 db      6,     6,     6,     6
@@ -22277,9 +22278,10 @@ byte_40FA98     db      0,     6,     6,     6
 
 ; =============== S U B R O U T I N E =======================================
 
+; (delta): never below the least bet
 
-sub_40FAD0      proc near               ; CODE XREF: sub_40F8B0+1B9↑p
-                                        ; sub_4104E0+235↓p ...
+Contest_ChangeBet proc near             ; CODE XREF: Contest_OnKey+1B9↑p
+                                        ; Contest_Setup+235↓p ...
 
 var_2C          = dword ptr -2Ch
 var_28          = dword ptr -28h
@@ -22358,7 +22360,7 @@ arg_0           = dword ptr  4
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40FBC9:                             ; CODE XREF: sub_40FAD0+103↓j
+loc_40FBC9:                             ; CODE XREF: Contest_ChangeBet+103↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -22382,15 +22384,15 @@ loc_40FBC9:                             ; CODE XREF: sub_40FAD0+103↓j
                 mov     ecx, dword_563F54
                 mov     eax, dword_563FBC
 
-loc_40FC14:                             ; CODE XREF: sub_40FAD0+7C↑j
-                                        ; sub_40FAD0+AC↑j
+loc_40FC14:                             ; CODE XREF: Contest_ChangeBet+7C↑j
+                                        ; Contest_ChangeBet+AC↑j
                 mov     edx, [ecx+318h]
                 cmp     eax, edx
                 jge     short loc_40FC25
                 mov     eax, edx
                 mov     dword_563FBC, eax
 
-loc_40FC25:                             ; CODE XREF: sub_40FAD0+14C↑j
+loc_40FC25:                             ; CODE XREF: Contest_ChangeBet+14C↑j
                 cmp     eax, [ecx+318h]
                 jnz     loc_40FD10
                 mov     eax, dword_563F7C
@@ -22432,7 +22434,7 @@ loc_40FC25:                             ; CODE XREF: sub_40FAD0+14C↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40FCC5:                             ; CODE XREF: sub_40FAD0+1FF↓j
+loc_40FCC5:                             ; CODE XREF: Contest_ChangeBet+1FF↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -22456,8 +22458,8 @@ loc_40FCC5:                             ; CODE XREF: sub_40FAD0+1FF↓j
                 mov     ecx, dword_563F54
                 mov     eax, dword_563FBC
 
-loc_40FD10:                             ; CODE XREF: sub_40FAD0+15B↑j
-                                        ; sub_40FAD0+18B↑j
+loc_40FD10:                             ; CODE XREF: Contest_ChangeBet+15B↑j
+                                        ; Contest_ChangeBet+18B↑j
                 mov     edx, [ecx]
                 lea     esi, [esp+38h+var_1C]
                 push    esi
@@ -22557,7 +22559,7 @@ loc_40FD10:                             ; CODE XREF: sub_40FAD0+15B↑j
                 push    0
                 call    dword ptr [eax+20h]
 
-loc_40FE5C:                             ; CODE XREF: sub_40FAD0+383↑j
+loc_40FE5C:                             ; CODE XREF: Contest_ChangeBet+383↑j
                 test    edi, edi
                 mov     [esi], edi
                 jz      short loc_40FE6B
@@ -22566,7 +22568,7 @@ loc_40FE5C:                             ; CODE XREF: sub_40FAD0+383↑j
                 mov     ecx, edi
                 call    dword ptr [edx+20h]
 
-loc_40FE6B:                             ; CODE XREF: sub_40FAD0+390↑j
+loc_40FE6B:                             ; CODE XREF: Contest_ChangeBet+390↑j
                 mov     eax, dword_563F6C
                 neg     ebx
                 cmp     eax, ebx
@@ -22574,20 +22576,20 @@ loc_40FE6B:                             ; CODE XREF: sub_40FAD0+390↑j
                 mov     eax, ebx
                 mov     dword_563F6C, eax
 
-loc_40FE7D:                             ; CODE XREF: sub_40FAD0+3A4↑j
+loc_40FE7D:                             ; CODE XREF: Contest_ChangeBet+3A4↑j
                 test    eax, eax
                 jge     short loc_40FE95
                 neg     eax
                 mov     esi, eax
 
-loc_40FE85:                             ; CODE XREF: sub_40FAD0+3C3↓j
+loc_40FE85:                             ; CODE XREF: Contest_ChangeBet+3C3↓j
                 mov     ecx, dword_563FCC
                 push    1Ch
                 call    sub_4676C0
                 dec     esi
                 jnz     short loc_40FE85
 
-loc_40FE95:                             ; CODE XREF: sub_40FAD0+3AF↑j
+loc_40FE95:                             ; CODE XREF: Contest_ChangeBet+3AF↑j
                 mov     ecx, [esp+38h+var_C]
                 pop     edi
                 pop     esi
@@ -22596,15 +22598,16 @@ loc_40FE95:                             ; CODE XREF: sub_40FAD0+3AF↑j
                 add     esp, 2Ch
                 retn
 ; } // starts at 40FAD0
-sub_40FAD0      endp
+Contest_ChangeBet endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the rivals' turns for each day since the page was last open
 
-sub_40FEB0      proc near               ; CODE XREF: sub_4110F0+84↓p
+Contest_SimulateDays proc near          ; CODE XREF: Contest_Open+84↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -22638,12 +22641,12 @@ var_4           = dword ptr -4
                 lea     eax, ds:551048h[ecx*4]
                 mov     ecx, 6
 
-loc_40FF22:                             ; CODE XREF: sub_40FEB0+81↓j
+loc_40FF22:                             ; CODE XREF: Contest_SimulateDays+81↓j
                 cmp     word ptr [eax], 52h ; 'R'
                 jz      short loc_40FF2D
                 mov     word ptr [eax], 23h ; '#'
 
-loc_40FF2D:                             ; CODE XREF: sub_40FEB0+76↑j
+loc_40FF2D:                             ; CODE XREF: Contest_SimulateDays+76↑j
                 add     eax, 5Ch ; '\'
                 dec     ecx
                 jnz     short loc_40FF22
@@ -22663,11 +22666,11 @@ loc_40FF2D:                             ; CODE XREF: sub_40FEB0+76↑j
                 jmp     short loc_40FF66
 ; ---------------------------------------------------------------------------
 
-loc_40FF64:                             ; CODE XREF: sub_40FEB0+A7↑j
-                                        ; sub_40FEB0+AB↑j
+loc_40FF64:                             ; CODE XREF: Contest_SimulateDays+A7↑j
+                                        ; Contest_SimulateDays+AB↑j
                 xor     ecx, ecx
 
-loc_40FF66:                             ; CODE XREF: sub_40FEB0+B2↑j
+loc_40FF66:                             ; CODE XREF: Contest_SimulateDays+B2↑j
                 mov     eax, dword_563F70
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -22697,7 +22700,7 @@ loc_40FF66:                             ; CODE XREF: sub_40FEB0+B2↑j
                 add     eax, 61h ; 'a'
                 mov     [edi], eax
 
-loc_40FFDB:                             ; CODE XREF: sub_40FEB0+11B↑j
+loc_40FFDB:                             ; CODE XREF: Contest_SimulateDays+11B↑j
                 mov     eax, dword_563F78
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
@@ -22716,13 +22719,13 @@ loc_410002:                             ; DATA XREF: .data:off_53FC3C↓o
                 mov     edx, esi
                 lea     eax, ds:551020h[eax*4]
 
-loc_41000F:                             ; CODE XREF: sub_40FEB0+165↓j
+loc_41000F:                             ; CODE XREF: Contest_SimulateDays+165↓j
                 mov     [eax], ecx
                 add     eax, 5Ch ; '\'
                 dec     edx
                 jnz     short loc_41000F
 
-loc_410017:                             ; CODE XREF: sub_40FEB0+14A↑j
+loc_410017:                             ; CODE XREF: Contest_SimulateDays+14A↑j
                 mov     edx, dword_563F98
                 lea     esi, [edx+4]
                 cmp     edx, esi
@@ -22737,13 +22740,13 @@ loc_410017:                             ; CODE XREF: sub_40FEB0+14A↑j
                 sub     esi, edx
                 lea     eax, ds:551020h[eax*4]
 
-loc_41003E:                             ; CODE XREF: sub_40FEB0+194↓j
+loc_41003E:                             ; CODE XREF: Contest_SimulateDays+194↓j
                 mov     [eax], edi
                 add     eax, 5Ch ; '\'
                 dec     esi
                 jnz     short loc_41003E
 
-loc_410046:                             ; CODE XREF: sub_40FEB0+172↑j
+loc_410046:                             ; CODE XREF: Contest_SimulateDays+172↑j
                 test    ebp, ebp
                 jz      short loc_4100A1
                 mov     eax, dword_563F8C
@@ -22770,10 +22773,10 @@ loc_410046:                             ; CODE XREF: sub_40FEB0+172↑j
                 jmp     short loc_4100A6
 ; ---------------------------------------------------------------------------
 
-loc_4100A1:                             ; CODE XREF: sub_40FEB0+198↑j
+loc_4100A1:                             ; CODE XREF: Contest_SimulateDays+198↑j
                 mov     ebp, 1
 
-loc_4100A6:                             ; CODE XREF: sub_40FEB0+1EF↑j
+loc_4100A6:                             ; CODE XREF: Contest_SimulateDays+1EF↑j
                 mov     eax, dword_563F50
                 neg     ecx
                 lea     edx, [eax+eax*2]
@@ -22798,7 +22801,7 @@ loc_4100A6:                             ; CODE XREF: sub_40FEB0+1EF↑j
                 mov     edi, 1Ch
                 mov     ebx, 32h ; '2'
 
-loc_410108:                             ; CODE XREF: sub_40FEB0+460↓j
+loc_410108:                             ; CODE XREF: Contest_SimulateDays+460↓j
                 dec     eax
                 mov     esi, 7
                 cdq
@@ -22809,7 +22812,7 @@ loc_410108:                             ; CODE XREF: sub_40FEB0+460↓j
                 cmp     dword_563FB8, 2710h
                 jle     short loc_410142
 
-loc_41012B:                             ; CODE XREF: sub_40FEB0+26D↑j
+loc_41012B:                             ; CODE XREF: Contest_SimulateDays+26D↑j
                 lea     esi, [ecx+ecx*2]
                 mov     eax, 52h ; 'R'
                 shl     esi, 3
@@ -22818,17 +22821,17 @@ loc_41012B:                             ; CODE XREF: sub_40FEB0+26D↑j
                 jmp     short loc_410147
 ; ---------------------------------------------------------------------------
 
-loc_410142:                             ; CODE XREF: sub_40FEB0+279↑j
+loc_410142:                             ; CODE XREF: Contest_SimulateDays+279↑j
                 mov     eax, 52h ; 'R'
 
-loc_410147:                             ; CODE XREF: sub_40FEB0+290↑j
+loc_410147:                             ; CODE XREF: Contest_SimulateDays+290↑j
                 mov     esi, dword_563F54
                 test    byte ptr [esi+9Bh], 40h
                 jnz     short loc_410162
                 cmp     dword_563FB8, 2710h
                 jle     short loc_4101AE
 
-loc_410162:                             ; CODE XREF: sub_40FEB0+2A4↑j
+loc_410162:                             ; CODE XREF: Contest_SimulateDays+2A4↑j
                 lea     esi, [ecx+ecx*2]
                 shl     esi, 3
                 sub     esi, ecx
@@ -22846,34 +22849,34 @@ loc_410162:                             ; CODE XREF: sub_40FEB0+2A4↑j
                 sub     esi, ecx
                 mov     word_551100[esi*4], ax
 
-loc_4101AE:                             ; CODE XREF: sub_40FEB0+2B0↑j
-                                        ; sub_40FEB0+2CE↑j
+loc_4101AE:                             ; CODE XREF: Contest_SimulateDays+2B0↑j
+                                        ; Contest_SimulateDays+2CE↑j
                 cmp     dword_563FB8, 0BB8h
                 jg      short loc_4101CC
                 mov     esi, dword_563F54
                 cmp     dword ptr [esi+31Ch], 12Ch
                 jle     short loc_4101DC
 
-loc_4101CC:                             ; CODE XREF: sub_40FEB0+308↑j
+loc_4101CC:                             ; CODE XREF: Contest_SimulateDays+308↑j
                 lea     esi, [ecx+ecx*2]
                 shl     esi, 3
                 sub     esi, ecx
                 mov     word_55115C[esi*4], ax
 
-loc_4101DC:                             ; CODE XREF: sub_40FEB0+31A↑j
+loc_4101DC:                             ; CODE XREF: Contest_SimulateDays+31A↑j
                 cmp     dword_563FB8, 1770h
                 jg      short loc_4101FA
                 mov     esi, dword_563F54
                 cmp     dword ptr [esi+31Ch], 258h
                 jle     short loc_41020A
 
-loc_4101FA:                             ; CODE XREF: sub_40FEB0+336↑j
+loc_4101FA:                             ; CODE XREF: Contest_SimulateDays+336↑j
                 lea     esi, [ecx+ecx*2]
                 shl     esi, 3
                 sub     esi, ecx
                 mov     word_5511B8[esi*4], ax
 
-loc_41020A:                             ; CODE XREF: sub_40FEB0+348↑j
+loc_41020A:                             ; CODE XREF: Contest_SimulateDays+348↑j
                 mov     eax, dword_563F54
                 test    dword ptr [eax+0A0h], 8000h
                 jz      short loc_410229
@@ -22881,16 +22884,16 @@ loc_41020A:                             ; CODE XREF: sub_40FEB0+348↑j
                 mov     byte ptr [esp+20h+var_10], 1
                 jz      short loc_41022E
 
-loc_410229:                             ; CODE XREF: sub_40FEB0+369↑j
+loc_410229:                             ; CODE XREF: Contest_SimulateDays+369↑j
                 mov     byte ptr [esp+20h+var_10], 0
 
-loc_41022E:                             ; CODE XREF: sub_40FEB0+377↑j
+loc_41022E:                             ; CODE XREF: Contest_SimulateDays+377↑j
                 cmp     edx, 6          ; switch 7 cases
                 ja      def_410237      ; jumptable 00410237 default case
                 jmp     ds:jpt_410237[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_41023E:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_41023E:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     ecx, [esp+20h+var_10] ; jumptable 00410237 case 0
                 push    1Eh
@@ -22901,14 +22904,14 @@ loc_41023E:                             ; CODE XREF: sub_40FEB0+387↑j
                 jmp     loc_4102F3
 ; ---------------------------------------------------------------------------
 
-loc_410253:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_410253:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     esi, [esp+20h+var_10] ; jumptable 00410237 case 1
                 push    0
                 push    19h
                 push    ebp
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    1Eh
                 push    edi
@@ -22916,20 +22919,20 @@ loc_410253:                             ; CODE XREF: sub_40FEB0+387↑j
                 jmp     loc_4102F2
 ; ---------------------------------------------------------------------------
 
-loc_41026F:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_41026F:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     esi, [esp+20h+var_10] ; jumptable 00410237 cases 2,3
                 push    0
                 push    19h
                 push    0
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    0
                 push    19h
                 push    ebp
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    1Eh
                 push    edi
@@ -22937,7 +22940,7 @@ loc_41026F:                             ; CODE XREF: sub_40FEB0+387↑j
                 jmp     short loc_4102F2
 ; ---------------------------------------------------------------------------
 
-loc_410297:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_410297:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     edx, [esp+20h+var_10] ; jumptable 00410237 case 4
                 push    14h
@@ -22947,14 +22950,14 @@ loc_410297:                             ; CODE XREF: sub_40FEB0+387↑j
                 jmp     short loc_4102F3
 ; ---------------------------------------------------------------------------
 
-loc_4102A3:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_4102A3:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     esi, [esp+20h+var_10] ; jumptable 00410237 case 5
                 push    0
                 push    19h
                 push    0
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    0
                 push    19h
@@ -22962,44 +22965,44 @@ loc_4102A3:                             ; CODE XREF: sub_40FEB0+387↑j
                 jmp     short loc_4102E4
 ; ---------------------------------------------------------------------------
 
-loc_4102BD:                             ; CODE XREF: sub_40FEB0+387↑j
+loc_4102BD:                             ; CODE XREF: Contest_SimulateDays+387↑j
                                         ; DATA XREF: .text:jpt_410237↓o
                 mov     esi, [esp+20h+var_10] ; jumptable 00410237 case 6
                 push    0
                 push    19h
                 push    0
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    0
                 push    19h
                 push    ebp
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    0
                 push    19h
                 push    3
 
-loc_4102E4:                             ; CODE XREF: sub_40FEB0+40B↑j
+loc_4102E4:                             ; CODE XREF: Contest_SimulateDays+40B↑j
                 push    esi
-                call    sub_4103D0
+                call    Contest_RivalTurn
                 add     esp, 10h
                 push    14h
                 push    edi
                 push    4
 
-loc_4102F2:                             ; CODE XREF: sub_40FEB0+3BA↑j
-                                        ; sub_40FEB0+3E5↑j
+loc_4102F2:                             ; CODE XREF: Contest_SimulateDays+3BA↑j
+                                        ; Contest_SimulateDays+3E5↑j
                 push    esi
 
-loc_4102F3:                             ; CODE XREF: sub_40FEB0+39E↑j
-                                        ; sub_40FEB0+3F1↑j
-                call    sub_4103D0
+loc_4102F3:                             ; CODE XREF: Contest_SimulateDays+39E↑j
+                                        ; Contest_SimulateDays+3F1↑j
+                call    Contest_RivalTurn
                 mov     ecx, dword_563F68
                 add     esp, 10h
 
-def_410237:                             ; CODE XREF: sub_40FEB0+381↑j
+def_410237:                             ; CODE XREF: Contest_SimulateDays+381↑j
                 mov     eax, [esp+20h+var_C] ; jumptable 00410237 default case
                 mov     edx, [esp+20h+var_8]
                 inc     eax
@@ -23007,7 +23010,7 @@ def_410237:                             ; CODE XREF: sub_40FEB0+381↑j
                 mov     [esp+20h+var_C], eax
                 jle     loc_410108
 
-loc_410316:                             ; CODE XREF: sub_40FEB0+242↑j
+loc_410316:                             ; CODE XREF: Contest_SimulateDays+242↑j
                 mov     eax, dword_563F54
                 mov     byte_563FA8, 0
                 mov     ecx, [eax+104h]
@@ -23029,7 +23032,7 @@ loc_410316:                             ; CODE XREF: sub_40FEB0+242↑j
                 mov     ecx, dword_563FBC
                 mov     [eax+318h], ecx
 
-loc_410376:                             ; CODE XREF: sub_40FEB0+227↑j
+loc_410376:                             ; CODE XREF: Contest_SimulateDays+227↑j
                 mov     ecx, dword_563FB8
                 mov     eax, 66666667h
                 imul    ecx
@@ -23049,11 +23052,11 @@ loc_410376:                             ; CODE XREF: sub_40FEB0+227↑j
                 pop     ebx
                 add     esp, 10h
                 retn
-sub_40FEB0      endp
+Contest_SimulateDays endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_410237      dd offset loc_41023E    ; DATA XREF: sub_40FEB0+387↑r
+jpt_410237      dd offset loc_41023E    ; DATA XREF: Contest_SimulateDays+387↑r
                 dd offset loc_410253    ; jump table for switch statement
                 dd offset loc_41026F
                 dd offset loc_41026F
@@ -23063,9 +23066,10 @@ jpt_410237      dd offset loc_41023E    ; DATA XREF: sub_40FEB0+387↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; (heroRaised, rival, state, amount)
 
-sub_4103D0      proc near               ; CODE XREF: sub_40FEB0+3AD↑p
-                                        ; sub_40FEB0+3CA↑p ...
+Contest_RivalTurn proc near             ; CODE XREF: Contest_SimulateDays+3AD↑p
+                                        ; Contest_SimulateDays+3CA↑p ...
 
 arg_0           = byte ptr  4
 arg_4           = dword ptr  8
@@ -23098,7 +23102,7 @@ arg_C           = dword ptr  10h
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_410427:                             ; CODE XREF: sub_4103D0+44↑j
+loc_410427:                             ; CODE XREF: Contest_RivalTurn+44↑j
                 cmp     eax, 12Ch
                 jg      short loc_410450
                 cmp     ecx, 2
@@ -23108,7 +23112,7 @@ loc_410427:                             ; CODE XREF: sub_4103D0+44↑j
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_41043F:                             ; CODE XREF: sub_4103D0+61↑j
+loc_41043F:                             ; CODE XREF: Contest_RivalTurn+61↑j
                 cmp     ecx, 4
                 jnz     short loc_410486
                 mov     edx, 1Ch
@@ -23116,7 +23120,7 @@ loc_41043F:                             ; CODE XREF: sub_4103D0+61↑j
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_410450:                             ; CODE XREF: sub_4103D0+5C↑j
+loc_410450:                             ; CODE XREF: Contest_RivalTurn+5C↑j
                 cmp     eax, 258h
                 jg      short loc_41046D
                 cmp     ecx, 2
@@ -23128,11 +23132,11 @@ loc_410450:                             ; CODE XREF: sub_4103D0+5C↑j
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_41046D:                             ; CODE XREF: sub_4103D0+85↑j
+loc_41046D:                             ; CODE XREF: Contest_RivalTurn+85↑j
                 cmp     ecx, 2
                 jnz     short loc_410486
 
-loc_410472:                             ; CODE XREF: sub_4103D0+8A↑j
+loc_410472:                             ; CODE XREF: Contest_RivalTurn+8A↑j
                 mov     edi, dword_563FBC
                 mov     eax, 320h
                 mov     edx, 1Ch
@@ -23140,20 +23144,20 @@ loc_410472:                             ; CODE XREF: sub_4103D0+8A↑j
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_410486:                             ; CODE XREF: sub_4103D0+72↑j
-                                        ; sub_4103D0+8F↑j ...
+loc_410486:                             ; CODE XREF: Contest_RivalTurn+72↑j
+                                        ; Contest_RivalTurn+8F↑j ...
                 mov     edx, 19h
                 xor     eax, eax
                 jmp     short loc_410497
 ; ---------------------------------------------------------------------------
 
-loc_41048F:                             ; CODE XREF: sub_4103D0+30↑j
-                                        ; sub_4103D0+3F↑j ...
+loc_41048F:                             ; CODE XREF: Contest_RivalTurn+30↑j
+                                        ; Contest_RivalTurn+3F↑j ...
                 mov     eax, [esp+8+arg_C]
                 mov     edx, [esp+8+arg_8]
 
-loc_410497:                             ; CODE XREF: sub_4103D0+55↑j
-                                        ; sub_4103D0+6D↑j ...
+loc_410497:                             ; CODE XREF: Contest_RivalTurn+55↑j
+                                        ; Contest_RivalTurn+6D↑j ...
                 mov     [esi+30Ch], ecx
                 mov     esi, dword_563F68
                 add     ecx, esi
@@ -23170,17 +23174,18 @@ loc_410497:                             ; CODE XREF: sub_4103D0+55↑j
                 mov     dword_563FB8, eax
                 pop     edi
 
-locret_4104D1:                          ; CODE XREF: sub_4103D0+1C↑j
+locret_4104D1:                          ; CODE XREF: Contest_RivalTurn+1C↑j
                 retn
-sub_4103D0      endp
+Contest_RivalTurn endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; fills the players' rows and sets what is enabled
 
-sub_4104E0      proc near               ; CODE XREF: sub_4110F0+A2↓p
+Contest_Setup   proc near               ; CODE XREF: Contest_Open+A2↓p
 
 var_1E          = word ptr -1Eh
 var_1C          = dword ptr -1Ch
@@ -23238,7 +23243,7 @@ var_4           = dword ptr -4
                 test    ch, 20h
                 jz      short loc_4105F0
 
-loc_410592:                             ; CODE XREF: sub_4104E0+A5↑j
+loc_410592:                             ; CODE XREF: Contest_Setup+A5↑j
                 mov     ecx, dword_563FC8
                 push    1
                 push    23h ; '#'
@@ -23249,7 +23254,7 @@ loc_410592:                             ; CODE XREF: sub_4104E0+A5↑j
                 mov     edi, eax
                 xor     esi, esi
 
-loc_4105A9:                             ; CODE XREF: sub_4104E0+109↓j
+loc_4105A9:                             ; CODE XREF: Contest_Setup+109↓j
                 mov     ecx, dword_563FB4
                 push    edi
                 lea     eax, [esi+ecx]
@@ -23274,13 +23279,13 @@ loc_4105A9:                             ; CODE XREF: sub_4104E0+109↓j
                 jmp     loc_410788
 ; ---------------------------------------------------------------------------
 
-loc_4105F0:                             ; CODE XREF: sub_4104E0+B0↑j
+loc_4105F0:                             ; CODE XREF: Contest_Setup+B0↑j
                 mov     cx, word_549F04
                 xor     edi, edi
                 mov     [esp+28h+var_1E], cx
                 mov     esi, offset dword_551000
 
-loc_410603:                             ; CODE XREF: sub_4104E0+16A↓j
+loc_410603:                             ; CODE XREF: Contest_Setup+16A↓j
                 mov     ecx, dword_563FC4
                 mov     ax, [esi]
                 push    1
@@ -23352,7 +23357,7 @@ loc_410603:                             ; CODE XREF: sub_4104E0+16A↓j
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_4106FB:                             ; CODE XREF: sub_4104E0+200↑j
+loc_4106FB:                             ; CODE XREF: Contest_Setup+200↑j
                 mov     eax, dword_563F54
                 mov     ax, [eax+322h]
                 cmp     ax, 19h
@@ -23360,13 +23365,13 @@ loc_4106FB:                             ; CODE XREF: sub_4104E0+200↑j
                 cmp     ax, 1Ch
                 jz      short loc_41071F
                 push    0
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 add     esp, 4
                 jmp     short loc_410788
 ; ---------------------------------------------------------------------------
 
-loc_41071F:                             ; CODE XREF: sub_4104E0+22B↑j
-                                        ; sub_4104E0+231↑j
+loc_41071F:                             ; CODE XREF: Contest_Setup+22B↑j
+                                        ; Contest_Setup+231↑j
                 mov     eax, dword_563F50
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -23397,8 +23402,8 @@ loc_41071F:                             ; CODE XREF: sub_4104E0+22B↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+38h]
 
-loc_410788:                             ; CODE XREF: sub_4104E0+10B↑j
-                                        ; sub_4104E0+23D↑j
+loc_410788:                             ; CODE XREF: Contest_Setup+10B↑j
+                                        ; Contest_Setup+23D↑j
                 mov     ecx, dword_563F54
                 mov     edx, dword_563FCC
                 push    edx
@@ -23411,15 +23416,16 @@ loc_410788:                             ; CODE XREF: sub_4104E0+10B↑j
                 add     esp, 20h
                 retn
 ; } // starts at 4104E0
-sub_4104E0      endp
+Contest_Setup   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (widget)
 
-sub_4107B0      proc near               ; CODE XREF: sub_40F720+D↑p
+Contest_OnClick proc near               ; CODE XREF: sub_40F720+D↑p
                                         ; sub_40F740+76↑p ...
 
 arg_0           = dword ptr  4
@@ -23435,21 +23441,21 @@ arg_0           = dword ptr  4
                 mov     ecx, [eax+0A4h]
                 test    ch, 20h
                 jnz     short loc_4107E0
-                call    sub_410930
+                call    Contest_CallOrRaise
                 jmp     short loc_4107E5
 ; ---------------------------------------------------------------------------
 
-loc_4107E0:                             ; CODE XREF: sub_4107B0+1C↑j
-                                        ; sub_4107B0+27↑j
-                call    sub_410BC0
+loc_4107E0:                             ; CODE XREF: Contest_OnClick+1C↑j
+                                        ; Contest_OnClick+27↑j
+                call    Contest_Enter
 
-loc_4107E5:                             ; CODE XREF: sub_4107B0+2E↑j
+loc_4107E5:                             ; CODE XREF: Contest_OnClick+2E↑j
                 mov     ecx, dword_563FCC
                 mov     eax, [ecx]
                 jmp     dword ptr [eax+14h]
 ; ---------------------------------------------------------------------------
 
-loc_4107F0:                             ; CODE XREF: sub_4107B0+C↑j
+loc_4107F0:                             ; CODE XREF: Contest_OnClick+C↑j
                 cmp     eax, dword_563F78
                 jnz     short loc_410819
                 mov     ecx, dword_563FC8
@@ -23466,25 +23472,25 @@ loc_4107F0:                             ; CODE XREF: sub_4107B0+C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_410819:                             ; CODE XREF: sub_4107B0+46↑j
+loc_410819:                             ; CODE XREF: Contest_OnClick+46↑j
                 cmp     eax, dword_563F94
                 jnz     short loc_41082C
                 push    0Ah
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 add     esp, 4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_41082C:                             ; CODE XREF: sub_4107B0+6F↑j
+loc_41082C:                             ; CODE XREF: Contest_OnClick+6F↑j
                 cmp     eax, dword_563F7C
                 jnz     short loc_41083F
                 push    0FFFFFFF6h
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 add     esp, 4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_41083F:                             ; CODE XREF: sub_4107B0+82↑j
+loc_41083F:                             ; CODE XREF: Contest_OnClick+82↑j
                 cmp     eax, dword_563F84
                 jnz     short loc_410858
                 mov     ecx, dword_563F54
@@ -23494,7 +23500,7 @@ loc_41083F:                             ; CODE XREF: sub_4107B0+82↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_410858:                             ; CODE XREF: sub_4107B0+95↑j
+loc_410858:                             ; CODE XREF: Contest_OnClick+95↑j
                 cmp     eax, dword_563FB0
                 jnz     locret_41092A
                 mov     ecx, dword_563FC4
@@ -23505,7 +23511,7 @@ loc_410858:                             ; CODE XREF: sub_4107B0+95↑j
                 call    dword ptr [eax]
                 mov     dword_563FC4, 0
 
-loc_41087E:                             ; CODE XREF: sub_4107B0+BC↑j
+loc_41087E:                             ; CODE XREF: Contest_OnClick+BC↑j
                 mov     ecx, dword_563FC8
                 test    ecx, ecx
                 jz      short loc_410898
@@ -23514,14 +23520,14 @@ loc_41087E:                             ; CODE XREF: sub_4107B0+BC↑j
                 call    dword ptr [edx]
                 mov     dword_563FC8, 0
 
-loc_410898:                             ; CODE XREF: sub_4107B0+D6↑j
+loc_410898:                             ; CODE XREF: Contest_OnClick+D6↑j
                 mov     al, byte_563FA8
                 test    al, al
                 jnz     short loc_4108AF
                 mov     eax, dword_563F54
                 mov     word ptr [eax+322h], 23h ; '#'
 
-loc_4108AF:                             ; CODE XREF: sub_4107B0+EF↑j
+loc_4108AF:                             ; CODE XREF: Contest_OnClick+EF↑j
                 mov     ecx, dword_563F54
                 mov     edx, [ecx]
                 call    dword ptr [edx+1DCh]
@@ -23549,23 +23555,24 @@ loc_4108AF:                             ; CODE XREF: sub_4107B0+EF↑j
                 call    sub_473650
                 mov     dword_563FCC, 0
 
-locret_41092A:                          ; CODE XREF: sub_4107B0+AE↑j
+locret_41092A:                          ; CODE XREF: Contest_OnClick+AE↑j
                 retn
-sub_4107B0      endp
+Contest_OnClick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_410930      proc near               ; CODE XREF: sub_4107B0+29↑p
+Contest_CallOrRaise proc near           ; CODE XREF: Contest_OnClick+29↑p
                 push    ebx
                 push    ebp
                 push    esi
                 push    edi
                 push    0
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 mov     ecx, dword_563F54
                 mov     ebp, 23h ; '#'
                 add     esp, 4
@@ -23575,7 +23582,7 @@ sub_410930      proc near               ; CODE XREF: sub_4107B0+29↑p
                 mov     [ecx+322h], si
                 mov     ecx, dword_563F54
 
-loc_410964:                             ; CODE XREF: sub_410930+25↑j
+loc_410964:                             ; CODE XREF: Contest_CallOrRaise+25↑j
                 mov     edx, dword_563FBC
                 mov     eax, [ecx]
                 mov     ebx, 1
@@ -23625,7 +23632,7 @@ loc_410964:                             ; CODE XREF: sub_410930+25↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4109E8:                             ; CODE XREF: sub_410930+4C↑j
+loc_4109E8:                             ; CODE XREF: Contest_CallOrRaise+4C↑j
                 mov     eax, dword_563F64
                 mov     edi, dword_563FBC
                 sub     eax, edi
@@ -23695,7 +23702,7 @@ loc_4109E8:                             ; CODE XREF: sub_410930+4C↑j
                 xor     esi, esi
                 mov     ebx, 52h ; 'R'
 
-loc_410AF4:                             ; CODE XREF: sub_410930+1F9↓j
+loc_410AF4:                             ; CODE XREF: Contest_CallOrRaise+1F9↓j
                 mov     eax, dword_563F68
                 lea     ecx, [esi+eax]
                 lea     eax, [ecx+ecx*2]
@@ -23711,7 +23718,7 @@ loc_410AF4:                             ; CODE XREF: sub_410930+1F9↓j
                 mov     edx, [eax]
                 call    dword ptr [edx+38h]
 
-loc_410B25:                             ; CODE XREF: sub_410930+1DE↑j
+loc_410B25:                             ; CODE XREF: Contest_CallOrRaise+1DE↑j
                 inc     esi
                 cmp     esi, 5
                 jl      short loc_410AF4
@@ -23753,22 +23760,23 @@ loc_410B25:                             ; CODE XREF: sub_410930+1DE↑j
                 push    0
                 call    dword ptr [edx+20h]
 
-loc_410BAA:                             ; CODE XREF: sub_410930+271↑j
+loc_410BAA:                             ; CODE XREF: Contest_CallOrRaise+271↑j
                 mov     dword ptr [esi], 0
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_410930      endp
+Contest_CallOrRaise endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; pay the fee, UseSkill(143)
 
-sub_410BC0      proc near               ; CODE XREF: sub_4107B0:loc_4107E0↑p
+Contest_Enter   proc near               ; CODE XREF: Contest_OnClick:loc_4107E0↑p
 
 var_E           = word ptr -0Eh
 var_C           = dword ptr -0Ch
@@ -23831,7 +23839,7 @@ var_4           = dword ptr -4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_410C57:                             ; CODE XREF: sub_410BC0+3E↑j
+loc_410C57:                             ; CODE XREF: Contest_Enter+3E↑j
                 mov     ecx, dword_563F54
                 mov     ax, word_549F04
                 push    edi
@@ -23880,7 +23888,7 @@ loc_410C57:                             ; CODE XREF: sub_410BC0+3E↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_410D06:                             ; CODE XREF: sub_410BC0+150↓j
+loc_410D06:                             ; CODE XREF: Contest_Enter+150↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -23898,12 +23906,12 @@ loc_410D06:                             ; CODE XREF: sub_410BC0+150↓j
                 mov     eax, [edx+318h]
                 push    eax
                 mov     dword_563FBC, eax
-                call    sub_40FAD0
+                call    Contest_ChangeBet
                 add     esp, 4
                 xor     esi, esi
                 mov     edi, offset dword_551000
 
-loc_410D4E:                             ; CODE XREF: sub_410BC0+218↓j
+loc_410D4E:                             ; CODE XREF: Contest_Enter+218↓j
                 mov     ecx, dword_563FC4
                 mov     dx, [edi]
                 push    ebx
@@ -24029,7 +24037,7 @@ loc_410D4E:                             ; CODE XREF: sub_410BC0+218↓j
                 sub     edx, eax
                 lea     eax, ds:551024h[edx*4]
 
-loc_410F07:                             ; CODE XREF: sub_410BC0+35E↓j
+loc_410F07:                             ; CODE XREF: Contest_Enter+35E↓j
                 mov     [eax-4], ebx
                 mov     edx, [eax]
                 inc     ecx
@@ -24040,7 +24048,7 @@ loc_410F07:                             ; CODE XREF: sub_410BC0+35E↓j
                 cmp     ecx, edx
                 jl      short loc_410F07
 
-loc_410F20:                             ; CODE XREF: sub_410BC0+336↑j
+loc_410F20:                             ; CODE XREF: Contest_Enter+336↑j
                 mov     ecx, dword_563F98
                 lea     eax, [ecx+4]
                 cmp     ecx, eax
@@ -24051,7 +24059,7 @@ loc_410F20:                             ; CODE XREF: sub_410BC0+336↑j
                 lea     eax, ds:551024h[edx*4]
                 xor     edx, edx
 
-loc_410F3E:                             ; CODE XREF: sub_410BC0+395↓j
+loc_410F3E:                             ; CODE XREF: Contest_Enter+395↓j
                 mov     [eax-4], edx
                 mov     esi, [eax]
                 inc     ecx
@@ -24062,7 +24070,7 @@ loc_410F3E:                             ; CODE XREF: sub_410BC0+395↓j
                 cmp     ecx, esi
                 jl      short loc_410F3E
 
-loc_410F57:                             ; CODE XREF: sub_410BC0+36B↑j
+loc_410F57:                             ; CODE XREF: Contest_Enter+36B↑j
                 mov     eax, dword_563F54
                 mov     ecx, [eax+0A4h]
                 and     ch, 0DFh
@@ -24154,12 +24162,12 @@ loc_410F57:                             ; CODE XREF: sub_410BC0+36B↑j
                 add     esp, 10h
                 retn
 ; } // starts at 410BC0
-sub_410BC0      endp
+Contest_Enter   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_4110B0:                             ; DATA XREF: sub_4107B0+50↑o
+loc_4110B0:                             ; DATA XREF: Contest_OnClick+50↑o
                 mov     eax, [esp+4]
                 test    eax, eax
                 jz      short loc_4110BD
@@ -24179,7 +24187,7 @@ loc_4110BF:                             ; CODE XREF: .text:004110BB↑j
                 mov     [eax+0A4h], edx
                 mov     eax, dword_563FB0
                 push    eax
-                call    sub_4107B0
+                call    Contest_OnClick
                 add     esp, 4
 
 locret_4110EA:                          ; CODE XREF: .text:004110C6↑j
@@ -24189,8 +24197,9 @@ locret_4110EA:                          ; CODE XREF: .text:004110C6↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; the Chief Thief contest page (QGGame +0x258): trees 199 and 285, days, widgets
 
-sub_4110F0      proc near               ; CODE XREF: QGGame_v258_Impl↓j
+Contest_Open    proc near               ; CODE XREF: QGGame_v258_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -24229,26 +24238,26 @@ var_4           = dword ptr -4
                 jmp     short loc_411167
 ; ---------------------------------------------------------------------------
 
-loc_411165:                             ; CODE XREF: sub_4110F0+6A↑j
+loc_411165:                             ; CODE XREF: Contest_Open+6A↑j
                 xor     eax, eax
 
-loc_411167:                             ; CODE XREF: sub_4110F0+73↑j
+loc_411167:                             ; CODE XREF: Contest_Open+73↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_563FCC, eax
-                call    sub_40FEB0
+                call    Contest_SimulateDays
                 push    0
-                push    offset sub_4107B0
+                push    offset Contest_OnClick
                 push    offset dword_551010
                 push    offset dword_563FCC
                 call    sub_406FB0
                 add     esp, 10h
-                call    sub_4104E0
+                call    Contest_Setup
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
                 retn
 ; } // starts at 4110F0
-sub_4110F0      endp
+Contest_Open    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -200226,7 +200235,7 @@ QGGame_v254_Impl endp
 ; Attributes: thunk
 
 QGGame_v258_Impl proc near              ; DATA XREF: .rdata:0050D970↓o
-                jmp     sub_4110F0
+                jmp     Contest_Open
 QGGame_v258_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -390361,7 +390370,7 @@ SEH_40F740:                             ; DATA XREF: sub_40F740+8↑o
 ; } // starts at 4F52A0
 ; END OF FUNCTION CHUNK FOR sub_40F740
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40FAD0
+; START OF FUNCTION CHUNK FOR Contest_ChangeBet
 
 loc_4F52C0:                             ; DATA XREF: .rdata:stru_5122E0↓o
 ; __unwind { // SEH_40FAD0              ; void *
@@ -390369,14 +390378,14 @@ loc_4F52C0:                             ; DATA XREF: .rdata:stru_5122E0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_40FAD0:                             ; DATA XREF: sub_40FAD0+2↑o
+SEH_40FAD0:                             ; DATA XREF: Contest_ChangeBet+2↑o
                 mov     eax, offset stru_5122C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F52C0
-; END OF FUNCTION CHUNK FOR sub_40FAD0
+; END OF FUNCTION CHUNK FOR Contest_ChangeBet
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4104E0
+; START OF FUNCTION CHUNK FOR Contest_Setup
 
 loc_4F52E0:                             ; DATA XREF: .rdata:stru_512308↓o
 ; __unwind { // SEH_4104E0              ; void *
@@ -390384,14 +390393,14 @@ loc_4F52E0:                             ; DATA XREF: .rdata:stru_512308↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4104E0:                             ; DATA XREF: sub_4104E0+2↑o
+SEH_4104E0:                             ; DATA XREF: Contest_Setup+2↑o
                 mov     eax, offset stru_5122E8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F52E0
-; END OF FUNCTION CHUNK FOR sub_4104E0
+; END OF FUNCTION CHUNK FOR Contest_Setup
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_410BC0
+; START OF FUNCTION CHUNK FOR Contest_Enter
 
 loc_4F5300:                             ; DATA XREF: .rdata:stru_512330↓o
 ; __unwind { // SEH_410BC0              ; void *
@@ -390399,14 +390408,14 @@ loc_4F5300:                             ; DATA XREF: .rdata:stru_512330↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_410BC0:                             ; DATA XREF: sub_410BC0+2↑o
+SEH_410BC0:                             ; DATA XREF: Contest_Enter+2↑o
                 mov     eax, offset stru_512310
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5300
-; END OF FUNCTION CHUNK FOR sub_410BC0
+; END OF FUNCTION CHUNK FOR Contest_Enter
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4110F0
+; START OF FUNCTION CHUNK FOR Contest_Open
 
 unknown_libname_39:                     ; DATA XREF: .rdata:stru_512358↓o
 ; __unwind { // SEH_4110F0              ; Microsoft VisualC 2-14/net runtime
@@ -390417,11 +390426,11 @@ unknown_libname_39:                     ; DATA XREF: .rdata:stru_512358↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4110F0:                             ; DATA XREF: sub_4110F0+2↑o
+SEH_4110F0:                             ; DATA XREF: Contest_Open+2↑o
                 mov     eax, offset stru_512338
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5320
-; END OF FUNCTION CHUNK FOR sub_4110F0
+; END OF FUNCTION CHUNK FOR Contest_Open
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_411270
@@ -436191,22 +436200,22 @@ stru_5122B0     UnwindMapEntry <-1, offset loc_4F52A0>
                                         ; DATA XREF: .rdata:stru_512290↑o
                 UnwindMapEntry <-1, offset loc_4F52AB>
 stru_5122C0     FuncInfoV1 <19930520h, 1, offset stru_5122E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40FAD0:SEH_40FAD0↑o
+                                        ; DATA XREF: Contest_ChangeBet:SEH_40FAD0↑o
                 align 10h
 stru_5122E0     UnwindMapEntry <-1, offset loc_4F52C0>
                                         ; DATA XREF: .rdata:stru_5122C0↑o
 stru_5122E8     FuncInfoV1 <19930520h, 1, offset stru_512308, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4104E0:SEH_4104E0↑o
+                                        ; DATA XREF: Contest_Setup:SEH_4104E0↑o
                 align 8
 stru_512308     UnwindMapEntry <-1, offset loc_4F52E0>
                                         ; DATA XREF: .rdata:stru_5122E8↑o
 stru_512310     FuncInfoV1 <19930520h, 1, offset stru_512330, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_410BC0:SEH_410BC0↑o
+                                        ; DATA XREF: Contest_Enter:SEH_410BC0↑o
                 align 10h
 stru_512330     UnwindMapEntry <-1, offset loc_4F5300>
                                         ; DATA XREF: .rdata:stru_512310↑o
 stru_512338     FuncInfoV1 <19930520h, 1, offset stru_512358, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4110F0:SEH_4110F0↑o
+                                        ; DATA XREF: Contest_Open:SEH_4110F0↑o
                 align 8
 stru_512358     UnwindMapEntry <-1, offset unknown_libname_39>
                                         ; DATA XREF: .rdata:stru_512338↑o
@@ -452761,8 +452770,8 @@ aEndStatistics  db '*** End Statistics',0
                 align 10h
                 dd 1, 2, 8, 4
 dword_549F00    dd 57h                  ; DATA XREF: .data:00549D6C↑o
-word_549F04     dw 58h                  ; DATA XREF: sub_4104E0:loc_4105F0↑r
-                                        ; sub_410BC0+9D↑r ...
+word_549F04     dw 58h                  ; DATA XREF: Contest_Setup:loc_4105F0↑r
+                                        ; Contest_Enter+9D↑r ...
                 align 4
 dword_549F08    dd 52h                  ; DATA XREF: .data:00549C58↑o
                                         ; .data:00549D10↑o
@@ -454703,41 +454712,41 @@ dword_550EE8    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40F590↑o
                 dd offset dword_563F48
                 dd 9Ah, 9 dup(0)
                 dd 0Ah, 17h dup(0)
-dword_551000    dd 90015h, 260014h      ; DATA XREF: sub_4104E0+11E↑o
-                                        ; sub_410BC0+189↑o
+dword_551000    dd 90015h, 260014h      ; DATA XREF: Contest_Setup+11E↑o
+                                        ; Contest_Enter+189↑o
                 db 27h, 0
-word_55100A     dw 0                    ; DATA XREF: sub_4104E0+164↑o
-                                        ; sub_410BC0+212↑o
+word_55100A     dw 0                    ; DATA XREF: Contest_Setup+164↑o
+                                        ; Contest_Enter+212↑o
                 align 10h
-dword_551010    dd 3                    ; DATA XREF: sub_40FEB0+1F↑o
-                                        ; sub_4110F0+90↑o
-dword_551014    dd 1                    ; DATA XREF: sub_40FEB0+FD↑w
-dword_551018    dd 0                    ; DATA XREF: sub_40FEB0+107↑w
-                                        ; sub_410BC0+3DE↑r ...
-dword_55101C    dd 0                    ; DATA XREF: sub_40FEB0+111↑w
-dword_551020    dd 1                    ; DATA XREF: sub_40FEB0+138↑w
-                                        ; sub_40FEB0+1B1↑w ...
+dword_551010    dd 3                    ; DATA XREF: Contest_SimulateDays+1F↑o
+                                        ; Contest_Open+90↑o
+dword_551014    dd 1                    ; DATA XREF: Contest_SimulateDays+FD↑w
+dword_551018    dd 0                    ; DATA XREF: Contest_SimulateDays+107↑w
+                                        ; Contest_Enter+3DE↑r ...
+dword_55101C    dd 0                    ; DATA XREF: Contest_SimulateDays+111↑w
+dword_551020    dd 1                    ; DATA XREF: Contest_SimulateDays+138↑w
+                                        ; Contest_SimulateDays+1B1↑w ...
 dword_551024    dd 0                    ; DATA XREF: sub_40F740+2D↑r
-                                        ; sub_40F8B0+43↑r ...
+                                        ; Contest_OnKey+43↑r ...
                 align 10h
                 dd 1D4ECh
-dword_551034    dd 0                    ; DATA XREF: sub_40FAD0+263↑r
+dword_551034    dd 0                    ; DATA XREF: Contest_ChangeBet+263↑r
                 dd 4 dup(0)
-word_551048     dw 0                    ; DATA XREF: sub_40FEB0+20D↑w
-                                        ; sub_40FEB0+288↑w ...
+word_551048     dw 0                    ; DATA XREF: Contest_SimulateDays+20D↑w
+                                        ; Contest_SimulateDays+288↑w ...
                 align 4
                 dd 4 dup(0)
-dword_55105C    dd 0                    ; DATA XREF: sub_40FAD0+28D↑r
-                                        ; sub_40FEB0+4F6↑w ...
-dword_551060    dd 0                    ; DATA XREF: sub_4104E0+53↑r
-                                        ; sub_4104E0+59↑w
-dword_551064    dd 0                    ; DATA XREF: sub_40FAD0+293↑r
-                                        ; sub_4104E0+5F↑r ...
-dword_551068    dd 0                    ; DATA XREF: sub_4104E0+6B↑r
-                                        ; sub_4104E0+71↑w
+dword_55105C    dd 0                    ; DATA XREF: Contest_ChangeBet+28D↑r
+                                        ; Contest_SimulateDays+4F6↑w ...
+dword_551060    dd 0                    ; DATA XREF: Contest_Setup+53↑r
+                                        ; Contest_Setup+59↑w
+dword_551064    dd 0                    ; DATA XREF: Contest_ChangeBet+293↑r
+                                        ; Contest_Setup+5F↑r ...
+dword_551068    dd 0                    ; DATA XREF: Contest_Setup+6B↑r
+                                        ; Contest_Setup+71↑w
                 dd 3, 1, 57h, 4Fh, 1, 3 dup(0)
                 dd 1D4D3h, 5 dup(0)
-word_5510A4     dw 0                    ; DATA XREF: sub_40FEB0+2BA↑w
+word_5510A4     dw 0                    ; DATA XREF: Contest_SimulateDays+2BA↑w
                 align 4
                 dd 8 dup(0)
                 dd 8, 0
@@ -454745,20 +454754,20 @@ word_5510A4     dw 0                    ; DATA XREF: sub_40FEB0+2BA↑w
                 dd 2 dup(1), 0
                 dd offset dword_563FC8
                 dd 80014h
-word_551100     dw 1Dh                  ; DATA XREF: sub_40FEB0+2F6↑w
+word_551100     dw 1Dh                  ; DATA XREF: Contest_SimulateDays+2F6↑w
                 align 4
                 dd 8 dup(0)
                 dd 3, 1, 6Dh, 0AAh, 1, 3 dup(0)
                 dd 1D4D6h, 3, 0
                 dd 0Bh, 2 dup(0)
-word_55115C     dw 0                    ; DATA XREF: sub_40FEB0+324↑w
+word_55115C     dw 0                    ; DATA XREF: Contest_SimulateDays+324↑w
                 align 10h
                 dd 3, 563FC8h, 80014h, 36h, 4 dup(0)
                 dd 3, 2 dup(0)
                 dd 20h, 1, 3 dup(0)
                 dd 1D4D6h, 3, 0
                 dd 0Bh, 2 dup(0)
-word_5511B8     dw 0                    ; DATA XREF: sub_40FEB0+352↑w
+word_5511B8     dw 0                    ; DATA XREF: Contest_SimulateDays+352↑w
                 align 4
                 dd 3, 563FC8h, 80014h, 36h, 4 dup(0)
                 dd 3, 2 dup(0)
@@ -460695,67 +460704,67 @@ dword_563F48    dd ?                    ; DATA XREF: sub_40F600+33↑w
 dword_563F4C    dd ?                    ; DATA XREF: sub_40F5A0↑r
                                         ; sub_40F5C0+E↑r ...
 dword_563F50    dd ?                    ; DATA XREF: sub_40F740+D0↑r
-                                        ; sub_40FAD0+DA↑r ...
-dword_563F54    dd ?                    ; DATA XREF: sub_40F8B0+11↑r
-                                        ; sub_40F8B0+76↑r ...
-dword_563F58    dd ?                    ; DATA XREF: sub_40FEB0+1D4↑r
-                                        ; sub_40FEB0+499↑r ...
-dword_563F5C    dd ?                    ; DATA XREF: sub_40FEB0+1C0↑r
-                                        ; sub_410BC0+296↑r ...
-dword_563F60    dd ?                    ; DATA XREF: sub_410930+CB↑r
-                                        ; sub_410BC0+B8↑r ...
-dword_563F64    dd ?                    ; DATA XREF: sub_40FEB0+15↑w
-                                        ; sub_4107B0+10D↑r ...
-dword_563F68    dd ?                    ; DATA XREF: sub_40FEB0+4C↑r
-                                        ; sub_40FEB0+248↑r ...
-dword_563F6C    dd ?                    ; DATA XREF: sub_40F8B0:loc_40F972↑r
-                                        ; sub_40F8B0:loc_40F9D6↑r ...
-dword_563F70    dd ?                    ; DATA XREF: sub_40FEB0:loc_40FF66↑r
-                                        ; sub_410BC0+3C2↑r ...
-dword_563F74    dd ?                    ; DATA XREF: sub_40FEB0+E4↑r
-                                        ; sub_410930+116↑r ...
-dword_563F78    dd ?                    ; DATA XREF: sub_40FEB0:loc_40FFDB↑r
-                                        ; sub_4107B0:loc_4107F0↑r ...
-dword_563F7C    dd ?                    ; DATA XREF: sub_40FAD0+82↑r
-                                        ; sub_40FAD0+161↑r ...
-dword_563F80    dd ?                    ; DATA XREF: sub_40FAD0+2A2↑r
-                                        ; sub_40FAD0+2D1↑r ...
-dword_563F84    dd ?                    ; DATA XREF: sub_4107B0:loc_41083F↑r
+                                        ; Contest_ChangeBet+DA↑r ...
+dword_563F54    dd ?                    ; DATA XREF: Contest_OnKey+11↑r
+                                        ; Contest_OnKey+76↑r ...
+dword_563F58    dd ?                    ; DATA XREF: Contest_SimulateDays+1D4↑r
+                                        ; Contest_SimulateDays+499↑r ...
+dword_563F5C    dd ?                    ; DATA XREF: Contest_SimulateDays+1C0↑r
+                                        ; Contest_Enter+296↑r ...
+dword_563F60    dd ?                    ; DATA XREF: Contest_CallOrRaise+CB↑r
+                                        ; Contest_Enter+B8↑r ...
+dword_563F64    dd ?                    ; DATA XREF: Contest_SimulateDays+15↑w
+                                        ; Contest_OnClick+10D↑r ...
+dword_563F68    dd ?                    ; DATA XREF: Contest_SimulateDays+4C↑r
+                                        ; Contest_SimulateDays+248↑r ...
+dword_563F6C    dd ?                    ; DATA XREF: Contest_OnKey:loc_40F972↑r
+                                        ; Contest_OnKey:loc_40F9D6↑r ...
+dword_563F70    dd ?                    ; DATA XREF: Contest_SimulateDays:loc_40FF66↑r
+                                        ; Contest_Enter+3C2↑r ...
+dword_563F74    dd ?                    ; DATA XREF: Contest_SimulateDays+E4↑r
+                                        ; Contest_CallOrRaise+116↑r ...
+dword_563F78    dd ?                    ; DATA XREF: Contest_SimulateDays:loc_40FFDB↑r
+                                        ; Contest_OnClick:loc_4107F0↑r ...
+dword_563F7C    dd ?                    ; DATA XREF: Contest_ChangeBet+82↑r
+                                        ; Contest_ChangeBet+161↑r ...
+dword_563F80    dd ?                    ; DATA XREF: Contest_ChangeBet+2A2↑r
+                                        ; Contest_ChangeBet+2D1↑r ...
+dword_563F84    dd ?                    ; DATA XREF: Contest_OnClick:loc_41083F↑r
                                         ; .data:00551EE4↑o
-dword_563F88    dd ?                    ; DATA XREF: sub_40FEB0+1AC↑r
-                                        ; sub_4104E0+181↑r ...
-dword_563F8C    dd ?                    ; DATA XREF: sub_40FEB0+19A↑r
-                                        ; sub_410BC0+21E↑r ...
-dword_563F90    dd ?                    ; DATA XREF: sub_40FEB0+36↑w
-                                        ; sub_40FEB0+4E8↑w ...
-dword_563F94    dd ?                    ; DATA XREF: sub_40FEB0+13F↑r
-                                        ; sub_4104E0+258↑r ...
-dword_563F98    dd ?                    ; DATA XREF: sub_40FEB0:loc_410017↑r
-                                        ; sub_410BC0:loc_410F20↑r ...
+dword_563F88    dd ?                    ; DATA XREF: Contest_SimulateDays+1AC↑r
+                                        ; Contest_Setup+181↑r ...
+dword_563F8C    dd ?                    ; DATA XREF: Contest_SimulateDays+19A↑r
+                                        ; Contest_Enter+21E↑r ...
+dword_563F90    dd ?                    ; DATA XREF: Contest_SimulateDays+36↑w
+                                        ; Contest_SimulateDays+4E8↑w ...
+dword_563F94    dd ?                    ; DATA XREF: Contest_SimulateDays+13F↑r
+                                        ; Contest_Setup+258↑r ...
+dword_563F98    dd ?                    ; DATA XREF: Contest_SimulateDays:loc_410017↑r
+                                        ; Contest_Enter:loc_410F20↑r ...
 dword_563F9C    dd ?                    ; DATA XREF: .data:00551D74↑o
-dword_563FA0    dd ?                    ; DATA XREF: sub_40FEB0+C3↑r
-                                        ; sub_410BC0+420↑r ...
+dword_563FA0    dd ?                    ; DATA XREF: Contest_SimulateDays+C3↑r
+                                        ; Contest_Enter+420↑r ...
 dword_563FA4    dd ?                    ; DATA XREF: .data:00551C04↑o
-byte_563FA8     db ?                    ; DATA XREF: sub_40FEB0+46B↑w
-                                        ; sub_4107B0:loc_410898↑r ...
+byte_563FA8     db ?                    ; DATA XREF: Contest_SimulateDays+46B↑w
+                                        ; Contest_OnClick:loc_410898↑r ...
                 align 4
 dword_563FAC    dd ?                    ; DATA XREF: .data:00551F9C↑o
 dword_563FB0    dd ?                    ; DATA XREF: sub_40F740+70↑r
-                                        ; sub_4107B0:loc_410858↑r ...
-dword_563FB4    dd ?                    ; DATA XREF: sub_4104E0:loc_4105A9↑r
-                                        ; sub_4104E0+138↑r ...
-dword_563FB8    dd ?                    ; DATA XREF: sub_40FEB0+2A↑w
-                                        ; sub_40FEB0+26F↑r ...
-dword_563FBC    dd ?                    ; DATA XREF: sub_40FAD0+6F↑w
-                                        ; sub_40FAD0+A1↑r ...
+                                        ; Contest_OnClick:loc_410858↑r ...
+dword_563FB4    dd ?                    ; DATA XREF: Contest_Setup:loc_4105A9↑r
+                                        ; Contest_Setup+138↑r ...
+dword_563FB8    dd ?                    ; DATA XREF: Contest_SimulateDays+2A↑w
+                                        ; Contest_SimulateDays+26F↑r ...
+dword_563FBC    dd ?                    ; DATA XREF: Contest_ChangeBet+6F↑w
+                                        ; Contest_ChangeBet+A1↑r ...
 dword_563FC0    dd ?                    ; DATA XREF: sub_40F740+E↑r
-                                        ; sub_40F8B0+C↑r ...
-dword_563FC4    dd ?                    ; DATA XREF: sub_4104E0:loc_410603↑r
-                                        ; sub_4107B0+B4↑r ...
-dword_563FC8    dd ?                    ; DATA XREF: sub_40FAD0+C1↑r
-                                        ; sub_40FAD0+1BF↑r ...
+                                        ; Contest_OnKey+C↑r ...
+dword_563FC4    dd ?                    ; DATA XREF: Contest_Setup:loc_410603↑r
+                                        ; Contest_OnClick+B4↑r ...
+dword_563FC8    dd ?                    ; DATA XREF: Contest_ChangeBet+C1↑r
+                                        ; Contest_ChangeBet+1BF↑r ...
 dword_563FCC    dd ?                    ; DATA XREF: sub_40F890+3↑r
-                                        ; sub_40FAD0+360↑r ...
+                                        ; Contest_ChangeBet+360↑r ...
 dword_563FD0    dd ?                    ; DATA XREF: sub_411790:loc_4119C7↑r
                                         ; sub_411790:loc_411A04↑r ...
                 db 3 dup(?)

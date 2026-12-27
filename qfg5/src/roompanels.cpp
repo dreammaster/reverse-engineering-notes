@@ -458,9 +458,15 @@ void RoomEngine::panelButton(int id) {
 		quizButton(id);
 	else if (_panelKind == kKeypadPanel)
 		keypadButton(id);
+	else if (_panelKind == kContestPanel)
+		contestButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
+	if (_panelKind == kContestPanel) {
+		contestKey(key);
+		return;
+	}
 	if ((_panelKind == kNewsPanel || _panelKind == kBulletinPanel) && (key == 27 || key == 13))
 		boardButton(-1);
 	if (_panelKind == kPosterPanel && (key == 27 || key == 13))

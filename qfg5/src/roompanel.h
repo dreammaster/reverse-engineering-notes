@@ -9,12 +9,12 @@
 #include <vector>
 
 struct RoomPanel {
-	enum Look { kSmall, kWide, kPlusSign, kMinusSign };
+	enum Look { kSmall, kWide, kPlusSign, kMinusSign, kRaise, kLower };
 	struct Button {
 		int id;
 		std::string caption;
 		int x, y;
-		Look look;                      ///< the small button, the wide one of the menus, or a sign to step a number with
+		Look look;                      ///< the small button, the wide one of the menus, a sign to step a number with, or an arrow
 	};
 	struct Picture {
 		uint32_t art;
@@ -28,6 +28,8 @@ struct RoomPanel {
 		int y;                          ///< the first line's base line
 		bool heading;
 		std::string text;               ///< wrapped by the host; "\n" breaks a line
+		int x;                          ///< if not 0, where it goes instead of textX
+		bool left;                      ///< x is where it begins, not its middle
 	};
 	std::vector<Text> texts;            ///< centred on the page
 	std::string entryLabel;             ///< the field a number is typed into, if it has one

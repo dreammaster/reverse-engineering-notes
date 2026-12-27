@@ -39,12 +39,27 @@ follows from story flags (`sub_413040`). A few notices are only put up in the mu
 * **Access panel** (+0x270 `(done)`, `sub_40F330`): a telephone pad of letters. Any keys whose letters spell the word are taken, and
   `done(1)` or `done(0)` is called. Without a passed test the word is "@", which cannot be typed.
 
+## The Chief Thief contest (+0x258, `sub_4110F0`, room 280, src/roomcontest.cpp)
+
+A betting game of the Thieves' Guild against five thieves, one turn a day. The words are lines `20/8/n` of tree 285, the rivals' initials come from
+tree 199 (nouns 21, 9, 20, 38, 39), and the widgets stand where the exe's table at 0x551010 puts them.
+
+* **Joining** costs a fee of 200 plus a fifth of the pot, paid in cash, and is skill 143 (which flags it).
+* **A turn** is a call (the least bet) or a raise (arrows in steps of 10, or typed digits); either adds the whole bet to the pot. **Fold** drops
+  out (flag 173); the hero may join again for a new fee.
+* **The rivals** move when the page is next opened, once for each day since (`sub_40FEB0`): who moves goes by the day of a week of seven, the
+  first of which puts the bet back to 50. A raise of more than 50 by the hero is answered by some with 80 to 400 more, or up to 800.
+* **Dropping out** goes by the pot and by the hero's last bet: past 3000 (or a bet over 300) and 6000 (600) one goes each, story flags keep two
+  others away, and past 10000 all go and flag 170 is set, which the rooms act on (room 240).
+
+The port's Help shows the contest's rules from tree 285; the original opens help screen 4 (+0x27C, not ported). Which rivals have folded is
+not saved, as in the original.
+
 ## Pages not ported yet
 
 | Slot | Rooms | What it is |
 |---|---|---|
 | +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
-| +0x258 | 280 | the Thieves' Guild's Chief Thief contest (`sub_4110F0`): the rivals' takings are simulated day by day (`sub_40FEB0`), and it sets flags |
 | +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |
 | +0x278 | 420, 470 | `sub_41A9A0` |
 | +0x27C | most rooms | the help screens of tree 162 (`sub_412960`) |

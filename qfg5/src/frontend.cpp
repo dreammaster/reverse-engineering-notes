@@ -19,7 +19,7 @@ const int kLeftX = 232, kLeftWidth = 116, kRightX = 410, kRightWidth = 132;
 
 enum {
 	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
-	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kButton = 120000,
+	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kBetUp = 120002, kBetDown = 120003, kButton = 120000,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
 	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
@@ -332,7 +332,8 @@ void FrontEnd::layout() {
 	} else if (_screen == kRoom) {
 		for (const RoomPanel::Button &b : _room.buttons) {
 			const uint32_t art = b.look == RoomPanel::kWide ? kMenuButton : b.look == RoomPanel::kPlusSign ? kPlus :
-			                     b.look == RoomPanel::kMinusSign ? kMinus : kButton;
+			                     b.look == RoomPanel::kMinusSign ? kMinus : b.look == RoomPanel::kRaise ? kBetUp :
+			                     b.look == RoomPanel::kLower ? kBetDown : kButton;
 			addButton(kButtonRoom + b.id, art, b.x, b.y, b.caption);
 		}
 	}
@@ -725,7 +726,7 @@ void FrontEnd::drawRoomPanel() {
 					const size_t space = left.rfind(' ', end - 1);
 					end = space == std::string::npos ? end - 1 : space;
 				}
-				text(kBlankFont, _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, kAlignCentre);
+				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, t.left ? kAlignLeft : kAlignCentre);
 				left.erase(0, end < left.size() ? end + 1 : end);
 				y += 14;
 			} while (!left.empty());

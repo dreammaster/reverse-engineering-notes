@@ -176,6 +176,7 @@ void RoomEngine::newGame() {
 	_today = HeroDay();
 	_heroName.clear();
 	_pictureFrames.clear();
+	memset(_contestRivals, 0, sizeof _contestRivals);
 	_gone.clear();
 	_dropped.clear();
 	_nextWorldId = kFirstNewId;
@@ -220,6 +221,10 @@ void RoomEngine::setFlag(int n, bool on) {
 
 int RoomEngine::day() const {
 	return (int)read32(_game + kGameDay);
+}
+
+void RoomEngine::setDay(int n) {
+	write32(_game + kGameDay, (uint32_t)n);
 }
 
 double RoomEngine::timeOfDay() const {
@@ -2290,6 +2295,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		return 0;
 	case 0x260:   // the bulletin board of the Adventurers' Guild
 		openBulletin();
+		return 0;
+	case 0x258:   // the Thieves' Guild's Chief Thief contest
+		openContest();
 		return 0;
 	case 0x26C:   // a poster of the Science Academy
 		openPoster((int)a[0]);

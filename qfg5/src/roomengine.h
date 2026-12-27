@@ -141,6 +141,7 @@ public:
 	void setTimeOfDay(double seconds);
 	/// The day of the story, from 1.
 	int day() const;
+	void setDay(int n);                 ///< for trying out what happens over days
 	/// The money in the bank (QGGame+0x560; the rooms of the bank work on it directly).
 	int bankMoney() const;
 	void setBankMoney(int amount);
@@ -357,11 +358,23 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel };
 	void openBank(uint32_t done, int roomTree, int labels);
 	void showBank();
 	void bankButton(int id);
 	void closePanel();
+	/** The Chief Thief contest (roomcontest.cpp). */
+	void openContest();
+	void showContest();
+	void contestDays();
+	void contestRival(int rival, int state, int amount, bool raised);
+	void contestBet(int delta);
+	void contestTurn();
+	void contestButton(int id);
+	void contestKey(int key);
+	int contestState() const;
+	void setContestState(int state);
+	std::string contestLine(int cond) const;
 	void openNews();
 	void openBulletin();
 	/* the Science Academy (roompanels.cpp) */
@@ -480,6 +493,8 @@ private:
 	std::vector<Trigger> _triggers;
 	RoomPanel _panel;
 	PanelKind _panelKind = kNoPanel;
+	int _contestRivals[5] = {}, _contestShown = 0, _contestView = 0;
+	bool _contestActed = false, _contestSpent = false;   ///< a turn taken since the page opened; no turn left today
 	uint32_t _panelDone = 0;             ///< the room's function, called when the page closes
 	int _panelTree = 0, _panelLabels = 0, _panelNumber = 0, _motto = 1;
 	bool _bankDeposit = true, _bankDeposited = false;
