@@ -107,6 +107,8 @@ struct Foe {
 	double keep;           ///< how far off the hero it likes to be, for those that keep their distance
 	double goal[3];        ///< where a retreat is heading
 	int strikeBlock;       ///< which of its attacks it is making
+	int verse;             ///< the line the death screen reads if its blow is the end of the hero
+	double sightArc;       ///< how far to either side of where it faces it sees
 	bool aware;            ///< a guard, or one with a post, has seen the hero
 	uint32_t against;      ///< the creature it fights, 0 the hero
 	bool turned;           ///< the hero has hurt it: of the townsfolk's side or not, it is no companion now
@@ -670,6 +672,8 @@ private:
 	std::vector<RoomExitRequest> _exits;
 	std::map<std::vector<int>, int> _cursors;   ///< message sequence cursors, kept from world to world
 	Inventory _inventory;
+	static const int kGraveVerse = 0x39;    ///< the death screen's line unless a creature or a room says otherwise
+	int _deathVerse = kGraveVerse;          ///< of the last blow that reached the hero
 	/// A guest object standing for a stack of the inventory, and the count it was last given.
 	struct StackObject {
 		int id, kind, count;
@@ -821,7 +825,11 @@ private:
 	void burnFoe(uint32_t obj, SpellStream &stream);
 	void watchMissiles(Foe &f);
 	int wardOff(const combat::Blow &blow);
-	void heroHurtBy(int damage, int kind);
+	void heroHurtBy(int damage, int kind, int verse = kGraveVerse);
+	/// What is left of a blow once the hero's luck, arms, wards and defence have had their say (QGHeroChar_ReceiveBlow).
+	int heroReceive(combat::Blow blow, bool guarded);
+	/// A room hurts the hero itself (QGPlayer_TakeBlow): `record` is its blow, `verse` the death screen's line if that is the end.
+	void roomBlow(uint32_t record, int verse);
 	void calmFoe(Foe &f, int durationMs, const char *message);
 	bool underSpell(const Foe &f, int spell) const;
 	void tickEffects();

@@ -609,12 +609,12 @@ void RoomEngine::update(uint32_t ms) {
 	_world->update(ms);
 	updateCombat();
 	patrol();
-	// once the hero has had time to fall, the verse on a hero's grave
+	// once the hero has had time to fall, the verse that fits the death
 	const uint32_t kFallMs = 2000;
 	if (!heroDead())
 		_deadMs = 0;
 	else if (_deadMs < kFallMs && (_deadMs += ms) >= kFallMs)
-		showPage(0x39, 0, later(0));
+		showPage(_deathVerse, 0, later(0));
 	writeDouble(_app + kAppFrameMs, ms);   // how long the frame took: rooms move things by it
 	tickCount = _clock + 1;
 	write32(_app + kAppClockMs, _clock);   // and the clock they time things by, such as how long the dragon stays
@@ -2078,6 +2078,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 			return newTrigger(a);
 		break;
 	case kVmPlayerSub:
+		if (offset == 0xA8) {   // TakeBlow(blow, verse)
+			roomBlow(a[0], (int)(a[1] & 0xFFFF));
+			return 0;
+		}
 		if (characterQuery(offset, self, a))
 			return 0;
 		if (offset == 0xD8)
@@ -2197,6 +2201,19 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 	if (cls == kVmChar && p && offset == 0x2C && a[0]) {   // search it
 		if (Foe *f = foeOf(self))
 			search(*f);
+		return 0;
+	}
+	if (cls == kVmChar && p && (offset == 0x3C || offset == 0x48)) {
+		if (Foe *f = foeOf(self)) {
+			if (offset == 0x3C) {   // the death screen's line, should it kill the hero
+				f->verse = (int)(a[0] & 0xFFFF);
+			} else {   // how far to the side it sees, a double; 0 leaves that alone (the second one bears on height)
+				double arc;
+				memcpy(&arc, a, sizeof arc);
+				if (arc != 0)
+					f->sightArc = arc;
+			}
+		}
 		return 0;
 	}
 	if (cls == kVmChar && p && offset == 0x34) {   // how long it waits between its attacks, packed as the times of Time_ApplyJitter are

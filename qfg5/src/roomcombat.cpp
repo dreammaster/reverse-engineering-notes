@@ -23,6 +23,7 @@ enum {
 	kOnEngage = 0x330, kOnBlow = 0x334, kOnDeath = 0x33C, kCharPosition = 0x40,
 	kBlowSize = 0x30, kObjSecondary = 0x10,
 	kDeadWordFlag = 247,            // story word 0xAC, bit 23: character 0x45 has died
+	kUnderWaterFlag = 551,          // a blow taken there is halved
 	kRingOfBlows = 0x18B3B,         // the ring that adds to every blow and throw; here carrying it is wearing it
 	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
 	kTickMs = 1000, kCastPauseMs = 2500,
@@ -244,6 +245,8 @@ void RoomEngine::addFoe(const RoomPerson &p) {
 	f.health = f.monster.health;
 	f.canAttack = blocksOf(a, kStateAttack) > 0;
 	f.spell = 0;
+	f.verse = kGraveVerse;
+	f.sightArc = kSightArc;
 	_foes.push_back(f);
 }
 
@@ -811,8 +814,49 @@ int RoomEngine::wardOff(const combat::Blow &blow) {
 	return damage;
 }
 
+int RoomEngine::heroReceive(combat::Blow blow, bool guarded) {
+	const combat::Random rnd = [this](uint32_t n) {
+		return random(n);
+	};
+	const bool physical = blow.kind == combat::kStrike || blow.kind == combat::kMissile;
+	if (blow.kind != combat::kExhaust && skillCheck(4, 0, 0))                    // Luck
+		blow.attack -= _stats.value[4] / 8;
+	if (physical) {
+		if (random(100) < 35 && skillCheck(7, 0, 0))   // a parry
+			blow.attack -= _stats.value[7] / 2;
+		if (blow.damage > 0)
+			blow.damage = std::max(1, blow.damage - (heroArmour() >> (blow.kind == combat::kMissile ? 2 : 1)));
+		if (heroHas(combat::kProtection) || heroHas(combat::kHonorShield))
+			blow.damage /= blow.kind == combat::kMissile ? 4 : 2;
+	} else {
+		blow.damage = wardOff(blow);
+	}
+	if (flag(kUnderWaterFlag))
+		blow.damage /= 2;
+	if (!physical)
+		return blow.damage;
+	combat::Stats mine = {};
+	for (int i = 0; i < 16; i++)
+		mine.value[i] = _stats.value[i];
+	return combat::receiveBlow(mine, blow, 0, guarded, rnd);
+}
+
+void RoomEngine::roomBlow(uint32_t record, int verse) {
+	const combat::Blow blow = {(int)read32(record), (int)read32(record + 4), (int)read32(record + 8), (int)read32(record + 0x24)};
+	if (!blow.kind || heroDead())
+		return;
+	const bool guarded = (blow.kind == combat::kStrike || blow.kind == combat::kMissile) && _heroAction == kStateGuard;
+	const int damage = heroReceive(blow, guarded);
+	write32(record + 4, damage);
+	if (damage > 0)
+		showHero();
+	heroHurtBy(damage, guarded ? 0 : blow.kind, verse);
+}
+
 /// Take the damage off the hero, and see whether that was the end. `kind` is the blow's, 0 for one that is not to make them flinch.
-void RoomEngine::heroHurtBy(int damage, int kind) {
+void RoomEngine::heroHurtBy(int damage, int kind, int verse) {
+	if (!heroDead())
+		_deathVerse = verse;
 	hurtHero(damage);
 	if (!_health) {
 		_combatLog.push_back("you have died");
@@ -1509,7 +1553,7 @@ void RoomEngine::watch(Foe &f, const double hero[3], const double pos[3], double
 	const double towards = facing(pos, hero), off = fabs(remainder(towards - yaw, 2 * kPi));
 	if (gap >= kSightRange)
 		f.aware = false;
-	else if (off < kSightArc)
+	else if (off < f.sightArc)
 		f.aware = true;
 	const bool warns = f.aware && gap < kWarnRange && off < kWarnArc && armed();
 	if (f.action == kStateGuard) {
@@ -1542,7 +1586,7 @@ bool RoomEngine::keepPost(Foe &f, const RoomPerson &p, const double hero[3], con
 		return false;
 	const double gap = along(pos, hero) - f.radius() - kHeroRadius, away = along(pos, p.post);
 	const double towards = facing(pos, hero);
-	if (f.fighting || (gap < kSightRange && fabs(remainder(towards - yaw, 2 * kPi)) < kSightArc))
+	if (f.fighting || (gap < kSightRange && fabs(remainder(towards - yaw, 2 * kPi)) < f.sightArc))
 		f.aware = true;                          // and it does not forget
 	// one under the Calm spell still keeps to its post and watches, but starts nothing
 	const bool calm = underSpell(f, combat::kCalm);
@@ -1921,25 +1965,12 @@ void RoomEngine::strikeCreature(Foe &from, Foe &to, int strength, int kind, int 
 
 /// A monster's blow or shot arrives (sub_42DB70 builds it; the hero takes it with sub_4C4300 and sub_4C2190).
 void RoomEngine::strikeHero(Foe &f, int strength, int kind, int weapon) {
-	const combat::Random rnd = [this](uint32_t n) {
-		return random(n);
-	};
 	combat::Blow blow = combat::makeBlow(f.monster.stats, weapon, combat::scaledStrength(strength, _difficulty), kind);
-	if (skillCheck(4, 0, 0))                    // Luck
-		blow.attack -= _stats.value[4] / 8;
-	if (random(100) < 35 && skillCheck(7, 0, 0))   // a parry
-		blow.attack -= _stats.value[7] / 2;
-	blow.damage = std::max(1, blow.damage - (heroArmour() >> (kind == combat::kMissile ? 2 : 1)));
-	if (heroHas(combat::kProtection) || heroHas(combat::kHonorShield))
-		blow.damage /= kind == combat::kMissile ? 4 : 2;
 	if (underSpell(f, combat::kShrink))
 		blow.damage /= 2;
-	combat::Stats mine = {};
-	for (int i = 0; i < 16; i++)
-		mine.value[i] = _stats.value[i];
 	const bool guarded = _heroAction == kStateGuard;
-	const int damage = combat::receiveBlow(mine, blow, 0, guarded, rnd);
-	heroHurtBy(damage, guarded ? 0 : kind);
+	const int damage = heroReceive(blow, guarded);
+	heroHurtBy(damage, guarded ? 0 : kind, f.verse);
 	combatMessage(f, guarded ? "you block %s: %d damage, %d left" : kind == combat::kMissile ? "%s's shot hits you for %d, %d left" :
 	              "%s hits you for %d, %d left", damage, _health);
 }

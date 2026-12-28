@@ -191,11 +191,18 @@ The port follows these:
 | +0x34 | the pause between attacks, +0x520 (1600 ms for one in room 530) | 530 |
 | +0x68 (`QGCharacter_StandFast`) | no dodging or holding off (+0x528, +0x52C); a swordsman guards 160 times in 256, others never (+0x524); 1200 ms | 460, 530, 735 |
 | second base +0x9C | to an entry point, the back turned to its heading if asked (as +0x0C does) | 550 |
+| +0x3C | +0x560, the death screen's line (tree 109) should its blow be the end of the hero; 0x39, the verse on a hero's grave, otherwise | 230, 370, 450 to 570, 780 |
+| +0x48 | two doubles, +0x598 how far to the side it sees (1.0 by default, 1.5 in room 530) and +0x5A0, the same for height; 0 leaves one alone. The port follows the first | 530 |
 
-Rooms also call these, which the port does not follow: +0x18 (a figure of the record replaced, room 500), +0x30 (+0x554, a time the idle tick waits,
-rooms 500, 530, 740), +0x38 (+0x558, a distance the monster's deciding reads, rooms 735 and 740), +0x3C (+0x560, a number handed on with its blows),
-+0x48 (+0x598 and +0x5A0, room 530), +0x60 (three items for one of the dragon's battle, rooms 735 and 740), +0x70 (a slot of its own, room 530) and
-second base +0xF0 and +0xF4 (+0x2E4 and +0x2E8, bearing on how it moves). What several of them are for has not been worked out.
+Rooms also call these, which the port does not follow: +0x18 (a figure of the record replaced, room 500), +0x30 (+0x554, the wait before it turns
+to face again, rooms 500, 530, 740), +0x38 (+0x558, the distance it reckons to a foe on another level, rooms 735 and 740), +0x60 (what one of the
+dragon's battle holds in its hands, rooms 735 and 740), +0x70 (a slot of its own, room 530) and second base +0xF0 and +0xF4 (+0x2E4 and +0x2E8,
+bearing on how it moves). The offsets are from the object's first base; `QGCharacter_ApplyCommand` writes them from the second, 0x10 further on.
+
+**When a room hurts the hero.** 22 room DLLs call the player's slot +0xA8 of the second base (`QGPlayer_TakeBlow`, 0x42D860) themselves: a blow
+record (+0 kind, +4 damage, +8 the attack roll, +0x20 attacker, +0x24 weapon) and the death screen's line. It goes through
+`QGHeroChar_ReceiveBlow` like a creature's: Luck (not for exhaustion), a parry and armour and protection for blows and shots, the wards for the
+rest, halved under water, then `QGStats_ReceiveBlow`.
 
 **What flies at a monster.** Every 200 ms `QGMonster_IdleTick` looks through the room's projectiles that have been more than 200 ms on their way
 and times each (`sub_423530`). One that will arrive within 350 ms is a choice of command 0x11B: a byte above 128 and it looks again only when
