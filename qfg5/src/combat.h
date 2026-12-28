@@ -68,6 +68,7 @@ struct Monster {
 	int blockChance, dodgeChance, holdChance;
 	uint32_t attackSpec;           ///< packed ms | jitter << 24 between attacks
 	int thrown;                    ///< item id of what it throws or shoots from afar, 0 nothing
+	bool searchable;               ///< there is something to find on its body
 };
 
 /// What a monster casts.

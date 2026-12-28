@@ -83,3 +83,5 @@
 41D750	QGGame_ThinkMonsters	-	the world update for monsters: runs QGMonster_Decide for those of non-zero kind (+0x2EC) with nothing running, and has the nearest one that has noticed the hero (kind >= 4, group +0x35C 0, no post +0x540, no opponent) start a fight, up to a number at once
 426A80	QGCharacter_ApplyCommand	-	slot +0x18 of the second base, (command, data): sets what a Set_cmd message carries; 0x11 = the monster kind (+0x2EC). Reached from QGNet_HandleMessage (also in a game of one) and from QGCharacter_SetupAppearance
 426370	QGCharacter_StandFast	-	+0x530 = 1 and the figures worked out again: no dodging or holding off between attacks
+46B910	QGSearchPage_ctor	-	the page of what a body holds, by the model: gives it to the hero (QGInventory_AddItem) as it is made
+46C630	QGSearchPage_AddItem	-	(item id, count): gives it and shows its picture, up to nine

@@ -185,6 +185,20 @@ Not ported: the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
 their circling share (?), as it is thrown.
 
+## Searching a body
+
+A character's click handler (+0xE0, `(second base, event, message)`, 0 when it has dealt with the click) is set by rooms after the character is
+made: `QGCharacter_OnClickEvent` calls it first. It is how a fallen companion in the dragon's battle takes a healing potion. After it, the hand or an
+ordinary item (events 13 and 14) on a creature lying dead goes through the body; one that came apart leaves no body. `QGCharacter_Search` (slot
++0x2C, message 0x1C) does the rest, and a room may call it: `QGCharacter_ApplyCommand` opens the page (`QGSearchPage_ctor`, 0x46B910) when the last word of the creature's record is set and it has not been
+gone through (+0x5B8), and otherwise says line 121 of message tree 160 (175/8), or 122 for one still in a fighting posture. Either way it is then
+marked, and takes no more clicks.
+
+The page holds, by model, a sum of money and up to a few things, some of them by chance, and then what the creature carries. All of it is the hero's
+as the page is made, up to nine entries; its one button (line 1 of the tree) only puts it away. The port lists it as the rows of a menu
+(`src/roomsearch.cpp`). Not ported: the original also does something over three seconds to the body's model, not worked out, and takes searched
+bodies away when the room is left.
+
 ## The rooms' side
 
 A character's second base takes: +0xE8 attitude (see **The attitude**), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,

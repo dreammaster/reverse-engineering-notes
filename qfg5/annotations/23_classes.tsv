@@ -119,7 +119,7 @@
 508C58	QGCharacter_vtbl	-	QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)
 42DFC0	QGCharacter_ctor	-	QGCharacter ctor (0x620 bytes)
 4963C0	QGNet_Post	-	Post(objectId, cmd, size, data*) on g_net: allocates a network message {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and sends it to the other players (Sierra Network multiplayer)
-42DEF0	QGCharacter_Set_cmd1C	-	QGCharacter slot +0x2C: posts network message 0x1C for object [this+0x24] (a setter whose change is replicated to the other players)
+42DEF0	QGCharacter_Search	-	slot +0x2C (arg nonzero): message 0x1C for this character, by which QGCharacter_ApplyCommand has the hero search it
 425FF0	QGCharacter_Set_cmd0F	-	QGCharacter slot +0x30: posts network message 0x0F for object [this+0x24] (a setter whose change is replicated to the other players)
 426020	QGCharacter_Set_cmd0E	-	QGCharacter slot +0x34: posts network message 0x0E for object [this+0x24] (a setter whose change is replicated to the other players)
 426050	QGCharacter_Set_cmd0D	-	QGCharacter slot +0x38: posts network message 0x0D for object [this+0x24] (a setter whose change is replicated to the other players)

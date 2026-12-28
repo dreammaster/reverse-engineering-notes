@@ -126,6 +126,7 @@ void RoomEngine::trade(size_t row) {
 
 void RoomEngine::closeMenu() {
 	_choices.clear();
+	_searching = false;
 	const std::map<uint32_t, ShopDialog>::iterator it = _shops.find(_shop);
 	_shop = 0;
 	if (it != _shops.end() && isCode(it->second.fn))

@@ -1702,7 +1702,8 @@ void RoomEngine::kill(Foe &f, int damage, bool byHero) {
 		f.flight = Foe::kGrounded;
 	}
 	// an overwhelming blow, or a creature with no dying animation: it comes apart
-	if (damage > 200 || !blocksOf(_world->actors()[f.actor - 1], kStateDie))
+	f.apart = damage > 200 || !blocksOf(_world->actors()[f.actor - 1], kStateDie);
+	if (f.apart)
 		_world->killActor(f.actor);
 	else
 		_world->seqStart(f.actor, kStateDie, std::min(damage >= 40 ? 1 : 0, blocksOf(_world->actors()[f.actor - 1], kStateDie) - 1));

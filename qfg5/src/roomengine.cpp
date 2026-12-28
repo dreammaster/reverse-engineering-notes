@@ -36,7 +36,7 @@ enum {
 /* offsets in g_app, the player and characters */
 enum {
 	kAppRoom = 0xBC, kAppPlayer = 0x144, kPlayerHero = 0x588,
-	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharStruct = 0x280
+	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280
 };
 
 bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
@@ -539,6 +539,7 @@ void RoomEngine::leaveRoom() {
 	_choices.clear();
 	_shops.clear();
 	_shop = 0;
+	_searching = false;
 	_film = 0;
 	_exits.clear();
 	for (size_t i = 0; i < _objects.size(); i++)
@@ -831,6 +832,25 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 		if (!call(p.callback, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
 			return true;
 	}
+	// the handler the room has given this character since it was made: (second base, event, message), 0 when it has dealt with the click
+	const uint32_t handler = read32(p.obj + kCharOnClick);
+	if (isCode(handler)) {
+		const uint32_t msg = make(kVmNull, 0x40);
+		write32(msg, tree ? tree : read32(_game + kGameContextTree));
+		cpu.write16(msg + 0xC, (uint16_t)p.noun);
+		cpu.write16(msg + 0xE, (uint16_t)verb);
+		write32(msg + 0x14, (uint32_t)event);
+		if (!call(handler, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
+			return true;
+	}
+	// the hand or an ordinary item on a body lying there goes through it (QGCharacter_OnClickEvent)
+	if (event == 13 || event == 14) {
+		Foe *f = foeOf(p.obj);
+		if (f && f->dead && !f->apart) {
+			search(*f);
+			return true;
+		}
+	}
 	if (tree) {
 		const QgmTree *t = _client->tree(p.tree);
 		const bool item = event == 14 || event == 15;
@@ -1050,6 +1070,7 @@ void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
 	}
 	_choices = choices;
 	_shop = 0;
+	_searching = false;
 	_menuTree = tree;
 	_menuFn = fn;
 	_menuSerial++;
@@ -1058,6 +1079,10 @@ void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
 void RoomEngine::choose(size_t index) {
 	if (index >= _choices.size())
 		return;
+	if (_searching) {   // any of its rows puts the list away: what it names is the hero's already
+		closeMenu();
+		return;
+	}
 	if (_shop) {
 		trade(index);   // the last row is past the wares: it closes the window
 		return;
@@ -2013,6 +2038,11 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 	}
 	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point, or its back turned to that heading
 		placeAt(self, (int)a[1], a[2] != 0);
+		return 0;
+	}
+	if (cls == kVmChar && p && offset == 0x2C && a[0]) {   // search it
+		if (Foe *f = foeOf(self))
+			search(*f);
 		return 0;
 	}
 	if (cls == kVmChar && p && offset == 0x34) {   // how long it waits between its attacks, packed as the times of Time_ApplyJitter are

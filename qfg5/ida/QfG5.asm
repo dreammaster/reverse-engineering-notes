@@ -60006,7 +60006,7 @@ loc_426EFE:                             ; CODE XREF: QGCharacter_ApplyCommand+47
                 sbb     edx, edx
                 and     edx, esi
                 push    edx
-                call    sub_46B910
+                call    QGSearchPage_ctor
                 jmp     short loc_426F33
 ; ---------------------------------------------------------------------------
 
@@ -70660,9 +70660,9 @@ byte_42DEBC     db      0,     4,     4,     4
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x2C: posts network message 0x1C for object [this+0x24] (a setter whose change is replicated to the other players)
+; slot +0x2C (arg nonzero): message 0x1C for this character, by which QGCharacter_ApplyCommand has the hero search it
 
-QGCharacter_Set_cmd1C proc near         ; DATA XREF: .rdata:00508AEC↓o
+QGCharacter_Search proc near            ; DATA XREF: .rdata:00508AEC↓o
                                         ; .rdata:00508C84↓o ...
 
 var_4           = word ptr -4
@@ -70686,7 +70686,7 @@ arg_0           = word ptr  4
                 call    QGNet_Post
                 pop     ecx
                 retn    4
-QGCharacter_Set_cmd1C endp
+QGCharacter_Search endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -152775,7 +152775,7 @@ QGApp_SetScreenSize endp
 
 
 sub_461E90      proc near               ; CODE XREF: QG_DrawDebugInfo+F8A↑p
-                                        ; sub_46C630+2B9↓p
+                                        ; QGSearchPage_AddItem+2B9↓p
 
 var_54          = dword ptr -54h
 var_50          = byte ptr -50h
@@ -167700,8 +167700,9 @@ jpt_46AE43      dd offset loc_46AE4A    ; DATA XREF: sub_46ADA0+A3↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; the page of what a body holds, by the model: gives it to the hero (QGInventory_AddItem) as it is made
 
-sub_46B910      proc near               ; CODE XREF: QGCharacter_ApplyCommand+4AA↑p
+QGSearchPage_ctor proc near             ; CODE XREF: QGCharacter_ApplyCommand+4AA↑p
                                         ; QGGame_v06C_NewQGPage+40↓p
 
 var_38          = dword ptr -38h
@@ -167758,7 +167759,7 @@ arg_0           = dword ptr  4
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46B99B:                             ; CODE XREF: sub_46B910+7C↑j
+loc_46B99B:                             ; CODE XREF: QGSearchPage_ctor+7C↑j
                 cmp     eax, 21h ; '!'
                 jnz     loc_46BA6D
                 push    24h ; '$'
@@ -167780,10 +167781,10 @@ loc_46B99B:                             ; CODE XREF: sub_46B910+7C↑j
                 jmp     short loc_46B9E9
 ; ---------------------------------------------------------------------------
 
-loc_46B9E7:                             ; CODE XREF: sub_46B910+C4↑j
+loc_46B9E7:                             ; CODE XREF: QGSearchPage_ctor+C4↑j
                 xor     eax, eax
 
-loc_46B9E9:                             ; CODE XREF: sub_46B910+D5↑j
+loc_46B9E9:                             ; CODE XREF: QGSearchPage_ctor+D5↑j
                 mov     edx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 mov     ecx, [edx+480h]
@@ -167797,11 +167798,11 @@ loc_46B9E9:                             ; CODE XREF: sub_46B910+D5↑j
                 jmp     short loc_46BA16
 ; ---------------------------------------------------------------------------
 
-loc_46BA10:                             ; CODE XREF: sub_46B910+F0↑j
+loc_46BA10:                             ; CODE XREF: QGSearchPage_ctor+F0↑j
                 mov     [esi+8], eax
                 mov     [esi+4], eax
 
-loc_46BA16:                             ; CODE XREF: sub_46B910+FE↑j
+loc_46BA16:                             ; CODE XREF: QGSearchPage_ctor+FE↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 mov     [eax+0Ch], esi
@@ -167819,10 +167820,10 @@ loc_46BA16:                             ; CODE XREF: sub_46B910+FE↑j
                 jmp     short loc_46BA49
 ; ---------------------------------------------------------------------------
 
-loc_46BA47:                             ; CODE XREF: sub_46B910+124↑j
+loc_46BA47:                             ; CODE XREF: QGSearchPage_ctor+124↑j
                 xor     eax, eax
 
-loc_46BA49:                             ; CODE XREF: sub_46B910+135↑j
+loc_46BA49:                             ; CODE XREF: QGSearchPage_ctor+135↑j
                 mov     ecx, [esi+8]
                 mov     byte ptr [esp+48h+var_4], 2
                 cmp     ecx, ebp
@@ -167835,7 +167836,7 @@ loc_46BA49:                             ; CODE XREF: sub_46B910+135↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BA6D:                             ; CODE XREF: sub_46B910+8E↑j
+loc_46BA6D:                             ; CODE XREF: QGSearchPage_ctor+8E↑j
                 cmp     eax, 2Fh ; '/'
                 jnz     short loc_46BA84
                 mov     edi, 0FAh
@@ -167843,7 +167844,7 @@ loc_46BA6D:                             ; CODE XREF: sub_46B910+8E↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BA84:                             ; CODE XREF: sub_46B910+160↑j
+loc_46BA84:                             ; CODE XREF: QGSearchPage_ctor+160↑j
                 cmp     eax, 45h ; 'E'
                 jnz     short loc_46BAA6
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -167855,7 +167856,7 @@ loc_46BA84:                             ; CODE XREF: sub_46B910+160↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BAA6:                             ; CODE XREF: sub_46B910+177↑j
+loc_46BAA6:                             ; CODE XREF: QGSearchPage_ctor+177↑j
                 cmp     eax, 4Ah ; 'J'
                 jnz     loc_46BB87
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -167867,14 +167868,14 @@ loc_46BAA6:                             ; CODE XREF: sub_46B910+177↑j
                 jmp     ds:jpt_46BAC5[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_46BACC:                             ; CODE XREF: sub_46B910+1B5↑j
+loc_46BACC:                             ; CODE XREF: QGSearchPage_ctor+1B5↑j
                                         ; DATA XREF: .text:jpt_46BAC5↓o
                 mov     [esp+48h+var_38], 18B01h ; jumptable 0046BAC5 case 0
                 mov     [esp+48h+var_34], 18AEDh
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BAE1:                             ; CODE XREF: sub_46B910+1B5↑j
+loc_46BAE1:                             ; CODE XREF: QGSearchPage_ctor+1B5↑j
                                         ; DATA XREF: .text:jpt_46BAC5↓o
                 push    24h ; '$'       ; jumptable 0046BAC5 case 1
                 push    offset g_heap_QGInventoryItem
@@ -167898,10 +167899,10 @@ loc_46BAE1:                             ; CODE XREF: sub_46B910+1B5↑j
                 jmp     short loc_46BB22
 ; ---------------------------------------------------------------------------
 
-loc_46BB20:                             ; CODE XREF: sub_46B910+1EE↑j
+loc_46BB20:                             ; CODE XREF: QGSearchPage_ctor+1EE↑j
                 xor     eax, eax
 
-loc_46BB22:                             ; CODE XREF: sub_46B910+20E↑j
+loc_46BB22:                             ; CODE XREF: QGSearchPage_ctor+20E↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -167917,7 +167918,7 @@ loc_46BB22:                             ; CODE XREF: sub_46B910+20E↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BB54:                             ; CODE XREF: sub_46B910+226↑j
+loc_46BB54:                             ; CODE XREF: QGSearchPage_ctor+226↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
@@ -167925,7 +167926,7 @@ loc_46BB54:                             ; CODE XREF: sub_46B910+226↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BB6A:                             ; CODE XREF: sub_46B910+1B5↑j
+loc_46BB6A:                             ; CODE XREF: QGSearchPage_ctor+1B5↑j
                                         ; DATA XREF: .text:jpt_46BAC5↓o
                 mov     ecx, g_app      ; jumptable 0046BAC5 cases 2,3
                 push    15h
@@ -167933,12 +167934,12 @@ loc_46BB6A:                             ; CODE XREF: sub_46B910+1B5↑j
                 call    dword ptr [eax+8]
                 lea     edi, [eax+1Eh]
 
-def_46BAC5:                             ; CODE XREF: sub_46B910+1AF↑j
+def_46BAC5:                             ; CODE XREF: QGSearchPage_ctor+1AF↑j
                 mov     [esp+48h+var_34], 18AEDh ; jumptable 0046BAC5 default case
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BB87:                             ; CODE XREF: sub_46B910+199↑j
+loc_46BB87:                             ; CODE XREF: QGSearchPage_ctor+199↑j
                 cmp     eax, 4Bh ; 'K'
                 jnz     short loc_46BBA6
                 mov     edi, 32h ; '2'
@@ -167947,7 +167948,7 @@ loc_46BB87:                             ; CODE XREF: sub_46B910+199↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BBA6:                             ; CODE XREF: sub_46B910+27A↑j
+loc_46BBA6:                             ; CODE XREF: QGSearchPage_ctor+27A↑j
                 cmp     eax, 4Ch ; 'L'
                 jnz     short loc_46BBC5
                 mov     edi, 2Dh ; '-'
@@ -167956,7 +167957,7 @@ loc_46BBA6:                             ; CODE XREF: sub_46B910+27A↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BBC5:                             ; CODE XREF: sub_46B910+299↑j
+loc_46BBC5:                             ; CODE XREF: QGSearchPage_ctor+299↑j
                 cmp     eax, 4Dh ; 'M'
                 jnz     loc_46BC89
                 push    24h ; '$'
@@ -167975,10 +167976,10 @@ loc_46BBC5:                             ; CODE XREF: sub_46B910+299↑j
                 jmp     short loc_46BBFE
 ; ---------------------------------------------------------------------------
 
-loc_46BBFC:                             ; CODE XREF: sub_46B910+2D9↑j
+loc_46BBFC:                             ; CODE XREF: QGSearchPage_ctor+2D9↑j
                 xor     eax, eax
 
-loc_46BBFE:                             ; CODE XREF: sub_46B910+2EA↑j
+loc_46BBFE:                             ; CODE XREF: QGSearchPage_ctor+2EA↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 lea     esi, [ecx+478h]
@@ -167991,10 +167992,10 @@ loc_46BBFE:                             ; CODE XREF: sub_46B910+2EA↑j
                 jmp     short loc_46BC25
 ; ---------------------------------------------------------------------------
 
-loc_46BC22:                             ; CODE XREF: sub_46B910+305↑j
+loc_46BC22:                             ; CODE XREF: QGSearchPage_ctor+305↑j
                 mov     [esi+8], eax
 
-loc_46BC25:                             ; CODE XREF: sub_46B910+310↑j
+loc_46BC25:                             ; CODE XREF: QGSearchPage_ctor+310↑j
                 push    24h ; '$'
                 mov     [esi+4], eax
                 push    offset g_heap_QGInventoryItem
@@ -168013,10 +168014,10 @@ loc_46BC25:                             ; CODE XREF: sub_46B910+310↑j
                 jmp     short loc_46BC5B
 ; ---------------------------------------------------------------------------
 
-loc_46BC59:                             ; CODE XREF: sub_46B910+336↑j
+loc_46BC59:                             ; CODE XREF: QGSearchPage_ctor+336↑j
                 xor     eax, eax
 
-loc_46BC5B:                             ; CODE XREF: sub_46B910+347↑j
+loc_46BC5B:                             ; CODE XREF: QGSearchPage_ctor+347↑j
                 mov     ecx, [esi+4]
                 mov     byte ptr [esp+48h+var_4], 2
                 cmp     ecx, ebp
@@ -168029,22 +168030,22 @@ loc_46BC5B:                             ; CODE XREF: sub_46B910+347↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BC7B:                             ; CODE XREF: sub_46B910+143↑j
-                                        ; sub_46B910+355↑j
+loc_46BC7B:                             ; CODE XREF: QGSearchPage_ctor+143↑j
+                                        ; QGSearchPage_ctor+355↑j
                 mov     [esi+8], eax
                 mov     [esi+4], eax
                 mov     [eax+0Ch], esi
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BC89:                             ; CODE XREF: sub_46B910+2B8↑j
+loc_46BC89:                             ; CODE XREF: QGSearchPage_ctor+2B8↑j
                 cmp     eax, 4Eh ; 'N'
                 jnz     short loc_46BC9B
                 mov     [esp+48h+var_38], 18B08h
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BC9B:                             ; CODE XREF: sub_46B910+37C↑j
+loc_46BC9B:                             ; CODE XREF: QGSearchPage_ctor+37C↑j
                 cmp     eax, 4Fh ; 'O'
                 jnz     loc_46BD5A
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168084,10 +168085,10 @@ loc_46BC9B:                             ; CODE XREF: sub_46B910+37C↑j
                 jmp     short loc_46BD12
 ; ---------------------------------------------------------------------------
 
-loc_46BD10:                             ; CODE XREF: sub_46B910+3E0↑j
+loc_46BD10:                             ; CODE XREF: QGSearchPage_ctor+3E0↑j
                 xor     eax, eax
 
-loc_46BD12:                             ; CODE XREF: sub_46B910+3FE↑j
+loc_46BD12:                             ; CODE XREF: QGSearchPage_ctor+3FE↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168102,17 +168103,17 @@ loc_46BD12:                             ; CODE XREF: sub_46B910+3FE↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BD40:                             ; CODE XREF: sub_46B910+3BA↑j
+loc_46BD40:                             ; CODE XREF: QGSearchPage_ctor+3BA↑j
                 mov     [esp+48h+var_38], 18B0Fh
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BD4D:                             ; CODE XREF: sub_46B910+3B3↑j
+loc_46BD4D:                             ; CODE XREF: QGSearchPage_ctor+3B3↑j
                 mov     [esp+48h+var_38], 18B06h
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BD5A:                             ; CODE XREF: sub_46B910+38E↑j
+loc_46BD5A:                             ; CODE XREF: QGSearchPage_ctor+38E↑j
                 cmp     eax, 56h ; 'V'
                 jnz     short loc_46BDDC
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168142,10 +168143,10 @@ loc_46BD5A:                             ; CODE XREF: sub_46B910+38E↑j
                 jmp     short loc_46BDAE
 ; ---------------------------------------------------------------------------
 
-loc_46BDAC:                             ; CODE XREF: sub_46B910+47C↑j
+loc_46BDAC:                             ; CODE XREF: QGSearchPage_ctor+47C↑j
                 xor     eax, eax
 
-loc_46BDAE:                             ; CODE XREF: sub_46B910+49A↑j
+loc_46BDAE:                             ; CODE XREF: QGSearchPage_ctor+49A↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168160,7 +168161,7 @@ loc_46BDAE:                             ; CODE XREF: sub_46B910+49A↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BDDC:                             ; CODE XREF: sub_46B910+44D↑j
+loc_46BDDC:                             ; CODE XREF: QGSearchPage_ctor+44D↑j
                 cmp     eax, 57h ; 'W'
                 jnz     short loc_46BE5E
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168190,10 +168191,10 @@ loc_46BDDC:                             ; CODE XREF: sub_46B910+44D↑j
                 jmp     short loc_46BE30
 ; ---------------------------------------------------------------------------
 
-loc_46BE2E:                             ; CODE XREF: sub_46B910+4FE↑j
+loc_46BE2E:                             ; CODE XREF: QGSearchPage_ctor+4FE↑j
                 xor     eax, eax
 
-loc_46BE30:                             ; CODE XREF: sub_46B910+51C↑j
+loc_46BE30:                             ; CODE XREF: QGSearchPage_ctor+51C↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168208,7 +168209,7 @@ loc_46BE30:                             ; CODE XREF: sub_46B910+51C↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BE5E:                             ; CODE XREF: sub_46B910+4CF↑j
+loc_46BE5E:                             ; CODE XREF: QGSearchPage_ctor+4CF↑j
                 cmp     eax, 58h ; 'X'
                 jnz     short loc_46BE96
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168228,7 +168229,7 @@ loc_46BE5E:                             ; CODE XREF: sub_46B910+4CF↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BE96:                             ; CODE XREF: sub_46B910+551↑j
+loc_46BE96:                             ; CODE XREF: QGSearchPage_ctor+551↑j
                 cmp     eax, 59h ; 'Y'
                 jnz     short loc_46BF18
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168258,10 +168259,10 @@ loc_46BE96:                             ; CODE XREF: sub_46B910+551↑j
                 jmp     short loc_46BEEA
 ; ---------------------------------------------------------------------------
 
-loc_46BEE8:                             ; CODE XREF: sub_46B910+5B8↑j
+loc_46BEE8:                             ; CODE XREF: QGSearchPage_ctor+5B8↑j
                 xor     eax, eax
 
-loc_46BEEA:                             ; CODE XREF: sub_46B910+5D6↑j
+loc_46BEEA:                             ; CODE XREF: QGSearchPage_ctor+5D6↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168276,7 +168277,7 @@ loc_46BEEA:                             ; CODE XREF: sub_46B910+5D6↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BF18:                             ; CODE XREF: sub_46B910+589↑j
+loc_46BF18:                             ; CODE XREF: QGSearchPage_ctor+589↑j
                 cmp     eax, 5Ah ; 'Z'
                 jnz     loc_46C02A
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168316,10 +168317,10 @@ loc_46BF18:                             ; CODE XREF: sub_46B910+589↑j
                 jmp     short loc_46BF8F
 ; ---------------------------------------------------------------------------
 
-loc_46BF8D:                             ; CODE XREF: sub_46B910+65D↑j
+loc_46BF8D:                             ; CODE XREF: QGSearchPage_ctor+65D↑j
                 xor     eax, eax
 
-loc_46BF8F:                             ; CODE XREF: sub_46B910+67B↑j
+loc_46BF8F:                             ; CODE XREF: QGSearchPage_ctor+67B↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168334,7 +168335,7 @@ loc_46BF8F:                             ; CODE XREF: sub_46B910+67B↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46BFBD:                             ; CODE XREF: sub_46B910+637↑j
+loc_46BFBD:                             ; CODE XREF: QGSearchPage_ctor+637↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -168357,10 +168358,10 @@ loc_46BFBD:                             ; CODE XREF: sub_46B910+637↑j
                 jmp     short loc_46BFFC
 ; ---------------------------------------------------------------------------
 
-loc_46BFFA:                             ; CODE XREF: sub_46B910+6CA↑j
+loc_46BFFA:                             ; CODE XREF: QGSearchPage_ctor+6CA↑j
                 xor     eax, eax
 
-loc_46BFFC:                             ; CODE XREF: sub_46B910+6E8↑j
+loc_46BFFC:                             ; CODE XREF: QGSearchPage_ctor+6E8↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168375,7 +168376,7 @@ loc_46BFFC:                             ; CODE XREF: sub_46B910+6E8↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C02A:                             ; CODE XREF: sub_46B910+60B↑j
+loc_46C02A:                             ; CODE XREF: QGSearchPage_ctor+60B↑j
                 cmp     eax, 5Bh ; '['
                 jnz     loc_46C13C
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168415,10 +168416,10 @@ loc_46C02A:                             ; CODE XREF: sub_46B910+60B↑j
                 jmp     short loc_46C0A1
 ; ---------------------------------------------------------------------------
 
-loc_46C09F:                             ; CODE XREF: sub_46B910+76F↑j
+loc_46C09F:                             ; CODE XREF: QGSearchPage_ctor+76F↑j
                 xor     eax, eax
 
-loc_46C0A1:                             ; CODE XREF: sub_46B910+78D↑j
+loc_46C0A1:                             ; CODE XREF: QGSearchPage_ctor+78D↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168433,7 +168434,7 @@ loc_46C0A1:                             ; CODE XREF: sub_46B910+78D↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C0CF:                             ; CODE XREF: sub_46B910+749↑j
+loc_46C0CF:                             ; CODE XREF: QGSearchPage_ctor+749↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -168456,10 +168457,10 @@ loc_46C0CF:                             ; CODE XREF: sub_46B910+749↑j
                 jmp     short loc_46C10E
 ; ---------------------------------------------------------------------------
 
-loc_46C10C:                             ; CODE XREF: sub_46B910+7DC↑j
+loc_46C10C:                             ; CODE XREF: QGSearchPage_ctor+7DC↑j
                 xor     eax, eax
 
-loc_46C10E:                             ; CODE XREF: sub_46B910+7FA↑j
+loc_46C10E:                             ; CODE XREF: QGSearchPage_ctor+7FA↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168474,7 +168475,7 @@ loc_46C10E:                             ; CODE XREF: sub_46B910+7FA↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C13C:                             ; CODE XREF: sub_46B910+71D↑j
+loc_46C13C:                             ; CODE XREF: QGSearchPage_ctor+71D↑j
                 cmp     eax, 5Ch ; '\'
                 jnz     loc_46C210
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168510,7 +168511,7 @@ loc_46C13C:                             ; CODE XREF: sub_46B910+71D↑j
                 jmp     loc_46C2DC
 ; ---------------------------------------------------------------------------
 
-loc_46C1AA:                             ; CODE XREF: sub_46B910+85B↑j
+loc_46C1AA:                             ; CODE XREF: QGSearchPage_ctor+85B↑j
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 mov     esi, eax
                 add     esp, 8
@@ -168531,10 +168532,10 @@ loc_46C1AA:                             ; CODE XREF: sub_46B910+85B↑j
                 jmp     short loc_46C1E2
 ; ---------------------------------------------------------------------------
 
-loc_46C1E0:                             ; CODE XREF: sub_46B910+8B0↑j
+loc_46C1E0:                             ; CODE XREF: QGSearchPage_ctor+8B0↑j
                 xor     eax, eax
 
-loc_46C1E2:                             ; CODE XREF: sub_46B910+8CE↑j
+loc_46C1E2:                             ; CODE XREF: QGSearchPage_ctor+8CE↑j
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168549,7 +168550,7 @@ loc_46C1E2:                             ; CODE XREF: sub_46B910+8CE↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C210:                             ; CODE XREF: sub_46B910+82F↑j
+loc_46C210:                             ; CODE XREF: QGSearchPage_ctor+82F↑j
                 cmp     eax, 5Dh ; ']'
                 jnz     loc_46C314
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168566,21 +168567,21 @@ loc_46C210:                             ; CODE XREF: sub_46B910+82F↑j
                 jmp     ds:jpt_46C23F[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_46C246:                             ; CODE XREF: sub_46B910+630↑j
-                                        ; sub_46B910+92F↑j
+loc_46C246:                             ; CODE XREF: QGSearchPage_ctor+630↑j
+                                        ; QGSearchPage_ctor+92F↑j
                                         ; DATA XREF: ...
                 mov     [esp+48h+var_38], 18AFDh ; jumptable 0046C23F case 0
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C253:                             ; CODE XREF: sub_46B910+742↑j
-                                        ; sub_46B910+92F↑j
+loc_46C253:                             ; CODE XREF: QGSearchPage_ctor+742↑j
+                                        ; QGSearchPage_ctor+92F↑j
                                         ; DATA XREF: ...
                 mov     [esp+48h+var_38], 18AF2h ; jumptable 0046C23F case 1
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C260:                             ; CODE XREF: sub_46B910+92F↑j
+loc_46C260:                             ; CODE XREF: QGSearchPage_ctor+92F↑j
                                         ; DATA XREF: .text:jpt_46C23F↓o
                 push    24h ; '$'       ; jumptable 0046C23F case 2
                 push    offset g_heap_QGInventoryItem
@@ -168604,7 +168605,7 @@ loc_46C260:                             ; CODE XREF: sub_46B910+92F↑j
                 jmp     short loc_46C2DC
 ; ---------------------------------------------------------------------------
 
-loc_46C29D:                             ; CODE XREF: sub_46B910+92F↑j
+loc_46C29D:                             ; CODE XREF: QGSearchPage_ctor+92F↑j
                                         ; DATA XREF: .text:jpt_46C23F↓o
                 push    24h ; '$'       ; jumptable 0046C23F case 3
                 push    offset g_heap_QGInventoryItem
@@ -168628,12 +168629,12 @@ loc_46C29D:                             ; CODE XREF: sub_46B910+92F↑j
                 jmp     short loc_46C2DC
 ; ---------------------------------------------------------------------------
 
-loc_46C2DA:                             ; CODE XREF: sub_46B910+873↑j
-                                        ; sub_46B910+96D↑j ...
+loc_46C2DA:                             ; CODE XREF: QGSearchPage_ctor+873↑j
+                                        ; QGSearchPage_ctor+96D↑j ...
                 xor     eax, eax
 
-loc_46C2DC:                             ; CODE XREF: sub_46B910+895↑j
-                                        ; sub_46B910+98B↑j ...
+loc_46C2DC:                             ; CODE XREF: QGSearchPage_ctor+895↑j
+                                        ; QGSearchPage_ctor+98B↑j ...
                 mov     ecx, [esp+48h+arg_0]
                 mov     byte ptr [esp+48h+var_4], 2
                 add     ecx, 478h
@@ -168648,15 +168649,15 @@ loc_46C2DC:                             ; CODE XREF: sub_46B910+895↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C306:                             ; CODE XREF: sub_46B910+416↑j
-                                        ; sub_46B910+4B2↑j ...
+loc_46C306:                             ; CODE XREF: QGSearchPage_ctor+416↑j
+                                        ; QGSearchPage_ctor+4B2↑j ...
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C314:                             ; CODE XREF: sub_46B910+903↑j
+loc_46C314:                             ; CODE XREF: QGSearchPage_ctor+903↑j
                 cmp     eax, 5Eh ; '^'
                 jnz     short loc_46C347
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168674,7 +168675,7 @@ loc_46C314:                             ; CODE XREF: sub_46B910+903↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C347:                             ; CODE XREF: sub_46B910+A07↑j
+loc_46C347:                             ; CODE XREF: QGSearchPage_ctor+A07↑j
                 cmp     eax, 5Fh ; '_'
                 jnz     short loc_46C361
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168685,7 +168686,7 @@ loc_46C347:                             ; CODE XREF: sub_46B910+A07↑j
                 jmp     def_46C23F      ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C361:                             ; CODE XREF: sub_46B910+A3A↑j
+loc_46C361:                             ; CODE XREF: QGSearchPage_ctor+A3A↑j
                 cmp     eax, 61h ; 'a'
                 jnz     short loc_46C386
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168701,7 +168702,7 @@ loc_46C361:                             ; CODE XREF: sub_46B910+A3A↑j
                 jmp     short loc_46C3E2
 ; ---------------------------------------------------------------------------
 
-loc_46C386:                             ; CODE XREF: sub_46B910+A54↑j
+loc_46C386:                             ; CODE XREF: QGSearchPage_ctor+A54↑j
                 cmp     eax, 66h ; 'f'
                 jnz     short loc_46C3D0
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168716,8 +168717,8 @@ loc_46C386:                             ; CODE XREF: sub_46B910+A54↑j
                 sub     eax, ebp
                 jz      short loc_46C3C6
 
-loc_46C3AC:                             ; CODE XREF: sub_46B910+A28↑j
-                                        ; sub_46B910+A65↑j
+loc_46C3AC:                             ; CODE XREF: QGSearchPage_ctor+A28↑j
+                                        ; QGSearchPage_ctor+A65↑j
                 dec     eax
                 jz      short loc_46C3BC
                 dec     eax
@@ -168726,17 +168727,17 @@ loc_46C3AC:                             ; CODE XREF: sub_46B910+A28↑j
                 jmp     short def_46C23F ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C3BC:                             ; CODE XREF: sub_46B910+A9D↑j
+loc_46C3BC:                             ; CODE XREF: QGSearchPage_ctor+A9D↑j
                 mov     [esp+48h+var_38], 18B0Dh
                 jmp     short def_46C23F ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C3C6:                             ; CODE XREF: sub_46B910+A9A↑j
+loc_46C3C6:                             ; CODE XREF: QGSearchPage_ctor+A9A↑j
                 mov     [esp+48h+var_38], 18AF1h
                 jmp     short def_46C23F ; jumptable 0046C23F default case
 ; ---------------------------------------------------------------------------
 
-loc_46C3D0:                             ; CODE XREF: sub_46B910+A79↑j
+loc_46C3D0:                             ; CODE XREF: QGSearchPage_ctor+A79↑j
                 cmp     eax, 72h ; 'r'
                 jnz     short def_46C23F ; jumptable 0046C23F default case
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -168744,24 +168745,24 @@ loc_46C3D0:                             ; CODE XREF: sub_46B910+A79↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+8]
 
-loc_46C3E2:                             ; CODE XREF: sub_46B910+A74↑j
+loc_46C3E2:                             ; CODE XREF: QGSearchPage_ctor+A74↑j
                 lea     edi, [eax+14h]
 
-def_46C23F:                             ; CODE XREF: sub_46B910+86↑j
-                                        ; sub_46B910+158↑j ...
+def_46C23F:                             ; CODE XREF: QGSearchPage_ctor+86↑j
+                                        ; QGSearchPage_ctor+158↑j ...
                 mov     eax, [esp+48h+arg_0] ; jumptable 0046C23F default case
                 xor     ecx, ecx
                 mov     eax, [eax+47Ch]
                 cmp     eax, ebp
                 jz      short loc_46C3FD
 
-loc_46C3F5:                             ; CODE XREF: sub_46B910+AEB↓j
+loc_46C3F5:                             ; CODE XREF: QGSearchPage_ctor+AEB↓j
                 mov     eax, [eax+8]
                 inc     ecx
                 cmp     eax, ebp
                 jnz     short loc_46C3F5
 
-loc_46C3FD:                             ; CODE XREF: sub_46B910+AE3↑j
+loc_46C3FD:                             ; CODE XREF: QGSearchPage_ctor+AE3↑j
                 mov     esi, [esp+48h+var_38]
                 xor     edx, edx
                 cmp     edi, ebp
@@ -168788,7 +168789,7 @@ loc_46C3FD:                             ; CODE XREF: sub_46B910+AE3↑j
                 jmp     short loc_46C467
 ; ---------------------------------------------------------------------------
 
-loc_46C440:                             ; CODE XREF: sub_46B910+B13↑j
+loc_46C440:                             ; CODE XREF: QGSearchPage_ctor+B13↑j
                 cmp     eax, 7
                 jg      short loc_46C460
                 mov     ecx, [ebx+30h]
@@ -168801,11 +168802,11 @@ loc_46C440:                             ; CODE XREF: sub_46B910+B13↑j
                 jmp     short loc_46C467
 ; ---------------------------------------------------------------------------
 
-loc_46C460:                             ; CODE XREF: sub_46B910+B33↑j
+loc_46C460:                             ; CODE XREF: QGSearchPage_ctor+B33↑j
                 mov     dword ptr [ebx+44h], 5
 
-loc_46C467:                             ; CODE XREF: sub_46B910+B2E↑j
-                                        ; sub_46B910+B4E↑j
+loc_46C467:                             ; CODE XREF: QGSearchPage_ctor+B2E↑j
+                                        ; QGSearchPage_ctor+B4E↑j
                 push    0D4h
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -168839,10 +168840,10 @@ loc_46C467:                             ; CODE XREF: sub_46B910+B2E↑j
                 jmp     short loc_46C4D2
 ; ---------------------------------------------------------------------------
 
-loc_46C4D0:                             ; CODE XREF: sub_46B910+B72↑j
+loc_46C4D0:                             ; CODE XREF: QGSearchPage_ctor+B72↑j
                 xor     eax, eax
 
-loc_46C4D2:                             ; CODE XREF: sub_46B910+BBE↑j
+loc_46C4D2:                             ; CODE XREF: QGSearchPage_ctor+BBE↑j
                 push    eax
                 mov     ecx, ebx
                 mov     [esp+4Ch+var_4], 2
@@ -168854,7 +168855,7 @@ loc_46C4D2:                             ; CODE XREF: sub_46B910+BBE↑j
                 push    edi
                 push    18B47h
                 mov     ecx, ebx
-                call    sub_46C630
+                call    QGSearchPage_AddItem
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -168869,7 +168870,7 @@ loc_46C4D2:                             ; CODE XREF: sub_46B910+BBE↑j
                 jmp     short loc_46C547
 ; ---------------------------------------------------------------------------
 
-loc_46C51F:                             ; CODE XREF: sub_46B910+BDA↑j
+loc_46C51F:                             ; CODE XREF: QGSearchPage_ctor+BDA↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -168884,12 +168885,12 @@ loc_46C51F:                             ; CODE XREF: sub_46B910+BDA↑j
                 jmp     short loc_46C547
 ; ---------------------------------------------------------------------------
 
-loc_46C545:                             ; CODE XREF: sub_46B910+BFE↑j
-                                        ; sub_46B910+C24↑j
+loc_46C545:                             ; CODE XREF: QGSearchPage_ctor+BFE↑j
+                                        ; QGSearchPage_ctor+C24↑j
                 xor     eax, eax
 
-loc_46C547:                             ; CODE XREF: sub_46B910+C0D↑j
-                                        ; sub_46B910+C33↑j
+loc_46C547:                             ; CODE XREF: QGSearchPage_ctor+C0D↑j
+                                        ; QGSearchPage_ctor+C33↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     byte ptr [esp+48h+var_4], 2
@@ -168900,21 +168901,21 @@ loc_46C547:                             ; CODE XREF: sub_46B910+C0D↑j
                 push    1
                 push    eax
                 mov     ecx, ebx
-                call    sub_46C630
+                call    QGSearchPage_AddItem
 
-loc_46C565:                             ; CODE XREF: sub_46B910+C49↑j
+loc_46C565:                             ; CODE XREF: QGSearchPage_ctor+C49↑j
                 mov     eax, [esp+48h+var_34]
                 cmp     eax, ebp
                 jz      short loc_46C577
                 push    1
                 push    eax
                 mov     ecx, ebx
-                call    sub_46C630
+                call    QGSearchPage_AddItem
 
-loc_46C577:                             ; CODE XREF: sub_46B910+C5B↑j
+loc_46C577:                             ; CODE XREF: QGSearchPage_ctor+C5B↑j
                 mov     edi, [esp+48h+arg_0]
 
-loc_46C57B:                             ; CODE XREF: sub_46B910+C8C↓j
+loc_46C57B:                             ; CODE XREF: QGSearchPage_ctor+C8C↓j
                 mov     esi, [edi+47Ch]
                 cmp     esi, ebp
                 jz      short loc_46C59E
@@ -168923,7 +168924,7 @@ loc_46C57B:                             ; CODE XREF: sub_46B910+C8C↓j
                 push    eax
                 push    ecx
                 mov     ecx, ebx
-                call    sub_46C630
+                call    QGSearchPage_AddItem
                 mov     edx, [esi]
                 push    1
                 mov     ecx, esi
@@ -168931,7 +168932,7 @@ loc_46C57B:                             ; CODE XREF: sub_46B910+C8C↓j
                 jmp     short loc_46C57B
 ; ---------------------------------------------------------------------------
 
-loc_46C59E:                             ; CODE XREF: sub_46B910+C73↑j
+loc_46C59E:                             ; CODE XREF: QGSearchPage_ctor+C73↑j
                 mov     ecx, dword ptr [esp+48h+var_C]
                 pop     edi
                 pop     esi
@@ -168942,15 +168943,15 @@ loc_46C59E:                             ; CODE XREF: sub_46B910+C73↑j
                 add     esp, 38h
                 retn    4
 ; } // starts at 46B910
-sub_46B910      endp
+QGSearchPage_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_46BAC5      dd offset loc_46BACC    ; DATA XREF: sub_46B910+1B5↑r
+jpt_46BAC5      dd offset loc_46BACC    ; DATA XREF: QGSearchPage_ctor+1B5↑r
                 dd offset loc_46BAE1    ; jump table for switch statement
                 dd offset loc_46BB6A
                 dd offset loc_46BB6A
-jpt_46C23F      dd offset loc_46C246    ; DATA XREF: sub_46B910+92F↑r
+jpt_46C23F      dd offset loc_46C246    ; DATA XREF: QGSearchPage_ctor+92F↑r
                 dd offset loc_46C253    ; jump table for switch statement
                 dd offset loc_46C260
                 dd offset loc_46C29D
@@ -168992,9 +168993,10 @@ sub_46C610      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (item id, count): gives it and shows its picture, up to nine
 
-sub_46C630      proc near               ; CODE XREF: sub_46B910+BE4↑p
-                                        ; sub_46B910+C50↑p ...
+QGSearchPage_AddItem proc near          ; CODE XREF: QGSearchPage_ctor+BE4↑p
+                                        ; QGSearchPage_ctor+C50↑p ...
 
 var_FC          = dword ptr -0FCh
 var_F8          = dword ptr -0F8h
@@ -169062,7 +169064,7 @@ arg_8           = dword ptr  0Ch
                 add     ebp, eax
                 mov     [esp+104h+var_E4], ebp
 
-loc_46C6BE:                             ; CODE XREF: sub_46C630+70↑j
+loc_46C6BE:                             ; CODE XREF: QGSearchPage_AddItem+70↑j
                 push    8Ch
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -169086,15 +169088,15 @@ loc_46C6BE:                             ; CODE XREF: sub_46C630+70↑j
                 jmp     short loc_46C713
 ; ---------------------------------------------------------------------------
 
-loc_46C711:                             ; CODE XREF: sub_46C630+B2↑j
+loc_46C711:                             ; CODE XREF: QGSearchPage_AddItem+B2↑j
                 xor     eax, eax
 
-loc_46C713:                             ; CODE XREF: sub_46C630+DF↑j
+loc_46C713:                             ; CODE XREF: QGSearchPage_AddItem+DF↑j
                 test    bl, 1
                 jz      short loc_46C71B
                 and     ebx, 0FFFFFFFEh
 
-loc_46C71B:                             ; CODE XREF: sub_46C630+E6↑j
+loc_46C71B:                             ; CODE XREF: QGSearchPage_AddItem+E6↑j
                 test    eax, eax
                 mov     [esp+104h+arg_0], 0FFFFFFFFh
                 jz      short loc_46C72F
@@ -169102,10 +169104,10 @@ loc_46C71B:                             ; CODE XREF: sub_46C630+E6↑j
                 jmp     short loc_46C731
 ; ---------------------------------------------------------------------------
 
-loc_46C72F:                             ; CODE XREF: sub_46C630+F8↑j
+loc_46C72F:                             ; CODE XREF: QGSearchPage_AddItem+F8↑j
                 xor     eax, eax
 
-loc_46C731:                             ; CODE XREF: sub_46C630+FD↑j
+loc_46C731:                             ; CODE XREF: QGSearchPage_AddItem+FD↑j
                 mov     ecx, [esi]
                 push    eax
                 mov     ebp, [ecx+10h]
@@ -169158,20 +169160,20 @@ loc_46C731:                             ; CODE XREF: sub_46C630+FD↑j
                 jmp     short loc_46C7F6
 ; ---------------------------------------------------------------------------
 
-loc_46C7F4:                             ; CODE XREF: sub_46C630+152↑j
+loc_46C7F4:                             ; CODE XREF: QGSearchPage_AddItem+152↑j
                 xor     eax, eax
 
-loc_46C7F6:                             ; CODE XREF: sub_46C630+1C2↑j
+loc_46C7F6:                             ; CODE XREF: QGSearchPage_AddItem+1C2↑j
                 test    bl, 4
                 jz      short loc_46C7FE
                 and     ebx, 0FFFFFFFBh
 
-loc_46C7FE:                             ; CODE XREF: sub_46C630+1C9↑j
+loc_46C7FE:                             ; CODE XREF: QGSearchPage_AddItem+1C9↑j
                 test    bl, 2
                 jz      short loc_46C806
                 and     ebx, 0FFFFFFFDh
 
-loc_46C806:                             ; CODE XREF: sub_46C630+1D1↑j
+loc_46C806:                             ; CODE XREF: QGSearchPage_AddItem+1D1↑j
                 push    eax
                 mov     ecx, esi
                 mov     [esp+108h+arg_0], 0FFFFFFFFh
@@ -169190,7 +169192,7 @@ loc_46C806:                             ; CODE XREF: sub_46C630+1D1↑j
                 dec     ecx
                 sub     edx, eax
 
-loc_46C838:                             ; CODE XREF: sub_46C630+212↓j
+loc_46C838:                             ; CODE XREF: QGSearchPage_AddItem+212↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -169250,20 +169252,20 @@ loc_46C838:                             ; CODE XREF: sub_46C630+212↓j
                 jmp     short loc_46C930
 ; ---------------------------------------------------------------------------
 
-loc_46C92E:                             ; CODE XREF: sub_46C630+23A↑j
+loc_46C92E:                             ; CODE XREF: QGSearchPage_AddItem+23A↑j
                 xor     eax, eax
 
-loc_46C930:                             ; CODE XREF: sub_46C630+2FC↑j
+loc_46C930:                             ; CODE XREF: QGSearchPage_AddItem+2FC↑j
                 test    bl, 40h
                 jz      short loc_46C938
                 and     ebx, 0FFFFFFBFh
 
-loc_46C938:                             ; CODE XREF: sub_46C630+303↑j
+loc_46C938:                             ; CODE XREF: QGSearchPage_AddItem+303↑j
                 test    bl, 20h
                 jz      short loc_46C940
                 and     ebx, 0FFFFFFDFh
 
-loc_46C940:                             ; CODE XREF: sub_46C630+30B↑j
+loc_46C940:                             ; CODE XREF: QGSearchPage_AddItem+30B↑j
                 push    eax
                 mov     ecx, esi
                 mov     dword ptr [esp+10Ch], 5
@@ -169274,7 +169276,7 @@ loc_46C940:                             ; CODE XREF: sub_46C630+30B↑j
                 pop     edi
                 mov     [esi+40h], eax
 
-loc_46C959:                             ; CODE XREF: sub_46C630+29↑j
+loc_46C959:                             ; CODE XREF: QGSearchPage_AddItem+29↑j
                 mov     ecx, [esp+104h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -169282,7 +169284,7 @@ loc_46C959:                             ; CODE XREF: sub_46C630+29↑j
                 add     esp, 0FCh
                 retn    8
 ; } // starts at 46C630
-sub_46C630      endp
+QGSearchPage_AddItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -178789,7 +178791,7 @@ sub_473450      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_473490      proc near               ; CODE XREF: sub_46C630+290↑p
+sub_473490      proc near               ; CODE XREF: QGSearchPage_AddItem+290↑p
 
 var_44          = dword ptr -44h
 var_40          = byte ptr -40h
@@ -182354,7 +182356,7 @@ sub_475040      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_475060      proc near               ; CODE XREF: sub_46C630+DA↑p
+sub_475060      proc near               ; CODE XREF: QGSearchPage_AddItem+DA↑p
                                         ; sub_475570+358↓p ...
 
 var_10          = dword ptr -10h
@@ -192210,7 +192212,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [esp+14h+arg_0]
                 push    ecx
                 mov     ecx, eax
-                call    sub_46B910
+                call    QGSearchPage_ctor
                 jmp     short loc_47BA59
 ; ---------------------------------------------------------------------------
 
@@ -407549,7 +407551,7 @@ SEH_46ADA0:                             ; DATA XREF: sub_46ADA0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_46ADA0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46B910
+; START OF FUNCTION CHUNK FOR QGSearchPage_ctor
 
 loc_4FCD60:                             ; DATA XREF: .rdata:stru_518BE0↓o
 ; __unwind { // SEH_46B910              ; void *
@@ -407716,7 +407718,7 @@ loc_4FCE36:                             ; DATA XREF: .rdata:00518C88↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCE4C:                          ; CODE XREF: sub_46B910+9152E↑j
+locret_4FCE4C:                          ; CODE XREF: QGSearchPage_ctor+9152E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407736,14 +407738,14 @@ loc_4FCE58:                             ; DATA XREF: .rdata:00518C98↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_46B910:                             ; DATA XREF: sub_46B910+2↑o
+SEH_46B910:                             ; DATA XREF: QGSearchPage_ctor+2↑o
                 mov     eax, offset stru_518BC0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FCD60
-; END OF FUNCTION CHUNK FOR sub_46B910
+; END OF FUNCTION CHUNK FOR QGSearchPage_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46C630
+; START OF FUNCTION CHUNK FOR QGSearchPage_AddItem
 
 loc_4FCE70:                             ; DATA XREF: .rdata:stru_518CC0↓o
 ; __unwind { // SEH_46C630
@@ -407763,7 +407765,7 @@ loc_4FCE7E:                             ; DATA XREF: .rdata:00518CC8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCE9A:                          ; CODE XREF: sub_46C630+90859↑j
+locret_4FCE9A:                          ; CODE XREF: QGSearchPage_AddItem+90859↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407784,7 +407786,7 @@ loc_4FCEA9:                             ; DATA XREF: .rdata:00518CD8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCEC5:                          ; CODE XREF: sub_46C630+90884↑j
+locret_4FCEC5:                          ; CODE XREF: QGSearchPage_AddItem+90884↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407797,7 +407799,7 @@ loc_4FCEC6:                             ; DATA XREF: .rdata:00518CE0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCEE2:                          ; CODE XREF: sub_46C630+908A1↑j
+locret_4FCEE2:                          ; CODE XREF: QGSearchPage_AddItem+908A1↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407823,7 +407825,7 @@ loc_4FCEFC:                             ; DATA XREF: .rdata:00518CF8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCF18:                          ; CODE XREF: sub_46C630+908D7↑j
+locret_4FCF18:                          ; CODE XREF: QGSearchPage_AddItem+908D7↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407836,7 +407838,7 @@ loc_4FCF19:                             ; DATA XREF: .rdata:00518D00↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCF35:                          ; CODE XREF: sub_46C630+908F4↑j
+locret_4FCF35:                          ; CODE XREF: QGSearchPage_AddItem+908F4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407849,7 +407851,7 @@ loc_4FCF36:                             ; DATA XREF: .rdata:00518D08↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCF4F:                          ; CODE XREF: sub_46C630+90911↑j
+locret_4FCF4F:                          ; CODE XREF: QGSearchPage_AddItem+90911↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -407862,15 +407864,15 @@ loc_4FCF50:                             ; DATA XREF: .rdata:00518D10↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FCF6C:                          ; CODE XREF: sub_46C630+9092B↑j
+locret_4FCF6C:                          ; CODE XREF: QGSearchPage_AddItem+9092B↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_46C630:                             ; DATA XREF: sub_46C630+2↑o
+SEH_46C630:                             ; DATA XREF: QGSearchPage_AddItem+2↑o
                 mov     eax, offset stru_518CA0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FCE70
-; END OF FUNCTION CHUNK FOR sub_46C630
+; END OF FUNCTION CHUNK FOR QGSearchPage_AddItem
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_46C9C0
@@ -430800,7 +430802,7 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset QGMonster_Detect
-                dd offset QGCharacter_Set_cmd1C
+                dd offset QGCharacter_Search
                 dd offset QGCharacter_Set_cmd0F
                 dd offset QGCharacter_Set_cmd0E
                 dd offset QGCharacter_Set_cmd0D
@@ -430908,7 +430910,7 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset QGMonster_Detect
-                dd offset QGCharacter_Set_cmd1C
+                dd offset QGCharacter_Search
                 dd offset QGCharacter_Set_cmd0F
                 dd offset QGCharacter_Set_cmd0E
                 dd offset QGCharacter_Set_cmd0D
@@ -431012,7 +431014,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
                 dd offset QGMonster_Detect
-                dd offset QGCharacter_Set_cmd1C
+                dd offset QGCharacter_Search
                 dd offset QGCharacter_Set_cmd0F
                 dd offset QGCharacter_Set_cmd0E
                 dd offset QGCharacter_Set_cmd0D
@@ -432747,9 +432749,9 @@ off_50ABD8      dd offset loc_46A400    ; DATA XREF: sub_468870+6D↑o
                 dd offset sub_46AD50
                 dd offset sub_46AD80
                 dd offset sub_46ADA0
-off_50ABFC      dd offset loc_474430    ; DATA XREF: sub_46B910+60↑o
+off_50ABFC      dd offset loc_474430    ; DATA XREF: QGSearchPage_ctor+60↑o
                                         ; sub_46C610+6↑o
-off_50AC00      dd offset loc_46C5E0    ; DATA XREF: sub_46B910+5A↑o
+off_50AC00      dd offset loc_46C5E0    ; DATA XREF: QGSearchPage_ctor+5A↑o
                                         ; sub_46C610↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484040
@@ -439623,7 +439625,7 @@ stru_518B08     UnwindMapEntry <-1, offset loc_4FCB70>
                 UnwindMapEntry <20, offset loc_4FCD1E>
                 UnwindMapEntry <21, offset loc_4FCD2C>
 stru_518BC0     FuncInfoV1 <19930520h, 24, offset stru_518BE0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_46B910:SEH_46B910↑o
+                                        ; DATA XREF: QGSearchPage_ctor:SEH_46B910↑o
                 align 10h
 stru_518BE0     UnwindMapEntry <-1, offset loc_4FCD60>
                                         ; DATA XREF: .rdata:stru_518BC0↑o
@@ -439651,7 +439653,7 @@ stru_518BE0     UnwindMapEntry <-1, offset loc_4FCD60>
                 UnwindMapEntry <2, offset loc_4FCE4D>
                 UnwindMapEntry <2, offset loc_4FCE58>
 stru_518CA0     FuncInfoV1 <19930520h, 11, offset stru_518CC0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_46C630:SEH_46C630↑o
+                                        ; DATA XREF: QGSearchPage_AddItem:SEH_46C630↑o
                 align 10h
 stru_518CC0     UnwindMapEntry <-1, offset loc_4FCE70>
                                         ; DATA XREF: .rdata:stru_518CA0↑o
@@ -452860,7 +452862,7 @@ asc_54A040      db ':',0                ; DATA XREF: sub_45B4C0+25F↑o
 asc_54A044      db 0Dh,0Ah,0            ; DATA XREF: .data:00560A8C↓o
                 align 4
 asc_54A048      db '  ',0               ; DATA XREF: QGShopDlg_ctor+F42↑o
-                                        ; sub_46C630+277↑o
+                                        ; QGSearchPage_AddItem+277↑o
                 align 10h
 ; class G2::TooManySounds `RTTI Type Descriptor'
 ??_R0?AVTooManySounds@G2@@@8 dd offset ??_7type_info@@6B@; pVFTable

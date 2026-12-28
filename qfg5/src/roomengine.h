@@ -78,6 +78,8 @@ struct Foe {
 	int health;
 	bool fighting, dead, calm, canAttack;
 	bool passive;          ///< the room has given it a kind below 4: it starts no fight on its own
+	bool apart;            ///< it died by coming apart: there is no body left
+	bool searched;         ///< its body has been gone through
 	uint32_t burn;         ///< what particles have burnt and is not yet taken off, in 65536ths of a point
 	/** The dragon (model 100): on the ground, taking off, in the air or coming down. */
 	enum Flight { kGrounded, kTakingOff, kFlying, kLanding };
@@ -326,7 +328,7 @@ public:
 		return _choices;
 	}
 	void choose(size_t index);
-	/// Drop the conversation menu or shop window.
+	/// Drop the conversation menu, shop window or list of what a search has found.
 	void closeMenu();
 	/// The close-up picture filling the view, 0 none.
 	uint32_t page() const {
@@ -546,6 +548,7 @@ private:
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object
 	uint32_t _shop;                          ///< the one that is open, 0 none
 	std::vector<size_t> _shopRows;           ///< the ware of each of its choices
+	bool _searching = false;                 ///< the choices are what a search has turned up
 	std::vector<RoomExitRequest> _exits;
 	std::map<std::vector<int>, int> _cursors;   ///< message sequence cursors, kept from world to world
 	Inventory _inventory;
@@ -778,6 +781,9 @@ private:
 
 	uint32_t shopCall(int offset, uint32_t self, const uint32_t *a);
 	void listShop();
+	/* Searching a body (roomsearch.cpp). */
+	void search(Foe &f);
+	void searchFinds(int model, std::vector<std::pair<int, int> > &finds);
 	void trade(size_t row);
 
 	uint32_t newSound(uint32_t id);

@@ -19,7 +19,7 @@ enum {
 	kStrength = 0, kIntelligence = 1, kAgility = 2, kVitality = 3, kLuck = 4, kOffense = 6, kDefense = 7,
 	// words of a monster's record
 	kRecSide = 0, kRecHealth = 1, kRecIntelligence = 2, kRecAgility = 3, kRecVitality = 4, kRecCaution = 5, kRecOffense = 8, kRecDefense = 9,
-	kRecArmour = 10, kRecWeapon = 13, kRecThrown = 15
+	kRecArmour = 10, kRecWeapon = 13, kRecThrown = 15, kRecSearchable = 16
 };
 
 /// Creatures that only enchanted steel touches (the weapons that do are generated: kWardBreakers).
@@ -295,6 +295,7 @@ Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefH
 	m.armour = (d + 20) * r[kRecArmour] >> 6;
 	m.weapon = r[kRecWeapon] ? r[kRecWeapon] : (int)kBareWeapon;
 	m.thrown = r[kRecThrown];
+	m.searchable = r[kRecSearchable] != 0;
 	const int skill = r[kRecIntelligence] + 2 * r[kRecAgility], caution = r[kRecCaution];
 	// the choices and the pace (sub_429C30): swordsmen by their wits, the others mostly by whether they can get out of the way
 	if (classData(cls).skilled) {
