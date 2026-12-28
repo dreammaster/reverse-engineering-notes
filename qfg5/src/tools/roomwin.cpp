@@ -21,11 +21,11 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "wear id" (take that one up), "pack",
+// "who" (the characters), "person n [look]" (act on that one, or look, in sight or not), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "wear id" (take that one up), "pack",
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
 // run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
-// "flag n" (set a story flag), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
+// "flag n" (set a story flag), "goto room [entry]" (go there, keeping what has been set), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../frontend.h"
 #include "../audio.h"
 #include "../caption.h"
@@ -1914,6 +1914,14 @@ bool runScript(Viewer &v, const std::string &script) {
 				return false;
 			}
 		}
+		if (!strcmp(word, "goto") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // go to a room, keeping what has been set
+			y = 0;
+			sscanf(cmd.c_str(), "%*s %*d %d", &y);                            // at this entry point
+			const Way w = {x, 0, y, false, true};
+			printf("goto %d entry %d: %s\n", x, y, v.follow(w) ? "there" : "no such room");
+			v.sync();
+			continue;
+		}
 		if (!strcmp(word, "flag") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // set a story flag
 			v.engine->setFlag(x, true);
 			continue;
@@ -2008,6 +2016,15 @@ bool runScript(Viewer &v, const std::string &script) {
 				v.printMenu();
 			if (v.place().first != from.first)
 				printf("wait: now %s %u\n", v.onMap ? "on the world map, from view" : "in view", v.panos[v.index]);
+		} else if (!strcmp(word, "person") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && x >= 0 && (size_t)x < v.people.size()) {
+			// act on (or look at) one of `who`, in sight or not
+			v.compose();
+			const int said = v.said;
+			v.engine->clickPerson(v.people[x].index, strstr(cmd.c_str(), "look") ? 9 : 13);
+			v.engine->update(0);
+			v.sync();
+			printf("person %d: %s\n", x, v.said > said ? (v.lastLine.text + v.recording()).c_str() : "(nothing)");
+			v.printMenu();
 		} else if (!strcmp(word, "choose") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && x >= 0 && x < (int)v.menuItems.size()) {
 			const std::string label = v.menuItems[x];
 			const int said = v.said;

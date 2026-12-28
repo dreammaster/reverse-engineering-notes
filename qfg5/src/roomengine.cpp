@@ -35,8 +35,8 @@ enum {
 };
 /* offsets in g_app, the player and characters */
 enum {
-	kAppRoom = 0xBC, kAppPlayer = 0x144, kPlayerHero = 0x588,
-	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280
+	kAppRoom = 0xBC, kAppClockMs = 0xEC, kAppFrameMs = 0x118, kAppPlayer = 0x144, kPlayerHero = 0x588,
+	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280, kCharSequence = 0x50 /* in that */
 };
 
 } // End of anonymous namespace
@@ -606,7 +606,10 @@ void RoomEngine::update(uint32_t ms) {
 		_deadMs = 0;
 	else if (_deadMs < kFallMs && (_deadMs += ms) >= kFallMs)
 		showPage(0x39, 0, later(0));
-	call(method(_room, 7), _room, 0);   // vtable +0x1C: every frame
+	writeDouble(_app + kAppFrameMs, ms);   // how long the frame took: rooms move things by it
+	tickCount = _clock + 1;
+	write32(_app + kAppClockMs, _clock);   // and the clock they time things by, such as how long the dragon stays
+	call(method(_room, 7), _room, 0);      // vtable +0x1C: every frame
 	updateSounds();
 	updatePictures();
 	while (!_dead.empty() && _dead.front().dueMs <= _clock) {
@@ -838,7 +841,9 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 		if (!call(p.callback, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
 			return true;
 	}
-	// the handler the room has given this character since it was made: (second base, event, message), 0 when it has dealt with the click
+	// The handler the room has given this character since it was made: (second base, event, message), 0 when it has dealt with the click. It hears
+	// of a click twice (QGClick_Dispatch): at once, as 1 look, 4 attack, 5 act, 6 item or 7 key item, and then as 8 more than that, which the
+	// message says both times. Talking is answered at the first.
 	const uint32_t handler = read32(p.obj + kCharOnClick);
 	if (isCode(handler)) {
 		const uint32_t msg = make(kVmNull, 0x40);
@@ -846,6 +851,8 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 		cpu.write16(msg + 0xC, (uint16_t)p.noun);
 		cpu.write16(msg + 0xE, (uint16_t)verb);
 		write32(msg + 0x14, (uint32_t)event);
+		if (!call(handler, 0, 3, p.obj + kObjSecondary, (uint32_t)(event - 8), msg))
+			return true;
 		if (!call(handler, 0, 3, p.obj + kObjSecondary, (uint32_t)event, msg))
 			return true;
 	}
@@ -1411,6 +1418,9 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	switch (type) {
 	case 0x00: {   // play a sequence
 		RoomPerson *p = personAt(p48);
+		// rooms ask a character what it was last told to do: the dragon pillar counts who is heaving at it
+		if (p || p48 == _player + kObjSecondary || p48 == _hero + kObjSecondary)
+			write32(read32((p ? p->obj : p48 - kObjSecondary) + kCharStruct) + kCharSequence, p50);
 		if (!p)
 			return kDone;
 		Sequence q;

@@ -122,6 +122,18 @@ those after it. This is how the dragon's battle (rooms 735 and 740) goes. There 
 down to nothing, and keep some of them on their feet. A companion whose health a room sets to 0 (one that did not live through the first half) stays
 down.
 
+**What the battle asks of the port.** Each of these stopped it when played through:
+
+* A character's click handler hears of a click twice (see "Searching a body"). The companions open their menus at the first.
+* The dragon pillar counts who is heaving at it by the sequence each was last told to play (the structure at +0x280, +0x50 in it): 25 one
+  companion, 27 the other, 28 the hero, and it wants three. It then rises by the frame's length (`g_app` +0x118, ms), which sets flag 614;
+  until then no blow harms the dragon.
+* Room 735 times the fight by the clock at `g_app` +0xEC (ms): 120 s (140 s at one stage) from ten seconds after it begins, and the dragon is
+  gone.
+* Until a sacrifice is made (flag 428) blows do half. At half its health the dragon leaves for room 740; a move in the scene between is timed
+  by `GetTickCount`.
+* In room 740 the blow that takes the last of its health sets flag 611, and the room goes on to room 240.
+
 **The statistics object** (`QGStats`, `QGCharacter` +0x608, sub-vtable slot +0xD8). Rooms read and set health through it: sixteen statistics from +8,
 the limit at +0x48, health at +0x4C, the owner at +0x158, and `SetHealth` at slot +4. Room 735 puts the dragon at nine tenths, and keeps everyone's
 health for room 740 in its numbers.
@@ -189,7 +201,8 @@ they arrive is missed. (The same code has a command 0x118 for a monster numbered
 ## Searching a body
 
 A character's click handler (+0xE0, `(second base, event, message)`, 0 when it has dealt with the click) is set by rooms after the character is
-made: `QGCharacter_OnClickEvent` calls it first. It is how a fallen companion in the dragon's battle takes a healing potion. After it, the hand or an
+made: `QGCharacter_OnClickEvent` calls it first. It is called twice for one click (`QGClick_Dispatch`), with event 1 to 7 (look, attack, act, item,
+key item among them) and then 8 more than that. It is how a fallen companion in the dragon's battle takes a healing potion. After it, the hand or an
 ordinary item (events 13 and 14) on a creature lying dead goes through the body; one that came apart leaves no body. `QGCharacter_Search` (slot
 +0x2C, message 0x1C) does the rest, and a room may call it: `QGCharacter_ApplyCommand` opens the page (`QGSearchPage_ctor`, 0x46B910) when the last word of the creature's record is set and it has not been
 gone through (+0x5B8), and otherwise says line 121 of message tree 160 (175/8), or 122 for one still in a fighting posture. Either way it is then

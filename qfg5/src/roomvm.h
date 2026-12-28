@@ -121,6 +121,8 @@ public:
 	X86 cpu;
 	/// Set to follow faults with the engine calls that led to them.
 	bool traceCalls;
+	/// What GetTickCount answers, in ms: rooms time some moves by it. Never 0, which they take for "not begun".
+	uint32_t tickCount;
 
 protected:
 	/// A call to slot `slot` of an object of class `cls`; `self` is the address the room used. Returns eax.

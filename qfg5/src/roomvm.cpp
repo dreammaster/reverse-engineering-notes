@@ -135,7 +135,7 @@ uint32_t GuestHeap::sizeOf(uint32_t addr) const {
 
 /*------------------------------------------------------------------------*/
 
-RoomVm::RoomVm() : cpu(this), traceCalls(false), _memory(kMemoryEnd - kImageBase + 16, 0), _constructor(0), _tlsNext(1), _lastError(0), _returnAddress(0) {
+RoomVm::RoomVm() : cpu(this), traceCalls(false), tickCount(1), _memory(kMemoryEnd - kImageBase + 16, 0), _constructor(0), _tlsNext(1), _lastError(0), _returnAddress(0) {
 	memset(_vtables, 0, sizeof(_vtables));
 	cpu.base = (uintptr_t)&_memory[0] - kImageBase;
 	cpu.memLo = kImageBase;
@@ -398,6 +398,8 @@ uint32_t RoomVm::windows(int function, const uint32_t *a) {
 	switch (function) {
 	case kWin_GetVersion:
 		return 0x0A280105;   // Windows XP: the run-time then uses the system heap for everything
+	case kWin_GetTickCount:
+		return tickCount;
 	case kWin_HeapCreate:
 		return 1;
 	case kWin_HeapAlloc: {
