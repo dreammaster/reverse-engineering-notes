@@ -60,6 +60,16 @@ const int kKeys[9] = {27, 29, 31, 32, 33, 34, 35, 36, 37};
 enum { kQuizStart, kQuizAsking, kQuizPassed, kQuizCode, kQuizFailed, kQuizRetry };
 enum { kTake = 1, kEscape, kNextStep, kAnswer, kKey = 1, kClear = 20, kEnter };
 enum { kWhirlTree = 420, kWhirlBox = 2 };
+enum { kScienceIslandTree = 390, kOpensAt = 23400, kShutsAt = 64800 };   // half past six to six in the evening
+/** The notices of sub_40B980: the conditions of the title and of the words under it (26, 8, n), and whether the words stand centred. */
+struct Notice {
+	int title, body;
+	bool centred;
+};
+const Notice kNotices[9] = {
+	{60, 11, true}, {61, 7, true}, {62, 3, false}, {63, 4, false}, {64, 5, true}, {65, 13, true}, {66, 6, false}, {67, 2, true},
+	{68, 12, true}
+};
 } // End of anonymous namespace
 
 void RoomEngine::openBank(uint32_t done, int roomTree, int labels) {
@@ -467,6 +477,10 @@ void RoomEngine::panelButton(int id) {
 		helpButton(id);
 	else if (_panelKind == kWhirlPanel)
 		whirlButton(id);
+	else if (_panelKind == kSignPanel)
+		closePanel();
+	else if (_panelKind == kAcademyPanel)
+		academyButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
@@ -490,6 +504,10 @@ void RoomEngine::panelKey(int key) {
 		deedsButton(-1);
 	else if (_panelKind == kWhirlPanel && key == 27)
 		whirlButton(kDone);
+	else if (_panelKind == kSignPanel && (key == 27 || key == 13))
+		closePanel();
+	else if (_panelKind == kAcademyPanel && _academyView != kAcademyAsking && (key == 27 || key == 13))
+		academyButton(key == 27 ? kDone : kNext);
 	if (_panelKind != kBankPanel)
 		return;
 	if (key == 27) {
@@ -704,4 +722,218 @@ void RoomEngine::whirlButton(int id) {
 		sayLine(kWhirlTree, 1, 8, 68, later(0));
 	else if (id == kDone)
 		closePanel();
+}
+
+/*
+ * The notice at the foot of Science Island (sub_40BE80, tree 390). Which of nine it is goes by the Rites (while one is under way it is open by
+ * day only), then by the day of the story.
+ */
+bool RoomEngine::openSign() {
+	const uint32_t ac = read32(_game + 0xBC), c0 = read32(_game + 0xC0), c8 = read32(_game + 0xC8), cc = read32(_game + 0xCC);
+	const bool underWay = ((c8 & 0x400) && !(c0 & 0x400)) || ((c8 & 0x800) && !(c0 & 0x800)) || ((c8 & 0x1000) && !(c0 & 0x400000)) ||
+	                      ((c0 & 0x800000) && !(c0 & 4)) || ((c0 & 8) && !(ac & 0x40000000)) || ((c8 & 0x8000) && !(c0 & 0x80000));
+	int which;
+	bool usual = false;
+	if (underWay) {
+		which = timeOfDay() > kOpensAt && timeOfDay() < kShutsAt ? 0 : 8;
+	} else if ((c8 & 0x10000) || (cc & 1) || (c0 & 0x100000)) {
+		which = 5;
+	} else {
+		usual = true;
+		if (day() > 33)
+			which = day() <= 67 ? 6 : 1;
+		else if (read32(_game + 0xD4) & 0x4000000)
+			which = read32(_game + 0xE4) & 0x400000 ? 4 : 3;
+		else
+			which = 2;
+	}
+
+	newMessageTree(kScienceIslandTree);
+	_panelKind = kSignPanel;
+	_panelDone = 0;
+	_panel = RoomPanel();
+	_panel.background = 120071;
+	_panel.ink = true;
+	const Notice &notice = kNotices[which];
+	const auto line = [this](int cond) {
+		std::string text = _world->lineText(kScienceIslandTree, 26, 8, cond);
+		text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+		while (!text.empty() && text.back() == '\n')
+			text.pop_back();
+		return text;
+	};
+	_panel.texts.push_back({140, true, line(notice.title)});
+	if (notice.centred)
+		_panel.texts.push_back({200, false, line(notice.body)});
+	else
+		_panel.texts.push_back({200, false, line(notice.body), 120, true});
+	_panel.buttons.push_back({kDone, _world->lineText(kScienceIslandTree, 45, 8, 16), 445, 350, RoomPanel::kSmall});
+	return usual;
+}
+
+/*
+ * The entrance quiz of the Academy of Science (sub_40C7F0, tree 390). Each question is a node: (noun, 0, 25) leads to what is asked, which lists
+ * its choices, and (noun, 0, 54) lists the reply to each of them in the same order. The right choice is always the one of condition 21. Five
+ * right answers, a wrong one taking one back, pass; the third wrong one fails.
+ */
+namespace {
+
+const int kAcademyNouns[] = {49, 50, 51, 52, 53, 54, 55, 70, 71};
+const int kAcademyRightCond = 21, kAcademyNeeded = 5, kAcademyMisses = 3;
+const uint32_t kAcademyFlag = 0x10000000;   // of the game's flags at +0xB4: passed
+
+/** The lines a node leads on to, as (noun, verb, cond). */
+struct LineKey {
+	int noun, verb, cond;
+};
+
+std::vector<LineKey> childLines(const QgmTree *tree, int noun, int verb, int cond) {
+	std::vector<LineKey> keys;
+	const QgmNode *node = tree ? qgmFind(*tree, noun, verb, cond, 1) : 0;
+	if (!node)
+		return keys;
+	for (const std::string &name : node->names) {
+		LineKey key;
+		if (parseVoiceName(name, &key.noun, &key.verb, &key.cond))
+			keys.push_back(key);
+	}
+	return keys;
+}
+
+std::string paged(std::string text) {
+	text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+	while (!text.empty() && text.back() == '\n')
+		text.pop_back();
+	return text;
+}
+
+} // namespace
+
+void RoomEngine::openAcademy(uint32_t done) {
+	newMessageTree(kScienceIslandTree);
+	_academyView = kAcademyWelcome;
+	_academyResult = kAcademyRight;
+	_academyRights = _academyWrongs = _academyQuestion = 0;
+	_academyDone = done;
+	_panelKind = kAcademyPanel;
+	_panelDone = 0;
+	showAcademy();
+}
+
+void RoomEngine::showAcademy() {
+	const int tree = kScienceIslandTree;
+	const auto line = [this, tree](int noun, int verb, int cond) {
+		return paged(_world->lineText(tree, noun, verb, cond));
+	};
+	const auto button = [this, &line](int id, int cond, int x, int y) {
+		_panel.buttons.push_back({id, line(45, 8, cond), x, y, RoomPanel::kSmall});
+	};
+	_panel = RoomPanel();
+	_panel.title = line(45, 8, 27);
+	const int noun = kAcademyNouns[_academyQuestion % 9];
+	const std::vector<LineKey> asked = childLines(_client->tree(tree), noun, 0, 25);
+	std::vector<LineKey> choices;
+	if (!asked.empty()) {
+		const std::vector<LineKey> list = childLines(_client->tree(tree), asked[0].noun, asked[0].verb, asked[0].cond);
+		if (!list.empty())
+			choices = childLines(_client->tree(tree), list[0].noun, list[0].verb, list[0].cond);
+	}
+	switch (_academyView) {
+	case kAcademyWelcome:
+		_panel.texts.push_back({190, false, line(45, 8, 24)});
+		button(kNext, 26, 143, 362);
+		button(kDone, 28, 408, 362);
+		break;
+	case kAcademyAsking: {
+		if (!asked.empty())
+			_panel.texts.push_back({160, true, line(asked[0].noun, asked[0].verb, asked[0].cond)});
+		const int left = 130, width = 380;
+		_panel.textWidth = width;
+		int y = 200;
+		for (size_t i = 0; i < choices.size(); i++) {
+			const std::string text = line(choices[i].noun, choices[i].verb, choices[i].cond);
+			const int rows = 1 + _client->textWidth(text) / width;
+			_panel.texts.push_back({y, false, text, left, true});
+			_panel.areas.push_back({kFirstSection + (int)i, left, y - 14, width, rows * 14 + 6});
+			y += rows * 14 + 14;
+		}
+		break;
+	}
+	case kAcademyReply: {
+		const std::vector<LineKey> replies = childLines(_client->tree(tree), noun, 0, 54);
+		for (size_t i = 0; i < choices.size() && i < replies.size(); i++)
+			if (choices[i].cond == _academyPick)
+				_panel.texts.push_back({190, false, line(replies[i].noun, replies[i].verb, replies[i].cond)});
+		button(kNext, 32, 390, 288);
+		break;
+	}
+	case kAcademyVerdict: {
+		const int kVerdicts[kAcademyMisses + 1] = {0, 20, 29, 30};
+		const int cond = _academyResult == kAcademyPassed ? 31 : kVerdicts[std::min(_academyWrongs, kAcademyMisses)];
+		_panel.texts.push_back({190, false, line(45, 8, cond)});
+		if (_academyResult == kAcademyWrong)
+			button(kNext, 32, 143, 362);
+		button(kDone, 28, 408, 362);
+		break;
+	}
+	}
+}
+
+void RoomEngine::academyButton(int id) {
+	if (_academyView == kAcademyAsking) {
+		if (id < kFirstSection)
+			return;
+		const int noun = kAcademyNouns[_academyQuestion % 9];
+		std::vector<LineKey> keys = childLines(_client->tree(kScienceIslandTree), noun, 0, 25);
+		for (int i = 0; i < 2 && !keys.empty(); i++)
+			keys = childLines(_client->tree(kScienceIslandTree), keys[0].noun, keys[0].verb, keys[0].cond);
+		if (id - kFirstSection >= (int)keys.size())
+			return;
+		_academyPick = keys[id - kFirstSection].cond;
+		const bool right = _academyPick == kAcademyRightCond;
+		if (right) {
+			_academyResult = ++_academyRights >= kAcademyNeeded ? kAcademyPassed : kAcademyRight;
+		} else {
+			_academyRights = std::max(_academyRights - 1, 0);
+			_academyResult = ++_academyWrongs >= kAcademyMisses ? kAcademyFailed : kAcademyWrong;
+		}
+		const uint32_t sound = newSound(right ? 0xEE3D : 0xEE3C);
+		if (sound)
+			startSound(sound, 0);
+		_academyView = kAcademyReply;
+		showAcademy();
+	} else if (id == kNext && _academyView == kAcademyReply) {
+		// the page goes away while the room reacts
+		_panelKind = kNoPanel;
+		if (isCode(_academyDone))
+			call(_academyDone, 0, 1, _academyResult);
+	} else if (id == kNext) {
+		_academyView = kAcademyAsking;
+		showAcademy();
+	} else if (id == kDone) {
+		// left for good: the room's reaction must not bring the page back
+		_panelKind = kNoPanel;
+		const uint32_t done = _academyDone;
+		_academyDone = 0;
+		if (isCode(done))
+			call(done, 0, 1, _academyResult == kAcademyPassed ? kAcademyPassed : kAcademyFailed);
+	}
+}
+
+void RoomEngine::resumeAcademy() {
+	if (!_academyDone)
+		return;
+	const bool right = _academyPick == kAcademyRightCond;
+	_academyPick = 0;
+	if (_academyResult == kAcademyPassed)
+		write32(_game + 0xB4, read32(_game + 0xB4) | kAcademyFlag);
+	_panelKind = kAcademyPanel;
+	if (right) {
+		_academyQuestion++;
+		_academyView = _academyResult == kAcademyPassed ? kAcademyVerdict : kAcademyAsking;
+	} else {
+		_academyQuestion++;
+		_academyView = kAcademyVerdict;
+	}
+	showAcademy();
 }

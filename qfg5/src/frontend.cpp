@@ -52,6 +52,7 @@ const int kSliderLabelX = 270, kSliderX = 343, kSliderWidth = 120, kSliderHeight
 const int kSliderTravel = kSliderWidth - 2 * kSliderEnd;
 
 const uint8_t kWhite[3] = {255, 255, 255}, kGold[3] = {255, 214, 120}, kDim[3] = {200, 190, 170}, kRed[3] = {255, 150, 110};
+const uint8_t kInk[3] = {40, 24, 8}, kInkHeading[3] = {110, 30, 10};
 
 enum { kAlignLeft, kAlignCentre, kAlignRight };
 
@@ -735,7 +736,7 @@ void FrontEnd::drawRoomPanel() {
 					const size_t space = left.rfind(' ', end - 1);
 					end = space == std::string::npos ? end - 1 : space;
 				}
-				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, t.left ? kAlignLeft : t.right ? kAlignRight : kAlignCentre);
+				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), _room.ink ? (t.heading ? kInkHeading : kInk) : t.heading ? kGold : kWhite, t.left ? kAlignLeft : t.right ? kAlignRight : kAlignCentre);
 				left.erase(0, end < left.size() ? end + 1 : end);
 				y += 14;
 			} while (!left.empty());

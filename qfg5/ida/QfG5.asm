@@ -15538,7 +15538,7 @@ sub_40B6E0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40B700      proc near               ; CODE XREF: sub_40BE80+57↓p
+sub_40B700      proc near               ; CODE XREF: QGGame_OpenSign+57↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -15733,8 +15733,9 @@ sub_40B8A0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; which notice: the Rites under way, then the day
 
-sub_40B8C0      proc near               ; CODE XREF: sub_40BE80+6D↓p
+QGSign_Choose   proc near               ; CODE XREF: QGGame_OpenSign+6D↓p
                 push    esi
                 push    offset dword_54C920
                 xor     esi, esi
@@ -15752,39 +15753,39 @@ sub_40B8C0      proc near               ; CODE XREF: sub_40BE80+6D↓p
                 test    dh, 4
                 jz      short loc_40B964
 
-loc_40B8F9:                             ; CODE XREF: sub_40B8C0+2C↑j
+loc_40B8F9:                             ; CODE XREF: QGSign_Choose+2C↑j
                 test    ch, 8
                 jz      short loc_40B909
                 mov     edx, [eax+0C0h]
                 test    dh, 8
                 jz      short loc_40B964
 
-loc_40B909:                             ; CODE XREF: sub_40B8C0+3C↑j
+loc_40B909:                             ; CODE XREF: QGSign_Choose+3C↑j
                 test    ch, 10h
                 jz      short loc_40B91A
                 test    dword ptr [eax+0C0h], 400000h
                 jz      short loc_40B964
 
-loc_40B91A:                             ; CODE XREF: sub_40B8C0+4C↑j
+loc_40B91A:                             ; CODE XREF: QGSign_Choose+4C↑j
                 mov     edx, [eax+0C0h]
                 test    edx, 800000h
                 jz      short loc_40B92D
                 test    dl, 4
                 jz      short loc_40B964
 
-loc_40B92D:                             ; CODE XREF: sub_40B8C0+66↑j
+loc_40B92D:                             ; CODE XREF: QGSign_Choose+66↑j
                 test    dl, 8
                 jz      short loc_40B93E
                 test    dword ptr [eax+0BCh], 40000000h
                 jz      short loc_40B964
 
-loc_40B93E:                             ; CODE XREF: sub_40B8C0+70↑j
+loc_40B93E:                             ; CODE XREF: QGSign_Choose+70↑j
                 test    ch, 80h
                 jz      short loc_40B94B
                 test    edx, 80000h
                 jz      short loc_40B964
 
-loc_40B94B:                             ; CODE XREF: sub_40B8C0+81↑j
+loc_40B94B:                             ; CODE XREF: QGSign_Choose+81↑j
                 test    ecx, 10000h
                 jnz     short loc_40B964
                 test    byte ptr [eax+0CCh], 1
@@ -15792,25 +15793,26 @@ loc_40B94B:                             ; CODE XREF: sub_40B8C0+81↑j
                 test    edx, 100000h
                 jz      short loc_40B969
 
-loc_40B964:                             ; CODE XREF: sub_40B8C0+1D↑j
-                                        ; sub_40B8C0+37↑j ...
+loc_40B964:                             ; CODE XREF: QGSign_Choose+1D↑j
+                                        ; QGSign_Choose+37↑j ...
                 mov     esi, 1
 
-loc_40B969:                             ; CODE XREF: sub_40B8C0+A2↑j
+loc_40B969:                             ; CODE XREF: QGSign_Choose+A2↑j
                 xor     eax, eax
                 test    esi, esi
                 setz    al
                 pop     esi
                 retn
-sub_40B8C0      endp
+QGSign_Choose   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_40B980      proc near               ; CODE XREF: sub_40BE80+8D↓p
+QGSign_Layout   proc near               ; CODE XREF: QGGame_OpenSign+8D↓p
 
 var_30          = dword ptr -30h
 var_2C          = dword ptr -2Ch
@@ -15853,7 +15855,7 @@ var_4           = dword ptr -4
                 call    _atexit
                 add     esp, 4
 
-loc_40B9EF:                             ; CODE XREF: sub_40B980+2D↑j
+loc_40B9EF:                             ; CODE XREF: QGSign_Layout+2D↑j
                 mov     ecx, dword_563CC8
                 mov     eax, [ecx+64h]
                 mov     edx, [eax+8]
@@ -15864,7 +15866,7 @@ loc_40B9EF:                             ; CODE XREF: sub_40B980+2D↑j
                 jmp     loc_40BADD
 ; ---------------------------------------------------------------------------
 
-loc_40BA0E:                             ; CODE XREF: sub_40B980+7D↑j
+loc_40BA0E:                             ; CODE XREF: QGSign_Layout+7D↑j
                 mov     edx, [ecx+0C8h]
                 test    dh, 4
                 jz      short loc_40BA24
@@ -15872,40 +15874,40 @@ loc_40BA0E:                             ; CODE XREF: sub_40B980+7D↑j
                 test    ah, 4
                 jz      short loc_40BA72
 
-loc_40BA24:                             ; CODE XREF: sub_40B980+97↑j
+loc_40BA24:                             ; CODE XREF: QGSign_Layout+97↑j
                 test    dh, 8
                 jz      short loc_40BA34
                 mov     eax, [ecx+0C0h]
                 test    ah, 8
                 jz      short loc_40BA72
 
-loc_40BA34:                             ; CODE XREF: sub_40B980+A7↑j
+loc_40BA34:                             ; CODE XREF: QGSign_Layout+A7↑j
                 test    dh, 10h
                 jz      short loc_40BA45
                 test    dword ptr [ecx+0C0h], 400000h
                 jz      short loc_40BA72
 
-loc_40BA45:                             ; CODE XREF: sub_40B980+B7↑j
+loc_40BA45:                             ; CODE XREF: QGSign_Layout+B7↑j
                 mov     eax, [ecx+0C0h]
                 test    eax, 800000h
                 jz      short loc_40BA56
                 test    al, 4
                 jz      short loc_40BA72
 
-loc_40BA56:                             ; CODE XREF: sub_40B980+D0↑j
+loc_40BA56:                             ; CODE XREF: QGSign_Layout+D0↑j
                 test    al, 8
                 jz      short loc_40BA66
                 test    dword ptr [ecx+0BCh], 40000000h
                 jz      short loc_40BA72
 
-loc_40BA66:                             ; CODE XREF: sub_40B980+D8↑j
+loc_40BA66:                             ; CODE XREF: QGSign_Layout+D8↑j
                 test    dh, 80h
                 jz      short loc_40BAB5
                 test    eax, 80000h
                 jnz     short loc_40BAB5
 
-loc_40BA72:                             ; CODE XREF: sub_40B980+A2↑j
-                                        ; sub_40B980+B2↑j ...
+loc_40BA72:                             ; CODE XREF: QGSign_Layout+A2↑j
+                                        ; QGSign_Layout+B2↑j ...
                 fld     qword ptr [ecx+0F8h]
                 fcom    ds:dbl_507230
                 mov     esi, 1
@@ -15924,10 +15926,10 @@ loc_40BA72:                             ; CODE XREF: sub_40B980+A2↑j
                 jmp     short loc_40BADD
 ; ---------------------------------------------------------------------------
 
-loc_40BAA5:                             ; CODE XREF: sub_40B980+108↑j
+loc_40BAA5:                             ; CODE XREF: QGSign_Layout+108↑j
                 fstp    st
 
-loc_40BAA7:                             ; CODE XREF: sub_40B980+115↑j
+loc_40BAA7:                             ; CODE XREF: QGSign_Layout+115↑j
                 xor     ebp, ebp
                 neg     ebp
                 sbb     ebp, ebp
@@ -15936,8 +15938,8 @@ loc_40BAA7:                             ; CODE XREF: sub_40B980+115↑j
                 jmp     short loc_40BADD
 ; ---------------------------------------------------------------------------
 
-loc_40BAB5:                             ; CODE XREF: sub_40B980+E9↑j
-                                        ; sub_40B980+F0↑j
+loc_40BAB5:                             ; CODE XREF: QGSign_Layout+E9↑j
+                                        ; QGSign_Layout+F0↑j
                 test    edx, 10000h
                 jnz     short loc_40BACD
                 test    byte ptr [ecx+0CCh], 1
@@ -15945,18 +15947,18 @@ loc_40BAB5:                             ; CODE XREF: sub_40B980+E9↑j
                 test    eax, 100000h
                 jz      short loc_40BAD9
 
-loc_40BACD:                             ; CODE XREF: sub_40B980+13B↑j
-                                        ; sub_40B980+144↑j
+loc_40BACD:                             ; CODE XREF: QGSign_Layout+13B↑j
+                                        ; QGSign_Layout+144↑j
                 mov     esi, 1
                 mov     ebp, 5
                 jmp     short loc_40BADD
 ; ---------------------------------------------------------------------------
 
-loc_40BAD9:                             ; CODE XREF: sub_40B980+14B↑j
+loc_40BAD9:                             ; CODE XREF: QGSign_Layout+14B↑j
                 mov     ebp, [esp+40h+var_30]
 
-loc_40BADD:                             ; CODE XREF: sub_40B980+89↑j
-                                        ; sub_40B980+123↑j ...
+loc_40BADD:                             ; CODE XREF: QGSign_Layout+89↑j
+                                        ; QGSign_Layout+123↑j ...
                 test    esi, esi
                 jnz     short loc_40BB27
                 mov     eax, [ecx+100h]
@@ -15968,7 +15970,7 @@ loc_40BADD:                             ; CODE XREF: sub_40B980+89↑j
                 jmp     short loc_40BB27
 ; ---------------------------------------------------------------------------
 
-loc_40BAFF:                             ; CODE XREF: sub_40B980+176↑j
+loc_40BAFF:                             ; CODE XREF: QGSign_Layout+176↑j
                 mov     ebp, [ecx+0E4h]
                 and     ebp, 400000h
                 neg     ebp
@@ -15978,7 +15980,7 @@ loc_40BAFF:                             ; CODE XREF: sub_40B980+176↑j
                 jmp     short loc_40BB27
 ; ---------------------------------------------------------------------------
 
-loc_40BB16:                             ; CODE XREF: sub_40B980+16A↑j
+loc_40BB16:                             ; CODE XREF: QGSign_Layout+16A↑j
                 xor     ecx, ecx
                 cmp     eax, 43h ; 'C'
                 setle   cl
@@ -15987,8 +15989,8 @@ loc_40BB16:                             ; CODE XREF: sub_40B980+16A↑j
                 add     ecx, 6
                 mov     ebp, ecx
 
-loc_40BB27:                             ; CODE XREF: sub_40B980+15F↑j
-                                        ; sub_40B980+17D↑j ...
+loc_40BB27:                             ; CODE XREF: QGSign_Layout+15F↑j
+                                        ; QGSign_Layout+17D↑j ...
                 mov     eax, dword_563D24
                 lea     ebp, [ebp+ebp*2+0]
                 shl     ebp, 1
@@ -16027,7 +16029,7 @@ loc_40BB27:                             ; CODE XREF: sub_40B980+15F↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40BBB0:                             ; CODE XREF: sub_40B980+23A↓j
+loc_40BBB0:                             ; CODE XREF: QGSign_Layout+23A↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [esi+edx]
@@ -16080,7 +16082,7 @@ loc_40BBB0:                             ; CODE XREF: sub_40B980+23A↓j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40BC62:                             ; CODE XREF: sub_40B980+2EC↓j
+loc_40BC62:                             ; CODE XREF: QGSign_Layout+2EC↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [esi+edx]
@@ -16097,7 +16099,7 @@ loc_40BC62:                             ; CODE XREF: sub_40B980+2EC↓j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40BC8D:                             ; CODE XREF: sub_40B980+317↓j
+loc_40BC8D:                             ; CODE XREF: QGSign_Layout+317↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [esi+edx]
@@ -16196,7 +16198,7 @@ loc_40BC8D:                             ; CODE XREF: sub_40B980+317↓j
                 jmp     short loc_40BE07
 ; ---------------------------------------------------------------------------
 
-loc_40BDDD:                             ; CODE XREF: sub_40B980+42F↑j
+loc_40BDDD:                             ; CODE XREF: QGSign_Layout+42F↑j
                 shl     edx, 3
                 sub     edx, eax
                 mov     eax, dword_54C934[edx*4]
@@ -16208,7 +16210,7 @@ loc_40BDDD:                             ; CODE XREF: sub_40B980+42F↑j
                 mov     edx, dword_54C934[ecx*4]
                 mov     dword ptr [edx+18h], 1
 
-loc_40BE07:                             ; CODE XREF: sub_40B980+45B↑j
+loc_40BE07:                             ; CODE XREF: QGSign_Layout+45B↑j
                 mov     ecx, dword_563CC8
                 mov     edx, dword_563D2C
                 push    edx
@@ -16223,7 +16225,7 @@ loc_40BE07:                             ; CODE XREF: sub_40B980+45B↑j
                 add     esp, 30h
                 retn
 ; } // starts at 40B980
-sub_40B980      endp
+QGSign_Layout   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -16264,8 +16266,9 @@ sub_40BE30      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x264: the notice at the foot of Science Island; 0 unless business is as usual
 
-sub_40BE80      proc near               ; CODE XREF: QGGame_v264_Impl↓j
+QGGame_OpenSign proc near               ; CODE XREF: QGGame_v264_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -16300,13 +16303,13 @@ var_4           = dword ptr -4
                 jmp     short loc_40BEE0
 ; ---------------------------------------------------------------------------
 
-loc_40BEDE:                             ; CODE XREF: sub_40BE80+53↑j
+loc_40BEDE:                             ; CODE XREF: QGGame_OpenSign+53↑j
                 xor     eax, eax
 
-loc_40BEE0:                             ; CODE XREF: sub_40BE80+5C↑j
+loc_40BEE0:                             ; CODE XREF: QGGame_OpenSign+5C↑j
                 mov     [esp+14h+var_4], 0FFFFFFFFh
                 mov     dword_563D2C, eax
-                call    sub_40B8C0
+                call    QGSign_Choose
                 push    0
                 push    offset sub_40BE30
                 push    offset dword_54C920
@@ -16314,7 +16317,7 @@ loc_40BEE0:                             ; CODE XREF: sub_40BE80+5C↑j
                 mov     esi, eax
                 call    sub_406FB0
                 add     esp, 10h
-                call    sub_40B980
+                call    QGSign_Layout
                 mov     ecx, [esp+14h+var_C]
                 mov     eax, esi
                 mov     large fs:0, ecx
@@ -16322,7 +16325,7 @@ loc_40BEE0:                             ; CODE XREF: sub_40BE80+5C↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40BE80
-sub_40BE80      endp
+QGGame_OpenSign endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -16330,7 +16333,7 @@ sub_40BE80      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40BF30      proc near               ; CODE XREF: sub_40C7F0+56↓p
+sub_40BF30      proc near               ; CODE XREF: QGGame_OpenAcademyQuiz+56↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -16390,7 +16393,7 @@ arg_0           = dword ptr  4
                 jz      short locret_40BFB5
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_40C640
+                call    QGAcademy_OnButton
                 add     esp, 4
 
 locret_40BFB5:                          ; CODE XREF: sub_40BFA0+7↑j
@@ -16422,7 +16425,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_40BFFC
                 mov     eax, dword_563D08
                 push    eax
-                call    sub_40C640
+                call    QGAcademy_OnButton
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -16457,7 +16460,7 @@ loc_40C030:                             ; CODE XREF: sub_40BFC0+6C↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563CCC
                 push    eax
-                call    sub_40C640
+                call    QGAcademy_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -16525,8 +16528,9 @@ sub_40C0D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_40C0F0      proc near               ; CODE XREF: sub_40C7F0+6C↓p
+QGAcademy_Reset proc near               ; CODE XREF: QGGame_OpenAcademyQuiz+6C↓p
                 push    offset dword_54CC18
                 call    sub_4066F0
                 mov     eax, dword_563D10
@@ -16541,7 +16545,7 @@ sub_40C0F0      proc near               ; CODE XREF: sub_40C7F0+6C↓p
                 mov     dword_563CEC, eax
                 mov     dword_563D00, 9
                 retn
-sub_40C0F0      endp
+QGAcademy_Reset endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -16549,7 +16553,7 @@ sub_40C0F0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40C140      proc near               ; CODE XREF: sub_40C7F0+8D↓p
+sub_40C140      proc near               ; CODE XREF: QGGame_OpenAcademyQuiz+8D↓p
                 mov     ecx, dword_563CC8
                 mov     edx, dword_563D30
                 push    edx
@@ -16563,9 +16567,10 @@ sub_40C140      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; an answer picked: condition 21 is the right one
 
-sub_40C160      proc near               ; DATA XREF: sub_40C350+7E↓o
-                                        ; sub_40C640+10E↓o
+QGAcademy_OnMenu proc near              ; DATA XREF: QGAcademy_Resume+7E↓o
+                                        ; QGAcademy_OnButton+10E↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -16598,14 +16603,14 @@ arg_4           = dword ptr  8
                 cmp     ax, 17h
                 jnz     loc_40C335
 
-loc_40C1AD:                             ; CODE XREF: sub_40C160+35↑j
-                                        ; sub_40C160+3B↑j ...
+loc_40C1AD:                             ; CODE XREF: QGAcademy_OnMenu+35↑j
+                                        ; QGAcademy_OnMenu+3B↑j ...
                 and     eax, 0FFFFh
                 mov     dword_563D28, eax
                 jmp     loc_40C335
 ; ---------------------------------------------------------------------------
 
-loc_40C1BC:                             ; CODE XREF: sub_40C160+1E↑j
+loc_40C1BC:                             ; CODE XREF: QGAcademy_OnMenu+1E↑j
                 cmp     dword_563D28, 15h
                 jnz     short loc_40C21C
                 push    28h ; '('
@@ -16622,10 +16627,10 @@ loc_40C1BC:                             ; CODE XREF: sub_40C160+1E↑j
                 jmp     short loc_40C1F1
 ; ---------------------------------------------------------------------------
 
-loc_40C1EF:                             ; CODE XREF: sub_40C160+7D↑j
+loc_40C1EF:                             ; CODE XREF: QGAcademy_OnMenu+7D↑j
                 xor     eax, eax
 
-loc_40C1F1:                             ; CODE XREF: sub_40C160+8D↑j
+loc_40C1F1:                             ; CODE XREF: QGAcademy_OnMenu+8D↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+14h+var_4], 0FFFFFFFFh
@@ -16642,14 +16647,14 @@ loc_40C1F1:                             ; CODE XREF: sub_40C160+8D↑j
                 jmp     short loc_40C280
 ; ---------------------------------------------------------------------------
 
-loc_40C21C:                             ; CODE XREF: sub_40C160+63↑j
+loc_40C21C:                             ; CODE XREF: QGAcademy_OnMenu+63↑j
                 mov     eax, dword_563CF0
                 test    eax, eax
                 jle     short loc_40C22B
                 dec     eax
                 mov     dword_563CF0, eax
 
-loc_40C22B:                             ; CODE XREF: sub_40C160+C3↑j
+loc_40C22B:                             ; CODE XREF: QGAcademy_OnMenu+C3↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -16664,10 +16669,10 @@ loc_40C22B:                             ; CODE XREF: sub_40C160+C3↑j
                 jmp     short loc_40C257
 ; ---------------------------------------------------------------------------
 
-loc_40C255:                             ; CODE XREF: sub_40C160+E3↑j
+loc_40C255:                             ; CODE XREF: QGAcademy_OnMenu+E3↑j
                 xor     eax, eax
 
-loc_40C257:                             ; CODE XREF: sub_40C160+F3↑j
+loc_40C257:                             ; CODE XREF: QGAcademy_OnMenu+F3↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+14h+var_4], 0FFFFFFFFh
@@ -16682,7 +16687,7 @@ loc_40C257:                             ; CODE XREF: sub_40C160+F3↑j
                 and     ecx, 0FFFFFFFEh
                 add     ecx, 3
 
-loc_40C280:                             ; CODE XREF: sub_40C160+BA↑j
+loc_40C280:                             ; CODE XREF: QGAcademy_OnMenu+BA↑j
                 mov     dword_563D14, ecx
                 mov     ecx, dword_563CEC
                 mov     esi, dword_563D28
@@ -16691,7 +16696,7 @@ loc_40C280:                             ; CODE XREF: sub_40C160+BA↑j
                 shl     edx, 1
                 lea     ecx, word_54CBAA[edx]
 
-loc_40C29F:                             ; CODE XREF: sub_40C160+14F↓j
+loc_40C29F:                             ; CODE XREF: QGAcademy_OnMenu+14F↓j
                 xor     ebx, ebx
                 mov     bx, [ecx]
                 cmp     ebx, esi
@@ -16704,14 +16709,14 @@ loc_40C29F:                             ; CODE XREF: sub_40C160+14F↓j
                 jmp     short loc_40C2CC
 ; ---------------------------------------------------------------------------
 
-loc_40C2B7:                             ; CODE XREF: sub_40C160+146↑j
+loc_40C2B7:                             ; CODE XREF: QGAcademy_OnMenu+146↑j
                 mov     ecx, dword_563D00
                 lea     eax, [eax+ecx*4]
                 add     ecx, eax
                 xor     eax, eax
                 mov     ax, word_54CBAA[ecx*2]
 
-loc_40C2CC:                             ; CODE XREF: sub_40C160+155↑j
+loc_40C2CC:                             ; CODE XREF: QGAcademy_OnMenu+155↑j
                 mov     ecx, dword_563CF4
                 mov     dx, word_54CBA8[edx]
                 push    1
@@ -16730,7 +16735,7 @@ loc_40C2CC:                             ; CODE XREF: sub_40C160+155↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40C303:                             ; CODE XREF: sub_40C160+1AD↓j
+loc_40C303:                             ; CODE XREF: QGAcademy_OnMenu+1AD↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -16747,8 +16752,8 @@ loc_40C303:                             ; CODE XREF: sub_40C160+1AD↓j
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
 
-loc_40C335:                             ; CODE XREF: sub_40C160+23↑j
-                                        ; sub_40C160+47↑j ...
+loc_40C335:                             ; CODE XREF: QGAcademy_OnMenu+23↑j
+                                        ; QGAcademy_OnMenu+47↑j ...
                 mov     ecx, [esp+14h+var_C]
                 pop     esi
                 mov     eax, 1
@@ -16757,15 +16762,16 @@ loc_40C335:                             ; CODE XREF: sub_40C160+23↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 40C160
-sub_40C160      endp
+QGAcademy_OnMenu endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; called by the room after its reaction to an answer
 
-sub_40C350      proc near               ; DATA XREF: sub_40C7F0+96↓o
+QGAcademy_Resume proc near              ; DATA XREF: QGGame_OpenAcademyQuiz+96↓o
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -16802,7 +16808,7 @@ var_4           = dword ptr -4
                 mov     dword_563D34, eax
                 mov     dword ptr [eax+0DCh], 0
                 mov     eax, dword_563D34
-                mov     dword ptr [eax+54h], offset sub_40C160
+                mov     dword ptr [eax+54h], offset QGAcademy_OnMenu
                 mov     ecx, dword_563D34
                 mov     dword ptr [ecx+0E0h], 1
                 mov     ecx, dword_563CC8
@@ -16826,7 +16832,7 @@ var_4           = dword ptr -4
                 jmp     loc_40C555
 ; ---------------------------------------------------------------------------
 
-loc_40C42A:                             ; CODE XREF: sub_40C350+49↑j
+loc_40C42A:                             ; CODE XREF: QGAcademy_Resume+49↑j
                 mov     eax, dword_563D30
                 mov     edx, [ecx]
                 push    eax
@@ -16848,7 +16854,7 @@ loc_40C42A:                             ; CODE XREF: sub_40C350+49↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40C467:                             ; CODE XREF: sub_40C350+121↓j
+loc_40C467:                             ; CODE XREF: QGAcademy_Resume+121↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -16892,7 +16898,7 @@ loc_40C467:                             ; CODE XREF: sub_40C350+121↓j
                 jmp     short loc_40C555
 ; ---------------------------------------------------------------------------
 
-loc_40C4E7:                             ; CODE XREF: sub_40C350+35↑j
+loc_40C4E7:                             ; CODE XREF: QGAcademy_Resume+35↑j
                 mov     ecx, dword_563CC8
                 mov     edx, dword_563D30
                 push    edx
@@ -16917,7 +16923,7 @@ loc_40C4E7:                             ; CODE XREF: sub_40C350+35↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40C538:                             ; CODE XREF: sub_40C350+1F2↓j
+loc_40C538:                             ; CODE XREF: QGAcademy_Resume+1F2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -16929,8 +16935,8 @@ loc_40C538:                             ; CODE XREF: sub_40C350+1F2↓j
                 call    dword ptr [eax+14h]
                 inc     dword_563CEC
 
-loc_40C555:                             ; CODE XREF: sub_40C350+D5↑j
-                                        ; sub_40C350+195↑j
+loc_40C555:                             ; CODE XREF: QGAcademy_Resume+D5↑j
+                                        ; QGAcademy_Resume+195↑j
                 mov     ecx, dword_563CF4
                 push    1
                 push    20h ; ' '
@@ -16948,7 +16954,7 @@ loc_40C555:                             ; CODE XREF: sub_40C350+D5↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40C587:                             ; CODE XREF: sub_40C350+241↓j
+loc_40C587:                             ; CODE XREF: QGAcademy_Resume+241↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -16977,7 +16983,7 @@ loc_40C587:                             ; CODE XREF: sub_40C350+241↓j
                 jmp     short loc_40C629
 ; ---------------------------------------------------------------------------
 
-loc_40C5DA:                             ; CODE XREF: sub_40C350+24F↑j
+loc_40C5DA:                             ; CODE XREF: QGAcademy_Resume+24F↑j
                 cmp     eax, 1
                 mov     eax, dword_563D10
                 lea     ecx, [eax+eax*2]
@@ -16990,14 +16996,14 @@ loc_40C5DA:                             ; CODE XREF: sub_40C350+24F↑j
                 jmp     short loc_40C60B
 ; ---------------------------------------------------------------------------
 
-loc_40C5FA:                             ; CODE XREF: sub_40C350+295↑j
+loc_40C5FA:                             ; CODE XREF: QGAcademy_Resume+295↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 mov     ecx, dword_54CC2C[ecx*4]
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_40C60B:                             ; CODE XREF: sub_40C350+2A8↑j
+loc_40C60B:                             ; CODE XREF: QGAcademy_Resume+2A8↑j
                 mov     eax, dword_563D08
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -17007,25 +17013,26 @@ loc_40C60B:                             ; CODE XREF: sub_40C350+2A8↑j
                 call    dword ptr [edx+38h]
                 mov     eax, dword_563D08
 
-loc_40C629:                             ; CODE XREF: sub_40C350+288↑j
+loc_40C629:                             ; CODE XREF: QGAcademy_Resume+288↑j
                 mov     dword_563CCC, eax
 
-loc_40C62E:                             ; CODE XREF: sub_40C350+28↑j
+loc_40C62E:                             ; CODE XREF: QGAcademy_Resume+28↑j
                 mov     ecx, [esp+18h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
                 add     esp, 14h
                 retn
 ; } // starts at 40C350
-sub_40C350      endp
+QGAcademy_Resume endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_40C640      proc near               ; CODE XREF: sub_40BFA0+D↑p
+QGAcademy_OnButton proc near            ; CODE XREF: sub_40BFA0+D↑p
                                         ; sub_40BFC0+23↑p ...
 
 arg_0           = dword ptr  4
@@ -17057,7 +17064,7 @@ arg_0           = dword ptr  4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40C699:                             ; CODE XREF: sub_40C640+B↑j
+loc_40C699:                             ; CODE XREF: QGAcademy_OnButton+B↑j
                 mov     eax, dword_563D10
                 cmp     ecx, eax
                 jnz     loc_40C78B
@@ -17086,7 +17093,7 @@ loc_40C699:                             ; CODE XREF: sub_40C640+B↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_40C6FE:                             ; CODE XREF: sub_40C640+C8↓j
+loc_40C6FE:                             ; CODE XREF: QGAcademy_OnButton+C8↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -17109,7 +17116,7 @@ loc_40C6FE:                             ; CODE XREF: sub_40C640+C8↓j
                 mov     eax, dword_563D34
                 push    19h
                 push    0
-                mov     dword ptr [eax+54h], offset sub_40C160
+                mov     dword ptr [eax+54h], offset QGAcademy_OnMenu
                 mov     ecx, dword_563D34
                 mov     dword ptr [ecx+0E0h], 1
                 mov     eax, dword_563CEC
@@ -17124,7 +17131,7 @@ loc_40C6FE:                             ; CODE XREF: sub_40C640+C8↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40C78B:                             ; CODE XREF: sub_40C640+60↑j
+loc_40C78B:                             ; CODE XREF: QGAcademy_OnButton+60↑j
                 cmp     ecx, dword_563D08
                 jnz     short locret_40C7EF
                 mov     ecx, dword_563CF4
@@ -17135,7 +17142,7 @@ loc_40C78B:                             ; CODE XREF: sub_40C640+60↑j
                 call    dword ptr [edx]
                 mov     dword_563CF4, 0
 
-loc_40C7AD:                             ; CODE XREF: sub_40C640+15B↑j
+loc_40C7AD:                             ; CODE XREF: QGAcademy_OnButton+15B↑j
                 mov     eax, dword_563D30
                 mov     ecx, g_talkMgr
                 push    eax
@@ -17154,16 +17161,17 @@ loc_40C7AD:                             ; CODE XREF: sub_40C640+15B↑j
                 call    eax ; dword_54CC2C
                 add     esp, 4
 
-locret_40C7EF:                          ; CODE XREF: sub_40C640+46↑j
-                                        ; sub_40C640+151↑j ...
+locret_40C7EF:                          ; CODE XREF: QGAcademy_OnButton+46↑j
+                                        ; QGAcademy_OnButton+151↑j ...
                 retn
-sub_40C640      endp
+QGAcademy_OnButton endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x268 (room function): returns QGAcademy_Resume
 
-sub_40C7F0      proc near               ; CODE XREF: QGGame_v268_Impl+5↓p
+QGGame_OpenAcademyQuiz proc near        ; CODE XREF: QGGame_v268_Impl+5↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -17198,28 +17206,28 @@ arg_0           = dword ptr  4
                 jmp     short loc_40C84F
 ; ---------------------------------------------------------------------------
 
-loc_40C84D:                             ; CODE XREF: sub_40C7F0+52↑j
+loc_40C84D:                             ; CODE XREF: QGGame_OpenAcademyQuiz+52↑j
                 xor     eax, eax
 
-loc_40C84F:                             ; CODE XREF: sub_40C7F0+5B↑j
+loc_40C84F:                             ; CODE XREF: QGGame_OpenAcademyQuiz+5B↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_563D30, eax
-                call    sub_40C0F0
+                call    QGAcademy_Reset
                 mov     ecx, [esp+10h+arg_0]
                 push    ecx
-                push    offset sub_40C640
+                push    offset QGAcademy_OnButton
                 push    offset dword_54CC18
                 push    offset dword_563D30
                 call    sub_406FB0
                 add     esp, 10h
                 call    sub_40C140
                 mov     ecx, [esp+10h+var_C]
-                mov     eax, offset sub_40C350
+                mov     eax, offset QGAcademy_Resume
                 mov     large fs:0, ecx
                 add     esp, 10h
                 retn
 ; } // starts at 40C7F0
-sub_40C7F0      endp
+QGGame_OpenAcademyQuiz endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -200338,7 +200346,7 @@ QGGame_v260_Impl endp
 ; Attributes: thunk
 
 QGGame_v264_Impl proc near              ; DATA XREF: .rdata:0050D97C↓o
-                jmp     sub_40BE80
+                jmp     QGGame_OpenSign
 QGGame_v264_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -200354,7 +200362,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_40C7F0
+                call    QGGame_OpenAcademyQuiz
                 add     esp, 4
                 retn    4
 QGGame_v268_Impl endp
@@ -389979,7 +389987,7 @@ SEH_40B790:                             ; DATA XREF: sub_40B790+8↑o
 ; } // starts at 4F4FD0
 ; END OF FUNCTION CHUNK FOR sub_40B790
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40B980
+; START OF FUNCTION CHUNK FOR QGSign_Layout
 
 loc_4F4FF0:                             ; DATA XREF: .rdata:stru_511F10↓o
 ; __unwind { // SEH_40B980              ; void *
@@ -389992,14 +390000,14 @@ loc_4F4FF8:                             ; DATA XREF: .rdata:00511F18↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_40B980:                             ; DATA XREF: sub_40B980+2↑o
+SEH_40B980:                             ; DATA XREF: QGSign_Layout+2↑o
                 mov     eax, offset stru_511EF0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4FF0
-; END OF FUNCTION CHUNK FOR sub_40B980
+; END OF FUNCTION CHUNK FOR QGSign_Layout
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40BE80
+; START OF FUNCTION CHUNK FOR QGGame_OpenSign
 
 unknown_libname_32:                     ; DATA XREF: .rdata:stru_511F40↓o
 ; __unwind { // SEH_40BE80              ; Microsoft VisualC 2-14/net runtime
@@ -390010,11 +390018,11 @@ unknown_libname_32:                     ; DATA XREF: .rdata:stru_511F40↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40BE80:                             ; DATA XREF: sub_40BE80+2↑o
+SEH_40BE80:                             ; DATA XREF: QGGame_OpenSign+2↑o
                 mov     eax, offset stru_511F20
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5010
-; END OF FUNCTION CHUNK FOR sub_40BE80
+; END OF FUNCTION CHUNK FOR QGGame_OpenSign
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40BFC0
@@ -390042,7 +390050,7 @@ SEH_40BFC0:                             ; DATA XREF: sub_40BFC0+8↑o
 ; } // starts at 4F5030
 ; END OF FUNCTION CHUNK FOR sub_40BFC0
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40C160
+; START OF FUNCTION CHUNK FOR QGAcademy_OnMenu
 
 loc_4F5050:                             ; DATA XREF: .rdata:stru_511F98↓o
 ; __unwind { // SEH_40C160
@@ -390061,13 +390069,13 @@ loc_4F505B:                             ; DATA XREF: .rdata:00511FA0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40C160:                             ; DATA XREF: sub_40C160+8↑o
+SEH_40C160:                             ; DATA XREF: QGAcademy_OnMenu+8↑o
                 mov     eax, offset stru_511F78
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5050
-; END OF FUNCTION CHUNK FOR sub_40C160
+; END OF FUNCTION CHUNK FOR QGAcademy_OnMenu
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40C350
+; START OF FUNCTION CHUNK FOR QGAcademy_Resume
 
 loc_4F5070:                             ; DATA XREF: .rdata:stru_511FC8↓o
 ; __unwind { // SEH_40C350              ; void *
@@ -390075,14 +390083,14 @@ loc_4F5070:                             ; DATA XREF: .rdata:stru_511FC8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_40C350:                             ; DATA XREF: sub_40C350+2↑o
+SEH_40C350:                             ; DATA XREF: QGAcademy_Resume+2↑o
                 mov     eax, offset stru_511FA8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5070
-; END OF FUNCTION CHUNK FOR sub_40C350
+; END OF FUNCTION CHUNK FOR QGAcademy_Resume
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40C7F0
+; START OF FUNCTION CHUNK FOR QGGame_OpenAcademyQuiz
 
 unknown_libname_33:                     ; DATA XREF: .rdata:stru_511FF0↓o
 ; __unwind { // SEH_40C7F0              ; Microsoft VisualC 2-14/net runtime
@@ -390093,11 +390101,11 @@ unknown_libname_33:                     ; DATA XREF: .rdata:stru_511FF0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40C7F0:                             ; DATA XREF: sub_40C7F0+2↑o
+SEH_40C7F0:                             ; DATA XREF: QGGame_OpenAcademyQuiz+2↑o
                 mov     eax, offset stru_511FD0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5090
-; END OF FUNCTION CHUNK FOR sub_40C7F0
+; END OF FUNCTION CHUNK FOR QGGame_OpenAcademyQuiz
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_40C980
@@ -429978,8 +429986,8 @@ off_507208      dd offset loc_40B720    ; DATA XREF: sub_40B700+8↑o
                 dd offset sub_40B790
                 dd offset sub_40B770
                 align 10h
-dbl_507230      dq 23400.0              ; DATA XREF: sub_40B980+F8↑r
-dbl_507238      dq 64800.0              ; DATA XREF: sub_40B980+10A↑r
+dbl_507230      dq 23400.0              ; DATA XREF: QGSign_Layout+F8↑r
+dbl_507238      dq 64800.0              ; DATA XREF: QGSign_Layout+10A↑r
 off_507240      dd offset loc_40C8A0    ; DATA XREF: sub_40BF30+E↑o
                                         ; sub_40BF80+6↑o
                 align 8
@@ -436137,13 +436145,13 @@ stru_511EE0     UnwindMapEntry <-1, offset loc_4F4FD0>
                                         ; DATA XREF: .rdata:stru_511EC0↑o
                 UnwindMapEntry <-1, offset loc_4F4FDB>
 stru_511EF0     FuncInfoV1 <19930520h, 2, offset stru_511F10, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40B980:SEH_40B980↑o
+                                        ; DATA XREF: QGSign_Layout:SEH_40B980↑o
                 align 10h
 stru_511F10     UnwindMapEntry <-1, offset loc_4F4FF0>
                                         ; DATA XREF: .rdata:stru_511EF0↑o
                 UnwindMapEntry <0, offset loc_4F4FF8>
 stru_511F20     FuncInfoV1 <19930520h, 1, offset stru_511F40, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40BE80:SEH_40BE80↑o
+                                        ; DATA XREF: QGGame_OpenSign:SEH_40BE80↑o
                 align 10h
 stru_511F40     UnwindMapEntry <-1, offset unknown_libname_32>
                                         ; DATA XREF: .rdata:stru_511F20↑o
@@ -436155,18 +436163,18 @@ stru_511F68     UnwindMapEntry <-1, offset loc_4F5030>
                                         ; DATA XREF: .rdata:stru_511F48↑o
                 UnwindMapEntry <-1, offset loc_4F503B>
 stru_511F78     FuncInfoV1 <19930520h, 2, offset stru_511F98, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40C160:SEH_40C160↑o
+                                        ; DATA XREF: QGAcademy_OnMenu:SEH_40C160↑o
                 align 8
 stru_511F98     UnwindMapEntry <-1, offset loc_4F5050>
                                         ; DATA XREF: .rdata:stru_511F78↑o
                 UnwindMapEntry <-1, offset loc_4F505B>
 stru_511FA8     FuncInfoV1 <19930520h, 1, offset stru_511FC8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40C350:SEH_40C350↑o
+                                        ; DATA XREF: QGAcademy_Resume:SEH_40C350↑o
                 align 8
 stru_511FC8     UnwindMapEntry <-1, offset loc_4F5070>
                                         ; DATA XREF: .rdata:stru_511FA8↑o
 stru_511FD0     FuncInfoV1 <19930520h, 1, offset stru_511FF0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40C7F0:SEH_40C7F0↑o
+                                        ; DATA XREF: QGGame_OpenAcademyQuiz:SEH_40C7F0↑o
                 align 10h
 stru_511FF0     UnwindMapEntry <-1, offset unknown_libname_33>
                                         ; DATA XREF: .rdata:stru_511FD0↑o
@@ -451169,7 +451177,7 @@ dword_53FBBC    dd 0FFFFFFFCh, 53FBA8h, 18h dup(0)
                                         ; DATA XREF: .data:00556D78↓o
                 dd 0FFFFFFFCh
 dword_53FC28    dd 20h, 0               ; DATA XREF: BankPage_SetAmount+12B↑o
-                                        ; sub_40C640+98↑o ...
+                                        ; QGAcademy_OnButton+98↑o ...
 dword_53FC30    dd 5                    ; DATA XREF: sub_402A70+71↑r
                                         ; sub_403EC0:loc_40412C↑r ...
                 align 8
@@ -453651,24 +453659,24 @@ dword_54C8D8    dd 0A0Ah                ; DATA XREF: NewsPage_AppendLine+58↑o
 asc_54C8DC      db 0Ah                  ; DATA XREF: NewsPage_AppendLine+51↑o
                 db '   ',0
                 align 8
-word_54C8E8     dw 3Ch                  ; DATA XREF: sub_40B980+1BC↑r
-word_54C8EA     dw 0Bh                  ; DATA XREF: sub_40B980+1C3↑r
-word_54C8EC     dw 1                    ; DATA XREF: sub_40B980+351↑r
-                                        ; sub_40B980+425↑r
+word_54C8E8     dw 3Ch                  ; DATA XREF: QGSign_Layout+1BC↑r
+word_54C8EA     dw 0Bh                  ; DATA XREF: QGSign_Layout+1C3↑r
+word_54C8EC     dw 1                    ; DATA XREF: QGSign_Layout+351↑r
+                                        ; QGSign_Layout+425↑r
                 dw 3Dh
                 dd 10007h, 3003Eh, 3F0000h, 4, 50040h, 410001h, 1000Dh
                 dd 60042h, 430000h, 10002h, 0C0044h, 1
-dword_54C920    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40B8C0+1↑o
-                                        ; sub_40BE80+79↑o
+dword_54C920    dd 3, 1, 2 dup(0)       ; DATA XREF: QGSign_Choose+1↑o
+                                        ; QGGame_OpenSign+79↑o
                 dd 1
-dword_54C934    dd 0                    ; DATA XREF: sub_40B980+221↑r
-                                        ; sub_40B980+2D3↑r ...
+dword_54C934    dd 0                    ; DATA XREF: QGSign_Layout+221↑r
+                                        ; QGSign_Layout+2D3↑r ...
                 align 10h
                 dd 1D4FAh
-dword_54C944    dd 0                    ; DATA XREF: sub_40B980+282↑r
+dword_54C944    dd 0                    ; DATA XREF: QGSign_Layout+282↑r
                 dd 4 dup(0)
-word_54C958     dw 0                    ; DATA XREF: sub_40B980+1E6↑w
-                                        ; sub_40B980+1F6↑w ...
+word_54C958     dw 0                    ; DATA XREF: QGSign_Layout+1E6↑w
+                                        ; QGSign_Layout+1F6↑w ...
                 align 4
                 dd 8 dup(0)
                 dd 3, 1, 2 dup(50h), 1, 3 dup(0)
@@ -453704,28 +453712,28 @@ word_54C958     dw 0                    ; DATA XREF: sub_40B980+1E6↑w
                 dd offset dword_563CF4
                 dd 8002Dh, 10h, 8 dup(0)
                 dd 0Ah, 17h dup(0)
-word_54CBA8     dw 31h                  ; DATA XREF: sub_40C160+172↑r
-                                        ; sub_40C350+C0↑r ...
-word_54CBAA     dw 14h                  ; DATA XREF: sub_40C160+139↑o
-                                        ; sub_40C160+164↑r
+word_54CBA8     dw 31h                  ; DATA XREF: QGAcademy_OnMenu+172↑r
+                                        ; QGAcademy_Resume+C0↑r ...
+word_54CBAA     dw 14h                  ; DATA XREF: QGAcademy_OnMenu+139↑o
+                                        ; QGAcademy_OnMenu+164↑r
                 dd 160015h, 320017h, 160014h, 150017h, 140033h, 150016h
                 dd 340017h, 160014h, 150017h, 150035h, 160014h, 360017h
                 dd 160014h, 170015h, 140037h, 160015h, 460017h, 160014h
                 dd 150017h, 140047h, 160015h, 17h, 230021h, 370022h
                 db 2 dup(0)
-word_54CC0E     dw 0                    ; DATA XREF: sub_40C350+1B7↑r
+word_54CC0E     dw 0                    ; DATA XREF: QGAcademy_Resume+1B7↑r
                 dd 1D0014h, 1Eh
-dword_54CC18    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40C0F0↑o
-                                        ; sub_40C7F0+7B↑o
+dword_54CC18    dd 3, 1, 2 dup(0)       ; DATA XREF: QGAcademy_Reset↑o
+                                        ; QGGame_OpenAcademyQuiz+7B↑o
                 dd 1
-dword_54CC2C    dd 0                    ; DATA XREF: sub_40C160+194↑r
-                                        ; sub_40C160+1BC↑r ...
+dword_54CC2C    dd 0                    ; DATA XREF: QGAcademy_OnMenu+194↑r
+                                        ; QGAcademy_OnMenu+1BC↑r ...
                 dd 2 dup(0)
                 dd 1D4ECh, 0Ah dup(0)
-dword_54CC64    dd 0                    ; DATA XREF: sub_40C350+163↑r
+dword_54CC64    dd 0                    ; DATA XREF: QGAcademy_Resume+163↑r
                 dd 0
-dword_54CC6C    dd 0                    ; DATA XREF: sub_40C350+169↑r
-dword_54CC70    dd 0                    ; DATA XREF: sub_40C350+174↑r
+dword_54CC6C    dd 0                    ; DATA XREF: QGAcademy_Resume+169↑r
+dword_54CC70    dd 0                    ; DATA XREF: QGAcademy_Resume+174↑r
                 dd 3, 1, 77h, 59h, 1, 3 dup(0)
                 dd 1D4D0h, 0Eh dup(0)
                 dd 8, 0
@@ -460499,62 +460507,62 @@ dword_563CC0    dd ?                    ; DATA XREF: NewsPage_Build+172↑w
                                         ; NewsPage_Build:loc_409F6E↑w ...
 dword_563CC4    dd ?                    ; DATA XREF: NewsPage_Build+142↑w
                                         ; NewsPage_Build+1C7↑r
-dword_563CC8    dd ?                    ; DATA XREF: sub_40B8C0+D↑r
-                                        ; sub_40B980:loc_40B9EF↑r ...
+dword_563CC8    dd ?                    ; DATA XREF: QGSign_Choose+D↑r
+                                        ; QGSign_Layout:loc_40B9EF↑r ...
 dword_563CCC    dd ?                    ; DATA XREF: sub_40BFC0+7F↑r
-                                        ; sub_40C0F0+12↑w ...
-dword_563CD0    dd ?                    ; DATA XREF: sub_40C160+184↑r
-                                        ; sub_40C350+F8↑r ...
+                                        ; QGAcademy_Reset+12↑w ...
+dword_563CD0    dd ?                    ; DATA XREF: QGAcademy_OnMenu+184↑r
+                                        ; QGAcademy_Resume+F8↑r ...
                 align 8
-dword_563CD8    dd ?                    ; DATA XREF: sub_40B980+39↑w
-                                        ; sub_40B980+25E↑r ...
-dword_563CDC    dd ?                    ; DATA XREF: sub_40B980+49↑w
-                                        ; sub_40B980+23C↑r ...
-dword_563CE0    dd ?                    ; DATA XREF: sub_40B980+53↑w
-                                        ; sub_40B980+24B↑r ...
-dword_563CE4    dd ?                    ; DATA XREF: sub_40B980+5D↑w
-                                        ; sub_40B980+255↑r ...
-dword_563CE8    dd ?                    ; DATA XREF: sub_40C160+1AF↑r
-                                        ; sub_40C350+283↑r ...
-dword_563CEC    dd ?                    ; DATA XREF: sub_40C0F0+32↑w
-                                        ; sub_40C160+126↑r ...
-dword_563CF0    dd ?                    ; DATA XREF: sub_40C0F0+28↑w
-                                        ; sub_40C160+A0↑r ...
-dword_563CF4    dd ?                    ; DATA XREF: sub_40B980+1FE↑r
-                                        ; sub_40B980+2A1↑r ...
-dword_563CF8    dd ?                    ; DATA XREF: sub_40B980+1D4↑r
-                                        ; sub_40B980+29C↑r ...
-dword_563CFC    dd ?                    ; DATA XREF: sub_40B980+1E1↑r
-                                        ; sub_40B980+2EE↑r ...
-dword_563D00    dd ?                    ; DATA XREF: sub_40C0F0+37↑w
-                                        ; sub_40C160:loc_40C2B7↑r
-dword_563D04    dd ?                    ; DATA XREF: sub_40C0F0+23↑w
-                                        ; sub_40C160+106↑r ...
+dword_563CD8    dd ?                    ; DATA XREF: QGSign_Layout+39↑w
+                                        ; QGSign_Layout+25E↑r ...
+dword_563CDC    dd ?                    ; DATA XREF: QGSign_Layout+49↑w
+                                        ; QGSign_Layout+23C↑r ...
+dword_563CE0    dd ?                    ; DATA XREF: QGSign_Layout+53↑w
+                                        ; QGSign_Layout+24B↑r ...
+dword_563CE4    dd ?                    ; DATA XREF: QGSign_Layout+5D↑w
+                                        ; QGSign_Layout+255↑r ...
+dword_563CE8    dd ?                    ; DATA XREF: QGAcademy_OnMenu+1AF↑r
+                                        ; QGAcademy_Resume+283↑r ...
+dword_563CEC    dd ?                    ; DATA XREF: QGAcademy_Reset+32↑w
+                                        ; QGAcademy_OnMenu+126↑r ...
+dword_563CF0    dd ?                    ; DATA XREF: QGAcademy_Reset+28↑w
+                                        ; QGAcademy_OnMenu+A0↑r ...
+dword_563CF4    dd ?                    ; DATA XREF: QGSign_Layout+1FE↑r
+                                        ; QGSign_Layout+2A1↑r ...
+dword_563CF8    dd ?                    ; DATA XREF: QGSign_Layout+1D4↑r
+                                        ; QGSign_Layout+29C↑r ...
+dword_563CFC    dd ?                    ; DATA XREF: QGSign_Layout+1E1↑r
+                                        ; QGSign_Layout+2EE↑r ...
+dword_563D00    dd ?                    ; DATA XREF: QGAcademy_Reset+37↑w
+                                        ; QGAcademy_OnMenu:loc_40C2B7↑r
+dword_563D04    dd ?                    ; DATA XREF: QGAcademy_Reset+23↑w
+                                        ; QGAcademy_OnMenu+106↑r ...
 dword_563D08    dd ?                    ; DATA XREF: sub_40BFC0+1D↑r
-                                        ; sub_40C350+14F↑r ...
-byte_563D0C     db ?                    ; DATA XREF: sub_40B980+1E↑r
-                                        ; sub_40B980+43↑w
+                                        ; QGAcademy_Resume+14F↑r ...
+byte_563D0C     db ?                    ; DATA XREF: QGSign_Layout+1E↑r
+                                        ; QGSign_Layout+43↑w
                 align 10h
-dword_563D10    dd ?                    ; DATA XREF: sub_40C0F0+A↑r
-                                        ; sub_40C350+218↑r ...
-dword_563D14    dd ?                    ; DATA XREF: sub_40C0F0+1E↑w
-                                        ; sub_40C160:loc_40C280↑w ...
+dword_563D10    dd ?                    ; DATA XREF: QGAcademy_Reset+A↑r
+                                        ; QGAcademy_Resume+218↑r ...
+dword_563D14    dd ?                    ; DATA XREF: QGAcademy_Reset+1E↑w
+                                        ; QGAcademy_OnMenu:loc_40C280↑w ...
 dword_563D18    dd ?                    ; DATA XREF: sub_40B790+1D↑r
                                         ; sub_40B790+7F↑r ...
 dword_563D1C    dd ?                    ; DATA XREF: .data:0054CD44↑o
-byte_563D20     db ?                    ; DATA XREF: sub_40C0F0+19↑w
-                                        ; sub_40C350+19↑r ...
+byte_563D20     db ?                    ; DATA XREF: QGAcademy_Reset+19↑w
+                                        ; QGAcademy_Resume+19↑r ...
                 align 4
-dword_563D24    dd ?                    ; DATA XREF: sub_40B980:loc_40BB27↑r
-                                        ; sub_40B980+211↑r ...
-dword_563D28    dd ?                    ; DATA XREF: sub_40C0F0+2D↑w
-                                        ; sub_40C160+52↑w ...
+dword_563D24    dd ?                    ; DATA XREF: QGSign_Layout:loc_40BB27↑r
+                                        ; QGSign_Layout+211↑r ...
+dword_563D28    dd ?                    ; DATA XREF: QGAcademy_Reset+2D↑w
+                                        ; QGAcademy_OnMenu+52↑w ...
 dword_563D2C    dd ?                    ; DATA XREF: sub_40B8A0+3↑r
-                                        ; sub_40B980+48D↑r ...
+                                        ; QGSign_Layout+48D↑r ...
 dword_563D30    dd ?                    ; DATA XREF: sub_40C0D0+3↑r
                                         ; sub_40C140+6↑r ...
-dword_563D34    dd ?                    ; DATA XREF: sub_40C350+6A↑w
-                                        ; sub_40C350+79↑r ...
+dword_563D34    dd ?                    ; DATA XREF: QGAcademy_Resume+6A↑w
+                                        ; QGAcademy_Resume+79↑r ...
 dword_563D38    dd ?                    ; DATA XREF: sub_40CB50↑r
                                         ; PosterPage_Open+21↑w
 dword_563D3C    dd ?                    ; DATA XREF: PosterPage_Open+32↑w

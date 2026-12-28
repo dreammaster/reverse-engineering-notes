@@ -27,6 +27,7 @@ struct RoomPanel {
 		int sub;                        ///< the sub-picture, for one that moves
 	};
 	uint32_t background = 120044;
+	bool ink = false;                   ///< dark lettering, for a page of paper
 	std::vector<Picture> pictures;      ///< drawn over the background
 	int textX = 320, textWidth = 420;   ///< where the texts are centred, and how wide
 	std::string title, motto;

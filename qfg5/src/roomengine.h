@@ -151,6 +151,9 @@ struct RoomDialogChoice {
 	std::string label;
 };
 
+/** The noun, verb and condition a line's voice file name stands for, as nodes list their child lines. */
+bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond);
+
 class RoomEngine : public RoomVm {
 public:
 	explicit RoomEngine(RoomClient *client);
@@ -407,7 +410,21 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel, kSignPanel, kAcademyPanel };
+	/* the entrance quiz of the Academy of Science (roompanels.cpp) */
+	enum AcademyView { kAcademyWelcome, kAcademyAsking, kAcademyReply, kAcademyVerdict };
+	AcademyView _academyView = kAcademyWelcome;
+	/// How it stands, as the room is told it.
+	enum AcademyResult { kAcademyRight, kAcademyWrong, kAcademyPassed, kAcademyFailed };
+	int _academyResult = kAcademyRight;
+	int _academyRights = 0, _academyWrongs = 0, _academyQuestion = 0, _academyPick = 0;
+	uint32_t _academyDone = 0;           ///< the room's function for its reactions
+	void openAcademy(uint32_t done);
+	void showAcademy();
+	void academyButton(int id);
+	void resumeAcademy();                ///< the room's reaction to an answer is over
+	/* the notice at the foot of Science Island (roompanels.cpp) */
+	bool openSign();
 	/* the box of the Wizard's Whirl (roompanels.cpp) */
 	void openWhirl(uint32_t done);
 	void showWhirl();

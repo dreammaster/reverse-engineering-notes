@@ -1,0 +1,10 @@
+# addr	name	decl	comment
+# room 390's pages (src/roompanels.cpp)
+40BE80	QGGame_OpenSign	-	slot +0x264: the notice at the foot of Science Island; 0 unless business is as usual
+40B8C0	QGSign_Choose	-	which notice: the Rites under way, then the day
+40B980	QGSign_Layout	-	-
+40C7F0	QGGame_OpenAcademyQuiz	-	slot +0x268 (room function): returns QGAcademy_Resume
+40C350	QGAcademy_Resume	-	called by the room after its reaction to an answer
+40C160	QGAcademy_OnMenu	-	an answer picked: condition 21 is the right one
+40C640	QGAcademy_OnButton	-	-
+40C0F0	QGAcademy_Reset	-	-

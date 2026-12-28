@@ -39,6 +39,8 @@ enum {
 	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280
 };
 
+} // End of anonymous namespace
+
 bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
 	// 'a' + tree(3) + noun(2) + verb(2) + '.' + cond(2) + seq(1), base 36
 	if (s.size() < 12 || s[8] != '.')
@@ -52,8 +54,6 @@ bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
 	*cond = v[2];
 	return true;
 }
-
-} // End of anonymous namespace
 
 /// Whether the code at `a`, just after a call, tests the pointer it got. MSVC turns a pointer to a second base class back into one to the object
 /// with "test eax,eax; je; add eax,-16; jmp; xor eax,eax", which is not a test of anything: what follows it decides.
@@ -727,6 +727,8 @@ void RoomEngine::run(const Later &l) {
 					finishAtom(s.first, l.b);
 					break;
 				}
+		} else if (l.fn == trap(kVmFunction, 1)) {
+			resumeAcademy();
 		} else if (isCode(l.fn))
 			call(l.fn, 0, 2, l.a, l.b);
 	}
@@ -2387,6 +2389,11 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x274:   // the science aptitude test
 		openQuiz();
 		return 0;
+	case 0x264:   // the notice at the foot of Science Island; says whether it is business as usual
+		return openSign() ? 1 : 0;
+	case 0x268:   // the Academy of Science's quiz; answers with what the room calls once it has reacted to an answer
+		openAcademy(a[0]);
+		return trap(kVmFunction, 1);
 	case 0x278:   // the box of the Wizard's Whirl: (function for when it is put away)
 		openWhirl(a[0]);
 		return 0;

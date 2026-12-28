@@ -81,9 +81,22 @@ The port has arrows where the original has a scroll bar, and no hint that appear
 Five pairs of lips turning on the walls of a box (graphics 143000 to 143005). The page does no more than that: a click in the box outside them
 gets the player's "Drat." (tree 420, line `1/8/68`), one on them nothing, and Done puts it away. No play is worked out in the exe.
 
+## The notice at the foot of Science Island (+0x264 `() -> usual`, `sub_40BE80`, room 390)
+
+Graphic 120071 with a title and a text from tree 390 (noun 26, verb 8) and Done. While one of the Rites is under way it is one notice from
+half past six to six (60/11) and another by night (68/12); otherwise it goes by three story flags and then the day (up to 33, up to 67, later).
+The answer tells the room whether it is business as usual.
+
+## The Academy of Science's quiz (+0x268 `(react) -> resume`, `sub_40C7F0`, room 390)
+
+Tree 390. Question nouns 49 to 55, 70 and 71 in that order: node `(noun,0,25)` lists what is asked, which lists the node of the choices, and
+`(noun,0,54)` lists the reply to each choice in the same order. The right choice is always condition 21. A right answer counts one (sound
+0xEE3D), a wrong one takes one back (0xEE3C); five pass, the third wrong one fails. After each reply the page goes away, the room's `react(state)`
+plays (0 right, 1 wrong, 2 passed, 3 failed) and ends by calling `resume`, which brings the page back. Passing sets `0x10000000` of the flags
+at +0xB4. Leaving calls `react(2)` when passed, else `react(3)`.
+
 ## Pages not ported yet
 
 | Slot | Rooms | What it is |
 |---|---|---|
 | +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
-| +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |

@@ -5,7 +5,6 @@ What is known to be missing from the port. The documents named hold the details.
 ## Pages of the engine's own (docs/panels.md)
 
 * The page of trees 199 and 257 (+0x254, rooms 250 and 720).
-* Room 390's two pages (+0x264, +0x268, tree 390).
 
 ## Fights (docs/combat.md)
 
