@@ -66,7 +66,6 @@ enum {
 	kBorderWidth = 480,
 	kBorderHeight = 320,
 	kStartPano = 4200,
-	kDeathMs = 4000,
 	kMapSlack = 16,       // map pixels around a location that still count
 	kMaxStep = 200        // the most the clock advances in one go, ms
 };
@@ -168,12 +167,10 @@ struct Viewer {
 	int spellChosen;                      // what the K key casts
 	std::unique_ptr<FrontEnd> front;      // the films, menus and the bar below the view
 	bool frontActive;                     // one of its screens is up
-	uint32_t deadMs;                      // how long the hero has lain dead
 	bool showFilms;                       // rooms' films are played (not by scripts looking at one view)
-	bool wholeGame;                       // started with --game: scripts see death end at the menu, as the window does
 
 	Viewer() : index(0), liveRoom(-1), heard(0), faults(0), said(0), echo(false), captionEnd(0), messageEnd(0), heading(0), outlines(false), onMap(false), audible(false),
-		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0), frontActive(false), deadMs(0), showFilms(false), wholeGame(false) {
+		recordSound(false), heardMs(0), recordedRoom(-1), nextRecorded(0), showPeople(true), overlays(0), clock(0), menuMarked(-1), packOpen(false), packFirst(0), held(0), entry(0), restoring(false), spellChosen(0), frontActive(false), showFilms(false) {
 	}
 
 	~Viewer() {
@@ -421,6 +418,10 @@ struct Viewer {
 			return;
 		case FrontEnd::kRoomButton:
 		case FrontEnd::kRoomKey:
+			if (front->result() == FrontEnd::kRoomButton && engine->deathScreen()) {
+				deathButton(front->roomPress());
+				return;
+			}
 			if (front->result() == FrontEnd::kRoomButton)
 				engine->panelButton(front->roomPress());
 			else
@@ -513,19 +514,20 @@ struct Viewer {
 		}
 	}
 
-	/// The hero lies dead: after a moment, back to the menu.
-	void watchDeath(uint32_t ms) {
-		if (!front || frontActive || !engine->heroDead()) {
-			deadMs = 0;
-			return;
+	/// A button of the death screen: the game saved of itself again, one the player picks, or out.
+	void deathButton(int id) {
+		if (id == RoomPanel::kDeathRestore) {
+			silence();
+			if (loadGame(kAutoSaveFile))
+				frontActive = false;
+			else
+				fprintf(stderr, "there is no autosave to restore\n");
+		} else if (id == RoomPanel::kDeathLoad) {
+			silence();
+			front->showLoad(".", true);
+		} else if (id == RoomPanel::kDeathQuit) {
+			front->quit();
 		}
-		deadMs += ms;
-		if (deadMs < kDeathMs || engine->page())   // the verse is read first
-			return;
-		deadMs = 0;
-		silence();
-		front->showMenu();
-		frontActive = true;
 	}
 
 	/// The room's code has ended the game: to the menu, by way of the credits if it says so.
@@ -1689,20 +1691,12 @@ struct Viewer {
 			drawOutlines(px);
 			drawWays(px);
 		}
-		const bool page = !onMap && engine->inRoom() && engine->page();
-		if (page)
-			drawPage(px, engine->page());
-		if (captionShown()) {
+		const bool dead = !onMap && engine->deathScreen();     // its page has the words
+		if (captionShown() && !dead) {
 			const uint8_t white[3] = {255, 255, 255};
-			Caption shown = caption;
-			if (page) {   // the text of a close-up stands inside its frame
-				const int height = shown.y1 - shown.y0;
-				shown.y0 = 285 - height / 2;
-				shown.y1 = shown.y0 + height;
-			}
-			captionDraw(*font, shown, px, kWidth, kHeight, white);
+			captionDraw(*font, caption, px, kWidth, kHeight, white);
 		}
-		const std::vector<std::string> status = menuOpen() ? std::vector<std::string>() : fightLines();
+		const std::vector<std::string> status = menuOpen() || dead ? std::vector<std::string>() : fightLines();
 		if (!status.empty()) {
 			const uint8_t white[3] = {255, 255, 255};
 			captionDraw(*font, menuLayout(*font, status, kHeight), px, kWidth, kHeight, white);
@@ -1712,25 +1706,6 @@ struct Viewer {
 			captionDraw(*font, menuBox, px, kWidth, kHeight, white, menuMarked, yellow);
 		}
 		return px;
-	}
-
-	/// A close-up over the view: its picture is placed on the screen, not in the panorama. Index 0 lets the view through.
-	void drawPage(std::vector<uint8_t> &px, uint32_t id) {
-		const GraImage *gra = graphic(id);
-		if (!gra || gra->frames.empty() || gra->frames[0].subs.empty())
-			return;
-		const GraFrame &f = gra->frames[0];
-		for (int y = std::max(0, -f.y); y < f.h && f.y + y < kHeight; y++)
-			for (int x = std::max(0, -f.x); x < f.w && f.x + x < kWidth; x++) {
-				const uint8_t index = f.subs[0][(size_t)y * f.w + x];
-				if (!index)
-					continue;
-				const uint16_t c = gra->palette[index];
-				uint8_t *p = &px[4 * ((size_t)(f.y + y) * kWidth + f.x + x)];
-				p[0] = (uint8_t)(((c >> 10) & 31) * 255 / 31);
-				p[1] = (uint8_t)(((c >> 5) & 31) * 255 / 31);
-				p[2] = (uint8_t)((c & 31) * 255 / 31);
-			}
 	}
 
 	/// Draw the characters over `px`, noting which pixels each one covers.
@@ -2012,8 +1987,6 @@ bool runScript(Viewer &v, const std::string &script) {
 			const bool menu = v.menuOpen();
 			for (double ms = 0; ms < deg && !v.frontActive; ms += 50) {   // in the window's timer steps
 				v.advance(50);
-				if (v.wholeGame)
-					v.watchDeath(50);
 			}
 			if (v.said > said)
 				printf("wait: %s%s\n", v.lastLine.text.c_str(), v.recording().c_str());
@@ -2530,7 +2503,6 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				redraw(hwnd);
 			return 0;
 		}
-		v.watchDeath(std::min<uint32_t>(now - g_window.lastTick, kMaxStep));
 		if (v.frontActive) {
 			redraw(hwnd);
 			return 0;
@@ -2657,7 +2629,6 @@ int main(int argc, char **argv) {
 	if (v.front && (game || (!havePano && script.empty()))) {
 		// the whole game: films and menu first
 		v.frontActive = true;
-		v.wholeGame = true;
 		v.front->start(films && script.empty());
 	} else {
 		std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);

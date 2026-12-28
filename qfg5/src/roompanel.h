@@ -9,7 +9,9 @@
 #include <vector>
 
 struct RoomPanel {
-	enum Look { kSmall, kWide, kPlusSign, kMinusSign, kRaise, kLower, kFighter, kRound };
+	enum Look { kSmall, kWide, kPlusSign, kMinusSign, kRaise, kLower, kFighter, kRound, kDeath };
+	/// The buttons of the death screen.
+	enum { kDeathRestore = 1, kDeathLoad, kDeathQuit };
 	struct Button {
 		int id;
 		std::string caption;

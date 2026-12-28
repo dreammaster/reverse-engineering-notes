@@ -20,6 +20,7 @@ const int kLeftX = 232, kLeftWidth = 116, kRightX = 410, kRightWidth = 132;
 enum {
 	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kCreditsButton = 120066, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kBetUp = 120002, kBetDown = 120003, kButton = 120000, kMessageBox = 120042, kFighterButton = 120047, kRoundButton = 140035,
+	kDeathButton = 130001,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
 	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
@@ -340,14 +341,16 @@ void FrontEnd::layout() {
 				_buttons.push_back(b);
 		}
 		for (const RoomPanel::Button &b : boxed ? _room.boxButtons : _room.buttons)
-			addButton(kButtonRoom + b.id, buttonArt(b.look), b.x, b.y, b.caption);
+			addButton(kButtonRoom + b.id, buttonArt(b.look), b.x, b.y, b.look != RoomPanel::kDeath ? b.caption :
+			          // the death screen's are named as the menu's are
+			          label(b.id == RoomPanel::kDeathRestore ? 94 : b.id == RoomPanel::kDeathLoad ? 27 : 9));
 	}
 }
 
 uint32_t FrontEnd::buttonArt(RoomPanel::Look look) {
 	return look == RoomPanel::kWide ? kMenuButton : look == RoomPanel::kPlusSign ? kPlus : look == RoomPanel::kMinusSign ? kMinus :
 	       look == RoomPanel::kRaise ? kBetUp : look == RoomPanel::kLower ? kBetDown : look == RoomPanel::kFighter ? kFighterButton :
-	       look == RoomPanel::kRound ? kRoundButton : kButton;
+	       look == RoomPanel::kRound ? kRoundButton : look == RoomPanel::kDeath ? kDeathButton : kButton;
 }
 
 int FrontEnd::pageTextWidth(const std::string &s) const {
@@ -458,7 +461,8 @@ void FrontEnd::showSave() {
 	layout();
 }
 
-void FrontEnd::showLoad(const std::string &dir) {
+void FrontEnd::showLoad(const std::string &dir, bool fromPage) {
+	_loadFromPage = fromPage;
 	listSaves(dir);
 	_screen = kLoad;
 	_selected = 0;
@@ -991,6 +995,8 @@ void FrontEnd::press(int id) {
 			_screen = kCreation;
 			_selected = 0;
 			layout();
+		} else if (_screen == kLoad && _loadFromPage) {
+			_result = kResume;          // the room's page comes back
 		} else if (_inGame) {
 			_screen = kPanel;
 			layout();

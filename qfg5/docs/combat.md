@@ -149,9 +149,16 @@ down.
   nothing), too little for the time there is. Frost Bite lands as many particles and takes 80 to 190 a cast. It burns whoever stands in it.
 * In room 740 the dragon starts 140 ft away, where a cast does little: the mage has to close. In the port an attack walks the hero up.
 
-**Death screens.** Every page `QGGame` slot +0x1F8 puts up (a script's step 0x14, or a room calling it) is one: class 0x43ABA0, a verse of tree
-109 over the page's buttons. The game is over whatever the hero's health. The port shows the verse and holds the hero dead; the buttons are not
-drawn.
+**Death screens.** Every page `QGGame` slot +0x1F8 puts up (a script's step 0x14, a room calling it, the hero's own death) is one
+(`QGDeathPage`, 0x43ABA0; with a gesture, the hero makes it first). The game is over whatever the hero's health.
+
+* The picture is graphic 130000, or the caller's; the verse is line 2/8/cond of tree 109, or 0x39's, the hero's grave's, and is spoken.
+* Three buttons (graphic 130001, at y 365), named by tree 160: **Restore** (x 165) loads `DATA\Autosave.QG5`, **Load Game** (273) the player's
+  pick, **Quit** (381) ends the program.
+* The music (`sub_43AD00`): the sounds are stopped over two seconds; the first story flag of the table at 0x5095B0 that is set names the rooms of
+  a quest (0x111CC there); else 0x111CC in rooms 730..740, 0x111CB in 355 and 0x11236 elsewhere.
+
+The port does this as one of the room pages (`showPage`); the host carries the buttons out.
 
 **The statistics object** (`QGStats`, `QGCharacter` +0x608, sub-vtable slot +0xD8). Rooms read and set health through it: sixteen statistics from +8,
 the limit at +0x48, health at +0x4C, the owner at +0x158, and `SetHealth` at slot +4. Room 735 puts the dragon at nine tenths, and keeps everyone's

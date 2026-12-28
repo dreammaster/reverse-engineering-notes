@@ -365,9 +365,9 @@ public:
 	void choose(size_t index);
 	/// Drop the conversation menu, shop window or list of what a search has found.
 	void closeMenu();
-	/// The close-up picture filling the view, 0 none.
-	uint32_t page() const {
-		return _page;
+	/// The game is over and its screen is up (the panel); its buttons are the host's to carry out (RoomPanel::kDeathRestore and on).
+	bool deathScreen() const {
+		return _panelKind == kDeathPanel;
 	}
 	/// The room change asked for since the last call, if any.
 	bool takeExit(RoomExitRequest *exit);
@@ -417,7 +417,6 @@ private:
 		uint32_t fn, a, b;                   ///< call fn(a, b)
 		int menuTree, menuNoun, menuVerb, menuCond;
 		uint32_t menuFn;
-		uint32_t page;                       ///< the close-up to take down, by its serial number
 	};
 	struct Sequence {                        ///< a step waiting for a character's sequence to end
 		std::unique_ptr<ScriptAtom> proxy;
@@ -431,7 +430,7 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel, kSignPanel, kAcademyPanel, kArenaPanel, kBetPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel, kSignPanel, kAcademyPanel, kArenaPanel, kBetPanel, kDeathPanel };
 	/* the entrance quiz of the Academy of Science (roompanels.cpp) */
 	enum AcademyView { kAcademyWelcome, kAcademyAsking, kAcademyReply, kAcademyVerdict };
 	AcademyView _academyView = kAcademyWelcome;
@@ -754,7 +753,8 @@ private:
 	void sayLine(int tree, int noun, int verb, int cond, const Later &done);
 	/// A close-up with its text (`cond` of the pages' message tree), read out; `done` runs when it has been.
 	void showPage(int cond, uint32_t graphic, const Later &done);
-	uint32_t _page = 0, _pageSerial = 0;     ///< the picture of the close-up shown, and how many there have been
+	bool _deathMusic = false;                ///< the death screen's music is playing
+	uint32_t deathMusic() const;
 	uint32_t _deadMs = 0;                    ///< how long the hero has lain dead, while that is short
 	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);
 	uint32_t askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase);

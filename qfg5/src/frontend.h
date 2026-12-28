@@ -114,7 +114,11 @@ public:
 	/// Make a character (also "Play Game" in the menu).
 	void showCreation();
 	/// List the saved games of the folder `dir`.
-	void showLoad(const std::string &dir);
+	/// `fromPage`: asked for by a button of a room's page, which Cancel goes back to.
+	void showLoad(const std::string &dir, bool fromPage = false);
+	void quit() {
+		_result = kQuit;
+	}
 	bool playFilm(int number, int then);
 	/// A film in the middle of the game; the result is kFilmOver when it has run or been skipped. False if it cannot be read.
 	bool showFilm(int number);
@@ -295,6 +299,7 @@ private:
 	std::string _saveDir, _loadPath, _savePath;
 
 	bool _inGame;
+	bool _loadFromPage = false;              ///< the load list was opened by a button of a room's page
 	std::vector<uint8_t> _backdrop;           ///< the view a panel lies over
 	HeroStatus _status;
 	int choiceAt(int x, int y) const;         ///< kChoices * 2 possibilities: 2 * choice + which, -1 none

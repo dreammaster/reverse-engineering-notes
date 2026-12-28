@@ -461,7 +461,10 @@ const uint32_t magic = get(), version = get();
 bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *world, bool restoring, std::string *error) {
 	leaveRoom();
 	log.clear();
-	_page = 0;
+	if (_deathMusic) {       // or the room would take its own music to be playing still
+		stopMusic(500);
+		_deathMusic = false;
+	}
 	_world = world;
 	_world->seqCursors() = _cursors;
 	_number = number;
@@ -736,8 +739,6 @@ void RoomEngine::filmEnded() {
 }
 
 void RoomEngine::run(const Later &l) {
-	if (l.page && l.page == _pageSerial)
-		_page = 0;
 	if (l.atom)
 		finishAtom(l.script, l.atom);
 	if (l.fn) {
@@ -1044,18 +1045,58 @@ void RoomEngine::speak(uint32_t treeObject, int noun, int verb, int cond, const 
 }
 
 /* QGPage: a picture that fills the view, with a line of message tree 109 (QGGame +0x1F8, step 0x14). */
-/* QGGame's ShowPage (slot +0x1F8) makes the death screen (QGDeathPage, 0x43ABA0: a verse of tree 109): whoever asks for it, the game is over, and unlimited
- * health does not change that. */
+/*
+ * QGGame's ShowPage (slot +0x1F8) makes the death screen (QGDeathPage, 0x43ABA0): whoever asks for it, the game is over, and unlimited health
+ * does not change that. The sounds give way to the music of a death, the verse (tree 109, line 2/8/cond, else the hero's grave's) stands over
+ * the picture and is spoken, and three buttons lead on.
+ */
 void RoomEngine::showPage(int cond, uint32_t graphic, const Later &done) {
 	const uint32_t kPageGraphic = 130000;
-	const int kPageTree = 109;
+	const int kPageTree = 109, kGraveLine = 0x39;
 	_gameOver = true;
 	_deadMs = UINT32_MAX;       // the verse is up: none is to follow for the fall
 	newMessageTree(kPageTree);
-	_page = graphic ? graphic : kPageGraphic;
-	Later after = done;
-	after.page = ++_pageSerial;
-	sayLine(kPageTree, 2, 8, cond, after);
+	std::string verse = _world ? _world->lineText(kPageTree, 2, 8, cond) : std::string();
+	if (verse.empty() && _world) {
+		cond = kGraveLine;
+		verse = _world->lineText(kPageTree, 2, 8, cond);
+	}
+	verse.erase(std::remove(verse.begin(), verse.end(), '\r'), verse.end());
+	std::replace(verse.begin(), verse.end(), '\t', ' ');
+	_boxes.clear();
+	_panelDone = 0;
+	_panelKind = kDeathPanel;
+	_panel = RoomPanel();
+	_panel.background = graphic ? graphic : kPageGraphic;
+	_panel.textWidth = 320;
+	_panel.texts.push_back({210, false, verse});
+	_panel.buttons.push_back({RoomPanel::kDeathRestore, "", 165, 365, RoomPanel::kDeath});       // the host names them
+	_panel.buttons.push_back({RoomPanel::kDeathLoad, "", 273, 365, RoomPanel::kDeath});
+	_panel.buttons.push_back({RoomPanel::kDeathQuit, "", 381, 365, RoomPanel::kDeath});
+	stopMusic(2000);
+	_musicChannel = _musicChannel == 1 ? 2 : 1;
+	const MusicCue cue = {deathMusic(), 0, 0, 1.0, 0, true, false};
+	playCue(cue, 1000);
+	_deathMusic = true;
+	sayLine(kPageTree, 2, 8, cond, done);
+}
+
+/* The piece a death has (sub_43AD00): the first of these story flags that is set names the rooms of its quest, which have one of their own, as
+ * have the dragon's and the room 355. */
+uint32_t RoomEngine::deathMusic() const {
+	static const struct {
+		int flag, from, to;
+	} kQuests[] = {{0x191, 500, 520}, {0x193, 440, 460}, {0x17E, 550, 570}, {0x182, 480, 480}, {0x196, 530, 530}, {0x19B, 680, 690},
+		{0x18A, 580, 629}
+	};
+	const uint32_t kQuestPiece = 0x111CC, kRoom355Piece = 0x111CB, kPiece = 0x11236;
+	for (const auto &q : kQuests)
+		if (flag(q.flag)) {
+			if ((_number >= q.from && _number <= q.to) || (q.flag == 0x18A && (_number == 633 || _number == 634)))
+				return kQuestPiece;
+			break;
+		}
+	return _number >= 730 && _number <= 740 ? kQuestPiece : _number == 355 ? kRoom355Piece : kPiece;
 }
 
 void RoomEngine::sayLine(int number, int noun, int verb, int cond, const Later &done) {
