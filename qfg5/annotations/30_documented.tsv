@@ -114,3 +114,4 @@
 4D6060	QGMessageTree_FindByName	-	the line a 13 byte voice file name stands for
 4D62A0	QGMessageTree_ParseName	-	voice file name -> noun, verb, cond, seq (base 36)
 43ABA0	QGDeathPage_ctor	-	(cond, graphic): the death screen: the verse of tree 109 line 2/8/cond over its buttons (sub_43AF10)
+429C00	QGMonster_SetRecordWord	-	slot +0x18: (word, value, relative) changes a word of its copy of the monster record (+0x4DC) and sets the stats up again; room 500 makes word 12 (Shrink) 1

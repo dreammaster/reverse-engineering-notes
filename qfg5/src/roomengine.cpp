@@ -2299,6 +2299,11 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 			search(*f);
 		return 0;
 	}
+	if (cls == kVmChar && p && offset == 0x18 && a[0] == 12) {   // change a word of its record: (word, value, added to it); only Shrink's is
+		if (Foe *f = foeOf(self))
+			f->monster.shrinks = std::max(0, (int)a[1] + (a[2] & 0xFF ? f->monster.shrinks : 0));
+		return 0;
+	}
 	if (cls == kVmChar && p && (offset == 0x3C || offset == 0x48)) {
 		if (Foe *f = foeOf(self)) {
 			if (offset == 0x3C) {   // the death screen's line, should it kill the hero

@@ -42,6 +42,7 @@ const double kCloseRange = 6.0, kShotRange = 50.0, kFacingArc = 3 * kPi / 8;
 /* The dragon (QGMonster_IdleTick): how high it flies (the sequences' 0x3FD entries raise and lower it by as much), how long it stays on the ground,
  * and what it looks for when it breathes: those within kBreathNear are counted to either side, those out to kBreathFar may be aimed at. */
 const double kFlightHeight = 8.4, kBreathNear = 8.0, kBreathFar = 30.0, kBreathArc = 1.5, kBreathSweep = 0.5;
+const double kShrunk = 0.4;                 // what Shrink leaves of a creature's size (0x5108C8)
 const uint32_t kPerchSpec = 0x40008CA0;     // 36 seconds, a quarter either way
 const uint32_t kNever = 0xFFFFFFFF;
 const double kGiveUpRange = 150.0;   // further off than this a creature that keeps its distance does nothing
@@ -160,7 +161,7 @@ int blocksOf(const GameActor &a, int state) {
 } // End of anonymous namespace
 
 double Foe::radius() const {
-	return combat::classData(npcSeqClass(model)).radius;
+	return combat::classData(npcSeqClass(model)).radius * (effects.count(combat::kShrink) ? kShrunk : 1);
 }
 
 double Foe::reach() const {
@@ -740,6 +741,47 @@ void RoomEngine::watchMissiles(Foe &f) {
 	}
 }
 
+/* Shrink (in sub_4CB050): the creature's record says whether it is resisted, puts the creature to flight, or only makes it smaller, and one made
+ * smaller is put to flight by the next. */
+void RoomEngine::shrinkFoe(Foe &f, const combat::SpellStrength &s) {
+	const int kLineTree = 0, kShrinkVerb = 188, kFlees = 151, kResisted = 152;
+	const int noun = f.monster.side ? 3 : 7;     // there is a line of its own for trying it on a friend
+	newMessageTree(kLineTree);
+	if (!f.monster.shrinks) {
+		sayLine(kLineTree, noun, kShrinkVerb, kResisted, later(0));
+		return;
+	}
+	if (f.monster.shrinks == 1 || f.effects.count(combat::kShrink)) {
+		sayLine(kLineTree, noun, kShrinkVerb, kFlees, later(0));
+		rout(f);
+		return;
+	}
+	engage(f);
+	const combat::Blow blow = {combat::kElemental, 1, 10000, combat::kShrink};     // a blow of one point that nothing turns
+	damageFoe(f, blow, 0);
+	if (f.dead)
+		return;
+	f.effects[combat::kShrink] = _clock + s.durationMs;
+	for (RoomPerson &p : _people)
+		if (p.obj == f.obj)
+			p.size = (p.size > 0 ? p.size : 1) * kShrunk;
+	combatMessage(f, "%s shrinks", 0, 0);
+}
+
+/* It flees in terror (command 0x103): gone with no body left, and the room told as when one dies. */
+void RoomEngine::rout(Foe &f) {
+	f.dead = f.apart = true;
+	f.fighting = false;
+	f.action = 0;
+	_world->stopActor(f.actor);
+	_world->endIdleCycle(f.actor);
+	_world->setActorPresent(f.actor, false);
+	rememberGone(f.obj);
+	const uint32_t dying = read32(f.obj + kOnDeath);
+	if (isCode(dying))
+		call(dying, 0, 1, f.obj + kObjSecondary);
+}
+
 /* A spell of the hero's reaching a creature (QGCharacter_UseItemOn and the monster's override sub_4CB050). */
 void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
 	switch (spell) {
@@ -762,9 +804,7 @@ void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
 		combatMessage(f, "%s is spellbound", 0, 0);
 		return;
 	case combat::kShrink:
-		engage(f);
-		f.effects[spell] = _clock + s.durationMs;
-		combatMessage(f, "%s shrinks", 0, 0);
+		shrinkFoe(f, s);
 		return;
 	case combat::kWhirlwind:
 		engage(f);

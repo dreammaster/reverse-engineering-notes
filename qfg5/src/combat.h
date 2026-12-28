@@ -69,6 +69,7 @@ struct Monster {
 	uint32_t attackSpec;           ///< packed ms | jitter << 24 between attacks
 	int thrown;                    ///< item id of what it throws or shoots from afar, 0 nothing
 	bool searchable;               ///< there is something to find on its body
+	int shrinks;                   ///< what Shrink does: 0 it is resisted, 1 it puts it to flight, 2 it shrinks it, and the next does
 };
 
 /// What a monster casts.

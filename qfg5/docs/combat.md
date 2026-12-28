@@ -213,13 +213,22 @@ The port follows these:
 | +0x34 | the pause between attacks, +0x520 (1600 ms for one in room 530) | 530 |
 | +0x68 (`QGCharacter_StandFast`) | no dodging or holding off (+0x528, +0x52C); a swordsman guards 160 times in 256, others never (+0x524); 1200 ms | 460, 530, 735 |
 | second base +0x9C | to an entry point, the back turned to its heading if asked (as +0x0C does) | 550 |
+| +0x18 | a word of the creature's copy of its record: (word, value, added to it). Room 500 sets word 12, Shrink's, to 1 | 500 |
 | +0x3C | +0x560, the death screen's line (tree 109) should its blow be the end of the hero; 0x39, the verse on a hero's grave, otherwise | 230, 370, 450 to 570, 780 |
 | +0x48 | two doubles, +0x598 how far to the side it sees (1.0 by default, 1.5 in room 530) and +0x5A0, the same for height; 0 leaves one alone. The port follows the first | 530 |
 
-Rooms also call these, which the port does not follow: +0x18 (a figure of the record replaced, room 500), +0x30 (+0x554, the wait before it turns
+Rooms also call these, which the port does not follow: +0x30 (+0x554, the wait before it turns
 to face again, rooms 500, 530, 740), +0x38 (+0x558, the distance it reckons to a foe on another level, rooms 735 and 740), +0x60 (what one of the
 dragon's battle holds in its hands, rooms 735 and 740), +0x70 (a slot of its own, room 530) and second base +0xF0 and +0xF4 (+0x2E4 and +0x2E8,
 bearing on how it moves). The offsets are from the object's first base; `QGCharacter_ApplyCommand` writes them from the second, 0x10 further on.
+
+**Shrink** (in `QGMonster_UseItemOn`, 0x4CB050). Word 12 of the record decides, and the lines are tree 0's, verb 188 (noun 3 for the townsfolk's
+side, 7 for the others):
+
+* 0: "the spell is resisted" (cond 152), and nothing else;
+* 1: it "begins to flee in terror" (151): command 0x103, which takes it out of the room with no body and calls what the room gave for its death;
+* 2: it takes a blow of one point, and its radius and height become 0.4 of what they were; Shrink again puts it to flight as for 1. The goons are
+  among these.
 
 **When a room hurts the hero.** 22 room DLLs call the player's slot +0xA8 of the second base (`QGPlayer_TakeBlow`, 0x42D860) themselves: a blow
 record (+0 kind, +4 damage, +8 the attack roll, +0x20 attacker, +0x24 weapon) and the death screen's line. It goes through
@@ -274,7 +283,7 @@ abilities. `sub_44DA50` carries a cast out, `sub_4CB860` hands the spell to one 
 | Dazzle, Fascination, Whirlwind | hold the target; the whirlwind also does 10 a second, to those within 10 ft of it too |
 | Calm, Peace | a creature that has not been hurt stops fighting |
 | Awe | creatures stop for a while, longer the more honourable the hero (?: the original has them cower or flee) |
-| Shrink | halves what the target does |
+| Shrink | by the record's word 12: resisted, flight, or a smaller creature that hits half as hard (below) |
 | Hide | creatures lose sight of the hero until a blow or a spell |
 | Zap | charges the weapon: the next blow does that much more |
 | Augment | the next spell is that much stronger |

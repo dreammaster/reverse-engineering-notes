@@ -810,6 +810,8 @@ private:
 	uint32_t _effectTickMs;
 	void releaseSpell();
 	void spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s);
+	void shrinkFoe(Foe &f, const combat::SpellStrength &s);
+	void rout(Foe &f);
 	void spellOnHero(Foe &f, int spell, const combat::SpellStrength &s);
 	void releaseFoeSpell(Foe &f);
 	/// Send a bolt from `caster` to `target`, each a creature or 0 for the hero.

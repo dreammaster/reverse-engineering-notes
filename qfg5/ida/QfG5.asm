@@ -64081,8 +64081,9 @@ sub_429BD0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18: (word, value, relative) changes a word of its copy of the monster record (+0x4DC) and sets the stats up again; room 500 makes word 12 (Shrink) 1
 
-sub_429C00      proc near               ; DATA XREF: .rdata:00508AD8↓o
+QGMonster_SetRecordWord proc near       ; DATA XREF: .rdata:00508AD8↓o
                                         ; .rdata:00508C70↓o ...
 
 arg_0           = dword ptr  4
@@ -64098,12 +64099,12 @@ arg_8           = byte ptr  0Ch
                 jns     short loc_429C1B
                 xor     eax, eax
 
-loc_429C1B:                             ; CODE XREF: sub_429C00+E↑j
-                                        ; sub_429C00+17↑j
+loc_429C1B:                             ; CODE XREF: QGMonster_SetRecordWord+E↑j
+                                        ; QGMonster_SetRecordWord+17↑j
                 mov     [ecx+edx*4+4DCh], eax
                 call    QGMonster_SetupStats
                 retn    0Ch
-sub_429C00      endp
+QGMonster_SetRecordWord endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -430879,7 +430880,7 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                 dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
-                dd offset sub_429C00
+                dd offset QGMonster_SetRecordWord
                 dd offset sub_429BD0
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
@@ -430987,7 +430988,7 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                 dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
-                dd offset sub_429C00
+                dd offset QGMonster_SetRecordWord
                 dd offset sub_429BD0
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70
@@ -431091,7 +431092,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset QGCharacter_PlaceAt
                 dd offset sub_42A790
                 dd offset sub_42A930
-                dd offset sub_429C00
+                dd offset QGMonster_SetRecordWord
                 dd offset sub_429BD0
                 dd offset QGCharacter_RouteEntry
                 dd offset sub_42CA70

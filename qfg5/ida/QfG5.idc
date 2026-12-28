@@ -22329,6 +22329,7 @@ static Bytes_3(void) {
 	make_array	(0X429BF8,	0X8);
 	create_insn	(x=0X429C00);
 	op_stkvar	(x,	1);
+	set_name	(0X429C00,	"QGMonster_SetRecordWord");
 	create_insn	(x=0X429C04);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X429C0A);
@@ -24209,10 +24210,6 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X42DB4A);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X42DB4E);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X42DB62);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -24222,6 +24219,10 @@ static Bytes_4(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X42DB4E);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X42DB62);
+	op_hex		(x,	1);
 	make_array	(0X42DB68,	0X8);
 	create_insn	(0X42DB70);
 	set_name	(0X42DB70,	"QGMonster_OnStrike");
@@ -30234,10 +30235,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X437123);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X43712B);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X437133);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -30247,6 +30244,10 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X43712B);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X437133);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X43713B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X437143);
@@ -36114,10 +36115,6 @@ static Bytes_5(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X441133);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X44113D);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X441141);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -36127,6 +36124,10 @@ static Bytes_6(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X44113D);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X441141);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X44114D);
 	op_hex		(x,	1);
 	create_insn	(x=0X4411C2);
@@ -42044,10 +42045,6 @@ static Bytes_6(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X44A6CB);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X44A6CF);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X44A6DE);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -42057,6 +42054,10 @@ static Bytes_7(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X44A6CF);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X44A6DE);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X44A6E2);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44A6EA);
@@ -47844,11 +47845,6 @@ static Bytes_7(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X453432);
 	op_hex		(x,	1);
-	create_insn	(0X45343B);
-	create_insn	(x=0X45344E);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X453455);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -47858,6 +47854,11 @@ static Bytes_8(void) {
         auto x;
 #define id x
 
+	create_insn	(0X45343B);
+	create_insn	(x=0X45344E);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X453455);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X453460);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X453464);
@@ -53729,11 +53730,6 @@ static Bytes_8(void) {
 	create_insn	(x=0X45D584);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_insn	(x=0X45D58C);
-	op_stkvar	(x,	0);
-	create_insn	(0X45D59E);
-	create_insn	(x=0X45D5A0);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -53743,6 +53739,11 @@ static Bytes_9(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X45D58C);
+	op_stkvar	(x,	0);
+	create_insn	(0X45D59E);
+	create_insn	(x=0X45D5A0);
+	op_hex		(x,	1);
 	create_insn	(x=0X45D5A5);
 	op_hex		(x,	1);
 	create_insn	(x=0X45D5A8);
@@ -59755,10 +59756,6 @@ static Bytes_9(void) {
 	create_insn	(0X467560);
 	create_insn	(x=0X467570);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X467574);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X467579);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -59768,6 +59765,10 @@ static Bytes_10(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X467574);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X467579);
+	op_stkvar	(x,	1);
 	set_cmt	(0X46757D,	"double",	0);
 	make_array	(0X46759B,	0X5);
 	create_insn	(0X4675A0);
@@ -223268,6 +223269,7 @@ static Functions_0(void) {
 	set_frame_size(0X429BD0, 0X8, 0, 0X4);
 	add_func    (0X429C00,0X429C2A);
 	set_func_flags(0X429C00,0x5400);
+	set_func_cmt(0X429C00,	"slot +0x18: (word, value, relative) changes a word of its copy of the monster record (+0x4DC) and sets the stats up again; room 500 makes word 12 (Shrink) 1", 0);
 	set_frame_size(0X429C00, 0, 0, 0XC);
 	add_func    (0X429C30,0X429F6F);
 	set_func_flags(0X429C30,0x5400);
