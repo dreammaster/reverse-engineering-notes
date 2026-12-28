@@ -21,7 +21,7 @@ enum { kEnteredSkill = 143, kPotWon = 170, kFolded = 173, kNoRival0 = 546, kNoRi
 enum { kCall = 25, kRaise = 28, kUnknown = 35, kOut = 82 };
 enum { kRivals = 5, kLeastRaise = 10, kMostBet = 9999999, kPotToWin = 10000 };
 enum { kDone = 1, kTurn, kFold, kUp, kDown, kHelp, kYes, kNo, kBack };
-enum { kTable, kAsking, kRules };
+enum { kTable, kAsking };
 /** The rivals' nouns in the tree of names. */
 const int kRivalNouns[kRivals] = {21, 9, 20, 38, 39};
 } // End of anonymous namespace
@@ -145,18 +145,6 @@ void RoomEngine::contestBet(int delta) {
 
 void RoomEngine::showContest() {
 	_panel = RoomPanel();
-	if (_contestView == kRules) {
-		_panel.title = contestLine(29);
-		_panel.motto = contestLine(79);
-		std::string rules;
-		for (const int cond : {
-		            52, 78, 72, 73, 74, 75, 85
-		        })
-			rules += (rules.empty() ? "" : "\n") + contestLine(cond);
-		_panel.texts.push_back({164, false, rules});
-		_panel.buttons.push_back({kBack, contestLine(26), 276, 368, RoomPanel::kSmall});
-		return;
-	}
 	if (_contestView == kAsking) {
 		_panel.title = contestLine(29);
 		_panel.texts.push_back({200, false, contestLine(88)});
@@ -268,8 +256,8 @@ void RoomEngine::contestButton(int id) {
 		_contestView = kAsking;
 		break;
 	case kHelp:
-		_contestView = kRules;
-		break;
+		openHelp(4);
+		return;
 	case kNo:
 	case kBack:
 		_contestView = kTable;

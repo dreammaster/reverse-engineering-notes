@@ -93,7 +93,7 @@ public:
 	enum Slider { kSliderDifficulty, kSliderSpeech, kSliderEffects, kSliderMusic, kSliderDetail, kSliders };
 	/// Its choices between two: the screen (full or a window), how the hero goes by default (walk or run), the compass (shown or not).
 	enum Choice { kChoiceScreen, kChoiceMovement, kChoiceCompass, kChoices };
-	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit, kRoomButton, kRoomKey };
+	enum Result { kRunning, kNewGame, kLoadGame, kSaveGame, kResume, kFilmOver, kQuit, kRoomButton, kRoomKey, kManual };
 	/// What a click on the bar asks for.
 	enum BarSpot { kBarNothing, kBarHero, kBarAction, kBarPack };
 	enum Key { kEscape = 27, kEnter = 13, kErase = 8, kUp = 0x100, kDown, kLeft, kRight };
@@ -120,6 +120,8 @@ public:
 	bool showFilm(int number);
 	/// The panel of a game under way, over the view `view` (640x416, R, G, B, A).
 	void showPanel(const std::vector<uint8_t> &view, const HeroStatus &status);
+	/// The width of a line as the pages that rooms open set it.
+	int pageTextWidth(const std::string &text) const;
 	/// The hero's figures, over the view.
 	void showSheet(const std::vector<uint8_t> &view, const HeroStatus &status);
 	/// The picture of a game under way: the view and the bar below it.

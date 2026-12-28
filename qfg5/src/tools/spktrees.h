@@ -7,6 +7,7 @@
 #include "../qgm.h"
 #include "../roomengine.h"
 #include "../spk.h"
+#include <functional>
 #include <map>
 #include <memory>
 #include <stdio.h>
@@ -25,6 +26,11 @@ public:
 		return output;
 	}
 	Mixer *output;        ///< where the sounds go, NULL for nowhere
+	std::function<int(const std::string &)> measure;   ///< how wide the host draws a line
+
+	int textWidth(const std::string &text) override {
+		return measure ? measure(text) : RoomClient::textWidth(text);
+	}
 
 	bool graphicInfo(uint32_t id, int *subs, int *delayMs) override {
 		const SpkEntry *e = spkFindId(_cdn, 2, id);

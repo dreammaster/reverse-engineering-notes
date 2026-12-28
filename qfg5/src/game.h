@@ -138,6 +138,11 @@ public:
 	void addTree(int id, const QgmTree &t) {
 		_trees[id] = t;
 	}
+	/// A line of a loaded tree, 0 if there is none.
+	const QgmNode *node(int tree, int noun, int verb, int cond, int seq) const {
+		const std::map<int, QgmTree>::const_iterator t = _trees.find(tree);
+		return t == _trees.end() ? 0 : qgmFind(t->second, noun, verb, cond, seq);
+	}
 	/// The text of a line of a loaded tree, empty if there is none.
 	std::string lineText(int tree, int noun, int verb, int cond, int seq = 1) const {
 		const std::map<int, QgmTree>::const_iterator t = _trees.find(tree);

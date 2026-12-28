@@ -219,6 +219,10 @@ struct Viewer {
 			front->loadSettings("qfg5.ini");
 		trees.reset(new SpkTrees(&cdn, &hdn));
 		trees->output = &mixer;
+		if (front)
+			trees->measure = [this](const std::string & text) {
+			return front->pageTextWidth(text);
+		};
 		engine.reset(new RoomEngine(trees.get()));
 		applySettings();
 		dllDir = dataDir + "/../WData/Rooms";
@@ -446,6 +450,11 @@ struct Viewer {
 			engine->setDifficulty(front->difficulty());
 			front->silence();
 			frontActive = false;
+			break;
+		case FrontEnd::kManual:
+			front->silence();
+			frontActive = false;
+			engine->openHelp(0);
 			break;
 		case FrontEnd::kFilmOver:
 			engine->filmEnded();
@@ -1868,9 +1877,10 @@ bool runScript(Viewer &v, const std::string &script) {
 				continue;
 			}
 			if (!strcmp(word, "type") && sscanf(cmd.c_str(), "%*s %511[^\n]", file) == 1) {
-				for (const char *c = file; *c; c++)
+				for (const char *c = file; *c && v.frontActive; c++) {
 					v.front->key((unsigned char) * c);
-				v.frontStep(0);
+					v.frontStep(0);   // a page takes one key at a time
+				}
 				continue;
 			}
 			if (!strcmp(word, "wait") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {

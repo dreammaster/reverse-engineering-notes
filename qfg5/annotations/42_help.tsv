@@ -1,0 +1,14 @@
+# addr	name	decl	comment
+# the help screens (src/roomhelp.cpp)
+412960	QGGame_OpenHelp	-	slot +0x27C (which): 0 the manual, 1 to 3 the games of tree 257, 4 the Chief Thief contest
+411C50	QGHelp_Build	-	lays out the rows and reads the outline: lines of trees 162, 163, 257, 285 and those each names
+412300	QGHelp_AddTopic	-	(depth, tree number, tree, line): a line and, walking the names it lists, all under it; open from the start if in g_helpContents
+4123C0	QGHelp_AddSecondColumn	-	the key table: the same walk over another line
+412420	QGHelp_AddThirdColumn	-	-
+411790	QGHelp_Draw	-	thirteen rows from the topic scrolled to
+411690	QGHelp_OnRowClick	-	shows the topics right under, or hides everything under
+4114D0	QGHelp_OnHover	-	after a while over a closed topic, tree 162 line 2/8/249
+412870	QGHelp_Search	-	the next line holding the typed text, opening the outline down to it (case sensitive)
+412630	QGHelp_OnButton	-	-
+5537A0	g_helpContents	-	{tree number, condition} of the lines the manual shows at first, zero ended
+46D510	QGControlPanel_OnButton	-	the control panel: its Manual button opens help screen 0

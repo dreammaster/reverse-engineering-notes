@@ -11943,7 +11943,7 @@ ControlsPage_OnSlider endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_409170      proc near               ; CODE XREF: sub_46D510+C7↓p
+sub_409170      proc near               ; CODE XREF: QGControlPanel_OnButton+C7↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -12003,7 +12003,7 @@ sub_409170      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_409210      proc near               ; CODE XREF: sub_46D510+148↓p
+sub_409210      proc near               ; CODE XREF: QGControlPanel_OnButton+148↓p
 
 arg_0           = byte ptr  4
 
@@ -24314,7 +24314,7 @@ sub_4111E0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_411200      proc near               ; CODE XREF: sub_412960+55↓p
+sub_411200      proc near               ; CODE XREF: QGGame_OpenHelp+55↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -24388,7 +24388,7 @@ arg_0           = dword ptr  4
                 jz      short loc_4112B6
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_412630
+                call    QGHelp_OnButton
                 add     esp, 4
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -24415,7 +24415,7 @@ loc_4112B6:                             ; CODE XREF: sub_411270+27↑j
                 mov     [esp+1Ch+arg_0], esp
                 mov     [eax], ecx
                 mov     [eax+4], edx
-                call    sub_411690
+                call    QGHelp_OnRowClick
                 add     esp, 8
 
 loc_4112FC:                             ; CODE XREF: sub_411270+5C↑j
@@ -24477,7 +24477,7 @@ loc_411362:                             ; CODE XREF: sub_411310+4E↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_5663A4
                 push    eax
-                call    sub_412630
+                call    QGHelp_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -24493,7 +24493,7 @@ loc_41139A:                             ; CODE XREF: sub_411310+20↑j
                 jnz     short loc_4113BD
                 mov     eax, dword_566364
                 push    eax
-                call    sub_412630
+                call    QGHelp_OnButton
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -24528,7 +24528,7 @@ loc_4113F1:                             ; CODE XREF: sub_411310+DD↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_566364
                 push    eax
-                call    sub_412630
+                call    QGHelp_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -24602,7 +24602,7 @@ var_4           = dword ptr -4
                 mov     [ecx], edx
                 mov     eax, [eax+4]
                 mov     [ecx+4], eax
-                call    sub_4114D0
+                call    QGHelp_OnHover
                 add     esp, 8
                 pop     esi
                 pop     ecx
@@ -24614,8 +24614,9 @@ sub_411490      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; after a while over a closed topic, tree 162 line 2/8/249
 
-sub_4114D0      proc near               ; CODE XREF: sub_411490+34↑p
+QGHelp_OnHover  proc near               ; CODE XREF: sub_411490+34↑p
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -24659,7 +24660,7 @@ arg_4           = dword ptr  8
                 sub     ecx, ebx
                 lea     edx, ds:552148h[ecx*4]
 
-loc_411544:                             ; CODE XREF: sub_4114D0+87↓j
+loc_411544:                             ; CODE XREF: QGHelp_OnHover+87↓j
                 mov     ecx, [edx]
                 cmp     esi, ecx
                 jl      short loc_411550
@@ -24667,13 +24668,13 @@ loc_411544:                             ; CODE XREF: sub_4114D0+87↓j
                 cmp     esi, ecx
                 jle     short loc_411559
 
-loc_411550:                             ; CODE XREF: sub_4114D0+78↑j
+loc_411550:                             ; CODE XREF: QGHelp_OnHover+78↑j
                 inc     eax
                 add     edx, 5Ch ; '\'
                 cmp     eax, 0Dh
                 jl      short loc_411544
 
-loc_411559:                             ; CODE XREF: sub_4114D0+7E↑j
+loc_411559:                             ; CODE XREF: QGHelp_OnHover+7E↑j
                 cmp     eax, 0Dh
                 jge     loc_411679
                 cmp     eax, dword_553920
@@ -24682,7 +24683,7 @@ loc_411559:                             ; CODE XREF: sub_4114D0+7E↑j
                 jmp     loc_41166F
 ; ---------------------------------------------------------------------------
 
-loc_411574:                             ; CODE XREF: sub_4114D0+98↑j
+loc_411574:                             ; CODE XREF: QGHelp_OnHover+98↑j
                 mov     ecx, dword_5663DC
                 inc     ecx
                 cmp     ecx, 19h
@@ -24747,15 +24748,15 @@ loc_411574:                             ; CODE XREF: sub_4114D0+98↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_411665:                             ; CODE XREF: sub_4114D0+2A↑j
-                                        ; sub_4114D0+35↑j ...
+loc_411665:                             ; CODE XREF: QGHelp_OnHover+2A↑j
+                                        ; QGHelp_OnHover+35↑j ...
                 mov     dword_553920, 0FFFFFFFFh
 
-loc_41166F:                             ; CODE XREF: sub_4114D0+9F↑j
+loc_41166F:                             ; CODE XREF: QGHelp_OnHover+9F↑j
                 mov     dword_5663DC, 0
 
-loc_411679:                             ; CODE XREF: sub_4114D0+8C↑j
-                                        ; sub_4114D0+B4↑j ...
+loc_411679:                             ; CODE XREF: QGHelp_OnHover+8C↑j
+                                        ; QGHelp_OnHover+B4↑j ...
                 mov     ecx, [esp+30h+var_C]
                 pop     edi
                 pop     esi
@@ -24764,15 +24765,16 @@ loc_411679:                             ; CODE XREF: sub_4114D0+8C↑j
                 add     esp, 24h
                 retn
 ; } // starts at 4114D0
-sub_4114D0      endp
+QGHelp_OnHover  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; shows the topics right under, or hides everything under
 
-sub_411690      proc near               ; CODE XREF: sub_411270+84↑p
+QGHelp_OnRowClick proc near             ; CODE XREF: sub_411270+84↑p
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -24798,7 +24800,7 @@ arg_4           = dword ptr  8
                 sub     edx, ecx
                 lea     edx, ds:552148h[edx*4]
 
-loc_4116D0:                             ; CODE XREF: sub_411690+53↓j
+loc_4116D0:                             ; CODE XREF: QGHelp_OnRowClick+53↓j
                 mov     ecx, [edx]
                 cmp     esi, ecx
                 jl      short loc_4116DC
@@ -24806,26 +24808,26 @@ loc_4116D0:                             ; CODE XREF: sub_411690+53↓j
                 cmp     esi, ecx
                 jle     short loc_4116E5
 
-loc_4116DC:                             ; CODE XREF: sub_411690+44↑j
+loc_4116DC:                             ; CODE XREF: QGHelp_OnRowClick+44↑j
                 inc     eax
                 add     edx, 5Ch ; '\'
                 cmp     eax, 0Dh
                 jl      short loc_4116D0
 
-loc_4116E5:                             ; CODE XREF: sub_411690+4A↑j
+loc_4116E5:                             ; CODE XREF: QGHelp_OnRowClick+4A↑j
                 mov     edx, dword_566368[eax*4]
                 lea     ecx, ds:566368h[eax*4]
                 cmp     edx, 0FFFFFFFFh
                 jnz     short loc_411704
 
-loc_4116F8:                             ; CODE XREF: sub_411690+72↓j
+loc_4116F8:                             ; CODE XREF: QGHelp_OnRowClick+72↓j
                 mov     edx, [ecx-4]
                 sub     ecx, 4
                 dec     eax
                 cmp     edx, 0FFFFFFFFh
                 jz      short loc_4116F8
 
-loc_411704:                             ; CODE XREF: sub_411690+66↑j
+loc_411704:                             ; CODE XREF: QGHelp_OnRowClick+66↑j
                 mov     eax, dword_566368[eax*4]
                 xor     edx, edx
                 lea     edi, [eax+eax*4]
@@ -24841,7 +24843,7 @@ loc_411704:                             ; CODE XREF: sub_411690+66↑j
                 jz      short loc_41175D
                 lea     eax, byte_564414[eax]
 
-loc_411735:                             ; CODE XREF: sub_411690+CB↓j
+loc_411735:                             ; CODE XREF: QGHelp_OnRowClick+CB↓j
                 mov     ecx, [eax-4]
                 mov     esi, dword_564410[edi]
                 cmp     ecx, esi
@@ -24855,23 +24857,23 @@ loc_411735:                             ; CODE XREF: sub_411690+CB↓j
                 jmp     short loc_411753
 ; ---------------------------------------------------------------------------
 
-loc_411750:                             ; CODE XREF: sub_411690+B4↑j
+loc_411750:                             ; CODE XREF: QGHelp_OnRowClick+B4↑j
                 mov     byte ptr [eax], 0
 
-loc_411753:                             ; CODE XREF: sub_411690+B9↑j
-                                        ; sub_411690+BE↑j
+loc_411753:                             ; CODE XREF: QGHelp_OnRowClick+B9↑j
+                                        ; QGHelp_OnRowClick+BE↑j
                 mov     ecx, [eax+18h]
                 add     eax, 14h
                 test    ecx, ecx
                 jnz     short loc_411735
 
-loc_41175D:                             ; CODE XREF: sub_411690+9D↑j
-                                        ; sub_411690+B0↑j
+loc_41175D:                             ; CODE XREF: QGHelp_OnRowClick+9D↑j
+                                        ; QGHelp_OnRowClick+B0↑j
                 push    0FFFFFFFFh
                 mov     dword_566360, 0FFFFFFFFh
                 call    sub_411BC0
                 add     esp, 4
-                call    sub_411790
+                call    QGHelp_Draw
                 mov     ecx, [esp+14h+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -24879,15 +24881,16 @@ loc_41175D:                             ; CODE XREF: sub_411690+9D↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 411690
-sub_411690      endp
+QGHelp_OnRowClick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; thirteen rows from the topic scrolled to
 
-sub_411790      proc near               ; CODE XREF: sub_411690+E1↑p
+QGHelp_Draw     proc near               ; CODE XREF: QGHelp_OnRowClick+E1↑p
                                         ; sub_412480+158↓p ...
 
 var_25          = byte ptr -25h
@@ -24922,7 +24925,7 @@ var_4           = dword ptr -4
                 xor     esi, esi
                 mov     edi, offset dword_566368
 
-loc_4117D3:                             ; CODE XREF: sub_411790+E4↓j
+loc_4117D3:                             ; CODE XREF: QGHelp_Draw+E4↓j
                 mov     eax, dword_5643EC
                 mov     edx, offset dword_5630F8
                 add     eax, esi
@@ -24934,7 +24937,7 @@ loc_4117D3:                             ; CODE XREF: sub_411790+E4↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_4117F6:                             ; CODE XREF: sub_411790+70↓j
+loc_4117F6:                             ; CODE XREF: QGHelp_Draw+70↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -24952,7 +24955,7 @@ loc_4117F6:                             ; CODE XREF: sub_411790+70↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_411827:                             ; CODE XREF: sub_411790+A1↓j
+loc_411827:                             ; CODE XREF: QGHelp_Draw+A1↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -24970,7 +24973,7 @@ loc_411827:                             ; CODE XREF: sub_411790+A1↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_411858:                             ; CODE XREF: sub_411790+D2↓j
+loc_411858:                             ; CODE XREF: QGHelp_Draw+D2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -24989,7 +24992,7 @@ loc_411858:                             ; CODE XREF: sub_411790+D2↓j
                 lea     edx, [eax+eax*4]
                 lea     ebx, ds:564418h[edx*4]
 
-loc_411894:                             ; CODE XREF: sub_411790+3AF↓j
+loc_411894:                             ; CODE XREF: QGHelp_Draw+3AF↓j
                 mov     eax, [ebx]
                 lea     edx, [ebx-8]
                 test    eax, eax
@@ -25042,7 +25045,7 @@ loc_411894:                             ; CODE XREF: sub_411790+3AF↓j
                 sub     edi, ecx
                 lea     edx, [ecx-1]
 
-loc_411944:                             ; CODE XREF: sub_411790+1BE↓j
+loc_411944:                             ; CODE XREF: QGHelp_Draw+1BE↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [edi+edx]
@@ -25055,7 +25058,7 @@ loc_411944:                             ; CODE XREF: sub_411790+1BE↓j
                 jnz     short loc_411960
                 mov     edi, offset dword_5630F8
 
-loc_411960:                             ; CODE XREF: sub_411790+1C9↑j
+loc_411960:                             ; CODE XREF: QGHelp_Draw+1C9↑j
                 mov     ecx, dword_5643E8
                 add     ecx, esi
                 lea     edx, [ecx+ecx*2]
@@ -25066,7 +25069,7 @@ loc_411960:                             ; CODE XREF: sub_411790+1C9↑j
                 sub     edi, ecx
                 lea     edx, [ecx-1]
 
-loc_41197F:                             ; CODE XREF: sub_411790+1F9↓j
+loc_41197F:                             ; CODE XREF: QGHelp_Draw+1F9↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [edi+edx]
@@ -25078,7 +25081,7 @@ loc_41197F:                             ; CODE XREF: sub_411790+1F9↓j
                 jnz     short loc_411997
                 mov     edi, offset dword_5630F8
 
-loc_411997:                             ; CODE XREF: sub_411790+200↑j
+loc_411997:                             ; CODE XREF: QGHelp_Draw+200↑j
                 mov     ecx, dword_56440C
                 add     ecx, esi
                 lea     edx, [ecx+ecx*2]
@@ -25089,7 +25092,7 @@ loc_411997:                             ; CODE XREF: sub_411790+200↑j
                 sub     edi, ecx
                 lea     edx, [ecx-1]
 
-loc_4119B6:                             ; CODE XREF: sub_411790+230↓j
+loc_4119B6:                             ; CODE XREF: QGHelp_Draw+230↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [edi+edx]
@@ -25099,7 +25102,7 @@ loc_4119B6:                             ; CODE XREF: sub_411790+230↓j
                 jmp     loc_411A93
 ; ---------------------------------------------------------------------------
 
-loc_4119C7:                             ; CODE XREF: sub_411790+18C↑j
+loc_4119C7:                             ; CODE XREF: QGHelp_Draw+18C↑j
                 mov     ecx, dword_563FD0
                 mov     edx, [ebx]
                 push    offset byte_563FD8
@@ -25119,7 +25122,7 @@ loc_4119C7:                             ; CODE XREF: sub_411790+18C↑j
                 or      al, cl
                 mov     [esp+38h+var_25], al
 
-loc_411A04:                             ; CODE XREF: sub_411790+2D0↓j
+loc_411A04:                             ; CODE XREF: QGHelp_Draw+2D0↓j
                 mov     ecx, dword_563FD0
                 push    offset byte_563FD8
                 mov     edx, [ecx]
@@ -25129,7 +25132,7 @@ loc_411A04:                             ; CODE XREF: sub_411790+2D0↓j
                 cmp     cl, 20h ; ' '
                 jz      short loc_411A34
 
-loc_411A23:                             ; CODE XREF: sub_411790+29D↓j
+loc_411A23:                             ; CODE XREF: QGHelp_Draw+29D↓j
                 mov     cl, byte_563FD7[eax]
                 dec     eax
                 cmp     cl, 20h ; ' '
@@ -25137,14 +25140,14 @@ loc_411A23:                             ; CODE XREF: sub_411790+29D↓j
                 cmp     cl, 20h ; ' '
                 jnz     short loc_411A40
 
-loc_411A34:                             ; CODE XREF: sub_411790+291↑j
-                                        ; sub_411790+2AE↓j
+loc_411A34:                             ; CODE XREF: QGHelp_Draw+291↑j
+                                        ; QGHelp_Draw+2AE↓j
                 mov     cl, byte_563FD7[eax]
                 dec     eax
                 cmp     cl, 20h ; ' '
                 jz      short loc_411A34
 
-loc_411A40:                             ; CODE XREF: sub_411790+2A2↑j
+loc_411A40:                             ; CODE XREF: QGHelp_Draw+2A2↑j
                 mov     ecx, g_fontMgr
                 push    2
                 push    edi
@@ -25165,7 +25168,7 @@ loc_411A40:                             ; CODE XREF: sub_411790+2A2↑j
                 sub     edi, ecx
                 lea     edx, [ecx-1]
 
-loc_411A87:                             ; CODE XREF: sub_411790+301↓j
+loc_411A87:                             ; CODE XREF: QGHelp_Draw+301↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [edi+edx]
@@ -25173,7 +25176,7 @@ loc_411A87:                             ; CODE XREF: sub_411790+301↓j
                 mov     [edx], cl
                 jnz     short loc_411A87
 
-loc_411A93:                             ; CODE XREF: sub_411790+232↑j
+loc_411A93:                             ; CODE XREF: QGHelp_Draw+232↑j
                 add     esi, eax
                 cmp     esi, 0Dh
                 jge     loc_411B30
@@ -25188,7 +25191,7 @@ loc_411A93:                             ; CODE XREF: sub_411790+232↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_411AC1:                             ; CODE XREF: sub_411790+33B↓j
+loc_411AC1:                             ; CODE XREF: QGHelp_Draw+33B↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -25206,7 +25209,7 @@ loc_411AC1:                             ; CODE XREF: sub_411790+33B↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_411AF2:                             ; CODE XREF: sub_411790+36C↓j
+loc_411AF2:                             ; CODE XREF: QGHelp_Draw+36C↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -25224,7 +25227,7 @@ loc_411AF2:                             ; CODE XREF: sub_411790+36C↓j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_411B23:                             ; CODE XREF: sub_411790+39D↓j
+loc_411B23:                             ; CODE XREF: QGHelp_Draw+39D↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -25233,8 +25236,8 @@ loc_411B23:                             ; CODE XREF: sub_411790+39D↓j
                 jnz     short loc_411B23
                 inc     esi
 
-loc_411B30:                             ; CODE XREF: sub_411790+11A↑j
-                                        ; sub_411790+308↑j
+loc_411B30:                             ; CODE XREF: QGHelp_Draw+11A↑j
+                                        ; QGHelp_Draw+308↑j
                 mov     edx, [esp+38h+var_24]
                 add     ebx, 14h
                 inc     edx
@@ -25243,7 +25246,7 @@ loc_411B30:                             ; CODE XREF: sub_411790+11A↑j
                 jl      loc_411894
                 mov     edx, [esp+38h+var_20]
 
-loc_411B49:                             ; CODE XREF: sub_411790+10F↑j
+loc_411B49:                             ; CODE XREF: QGHelp_Draw+10F↑j
                 mov     eax, dword_5643FC
                 mov     esi, 1
                 cmp     eax, esi
@@ -25255,11 +25258,11 @@ loc_411B49:                             ; CODE XREF: sub_411790+10F↑j
                 jmp     short loc_411B64
 ; ---------------------------------------------------------------------------
 
-loc_411B62:                             ; CODE XREF: sub_411790+3C5↑j
-                                        ; sub_411790+3CC↑j
+loc_411B62:                             ; CODE XREF: QGHelp_Draw+3C5↑j
+                                        ; QGHelp_Draw+3CC↑j
                 mov     eax, esi
 
-loc_411B64:                             ; CODE XREF: sub_411790+3D0↑j
+loc_411B64:                             ; CODE XREF: QGHelp_Draw+3D0↑j
                 mov     cl, [esp+38h+var_25]
                 or      cl, al
                 mov     eax, dword_564408
@@ -25272,14 +25275,14 @@ loc_411B64:                             ; CODE XREF: sub_411790+3D0↑j
                 jmp     short loc_411B9B
 ; ---------------------------------------------------------------------------
 
-loc_411B85:                             ; CODE XREF: sub_411790+3DF↑j
+loc_411B85:                             ; CODE XREF: QGHelp_Draw+3DF↑j
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
                 sub     ecx, eax
                 mov     edx, dword_55210C[ecx*4]
                 mov     dword ptr [edx+18h], 0
 
-loc_411B9B:                             ; CODE XREF: sub_411790+3F3↑j
+loc_411B9B:                             ; CODE XREF: QGHelp_Draw+3F3↑j
                 mov     ecx, dword_5663C4
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
@@ -25288,13 +25291,13 @@ loc_411B9B:                             ; CODE XREF: sub_411790+3F3↑j
                 pop     esi
                 pop     edi
 
-loc_411BAA:                             ; CODE XREF: sub_411790+2D↑j
+loc_411BAA:                             ; CODE XREF: QGHelp_Draw+2D↑j
                 mov     ecx, [esp+28h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 28h
                 retn
 ; } // starts at 411790
-sub_411790      endp
+QGHelp_Draw     endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -25302,7 +25305,7 @@ sub_411790      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_411BC0      proc near               ; CODE XREF: sub_411690+D9↑p
+sub_411BC0      proc near               ; CODE XREF: QGHelp_OnRowClick+D9↑p
                                         ; sub_412480+150↓p ...
 
 arg_0           = dword ptr  4
@@ -25375,8 +25378,9 @@ sub_411BC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; lays out the rows and reads the outline: lines of trees 162, 163, 257, 285 and those each names
 
-sub_411C50      proc near               ; CODE XREF: sub_412960+70↓p
+QGHelp_Build    proc near               ; CODE XREF: QGGame_OpenHelp+70↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -25419,10 +25423,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_411CBC
 ; ---------------------------------------------------------------------------
 
-loc_411CBA:                             ; CODE XREF: sub_411C50+5A↑j
+loc_411CBA:                             ; CODE XREF: QGHelp_Build+5A↑j
                 xor     eax, eax
 
-loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
+loc_411CBC:                             ; CODE XREF: QGHelp_Build+68↑j
                 mov     edx, [eax]
                 push    1
                 push    0F9h
@@ -25462,7 +25466,7 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 mov     edi, 207h
                 mov     ebx, 164h
 
-loc_411D69:                             ; CODE XREF: sub_411C50+296↓j
+loc_411D69:                             ; CODE XREF: QGHelp_Build+296↓j
                 lea     esi, [edx+ebp]
                 lea     ecx, [esi+esi*2]
                 shl     ecx, 3
@@ -25481,7 +25485,7 @@ loc_411D69:                             ; CODE XREF: sub_411C50+296↓j
                 jmp     short loc_411DC5
 ; ---------------------------------------------------------------------------
 
-loc_411DA9:                             ; CODE XREF: sub_411C50+139↑j
+loc_411DA9:                             ; CODE XREF: QGHelp_Build+139↑j
                 mov     dword_552104[ecx], eax
                 mov     esi, dword_5520EC[ecx]
                 add     esi, eax
@@ -25489,7 +25493,7 @@ loc_411DA9:                             ; CODE XREF: sub_411C50+139↑j
                 mov     esi, dword_5520F4[ecx]
                 add     esi, eax
 
-loc_411DC5:                             ; CODE XREF: sub_411C50+157↑j
+loc_411DC5:                             ; CODE XREF: QGHelp_Build+157↑j
                 mov     dword_552150[ecx], esi
                 mov     ecx, dword_5643EC
                 lea     esi, [edx+ecx]
@@ -25510,13 +25514,13 @@ loc_411DC5:                             ; CODE XREF: sub_411C50+157↑j
                 jmp     short loc_411E28
 ; ---------------------------------------------------------------------------
 
-loc_411E14:                             ; CODE XREF: sub_411C50+1A7↑j
+loc_411E14:                             ; CODE XREF: QGHelp_Build+1A7↑j
                 mov     dword_552104[ecx], eax
                 mov     esi, dword_5520EC[ecx]
                 add     esi, eax
                 mov     dword_552148[ecx], esi
 
-loc_411E28:                             ; CODE XREF: sub_411C50+1C2↑j
+loc_411E28:                             ; CODE XREF: QGHelp_Build+1C2↑j
                 mov     ecx, dword_5643E8
                 lea     esi, [edx+ecx]
                 lea     ecx, [esi+esi*2]
@@ -25536,13 +25540,13 @@ loc_411E28:                             ; CODE XREF: sub_411C50+1C2↑j
                 jmp     short loc_411E85
 ; ---------------------------------------------------------------------------
 
-loc_411E71:                             ; CODE XREF: sub_411C50+204↑j
+loc_411E71:                             ; CODE XREF: QGHelp_Build+204↑j
                 mov     dword_552104[ecx], eax
                 mov     esi, dword_5520EC[ecx]
                 add     esi, eax
                 mov     dword_552148[ecx], esi
 
-loc_411E85:                             ; CODE XREF: sub_411C50+21F↑j
+loc_411E85:                             ; CODE XREF: QGHelp_Build+21F↑j
                 mov     ecx, dword_56440C
                 lea     esi, [edx+ecx]
                 lea     ecx, [esi+esi*2]
@@ -25562,13 +25566,13 @@ loc_411E85:                             ; CODE XREF: sub_411C50+21F↑j
                 jmp     short loc_411EE2
 ; ---------------------------------------------------------------------------
 
-loc_411ECE:                             ; CODE XREF: sub_411C50+261↑j
+loc_411ECE:                             ; CODE XREF: QGHelp_Build+261↑j
                 mov     dword_552104[ecx], eax
                 mov     esi, dword_5520EC[ecx]
                 add     esi, eax
                 mov     dword_552148[ecx], esi
 
-loc_411EE2:                             ; CODE XREF: sub_411C50+27C↑j
+loc_411EE2:                             ; CODE XREF: QGHelp_Build+27C↑j
                 inc     edx
                 cmp     edx, 0Dh
                 jl      loc_411D69
@@ -25581,7 +25585,7 @@ loc_411EE2:                             ; CODE XREF: sub_411C50+27C↑j
                 jmp     ds:jpt_411F07[ebx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_411F0E:                             ; CODE XREF: sub_411C50+2B7↑j
+loc_411F0E:                             ; CODE XREF: QGHelp_Build+2B7↑j
                                         ; DATA XREF: .text:jpt_411F07↓o
                 push    14h             ; jumptable 00411F07 case 0
                 push    offset g_heap_QGMessageTree
@@ -25597,10 +25601,10 @@ loc_411F0E:                             ; CODE XREF: sub_411C50+2B7↑j
                 jmp     short loc_411F3E
 ; ---------------------------------------------------------------------------
 
-loc_411F3C:                             ; CODE XREF: sub_411C50+2DC↑j
+loc_411F3C:                             ; CODE XREF: QGHelp_Build+2DC↑j
                 xor     eax, eax
 
-loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
+loc_411F3E:                             ; CODE XREF: QGHelp_Build+2EA↑j
                 mov     ecx, dword_5663B4
                 push    1
                 push    80h
@@ -25614,7 +25618,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    edx
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B8
                 add     esp, 10h
                 push    1
@@ -25627,7 +25631,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    eax
                 push    0A3h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B4
                 add     esp, 10h
                 push    1
@@ -25640,7 +25644,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    ecx
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B4
                 add     esp, 10h
                 push    1
@@ -25653,7 +25657,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    edx
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B4
                 add     esp, 10h
                 push    1
@@ -25666,7 +25670,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    eax
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B4
                 add     esp, 10h
                 push    1
@@ -25679,7 +25683,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    ecx
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 add     esp, 10h
                 push    1
                 mov     ecx, dword_5663B4
@@ -25692,7 +25696,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    edx
                 push    0A2h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B8
                 mov     esi, dword_5663AC
                 add     esp, 10h
@@ -25706,7 +25710,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    eax
                 push    0A3h
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 mov     ecx, dword_5663B8
                 add     esp, 10h
                 push    1
@@ -25718,7 +25722,7 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    eax
                 push    ecx
                 push    esi
-                call    sub_4123C0
+                call    QGHelp_AddSecondColumn
                 mov     ecx, dword_5663B8
                 add     esp, 0Ch
                 push    1
@@ -25730,12 +25734,12 @@ loc_411F3E:                             ; CODE XREF: sub_411C50+2EA↑j
                 push    eax
                 push    edx
                 push    esi
-                call    sub_412420
+                call    QGHelp_AddThirdColumn
                 add     esp, 0Ch
                 jmp     def_411F07      ; jumptable 00411F07 default case
 ; ---------------------------------------------------------------------------
 
-loc_4120F2:                             ; CODE XREF: sub_411C50+2B7↑j
+loc_4120F2:                             ; CODE XREF: QGHelp_Build+2B7↑j
                                         ; DATA XREF: .text:jpt_411F07↓o
                 push    14h             ; jumptable 00411F07 case 1
                 push    offset g_heap_QGMessageTree
@@ -25751,10 +25755,10 @@ loc_4120F2:                             ; CODE XREF: sub_411C50+2B7↑j
                 jmp     short loc_412122
 ; ---------------------------------------------------------------------------
 
-loc_412120:                             ; CODE XREF: sub_411C50+4C0↑j
+loc_412120:                             ; CODE XREF: QGHelp_Build+4C0↑j
                 xor     eax, eax
 
-loc_412122:                             ; CODE XREF: sub_411C50+4CE↑j
+loc_412122:                             ; CODE XREF: QGHelp_Build+4CE↑j
                 push    1
                 push    58h ; 'X'
                 push    8
@@ -25770,7 +25774,7 @@ loc_412122:                             ; CODE XREF: sub_411C50+4CE↑j
                 jmp     loc_412260
 ; ---------------------------------------------------------------------------
 
-loc_41214F:                             ; CODE XREF: sub_411C50+2B7↑j
+loc_41214F:                             ; CODE XREF: QGHelp_Build+2B7↑j
                                         ; DATA XREF: .text:jpt_411F07↓o
                 push    14h             ; jumptable 00411F07 case 2
                 push    offset g_heap_QGMessageTree
@@ -25786,10 +25790,10 @@ loc_41214F:                             ; CODE XREF: sub_411C50+2B7↑j
                 jmp     short loc_41217F
 ; ---------------------------------------------------------------------------
 
-loc_41217D:                             ; CODE XREF: sub_411C50+51D↑j
+loc_41217D:                             ; CODE XREF: QGHelp_Build+51D↑j
                 xor     eax, eax
 
-loc_41217F:                             ; CODE XREF: sub_411C50+52B↑j
+loc_41217F:                             ; CODE XREF: QGHelp_Build+52B↑j
                 push    1
                 push    41h ; 'A'
                 push    8
@@ -25805,7 +25809,7 @@ loc_41217F:                             ; CODE XREF: sub_411C50+52B↑j
                 jmp     loc_412260
 ; ---------------------------------------------------------------------------
 
-loc_4121AD:                             ; CODE XREF: sub_411C50+2B7↑j
+loc_4121AD:                             ; CODE XREF: QGHelp_Build+2B7↑j
                                         ; DATA XREF: .text:jpt_411F07↓o
                 push    14h             ; jumptable 00411F07 case 3
                 push    offset g_heap_QGMessageTree
@@ -25821,10 +25825,10 @@ loc_4121AD:                             ; CODE XREF: sub_411C50+2B7↑j
                 jmp     short loc_4121DD
 ; ---------------------------------------------------------------------------
 
-loc_4121DB:                             ; CODE XREF: sub_411C50+57B↑j
+loc_4121DB:                             ; CODE XREF: QGHelp_Build+57B↑j
                 xor     eax, eax
 
-loc_4121DD:                             ; CODE XREF: sub_411C50+589↑j
+loc_4121DD:                             ; CODE XREF: QGHelp_Build+589↑j
                 push    1
                 push    35h ; '5'
                 push    8
@@ -25840,7 +25844,7 @@ loc_4121DD:                             ; CODE XREF: sub_411C50+589↑j
                 jmp     short loc_412260
 ; ---------------------------------------------------------------------------
 
-loc_412208:                             ; CODE XREF: sub_411C50+2B7↑j
+loc_412208:                             ; CODE XREF: QGHelp_Build+2B7↑j
                                         ; DATA XREF: .text:jpt_411F07↓o
                 push    14h             ; jumptable 00411F07 case 4
                 push    offset g_heap_QGMessageTree
@@ -25856,10 +25860,10 @@ loc_412208:                             ; CODE XREF: sub_411C50+2B7↑j
                 jmp     short loc_412238
 ; ---------------------------------------------------------------------------
 
-loc_412236:                             ; CODE XREF: sub_411C50+5D6↑j
+loc_412236:                             ; CODE XREF: QGHelp_Build+5D6↑j
                 xor     eax, eax
 
-loc_412238:                             ; CODE XREF: sub_411C50+5E4↑j
+loc_412238:                             ; CODE XREF: QGHelp_Build+5E4↑j
                 push    1
                 push    34h ; '4'
                 push    8
@@ -25873,14 +25877,14 @@ loc_412238:                             ; CODE XREF: sub_411C50+5E4↑j
                 push    eax
                 push    11Dh
 
-loc_412260:                             ; CODE XREF: sub_411C50+4FA↑j
-                                        ; sub_411C50+558↑j ...
+loc_412260:                             ; CODE XREF: QGHelp_Build+4FA↑j
+                                        ; QGHelp_Build+558↑j ...
                 push    edi
-                call    sub_412300
+                call    QGHelp_AddTopic
                 add     esp, 10h
 
-def_411F07:                             ; CODE XREF: sub_411C50+2B1↑j
-                                        ; sub_411C50+49D↑j
+def_411F07:                             ; CODE XREF: QGHelp_Build+2B1↑j
+                                        ; QGHelp_Build+49D↑j
                 mov     ecx, dword_5663AC ; jumptable 00411F07 default case
                 lea     eax, [ecx+ecx*4]
                 shl     eax, 2
@@ -25896,14 +25900,14 @@ def_411F07:                             ; CODE XREF: sub_411C50+2B1↑j
                 mov     eax, offset byte_564414
                 inc     ecx
 
-loc_4122A2:                             ; CODE XREF: sub_411C50+659↓j
+loc_4122A2:                             ; CODE XREF: QGHelp_Build+659↓j
                 mov     byte ptr [eax], 1
                 add     eax, 14h
                 dec     ecx
                 jnz     short loc_4122A2
 
-loc_4122AB:                             ; CODE XREF: sub_411C50+646↑j
-                                        ; sub_411C50+64A↑j
+loc_4122AB:                             ; CODE XREF: QGHelp_Build+646↑j
+                                        ; QGHelp_Build+64A↑j
                 mov     eax, dword_5663A4
                 xor     ecx, ecx
                 cmp     ebx, edi
@@ -25923,11 +25927,11 @@ loc_4122AB:                             ; CODE XREF: sub_411C50+646↑j
                 add     esp, 10h
                 retn
 ; } // starts at 411C50
-sub_411C50      endp
+QGHelp_Build    endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_411F07      dd offset loc_411F0E    ; DATA XREF: sub_411C50+2B7↑r
+jpt_411F07      dd offset loc_411F0E    ; DATA XREF: QGHelp_Build+2B7↑r
                 dd offset loc_4120F2    ; jump table for switch statement
                 dd offset loc_41214F
                 dd offset loc_4121AD
@@ -25935,9 +25939,10 @@ jpt_411F07      dd offset loc_411F0E    ; DATA XREF: sub_411C50+2B7↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; (depth, tree number, tree, line): a line and, walking the names it lists, all under it; open from the start if in g_helpContents
 
-sub_412300      proc near               ; CODE XREF: sub_411C50+31F↑p
-                                        ; sub_411C50+347↑p ...
+QGHelp_AddTopic proc near               ; CODE XREF: QGHelp_Build+31F↑p
+                                        ; QGHelp_Build+347↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -25956,20 +25961,20 @@ arg_C           = dword ptr  10h
                 mov     edi, [esp+10h+arg_C]
                 shl     ecx, 2
                 mov     dword_564410[ecx], eax
-                mov     eax, dword_5537A0
+                mov     eax, g_helpContents
                 cmp     eax, ebp
                 mov     byte_564414[ecx], 0
                 jz      short loc_412359
-                mov     edx, offset dword_5537A0
+                mov     edx, offset g_helpContents
 
-loc_412339:                             ; CODE XREF: sub_412300+4E↓j
+loc_412339:                             ; CODE XREF: QGHelp_AddTopic+4E↓j
                 cmp     ebx, eax
                 jnz     short loc_412346
                 movsx   eax, word ptr [edi+4]
                 cmp     eax, [edx+4]
                 jz      short loc_412352
 
-loc_412346:                             ; CODE XREF: sub_412300+3B↑j
+loc_412346:                             ; CODE XREF: QGHelp_AddTopic+3B↑j
                 mov     eax, [edx+8]
                 add     edx, 8
                 cmp     eax, ebp
@@ -25977,11 +25982,11 @@ loc_412346:                             ; CODE XREF: sub_412300+3B↑j
                 jmp     short loc_412359
 ; ---------------------------------------------------------------------------
 
-loc_412352:                             ; CODE XREF: sub_412300+44↑j
+loc_412352:                             ; CODE XREF: QGHelp_AddTopic+44↑j
                 mov     byte_564414[ecx], 1
 
-loc_412359:                             ; CODE XREF: sub_412300+32↑j
-                                        ; sub_412300+50↑j
+loc_412359:                             ; CODE XREF: QGHelp_AddTopic+32↑j
+                                        ; QGHelp_AddTopic+50↑j
                 mov     edx, [edi+2D8h]
                 inc     esi
                 mov     dword_564418[ecx], edx
@@ -26001,12 +26006,12 @@ loc_412359:                             ; CODE XREF: sub_412300+32↑j
                 mov     ecx, [esp+10h+arg_0]
                 lea     ebp, [ecx+1]
 
-loc_41239A:                             ; CODE XREF: sub_412300+B8↓j
+loc_41239A:                             ; CODE XREF: QGHelp_AddTopic+B8↓j
                 push    eax
                 push    esi
                 push    ebx
                 push    ebp
-                call    sub_412300
+                call    QGHelp_AddTopic
                 add     esp, 10h
                 mov     ecx, esi
                 push    edi
@@ -26017,22 +26022,23 @@ loc_41239A:                             ; CODE XREF: sub_412300+B8↓j
                 test    eax, eax
                 jnz     short loc_41239A
 
-loc_4123BA:                             ; CODE XREF: sub_412300+91↑j
+loc_4123BA:                             ; CODE XREF: QGHelp_AddTopic+91↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_412300      endp
+QGHelp_AddTopic endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the key table: the same walk over another line
 
-sub_4123C0      proc near               ; CODE XREF: sub_411C50+471↑p
-                                        ; sub_4123C0+3A↓p
+QGHelp_AddSecondColumn proc near        ; CODE XREF: QGHelp_Build+471↑p
+                                        ; QGHelp_AddSecondColumn+3A↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -26057,12 +26063,12 @@ arg_8           = dword ptr  0Ch
                 test    eax, eax
                 jz      short loc_412416
 
-loc_4123F6:                             ; CODE XREF: sub_4123C0+54↓j
+loc_4123F6:                             ; CODE XREF: QGHelp_AddSecondColumn+54↓j
                 inc     edi
                 push    eax
                 push    esi
                 push    edi
-                call    sub_4123C0
+                call    QGHelp_AddSecondColumn
                 add     esp, 0Ch
                 mov     ecx, esi
                 push    ebx
@@ -26073,21 +26079,22 @@ loc_4123F6:                             ; CODE XREF: sub_4123C0+54↓j
                 test    eax, eax
                 jnz     short loc_4123F6
 
-loc_412416:                             ; CODE XREF: sub_4123C0+34↑j
+loc_412416:                             ; CODE XREF: QGHelp_AddSecondColumn+34↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_4123C0      endp
+QGHelp_AddSecondColumn endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_412420      proc near               ; CODE XREF: sub_411C50+495↑p
-                                        ; sub_412420+3A↓p
+QGHelp_AddThirdColumn proc near         ; CODE XREF: QGHelp_Build+495↑p
+                                        ; QGHelp_AddThirdColumn+3A↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -26112,12 +26119,12 @@ arg_8           = dword ptr  0Ch
                 test    eax, eax
                 jz      short loc_412476
 
-loc_412456:                             ; CODE XREF: sub_412420+54↓j
+loc_412456:                             ; CODE XREF: QGHelp_AddThirdColumn+54↓j
                 inc     edi
                 push    eax
                 push    esi
                 push    edi
-                call    sub_412420
+                call    QGHelp_AddThirdColumn
                 add     esp, 0Ch
                 mov     ecx, esi
                 push    ebx
@@ -26128,12 +26135,12 @@ loc_412456:                             ; CODE XREF: sub_412420+54↓j
                 test    eax, eax
                 jnz     short loc_412456
 
-loc_412476:                             ; CODE XREF: sub_412420+34↑j
+loc_412476:                             ; CODE XREF: QGHelp_AddThirdColumn+34↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_412420      endp
+QGHelp_AddThirdColumn endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -26141,7 +26148,7 @@ sub_412420      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_412480      proc near               ; CODE XREF: sub_412960+92↓p
+sub_412480      proc near               ; CODE XREF: QGGame_OpenHelp+92↓p
 
 arg_0           = dword ptr  4
 
@@ -26280,7 +26287,7 @@ def_4124C5:                             ; CODE XREF: sub_412480+3F↑j
                 mov     dword ptr [eax+4Ch], offset sub_412610
                 call    sub_411BC0
                 add     esp, 4
-                call    sub_411790
+                call    QGHelp_Draw
                 mov     ecx, dword_563FD0
                 mov     eax, dword_5663C4
                 push    eax
@@ -26310,7 +26317,7 @@ arg_0           = dword ptr  4
                 push    ecx
                 call    sub_411BC0
                 add     esp, 4
-                jmp     sub_411790
+                jmp     QGHelp_Draw
 sub_412610      endp
 
 ; ---------------------------------------------------------------------------
@@ -26318,8 +26325,9 @@ sub_412610      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_412630      proc near               ; CODE XREF: sub_411270+2D↑p
+QGHelp_OnButton proc near               ; CODE XREF: sub_411270+2D↑p
                                         ; sub_411310+67↑p ...
 
 arg_0           = dword ptr  4
@@ -26339,14 +26347,14 @@ arg_0           = dword ptr  4
                 push    eax
                 call    sub_411BC0
                 add     esp, 4
-                call    sub_411790
+                call    QGHelp_Draw
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_412664:                             ; CODE XREF: sub_412630+E↑j
+loc_412664:                             ; CODE XREF: QGHelp_OnButton+E↑j
                 cmp     ecx, dword_5663A4
                 jnz     loc_4127E5
                 mov     al, byte_5643D8
@@ -26385,7 +26393,7 @@ loc_412664:                             ; CODE XREF: sub_412630+E↑j
                 push    ebx
                 call    dword ptr [edx+20h]
 
-loc_4126F0:                             ; CODE XREF: sub_412630+B8↑j
+loc_4126F0:                             ; CODE XREF: QGHelp_OnButton+B8↑j
                 mov     [esi], ebx
                 mov     eax, dword_5643F8
                 mov     byte_5643D8, bl
@@ -26397,7 +26405,7 @@ loc_4126F0:                             ; CODE XREF: sub_412630+B8↑j
                 mov     al, byte_5663C8
                 cmp     al, bl
                 jz      loc_4127D6
-                call    sub_412870
+                call    QGHelp_Search
                 mov     ecx, dword_5663C4
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
@@ -26407,7 +26415,7 @@ loc_4126F0:                             ; CODE XREF: sub_412630+B8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_412734:                             ; CODE XREF: sub_412630+51↑j
+loc_412734:                             ; CODE XREF: QGHelp_OnButton+51↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 push    offset byte_5663C8
@@ -26440,7 +26448,7 @@ loc_412734:                             ; CODE XREF: sub_412630+51↑j
                 push    ebx
                 call    dword ptr [eax+20h]
 
-loc_4127A9:                             ; CODE XREF: sub_412630+171↑j
+loc_4127A9:                             ; CODE XREF: QGHelp_OnButton+171↑j
                 cmp     edi, ebx
                 mov     [esi], edi
                 jz      short loc_4127B8
@@ -26449,7 +26457,7 @@ loc_4127A9:                             ; CODE XREF: sub_412630+171↑j
                 mov     ecx, edi
                 call    dword ptr [edx+20h]
 
-loc_4127B8:                             ; CODE XREF: sub_412630+17D↑j
+loc_4127B8:                             ; CODE XREF: QGHelp_OnButton+17D↑j
                 mov     eax, dword_5643F8
                 mov     byte_5643D8, 1
                 lea     ecx, [eax+eax*2]
@@ -26458,7 +26466,7 @@ loc_4127B8:                             ; CODE XREF: sub_412630+17D↑j
                 mov     edx, dword_55210C[ecx*4]
                 mov     [edx+18h], ebx
 
-loc_4127D6:                             ; CODE XREF: sub_412630+EA↑j
+loc_4127D6:                             ; CODE XREF: QGHelp_OnButton+EA↑j
                 mov     ecx, dword_5663C4
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
@@ -26468,7 +26476,7 @@ loc_4127D6:                             ; CODE XREF: sub_412630+EA↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4127E5:                             ; CODE XREF: sub_412630+3A↑j
+loc_4127E5:                             ; CODE XREF: QGHelp_OnButton+3A↑j
                 cmp     ecx, dword_566364
                 jnz     short loc_412865
                 mov     ecx, dword_5663B4
@@ -26481,7 +26489,7 @@ loc_4127E5:                             ; CODE XREF: sub_412630+3A↑j
                 call    dword ptr [edx]
                 mov     dword_5663B4, ebx
 
-loc_41280B:                             ; CODE XREF: sub_412630+1CD↑j
+loc_41280B:                             ; CODE XREF: QGHelp_OnButton+1CD↑j
                 mov     ecx, dword_5663B8
                 cmp     ecx, ebx
                 jz      short loc_412821
@@ -26490,7 +26498,7 @@ loc_41280B:                             ; CODE XREF: sub_412630+1CD↑j
                 call    dword ptr [eax]
                 mov     dword_5663B8, ebx
 
-loc_412821:                             ; CODE XREF: sub_412630+1E3↑j
+loc_412821:                             ; CODE XREF: QGHelp_OnButton+1E3↑j
                 mov     ecx, dword_5663BC
                 cmp     ecx, ebx
                 jz      short loc_412837
@@ -26499,7 +26507,7 @@ loc_412821:                             ; CODE XREF: sub_412630+1E3↑j
                 call    dword ptr [edx]
                 mov     dword_5663BC, ebx
 
-loc_412837:                             ; CODE XREF: sub_412630+1F9↑j
+loc_412837:                             ; CODE XREF: QGHelp_OnButton+1F9↑j
                 mov     ecx, dword_5663C0
                 cmp     ecx, ebx
                 jz      short loc_41284D
@@ -26508,27 +26516,28 @@ loc_412837:                             ; CODE XREF: sub_412630+1F9↑j
                 call    dword ptr [eax]
                 mov     dword_5663C0, ebx
 
-loc_41284D:                             ; CODE XREF: sub_412630+20F↑j
+loc_41284D:                             ; CODE XREF: QGHelp_OnButton+20F↑j
                 mov     ecx, dword_5663C4
                 push    ecx
                 mov     ecx, g_talkMgr
                 call    sub_473650
                 mov     dword_5663C4, ebx
 
-loc_412865:                             ; CODE XREF: sub_412630+1BB↑j
+loc_412865:                             ; CODE XREF: QGHelp_OnButton+1BB↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_412630      endp
+QGHelp_OnButton endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the next line holding the typed text, opening the outline down to it (case sensitive)
 
-sub_412870      proc near               ; CODE XREF: sub_412630+F0↑p
+QGHelp_Search   proc near               ; CODE XREF: QGHelp_OnButton+F0↑p
 
 var_4           = dword ptr -4
 
@@ -26550,7 +26559,7 @@ var_4           = dword ptr -4
                 lea     edx, [ebx+ebx*4]
                 lea     ebp, ds:564418h[edx*4]
 
-loc_4128AC:                             ; CODE XREF: sub_412870+9B↓j
+loc_4128AC:                             ; CODE XREF: QGHelp_Search+9B↓j
                 mov     ecx, dword_563FD0
                 mov     edx, [ebp+0]
                 push    edx
@@ -26561,7 +26570,7 @@ loc_4128AC:                             ; CODE XREF: sub_412870+9B↓j
                 sub     eax, ecx
                 js      short loc_412900
 
-loc_4128CB:                             ; CODE XREF: sub_412870+8E↓j
+loc_4128CB:                             ; CODE XREF: QGHelp_Search+8E↓j
                 mov     dl, byte_5663C8
                 mov     ecx, offset byte_5663C8
                 test    dl, dl
@@ -26571,7 +26580,7 @@ loc_4128CB:                             ; CODE XREF: sub_412870+8E↓j
                 sub     edx, ecx
                 add     esi, edx
 
-loc_4128E3:                             ; CODE XREF: sub_412870+84↓j
+loc_4128E3:                             ; CODE XREF: QGHelp_Search+84↓j
                 mov     dl, [ecx+esi]
                 test    dl, dl
                 jz      short loc_4128F6
@@ -26582,15 +26591,15 @@ loc_4128E3:                             ; CODE XREF: sub_412870+84↓j
                 test    dl, dl
                 jnz     short loc_4128E3
 
-loc_4128F6:                             ; CODE XREF: sub_412870+68↑j
-                                        ; sub_412870+78↑j ...
+loc_4128F6:                             ; CODE XREF: QGHelp_Search+68↑j
+                                        ; QGHelp_Search+78↑j ...
                 cmp     byte ptr [ecx], 0
                 jz      short loc_41290F
                 inc     edi
                 cmp     edi, eax
                 jle     short loc_4128CB
 
-loc_412900:                             ; CODE XREF: sub_412870+59↑j
+loc_412900:                             ; CODE XREF: QGHelp_Search+59↑j
                 mov     eax, dword_5663AC
                 inc     ebx
                 add     ebp, 14h
@@ -26599,7 +26608,7 @@ loc_412900:                             ; CODE XREF: sub_412870+59↑j
                 jmp     short loc_412943
 ; ---------------------------------------------------------------------------
 
-loc_41290F:                             ; CODE XREF: sub_412870+89↑j
+loc_41290F:                             ; CODE XREF: QGHelp_Search+89↑j
                 mov     dword_5643FC, ebx
                 lea     eax, [ebx+ebx*4]
                 dec     ebx
@@ -26610,35 +26619,36 @@ loc_41290F:                             ; CODE XREF: sub_412870+89↑j
                 test    cl, cl
                 jnz     short loc_412943
 
-loc_412936:                             ; CODE XREF: sub_412870+D1↓j
+loc_412936:                             ; CODE XREF: QGHelp_Search+D1↓j
                 mov     byte ptr [eax], 1
                 mov     cl, [eax-14h]
                 sub     eax, 14h
                 test    cl, cl
                 jz      short loc_412936
 
-loc_412943:                             ; CODE XREF: sub_412870+2C↑j
-                                        ; sub_412870+9D↑j ...
+loc_412943:                             ; CODE XREF: QGHelp_Search+2C↑j
+                                        ; QGHelp_Search+9D↑j ...
                 push    0FFFFFFFFh
                 call    sub_411BC0
                 add     esp, 4
-                call    sub_411790
+                call    QGHelp_Draw
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 pop     ecx
                 retn
-sub_412870      endp
+QGHelp_Search   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x27C (which): 0 the manual, 1 to 3 the games of tree 257, 4 the Chief Thief contest
 
-sub_412960      proc near               ; CODE XREF: sub_41A090+81↓p
-                                        ; sub_46D510+122↓p ...
+QGGame_OpenHelp proc near               ; CODE XREF: sub_41A090+81↓p
+                                        ; QGControlPanel_OnButton+122↓p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -26673,18 +26683,18 @@ arg_0           = dword ptr  4
                 jmp     short loc_4129BE
 ; ---------------------------------------------------------------------------
 
-loc_4129BC:                             ; CODE XREF: sub_412960+51↑j
+loc_4129BC:                             ; CODE XREF: QGGame_OpenHelp+51↑j
                 xor     eax, eax
 
-loc_4129BE:                             ; CODE XREF: sub_412960+5A↑j
+loc_4129BE:                             ; CODE XREF: QGGame_OpenHelp+5A↑j
                 mov     esi, [esp+14h+arg_0]
                 mov     [esp+14h+var_4], 0FFFFFFFFh
                 push    esi
                 mov     dword_5663C4, eax
-                call    sub_411C50
+                call    QGHelp_Build
                 add     esp, 4
                 push    0
-                push    offset sub_412630
+                push    offset QGHelp_OnButton
                 push    offset dword_5520F8
                 push    offset dword_5663C4
                 call    sub_406FB0
@@ -26698,7 +26708,7 @@ loc_4129BE:                             ; CODE XREF: sub_412960+5A↑j
                 add     esp, 10h
                 retn
 ; } // starts at 412960
-sub_412960      endp
+QGGame_OpenHelp endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -37799,7 +37809,7 @@ loc_41A0E7:                             ; CODE XREF: sub_41A090+29↑j
                 push    eax
                 call    dword ptr [edx+138h]
                 push    1
-                call    sub_412960
+                call    QGGame_OpenHelp
                 add     esp, 4
                 pop     esi
                 retn
@@ -97903,7 +97913,7 @@ sub_43EFE0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_43F000      proc near               ; CODE XREF: sub_4114D0+125↑p
+sub_43F000      proc near               ; CODE XREF: QGHelp_OnHover+125↑p
                                         ; sub_415F30+358↑p ...
 
 var_8           = dword ptr -8
@@ -98047,7 +98057,7 @@ sub_43F000      endp
 
 ; (rect, colour): solid 1 px frame
 
-Screen_FrameColour proc near            ; CODE XREF: sub_4114D0+13A↑p
+Screen_FrameColour proc near            ; CODE XREF: QGHelp_OnHover+13A↑p
                                         ; QGMenuDlg_DrawTooltip+2B0↑p ...
 
 var_8           = dword ptr -8
@@ -159416,7 +159426,7 @@ sub_465D60      endp
 
 ; Attributes: fuzzy-sp
 
-sub_465DB0      proc near               ; CODE XREF: sub_46D510+FB↓p
+sub_465DB0      proc near               ; CODE XREF: QGControlPanel_OnButton+FB↓p
 
 var_AC          = dword ptr -0ACh
 var_A8          = dword ptr -0A8h
@@ -162904,7 +162914,7 @@ sub_467FF0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_468020      proc near               ; CODE XREF: sub_46D510+17C↓p
+sub_468020      proc near               ; CODE XREF: QGControlPanel_OnButton+17C↓p
 
 var_40          = dword ptr -40h
 var_3C          = dword ptr -3Ch
@@ -170221,7 +170231,7 @@ loc_46D35E:                             ; CODE XREF: sub_46C9C0+98C↑j
 loc_46D367:                             ; CODE XREF: sub_46C9C0+987↑j
                                         ; sub_46C9C0+99C↑j
                 mov     ecx, edi
-                call    sub_46D510
+                call    QGControlPanel_OnButton
 
 loc_46D36E:                             ; CODE XREF: sub_46C9C0+984↑j
                                         ; sub_46C9C0+999↑j ...
@@ -170355,7 +170365,7 @@ sub_46D440      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_46D460      proc near               ; DATA XREF: sub_46D510+21E↓o
+sub_46D460      proc near               ; DATA XREF: QGControlPanel_OnButton+21E↓o
 
 arg_0           = dword ptr  4
 
@@ -170434,8 +170444,9 @@ sub_46D460      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the control panel: its Manual button opens help screen 0
 
-sub_46D510      proc near               ; CODE XREF: sub_46C9C0+9A9↑p
+QGControlPanel_OnButton proc near       ; CODE XREF: sub_46C9C0+9A9↑p
                                         ; DATA XREF: .rdata:0050AC48↓o
 
 var_C           = dword ptr -0Ch
@@ -170475,10 +170486,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_46D56F
 ; ---------------------------------------------------------------------------
 
-loc_46D56D:                             ; CODE XREF: sub_46D510+52↑j
+loc_46D56D:                             ; CODE XREF: QGControlPanel_OnButton+52↑j
                 xor     eax, eax
 
-loc_46D56F:                             ; CODE XREF: sub_46D510+5B↑j
+loc_46D56F:                             ; CODE XREF: QGControlPanel_OnButton+5B↑j
                 push    ebp
                 push    offset sub_46D780
                 push    6
@@ -170488,7 +170499,7 @@ loc_46D56F:                             ; CODE XREF: sub_46D510+5B↑j
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D587:                             ; CODE XREF: sub_46D510+2F↑j
+loc_46D587:                             ; CODE XREF: QGControlPanel_OnButton+2F↑j
                 cmp     eax, [ebp+50h]
                 jnz     short loc_46D5D2
                 push    330h
@@ -170504,10 +170515,10 @@ loc_46D587:                             ; CODE XREF: sub_46D510+2F↑j
                 jmp     short loc_46D5BA
 ; ---------------------------------------------------------------------------
 
-loc_46D5B8:                             ; CODE XREF: sub_46D510+9D↑j
+loc_46D5B8:                             ; CODE XREF: QGControlPanel_OnButton+9D↑j
                 xor     eax, eax
 
-loc_46D5BA:                             ; CODE XREF: sub_46D510+A6↑j
+loc_46D5BA:                             ; CODE XREF: QGControlPanel_OnButton+A6↑j
                 push    ebp
                 push    offset sub_46D850
                 push    3
@@ -170517,14 +170528,14 @@ loc_46D5BA:                             ; CODE XREF: sub_46D510+A6↑j
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D5D2:                             ; CODE XREF: sub_46D510+7A↑j
+loc_46D5D2:                             ; CODE XREF: QGControlPanel_OnButton+7A↑j
                 cmp     eax, [ebp+58h]
                 jnz     short loc_46D5E1
                 call    sub_409170
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D5E1:                             ; CODE XREF: sub_46D510+C5↑j
+loc_46D5E1:                             ; CODE XREF: QGControlPanel_OnButton+C5↑j
                 cmp     eax, [ebp+5Ch]
                 jnz     short loc_46D62B
                 push    16Ch
@@ -170540,10 +170551,10 @@ loc_46D5E1:                             ; CODE XREF: sub_46D510+C5↑j
                 jmp     short loc_46D614
 ; ---------------------------------------------------------------------------
 
-loc_46D612:                             ; CODE XREF: sub_46D510+F7↑j
+loc_46D612:                             ; CODE XREF: QGControlPanel_OnButton+F7↑j
                 xor     eax, eax
 
-loc_46D614:                             ; CODE XREF: sub_46D510+100↑j
+loc_46D614:                             ; CODE XREF: QGControlPanel_OnButton+100↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -170552,16 +170563,16 @@ loc_46D614:                             ; CODE XREF: sub_46D510+100↑j
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D62B:                             ; CODE XREF: sub_46D510+D4↑j
+loc_46D62B:                             ; CODE XREF: QGControlPanel_OnButton+D4↑j
                 cmp     eax, [ebp+60h]
                 jnz     short loc_46D63F
                 push    0
-                call    sub_412960
+                call    QGGame_OpenHelp
                 add     esp, 4
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D63F:                             ; CODE XREF: sub_46D510+11E↑j
+loc_46D63F:                             ; CODE XREF: QGControlPanel_OnButton+11E↑j
                 cmp     eax, [ebp+64h]
                 jnz     short loc_46D665
                 mov     eax, g_game
@@ -170575,7 +170586,7 @@ loc_46D63F:                             ; CODE XREF: sub_46D510+11E↑j
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D665:                             ; CODE XREF: sub_46D510+132↑j
+loc_46D665:                             ; CODE XREF: QGControlPanel_OnButton+132↑j
                 cmp     eax, [ebp+54h]
                 jnz     short loc_46D6AC
                 push    6Ch ; 'l'
@@ -170591,10 +170602,10 @@ loc_46D665:                             ; CODE XREF: sub_46D510+132↑j
                 jmp     short loc_46D695
 ; ---------------------------------------------------------------------------
 
-loc_46D693:                             ; CODE XREF: sub_46D510+178↑j
+loc_46D693:                             ; CODE XREF: QGControlPanel_OnButton+178↑j
                 xor     eax, eax
 
-loc_46D695:                             ; CODE XREF: sub_46D510+181↑j
+loc_46D695:                             ; CODE XREF: QGControlPanel_OnButton+181↑j
                 mov     ecx, g_talkMgr
                 push    0
                 push    eax
@@ -170603,7 +170614,7 @@ loc_46D695:                             ; CODE XREF: sub_46D510+181↑j
                 jmp     loc_46D73F
 ; ---------------------------------------------------------------------------
 
-loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
+loc_46D6AC:                             ; CODE XREF: QGControlPanel_OnButton+158↑j
                 cmp     eax, [ebp+48h]
                 jnz     loc_46D73F
                 mov     edx, g_talkMgr
@@ -170651,15 +170662,15 @@ loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
                 push    esi
                 call    dword ptr [edx+150h]
 
-loc_46D73F:                             ; CODE XREF: sub_46D510+72↑j
-                                        ; sub_46D510+BD↑j ...
+loc_46D73F:                             ; CODE XREF: QGControlPanel_OnButton+72↑j
+                                        ; QGControlPanel_OnButton+BD↑j ...
                 mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_473650
                 pop     ebx
                 pop     edi
 
-loc_46D74D:                             ; CODE XREF: sub_46D510+22↑j
+loc_46D74D:                             ; CODE XREF: QGControlPanel_OnButton+22↑j
                 mov     ecx, [esp+14h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -170667,7 +170678,7 @@ loc_46D74D:                             ; CODE XREF: sub_46D510+22↑j
                 add     esp, 0Ch
                 retn    4
 ; } // starts at 46D510
-sub_46D510      endp
+QGControlPanel_OnButton endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -170693,7 +170704,7 @@ sub_46D760      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_46D780      proc near               ; DATA XREF: sub_46D510+60↑o
+sub_46D780      proc near               ; DATA XREF: QGControlPanel_OnButton+60↑o
 
 var_274         = dword ptr -274h
 var_264         = dword ptr -264h
@@ -170781,7 +170792,7 @@ sub_46D780      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_46D850      proc near               ; DATA XREF: sub_46D510+AB↑o
+sub_46D850      proc near               ; DATA XREF: QGControlPanel_OnButton+AB↑o
 
 var_274         = dword ptr -274h
 var_264         = dword ptr -264h
@@ -200410,7 +200421,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_412960
+                call    QGGame_OpenHelp
                 add     esp, 4
                 retn    4
 QGGame_v27C_Impl endp
@@ -322212,7 +322223,7 @@ sub_4CCD90      endp
 ; (text, style)
 
 QgfFontMgr_TextWidth proc near          ; CODE XREF: sub_406830+7D↑p
-                                        ; sub_411C50+C2↑p ...
+                                        ; QGHelp_Build+C2↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -322350,7 +322361,7 @@ QgfFontMgr_LineBreak endp
 ; (text, width, style)
 
 QgfFontMgr_LineCount proc near          ; CODE XREF: sub_406830+B9↑p
-                                        ; sub_411790+181↑p ...
+                                        ; QGHelp_Draw+181↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -322403,7 +322414,7 @@ QgfFontMgr_LineCount endp
 ; (style): font height + leading; styles 0..7 map to fonts 0,0,1,1,2,2,3,4
 
 QgfFontMgr_LineHeight proc near         ; CODE XREF: sub_406830+69↑p
-                                        ; sub_411C50+98↑p ...
+                                        ; QGHelp_Build+98↑p ...
 
 arg_0           = dword ptr  4
 
@@ -322532,7 +322543,7 @@ QgfFontMgr_DrawAligned endp
 
 ; (text, count, style, pos, colour, align)
 
-QgfFontMgr_DrawLine proc near           ; CODE XREF: sub_4114D0+17E↑p
+QgfFontMgr_DrawLine proc near           ; CODE XREF: QGHelp_OnHover+17E↑p
                                         ; sub_453960+1C2↑p ...
 
 var_14          = dword ptr -14h
@@ -322784,7 +322795,7 @@ QgfFontMgr_DrawWrapped endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CD1E0      proc near               ; CODE XREF: sub_4114D0+169↑p
+sub_4CD1E0      proc near               ; CODE XREF: QGHelp_OnHover+169↑p
                                         ; QGMenuDlg_ShowItemInfo+BD↑p ...
 
 arg_0           = dword ptr  4
@@ -336344,7 +336355,7 @@ QGMessageTree_dtor endp
 ; QGMessageTree: binary search tree of message nodes (root at +8, left +0x2DC, right +0x2E0)
 
 QGMessageTree_ctor proc near            ; CODE XREF: QGGame_OpenDeeds+47↑p
-                                        ; sub_411C50+63↑p ...
+                                        ; QGHelp_Build+63↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -336832,8 +336843,8 @@ QGMessageTree_GetValue endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D5D90      proc near               ; CODE XREF: sub_412300+82↑p
-                                        ; sub_4123C0+25↑p ...
+sub_4D5D90      proc near               ; CODE XREF: QGHelp_AddTopic+82↑p
+                                        ; QGHelp_AddSecondColumn+25↑p ...
 
 arg_0           = dword ptr  4
 
@@ -336861,8 +336872,8 @@ sub_4D5D90      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D5DC0      proc near               ; CODE XREF: sub_412300+A9↑p
-                                        ; sub_4123C0+45↑p ...
+sub_4D5DC0      proc near               ; CODE XREF: QGHelp_AddTopic+A9↑p
+                                        ; QGHelp_AddSecondColumn+45↑p ...
 
 arg_0           = dword ptr  4
 
@@ -337211,8 +337222,8 @@ QGMessageTree_FindNode endp
 
 ; the line a 13 byte voice file name stands for
 
-QGMessageTree_FindByName proc near      ; CODE XREF: sub_412300+8A↑p
-                                        ; sub_412300+B1↑p ...
+QGMessageTree_FindByName proc near      ; CODE XREF: QGHelp_AddTopic+8A↑p
+                                        ; QGHelp_AddTopic+B1↑p ...
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -390539,7 +390550,7 @@ SEH_411310:                             ; DATA XREF: sub_411310+8↑o
 ; END OF FUNCTION CHUNK FOR sub_411310
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4114D0
+; START OF FUNCTION CHUNK FOR QGHelp_OnHover
 
 loc_4F53A0:                             ; DATA XREF: .rdata:stru_5123E8↓o
 ; __unwind { // SEH_4114D0              ; void *
@@ -390557,14 +390568,14 @@ loc_4F53B0:                             ; DATA XREF: .rdata:005123F8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4114D0:                             ; DATA XREF: sub_4114D0+2↑o
+SEH_4114D0:                             ; DATA XREF: QGHelp_OnHover+2↑o
                 mov     eax, offset stru_5123C8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F53A0
-; END OF FUNCTION CHUNK FOR sub_4114D0
+; END OF FUNCTION CHUNK FOR QGHelp_OnHover
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_411690
+; START OF FUNCTION CHUNK FOR QGHelp_OnRowClick
 
 loc_4F53D0:                             ; DATA XREF: .rdata:stru_512420↓o
 ; __unwind { // SEH_411690              ; void *
@@ -390572,14 +390583,14 @@ loc_4F53D0:                             ; DATA XREF: .rdata:stru_512420↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_411690:                             ; DATA XREF: sub_411690+8↑o
+SEH_411690:                             ; DATA XREF: QGHelp_OnRowClick+8↑o
                 mov     eax, offset stru_512400
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F53D0
-; END OF FUNCTION CHUNK FOR sub_411690
+; END OF FUNCTION CHUNK FOR QGHelp_OnRowClick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_411790
+; START OF FUNCTION CHUNK FOR QGHelp_Draw
 
 loc_4F53F0:                             ; DATA XREF: .rdata:stru_512448↓o
 ; __unwind { // SEH_411790              ; void *
@@ -390587,14 +390598,14 @@ loc_4F53F0:                             ; DATA XREF: .rdata:stru_512448↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_411790:                             ; DATA XREF: sub_411790+2↑o
+SEH_411790:                             ; DATA XREF: QGHelp_Draw+2↑o
                 mov     eax, offset stru_512428
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F53F0
-; END OF FUNCTION CHUNK FOR sub_411790
+; END OF FUNCTION CHUNK FOR QGHelp_Draw
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_411C50
+; START OF FUNCTION CHUNK FOR QGHelp_Build
 
 loc_4F5410:                             ; DATA XREF: .rdata:stru_512470↓o
 ; __unwind { // SEH_411C50
@@ -390645,14 +390656,14 @@ loc_4F5447:                             ; DATA XREF: .rdata:00512498↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_411C50:                             ; DATA XREF: sub_411C50+2↑o
+SEH_411C50:                             ; DATA XREF: QGHelp_Build+2↑o
                 mov     eax, offset stru_512450
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5410
-; END OF FUNCTION CHUNK FOR sub_411C50
+; END OF FUNCTION CHUNK FOR QGHelp_Build
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_412960
+; START OF FUNCTION CHUNK FOR QGGame_OpenHelp
 
 unknown_libname_40:                     ; DATA XREF: .rdata:stru_5124C0↓o
 ; __unwind { // SEH_412960              ; Microsoft VisualC 2-14/net runtime
@@ -390663,11 +390674,11 @@ unknown_libname_40:                     ; DATA XREF: .rdata:stru_5124C0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_412960:                             ; DATA XREF: sub_412960+2↑o
+SEH_412960:                             ; DATA XREF: QGGame_OpenHelp+2↑o
                 mov     eax, offset stru_5124A0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F5460
-; END OF FUNCTION CHUNK FOR sub_412960
+; END OF FUNCTION CHUNK FOR QGGame_OpenHelp
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_412B60
@@ -408248,7 +408259,7 @@ SEH_46D3C0:                             ; DATA XREF: sub_46D3C0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_46D3C0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46D510
+; START OF FUNCTION CHUNK FOR QGControlPanel_OnButton
 
 loc_4FD1F0:                             ; DATA XREF: .rdata:stru_518E88↓o
 ; __unwind { // SEH_46D510
@@ -408283,11 +408294,11 @@ loc_4FD211:                             ; DATA XREF: .rdata:00518EA0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_46D510:                             ; DATA XREF: sub_46D510+8↑o
+SEH_46D510:                             ; DATA XREF: QGControlPanel_OnButton+8↑o
                 mov     eax, offset stru_518E68
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FD1F0
-; END OF FUNCTION CHUNK FOR sub_46D510
+; END OF FUNCTION CHUNK FOR QGControlPanel_OnButton
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_46D780
@@ -432779,7 +432790,7 @@ off_50AC28      dd offset loc_46D390    ; DATA XREF: sub_46C9C0+2D↑o
                 dd offset sub_46D420
                 dd offset sub_482070
                 dd offset sub_46D440
-                dd offset sub_46D510
+                dd offset QGControlPanel_OnButton
                 align 10h
 off_50AC50      dd offset loc_4743B0    ; DATA XREF: sub_46D960+4B↑o
                                         ; sub_46DC70+4B↑o ...
@@ -436283,24 +436294,24 @@ stru_5123A8     UnwindMapEntry <-1, offset loc_4F5360>
                 UnwindMapEntry <-1, offset loc_4F5376>
                 UnwindMapEntry <-1, offset loc_4F5381>
 stru_5123C8     FuncInfoV1 <19930520h, 3, offset stru_5123E8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4114D0:SEH_4114D0↑o
+                                        ; DATA XREF: QGHelp_OnHover:SEH_4114D0↑o
                 align 8
 stru_5123E8     UnwindMapEntry <-1, offset loc_4F53A0>
                                         ; DATA XREF: .rdata:stru_5123C8↑o
                 UnwindMapEntry <0, offset loc_4F53A8>
                 UnwindMapEntry <1, offset loc_4F53B0>
 stru_512400     FuncInfoV1 <19930520h, 1, offset stru_512420, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_411690:SEH_411690↑o
+                                        ; DATA XREF: QGHelp_OnRowClick:SEH_411690↑o
                 align 10h
 stru_512420     UnwindMapEntry <-1, offset loc_4F53D0>
                                         ; DATA XREF: .rdata:stru_512400↑o
 stru_512428     FuncInfoV1 <19930520h, 1, offset stru_512448, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_411790:SEH_411790↑o
+                                        ; DATA XREF: QGHelp_Draw:SEH_411790↑o
                 align 8
 stru_512448     UnwindMapEntry <-1, offset loc_4F53F0>
                                         ; DATA XREF: .rdata:stru_512428↑o
 stru_512450     FuncInfoV1 <19930520h, 6, offset stru_512470, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_411C50:SEH_411C50↑o
+                                        ; DATA XREF: QGHelp_Build:SEH_411C50↑o
                 align 10h
 stru_512470     UnwindMapEntry <-1, offset loc_4F5410>
                                         ; DATA XREF: .rdata:stru_512450↑o
@@ -436310,7 +436321,7 @@ stru_512470     UnwindMapEntry <-1, offset loc_4F5410>
                 UnwindMapEntry <-1, offset loc_4F543C>
                 UnwindMapEntry <-1, offset loc_4F5447>
 stru_5124A0     FuncInfoV1 <19930520h, 1, offset stru_5124C0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_412960:SEH_412960↑o
+                                        ; DATA XREF: QGGame_OpenHelp:SEH_412960↑o
                 align 10h
 stru_5124C0     UnwindMapEntry <-1, offset unknown_libname_40>
                                         ; DATA XREF: .rdata:stru_5124A0↑o
@@ -439717,7 +439728,7 @@ stru_518E40     FuncInfoV1 <19930520h, 1, offset stru_518E60, 0, 0, 0, 0>
 stru_518E60     UnwindMapEntry <-1, offset loc_4FD1D0>
                                         ; DATA XREF: .rdata:stru_518E40↑o
 stru_518E68     FuncInfoV1 <19930520h, 4, offset stru_518E88, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_46D510:SEH_46D510↑o
+                                        ; DATA XREF: QGControlPanel_OnButton:SEH_46D510↑o
                 align 8
 stru_518E88     UnwindMapEntry <-1, offset loc_4FD1F0>
                                         ; DATA XREF: .rdata:stru_518E68↑o
@@ -455030,27 +455041,27 @@ word_5511B8     dw 0                    ; DATA XREF: Contest_SimulateDays+352↑
                 dd offset dword_563FC8
                 dd 80014h, 1Ah, 3, 563FC8h, 80014h, 42h, 4 dup(0)
                 dd 0Ah, 14h dup(0)
-dword_5520EC    dd 0                    ; DATA XREF: sub_411C50+15F↑r
-                                        ; sub_411C50+1CA↑r ...
+dword_5520EC    dd 0                    ; DATA XREF: QGHelp_Build+15F↑r
+                                        ; QGHelp_Build+1CA↑r ...
                 dd 0
-dword_5520F4    dd 0                    ; DATA XREF: sub_411C50+16D↑r
-dword_5520F8    dd 3, 1, 0              ; DATA XREF: sub_411C50+27↑o
-                                        ; sub_412960+7F↑o
-dword_552104    dd 0                    ; DATA XREF: sub_411C50:loc_411DA9↑w
-                                        ; sub_411C50:loc_411E14↑w ...
-dword_552108    dd 1                    ; DATA XREF: sub_411C50+683↑w
-dword_55210C    dd 0                    ; DATA XREF: sub_411790+57↑r
-                                        ; sub_411790+88↑r ...
+dword_5520F4    dd 0                    ; DATA XREF: QGHelp_Build+16D↑r
+dword_5520F8    dd 3, 1, 0              ; DATA XREF: QGHelp_Build+27↑o
+                                        ; QGGame_OpenHelp+7F↑o
+dword_552104    dd 0                    ; DATA XREF: QGHelp_Build:loc_411DA9↑w
+                                        ; QGHelp_Build:loc_411E14↑w ...
+dword_552108    dd 1                    ; DATA XREF: QGHelp_Build+683↑w
+dword_55210C    dd 0                    ; DATA XREF: QGHelp_Draw+57↑r
+                                        ; QGHelp_Draw+88↑r ...
                 dd 2 dup(0)
                 dd 1D4DEh, 0Ah dup(0)
-dword_552144    dd 0                    ; DATA XREF: sub_411C50+129↑w
-                                        ; sub_411C50+191↑w ...
-dword_552148    dd 0                    ; DATA XREF: sub_4114D0+EB↑r
-                                        ; sub_411C50+14D↑w ...
-dword_55214C    dd 0                    ; DATA XREF: sub_411C50+133↑w
-                                        ; sub_411C50+19B↑w ...
-dword_552150    dd 0                    ; DATA XREF: sub_411C50:loc_411DC5↑w
-                                        ; sub_411C50+1A1↑w ...
+dword_552144    dd 0                    ; DATA XREF: QGHelp_Build+129↑w
+                                        ; QGHelp_Build+191↑w ...
+dword_552148    dd 0                    ; DATA XREF: QGHelp_OnHover+EB↑r
+                                        ; QGHelp_Build+14D↑w ...
+dword_55214C    dd 0                    ; DATA XREF: QGHelp_Build+133↑w
+                                        ; QGHelp_Build+19B↑w ...
+dword_552150    dd 0                    ; DATA XREF: QGHelp_Build:loc_411DC5↑w
+                                        ; QGHelp_Build+1A1↑w ...
                 dd 3, 1, 6Ah, 5Fh, 1, 3 dup(0)
                 dd 1D4DAh, 0Eh dup(0)
                 dd 8, 1, 140h, 74h, 1, 4 dup(0)
@@ -455306,8 +455317,9 @@ dword_552150    dd 0                    ; DATA XREF: sub_411C50:loc_411DC5↑w
                 dd offset dword_5663B0
                 dd 9Ah, 9 dup(0)
                 dd 0Ah, 17h dup(0)
-dword_5537A0    dd 0A2h                 ; DATA XREF: sub_412300+24↑r
-                                        ; sub_412300+34↑o
+g_helpContents  dd 0A2h                 ; DATA XREF: QGHelp_AddTopic+24↑r
+                                        ; QGHelp_AddTopic+34↑o
+                                        ; {tree number, condition} of the lines the manual shows at first, zero ended
                 dd 80h, 0A2h, 2, 0A2h, 3Eh, 0A2h, 45h, 0A2h, 55h, 0A2h
                 dd 57h, 0A3h, 62h, 0A2h, 59h, 0A2h, 5Ah, 0A2h, 5Ch, 0A2h
                 dd 7Ah, 0A2h, 7Ch, 0A2h, 82h, 0A2h, 83h, 0A2h, 8Ch, 0A2h
@@ -455318,8 +455330,8 @@ dword_5537A0    dd 0A2h                 ; DATA XREF: sub_412300+24↑r
                 dd 78h, 0A0Bh, 79h, 0A0Ch, 35h, 0A0Ch, 44h, 0A0Ch, 47h
                 dd 0A0Ch, 9Bh, 11Dh, 34h, 11Dh, 4Eh, 11Dh, 48h, 11Dh, 49h
                 dd 11Dh, 50h, 11Dh, 4Ah, 11Dh, 4Bh, 2 dup(0)
-dword_553920    dd 0FFFFFFFFh           ; DATA XREF: sub_4114D0+92↑r
-                                        ; sub_4114D0+9A↑w ...
+dword_553920    dd 0FFFFFFFFh           ; DATA XREF: QGHelp_OnHover+92↑r
+                                        ; QGHelp_OnHover+9A↑w ...
                 align 8
 byte_553928     db 1                    ; DATA XREF: sub_412E80+8↑r
                                         ; sub_412F00+1D↑r ...
@@ -460251,7 +460263,7 @@ dword_5631CC    dd ?                    ; DATA XREF: __cfltcvt_init_0+1FE↑w
 dword_5631D0    dd ?                    ; DATA XREF: __cfltcvt_init_0+208↑w
 dword_5631D4    dd ?                    ; DATA XREF: __cfltcvt_init_0+212↑w
 dword_5631D8    dd ?                    ; DATA XREF: __cfltcvt_init_0+21C↑w
-                                        ; sub_4114D0+D5↑o
+                                        ; QGHelp_OnHover+D5↑o
 dword_5631DC    dd ?                    ; DATA XREF: __cfltcvt_init_0+226↑w
 dword_5631E0    dd ?                    ; DATA XREF: __cfltcvt_init_0+230↑w
 dword_5631E4    dd ?                    ; DATA XREF: __cfltcvt_init_0+23A↑w
@@ -460814,105 +460826,105 @@ dword_563FC8    dd ?                    ; DATA XREF: Contest_ChangeBet+C1↑r
                                         ; Contest_ChangeBet+1BF↑r ...
 dword_563FCC    dd ?                    ; DATA XREF: sub_40F890+3↑r
                                         ; Contest_ChangeBet+360↑r ...
-dword_563FD0    dd ?                    ; DATA XREF: sub_411790:loc_4119C7↑r
-                                        ; sub_411790:loc_411A04↑r ...
+dword_563FD0    dd ?                    ; DATA XREF: QGHelp_Draw:loc_4119C7↑r
+                                        ; QGHelp_Draw:loc_411A04↑r ...
                 db 3 dup(?)
-byte_563FD7     db ?                    ; DATA XREF: sub_411790+287↑r
-                                        ; sub_411790:loc_411A23↑r ...
-byte_563FD8     db ?                    ; DATA XREF: sub_411790+23F↑o
-                                        ; sub_411790+256↑o ...
-byte_563FD9     db ?                    ; DATA XREF: sub_411790+2BE↑w
+byte_563FD7     db ?                    ; DATA XREF: QGHelp_Draw+287↑r
+                                        ; QGHelp_Draw:loc_411A23↑r ...
+byte_563FD8     db ?                    ; DATA XREF: QGHelp_Draw+23F↑o
+                                        ; QGHelp_Draw+256↑o ...
+byte_563FD9     db ?                    ; DATA XREF: QGHelp_Draw+2BE↑w
                 align 4
                 dd 0FFh dup(?)
 byte_5643D8     db ?                    ; DATA XREF: sub_411310+E↑r
-                                        ; sub_411C50+672↑w ...
+                                        ; QGHelp_Build+672↑w ...
                 align 4
 dword_5643DC    dd ?                    ; DATA XREF: sub_412480:loc_4124CC↑r
                                         ; sub_412480:loc_4124FA↑r ...
-dword_5643E0    dd ?                    ; DATA XREF: sub_4114D0+5D↑r
-                                        ; sub_411690+21↑r ...
-dword_5643E4    dd ?                    ; DATA XREF: sub_412630+6B↑r
-                                        ; sub_412630+82↑r ...
-dword_5643E8    dd ?                    ; DATA XREF: sub_411790+72↑r
-                                        ; sub_411790:loc_411960↑r ...
-dword_5643EC    dd ?                    ; DATA XREF: sub_411690+17↑r
-                                        ; sub_411790:loc_4117D3↑r ...
-dword_5643F0    dd ?                    ; DATA XREF: sub_4114D0+13F↑r
-                                        ; sub_411C50+B8↑w
-dword_5643F4    dd ?                    ; DATA XREF: sub_4114D0+145↑r
-                                        ; sub_411C50+AD↑w
-dword_5643F8    dd ?                    ; DATA XREF: sub_412630+C2↑r
-                                        ; sub_412630:loc_4127B8↑r ...
-dword_5643FC    dd ?                    ; DATA XREF: sub_411790+18↑r
-                                        ; sub_411790+EA↑r ...
+dword_5643E0    dd ?                    ; DATA XREF: QGHelp_OnHover+5D↑r
+                                        ; QGHelp_OnRowClick+21↑r ...
+dword_5643E4    dd ?                    ; DATA XREF: QGHelp_OnButton+6B↑r
+                                        ; QGHelp_OnButton+82↑r ...
+dword_5643E8    dd ?                    ; DATA XREF: QGHelp_Draw+72↑r
+                                        ; QGHelp_Draw:loc_411960↑r ...
+dword_5643EC    dd ?                    ; DATA XREF: QGHelp_OnRowClick+17↑r
+                                        ; QGHelp_Draw:loc_4117D3↑r ...
+dword_5643F0    dd ?                    ; DATA XREF: QGHelp_OnHover+13F↑r
+                                        ; QGHelp_Build+B8↑w
+dword_5643F4    dd ?                    ; DATA XREF: QGHelp_OnHover+145↑r
+                                        ; QGHelp_Build+AD↑w
+dword_5643F8    dd ?                    ; DATA XREF: QGHelp_OnButton+C2↑r
+                                        ; QGHelp_OnButton:loc_4127B8↑r ...
+dword_5643FC    dd ?                    ; DATA XREF: QGHelp_Draw+18↑r
+                                        ; QGHelp_Draw+EA↑r ...
                 dd ?
-dword_564404    dd ?                    ; DATA XREF: sub_4114D0+154↑r
-                                        ; sub_4114D0+178↑r ...
-dword_564408    dd ?                    ; DATA XREF: sub_411790+3DA↑r
+dword_564404    dd ?                    ; DATA XREF: QGHelp_OnHover+154↑r
+                                        ; QGHelp_OnHover+178↑r ...
+dword_564408    dd ?                    ; DATA XREF: QGHelp_Draw+3DA↑r
                                         ; sub_411BC0+46↑r ...
-dword_56440C    dd ?                    ; DATA XREF: sub_411790+A3↑r
-                                        ; sub_411790:loc_411997↑r ...
-dword_564410    dd ?                    ; DATA XREF: sub_411690+A8↑r
-                                        ; sub_411C50+627↑w ...
-byte_564414     db ?                    ; DATA XREF: sub_411690+9F↑o
+dword_56440C    dd ?                    ; DATA XREF: QGHelp_Draw+A3↑r
+                                        ; QGHelp_Draw:loc_411997↑r ...
+dword_564410    dd ?                    ; DATA XREF: QGHelp_OnRowClick+A8↑r
+                                        ; QGHelp_Build+627↑w ...
+byte_564414     db ?                    ; DATA XREF: QGHelp_OnRowClick+9F↑o
                                         ; sub_411BC0+14↑o ...
                 align 4
-dword_564418    dd ?                    ; DATA XREF: sub_411690+95↑r
-                                        ; sub_411C50+634↑w ...
-dword_56441C    dd ?                    ; DATA XREF: sub_411C50+63A↑w
-                                        ; sub_412300+70↑w ...
-dword_564420    dd ?                    ; DATA XREF: sub_411C50+640↑w
-                                        ; sub_412300+79↑w ...
+dword_564418    dd ?                    ; DATA XREF: QGHelp_OnRowClick+95↑r
+                                        ; QGHelp_Build+634↑w ...
+dword_56441C    dd ?                    ; DATA XREF: QGHelp_Build+63A↑w
+                                        ; QGHelp_AddTopic+70↑w ...
+dword_564420    dd ?                    ; DATA XREF: QGHelp_Build+640↑w
+                                        ; QGHelp_AddTopic+79↑w ...
                 align 8
-byte_564428     db ?                    ; DATA XREF: sub_4114D0+C4↑r
-                                        ; sub_411690+83↑r
+byte_564428     db ?                    ; DATA XREF: QGHelp_OnHover+C4↑r
+                                        ; QGHelp_OnRowClick+83↑r
                 align 4
                 dd 7C9h dup(?)
-dword_566350    dd ?                    ; DATA XREF: sub_4114D0+E2↑r
-                                        ; sub_411C50+E4↑w
-dword_566354    dd ?                    ; DATA XREF: sub_4114D0+106↑r
-                                        ; sub_411C50+EE↑w
-dword_566358    dd ?                    ; DATA XREF: sub_4114D0+F2↑r
-                                        ; sub_411C50+F8↑w
-dword_56635C    dd ?                    ; DATA XREF: sub_4114D0+FC↑r
-                                        ; sub_411C50+D6↑w
-dword_566360    dd ?                    ; DATA XREF: sub_411690+CF↑w
-                                        ; sub_411790+1D↑r ...
+dword_566350    dd ?                    ; DATA XREF: QGHelp_OnHover+E2↑r
+                                        ; QGHelp_Build+E4↑w
+dword_566354    dd ?                    ; DATA XREF: QGHelp_OnHover+106↑r
+                                        ; QGHelp_Build+EE↑w
+dword_566358    dd ?                    ; DATA XREF: QGHelp_OnHover+F2↑r
+                                        ; QGHelp_Build+F8↑w
+dword_56635C    dd ?                    ; DATA XREF: QGHelp_OnHover+FC↑r
+                                        ; QGHelp_Build+D6↑w
+dword_566360    dd ?                    ; DATA XREF: QGHelp_OnRowClick+CF↑w
+                                        ; QGHelp_Draw+1D↑r ...
 dword_566364    dd ?                    ; DATA XREF: sub_411310+8E↑r
                                         ; sub_411310+F0↑r ...
-dword_566368    dd ?                    ; DATA XREF: sub_4114D0+BA↑r
-                                        ; sub_411690:loc_4116E5↑r ...
+dword_566368    dd ?                    ; DATA XREF: QGHelp_OnHover+BA↑r
+                                        ; QGHelp_OnRowClick:loc_4116E5↑r ...
                 dd 0Ch dup(?)
-dword_56639C    dd ?                    ; DATA XREF: sub_411790+DE↑o
-                                        ; sub_411C50+2F↑w
-dword_5663A0    dd ?                    ; DATA XREF: sub_4114D0+57↑r
-                                        ; sub_411C50+102↑r ...
+dword_56639C    dd ?                    ; DATA XREF: QGHelp_Draw+DE↑o
+                                        ; QGHelp_Build+2F↑w
+dword_5663A0    dd ?                    ; DATA XREF: QGHelp_OnHover+57↑r
+                                        ; QGHelp_Build+102↑r ...
 dword_5663A4    dd ?                    ; DATA XREF: sub_411310+61↑r
-                                        ; sub_411C50:loc_4122AB↑r ...
-dword_5663A8    dd ?                    ; DATA XREF: sub_412630+49↑r
+                                        ; QGHelp_Build:loc_4122AB↑r ...
+dword_5663A8    dd ?                    ; DATA XREF: QGHelp_OnButton+49↑r
                                         ; .data:005535E8↑o
 dword_5663AC    dd ?                    ; DATA XREF: sub_411BC0+1↑r
-                                        ; sub_411C50+2A5↑w ...
-dword_5663B0    dd ?                    ; DATA XREF: sub_412630+1C7↑w
-                                        ; sub_412960+34↑w ...
-dword_5663B4    dd ?                    ; DATA XREF: sub_411C50+83↑w
-                                        ; sub_411C50:loc_411F3E↑r ...
-dword_5663B8    dd ?                    ; DATA XREF: sub_411C50+307↑w
-                                        ; sub_411C50+324↑r ...
-dword_5663BC    dd ?                    ; DATA XREF: sub_411C50+4E4↑w
-                                        ; sub_411C50+4EF↑r ...
-dword_5663C0    dd ?                    ; DATA XREF: sub_411C50+5FA↑w
-                                        ; sub_411C50+605↑r ...
+                                        ; QGHelp_Build+2A5↑w ...
+dword_5663B0    dd ?                    ; DATA XREF: QGHelp_OnButton+1C7↑w
+                                        ; QGGame_OpenHelp+34↑w ...
+dword_5663B4    dd ?                    ; DATA XREF: QGHelp_Build+83↑w
+                                        ; QGHelp_Build:loc_411F3E↑r ...
+dword_5663B8    dd ?                    ; DATA XREF: QGHelp_Build+307↑w
+                                        ; QGHelp_Build+324↑r ...
+dword_5663BC    dd ?                    ; DATA XREF: QGHelp_Build+4E4↑w
+                                        ; QGHelp_Build+4EF↑r ...
+dword_5663C0    dd ?                    ; DATA XREF: QGHelp_Build+5FA↑w
+                                        ; QGHelp_Build+605↑r ...
 dword_5663C4    dd ?                    ; DATA XREF: sub_411490+4↑r
-                                        ; sub_411790:loc_411B9B↑r ...
-byte_5663C8     db ?                    ; DATA XREF: sub_412630+5C↑o
-                                        ; sub_412630+E3↑r ...
+                                        ; QGHelp_Draw:loc_411B9B↑r ...
+byte_5663C8     db ?                    ; DATA XREF: QGHelp_OnButton+5C↑o
+                                        ; QGHelp_OnButton+E3↑r ...
                 align 4
                 dd 3 dup(?)
 dword_5663D8    dd ?                    ; DATA XREF: sub_411BC0+3A↑w
                                         ; sub_411BC0+6A↑r
-dword_5663DC    dd ?                    ; DATA XREF: sub_4114D0:loc_411574↑r
-                                        ; sub_4114D0+AE↑w ...
+dword_5663DC    dd ?                    ; DATA XREF: QGHelp_OnHover:loc_411574↑r
+                                        ; QGHelp_OnHover+AE↑w ...
 dword_5663E0    dd ?                    ; DATA XREF: BulletinPage_FindNotices+2E↑r
                                         ; sub_4132F0+21↑r ...
                 align 8
@@ -462068,7 +462080,7 @@ dword_5691A0    dd ?                    ; DATA XREF: MapScreen_Update+16CA↑r
                                         ; MapScreen_Update+174C↑w
 dword_5691A4    dd ?                    ; DATA XREF: sub_4D3E60+225↑w
 g_heap_QGMessageTree dd 7 dup(?)        ; DATA XREF: QGGame_OpenDeeds+1D↑o
-                                        ; sub_411C50+3E↑o ...
+                                        ; QGHelp_Build+3E↑o ...
                                         ; Class heap
 byte_5691C4     db ?                    ; DATA XREF: sub_4D5950↑r
                                         ; sub_4D5950+E↑w

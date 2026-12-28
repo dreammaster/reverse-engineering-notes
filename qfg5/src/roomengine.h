@@ -47,6 +47,10 @@ public:
 	virtual bool graphicInfo(uint32_t id, int *subs, int *delayMs) {
 		return false;
 	}
+	/// The width of a line in the font of the engine's pages, for cutting text to fit them.
+	virtual int textWidth(const std::string &text) {
+		return 6 * (int)text.size();
+	}
 };
 
 struct RoomPerson {
@@ -154,6 +158,8 @@ public:
 	/* the story */
 	/// Forget everything: flags, time, inventory, message cursors.
 	void newGame();
+	/// Open one of the help screens: 0 the manual, 1 to 3 the games of chance, 4 the Thieves' Guild's contest.
+	void openHelp(int which);
 	/// Where the highest score is kept; without it none is.
 	void setScoreFile(const std::string &path) {
 		_scoreFile = path;
@@ -401,7 +407,22 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel };
+	/* the help screens (roomhelp.cpp) */
+	struct HelpLine {
+		int depth;
+		std::string text, column[2];    ///< the table of keys has two more columns
+		bool shown;
+	};
+	void helpTopic(int tree, const QgmNode *node, int depth);
+	void helpColumn(int tree, const QgmNode *node, size_t &at, int column, int depth);
+	std::vector<std::string> wrapText(const std::string &text, int width) const;
+	void showHelp();
+	void helpButton(int id);
+	void helpKey(int key);
+	void helpClick(size_t at);
+	void helpSearch();
+	void closeHelp();
 	/* the deeds and scores (roomdeeds.cpp) */
 	std::string deedsLine(int cond) const;
 	void openDeeds(uint32_t done);
@@ -557,6 +578,11 @@ private:
 	bool _deedsListed = false, _deedsToDo = false;
 	int _deedsAt = 0, _highScore = 0;
 	std::string _scoreFile;
+	std::vector<HelpLine> _help;
+	PanelKind _helpFrom = kNoPanel;
+	int _helpWhich = 0, _helpAt = 0;     ///< which screen, and the first line shown among those open
+	bool _helpSearching = false;
+	std::string _helpSought;
 	bool _codeRight = true;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object

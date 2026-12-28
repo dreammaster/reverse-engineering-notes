@@ -462,9 +462,15 @@ void RoomEngine::panelButton(int id) {
 		contestButton(id);
 	else if (_panelKind == kDeedsPanel)
 		deedsButton(id);
+	else if (_panelKind == kHelpPanel)
+		helpButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
+	if (_panelKind == kHelpPanel) {
+		helpKey(key);
+		return;
+	}
 	if (_panelKind == kContestPanel) {
 		contestKey(key);
 		return;

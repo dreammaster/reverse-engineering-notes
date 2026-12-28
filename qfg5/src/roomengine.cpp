@@ -2385,6 +2385,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x274:   // the science aptitude test
 		openQuiz();
 		return 0;
+	case 0x27C:   // a help screen
+		openHelp((int)a[0]);
+		return 0;
 	case 0x280:   // the deeds and scores: (function for when the page is put away)
 		openDeeds(a[0]);
 		return 0;

@@ -52,7 +52,7 @@ tree 199 (nouns 21, 9, 20, 38, 39), and the widgets stand where the exe's table 
 * **Dropping out** goes by the pot and by the hero's last bet: past 3000 (or a bet over 300) and 6000 (600) one goes each, story flags keep two
   others away, and past 10000 all go and flag 170 is set, which the rooms act on (room 240).
 
-The port's Help shows the contest's rules from tree 285; the original opens help screen 4 (+0x27C, not ported). Which rivals have folded is
+Help opens help screen 4 (below). Which rivals have folded is
 not saved, as in the original.
 
 ## Deeds and scores (+0x280 `(done)`, `sub_40E970`, rooms 240, 280 and 470, src/roomdeeds.cpp)
@@ -65,6 +65,17 @@ what has been done, and after the end of the game (flag 142) **To Do** what has 
 `Fizbang5.qfg`, and asks whether to save the character for another game. The port keeps it in `highscore.txt` and does not ask, as it writes no
 characters. The port has two arrows where the original has a scroll bar, and no multiplayer scores.
 
+## Help screens (+0x27C `(which)`, `sub_412960`, src/roomhelp.cpp)
+
+Screen 0 is the on-line manual (the control panel's Manual button); 1 to 3 are the rules of the games of chance (tree 257) and 4 those of the
+Chief Thief contest (tree 285, its Help button). Each is an outline: a line lists the voice file names of the lines under it, and a file name
+gives a line's tree key (`Atttnnvv.ccs`, base 36). The page shows thirteen rows from the topic scrolled to, each indented by its depth; a click
+on a topic shows what is right under it, or hides all of it. The manual first shows only its headings (`g_helpContents`, 0x5537A0) and has
+**Search**, which opens the outline down to the next line holding what is typed, minding case. Its table of keys (tree 163) has two further
+columns, outlines of the same shape walked alongside (lines `1/8/24` and `1/8/26`).
+
+The port has arrows where the original has a scroll bar, and no hint that appears over a closed topic.
+
 ## Pages not ported yet
 
 | Slot | Rooms | What it is |
@@ -72,4 +83,3 @@ characters. The port has two arrows where the original has a scroll bar, and no 
 | +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
 | +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |
 | +0x278 | 420, 470 | `sub_41A9A0` |
-| +0x27C | most rooms | the help screens of tree 162 (`sub_412960`) |

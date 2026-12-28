@@ -32,7 +32,7 @@ const uint32_t kMenuTracks[4] = {70000, 70173, 70158, 70008};   // 0x510A00
 
 enum {
 	kButtonPlay = 1, kButtonLoad, kButtonIntro, kButtonQuit, kButtonBack, kButtonNext, kButtonPlus, kButtonMinus, kButtonImport, kButtonCancel,
-	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonControls, kButtonDefaults,
+	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonControls, kButtonManual, kButtonDefaults,
 	kButtonAccept, kButtonWrite, kButtonTake, kButtonRoom = 100
 };
 
@@ -319,6 +319,7 @@ void FrontEnd::layout() {
 		addButton(kButtonLoad, kMenuButton, 244, 186, label(94));
 		addButton(kButtonLeave, kMenuButton, 244, 222, label(9));
 		addButton(kButtonControls, kMenuButton, 244, 258, label(5));
+		addButton(kButtonManual, kMenuButton, 244, 294, label(7));
 		addButton(kButtonResume, kButton, 276, 340, label(1));
 	} else if (_screen == kControls) {
 		addButton(kButtonCancel, kButton, 135, 362, label(2));
@@ -336,7 +337,15 @@ void FrontEnd::layout() {
 			                     b.look == RoomPanel::kLower ? kBetDown : kButton;
 			addButton(kButtonRoom + b.id, art, b.x, b.y, b.caption);
 		}
+		for (const RoomPanel::Area &a : _room.areas) {
+			const Button b = {kButtonRoom + a.id, 0, a.x, a.y, a.w, a.h, std::string()};
+			_buttons.push_back(b);
+		}
 	}
+}
+
+int FrontEnd::pageTextWidth(const std::string &s) const {
+	return _fonts[kBlankFont].textWidth(s);
 }
 
 void FrontEnd::showRoomPanel(const std::vector<uint8_t> &view, const HeroStatus &status, const RoomPanel &panel) {
@@ -829,6 +838,9 @@ void FrontEnd::press(int id) {
 	case kButtonResume:
 		_result = kResume;
 		break;
+	case kButtonManual:
+		_result = kManual;
+		break;
 	case kButtonLeave:
 		showMenu();
 		break;
@@ -918,7 +930,7 @@ void FrontEnd::press(int id) {
 
 void FrontEnd::key(int k) {
 	if (_screen == kRoom) {
-		const int press = k == kEscape ? 27 : k == kEnter ? 13 : k == kErase ? 8 : k >= '0' && k <= '9' ? k : 0;
+		const int press = k == kEscape ? 27 : k == kEnter ? 13 : k == kErase ? 8 : k >= ' ' && k < 256 ? k : 0;
 		if (press) {
 			_roomPress = press;
 			_result = kRoomKey;
@@ -1233,6 +1245,8 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 			text(kBlankFont, 320, 220, "No Quest for Glory IV character was found in IMPORTS.", kDim, kAlignCentre);
 	}
 	for (const Button &b : _buttons) {
+		if (!b.graphic)
+			continue;
 		const size_t state = b.id == _held && b.id == _hover ? 2 : b.id == _hover ? 1 : 0;
 		const GraImage *g = graphic(b.graphic);
 		// the small arrows have only a resting and a pressed picture

@@ -16,6 +16,11 @@ struct RoomPanel {
 		int x, y;
 		Look look;                      ///< the small button, the wide one of the menus, a sign to step a number with, or an arrow
 	};
+	/// A part of the page that can be clicked on but has nothing drawn for it.
+	struct Area {
+		int id;
+		int x, y, w, h;
+	};
 	struct Picture {
 		uint32_t art;
 		int x, y;
@@ -36,4 +41,5 @@ struct RoomPanel {
 	std::string entryLabel;             ///< the field a number is typed into, if it has one
 	std::string entry;
 	std::vector<Button> buttons;
+	std::vector<Area> areas;
 };
