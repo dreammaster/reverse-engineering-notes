@@ -1216,6 +1216,20 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 		writeDouble(atom + 0x70, (double)(int32_t)a[number ? 8 : 6]);
 		return atom;
 	}
+	case 0x64: {    // walk to where an entry point is (sub_4B7F00): the step carries the position, not the number
+		NavPoint pos;
+		double orient = 0;
+		int region = 0;
+		if (!_world->nav().getEntryPoint((int)a[3], &pos, &orient, &region))
+			return 0;
+		const uint32_t atom = addAtom(script, time, delay, 0x07, a[2]);
+		if (atom) {
+			writeDouble(atom + 0x50, pos.x);
+			writeDouble(atom + 0x58, pos.y);
+			writeDouble(atom + 0x68, pos.z);
+		}
+		return atom;
+	}
 	case 0x44:   // walk to an entry point
 	case 0x54:
 		return addAtom(script, time, delay, 0x06, a[2], a[3]);
@@ -1455,7 +1469,11 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	case 0x01:     // go to a position
 	case 0x04:     // (the same along the floor)
 	case 0x07:     // (and another way of saying it)
-		if (RoomPerson *p = personAt(p48)) {
+		if (isHero(p48)) {   // the hero is not watched walking: they are there
+			const NavPoint to = {readDouble(atom + 0x50), readDouble(atom + 0x58), readDouble(atom + 0x68)};
+			setHeroPosition(to);
+			walked();
+		} else if (RoomPerson *p = personAt(p48)) {
 			const double to[3] = {readDouble(atom + 0x50), readDouble(atom + 0x58), readDouble(atom + 0x68)};
 			Sequence q;
 			q.proxy.reset(new ScriptAtom());

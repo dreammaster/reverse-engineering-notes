@@ -285700,8 +285700,9 @@ sub_4B7ED0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGScript slot +0x064 (when, delay, who, entry): a step of type 0x07 (go to a position) with the entry point's position and region
 
-sub_4B7F00      proc near               ; DATA XREF: .rdata:00508FA4↓o
+QGScript_WalkToEntry proc near          ; DATA XREF: .rdata:00508FA4↓o
                                         ; .rdata:0050DC54↓o ...
 
 var_34          = byte ptr -34h
@@ -285749,7 +285750,7 @@ arg_C           = dword ptr  10h
                 add     esp, 34h
                 retn    10h
 ; } // starts at 4B7F00
-sub_4B7F00      endp
+QGScript_WalkToEntry endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -423647,7 +423648,7 @@ SEH_4B7DD0:                             ; DATA XREF: sub_4B7DD0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4B7DD0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B7F00
+; START OF FUNCTION CHUNK FOR QGScript_WalkToEntry
 
 loc_504160:                             ; DATA XREF: .rdata:stru_51F470↓o
 ; __unwind { // SEH_4B7F00              ; void *
@@ -423655,11 +423656,11 @@ loc_504160:                             ; DATA XREF: .rdata:stru_51F470↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B7F00:                             ; DATA XREF: sub_4B7F00+2↑o
+SEH_4B7F00:                             ; DATA XREF: QGScript_WalkToEntry+2↑o
                 mov     eax, offset stru_51F450
                 jmp     ___CxxFrameHandler
 ; } // starts at 504160
-; END OF FUNCTION CHUNK FOR sub_4B7F00
+; END OF FUNCTION CHUNK FOR QGScript_WalkToEntry
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B80F0
@@ -431168,7 +431169,7 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset sub_4B7DA0
                 dd offset QGScript_PostCmd101
                 dd offset QGScript_PostCmd102_EntryPoint
-                dd offset sub_4B7F00
+                dd offset QGScript_WalkToEntry
                 dd offset sub_4B7ED0
                 dd offset sub_4B7EA0
                 dd offset QGScript_Add_08
@@ -433571,7 +433572,7 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset sub_4B7DA0
                 dd offset QGScript_PostCmd101
                 dd offset QGScript_PostCmd102_EntryPoint
-                dd offset sub_4B7F00
+                dd offset QGScript_WalkToEntry
                 dd offset sub_4B7ED0
                 dd offset sub_4B7EA0
                 dd offset QGScript_Add_08
@@ -434749,7 +434750,7 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset sub_4B7DA0
                 dd offset QGScript_PostCmd101
                 dd offset QGScript_PostCmd102_EntryPoint
-                dd offset sub_4B7F00
+                dd offset QGScript_WalkToEntry
                 dd offset sub_4B7ED0
                 dd offset sub_4B7EA0
                 dd offset QGScript_Add_08
@@ -443160,7 +443161,7 @@ stru_51F428     FuncInfoV1 <19930520h, 1, offset stru_51F448, 0, 0, 0, 0>
 stru_51F448     UnwindMapEntry <-1, offset loc_504140>
                                         ; DATA XREF: .rdata:stru_51F428↑o
 stru_51F450     FuncInfoV1 <19930520h, 1, offset stru_51F470, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B7F00:SEH_4B7F00↑o
+                                        ; DATA XREF: QGScript_WalkToEntry:SEH_4B7F00↑o
                 align 10h
 stru_51F470     UnwindMapEntry <-1, offset loc_504160>
                                         ; DATA XREF: .rdata:stru_51F450↑o
