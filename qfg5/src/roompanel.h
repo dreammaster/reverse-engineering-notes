@@ -24,6 +24,7 @@ struct RoomPanel {
 	struct Picture {
 		uint32_t art;
 		int x, y;
+		int sub;                        ///< the sub-picture, for one that moves
 	};
 	uint32_t background = 120044;
 	std::vector<Picture> pictures;      ///< drawn over the background

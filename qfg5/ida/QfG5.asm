@@ -38264,8 +38264,9 @@ sub_41A4B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; tree 420 and the two players
 
-sub_41A4E0      proc near               ; CODE XREF: sub_41A9A0+59↓p
+QGWhirl_ctor    proc near               ; CODE XREF: QGGame_OpenWhirl+59↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -38304,10 +38305,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_41A54B
 ; ---------------------------------------------------------------------------
 
-loc_41A549:                             ; CODE XREF: sub_41A4E0+59↑j
+loc_41A549:                             ; CODE XREF: QGWhirl_ctor+59↑j
                 xor     eax, eax
 
-loc_41A54B:                             ; CODE XREF: sub_41A4E0+67↑j
+loc_41A54B:                             ; CODE XREF: QGWhirl_ctor+67↑j
                 mov     ecx, dword_5664D0
                 push    0
                 push    1
@@ -38339,7 +38340,7 @@ loc_41A54B:                             ; CODE XREF: sub_41A4E0+67↑j
                 add     esp, 10h
                 retn    4
 ; } // starts at 41A4E0
-sub_41A4E0      endp
+QGWhirl_ctor    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -38469,20 +38470,21 @@ sub_41A690      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; turns the five pieces every 200 ms
 
-sub_41A6B0      proc near               ; DATA XREF: .rdata:00507658↓o
+QGWhirl_Tick    proc near               ; DATA XREF: .rdata:00507658↓o
                 mov     al, byte_566518
                 push    edi
                 test    al, al
                 mov     edi, ecx
                 jz      short loc_41A6CA
                 mov     byte_566518, 0
-                call    sub_41A860
+                call    QGWhirl_Close
                 pop     edi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_41A6CA:                             ; CODE XREF: sub_41A6B0+A↑j
+loc_41A6CA:                             ; CODE XREF: QGWhirl_Tick+A↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    esi
                 lea     ecx, [eax+88h]
@@ -38510,7 +38512,7 @@ loc_41A6CA:                             ; CODE XREF: sub_41A6B0+A↑j
                 jl      short loc_41A728
                 xor     eax, eax
 
-loc_41A728:                             ; CODE XREF: sub_41A6B0+74↑j
+loc_41A728:                             ; CODE XREF: QGWhirl_Tick+74↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, dword_5664EC
@@ -38528,7 +38530,7 @@ loc_41A728:                             ; CODE XREF: sub_41A6B0+74↑j
                 jl      short loc_41A758
                 xor     eax, eax
 
-loc_41A758:                             ; CODE XREF: sub_41A6B0+A4↑j
+loc_41A758:                             ; CODE XREF: QGWhirl_Tick+A4↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, dword_5664F8
@@ -38546,7 +38548,7 @@ loc_41A758:                             ; CODE XREF: sub_41A6B0+A4↑j
                 jl      short loc_41A788
                 xor     eax, eax
 
-loc_41A788:                             ; CODE XREF: sub_41A6B0+D4↑j
+loc_41A788:                             ; CODE XREF: QGWhirl_Tick+D4↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, dword_5664E0
@@ -38564,7 +38566,7 @@ loc_41A788:                             ; CODE XREF: sub_41A6B0+D4↑j
                 jl      short loc_41A7B8
                 xor     eax, eax
 
-loc_41A7B8:                             ; CODE XREF: sub_41A6B0+104↑j
+loc_41A7B8:                             ; CODE XREF: QGWhirl_Tick+104↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, dword_5664E8
@@ -38582,11 +38584,11 @@ loc_41A7B8:                             ; CODE XREF: sub_41A6B0+104↑j
                 jl      short loc_41A7E8
                 xor     eax, eax
 
-loc_41A7E8:                             ; CODE XREF: sub_41A6B0+134↑j
+loc_41A7E8:                             ; CODE XREF: QGWhirl_Tick+134↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
 
-loc_41A7EE:                             ; CODE XREF: sub_41A6B0+41↑j
+loc_41A7EE:                             ; CODE XREF: QGWhirl_Tick+41↑j
                 mov     ecx, edi
                 call    sub_467730
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -38595,7 +38597,7 @@ loc_41A7EE:                             ; CODE XREF: sub_41A6B0+41↑j
                 pop     esi
                 pop     edi
                 retn
-sub_41A6B0      endp
+QGWhirl_Tick    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -38628,7 +38630,7 @@ sub_41A810      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_41A830      proc near               ; CODE XREF: sub_41A9A0+71↓p
+sub_41A830      proc near               ; CODE XREF: QGGame_OpenWhirl+71↓p
                 push    offset dword_555958
                 call    sub_4066F0
                 add     esp, 4
@@ -38641,7 +38643,7 @@ sub_41A830      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_41A840      proc near               ; CODE XREF: sub_41A9A0+95↓p
+sub_41A840      proc near               ; CODE XREF: QGGame_OpenWhirl+95↓p
                 mov     eax, dword_566514
                 mov     ecx, g_talkMgr
                 push    1
@@ -38655,9 +38657,10 @@ sub_41A840      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_41A860      proc near               ; CODE XREF: sub_41A6B0+13↑p
-                                        ; sub_41A890+ED↓p
+QGWhirl_Close   proc near               ; CODE XREF: QGWhirl_Tick+13↑p
+                                        ; QGWhirl_OnClick+ED↓p
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
                 mov     eax, dword_5664FC
@@ -38668,16 +38671,17 @@ sub_41A860      proc near               ; CODE XREF: sub_41A6B0+13↑p
                 sub     edx, eax
                 mov     dword_555968[edx*4], ecx
                 retn
-sub_41A860      endp
+QGWhirl_Close   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; a click on the box outside the pieces gets line 1/8/68; on a piece nothing
 
-sub_41A890      proc near               ; DATA XREF: sub_41A9A0+52↓o
-                                        ; sub_41A9A0+78↓o
+QGWhirl_OnClick proc near               ; DATA XREF: QGGame_OpenWhirl+52↓o
+                                        ; QGGame_OpenWhirl+78↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -38741,7 +38745,7 @@ arg_0           = dword ptr  4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_41A925:                             ; CODE XREF: sub_41A890+2C↑j
+loc_41A925:                             ; CODE XREF: QGWhirl_OnClick+2C↑j
                 cmp     eax, dword_5664DC
                 jz      short loc_41A982
                 cmp     eax, dword_5664F0
@@ -38764,10 +38768,10 @@ loc_41A925:                             ; CODE XREF: sub_41A890+2C↑j
                 jz      short loc_41A982
                 cmp     eax, dword_5664FC
                 jnz     short loc_41A982
-                call    sub_41A860
+                call    QGWhirl_Close
 
-loc_41A982:                             ; CODE XREF: sub_41A890+9B↑j
-                                        ; sub_41A890+A3↑j ...
+loc_41A982:                             ; CODE XREF: QGWhirl_OnClick+9B↑j
+                                        ; QGWhirl_OnClick+A3↑j ...
                 mov     ecx, [esp+18h+var_C]
                 pop     edi
                 pop     esi
@@ -38776,15 +38780,16 @@ loc_41A982:                             ; CODE XREF: sub_41A890+9B↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 41A890
-sub_41A890      endp
+QGWhirl_OnClick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x278 (function for when it closes): the box of the Wizard's Whirl, rooms 420 and 470
 
-sub_41A9A0      proc near               ; CODE XREF: QGGame_v278_Impl↓j
+QGGame_OpenWhirl proc near              ; CODE XREF: QGGame_v278_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -38812,22 +38817,22 @@ var_4           = dword ptr -4
                 mov     [esp+10h+var_10], eax
                 mov     [esp+10h+var_4], 0
                 jz      short loc_41AA00
-                push    offset sub_41A890
+                push    offset QGWhirl_OnClick
                 mov     ecx, eax
-                call    sub_41A4E0
+                call    QGWhirl_ctor
                 jmp     short loc_41AA02
 ; ---------------------------------------------------------------------------
 
-loc_41AA00:                             ; CODE XREF: sub_41A9A0+50↑j
+loc_41AA00:                             ; CODE XREF: QGGame_OpenWhirl+50↑j
                 xor     eax, eax
 
-loc_41AA02:                             ; CODE XREF: sub_41A9A0+5E↑j
+loc_41AA02:                             ; CODE XREF: QGGame_OpenWhirl+5E↑j
                 mov     ecx, eax
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_566514, eax
                 call    sub_41A830
                 push    0
-                push    offset sub_41A890
+                push    offset QGWhirl_OnClick
                 push    offset dword_555958
                 push    offset dword_566514
                 call    sub_406FB0
@@ -38839,7 +38844,7 @@ loc_41AA02:                             ; CODE XREF: sub_41A9A0+5E↑j
                 add     esp, 10h
                 retn
 ; } // starts at 41A9A0
-sub_41A9A0      endp
+QGGame_OpenWhirl endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -178977,7 +178982,7 @@ sub_473520      endp
 
 
 sub_4735F0      proc near               ; CODE XREF: sub_41A090+14↑p
-                                        ; sub_41A860+6↑p ...
+                                        ; QGWhirl_Close+6↑p ...
                 push    esi
                 mov     esi, ecx
                 push    edi
@@ -200405,7 +200410,7 @@ QGGame_v274_Impl endp
 ; Attributes: thunk
 
 QGGame_v278_Impl proc near              ; DATA XREF: .rdata:0050D990↓o
-                jmp     sub_41A9A0
+                jmp     QGGame_OpenWhirl
 QGGame_v278_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -392401,7 +392406,7 @@ SEH_41A260:                             ; DATA XREF: sub_41A260+2↑o
 ; END OF FUNCTION CHUNK FOR sub_41A260
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_41A4E0
+; START OF FUNCTION CHUNK FOR QGWhirl_ctor
 
 loc_4F6090:                             ; DATA XREF: .rdata:stru_512F90↓o
 ; __unwind { // SEH_41A4E0
@@ -392417,16 +392422,16 @@ loc_4F6098:                             ; DATA XREF: .rdata:00512F98↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_41A4E0:                             ; DATA XREF: sub_41A4E0+2↑o
+SEH_41A4E0:                             ; DATA XREF: QGWhirl_ctor+2↑o
                 mov     eax, offset stru_512F70
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F6090
-; END OF FUNCTION CHUNK FOR sub_41A4E0
+; END OF FUNCTION CHUNK FOR QGWhirl_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; [00000012 BYTES: COLLAPSED CHUNK OF FUNCTION std::strstreambuf::~strstreambuf(void). PRESS NUMPAD+ TO EXPAND]
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_41A890
+; START OF FUNCTION CHUNK FOR QGWhirl_OnClick
 
 loc_4F60D0:                             ; DATA XREF: .rdata:stru_512FE8↓o
 ; __unwind { // SEH_41A890              ; void *
@@ -392439,14 +392444,14 @@ loc_4F60D8:                             ; DATA XREF: .rdata:00512FF0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_41A890:                             ; DATA XREF: sub_41A890+8↑o
+SEH_41A890:                             ; DATA XREF: QGWhirl_OnClick+8↑o
                 mov     eax, offset stru_512FC8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F60D0
-; END OF FUNCTION CHUNK FOR sub_41A890
+; END OF FUNCTION CHUNK FOR QGWhirl_OnClick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_41A9A0
+; START OF FUNCTION CHUNK FOR QGGame_OpenWhirl
 
 unknown_libname_47:                     ; DATA XREF: .rdata:stru_513018↓o
 ; __unwind { // SEH_41A9A0              ; Microsoft VisualC 2-14/net runtime
@@ -392457,11 +392462,11 @@ unknown_libname_47:                     ; DATA XREF: .rdata:stru_513018↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_41A9A0:                             ; DATA XREF: sub_41A9A0+2↑o
+SEH_41A9A0:                             ; DATA XREF: QGGame_OpenWhirl+2↑o
                 mov     eax, offset stru_512FF8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F60F0
-; END OF FUNCTION CHUNK FOR sub_41A9A0
+; END OF FUNCTION CHUNK FOR QGGame_OpenWhirl
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_41B0D0
@@ -430206,16 +430211,16 @@ off_507618      dd offset loc_419E90    ; DATA XREF: sub_419D70+24↑o
                 dd offset nullsub_2
                 dd offset sub_419F60
                 dd offset sub_419F40
-off_50763C      dd offset loc_41AA50    ; DATA XREF: sub_41A4E0+3B↑o
+off_50763C      dd offset loc_41AA50    ; DATA XREF: QGWhirl_ctor+3B↑o
                                         ; std::strstreambuf::~strstreambuf(void)+23↑o
-off_507640      dd offset loc_41A5C0    ; DATA XREF: sub_41A4E0+35↑o
+off_507640      dd offset loc_41A5C0    ; DATA XREF: QGWhirl_ctor+35↑o
                                         ; std::strstreambuf::~strstreambuf(void)+1D↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484040
                 dd offset sub_467460
                 dd offset sub_4674D0
                 dd offset sub_41A680
-                dd offset sub_41A6B0
+                dd offset QGWhirl_Tick
                 dd offset sub_41A810
                 dd offset sub_41A690
                 dd 2 dup(0)
@@ -436670,7 +436675,7 @@ stru_512F60     UnwindMapEntry <-1, offset loc_4F6070>
                                         ; DATA XREF: .rdata:stru_512F40↑o
                 UnwindMapEntry <0, offset loc_4F6078>
 stru_512F70     FuncInfoV1 <19930520h, 2, offset stru_512F90, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_41A4E0:SEH_41A4E0↑o
+                                        ; DATA XREF: QGWhirl_ctor:SEH_41A4E0↑o
                 align 10h
 stru_512F90     UnwindMapEntry <-1, offset loc_4F6090>
                                         ; DATA XREF: .rdata:stru_512F70↑o
@@ -436681,13 +436686,13 @@ stru_512FA0     FuncInfoV1 <19930520h, 1, offset stru_512FC0, 0, 0, 0, 0>
 stru_512FC0     UnwindMapEntry <-1, offset loc_4F60B0>
                                         ; DATA XREF: .rdata:stru_512FA0↑o
 stru_512FC8     FuncInfoV1 <19930520h, 2, offset stru_512FE8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_41A890:SEH_41A890↑o
+                                        ; DATA XREF: QGWhirl_OnClick:SEH_41A890↑o
                 align 8
 stru_512FE8     UnwindMapEntry <-1, offset loc_4F60D0>
                                         ; DATA XREF: .rdata:stru_512FC8↑o
                 UnwindMapEntry <0, offset loc_4F60D8>
 stru_512FF8     FuncInfoV1 <19930520h, 1, offset stru_513018, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_41A9A0:SEH_41A9A0↑o
+                                        ; DATA XREF: QGGame_OpenWhirl:SEH_41A9A0↑o
                 align 8
 stru_513018     UnwindMapEntry <-1, offset unknown_libname_47>
                                         ; DATA XREF: .rdata:stru_512FF8↑o
@@ -455879,10 +455884,10 @@ asc_555950      db 0Ah,0                ; DATA XREF: sub_4183C0:loc_418729↑o
                 align 4
 dword_555954    dd 796272h              ; DATA XREF: sub_4183C0+2CC↑r
 dword_555958    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_41A830↑o
-                                        ; sub_41A9A0+7D↑o
-dword_555968    dd 1                    ; DATA XREF: sub_41A860+20↑w
-dword_55596C    dd 0                    ; DATA XREF: sub_41A6B0+5B↑r
-                                        ; sub_41A6B0+8B↑r ...
+                                        ; QGGame_OpenWhirl+7D↑o
+dword_555968    dd 1                    ; DATA XREF: QGWhirl_Close+20↑w
+dword_55596C    dd 0                    ; DATA XREF: QGWhirl_Tick+5B↑r
+                                        ; QGWhirl_Tick+8B↑r ...
                 dd 2 dup(0)
                 dd 1D4ECh, 0Eh dup(0)
                 dd 3, 1, 2 dup(50h), 1, 0
@@ -455936,8 +455941,8 @@ dword_55596C    dd 0                    ; DATA XREF: sub_41A6B0+5B↑r
                 dd offset dword_566504
                 dd 9, 9 dup(0)
                 dd 0Ah, 16h dup(0)
-aErasmus        db 'Erasmus',0          ; DATA XREF: sub_41A4E0+75↑o
-                                        ; sub_41A4E0+A5↑o
+aErasmus        db 'Erasmus',0          ; DATA XREF: QGWhirl_ctor+75↑o
+                                        ; QGWhirl_ctor+A5↑o
 dword_555E68    dd 0                    ; DATA XREF: ResType_Name+2E↑o
                                         ; QGFileInfo_Init+A5↑o
 dword_555E6C    dd 0                    ; DATA XREF: ResType_Name+81↑r
@@ -461032,47 +461037,47 @@ dword_5664C8    dd ?                    ; DATA XREF: sub_419D70:loc_419E24↑w
                                         ; std::strstreambuf::~strstreambuf(void):loc_419F02↑r ...
 byte_5664CC     db ?                    ; DATA XREF: sub_41A090+31↑r
                 align 10h
-dword_5664D0    dd ?                    ; DATA XREF: sub_41A4E0:loc_41A54B↑r
-                                        ; sub_41A4E0+9B↑r ...
-dword_5664D4    dd ?                    ; DATA XREF: sub_41A890+B5↑r
+dword_5664D0    dd ?                    ; DATA XREF: QGWhirl_ctor:loc_41A54B↑r
+                                        ; QGWhirl_ctor+9B↑r ...
+dword_5664D4    dd ?                    ; DATA XREF: QGWhirl_OnClick+B5↑r
                                         ; .data:00555B98↑o
-dword_5664D8    dd ?                    ; DATA XREF: sub_41A890+1C↑r
+dword_5664D8    dd ?                    ; DATA XREF: QGWhirl_OnClick+1C↑r
                                         ; .data:005559CC↑o
-dword_5664DC    dd ?                    ; DATA XREF: sub_41A890:loc_41A925↑r
+dword_5664DC    dd ?                    ; DATA XREF: QGWhirl_OnClick:loc_41A925↑r
                                         ; .data:00555A28↑o
-dword_5664E0    dd ?                    ; DATA XREF: sub_41A6B0+DE↑r
-                                        ; sub_41A890+D5↑r ...
-dword_5664E4    dd ?                    ; DATA XREF: sub_41A890+A5↑r
+dword_5664E0    dd ?                    ; DATA XREF: QGWhirl_Tick+DE↑r
+                                        ; QGWhirl_OnClick+D5↑r ...
+dword_5664E4    dd ?                    ; DATA XREF: QGWhirl_OnClick+A5↑r
                                         ; .data:00555AE0↑o
-dword_5664E8    dd ?                    ; DATA XREF: sub_41A6B0+10E↑r
-                                        ; sub_41A890+DD↑r ...
-dword_5664EC    dd ?                    ; DATA XREF: sub_41A6B0+7E↑r
-                                        ; sub_41A890+CD↑r ...
-dword_5664F0    dd ?                    ; DATA XREF: sub_41A890+9D↑r
+dword_5664E8    dd ?                    ; DATA XREF: QGWhirl_Tick+10E↑r
+                                        ; QGWhirl_OnClick+DD↑r ...
+dword_5664EC    dd ?                    ; DATA XREF: QGWhirl_Tick+7E↑r
+                                        ; QGWhirl_OnClick+CD↑r ...
+dword_5664F0    dd ?                    ; DATA XREF: QGWhirl_OnClick+9D↑r
                                         ; .data:00555A84↑o
-dword_5664F4    dd ?                    ; DATA XREF: sub_41A6B0+4E↑r
-                                        ; sub_41A890+BD↑r ...
-dword_5664F8    dd ?                    ; DATA XREF: sub_41A6B0+AE↑r
-                                        ; sub_41A890+C5↑r ...
+dword_5664F4    dd ?                    ; DATA XREF: QGWhirl_Tick+4E↑r
+                                        ; QGWhirl_OnClick+BD↑r ...
+dword_5664F8    dd ?                    ; DATA XREF: QGWhirl_Tick+AE↑r
+                                        ; QGWhirl_OnClick+C5↑r ...
 dword_5664FC    dd ?                    ; DATA XREF: sub_41A810+E↑r
-                                        ; sub_41A860+B↑r ...
-dword_566500    dd ?                    ; DATA XREF: sub_41A890+AD↑r
+                                        ; QGWhirl_Close+B↑r ...
+dword_566500    dd ?                    ; DATA XREF: QGWhirl_OnClick+AD↑r
                                         ; .data:00555B3C↑o
-dword_566504    dd ?                    ; DATA XREF: sub_41A9A0+33↑w
+dword_566504    dd ?                    ; DATA XREF: QGGame_OpenWhirl+33↑w
                                         ; .data:00555DD8↑o
-dword_566508    dd ?                    ; DATA XREF: sub_41A4E0+83↑w
+dword_566508    dd ?                    ; DATA XREF: QGWhirl_ctor+83↑w
                                         ; std::strstreambuf::~strstreambuf(void)+2A↑r ...
-dword_56650C    dd ?                    ; DATA XREF: sub_41A4E0+8E↑w
+dword_56650C    dd ?                    ; DATA XREF: QGWhirl_ctor+8E↑w
                                         ; std::strstreambuf::~strstreambuf(void):loc_41A642↑r
-dword_566510    dd ?                    ; DATA XREF: sub_41A4E0+B4↑w
+dword_566510    dd ?                    ; DATA XREF: QGWhirl_ctor+B4↑w
                                         ; std::strstreambuf::~strstreambuf(void):loc_41A632↑r
 dword_566514    dd ?                    ; DATA XREF: sub_41A840↑r
-                                        ; sub_41A860+12↑w ...
-byte_566518     db ?                    ; DATA XREF: sub_41A6B0↑r
-                                        ; sub_41A6B0+C↑w
+                                        ; QGWhirl_Close+12↑w ...
+byte_566518     db ?                    ; DATA XREF: QGWhirl_Tick↑r
+                                        ; QGWhirl_Tick+C↑w
                 align 4
-dword_56651C    dd ?                    ; DATA XREF: sub_41A6B0+33↑r
-                                        ; sub_41A6B0+49↑w
+dword_56651C    dd ?                    ; DATA XREF: QGWhirl_Tick+33↑r
+                                        ; QGWhirl_Tick+49↑w
 g_sys_566520    dd ?                    ; DATA XREF: sub_41B520+54↑r
                                         ; sub_41B5C0+30↑r ...
                                         ; 0x18 byte object built by sub_41B670
@@ -462644,8 +462649,8 @@ _idata          ends
                 extrn SetThreadPriority:dword ; CODE XREF: WinMain+1FE↑p
                                         ; QG_PlayMovie+295↑p ...
 ; DWORD (__stdcall *GetTickCount)()
-                extrn GetTickCount:dword ; CODE XREF: sub_41A6B0+31↑p
-                                        ; sub_41A6B0+47↑p ...
+                extrn GetTickCount:dword ; CODE XREF: QGWhirl_Tick+31↑p
+                                        ; QGWhirl_Tick+47↑p ...
 ; HGLOBAL (__stdcall *GlobalFree)(HGLOBAL hMem)
                 extrn GlobalFree:dword  ; CODE XREF: Heap_Free+99↑p
                                         ; Heap_Free+BA↑p ...

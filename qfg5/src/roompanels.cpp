@@ -59,6 +59,7 @@ const int kCodeWords[5] = {40, 41, 42, 43, 44}, kCodeLines[5] = {24, 26, 25, 22,
 const int kKeys[9] = {27, 29, 31, 32, 33, 34, 35, 36, 37};
 enum { kQuizStart, kQuizAsking, kQuizPassed, kQuizCode, kQuizFailed, kQuizRetry };
 enum { kTake = 1, kEscape, kNextStep, kAnswer, kKey = 1, kClear = 20, kEnter };
+enum { kWhirlTree = 420, kWhirlBox = 2 };
 } // End of anonymous namespace
 
 void RoomEngine::openBank(uint32_t done, int roomTree, int labels) {
@@ -464,6 +465,8 @@ void RoomEngine::panelButton(int id) {
 		deedsButton(id);
 	else if (_panelKind == kHelpPanel)
 		helpButton(id);
+	else if (_panelKind == kWhirlPanel)
+		whirlButton(id);
 }
 
 void RoomEngine::panelKey(int key) {
@@ -485,6 +488,8 @@ void RoomEngine::panelKey(int key) {
 		keypadButton(kEnter);
 	else if (_panelKind == kDeedsPanel && (key == 27 || key == 13))
 		deedsButton(-1);
+	else if (_panelKind == kWhirlPanel && key == 27)
+		whirlButton(kDone);
 	if (_panelKind != kBankPanel)
 		return;
 	if (key == 27) {
@@ -673,4 +678,30 @@ void RoomEngine::keypadButton(int id) {
 		return;
 	}
 	showKeypad();
+}
+
+/* The box of the Wizard's Whirl (sub_41A9A0, tree 420) with its five turning pieces. Clicking in it gets a word from the players. */
+void RoomEngine::openWhirl(uint32_t done) {
+	newMessageTree(kWhirlTree);
+	newMessageTree(160);   // the word on the button
+	_panelKind = kWhirlPanel;
+	_panelDone = done;
+	showWhirl();
+}
+
+void RoomEngine::showWhirl() {
+	_panel = RoomPanel();
+	_panel.background = 143000;
+	const int x[5] = {155, 263, 276, 440, 255}, y[5] = {193, 130, 204, 197, 303};
+	for (int i = 0; i < 5; i++)
+		_panel.pictures.push_back({143001u + i, x[i], y[i], (int)(_clock / kWhirlStepMs % 4)});
+	_panel.areas.push_back({kWhirlBox, 80, 80, 480, 320});
+	_panel.buttons.push_back({kDone, _world->lineText(160, 154, 0, 0), 409, 370, RoomPanel::kSmall});
+}
+
+void RoomEngine::whirlButton(int id) {
+	if (id == kWhirlBox)
+		sayLine(kWhirlTree, 1, 8, 68, later(0));
+	else if (id == kDone)
+		closePanel();
 }

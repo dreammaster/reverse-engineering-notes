@@ -331,15 +331,15 @@ void FrontEnd::layout() {
 	} else if (_screen == kSheet) {
 		addButton(kButtonResume, kButton, 276, 368, label(1));
 	} else if (_screen == kRoom) {
+		for (const RoomPanel::Area &a : _room.areas) {
+			const Button b = {kButtonRoom + a.id, 0, a.x, a.y, a.w, a.h, std::string()};
+			_buttons.push_back(b);
+		}
 		for (const RoomPanel::Button &b : _room.buttons) {
 			const uint32_t art = b.look == RoomPanel::kWide ? kMenuButton : b.look == RoomPanel::kPlusSign ? kPlus :
 			                     b.look == RoomPanel::kMinusSign ? kMinus : b.look == RoomPanel::kRaise ? kBetUp :
 			                     b.look == RoomPanel::kLower ? kBetDown : kButton;
 			addButton(kButtonRoom + b.id, art, b.x, b.y, b.caption);
-		}
-		for (const RoomPanel::Area &a : _room.areas) {
-			const Button b = {kButtonRoom + a.id, 0, a.x, a.y, a.w, a.h, std::string()};
-			_buttons.push_back(b);
 		}
 	}
 }
@@ -719,7 +719,7 @@ void FrontEnd::preview(int slider) {
 void FrontEnd::drawRoomPanel() {
 	draw(_room.background, 80, 80);
 	for (const RoomPanel::Picture &picture : _room.pictures)
-		draw(picture.art, picture.x, picture.y);
+		draw(picture.art, picture.x, picture.y, picture.sub);
 	text(kTitleFont, 320, 116, _room.title, kGold, kAlignCentre);
 	text(kBlankFont, 320, 138, _room.motto, kDim, kAlignCentre);
 	for (const RoomPanel::Text &t : _room.texts) {

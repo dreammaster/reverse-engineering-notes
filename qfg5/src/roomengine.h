@@ -407,7 +407,11 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel };
+	/* the box of the Wizard's Whirl (roompanels.cpp) */
+	void openWhirl(uint32_t done);
+	void showWhirl();
+	void whirlButton(int id);
 	/* the help screens (roomhelp.cpp) */
 	struct HelpLine {
 		int depth;
@@ -583,6 +587,7 @@ private:
 	int _helpWhich = 0, _helpAt = 0;     ///< which screen, and the first line shown among those open
 	bool _helpSearching = false;
 	std::string _helpSought;
+	enum { kWhirlStepMs = 200 };         ///< how long each picture of the Whirl's pieces stays
 	bool _codeRight = true;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object

@@ -582,6 +582,8 @@ void RoomEngine::update(uint32_t ms) {
 		return;
 	filmEnded();   // nobody showed it
 	_clock += ms;
+	if (_panelKind == kWhirlPanel && _clock / kWhirlStepMs != (_clock - ms) / kWhirlStepMs)
+		showWhirl();
 	for (_heroTickMs += ms; _heroTickMs >= 1000; _heroTickMs -= 1000) {
 		heroTick(false);
 		_walkMs -= std::min<uint32_t>(_walkMs, 1000);
@@ -2384,6 +2386,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		return 0;
 	case 0x274:   // the science aptitude test
 		openQuiz();
+		return 0;
+	case 0x278:   // the box of the Wizard's Whirl: (function for when it is put away)
+		openWhirl(a[0]);
 		return 0;
 	case 0x27C:   // a help screen
 		openHelp((int)a[0]);

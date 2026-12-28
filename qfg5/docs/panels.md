@@ -76,10 +76,14 @@ columns, outlines of the same shape walked alongside (lines `1/8/24` and `1/8/26
 
 The port has arrows where the original has a scroll bar, and no hint that appears over a closed topic.
 
+## The box of the Wizard's Whirl (+0x278 `(done)`, `sub_41A9A0`, rooms 420 and 470)
+
+Five pairs of lips turning on the walls of a box (graphics 143000 to 143005). The page does no more than that: a click in the box outside them
+gets the player's "Drat." (tree 420, line `1/8/68`), one on them nothing, and Done puts it away. No play is worked out in the exe.
+
 ## Pages not ported yet
 
 | Slot | Rooms | What it is |
 |---|---|---|
 | +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
 | +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |
-| +0x278 | 420, 470 | `sub_41A9A0` |

@@ -1,0 +1,7 @@
+# addr	name	decl	comment
+# the Wizard's Whirl (src/roompanels.cpp)
+41A9A0	QGGame_OpenWhirl	-	slot +0x278 (function for when it closes): the box of the Wizard's Whirl, rooms 420 and 470
+41A4E0	QGWhirl_ctor	-	tree 420 and the two players
+41A6B0	QGWhirl_Tick	-	turns the five pieces every 200 ms
+41A890	QGWhirl_OnClick	-	a click on the box outside the pieces gets line 1/8/68; on a piece nothing
+41A860	QGWhirl_Close	-	-
