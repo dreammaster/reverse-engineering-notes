@@ -222,6 +222,19 @@ void Game::stopActor(int h) {
 		_actors[h - 1].walking = false;
 }
 
+void Game::standActor(int h) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	GameActor &a = _actors[h - 1];
+	a.walking = false;
+	if (a.walkDone)
+		a.walkDone->time = ST_DONE;
+	if (a.seqWaiting)
+		a.seqWaiting->time = ST_DONE;
+	a.walkDone = a.seqWaiting = nullptr;
+	setActorRest(h, a.objId * 100, 0);
+}
+
 void Game::stepWalk(uint32_t dt) {
 	for (GameActor &a : _actors) {
 		if (!a.objId || !a.walking)

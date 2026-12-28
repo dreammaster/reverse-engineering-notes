@@ -1471,6 +1471,15 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		_sequences.push_back(std::move(q));
 		return kPending;
 	}
+	case 0x10: {   // stand: whatever the character was doing is over
+		RoomPerson *p = personAt(p48);
+		if (p || p48 == _player + kObjSecondary || p48 == _hero + kObjSecondary)
+			write32(read32((p ? p->obj : p48 - kObjSecondary) + kCharStruct) + kCharSequence, 1);
+		const Foe *f = p ? foeOf(p->obj) : 0;
+		if (p && !(f && f->dead))
+			_world->standActor(p->actor);
+		return kDone;
+	}
 	case 0x01:     // go to a position
 	case 0x04:     // (the same along the floor)
 	case 0x07:     // (and another way of saying it)

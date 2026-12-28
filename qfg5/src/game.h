@@ -202,6 +202,8 @@ public:
 	/// Let an actor head for a point at `speed` feet per second, straight; call again to change the point. Without walkInfo it keeps its pose.
 	void approach(int handle, const double to[3], double speed, uint32_t anim = 0);   /* anim: instead of the walk */
 	void stopActor(int handle);
+	/// Command 0x1C: drop the walk or sequence under way, finishing whatever waits on it, and rest.
+	void standActor(int handle);
 	/// The strikes sequences have made since they were last taken: actor handle and the strength the animation gives the blow, -1 for the moment
 	/// a spell leaves the hand.
 	std::vector<std::pair<int, int> > strikes;

@@ -77,5 +77,8 @@ The port keeps the frames that differ from the world's first ones (saved from st
 | 0x44 | remove an object from the world; an item goes to the hero |
 | 0x5D | set word +0x84 of the conversation window |
 
-Still left out: 0x09, 0x0D (words of the character), 0x10 and 0x11 (commands to characters, which the port treats as done at once), 0x14 (pages),
-0x1D and 0x1E, 0x30.
+Step 0x10 posts command 0x1C, *stand*: a walk or looping animation under way is over, and the character rests (`Game::standActor`).
+
+Left out, having nothing to show: 0x09 (the walk region, +0x70, to be found again; or slot +0xDC), 0x0D (the animation's priority, +0x280), 0x11 where
+it is commands 0x18 and 0x19 (load an animation ahead of time) and 0x30 (load a sound ahead of time). Also left out: the other commands of 0x11 (rooms
+post 1 and 0x1C to the hero), 0x1D and 0x1E (slot +0x28 of the model), 0x23 (an effect of particles) and 0x3C.
