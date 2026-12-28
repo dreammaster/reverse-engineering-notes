@@ -252,8 +252,12 @@ marked, and takes no more clicks.
 
 The page holds, by model, a sum of money and up to a few things, some of them by chance, and then what the creature carries. All of it is the hero's
 as the page is made, up to nine entries; its one button (line 1 of the tree) only puts it away. The port lists it as the rows of a menu
-(`src/roomsearch.cpp`). Not ported: the original also does something over three seconds to the body's model, not worked out, and takes searched
-bodies away when the room is left.
+(`src/roomsearch.cpp`). Not ported: the original also does something over three seconds to the body's model, not worked out.
+
+**Bodies after leaving.** A search clears the field that keeps the creature in the world (+0x390, as fleeing does; (?)), so its body is gone on return.
+The others stay: `QGRoom_dtor` (0x49F2B0) only takes things of kind 2, and only in the sixteen rooms of the table at 0x50E298, out of the world
+when a room is left, not characters. The port does not keep bodies: one of the world's creatures once killed is not put back at all, searched or
+not, so what was on it is lost to a hero who leaves first.
 
 ## The rooms' side
 
