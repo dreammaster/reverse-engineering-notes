@@ -2066,6 +2066,18 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		if (offset == 0xD8)
 			return make(kVmVoice, 0x100);
 		break;
+	case kVmNavMgr:
+		if (offset == 0x18 || offset == 0x20) {   // the height of a region's ceiling or floor over a point
+			double height = 0;
+			if (_world && a[0] < _world->nav().numRegions()) {
+				const RgdRegion &r = _world->nav().region((int)a[0]);
+				const double x = readDouble(a[1]), y = readDouble(a[1] + 8);
+				height = offset == 0x20 ? r.floorAt(x, y) : r.ceilAt(x, y);
+			}
+			cpu.returnDouble(height);
+			return 0;
+		}
+		break;
 	case kVmInventory:
 		return inventoryCall(offset, self, a);
 	case kVmTalk:   // the panel the belt is on
