@@ -173,22 +173,30 @@ void RoomEngine::showContest() {
 			shown = contestLine(_contestRivals[i]);
 		}
 		_panel.pictures.push_back({120022, 109, y});
+		_panel.pictures.back().hint = contestLine(54);
 		_panel.pictures.push_back({120021, 151, y});
+		_panel.pictures.back().hint = contestLine(55);
 		_panel.texts.push_back({y + 19, false, initial, 124, true});
 		_panel.texts.push_back({y + 19, false, shown, 166, true});
 	}
 	const int potX = in ? 382 : 285;   // the Fold button takes the pot's place
 	_panel.pictures.push_back({120020, potX, 201});
+	_panel.pictures.back().hint = contestLine(60);
 	_panel.texts.push_back({193, true, contestLine(30), potX + 70, false});
 	_panel.texts.push_back({220, false, figure(kPot), potX + 70, false});
 	_panel.pictures.push_back({120012, 408, 278});
+	_panel.pictures.back().hint = contestLine(in ? 63 : 61);
 	if (in) {
 		if (!_contestSpent) {
 			_panel.texts.push_back({297, false, figure(kBet), 451, false});
 			_panel.buttons.push_back({kUp, "", 420, 237, RoomPanel::kRaise});
-			if ((int)read32(_game + kBet) > (int)read32(_game + kLeast))
+			_panel.buttons.back().hint = contestLine(62);
+			if ((int)read32(_game + kBet) > (int)read32(_game + kLeast)) {
 				_panel.buttons.push_back({kDown, "", 420, 317, RoomPanel::kLower});
+				_panel.buttons.back().hint = contestLine(64);
+			}
 			_panel.buttons.push_back({kTurn, contestLine(state == kRaise ? kRaise : kCall), 269, 278, RoomPanel::kSmall});
+			_panel.buttons.back().hint = contestLine(state == kRaise ? 58 : 57);
 		}
 		_panel.buttons.push_back({kFold, contestLine(45), 269, 201, RoomPanel::kSmall});
 	} else {
@@ -196,14 +204,18 @@ void RoomEngine::showContest() {
 		_panel.texts.push_back({297, false, figure(kFee), 451, false});
 		_panel.texts.push_back({330, true, contestLine(31), 451, false});
 		_panel.buttons.push_back({kTurn, contestLine(27), 269, 278, RoomPanel::kSmall});
+		_panel.buttons.back().hint = contestLine(56);
 	}
 	char purse[16];
 	snprintf(purse, sizeof purse, "%d", _inventory.money());
 	_panel.pictures.push_back({120059, 229, 362});
+	_panel.pictures.back().hint = contestLine(59);
 	_panel.texts.push_back({349, true, contestLine(50), 312, false});
 	_panel.texts.push_back({382, false, purse, 310, false});
 	_panel.buttons.push_back({kHelp, contestLine(51), 123, 362, RoomPanel::kSmall});
+	_panel.buttons.back().hint = contestLine(65);
 	_panel.buttons.push_back({kDone, contestLine(26), 408, 362, RoomPanel::kSmall});
+	_panel.buttons.back().hint = contestLine(66);
 }
 
 /* sub_410BC0 to join, sub_410930 to call or raise. */

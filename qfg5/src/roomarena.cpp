@@ -392,6 +392,7 @@ void RoomEngine::showArena() {
 
 	_panel.texts.push_back({153, false, championLabel, 198, true});
 	_panel.pictures.push_back({120012, 355, 135});
+	_panel.pictures.back().hint = arenaLine(1, 54);
 	_panel.texts.push_back({154, false, champion, 368, true});
 	const int headers[3] = {28, 27, 29};
 	for (int column = 0; column < 3; column++)
@@ -401,15 +402,25 @@ void RoomEngine::showArena() {
 		const std::string *cells[3] = {&a[i], &b[i], &c[i]};
 		for (int column = 0; column < 3; column++) {
 			_panel.pictures.push_back({120012, 119 + 104 * column, y});
+			if (column == 0)
+				_panel.pictures.back().hint = arenaLine(1, 54);
+			else if (column == 1)   // the challengers of the days, then the last one
+				_panel.pictures.back().hint = arenaLine(1, i < kWeek - 1 ? 55 + i : flag(kWeekFlags[std::min(_arenaWeek, (int)kWeek)]) ? 60 : 59);
+			else if (c[i] == arenaLine(1, 145))
+				_panel.pictures.back().hint = arenaLine(1, 159);
 			_panel.texts.push_back({y + 19, false, *cells[column], 132 + 104 * column, true, false, past[i]});
 		}
-		if (button[i])
+		if (button[i]) {
 			_panel.buttons.push_back({kRowButton + i, i == kWeek - 1 ? fifth : arenaLine(1, 25), 431, y, RoomPanel::kSmall});
+			_panel.buttons.back().hint = arenaLine(1, 62);
+		}
 	}
 	_panel.texts.push_back({322, true, question, 320});
 	_panel.texts.push_back({372, true, call, 320});
 	_panel.buttons.push_back({kExitButton, arenaLine(1, 22), 431, 365, RoomPanel::kSmall});
+	_panel.buttons.back().hint = arenaLine(1, 51);
 	_panel.buttons.push_back({kHelpButton, arenaLine(1, 44), 119, 365, RoomPanel::kSmall});
+	_panel.buttons.back().hint = arenaLine(1, 53);
 }
 
 void RoomEngine::arenaButton(int id) {
@@ -469,7 +480,7 @@ void RoomEngine::openBet(int row) {
 	_betRow = row;
 	const int bet = arenaWord(kBets, std::min(_arenaStart + row, (int)kMatches - 1));
 	_betPrevious = std::abs(bet);
-	_betAdded = 0;
+	_betAdded = _betCaret = 0;
 	_betSide = bet > 0 ? kSideA : bet < 0 ? kSideB : 0;
 	_panelKind = kBetPanel;
 	showBet();
@@ -503,31 +514,49 @@ void RoomEngine::showBet() {
 			_panel.texts.push_back({146, false, name, x + 84, false, false, true});
 		} else {
 			_panel.buttons.push_back({id, name, x, 113, RoomPanel::kFighter});
+			_panel.buttons.back().hint = arenaLine(1, side ? 46 : 45);
 		}
 	}
 	_panel.buttons.push_back({kResetButton, arenaLine(1, 141), 307, 128, RoomPanel::kRound});
+	_panel.buttons.back().hint = arenaLine(1, 149);
 	for (int side = 0; side < 2; side++) {
 		_panel.pictures.push_back({120012, 155 + 242 * side, 181});
+		_panel.pictures.back().hint = arenaLine(1, side ? 148 : 146);
 		_panel.texts.push_back({200, false, arenaOdds(_betRow, side == 0), 199 + 242 * side});
 	}
 	_panel.texts.push_back({231, false, arenaLine(1, arenaWord(kBets, match) ? 138 : 16), 320});
 
 	_panel.texts.push_back({271, true, arenaLine(1, 6), 194});
 	_panel.pictures.push_back({120059, 111, 281});
+	_panel.pictures.back().hint = arenaLine(1, 47);
 	_panel.texts.push_back({301, false, arenaNumber(_inventory.money() + bankMoney()), 192});
 
 	_panel.buttons.push_back({kUpButton, std::string(), 289, 240, RoomPanel::kRaise});
+	_panel.buttons.back().hint = arenaLine(1, 48);
 	_panel.pictures.push_back({120012, 277, 281});
-	_panel.texts.push_back({300, false, arenaNumber(_betAdded), 320});
+	_panel.pictures.back().hint = arenaLine(1, 135);
+	std::string added = arenaNumber(_betAdded);
+	if (_betCaret) {   // where typing goes, when that is not the end
+		size_t at = added.size();
+		for (int left = _betCaret; left && at; at--)
+			left -= added[at - 1] >= '0' && added[at - 1] <= '9';
+		added.insert(at, "_");
+	}
+	_panel.texts.push_back({300, false, added, 320});
 	_panel.buttons.push_back({kDownButton, std::string(), 289, 320, RoomPanel::kLower});
+	_panel.buttons.back().hint = arenaLine(1, 50);
 
 	_panel.texts.push_back({271, true, arenaLine(1, _betAdded ? 140 : 139), 442});
 	_panel.pictures.push_back({120012, 398, 281});
+	_panel.pictures.back().hint = arenaLine(1, 49);
 	_panel.texts.push_back({300, false, arenaNumber(_betPrevious + _betAdded), 441});
 
 	_panel.buttons.push_back({kExitButton, arenaLine(1, 22), 156, 362, RoomPanel::kSmall});
+	_panel.buttons.back().hint = arenaLine(1, 51);
 	_panel.buttons.push_back({kHelpButton, arenaLine(1, 44), 277, 362, RoomPanel::kSmall});
+	_panel.buttons.back().hint = arenaLine(1, 53);
 	_panel.buttons.push_back({kBetButton, arenaLine(1, 25), 398, 362, RoomPanel::kSmall});
+	_panel.buttons.back().hint = arenaLine(1, 52);
 }
 
 /* The amount to put on top of the bet (sub_405630): it cannot go below nothing. */
@@ -539,13 +568,27 @@ void RoomEngine::betAdd(int delta) {
 	showBet();
 }
 
+/* sub_405410: left and right move where typing goes, up and down step by ten. */
 void RoomEngine::betKey(int key) {
+	int digits = 1;
+	for (int n = _betAdded; n >= 10; n /= 10)
+		digits++;
+	_betCaret = std::min(_betCaret, digits);
+	long long unit = 1;   // of the digit after the caret
+	for (int i = 0; i < _betCaret; i++)
+		unit *= 10;
 	if (key >= '0' && key <= '9') {
-		const long long typed = (long long)_betAdded * 10 + key - '0';
+		const long long typed = (_betAdded / unit * 10 + key - '0') * unit + _betAdded % unit;
 		if (typed <= 9999999)
 			betAdd((int)typed - _betAdded);
 	} else if (key == 8) {
-		betAdd(_betAdded / 10 - _betAdded);
+		if (_betCaret < digits)
+			betAdd((int)(_betAdded / (unit * 10) * unit + _betAdded % unit) - _betAdded);
+	} else if (key == 0x1C || key == 0x1D) {
+		_betCaret = std::max(0, std::min(digits, _betCaret + (key == 0x1C ? 1 : -1)));
+		showBet();
+	} else if (key == 0x1E || key == 0x1F) {
+		betAdd(key == 0x1E ? kStep : -kStep);
 	} else if (key == 27) {
 		betButton(kExitButton);
 	} else if (key == 13) {
@@ -559,7 +602,7 @@ void RoomEngine::betButton(int id) {
 		_betSide = id;
 		showBet();
 	} else if (id == kResetButton) {
-		_betAdded = 0;
+		_betAdded = _betCaret = 0;
 		if (!_betPrevious)
 			_betSide = 0;
 		showBet();

@@ -215,6 +215,9 @@ private:
 	void showSave();
 	void drawFigures(const HeroStatus &status, int dy);
 	void drawRoomPanel();
+	/// The words of the button or picture of the room's page under the mouse, with its rectangle; "" for none.
+	std::string hintAt(int x, int y, int *cx, int *bottom) const;
+	void drawHint();
 	/// A row of the credits on the screen: a line in the middle, or one each side of it.
 	struct CreditLine {
 		std::string left, right;
@@ -231,6 +234,9 @@ private:
 	void updateCredits(uint32_t ms);
 	void drawCredits();
 	RoomPanel _room;
+	int _mouseX = 0, _mouseY = 0;
+	std::string _hint;                  ///< what the mouse is over
+	uint32_t _hintMs = 0;               ///< and for how long
 	int _roomPress = 0;
 	void drawBar(const HeroStatus &status);
 	void bar(int x, int y, int w, int value, int most, const uint8_t color[3]);

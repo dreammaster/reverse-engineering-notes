@@ -180,6 +180,8 @@ public:
 	void openHelp(int which);
 	/// The page of deeds and scores; `done` is a room's function for when it is put away, or 0.
 	void openDeeds(uint32_t done);
+	/// The arena's tote board.
+	void openArena();
 	/// Where the highest score is kept; without it none is.
 	void setScoreFile(const std::string &path) {
 		_scoreFile = path;
@@ -500,7 +502,6 @@ private:
 	const RoomPanel *boxedPanel() const;
 	void boxButton(int id);
 	/* the tote board of the arena (roomarena.cpp) */
-	void openArena();
 	std::string arenaSettle();
 	bool arenaVictory() const;
 	void showArena();
@@ -526,6 +527,7 @@ private:
 	double _arenaTime = 0;
 	bool _arenaForfeit[5] = {}, _arenaNoShow = false;
 	int _betRow = 0, _betPrevious = 0, _betAdded = 0, _betSide = 0;
+	int _betCaret = 0;                   ///< digits of the typed amount to the right of where typing goes
 	/* the Science Academy (roompanels.cpp) */
 	void openPoster(int which);
 	void openQuiz();

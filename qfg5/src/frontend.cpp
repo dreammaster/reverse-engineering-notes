@@ -550,6 +550,12 @@ void FrontEnd::sound(uint32_t id) {
 
 bool FrontEnd::update(uint32_t ms) {
 	_clock += ms;
+	if (_screen == kRoom) {
+		int cx = 0, bottom = 0;
+		const std::string under = hintAt(_mouseX, _mouseY, &cx, &bottom);
+		_hintMs = under == _hint ? _hintMs + ms : 0;
+		_hint = under;
+	}
 	if (_screen == kFilm) {
 		_filmMs += ms;
 		if (!_film || _filmMs >= _film->durationMs()) {
@@ -592,7 +598,55 @@ int FrontEnd::rowAt(int x, int y) const {
 	return -1;
 }
 
+std::string FrontEnd::hintAt(int x, int y, int *cx, int *bottom) const {
+	if (_screen != kRoom || !_room.box.empty())
+		return std::string();
+	std::string found;
+	const auto over = [&](uint32_t art, int left, int top, const std::string & hint) {
+		if (hint.empty())
+			return;
+		const GraImage *g = const_cast<FrontEnd *>(this)->graphic(art);
+		if (!g || g->frames.empty() || x < left || y < top || x >= left + g->frames[0].w || y >= top + g->frames[0].h)
+			return;
+		found = hint;
+		*cx = left + g->frames[0].w / 2;
+		*bottom = top + g->frames[0].h;
+	};
+	for (const RoomPanel::Picture &p : _room.pictures)
+		over(p.art, p.x, p.y, p.hint);
+	for (const RoomPanel::Button &b : _room.buttons)
+		over(buttonArt(b.look), b.x, b.y, b.hint);
+	return found;
+}
+
+/* A hint goes below what it belongs to (the widgets' own placing 3), after the shops' quarter of a second. */
+void FrontEnd::drawHint() {
+	int cx = 0, bottom = 0;
+	if (_hintMs < 250 || hintAt(_mouseX, _mouseY, &cx, &bottom).empty())
+		return;
+	std::vector<std::string> lines;
+	std::string left = _hint;
+	int width = 0;
+	while (!left.empty()) {
+		size_t end = left.size();
+		while (end && _fonts[kBlankFont].textWidth(left.substr(0, end)) > 160) {
+			const size_t space = left.rfind(' ', end - 1);
+			end = space == std::string::npos ? end - 1 : space;
+		}
+		lines.push_back(left.substr(0, end));
+		width = std::max(width, _fonts[kBlankFont].textWidth(lines.back()));
+		left.erase(0, end < left.size() ? end + 1 : end);
+	}
+	const int height = (int)lines.size() * 14 + 6;
+	const int boxX = std::max(2, std::min(cx - width / 2 - 4, 638 - width - 8)), boxY = std::min(bottom + 2, 478 - height);
+	shade(boxX, boxY, width + 8, height, 8);
+	for (size_t i = 0; i < lines.size(); i++)
+		text(kBlankFont, boxX + 4 + width / 2, boxY + 13 + 14 * (int)i, lines[i], kWhite, kAlignCentre);
+}
+
 void FrontEnd::mouseMove(int x, int y) {
+	_mouseX = x;
+	_mouseY = y;
 	const int b = buttonAt(x, y);
 	if (b != _hover && b >= 0)
 		sound(kHoverSound);
@@ -970,7 +1024,8 @@ void FrontEnd::press(int id) {
 
 void FrontEnd::key(int k) {
 	if (_screen == kRoom) {
-		const int press = k == kEscape ? 27 : k == kEnter ? 13 : k == kErase ? 8 : k >= ' ' && k < 256 ? k : 0;
+		const int press = k == kEscape ? 27 : k == kEnter ? 13 : k == kErase ? 8 : k >= ' ' && k < 256 ? k :
+		                  k == kLeft ? 0x1C : k == kRight ? 0x1D : k == kUp ? 0x1E : k == kDown ? 0x1F : 0;   // as the original numbers them
 		if (press) {
 			_roomPress = press;
 			_result = kRoomKey;
@@ -1174,6 +1229,7 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 	}
 	if (_screen == kRoom) {
 		drawRoomPanel();
+		drawHint();
 	} else if (_screen == kMenu) {
 		const GraImage *title = graphic(kMenuTitle);
 		const size_t n = title && !title->frames.empty() ? title->frames[0].subs.size() : 0;

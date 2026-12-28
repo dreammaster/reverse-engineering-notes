@@ -122,4 +122,9 @@ As the original has it: the odds on the betting page go by the row instead of th
 week's matches; a lost bet on the second fighter is reported as a negative sum; in the contest only the first day's absence is marked; after
 closing time on the fifth day the question is taken away rather than the button.
 
-Not ported: the tooltips, and the arrow keys on the betting page.
+**Typing the amount** (`QGArenaBet_Typing`, 0x405410): digits and rub-out work at a caret, which left and right move; up and down change the amount
+by 10. The port marks the caret with `_` when it is not at the end.
+
+**Hints.** The pictures and buttons of the board, the bet and the Chief Thief contest have a line of their tree that shows when the mouse rests on
+them (the widgets' third text, +0x40; `QGArena_SetTooltip` changes it, for the last day's challenger and a forfeited match). The port puts the box
+below what it belongs to, after 250 ms; the arena's lines are 1/8/45 to 62 and 146 to 159 of tree 257, the contest's 20/8/54 to 66 of tree 285.

@@ -15,6 +15,7 @@ struct RoomPanel {
 		std::string caption;
 		int x, y;
 		Look look;                      ///< the small button, the wide one of the menus, a sign to step a number with, an arrow...
+		std::string hint;               ///< shown when the mouse rests on it
 	};
 	/// A part of the page that can be clicked on but has nothing drawn for it.
 	struct Area {
@@ -25,6 +26,7 @@ struct RoomPanel {
 		uint32_t art;
 		int x, y;
 		int sub;                        ///< the sub-picture, for one that moves
+		std::string hint;               ///< shown when the mouse rests on it
 	};
 	uint32_t background = 120044;
 	bool ink = false;                   ///< dark lettering, for a page of paper
