@@ -2061,6 +2061,12 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmVoice:
 		if (offset == 0x04 && n > 0 && setStatsHealth(self, (int)a[0]))
 			return 0;
+		if (offset == 0x20 && n > 1) {   // Rest(nights, a double): health comes back by that part of the most
+			double nights;
+			memcpy(&nights, a, sizeof nights);
+			if (setStatsHealth(self, (int)read32(self + 0x4C) + (int)(read32(self + 0x48) * nights)))
+				return 0;
+		}
 		break;
 	case kVmStandIn:
 		if (offset == 0xD8)
