@@ -30,6 +30,7 @@ unlimited_stamina = no
 unlimited_mana = no
 clock_speed = 1            # times the normal pace of the game's clock; below 0 it runs backwards
 magnet_room = 300          # where the Mystic Magnet takes the hero (300 the inn's bedroom, 320 the magic shop)
+magnet_anywhere = no       # the magnet works without its partner in the bedroom chest
 more_rings = no            # the jeweller sells Hera's ring even to a hero who has one or is married
 magic_limits = yes         # magic fails in the warded rooms (240 to 470 by tens, and 770; docs/combat.md)
 weight = yes               # a load over what the hero can carry tires
@@ -48,7 +49,6 @@ The patcher's repository holds only the built program, so none of its byte chang
 | --- | --- |
 | start as Elsa or Magnum Opus | their figures and how the game treats them are not worked out |
 | lock or unlock every deed, hide the deeds not done | the deeds list is ported; these switches are not |
-| the Mystic Magnet from anywhere | the port already asks for no magnet in the bedroom chest, which the original does (tree 0, line 82) |
 | auto-disarm the Greek traps, deeds, freeing both Erana and Katrina, marriage rules and jealousy | they belong to the story logic in the rooms, not looked at |
 | crash and stuck-animation fixes | faults of the original program; the port logs a fault in room code and carries on |
 | text in other languages, display modes, no-CD, debug information | not game rules: the port reads whatever data it is given |

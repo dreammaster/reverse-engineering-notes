@@ -44,6 +44,10 @@ public:
 	}
 	/* Deletes an entry whatever it is (the item objects' destructor). */
 	void remove(int id);
+	void removeStack(int id, int kind);
+	/* Slot +0x1C: hands a stack to another owner (0 the hero), where it joins one of the same item. Money left anywhere but with the hero lies in
+	   piles of 250 at most. */
+	void move(int id, int from, int to);
 	/* QGGame+0x1D8 Pay(amount): fails (false) when the purse holds less; a negative amount adds money. */
 	bool pay(int amount);
 	/* The trade dialog's payment (sub_434380): fails when purse + savings < total; otherwise takes what the purse holds above 50 drachmas first,

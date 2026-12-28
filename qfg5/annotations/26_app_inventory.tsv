@@ -8,7 +8,7 @@
 566CB8	g_rngD	-	PRNG state word 3 (starts at 0)
 474750	QGInventory_ctor	-	QGInventory (g_inventory, QGGame+0x60, 0x30 bytes): builds QGGraphic panels and a QGMessageTree for item text; vtbl 0x50D5D0 (8 slots)
 50D5D0	QGInventory_vtbl	-	QGInventory vtable
-4749B0	QGInventory_SetSlot	-	(?) slot +0x04 SetSlot(index, value, notify): this[0x10+index*4] = value (9 slots); if notify calls sub_4B0720 on the QGPlayer
+4749B0	QGInventory_SetSlot	-	slot +0x04 SetSlot(index, item, notify): this[0x10+index*4] = item, what the hero wears; if notify calls sub_4B0720 on the QGPlayer
 474A20	QGInventory_GetItemInfo	-	(?) slot +0x0C GetItemInfo(id): &table[id - 0x18AED] in the 0x14-byte item table at 0x50ACA8
 474AE0	QGInventory_AddItem	-	slot +0x10 AddItem(id, count, kind) (ported as Inventory::add): adds to the stack with the same id and kind 0 (negative count removes, stack <= 0 is deleted, cap 0xFFFF, ids >= 0x18C7C never stack) or creates one; money is the item 0x18B47 (Drachmas). Giving an item in a room is AddItem(id, -1)
 474D10	QGInventory_FindItem	-	slot +0x18 FindItem(id, kind): walks the item list at this+8 (next at node+8) matching node+0x14 == id and node+0x1C == kind; returns the item or 0 (31 uses / 13 DLLs)
@@ -17,5 +17,7 @@
 474A40	QGInventory_InsertStack	-	(stack, flag): appends a new stack to the item list, or merges the count into an existing one with the same id and kind (count capped at 0xFFFF)
 474C90	QGInventory_AddItemSound	-	slot +0x14 AddItemWithSound(id, count, kind): plays sound 0xEB36 then calls AddItem
 474910	QGInventory_dtor	-	slot +0x00 (?) deleting destructor
-4749E0	QGInventory_v008	-	slot +0x08 (?) removes a stack from the list (called by AddItem when a count drops to 0)
-474DC0	QGInventory_v01C	-	slot +0x1C (?) not decoded
+4749E0	QGInventory_Unequip	-	slot +0x08 (item): empties whichever of the first five slots holds the item and tells the player; the stack stays in the list
+474DC0	QGInventory_MoveToOwner	-	slot +0x1C (item, owner): relinks the stack as the owner's (0 the hero), merging same items; taken off and out of the quick slots when it leaves the hero; drachmas of another owner lie in piles of 250 (ported as Inventory::move)
+4769E0	QGPage_ctor	-	(owner, argument): owner 0 the hero's pack, another a window on what that owner keeps (the chest is 1)
+477CD0	QGPage_FillItems	-	(owner): the stacks of that owner, key items left out, as icons; in the pack's other mode the things that can be worn

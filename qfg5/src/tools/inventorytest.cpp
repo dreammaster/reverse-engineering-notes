@@ -30,6 +30,23 @@ int main() {
 		if (b.pay(6) || !b.pay(5) || b.money() != 0)
 			fail++;
 	}
+	{
+		Inventory b;
+		b.add(Inventory::kDrachmas, 600);
+		b.move(Inventory::kDrachmas, 0, 1);   // left in the chest: piles of 250
+		if (b.money() != 0 || b.stock().size() != 3 || b.stock()[0].count != 250 || b.stock()[2].count != 100)
+			fail++;
+		b.move(Inventory::kDrachmas, 1, 0);   // the first pile comes back
+		if (b.money() != 250 || b.stock().size() != 2)
+			fail++;
+		b.add(0x18B1D, 1);
+		b.move(0x18B1D, 0, 1);
+		if (b.find(0x18B1D) || !b.find(0x18B1D, 1))
+			fail++;
+		b.removeStack(0x18B1D, 1);
+		if (b.find(0x18B1D, 1))
+			fail++;
+	}
 	const ItemInfo *i = Inventory::info(0x18B32);
 	printf("blackbird: type %d price %d name %d\n", i->type, i->weight, i->name);
 	if (i->type != 1 || i->weight != 1800 || i->name != 110)

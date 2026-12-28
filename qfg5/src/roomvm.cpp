@@ -24,8 +24,9 @@ const VmSlot kSlots_EMITTER[] = {{"destroy", 1}, {"unlink", 0}, {"Start", 7}, {"
 const VmSlot kSlots_VALUE[] = {{"destroy", 1}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0}, {"?", 0},
 	{"?", 0}, {"Set", 1}
 };
+const VmSlot kSlots_STACK[] = {{"destroy", 1}};
 const VmClass kExtraClasses[] = {{"QGScriptAtom", kSlots_ATOM, 5}, {"engine function", kSlots_FUNCTION, 1}, {"looked up object", 0, 0}, {"unknown object", 0, 0}, {"QGTimer", kSlots_TIMER, 3}, {"walk regions", kSlots_REGIONS, 2}, {"effect emitter", kSlots_EMITTER, 4},
-	{"world value", kSlots_VALUE, 14}
+	{"world value", kSlots_VALUE, 14}, {"inventory stack", kSlots_STACK, 1}
 };
 
 const VmClass &classOf(int cls) {

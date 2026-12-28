@@ -17,4 +17,3 @@ What is known to be missing from the port. The documents named hold the details.
 ## The patcher's features (docs/options.md)
 
 * Those the list there gives: the story ones (marriage, jealousy, saving both, the Greek traps) need the rooms' logic worked out.
-* The Mystic Magnet's need of a magnet in the bedroom chest.

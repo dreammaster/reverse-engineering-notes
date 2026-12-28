@@ -27,6 +27,7 @@ struct Options {
 	bool unlimitedHealth, unlimitedStamina, unlimitedMana;
 	double clockSpeed;                      ///< times the normal pace of the game's clock; below 0 it runs backwards
 	int magnetRoom;                         ///< where the Mystic Magnet takes the hero
+	bool magnetAnywhere;                    ///< it needs no partner left in the bedroom chest
 	bool moreRings;                         ///< the jeweller sells Hera's ring however often
 	bool magicLimits;                       ///< some rooms are warded against magic
 	bool weight, hunger;                    ///< a heavy load tires; meals are missed

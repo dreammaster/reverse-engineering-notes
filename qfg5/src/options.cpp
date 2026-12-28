@@ -59,7 +59,7 @@ bool figures(const std::string &s, int *out) {
 
 Options::Options() : creationPoints(150), learnCost(100), raiseCost(10), creationMax(400), keepImported(false), bankMoney(0),
 	cutWeapons(false), skillCap(500), skillCapFavoured(550), unlimitedHealth(false), unlimitedStamina(false), unlimitedMana(false),
-	clockSpeed(1.0), magnetRoom(300), moreRings(false), magicLimits(true), weight(true), hunger(true) {
+	clockSpeed(1.0), magnetRoom(300), magnetAnywhere(false), moreRings(false), magicLimits(true), weight(true), hunger(true) {
 	memcpy(baseStats, kClassStats, sizeof baseStats);
 }
 
@@ -109,6 +109,8 @@ bool Options::set(const std::string &line, std::string *err) {
 			clockSpeed = v;
 	} else if (name == "magnet_room")
 		ok = number(value, 100, 999, &magnetRoom);
+	else if (name == "magnet_anywhere")
+		ok = yesNo(value, &magnetAnywhere);
 	else if (name == "more_rings")
 		ok = yesNo(value, &moreRings);
 	else if (name == "magic_limits")

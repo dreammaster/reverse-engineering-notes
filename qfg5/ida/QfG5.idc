@@ -67396,16 +67396,16 @@ static Bytes_11(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X474099,	0X7);
 	create_insn	(0X4740A0);
-	set_name	(0X4740A0,	"QGTalkMgr_FindTalkerSlot");
+	set_name	(0X4740A0,	"QGTalkMgr_DropFromQuickSlots");
 	create_insn	(x=0X4740A1);
 	op_stkvar	(x,	1);
 	create_insn	(0X4740BE);
 	make_array	(0X4740E6,	0XA);
 	create_insn	(0X4740F0);
-	set_name	(0X4740F0,	"QGTalkMgr_GetCurrentTalker");
+	set_name	(0X4740F0,	"QGTalkMgr_GetHeld");
 	create_insn	(0X474107);
 	create_insn	(0X474110);
-	set_name	(0X474110,	"QGTalkMgr_ClearCurrentTalker");
+	set_name	(0X474110,	"QGTalkMgr_DropHeld");
 	create_insn	(0X474120);
 	create_insn	(x=0X474128);
 	op_plain_offset	(x,	0,	0);
@@ -67742,7 +67742,7 @@ static Bytes_11(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4749D7,	0X9);
 	create_insn	(0X4749E0);
-	set_name	(0X4749E0,	"QGInventory_v008");
+	set_name	(0X4749E0,	"QGInventory_Unequip");
 	create_insn	(x=0X4749E1);
 	op_stkvar	(x,	1);
 	create_insn	(0X4749FB);
@@ -67860,7 +67860,7 @@ static Bytes_11(void) {
 	create_insn	(0X474DAE);
 	make_array	(0X474DBD,	0X3);
 	create_insn	(0X474DC0);
-	set_name	(0X474DC0,	"QGInventory_v01C");
+	set_name	(0X474DC0,	"QGInventory_MoveToOwner");
 	create_insn	(x=0X474DC1);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X474DC6);
@@ -68863,6 +68863,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X4769D6,	0XA);
 	create_insn	(0X4769E0);
+	set_name	(0X4769E0,	"QGPage_ctor");
 	create_insn	(x=0X4769E2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -69779,6 +69780,7 @@ static Bytes_11(void) {
 	create_insn	(0X477CC0);
 	make_array	(0X477CC6,	0XA);
 	create_insn	(0X477CD0);
+	set_name	(0X477CD0,	"QGPage_FillItems");
 	create_insn	(x=0X477CD2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71839,9 +71841,6 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BA82);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_insn	(x=0X47BA9B);
-	op_plain_offset	(x,	0,	0);
-	op_plain_offset	(x,	128,	0);
 }
 
 //------------------------------------------------------------------------
@@ -71851,6 +71850,9 @@ static Bytes_12(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X47BA9B);
+	op_plain_offset	(x,	0,	0);
+	op_plain_offset	(x,	128,	0);
 	create_insn	(x=0X47BAA5);
 	op_hex		(x,	1);
 	create_insn	(x=0X47BAAB);
@@ -77599,10 +77601,6 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X484866);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X48486B);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X484870);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -77612,6 +77610,10 @@ static Bytes_13(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X48486B);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X484870);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X48487B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48487F);
@@ -83557,10 +83559,6 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48BE93);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X48BE97);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X48BE9E);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -83570,6 +83568,10 @@ static Bytes_14(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X48BE97);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X48BE9E);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X48BEA2);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48BEA6);
@@ -89548,10 +89550,6 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X492EE6);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X492EEA);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X492EF1);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -89561,6 +89559,10 @@ static Bytes_15(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X492EEA);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X492EF1);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X492F00);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X492F04);
@@ -95625,10 +95627,6 @@ static Bytes_15(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49BA4F);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X49BA57);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X49BA5F);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -95638,6 +95636,10 @@ static Bytes_16(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X49BA57);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X49BA5F);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X49BA67);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49BA6F);
@@ -101761,10 +101763,6 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A4E8A);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4A4E8E);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X4A4EDB);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -101774,6 +101772,10 @@ static Bytes_17(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4A4E8E);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X4A4EDB);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4A4EE7);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A4F32);
@@ -107698,11 +107700,6 @@ static Bytes_17(void) {
 	create_insn	(0X4AE352);
 	create_insn	(x=0X4AE35A);
 	op_stkvar	(x,	0);
-	create_insn	(0X4AE36E);
-	create_insn	(x=0X4AE3BC);
-	op_hex		(x,	1);
-	create_insn	(x=0X4AE3BF);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -107712,6 +107709,11 @@ static Bytes_18(void) {
         auto x;
 #define id x
 
+	create_insn	(0X4AE36E);
+	create_insn	(x=0X4AE3BC);
+	op_hex		(x,	1);
+	create_insn	(x=0X4AE3BF);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4AE3C5);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4AE3D2);
@@ -113356,10 +113358,6 @@ static Bytes_18(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4B845A);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4B845F);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4B8466);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -113369,6 +113367,10 @@ static Bytes_19(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4B845F);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4B8466);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4B846E);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B847B);
@@ -118558,12 +118560,6 @@ static Bytes_19(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4C022B);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4C0231);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4C024A);
-	op_hex		(x,	1);
-	create_insn	(x=0X4C0252);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -118573,6 +118569,12 @@ static Bytes_20(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4C0231);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4C024A);
+	op_hex		(x,	1);
+	create_insn	(x=0X4C0252);
+	op_hex		(x,	1);
 	create_insn	(x=0X4C0257);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C025D);
@@ -124293,10 +124295,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CA95C);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4CA963);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X4CA993);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -124306,6 +124304,10 @@ static Bytes_21(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4CA963);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X4CA993);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4CA99A);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CA9A1);
@@ -130171,10 +130173,6 @@ static Bytes_21(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D527D);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4D5281);
-	op_hex		(x,	1);
-	create_insn	(x=0X4D5286);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -130184,6 +130182,10 @@ static Bytes_22(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4D5281);
+	op_hex		(x,	1);
+	create_insn	(x=0X4D5286);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4D528D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D5291);
@@ -135143,8 +135145,6 @@ static Bytes_22(void) {
 	create_insn	(x=0X4DC0EE);
 	op_stkvar	(x,	0);
 	set_cmt	(0X4DC0F7,	"int",	0);
-	set_cmt	(0X4DC0F9,	"int",	0);
-	set_cmt	(0X4DC0FB,	"int",	0);
 }
 
 //------------------------------------------------------------------------
@@ -135154,6 +135154,8 @@ static Bytes_23(void) {
         auto x;
 #define id x
 
+	set_cmt	(0X4DC0F9,	"int",	0);
+	set_cmt	(0X4DC0FB,	"int",	0);
 	set_cmt	(0X4DC0FC,	"int",	0);
 	set_cmt	(0X4DC0FE,	"int",	0);
 	set_cmt	(0X4DC103,	"pExceptionObject",	0);
@@ -141151,8 +141153,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E38B4);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4E38BB);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -141162,6 +141162,8 @@ static Bytes_24(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4E38BB);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4E38C2);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E38DE);
@@ -147472,8 +147474,6 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E99BC);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4E99C3);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -147483,6 +147483,8 @@ static Bytes_25(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4E99C3);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4E99CA);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E99D1);
@@ -152713,8 +152715,6 @@ static Bytes_25(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EF21E);
 	op_hex		(x,	1);
-	create_insn	(x=0X4EF223);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -152724,6 +152724,8 @@ static Bytes_26(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4EF223);
+	op_hex		(x,	1);
 	create_insn	(x=0X4EF234);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EF238);
@@ -226014,15 +226016,15 @@ static Functions_1(void) {
 	set_frame_size(0X474020, 0X4, 0, 0X8);
 	add_func    (0X4740A0,0X4740E6);
 	set_func_flags(0X4740A0,0x5400);
-	set_func_cmt(0X4740A0,	"slot +0x24 FindTalkerSlot(obj): index (0..8) of obj in the talker array at +0xC7C, else falls through", 0);
+	set_func_cmt(0X4740A0,	"slot +0x24 (stack): takes it out of the nine quick slots at +0xC7C, and out of the hand", 0);
 	set_frame_size(0X4740A0, 0X4, 0, 0X4);
 	add_func    (0X4740F0,0X47410F);
 	set_func_flags(0X4740F0,0x5400);
-	set_func_cmt(0X4740F0,	"slot +0x28: talker obj for index +0xCA0 (0 if +0xC58 is set / none)", 0);
+	set_func_cmt(0X4740F0,	"slot +0x28: the stack in hand: +0xC58, else the quick slot +0xCA0 of the nine at +0xC7C; 0 none", 0);
 	set_frame_size(0X4740F0, 0, 0, 0);
 	add_func    (0X474110,0X47411F);
 	set_func_flags(0X474110,0x5400);
-	set_func_cmt(0X474110,	"slot +0x2C: +0xCA0 = -1 then sub_473E40", 0);
+	set_func_cmt(0X474110,	"slot +0x2C: the item in hand is put away (+0xCA0 = -1), then sub_473E40 redraws; rooms call it after using the item", 0);
 	set_frame_size(0X474110, 0, 0, 0);
 	add_func    (0X474120,0X4741F0);
 	set_func_flags(0X474120,0x5400);
@@ -226096,11 +226098,11 @@ static Functions_1(void) {
 	set_frame_size(0X474910, 0XC, 0, 0X8);
 	add_func    (0X4749B0,0X4749D7);
 	set_func_flags(0X4749B0,0x5400);
-	set_func_cmt(0X4749B0,	"(?) slot +0x04 SetSlot(index, value, notify): this[0x10+index*4] = value (9 slots); if notify calls sub_4B0720 on the QGPlayer", 0);
+	set_func_cmt(0X4749B0,	"slot +0x04 SetSlot(index, item, notify): this[0x10+index*4] = item, what the hero wears; if notify calls sub_4B0720 on the QGPlayer", 0);
 	set_frame_size(0X4749B0, 0, 0, 0XC);
 	add_func    (0X4749E0,0X474A17);
 	set_func_flags(0X4749E0,0x5400);
-	set_func_cmt(0X4749E0,	"slot +0x08 (?) removes a stack from the list (called by AddItem when a count drops to 0)", 0);
+	set_func_cmt(0X4749E0,	"slot +0x08 (item): empties whichever of the first five slots holds the item and tells the player; the stack stays in the list", 0);
 	set_frame_size(0X4749E0, 0X4, 0, 0X4);
 	add_func    (0X474A20,0X474A36);
 	set_func_flags(0X474A20,0x5400);
@@ -226127,7 +226129,7 @@ static Functions_1(void) {
 	set_frame_size(0X474D40, 0XC, 0, 0XC);
 	add_func    (0X474DC0,0X474EAF);
 	set_func_flags(0X474DC0,0x5400);
-	set_func_cmt(0X474DC0,	"slot +0x1C (?) not decoded", 0);
+	set_func_cmt(0X474DC0,	"slot +0x1C (item, owner): relinks the stack as the owner's (0 the hero), merging same items; taken off and out of the quick slots when it leaves the hero; drachmas of another owner lie in piles of 250 (ported as Inventory::move)", 0);
 	set_frame_size(0X474DC0, 0X10, 0, 0X8);
 	add_func    (0X474EB0,0X474FC9);
 	set_func_flags(0X474EB0,0x5400);
@@ -226173,6 +226175,7 @@ static Functions_1(void) {
 	set_frame_size(0X475F60, 0XD8, 0, 0);
 	add_func    (0X4769E0,0X477AB8);
 	set_func_flags(0X4769E0,0x5400);
+	set_func_cmt(0X4769E0,	"(owner, argument): owner 0 the hero's pack, another a window on what that owner keeps (the chest is 1)", 0);
 	set_frame_size(0X4769E0, 0X130, 0, 0XC);
 	add_func    (0X477AF0,0X477CBF);
 	set_func_flags(0X477AF0,0x5400);
@@ -226182,6 +226185,7 @@ static Functions_1(void) {
 	set_frame_size(0X477CC0, 0, 0, 0);
 	add_func    (0X477CD0,0X47806B);
 	set_func_flags(0X477CD0,0x5400);
+	set_func_cmt(0X477CD0,	"(owner): the stacks of that owner, key items left out, as icons; in the pack's other mode the things that can be worn", 0);
 	set_frame_size(0X477CD0, 0X3C, 0, 0X4);
 	add_func    (0X478070,0X4781FB);
 	set_func_flags(0X478070,0x5400);
@@ -226252,6 +226256,10 @@ static Functions_1(void) {
 	set_func_flags(0X47B180,0x5400);
 	set_func_cmt(0X47B180,	"slot 2 (+0x8) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B180, 0X54, 0, 0X4);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X47B3D0,0X47B46E);
 	set_func_flags(0X47B3D0,0x5400);
 	set_func_cmt(0X47B3D0,	"slot 3 (+0xC) NewQGEffect args=3 heap=QGEffect subs=g_resMgr", 0);
@@ -226268,10 +226276,6 @@ static Functions_1(void) {
 	set_func_flags(0X47B580,0x5400);
 	set_func_cmt(0X47B580,	"slot 6 (+0x18) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B580, 0X4, 0, 0X4);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X47B5E0,0X47B602);
 	set_func_flags(0X47B5E0,0x5400);
 	set_func_cmt(0X47B5E0,	"slot +0x1C GetEntryPoint(entry, pos*, orient*, region*) -> sub_48AFE0 on g_navMgr ('entry point' strings). 88 uses / 19 DLLs", 0);
@@ -228509,15 +228513,15 @@ static Functions_2(void) {
 	set_func_cmt(0X4B6660,	"Loads WDATA\\QFG5.PRF (version dword must be 0x12) else resets to defaults", 0);
 	set_func_cmt(0X4B6660,	"Loads WDATA\\QFG5.PRF (version dword must be 0x12) else resets to defaults", 1);
 	set_frame_size(0X4B6660, 0X17C, 0, 0);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4B6750,0X4B67CB);
 	set_func_flags(0X4B6750,0x5400);
 	set_func_cmt(0X4B6750,	"Default preferences (called before/after reading QFG5.PRF); config+0x20, 0xC0 bytes; +0xC0 = 35 is the difficulty (QGGame+0x100), +0xC4/+0xC8/+0xCC = 100 the volumes, +0xD0 = 50 detail, +0xD4 = 1 screen size (full), +0xD8 = 0 default movement (walk), +0xDC = 0 show compass", 0);
 	set_func_cmt(0X4B6750,	"Default preferences (called before/after reading QFG5.PRF)", 1);
 	set_frame_size(0X4B6750, 0X4, 0, 0);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4B67D0,0X4B6886);
 	set_func_flags(0X4B67D0,0x5400);
 	set_frame_size(0X4B67D0, 0X178, 0, 0);
@@ -230580,6 +230584,10 @@ static Functions_3(void) {
 	add_func    (0X4D7940,0X4D7960);
 	set_func_flags(0X4D7940,0x5400);
 	set_frame_size(0X4D7940, 0X4, 0, 0X8);
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4D7960,0X4D797E);
 	set_func_flags(0X4D7960,0x5400);
 	set_frame_size(0X4D7960, 0X4, 0, 0X4);
@@ -230602,10 +230610,6 @@ static Functions_3(void) {
 	set_func_flags(0X4D7A60,0x5400);
 	set_func_cmt(0X4D7A60,	"world object kind 5: 0x20 bytes", 0);
 	set_frame_size(0X4D7A60, 0X4, 0, 0X4);
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4D7AA0,0X4D7AC2);
 	set_func_flags(0X4D7AA0,0x5400);
 	set_func_cmt(0X4D7AA0,	"(id, value): a world object that is only a number (+0x1C)", 0);

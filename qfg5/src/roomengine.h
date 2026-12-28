@@ -670,6 +670,26 @@ private:
 	std::vector<RoomExitRequest> _exits;
 	std::map<std::vector<int>, int> _cursors;   ///< message sequence cursors, kept from world to world
 	Inventory _inventory;
+	/// A guest object standing for a stack of the inventory, and the count it was last given.
+	struct StackObject {
+		int id, kind, count;
+		uint32_t obj;
+	};
+	std::vector<StackObject> _stacks;
+	std::map<int, uint32_t> _itemRecords;   ///< the guest's copies of the item table's records
+	int _held = 0;                          ///< the item being used on something: what rooms find in the hero's hand
+	/// The windows on what another owner keeps (the chest of the inn's bedroom is owner 1), by page object; the one open, 0 none, and its rows.
+	std::map<uint32_t, int> _containers;
+	uint32_t _container = 0;
+	std::vector<int> _containerRows;
+	void listContainer();
+	void closeContainer();
+	void takeFromContainer(size_t row);
+	/// The guest object for a stack, made once: rooms keep such pointers, write counts through them and delete them.
+	uint32_t stackObject(int id, int kind);
+	/// Carry counts over between the stacks and their objects, whichever has changed.
+	void syncStacks();
+	uint32_t inventoryCall(int offset, uint32_t self, const uint32_t *a);
 	std::map<std::string, int> _ignored;
 
 	uint32_t engine(VmClassId cls, int slot, uint32_t self, const uint32_t *args, int numArgs) override;

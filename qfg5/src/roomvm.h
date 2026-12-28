@@ -45,6 +45,7 @@ enum VmClassId {
 	kVmRegions,             ///< the walk regions of the view (QGPanorama +0xB8): destroy, Region(number)
 	kVmEmitter,             ///< second base class of an effect: destroy, unlink, Start(three doubles, count), Stop
 	kVmValue,               ///< a number the world keeps: destroy, and +0x34 Set(value)
+	kVmStack,               ///< a stack of the inventory: destroy
 	kVmAllClasses
 };
 

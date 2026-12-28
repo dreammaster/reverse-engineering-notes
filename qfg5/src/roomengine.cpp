@@ -11,6 +11,7 @@ namespace {
 const uint32_t kDone = 0x80000000u;
 const uint32_t kPending = 0xB0000000u;
 const uint32_t kEventTake = 5;           // the hand on an item lying in the room
+const int kEventUseItem = 14, kEventUseKeyItem = 15;   // an item of the pack used on something; a key item or spell
 const int kFirstNewId = 1000;           // the ids of objects made after the world's own
 const uint32_t kNotYet = 0x20000000u;     // try the step again next frame
 const uint32_t kAtomSize = 0x78;
@@ -181,6 +182,9 @@ void RoomEngine::newGame() {
 	_dropped.clear();
 	_nextWorldId = kFirstNewId;
 	memset(_worn, 0, sizeof _worn);
+	_stacks.clear();
+	_itemRecords.clear();
+	_held = 0;
 	// made afresh: rooms write in them
 	for (size_t i = 0; i < _persistent.size(); i++)
 		engineFree(_persistent[i]);
@@ -542,6 +546,10 @@ void RoomEngine::leaveRoom() {
 	_shops.clear();
 	_shop = 0;
 	_searching = false;
+	_containers.clear();
+	_container = 0;
+	_containers.clear();
+	_container = 0;
 	_film = 0;
 	_exits.clear();
 	for (size_t i = 0; i < _objects.size(); i++)
@@ -583,6 +591,7 @@ void RoomEngine::update(uint32_t ms) {
 	if (!_room)
 		return;
 	filmEnded();   // nobody showed it
+	syncStacks();   // a count a room has written since it last asked for anything
 	_clock += ms;
 	if (_panelKind == kWhirlPanel && _clock / kWhirlStepMs != (_clock - ms) / kWhirlStepMs)
 		showWhirl();
@@ -760,6 +769,8 @@ int RoomEngine::takeHeroEntry() {
 bool RoomEngine::click(int noun, int verb, int event) {
 	if (!_room)
 		return false;
+	if (event != kEventUseItem && event != kEventUseKeyItem)
+		_held = 0;
 	const uint32_t msg = make(kVmNull, 0x40);
 	write32(msg, read32(_game + kGameContextTree));
 	cpu.write16(msg + 0xC, (uint16_t)noun);
@@ -773,7 +784,7 @@ namespace {
 /// What a click with an item in hand says: the item is a key item (type 10) or not (QGClick_Dispatch).
 int itemEvent(int item) {
 	const ItemInfo *info = Inventory::info(item);
-	return info && info->type == 10 ? 15 : 14;
+	return info && info->type == 10 ? kEventUseKeyItem : kEventUseItem;
 }
 const int kAnyItemVerb = 0xB5;   // the line for items nothing particular is said about
 } // End of anonymous namespace
@@ -786,12 +797,14 @@ int RoomEngine::itemVerb(int item) {
 bool RoomEngine::useItem(int item, int noun) {
 	if (item < Inventory::kFirstKeyItem && aloft())
 		return true;
+	_held = item;
 	return click(noun, itemVerb(item), itemEvent(item));
 }
 
 bool RoomEngine::useItemOn(size_t index, int item) {
 	if (item < Inventory::kFirstKeyItem && aloft())
 		return true;
+	_held = item;
 	return clickPersonAs(index, itemEvent(item), itemVerb(item));
 }
 
@@ -802,6 +815,7 @@ bool RoomEngine::clickable(size_t index) {
 bool RoomEngine::clickPerson(size_t index, int event) {
 	if (event != 9 && aloft())
 		return true;
+	_held = 0;
 	return clickPersonAs(index, event, event == 9 ? 1 : 4);
 }
 
@@ -1084,6 +1098,7 @@ void RoomEngine::openMenu(int tree, int noun, int verb, int cond, uint32_t fn) {
 	_choices = choices;
 	_shop = 0;
 	_searching = false;
+	_container = 0;
 	_menuTree = tree;
 	_menuFn = fn;
 	_menuSerial++;
@@ -1094,6 +1109,10 @@ void RoomEngine::choose(size_t index) {
 		return;
 	if (_searching) {   // any of its rows puts the list away: what it names is the hero's already
 		closeMenu();
+		return;
+	}
+	if (_container) {
+		takeFromContainer(index);
 		return;
 	}
 	if (_shop) {
@@ -1744,8 +1763,106 @@ uint32_t RoomEngine::jitter(uint32_t spec) {
 	return random(2) ? base - r : base + r;
 }
 
+uint32_t RoomEngine::stackObject(int id, int kind) {
+	const ItemStack *s = _inventory.find(id, kind);
+	for (const StackObject &o : _stacks)
+		if (o.id == id && o.kind == kind)
+			return o.obj;
+	const StackObject o = {id, kind, s ? s->count : 1, persist(0x24)};
+	write32(o.obj, vtable(kVmStack));
+	write32(o.obj + 0x14, (uint32_t)id);
+	write32(o.obj + 0x18, (uint32_t)o.count);
+	write32(o.obj + 0x1C, (uint32_t)kind);
+	_stacks.push_back(o);
+	return o.obj;
+}
+
+void RoomEngine::syncStacks() {
+	for (StackObject &o : _stacks) {
+		ItemStack *s = _inventory.find(o.id, o.kind);
+		const int written = (int)read32(o.obj + 0x18);
+		if (written != o.count) {   // the room has set it
+			if (s && written > 0)
+				s->count = written;
+			else if (s)
+				_inventory.removeStack(o.id, o.kind);
+			o.count = written;
+		} else if (s && s->count != o.count) {
+			o.count = s->count;
+			write32(o.obj + 0x18, (uint32_t)o.count);
+		}
+	}
+}
+
+/* QGInventory's slots. */
+uint32_t RoomEngine::inventoryCall(int offset, uint32_t self, const uint32_t *a) {
+	enum { kGearSlots = 4 };   // weapon, shield, armour, helm; the original has a fifth for jewellery
+	const int held = a[0] && (offset == 0x08 || offset == 0x1C) ? (int)read32(a[0] + 0x14) : 0;
+	switch (offset) {
+	case 0x04:   // SetSlot(index, item, notify): put it on
+		if ((int)a[0] >= 0 && (int)a[0] < kGearSlots)
+			_worn[a[0]] = a[1] ? (int)read32(a[1] + 0x14) : 0;
+		return 0;
+	case 0x08:   // take it off
+		for (int i = 0; held && i < kGearSlots; i++)
+			if (_worn[i] == held)
+				_worn[i] = 0;
+		return 0;
+	case 0x0C: {   // GetItemInfo(id): the record in the item table
+		const ItemInfo *info = Inventory::info((int)a[0]);
+		if (!info)
+			return 0;
+		uint32_t &record = _itemRecords[(int)a[0]];
+		if (!record) {
+			record = persist(0x14);
+			write32(record, (uint32_t)info->type | (uint32_t)info->flags << 16);
+			write32(record + 4, (uint32_t)info->power | (uint32_t)info->weight << 16);
+			write32(record + 8, (uint32_t)info->name);
+			write32(record + 0xC, (uint32_t)info->icon);
+			write32(record + 0x10, (uint32_t)info->aux);
+		}
+		return record;
+	}
+	case 0x10:
+	case 0x14:   // AddItem(id, count, kind), with or without its sound
+		_inventory.add((int)a[0], (int)a[1], (int)a[2]);
+		return 0;
+	case 0x18:   // FindItem(id, kind)
+		return _inventory.find((int)a[0], (int)a[1]) ? stackObject((int)a[0], (int)a[1]) : 0;
+	case 0x1C: {   // hand a stack to another owner
+		if (!held)
+			return (uint32_t) -1;
+		const int from = (int)read32(a[0] + 0x1C), to = (int)a[1];
+		_inventory.move(held, from, to);
+		if (!from && to) {
+			for (int i = 0; i < kGearSlots; i++)
+				if (_worn[i] == held)
+					_worn[i] = 0;
+			if (_held == held)
+				_held = 0;
+		}
+		// the object goes with its stack
+		for (size_t i = 0; i < _stacks.size(); i++)
+			if (_stacks[i].obj == a[0]) {
+				const ItemStack *s = _inventory.find(held, to);
+				_stacks[i].kind = to;
+				_stacks[i].count = s ? s->count : 0;
+				write32(a[0] + 0x18, (uint32_t)_stacks[i].count);
+				write32(a[0] + 0x1C, (uint32_t)to);
+			} else if (_stacks[i].id == held && _stacks[i].kind == to) {
+				_stacks.erase(_stacks.begin() + i--);
+			}
+		return (uint32_t) -1;
+	}
+	default:
+		break;
+	}
+	return ignore(kVmInventory, offset / 4, 0);
+}
+
 uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32_t *args, int n) {
 	const int offset = slot * 4;
+	syncStacks();
 	uint32_t a[16] = {0};
 	for (int i = 0; i < n && i < 16; i++)
 		a[i] = args[i];
@@ -1821,8 +1938,8 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 			const uint32_t object = self - kObjSecondary;
 			const NodeCallback c = {a[0], a[1]};
 			_nodeCallbacks[object] = c;
-			// a sound calls it when it has been played; a script when it ends
-			if (!_scripts.count(object) && !_soundStates.count(object) && isCode(a[0])) {   // an animation: it is soon over
+			// a sound calls it when it has been played; a script when it ends; a window when it is put away
+			if (!_scripts.count(object) && !_soundStates.count(object) && !_containers.count(self - 0x40) && isCode(a[0])) {   // an animation: it is soon over
 				Later l = later(1000);
 				l.fn = a[0];
 				l.a = self;
@@ -1932,19 +2049,26 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 			return make(kVmVoice, 0x100);
 		break;
 	case kVmInventory:
-		if (offset == 0x10 || offset == 0x14) {   // AddItem(id, count, kind), with or without its sound
-			_inventory.add((int)a[0], (int)a[1], (int)a[2]);
+		return inventoryCall(offset, self, a);
+	case kVmTalk:   // the panel the belt is on
+		if (offset == 0x28)   // the item in the hero's hand
+			return _held ? stackObject(_held, 0) : 0;
+		if (offset == 0x2C) {
+			_held = 0;
 			return 0;
 		}
-		if (offset == 0x18) {   // FindItem(id, kind)
-			const ItemStack *s = _inventory.find((int)a[0], (int)a[1]);
-			if (!s)
-				return 0;
-			const uint32_t item = make(kVmNull, 0x40);
-			write32(item + 0x14, (uint32_t)s->id);
-			write32(item + 0x18, (uint32_t)s->count);
-			write32(item + 0x1C, (uint32_t)s->kind);
-			return item;
+		break;
+	case kVmStack:
+		if (offset == 0) {   // the object's destructor takes the stack with it
+			for (size_t i = 0; i < _stacks.size(); i++)
+				if (_stacks[i].obj == self) {
+					_inventory.removeStack(_stacks[i].id, _stacks[i].kind);
+					if (_held == _stacks[i].id && !_stacks[i].kind)
+						_held = 0;
+					_stacks.erase(_stacks.begin() + i);
+					break;
+				}
+			return 0;
 		}
 		break;
 	case kVmHero:
@@ -2354,6 +2478,22 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		return newProp((int)a[0], (int)a[1], scale);
 	}
 	// further factories: pages, interface elements and other objects nothing is done with yet
+	case 0x70: {   // NewQGPage(owner, argument): the pack, or for another owner a window on what it keeps
+		const uint32_t o = makeActorLike(kVmPage, 0x400);
+		write32(o + kObjSecondary, vtable(kVmNodeSub));
+		write32(o + 0x40, vtable(kVmNodeSub));
+		if (a[0])
+			_containers[o] = (int)a[0];
+		return o;
+	}
+	case 0x58:   // open a page
+		if (_containers.count(a[0])) {
+			_container = a[0];
+			_shop = 0;
+			_searching = false;
+			listContainer();
+		}
+		return 0;
 	case 0x80: {  // NewMenuDlg(buying, owner): a shop window
 		const uint32_t o = make(kVmMenuDlg, 0x100);
 		const ShopDialog shop = {a[0] != 0, std::vector<Ware>(), 0, 0};
@@ -2363,7 +2503,6 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x54:
 	case 0x68:
 	case 0x6C:
-	case 0x70:
 	case 0x74:
 	case 0x78:
 	case 0x7C:

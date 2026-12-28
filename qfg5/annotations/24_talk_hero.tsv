@@ -9,9 +9,9 @@
 473A70	QGTalkMgr_ShowText	-	slot +0x14 ShowText(const char *text, double color[3]): clears (+0x20), measures with g_fontMgr, centres the caption rect at +0xF8..+0x104 (top fixed at 8), copies colour to +0x118 and the text to +0x548. Say passes colour (1.0,1.0,1.0)
 473B90	QGTalkMgr_ShowTextAlt	-	slot +0x18: (?) like ShowText with a different position
 473CB0	QGTalkMgr_Clear	-	slot +0x20: (?) hides the current caption; called at the start of ShowText
-4740A0	QGTalkMgr_FindTalkerSlot	-	slot +0x24 FindTalkerSlot(obj): index (0..8) of obj in the talker array at +0xC7C, else falls through
-4740F0	QGTalkMgr_GetCurrentTalker	-	slot +0x28: talker obj for index +0xCA0 (0 if +0xC58 is set / none)
-474110	QGTalkMgr_ClearCurrentTalker	-	slot +0x2C: +0xCA0 = -1 then sub_473E40
+4740A0	QGTalkMgr_DropFromQuickSlots	-	slot +0x24 (stack): takes it out of the nine quick slots at +0xC7C, and out of the hand
+4740F0	QGTalkMgr_GetHeld	-	slot +0x28: the stack in hand: +0xC58, else the quick slot +0xCA0 of the nine at +0xC7C; 0 none
+474110	QGTalkMgr_DropHeld	-	slot +0x2C: the item in hand is put away (+0xCA0 = -1), then sub_473E40 redraws; rooms call it after using the item
 47DC40	QGGame_SayImpl	-	body of QGGame_Say: finds the node in the QGMessageTree (QGMessageTree_FindNode), maps noun codes 'F'..'I' (0x46..0x49), stores node at g_talkMgr+0xA48 / speaker at +0xA4C, shows the line (g_talkMgr slots +0x00, +0x04, +0x14) and starts the voice QGSound
 4AFA30	QGPlayer_ctor	-	QGPlayer: 0x5B0 bytes at g_app+0x144 (base sub_4AB280). +0x10 secondary vtable QGPlayer_sub_vtbl (slot +0xD8 returns [this+0x578+0x10] = the QGHeroChar), +0x58C/+0x590 input-lock counters, hero name copied to +0xC0, +0x588 QGHeroChar*
 50EAE0	QGPlayer_vtbl	-	QGPlayer vtable

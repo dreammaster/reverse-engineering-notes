@@ -230,3 +230,44 @@ void RoomEngine::search(Foe &f) {
 	_menuSerial++;
 	heroSound(money ? kFoundMoney : kFoundThings);
 }
+
+/* The window on a container (sub_4769E0 with an owner other than the hero): what is in it, key items apart, and a click brings a stack back to the
+   hero. Things are put in by using them on the container in the room. */
+void RoomEngine::listContainer() {
+	const int owner = _containers[_container];
+	_choices.clear();
+	_containerRows.clear();
+	for (const ItemStack &s : _inventory.stock()) {
+		if (s.kind != owner || s.id >= Inventory::kFirstKeyItem)
+			continue;
+		char count[16] = "";
+		if (s.count > 1)
+			snprintf(count, sizeof count, " (%d)", s.count);
+		const RoomDialogChoice c = {0, 0, 0, itemName(s.id) + count};
+		_choices.push_back(c);
+		_containerRows.push_back(s.id);
+	}
+	const RoomDialogChoice close = {0, 0, 0, "Close"};
+	_choices.push_back(close);
+	_menuSerial++;
+}
+
+void RoomEngine::closeContainer() {
+	if (!_container)
+		return;
+	// the room registered with the page's third base, at +0x40; callbacks are filed by where a second base would belong
+	const uint32_t page = _container + 0x40;
+	const std::map<uint32_t, NodeCallback>::iterator c = _nodeCallbacks.find(page - 0x10);
+	_container = 0;
+	if (c != _nodeCallbacks.end() && isCode(c->second.fn))
+		call(c->second.fn, 0, 2, page, c->second.arg);
+}
+
+void RoomEngine::takeFromContainer(size_t row) {
+	if (row >= _containerRows.size()) {
+		closeMenu();
+		return;
+	}
+	_inventory.move(_containerRows[row], _containers[_container], 0);
+	listContainer();
+}

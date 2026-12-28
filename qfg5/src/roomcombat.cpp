@@ -1192,9 +1192,14 @@ void RoomEngine::tickEffects() {
 	}
 }
 
-/* The Mystic Magnet (QGHeroChar_OnClickEvent, 0x457503): to the inn's bedroom, entry point 4, unless the hero is there already. */
+/* The Mystic Magnet (QGHeroChar_OnClickEvent, 0x457503): to the inn's bedroom, entry point 4, unless the hero is there already. Its partner has to
+   have been left in the chest there. */
 void RoomEngine::useMagnet() {
-	enum { kEntry = 4, kSound = 0xEA90, kFirstUseSkill = 0x2CF, kAlreadyThere = 0x61 };
+	enum { kEntry = 4, kSound = 0xEA90, kFirstUseSkill = 0x2CF, kAlreadyThere = 0x61, kNoPartner = 0x52, kMagnet = 0x18B4A, kPartner = 0x18B4B };
+	if (!_options.magnetAnywhere && !_inventory.find(kPartner, 1) && !_inventory.find(kMagnet, 1)) {
+		systemLine(kNoPartner);
+		return;
+	}
 	if (_number == _options.magnetRoom) {
 		systemLine(kAlreadyThere);
 		return;
