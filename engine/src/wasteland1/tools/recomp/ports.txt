@@ -547,3 +547,14 @@ A26C loadTextPosition
 0144 xorDecodePicture junk=ah,al,pf,si,zf
 84E8 loadPicture junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
 86B6 loadTiles junk=ah,al,bl,bp,cl,di,es,si
+0088 convertTiles junk=al,bp,cl,di,es,pf,si,zf
+0F12 drawTitlePicture junk=al,ch,cl,di,es,pf,si,zf
+0A1A drawLocationPicture junk=al,di,es,pf,si,zf
+0A7A setupAnimation junk=ah,al,cl,di,es,pf,si,zf
+0B11 animateLocation junk=al,bl,ch,cl,di,dl,es,pf,si,zf
+0156 drawTile junk=ah,al,bp,cl,di,es,pf,si,zf
+029B drawSprite junk=ah,al,bp,ch,cl,di,es,pf,si,zf
+08A3 scrollMapLeft junk=ah,al,bp,cl,di,es,pf,si,zf
+08FF scrollMapRight junk=ah,al,bp,cl,di,es,pf,si,zf
+095D scrollMapUp junk=ah,al,bp,cl,di,es,pf,si,zf
+09BC scrollMapDown junk=ah,al,bp,cl,di,es,pf,si,zf
