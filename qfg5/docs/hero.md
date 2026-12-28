@@ -53,4 +53,7 @@ the swimming handbook, the amphora, the Mystic Magnet, and the scrolls, which ne
 - The hero is not walked about: it counts as moving for three seconds after a change of view, room or entry point.
 - Gear is not put on: the amulet counts when carried.
 - How long Poison Cure and Fire Proofing guard is the port's figure (5 minutes).
-- Left out: the sounds and screen effects of drowning but one, and the original's picture while sleeping.
+- Left out: the sounds and screen effects of drowning but one.
+- Left out: a second way of resting in slot +0xCC (`sub_4C8830`; rooms call only +0xC8). When the word +0x6C of the object at 0x569198 is set,
+  it runs the clock from a loop of its own (`sub_4D2330`, which goes by the hours 20:00 and 4:30) before sleeping; what that shows is not worked
+  out.
