@@ -60,7 +60,12 @@ bool parseVoiceName(const std::string &s, int *noun, int *verb, int *cond) {
 /// with "test eax,eax; je; add eax,-16; jmp; xor eax,eax", which is not a test of anything: what follows it decides.
 bool RoomEngine::testsResult(uint32_t a) const {
 	const uint16_t kTest = 0xC085;   // test eax,eax
-	if (cpu.read16(a) != kTest)
+	int reg = 0;                     // the register the pointer is in: eax, unless moved first
+	if (cpu.read8(a) == 0x8B && (cpu.read8(a + 1) & 0xC7) == 0xC0) {
+		reg = (cpu.read8(a + 1) >> 3) & 7;
+		a += 2;
+	}
+	if (cpu.read16(a) != (uint16_t)(0x0085 | (0xC0 | (reg << 3) | reg) << 8))
 		return false;
 	// the middle instruction is "add eax,-16" or "lea reg,[eax-16]"
 	const bool cast = cpu.read8(a + 2) == 0x74 && cpu.read8(a + 3) == 0x05 && (cpu.read8(a + 4) == 0x83 || cpu.read8(a + 4) == 0x8D) &&
