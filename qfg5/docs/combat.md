@@ -156,9 +156,15 @@ gap to the hero and `dp` its distance from the post:
 | noticed, farther | lets the fight go and turns the way the post faces (0x10D) |
 | not noticed | turns the way the post faces |
 
-Room 460 puts both tritons on one entry point and has one of them keep the other side of the throne: walking back is what sets them there. It also
-calls the attitude slot (+0xE8) with 0 on them; in the executable that slot (`QGCharacter_Set_cmd11`) only sends a network message, so by the code a
-game of one would not calm them. The port does calm them (?): they go to their posts and watch, and start nothing. It does not walk them backwards.
+Room 460 puts both tritons on one entry point, has one of them keep the other side of the throne, and sets their kind to 0 (below), so they stay
+where they were put until the room gives them a kind again. The port does not walk them backwards.
+
+**The attitude** (slot +0xE8 of the second base, message 0x11) sets the monster's kind, +0x2EC, which the model set when the character was made (0 for
+the people, 3 the guard, 7 and 8 the hit-and-run ones, 6 the dragon, 4 the rest). At 0 nothing is decided for it: no post, no watching, no attack.
+Unprovoked fights are started by the world update (`QGGame_ThinkMonsters`, 0x41D750): of those that have noticed the hero, are of kind 4 or more,
+have no post and no one to fight and are of group 0 (+0x35C), the nearest goes for the hero, and only so many at once. The port's reading: at 0 it is
+inert; from 1 to 3 it starts nothing on its own; at 4 or more it goes for the hero at once, unless it has a post to keep. It does not follow the
+other differences between the kinds a room sets (5, 8, 9, 10).
 
 Not ported: the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
@@ -166,7 +172,7 @@ their circling share (?), as it is thrown.
 
 ## The rooms' side
 
-A character's second base takes: +0xE8 attitude (the port's reading: 0 calms, 3 or more fights; see **A post**), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,
+A character's second base takes: +0xE8 attitude (see **The attitude**), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,
 and do so in most monster rooms: +0x320 `(character, target)` may refuse a fight (passed the primary pointer), +0x324
 `(character, blow, arg)` may swallow or change a blow, +0x32C `(character)` may refuse a death (both passed the second base).
 
@@ -288,7 +294,8 @@ scene. Saved games keep the choice (save version 6).
 ## Choices the port makes (?)
 
 * The difficulty starts at 35, the default of the game's preferences (config +0xC0); the control panel changes it.
-* Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room calms them.
+* Who starts a fight unprovoked: monsters not of the townsfolk's side, in rooms 500 and up, within 60 feet, unless the room gives them a kind below
+  4 (the original's own rule is under **The attitude**: the port neither waits to be noticed nor limits how many).
 * The hero is drawn only during a fight, and walks only to reach a foe.
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.
 * Force Bolt, Flame Dart and Lightning Ball fly, at the original's 60 feet a second (0x5098C8) from 4.45 feet above the caster's feet, and

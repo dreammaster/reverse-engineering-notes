@@ -1977,15 +1977,21 @@ void RoomEngine::face(uint32_t object, uint32_t other) {
 		turnTo(object, atan2(to[1] - from[1], to[0] - from[0]));
 }
 
-/// 0 calms a creature, 3 and more make it fight.
+/*
+ * The attitude is the kind a monster is decided by (+0x2EC, set by message 0x11): at 0 nothing is decided for it at all, and only from 4 up does it
+ * start a fight by itself (sub_41D750), once it has noticed the hero. Here such a one goes for the hero at once, unless it has a post to keep.
+ */
 void RoomEngine::setAttitude(uint32_t object, int attitude) {
 	Foe *f = foeOf(object);
 	if (!f)
 		return;
 	f->calm = !attitude;
+	f->passive = attitude > 0 && attitude < 4;
+	const RoomPerson *p = personAt(object);
+	const bool keeps = p && p->posted && combat::monsterKind(f->model) != combat::kAreaCaster;   // the dragon pays its post no heed
 	if (!attitude)
 		f->fighting = false;
-	else if (attitude >= 3)
+	else if (attitude >= 4 && !keeps)
 		engage(*f);
 }
 

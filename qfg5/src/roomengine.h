@@ -77,6 +77,7 @@ struct Foe {
 	combat::Monster monster;
 	int health;
 	bool fighting, dead, calm, canAttack;
+	bool passive;          ///< the room has given it a kind below 4: it starts no fight on its own
 	uint32_t burn;         ///< what particles have burnt and is not yet taken off, in 65536ths of a point
 	/** The dragon (model 100): on the ground, taking off, in the air or coming down. */
 	enum Flight { kGrounded, kTakingOff, kFlying, kLanding };

@@ -1388,8 +1388,8 @@ bool RoomEngine::keepPost(Foe &f, const RoomPerson &p, const double hero[3], con
 	const double towards = facing(pos, hero);
 	if (f.fighting || (gap < kSightRange && fabs(remainder(towards - yaw, 2 * kPi)) < kSightArc))
 		f.aware = true;                          // and it does not forget
-	// one told to be calm still keeps to its post and watches, but starts nothing
-	const bool calm = f.calm || underSpell(f, combat::kCalm);
+	// one under the Calm spell still keeps to its post and watches, but starts nothing
+	const bool calm = underSpell(f, combat::kCalm);
 	if (gap <= f.reach() && !calm) {
 		engage(f);
 		return false;
@@ -1904,7 +1904,7 @@ void RoomEngine::updateCombat() {
 		// ASSUMPTION: who starts on their own: those not of the townsfolk's side, out in the wilds and the dungeons, not told to be calm
 		const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
 		const bool hidden = heroHas(combat::kHide);
-		if (!f.fighting && !f.calm && !underSpell(f, combat::kCalm) && !hidden && (f.canAttack || magic) && !f.monster.side && _number >= 500 &&
+		if (!f.fighting && !f.calm && !f.passive && !underSpell(f, combat::kCalm) && !hidden && (f.canAttack || magic) && !f.monster.side && _number >= 500 &&
 		        along(pos, hero) <= kNoticeRange && !heroDead() && !locked())
 			engage(f);
 		const bool held = underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination);
@@ -1919,13 +1919,13 @@ void RoomEngine::updateCombat() {
 		opponentPlace(o, pos, hero, at);
 		if (f.command != Foe::kNone && (!f.fighting || held || struck || locked() || menuOpen() || (hidden && !o) || !carryOn(f, at, pos, yaw)))
 			endCommand(f);
-		if (!f.fighting && !held && !locked() && !menuOpen() && !hidden && combat::monsterKind(f.model) == combat::kGuardian && !heroDead()) {
+		if (!f.fighting && !f.calm && !held && !locked() && !menuOpen() && !hidden && combat::monsterKind(f.model) == combat::kGuardian && !heroDead()) {
 			const RoomPerson *p = personAt(f.obj);
 			if (p && p->route.empty())
 				watch(f, hero, pos, yaw);
 		}
 		const RoomPerson *keeper = personAt(f.obj);
-		if (keeper && keeper->posted && !o && !held && !f.action && f.command == Foe::kNone && !locked() && !menuOpen() && !hidden && !heroDead() &&
+		if (keeper && keeper->posted && !f.calm && !o && !held && !f.action && f.command == Foe::kNone && !locked() && !menuOpen() && !hidden && !heroDead() &&
 		        combat::monsterKind(f.model) != combat::kAreaCaster && keepPost(f, *keeper, hero, pos, yaw))
 			continue;
 		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || (hidden && !o))

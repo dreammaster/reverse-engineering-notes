@@ -67,7 +67,7 @@ The port keeps the frames that differ from the world's first ones (saved from st
 
 | type | what it does |
 |---|---|
-| 0x0C, 0x13 | set a character's attitude |
+| 0x0C, 0x13 | set a character's attitude: the kind it is decided by (docs/combat.md) |
 | 0x1B, 0x1C | take a character's model (+0x20) out of the scene, and put it back |
 | 0x25 | show a graphic, playing it once forward (flags 0x21) or backward (0x28), and wait |
 | 0x27 | move a picture and wait |

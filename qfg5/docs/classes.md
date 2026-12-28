@@ -103,13 +103,15 @@ dusk. The whole table is in `src/music.cpp`.
 
 ## QGCharacter and the network session (`g_net`)
 
-`QGCharacter` (0x620 bytes, ctor `sub_42DFC0`) setters in slots +0x2C..+0x64 do not only change local state: each posts
+`QGCharacter` (0x620 bytes, ctor `sub_42DFC0`) setters in slots +0x2C..+0x64 do not change anything directly: each posts
 `(objectId = this+0x24, cmd, size, payload)` to `g_net` (`QGNet_Post`, `sub_4963C0`), which builds a message
 `{short room (g_app+0xBC)->+8, short obj, short cmd, short len, data[]}` and sends it. `g_net` (QGGame+0x64, ctor
 `sub_493D50`, 0xE4 bytes) is the **multiplayer session** (Sierra Network): its strings are "Connection lost.", the version
 mismatch messages and `qfg5.exe sigs`. The receiving side `QGNet_HandleMessage` (0x494C90) switches on 29 message types
-([`net_messages.tsv`](net_messages.tsv)); 0x0A creates a world object. For a single-player port all `QGNet_Post` calls can be
-no-ops. Commands seen from character setters: 0x0A, 0x0C..0x14, 0x1A, 0x1C.
+([`net_messages.tsv`](net_messages.tsv)); 0x0A creates a world object. A game of one is its own server
+(`Menu_PlayGame`: own id -2, server flag set), and `QGNet_SendMessage` hands a message for itself or for the server straight to
+`QGNet_HandleMessage`: **the setters do take effect**. Type 0x13 finds the object and calls slot +0x18 of its second base with the command and data
+(`QGCharacter_ApplyCommand`, 0x426A80, for the characters). Commands seen from character setters: 0x0A, 0x0C..0x14, 0x1A, 0x1C.
 
 `QGCharacter::ExecuteCommand` (0x422840) is the order interpreter the script step types `PostCmd*` feed: codes below 0x100
 go through a virtual handler (+0x44), codes 0x100..0x12D are a 46-case switch
@@ -321,8 +323,8 @@ make them.
 `QGGame` +0x148 `(tree, noun, verb, cond, function, argument)` is a small script of the engine's own: controls locked, the hero's gesture
 (animation 52), controls back, the line said, then the room's function. Rooms use it for what people say when spoken to.
 
-The `Set_cmd` slots of characters (+0x2C to +0x60, and +0xEC to +0xF4 on their second base) only post messages for other players
-(`QGNet_Post`), so nothing happens in a game of one.
+The `Set_cmd` slots of characters (+0x2C to +0x60, and +0xEC to +0xF4 on their second base) post a message (`QGNet_Post`) that comes back to the
+character itself in a game of one (above), so they set what their command number says.
 
 ## Props
 

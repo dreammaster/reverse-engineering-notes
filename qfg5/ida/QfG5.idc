@@ -16569,6 +16569,7 @@ static Bytes_2(void) {
 	create_insn	(0X41D6F2);
 	make_array	(0X41D745,	0XB);
 	create_insn	(0X41D750);
+	set_name	(0X41D750,	"QGGame_ThinkMonsters");
 	create_insn	(x=0X41D753);
 	op_hex		(x,	1);
 	create_insn	(x=0X41D758);
@@ -18547,9 +18548,6 @@ static Bytes_2(void) {
 	create_insn	(0X42101F);
 	make_array	(0X421026,	0XA);
 	create_insn	(0X421030);
-	create_insn	(x=0X421072);
-	op_plain_offset	(x,	1,	0);
-	op_plain_offset	(x,	129,	0);
 }
 
 //------------------------------------------------------------------------
@@ -18559,6 +18557,9 @@ static Bytes_3(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X421072);
+	op_plain_offset	(x,	1,	0);
+	op_plain_offset	(x,	129,	0);
 	create_insn	(0X421085);
 	make_array	(0X421089,	0X7);
 	create_insn	(0X421090);
@@ -21085,6 +21086,7 @@ static Bytes_3(void) {
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X426A77,	0X9);
 	create_insn	(0X426A80);
+	set_name	(0X426A80,	"QGCharacter_ApplyCommand");
 	create_insn	(x=0X426A88);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -222520,6 +222522,7 @@ static Functions_0(void) {
 	set_frame_size(0X41D670, 0XC, 0, 0X4);
 	add_func    (0X41D750,0X41DEBC);
 	set_func_flags(0X41D750,0x5c00);
+	set_func_cmt(0X41D750,	"the world update for monsters: runs QGMonster_Decide for those of non-zero kind (+0x2EC) with nothing running, and has the nearest one that has noticed the hero (kind >= 4, group +0x35C 0, no post +0x540, no opponent) start a fight, up to a number at once", 0);
 	set_frame_size(0X41D750, 0X60, 4, 0);
 	add_func    (0X41DEC0,0X41DF8C);
 	set_func_flags(0X41DEC0,0x5400);
@@ -223081,6 +223084,7 @@ static Functions_0(void) {
 	set_frame_size(0X426A70, 0, 0, 0);
 	add_func    (0X426A80,0X426FCA);
 	set_func_flags(0X426A80,0x5400);
+	set_func_cmt(0X426A80,	"slot +0x18 of the second base, (command, data): sets what a Set_cmd message carries; 0x11 = the monster kind (+0x2EC). Reached from QGNet_HandleMessage (also in a game of one) and from QGCharacter_SetupAppearance", 0);
 	set_frame_size(0X426A80, 0X2C, 0, 0X8);
 	add_func    (0X427020,0X427293);
 	set_func_flags(0X427020,0x5400);
@@ -223751,6 +223755,10 @@ static Functions_0(void) {
 	set_func_flags(0X43AB10,0x5400);
 	set_func_cmt(0X43AB10,	"Time_ApplyJitter(packedDelay, flag): low 24 bits = delay in ms, high 8 bits = jitter fraction (x/256); returns delay +/- jitter*rand (g_app slot +0x0C RandomInclusive(0xFF)), sign from bit 0, shifted right by RandomInclusive(3) bits if flag. QGScript_AddAtom uses it when 'when' == 0", 0);
 	set_frame_size(0X43AB10, 0X8, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X43ABA0,0X43AC06);
 	set_func_flags(0X43ABA0,0x5400);
 	set_frame_size(0X43ABA0, 0X14, 0, 0X8);
@@ -223778,10 +223786,6 @@ static Functions_0(void) {
 	add_func    (0X43B320,0X43B3A0);
 	set_func_flags(0X43B320,0x5400);
 	set_frame_size(0X43B320, 0X4, 0, 0X4);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X43B3B0,0X43B772);
 	set_func_flags(0X43B3B0,0x5c10);
 	set_func_cmt(0X43B3B0,	"NewQGPage(tree, 1, graphic, graphic): the conversation menu page; +0x54 is the room function (msg, phase)", 0);
@@ -226231,6 +226235,10 @@ static Functions_1(void) {
 	set_func_flags(0X47BF60,0x5400);
 	set_func_cmt(0X47BF60,	"slot 39 (+0x9C) NewQGElement args=5 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BF60, 0X10, 0, 0X14);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X47BFE0,0X47C058);
 	set_func_flags(0X47BFE0,0x5400);
 	set_func_cmt(0X47BFE0,	"slot 40 (+0xA0) NewQGElement args=4 heap=QGElement subs=-", 0);
@@ -226247,10 +226255,6 @@ static Functions_1(void) {
 	set_func_flags(0X47C160,0x5400);
 	set_func_cmt(0X47C160,	"slot 43 (+0xAC) NewQGElement args=3 heap=QGElement subs=-", 0);
 	set_frame_size(0X47C160, 0X10, 0, 0XC);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X47C1E0,0X47C245);
 	set_func_flags(0X47C1E0,0x5400);
 	set_func_cmt(0X47C1E0,	"slot +0xB4 NewSound(resId, flag): flag 1 in 59 of 66 traced calls, 0 in 7. New 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs", 0);
@@ -228481,6 +228485,10 @@ static Functions_2(void) {
 	set_func_flags(0X4B7AB0,0x5400);
 	set_func_cmt(0X4B7AB0,	"QGScript slot +0x0AC: adds a step of type 0x13: target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter", 0);
 	set_frame_size(0X4B7AB0, 0, 0, 0X10);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4B7AE0,0X4B7AFE);
 	set_func_flags(0X4B7AE0,0x5400);
 	set_func_cmt(0X4B7AE0,	"QGScript slot +0x0B8: typed helper, adds an atom of step type 0x14 (see docs/script_step_types.tsv)", 0);
@@ -228493,10 +228501,6 @@ static Functions_2(void) {
 	set_func_flags(0X4B7B30,0x5400);
 	set_func_cmt(0X4B7B30,	"QGScript slot +0x0B0: type 0x14 with a 0x400 byte string buffer copied from arg (operator_new)", 0);
 	set_frame_size(0X4B7B30, 0X4, 0, 0X14);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4B7B90,0X4B7BB1);
 	set_func_flags(0X4B7B90,0x5400);
 	set_func_cmt(0X4B7B90,	"QGScript slot +0x0BC: adds a step of type 0x1B: target->+0x20 object, vtbl slot +4 (G2Node_Unlink on a QGSound?)", 0);
@@ -230640,6 +230644,10 @@ static Functions_3(void) {
 	add_func    (0X4DD7B0,0X4DD88A);
 	set_func_flags(0X4DD7B0,0x5400);
 	set_frame_size(0X4DD7B0, 0X38, 0, 0X4);
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4DD890,0X4DD8C4);
 	set_func_flags(0X4DD890,0x5400);
 	set_frame_size(0X4DD890, 0X8, 0, 0);
@@ -230667,10 +230675,6 @@ static Functions_3(void) {
 	add_func    (0X4DDEE0,0X4DDF33);
 	set_func_flags(0X4DDEE0,0x5400);
 	set_frame_size(0X4DDEE0, 0XC, 0, 0X4);
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4DDF40,0X4DDFD4);
 	set_func_flags(0X4DDF40,0x5400);
 	set_frame_size(0X4DDF40, 0X8, 0, 0X8);
