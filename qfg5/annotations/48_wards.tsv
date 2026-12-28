@@ -1,0 +1,3 @@
+# addr	name	decl	comment
+# where magic fails (RoomEngine::magicRefused)
+50A260	g_wardedRooms	-	the rooms magic fails in, ended by 0

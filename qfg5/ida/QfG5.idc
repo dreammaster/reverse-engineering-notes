@@ -177763,7 +177763,9 @@ static Bytes_31(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	make_array	(0X50A25C,	0X4);
+	set_cmt	(0X50A260,	"the rooms magic fails in, ended by 0",	0);
 	create_dword	(0X50A260);
+	set_name	(0X50A260,	"g_wardedRooms");
 	create_dword	(0X50A264);
 	make_array	(0X50A264,	0XF);
 	create_double	(0X50A2A0);
@@ -182490,12 +182492,6 @@ static Bytes_31(void) {
 	create_dword	(x=0X50EFF0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_dword	(x=0X50EFF4);
-	op_plain_offset	(x,	0,	0);
-	op_plain_offset	(x,	128,	0);
-	create_dword	(x=0X50EFF8);
-	op_plain_offset	(x,	0,	0);
-	op_plain_offset	(x,	128,	0);
 }
 
 //------------------------------------------------------------------------
@@ -182505,6 +182501,12 @@ static Bytes_32(void) {
         auto x;
 #define id x
 
+	create_dword	(x=0X50EFF4);
+	op_plain_offset	(x,	0,	0);
+	op_plain_offset	(x,	128,	0);
+	create_dword	(x=0X50EFF8);
+	op_plain_offset	(x,	0,	0);
+	op_plain_offset	(x,	128,	0);
 	create_dword	(x=0X50EFFC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -186000,9 +186002,6 @@ static Bytes_32(void) {
 	MakeStruct	(0X515458,	"FuncInfoV1");
 	make_array	(0X515474,	0X4);
 	MakeStruct	(0X515478,	"UnwindMapEntry");
-	MakeStruct	(0X515480,	"UnwindMapEntry");
-	MakeStruct	(0X515488,	"FuncInfoV1");
-	make_array	(0X5154A4,	0X4);
 }
 
 //------------------------------------------------------------------------
@@ -186012,6 +186011,9 @@ static Bytes_33(void) {
         auto x;
 #define id x
 
+	MakeStruct	(0X515480,	"UnwindMapEntry");
+	MakeStruct	(0X515488,	"FuncInfoV1");
+	make_array	(0X5154A4,	0X4);
 	MakeStruct	(0X5154A8,	"UnwindMapEntry");
 	MakeStruct	(0X5154B0,	"FuncInfoV1");
 	make_array	(0X5154CC,	0X4);
@@ -188494,9 +188496,6 @@ static Bytes_33(void) {
 	MakeStruct	(0X51B4A8,	"UnwindMapEntry");
 	MakeStruct	(0X51B4B0,	"UnwindMapEntry");
 	MakeStruct	(0X51B4B8,	"UnwindMapEntry");
-	MakeStruct	(0X51B4C0,	"FuncInfoV1");
-	make_array	(0X51B4DC,	0X4);
-	MakeStruct	(0X51B4E0,	"UnwindMapEntry");
 }
 
 //------------------------------------------------------------------------
@@ -188506,6 +188505,9 @@ static Bytes_34(void) {
         auto x;
 #define id x
 
+	MakeStruct	(0X51B4C0,	"FuncInfoV1");
+	make_array	(0X51B4DC,	0X4);
+	MakeStruct	(0X51B4E0,	"UnwindMapEntry");
 	MakeStruct	(0X51B4E8,	"FuncInfoV1");
 	make_array	(0X51B504,	0X4);
 	MakeStruct	(0X51B508,	"UnwindMapEntry");
@@ -191011,8 +191013,6 @@ static Bytes_34(void) {
 	MakeStruct	(0X520F48,	"UnwindMapEntry");
 	MakeStruct	(0X520F50,	"UnwindMapEntry");
 	MakeStruct	(0X520F58,	"UnwindMapEntry");
-	MakeStruct	(0X520F60,	"UnwindMapEntry");
-	MakeStruct	(0X520F68,	"UnwindMapEntry");
 }
 
 //------------------------------------------------------------------------
@@ -191022,6 +191022,8 @@ static Bytes_35(void) {
         auto x;
 #define id x
 
+	MakeStruct	(0X520F60,	"UnwindMapEntry");
+	MakeStruct	(0X520F68,	"UnwindMapEntry");
 	MakeStruct	(0X520F70,	"UnwindMapEntry");
 	MakeStruct	(0X520F78,	"UnwindMapEntry");
 	MakeStruct	(0X520F80,	"UnwindMapEntry");
@@ -195446,10 +195448,6 @@ static Bytes_35(void) {
 	make_array	(0X52B710,	0X3);
 	create_dword	(0X52B71C);
 	make_array	(0X52B71C,	0X5);
-	create_dword	(0X52B730);
-	make_array	(0X52B730,	0X3);
-	create_dword	(0X52B73C);
-	make_array	(0X52B73C,	0X5);
 }
 
 //------------------------------------------------------------------------
@@ -195459,6 +195457,10 @@ static Bytes_36(void) {
         auto x;
 #define id x
 
+	create_dword	(0X52B730);
+	make_array	(0X52B730,	0X3);
+	create_dword	(0X52B73C);
+	make_array	(0X52B73C,	0X5);
 	create_dword	(0X52B750);
 	make_array	(0X52B750,	0X3);
 	create_dword	(0X52B75C);
@@ -200347,10 +200349,6 @@ static Bytes_36(void) {
 	make_array	(0X535EE0,	0X3);
 	create_dword	(0X535EEC);
 	make_array	(0X535EEC,	0X6);
-	create_dword	(0X535F04);
-	make_array	(0X535F04,	0X5);
-	create_dword	(0X535F18);
-	make_array	(0X535F18,	0X4);
 }
 
 //------------------------------------------------------------------------
@@ -200360,6 +200358,10 @@ static Bytes_37(void) {
         auto x;
 #define id x
 
+	create_dword	(0X535F04);
+	make_array	(0X535F04,	0X5);
+	create_dword	(0X535F18);
+	make_array	(0X535F18,	0X4);
 	create_dword	(0X535F28);
 	make_array	(0X535F28,	0X8);
 	create_dword	(0X535F48);
@@ -205242,8 +205244,6 @@ static Bytes_37(void) {
 	create_dword	(x=0X5419F8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_dword	(0X5419FC);
-	make_array	(0X5419FC,	0X7);
 }
 
 //------------------------------------------------------------------------
@@ -205253,6 +205253,8 @@ static Bytes_38(void) {
         auto x;
 #define id x
 
+	create_dword	(0X5419FC);
+	make_array	(0X5419FC,	0X7);
 	create_dword	(x=0X541A18);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -209817,8 +209819,6 @@ static Bytes_38(void) {
 	create_dword	(x=0X55081C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-	create_dword	(0X550820);
-	make_array	(0X550820,	0XA);
 }
 
 //------------------------------------------------------------------------
@@ -209828,6 +209828,8 @@ static Bytes_39(void) {
         auto x;
 #define id x
 
+	create_dword	(0X550820);
+	make_array	(0X550820,	0XA);
 	create_dword	(0X550848);
 	make_array	(0X550848,	0X6);
 	create_dword	(x=0X550860);
@@ -214316,8 +214318,6 @@ static Bytes_39(void) {
 	make_array	(0X559268,	0X4);
 	create_strlit	(0X559278,	0XB);
 	set_name	(0X559278,	"aFkerosfree");
-	create_dword	(0X559284);
-	make_array	(0X559284,	0X5);
 }
 
 //------------------------------------------------------------------------
@@ -214327,6 +214327,8 @@ static Bytes_40(void) {
         auto x;
 #define id x
 
+	create_dword	(0X559284);
+	make_array	(0X559284,	0X5);
 	create_strlit	(0X559298,	0XE);
 	set_name	(0X559298,	"aFkerosfreeego");
 	make_array	(0X5592A6,	0X2);
@@ -218174,8 +218176,6 @@ static Bytes_40(void) {
 	make_array	(0X5608A8,	0X3);
 	create_dword	(0X5608B4);
 	make_array	(0X5608B4,	0X3);
-	create_dword	(0X5608C0);
-	make_array	(0X5608C0,	0X3);
 }
 
 //------------------------------------------------------------------------
@@ -218185,6 +218185,8 @@ static Bytes_41(void) {
         auto x;
 #define id x
 
+	create_dword	(0X5608C0);
+	make_array	(0X5608C0,	0X3);
 	create_dword	(0X5608CC);
 	make_array	(0X5608CC,	0X3);
 	create_dword	(0X5608D8);
@@ -225004,7 +225006,7 @@ static Functions_1(void) {
 	set_frame_size(0X456BC0, 0XC, 0, 0X4);
 	add_func    (0X456C10,0X456DD4);
 	set_func_flags(0X456C10,0x5400);
-	set_func_cmt(0X456C10,	"(?) accepts a key item click (event 15)", 0);
+	set_func_cmt(0X456C10,	"may a spell or ability be used now (event 15): not levitating, not in g_wardedRooms, no weapon past a dagger", 0);
 	set_frame_size(0X456C10, 0X20, 0, 0X4);
 	add_func    (0X456DE0,0X456EB3);
 	set_func_flags(0X456DE0,0x5400);

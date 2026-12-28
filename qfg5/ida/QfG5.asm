@@ -134773,7 +134773,7 @@ sub_456BC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; (?) accepts a key item click (event 15)
+; may a spell or ability be used now (event 15): not levitating, not in g_wardedRooms, no weapon past a dagger
 
 QGClick_KeyItemCheck proc near          ; CODE XREF: QGHeroChar_OnClickEvent+199↓p
                                         ; QGClick_Dispatch+B7C↓p ...
@@ -134906,9 +134906,9 @@ loc_456D23:                             ; CODE XREF: QGClick_KeyItemCheck+105↑
                 test    eax, eax
                 jz      short loc_456D53
                 mov     edx, [eax+8]
-                mov     eax, ds:dword_50A260
+                mov     eax, ds:g_wardedRooms
                 test    eax, eax
-                mov     ecx, offset dword_50A260
+                mov     ecx, offset g_wardedRooms
                 jz      short loc_456D53
 
 loc_456D45:                             ; CODE XREF: QGClick_KeyItemCheck+141↓j
@@ -432429,8 +432429,9 @@ off_50A220      dd offset loc_455730    ; DATA XREF: sub_4551C0+4A↑o
 off_50A258      dd offset loc_456550    ; DATA XREF: sub_4551C0+2D↑o
                                         ; std::strstreambuf::~strstreambuf(void)+C7↑o ...
                 align 10h
-dword_50A260    dd 0F0h                 ; DATA XREF: QGClick_KeyItemCheck+127↑r
+g_wardedRooms   dd 0F0h                 ; DATA XREF: QGClick_KeyItemCheck+127↑r
                                         ; QGClick_KeyItemCheck+12E↑o
+                                        ; the rooms magic fails in, ended by 0
                 dd 0FAh, 10Eh, 118h, 122h, 136h, 154h, 15Eh, 163h, 172h
                 dd 17Ch, 190h, 1D6h, 302h, 2 dup(0)
 dbl_50A2A0      dq 1.0                  ; DATA XREF: QGClick_Deliver+C39↑r

@@ -282,6 +282,10 @@ The hero's wards (`QGHeroChar_ReceiveBlow`, 0x4C4300): Fire Proofing against fir
 Once a second (`sub_4C2AE0`) the whirlwind batters what it holds, and models 83 and 85 within 15 ft of a hero without Aura drain
 stamina (8 and 4).
 
+**Where magic fails** (`QGClick_KeyItemCheck`, 0x456C10). Not while levitating. Detect Magic and the paladin's abilities always work. Anything
+else is refused in the rooms listed at 0x50A260 (240, 250, 270, 280, 290, 310, 340, 350, 355, 370, 380, 400, 470, 770), and with a weapon past the
+daggers in hand (items over 0x18AF9, the Magic Staff 0x18B75 apart), except for Zap. ?: the port counts a weapon as in hand when the player chose it.
+
 **Spells made of particles.** The area spells 0x18C81 (Frost Bite), 0x18C96 (Dragon Fire), 0x18D44 to 0x18D48, 0x18D4C, 0x18D4D and 0x18D4E
 do nothing when cast: `QGSpell_Execute` makes an effect that pours out particles every frame (`Particles` slots +0x24 to +0x44), a few of which carry
 damage. `Particles_Update` adds each such particle's damage for every millisecond it is near a character and still coming closer (+0x350, in

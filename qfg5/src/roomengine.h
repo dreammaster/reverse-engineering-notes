@@ -747,6 +747,8 @@ private:
 	void useStamina(int amount);
 	/// Go where the Mystic Magnet pulls.
 	void useMagnet();
+	/// Whether the hero may not cast `spell` here and now, saying why.
+	bool magicRefused(int spell);
 	void useMana(int amount);
 	void hurtHero(int amount);
 	void restHero(double part);

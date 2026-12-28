@@ -75,7 +75,7 @@
 456860	FtrPolygon_Contains	-	bounding box then even-odd crossing test
 457080	QGHeroChar_OnClickEvent	-	dispatches the click message on its event type (9..16)
 4585F0	QGClick_Dispatch	-	panorama click: hit test, cursor mode -> verb and event type
-456C10	QGClick_KeyItemCheck	-	(?) accepts a key item click (event 15)
+456C10	QGClick_KeyItemCheck	-	may a spell or ability be used now (event 15): not levitating, not in g_wardedRooms, no weapon past a dagger
 4CBA80	QgfFont_Load	-	(id): ReadResource kind 12
 4CBAB0	QgfFont_Free	-	frees the resource data
 4CBAC0	QgfFont_TextWidth	-	width of a string

@@ -59,6 +59,8 @@ void RoomEngine::walked() {
 
 int RoomEngine::carriedWeight() const {
 	int weight = 0;
+	if (!_options.weight)
+		return 0;
 	for (const ItemStack &s : _inventory.items()) {
 		const ItemInfo *info = Inventory::info(s.id);
 		if (info)
@@ -248,6 +250,8 @@ void RoomEngine::poisonTick() {
 
 /// Breakfast or supper has come round (6:00 and 18:00): a hero still hungry from the last one starves.
 void RoomEngine::mealTime() {
+	if (!_options.hunger)
+		return;
 	if (read32(_game + kMealFlags) & kHungry) {
 		setBits(kStarveFlags, kStarving);
 		systemLine(fighting() ? kLineStarvingFight : kLineStarving);

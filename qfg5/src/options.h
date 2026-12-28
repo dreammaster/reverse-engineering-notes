@@ -28,6 +28,8 @@ struct Options {
 	double clockSpeed;                      ///< times the normal pace of the game's clock; below 0 it runs backwards
 	int magnetRoom;                         ///< where the Mystic Magnet takes the hero
 	bool moreRings;                         ///< the jeweller sells Hera's ring however often
+	bool magicLimits;                       ///< some rooms are warded against magic
+	bool weight, hunger;                    ///< a heavy load tires; meals are missed
 
 	/// Take one "name=value"; a line that is empty or begins with '#' is nothing. False, with `err` saying why, for anything else.
 	bool set(const std::string &line, std::string *err);

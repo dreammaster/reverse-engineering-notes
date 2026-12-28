@@ -458,6 +458,31 @@ std::vector<int> RoomEngine::knownSpells() const {
 	return known;
 }
 
+/*
+ * QGClick_KeyItemCheck: no casting while levitating. Detect Magic and the paladin's abilities always work; other magic fails in a warded room
+ * (the list at 0x50A260) and with a weapon bigger than a dagger in hand, but for the Zap spell, which is for that weapon, and with the Magic
+ * Staff. The port takes "in hand" to be a weapon the player has chosen.
+ */
+bool RoomEngine::magicRefused(int spell) {
+	const int kWarded[] = {240, 250, 270, 280, 290, 310, 340, 350, 355, 370, 380, 400, 470, 770};
+	const int kLargestDagger = 0x18AF9, kMagicStaff = 0x18B75;
+	if (heroHas(combat::kLevitate)) {
+		systemLine(98);
+		return true;
+	}
+	if (spell == combat::kDetectMagic || combat::ability(spell))
+		return false;
+	if (_options.magicLimits && std::find(std::begin(kWarded), std::end(kWarded), _number) != std::end(kWarded)) {
+		systemLine(73);
+		return true;
+	}
+	if (_worn[0] > kLargestDagger && _worn[0] != kMagicStaff && spell != combat::kZap && equipped(2) == _worn[0]) {
+		systemLine(68);
+		return true;
+	}
+	return false;
+}
+
 bool RoomEngine::heroCastAt(int spell, int noun, int index) {
 	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || combat::ability(spell) || combat::isSelfSpell(spell) ||
 	        combat::isAreaSpell(spell))
@@ -466,10 +491,8 @@ bool RoomEngine::heroCastAt(int spell, int noun, int index) {
 	const int cost = combat::spellData(spell)->cost;
 	if ((!person && noun <= 0) || _mana < cost)
 		return false;
-	if (heroHas(combat::kLevitate)) {
-		systemLine(98);
+	if (magicRefused(spell))
 		return false;
-	}
 	_effects.erase(combat::kHide);
 	showHero();
 	_heroSpell = spell;
@@ -510,15 +533,13 @@ void RoomEngine::spellArrives(int spell) {
 bool RoomEngine::heroCast(int spell, size_t index) {
 	if (!_room || heroDead() || heroBusy() || !spellLevel(spell) || (combat::isUtilitySpell(spell) && !combat::isBodySpell(spell)))
 		return false;
-	if (heroHas(combat::kLevitate)) {
-		if (spell == combat::kLevitate) {       // the port's way down
-			_effects.erase(spell);
-			_combatLog.push_back("you settle to the ground");
-			return true;
-		}
-		systemLine(98);       // no casting while levitating
-		return false;
+	if (heroHas(combat::kLevitate) && spell == combat::kLevitate) {       // the port's way down
+		_effects.erase(spell);
+		_combatLog.push_back("you settle to the ground");
+		return true;
 	}
+	if (magicRefused(spell))
+		return false;
 	_spellNoun = 0;
 	_spellPerson = 0;
 	const bool able = combat::ability(spell) != 0;
