@@ -70085,8 +70085,9 @@ QGCharacter_TakeBlow endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; second base slot +0xA8: the hero's TakeBlow: any blow or shot that hurts posts the flinch (0x0F), one blocked 0x10
 
-sub_42D860      proc near               ; DATA XREF: .rdata:0050EA78↓o
+QGPlayer_TakeBlow proc near             ; DATA XREF: .rdata:0050EA78↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -70117,7 +70118,7 @@ arg_4           = dword ptr  8
                 mov     edx, [ecx]
                 call    dword ptr [edx+68h]
 
-loc_42D890:                             ; CODE XREF: sub_42D860+1F↑j
+loc_42D890:                             ; CODE XREF: QGPlayer_TakeBlow+1F↑j
                 cmp     [ebx], ebp
                 jz      loc_42DB55
                 mov     eax, [esi+270h]
@@ -70139,7 +70140,7 @@ loc_42D890:                             ; CODE XREF: sub_42D860+1F↑j
                 test    eax, eax
                 jz      loc_42DB55
 
-loc_42D8D2:                             ; CODE XREF: sub_42D860+53↑j
+loc_42D8D2:                             ; CODE XREF: QGPlayer_TakeBlow+53↑j
                 mov     ecx, [esi+270h]
                 mov     eax, [ecx]
                 call    dword ptr [eax+0Ch]
@@ -70157,7 +70158,7 @@ loc_42D8D2:                             ; CODE XREF: sub_42D860+53↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
 
-loc_42D902:                             ; CODE XREF: sub_42D860+88↑j
+loc_42D902:                             ; CODE XREF: QGPlayer_TakeBlow+88↑j
                 mov     ecx, [esi+578h]
                 cmp     [ecx+4Ch], ebp
                 jnz     loc_42DA55
@@ -70181,7 +70182,7 @@ loc_42D902:                             ; CODE XREF: sub_42D860+88↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42D948:                             ; CODE XREF: sub_42D860+BD↑j
+loc_42D948:                             ; CODE XREF: QGPlayer_TakeBlow+BD↑j
                 mov     eax, [ebx+20h]
                 mov     [esi+58Ch], eax
                 mov     ecx, [esi+32Ch]
@@ -70197,7 +70198,7 @@ loc_42D948:                             ; CODE XREF: sub_42D860+BD↑j
                 test    eax, eax
                 jz      loc_42DA2D
 
-loc_42D972:                             ; CODE XREF: sub_42D860+F9↑j
+loc_42D972:                             ; CODE XREF: QGPlayer_TakeBlow+F9↑j
                 mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_471FB0
@@ -70206,7 +70207,7 @@ loc_42D972:                             ; CODE XREF: sub_42D860+F9↑j
                 cmp     edi, ebp
                 jz      short loc_42D99D
 
-loc_42D98E:                             ; CODE XREF: sub_42D860+13B↓j
+loc_42D98E:                             ; CODE XREF: QGPlayer_TakeBlow+13B↓j
                 mov     edx, [edi]
                 push    ebp
                 mov     ecx, edi
@@ -70215,7 +70216,7 @@ loc_42D98E:                             ; CODE XREF: sub_42D860+13B↓j
                 cmp     edi, ebp
                 jnz     short loc_42D98E
 
-loc_42D99D:                             ; CODE XREF: sub_42D860+12C↑j
+loc_42D99D:                             ; CODE XREF: QGPlayer_TakeBlow+12C↑j
                 mov     edx, [esi+57Ch]
                 mov     eax, [esp+20h+arg_4]
                 inc     edx
@@ -70229,8 +70230,8 @@ loc_42D99D:                             ; CODE XREF: sub_42D860+12C↑j
                 call    dword ptr [eax+60h]
                 mov     [esp+20h+arg_4], eax
 
-loc_42D9C4:                             ; CODE XREF: sub_42D860+152↑j
-                                        ; sub_42D860+159↑j
+loc_42D9C4:                             ; CODE XREF: QGPlayer_TakeBlow+152↑j
+                                        ; QGPlayer_TakeBlow+159↑j
                 mov     ecx, [esi+270h]
                 and     eax, 0FFFFh
                 mov     [ecx+0Ch], eax
@@ -70247,7 +70248,7 @@ loc_42D9C4:                             ; CODE XREF: sub_42D860+152↑j
                 jmp     short loc_42DA27
 ; ---------------------------------------------------------------------------
 
-loc_42D9FD:                             ; CODE XREF: sub_42D860+17A↑j
+loc_42D9FD:                             ; CODE XREF: QGPlayer_TakeBlow+17A↑j
                 mov     eax, [ebx+4]
                 mov     edx, [esi]
                 xor     ecx, ecx
@@ -70260,12 +70261,12 @@ loc_42D9FD:                             ; CODE XREF: sub_42D860+17A↑j
                 push    ebp
                 lea     eax, [esp+24h+var_10]
 
-loc_42DA27:                             ; CODE XREF: sub_42D860+19B↑j
+loc_42DA27:                             ; CODE XREF: QGPlayer_TakeBlow+19B↑j
                 push    eax
                 mov     ecx, esi
                 call    dword ptr [edx+70h]
 
-loc_42DA2D:                             ; CODE XREF: sub_42D860+10C↑j
+loc_42DA2D:                             ; CODE XREF: QGPlayer_TakeBlow+10C↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    ebp
                 mov     edx, [ecx+0BCh]
@@ -70282,7 +70283,7 @@ loc_42DA2D:                             ; CODE XREF: sub_42D860+10C↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42DA55:                             ; CODE XREF: sub_42D860+AB↑j
+loc_42DA55:                             ; CODE XREF: QGPlayer_TakeBlow+AB↑j
                 mov     ecx, [ebx+4]
                 cmp     ecx, ebp
                 jz      loc_42DB55
@@ -70299,7 +70300,7 @@ loc_42DA55:                             ; CODE XREF: sub_42D860+AB↑j
                 cmp     eax, 80h
                 jnz     short loc_42DB0C
 
-loc_42DA93:                             ; CODE XREF: sub_42D860+22A↑j
+loc_42DA93:                             ; CODE XREF: QGPlayer_TakeBlow+22A↑j
                 cmp     edi, ebp
                 jz      short loc_42DAD8
                 mov     ebx, [esi+564h]
@@ -70326,7 +70327,7 @@ loc_42DA93:                             ; CODE XREF: sub_42D860+22A↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42DAD8:                             ; CODE XREF: sub_42D860+235↑j
+loc_42DAD8:                             ; CODE XREF: QGPlayer_TakeBlow+235↑j
                 mov     edx, [esi]
                 lea     eax, [esp+20h+var_10]
                 push    ebp
@@ -70347,8 +70348,8 @@ loc_42DAD8:                             ; CODE XREF: sub_42D860+235↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_42DB0C:                             ; CODE XREF: sub_42D860+21F↑j
-                                        ; sub_42D860+231↑j
+loc_42DB0C:                             ; CODE XREF: QGPlayer_TakeBlow+21F↑j
+                                        ; QGPlayer_TakeBlow+231↑j
                 mov     ebx, [ebx]
                 cmp     ebx, 4
                 jg      short loc_42DB55
@@ -70363,7 +70364,7 @@ loc_42DB0C:                             ; CODE XREF: sub_42D860+21F↑j
                 cmp     eax, 80h
                 jle     short loc_42DB55
 
-loc_42DB34:                             ; CODE XREF: sub_42D860+2BB↑j
+loc_42DB34:                             ; CODE XREF: QGPlayer_TakeBlow+2BB↑j
                 mov     eax, [esi]
                 lea     ecx, [esp+20h+var_10]
                 push    ebp
@@ -70375,8 +70376,8 @@ loc_42DB34:                             ; CODE XREF: sub_42D860+2BB↑j
                 mov     [esp+28h+var_4], ebp
                 call    dword ptr [eax+70h]
 
-loc_42DB55:                             ; CODE XREF: sub_42D860+32↑j
-                                        ; sub_42D860+45↑j ...
+loc_42DB55:                             ; CODE XREF: QGPlayer_TakeBlow+32↑j
+                                        ; QGPlayer_TakeBlow+45↑j ...
                 mov     edx, [esi+578h]
                 pop     edi
                 pop     esi
@@ -70385,7 +70386,7 @@ loc_42DB55:                             ; CODE XREF: sub_42D860+32↑j
                 pop     ebx
                 add     esp, 10h
                 retn    8
-sub_42D860      endp
+QGPlayer_TakeBlow endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -273168,8 +273169,8 @@ QGHero_OnStrike endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B06B0      proc near               ; DATA XREF: sub_42D860+18A↑o
-                                        ; sub_42D860+1B6↑o
+sub_4B06B0      proc near               ; DATA XREF: QGPlayer_TakeBlow+18A↑o
+                                        ; QGPlayer_TakeBlow+1B6↑o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -434326,7 +434327,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset QGPlayer_PlaceAt
                 dd offset sub_4B0230
                 dd offset sub_4B02D0
-                dd offset sub_42D860
+                dd offset QGPlayer_TakeBlow
                 dd offset sub_4250E0
                 dd offset sub_42A320
                 dd offset sub_4ACFE0

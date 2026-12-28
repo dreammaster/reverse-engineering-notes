@@ -801,7 +801,7 @@ private:
 	void burnFoe(uint32_t obj, SpellStream &stream);
 	void watchMissiles(Foe &f);
 	int wardOff(const combat::Blow &blow);
-	void heroHurtBy(int damage, bool flinch);
+	void heroHurtBy(int damage, int kind);
 	void calmFoe(Foe &f, int durationMs, const char *message);
 	bool underSpell(const Foe &f, int spell) const;
 	void tickEffects();

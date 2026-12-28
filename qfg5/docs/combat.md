@@ -33,7 +33,7 @@ Every character carries a statistics object (primary base +0x608): the 16 stats,
 
 * Built (`QGStats_ComputeAttack`): attack = Offense + (Int + 2 Str + 4 Agi) / 7; damage = the animation's strength + weapon power +
   Str / 30. A monster's strength is first scaled by (difficulty + 100) / 128. The hero adds Luck/8 on a luck check, 25 on an
-  acrobatics check and Random(10).
+  acrobatics check and Random(10), with blows and throws alike taking the Luck bonus. The ring 0x18B3B, worn, adds 5 damage.
 * The hero taking it (`QGHeroChar_ReceiveBlow`): attack - Luck/8 on a luck check; 35 times in 100, a passed Defense check parries
   (attack - Defense/2); half the armour comes off (an eighth for a missile).
 * Then anyone (`QGStats_ReceiveBlow`): a monster's armour comes off the same way; if there is an attack roll,
@@ -41,14 +41,18 @@ Every character carries a statistics object (primary base +0x608): the 16 stats,
   twice that, plus or minus up to half, less half. A blocked blow from in front does a quarter. Creatures 67, 77, 83-85 are only hurt
   by the weapons at 0x510548.
 * Element blows skip armour and defence: 67 and 77 are immune, 100 and 114 are immune to fire (100 takes half of the rest).
-* A survivor flinches if Random(255) passes a threshold that grows with its Strength, and more while it blocks or strikes.
+* A monster flinches (`QGCharacter_TakeBlow`, command 0x0F) if Random(255) passes a threshold that grows with its Strength, and more
+  while it blocks or strikes. The hero (`QGPlayer_TakeBlow` 0x42D860) flinches from every blow or shot that hurts and was not blocked,
+  and from magic of kinds 1 to 4 doing more than 10 (a bolt half the time). Not while flinching already.
 * Death: the room is asked first; then the dying animation (command 0x12), or above 200 damage the body comes apart (0x1A). The table
   at 0x508570 (character, skill) credits the hero; creature 0x45 also sets story flag 247.
 
 ## Strikes and their timing
 
 An attack is sequence state 15, one block per attack. Its timeline carries opcode 0x3FE with the blow's strength at the frame where the
-weapon lands; casting (state 8) carries 0x402 where the spell goes. Blocking is state 16 and lowering the guard 17, a flinch 18, dying 22,
+weapon lands; casting (state 8) carries 0x402 where the spell goes. A swing with a sword is 16 frames of 66 ms, landing at the eighth.
+A new command replaces the current one if its priority is no lower (table 0x5083F0; blows, guard and flinch are all 50), so the hero
+may strike out of a flinch or a guard at once; only another blow is refused while one is being struck (the controller's +0x88). Blocking is state 16 and lowering the guard 17, a flinch 18, dying 22,
 steps aside 5 and 6, drawing a weapon 13. The hero's attack block follows the weapon (`QGHero_ChooseAttack` 0x4B0340).
 
 ## Monsters' behaviour

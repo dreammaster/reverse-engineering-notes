@@ -23,6 +23,7 @@ enum {
 	kOnEngage = 0x330, kOnBlow = 0x334, kOnDeath = 0x33C, kCharPosition = 0x40,
 	kBlowSize = 0x30, kObjSecondary = 0x10,
 	kDeadWordFlag = 247,            // story word 0xAC, bit 23: character 0x45 has died
+	kRingOfBlows = 0x18B3B,         // the ring that adds to every blow and throw; here carrying it is wearing it
 	kFirstAttackMs = 1500, kGuardMs = 1000, kStepMs = 900, kActionTimeoutMs = 4000, kHeroLingerMs = 3000,
 	kTickMs = 1000, kCastPauseMs = 2500,
 	kStatHonor = 5, kStatThrowing = 11, kStatHealth = 16, kStatStamina = 17, kStatMana = 18,
@@ -364,8 +365,9 @@ int RoomEngine::heroArmour() const {
 	return armour;
 }
 
+/* A flinch does not hold the hero up: the command for it has the priority of the others (byte_5083F0), so the next one replaces it. */
 bool RoomEngine::heroBusy() const {
-	return _heroAction != 0 || _heroStrike != 0 || _heroSpell != 0 || _heroThrown != 0;
+	return (_heroAction != 0 && _heroAction != kStateHit) || _heroStrike != 0 || _heroSpell != 0 || _heroThrown != 0;
 }
 
 bool RoomEngine::heroHas(int spell) const {
@@ -379,11 +381,16 @@ bool RoomEngine::underSpell(const Foe &f, int spell) const {
 }
 
 bool RoomEngine::heroAttack(size_t index, bool second) {
-	if (!_room || heroDead() || index >= _people.size() || heroBusy())
+	// a blow may also be struck out of a guard or a step aside, though not out of another blow (QGCharacter_OnClickEvent)
+	const bool loose = (_heroAction == kStateGuard || _heroAction == kStateUnguard || _heroAction == kStateStepLeft ||
+	                    _heroAction == kStateStepRight) && !_heroStrike && !_heroSpell && !_heroThrown;
+	if (!_room || heroDead() || index >= _people.size() || (heroBusy() && !loose))
 		return false;
 	Foe *f = foeOf(_people[index].obj);
 	if (!f || f->dead)
 		return false;
+	if (loose || _heroAction == kStateHit)
+		_heroAction = 0;
 	_effects.erase(combat::kHide);
 	engage(*f);
 	showHero();
@@ -688,7 +695,7 @@ void RoomEngine::releaseSpell() {
 		char text[64];
 		snprintf(text, sizeof text, "the blast takes you for %d, %d left", damage, std::max(0, _health - damage));
 		_combatLog.push_back(text);
-		heroHurtBy(damage, true);
+		heroHurtBy(damage, combat::spellBlow(spell, s.value).kind);
 	}
 }
 
@@ -804,8 +811,8 @@ int RoomEngine::wardOff(const combat::Blow &blow) {
 	return damage;
 }
 
-/// Take the damage off the hero, and see whether that was the end.
-void RoomEngine::heroHurtBy(int damage, bool flinch) {
+/// Take the damage off the hero, and see whether that was the end. `kind` is the blow's, 0 for one that is not to make them flinch.
+void RoomEngine::heroHurtBy(int damage, int kind) {
 	hurtHero(damage);
 	if (!_health) {
 		_combatLog.push_back("you have died");
@@ -815,8 +822,12 @@ void RoomEngine::heroHurtBy(int damage, bool flinch) {
 		_heroStrike = _heroSpell = _heroThrown = 0;
 		for (Foe &o : _foes)
 			o.fighting = false;
-	} else if (flinch && !_heroStrike && !_heroSpell && !_heroThrown && (int)random(256) > 120 && _heroActor) {
-		act(_heroActor, kStateHit, 0, &_heroAction, &_heroUntilMs);
+	} else if (_heroActor && !_heroStrike && !_heroSpell && !_heroThrown && _heroAction != kStateHit) {
+		/* sub_42D860: any blow or shot that hurts makes the hero flinch, which breaks off the blow they were striking; magic only
+		   when it hurts enough, and a bolt half the time */
+		const bool body = kind == combat::kStrike || kind == combat::kMissile;
+		if (body ? damage > 0 : kind && kind <= 4 && damage > 10 && (kind != 4 || random(256) > 128))
+			act(_heroActor, kStateHit, 0, &_heroAction, &_heroUntilMs);
 	}
 }
 
@@ -831,7 +842,7 @@ void RoomEngine::spellOnHero(Foe &f, int spell, const combat::SpellStrength &s) 
 	}
 	showHero();
 	const int damage = wardOff(blow);
-	heroHurtBy(damage, true);
+	heroHurtBy(damage, blow.kind);
 	combatMessage(f, "magic from %s hits you for %d, %d left", damage, _health);
 }
 
@@ -994,7 +1005,7 @@ void RoomEngine::updateStreams() {
 				_heroBurn &= 0xFFFF;
 				if (damage > 0) {
 					showHero();
-					heroHurtBy(damage, !b.burnt.count(0));
+					heroHurtBy(damage, b.burnt.count(0) ? 0 : combat::spellBlow(b.spell, damage).kind);
 					b.burnt[0] += damage;
 				}
 			}
@@ -1078,7 +1089,12 @@ void RoomEngine::landThrown(const ThrownThing &t) {
 	combat::Stats mine = {};
 	for (int i = 0; i < 16; i++)
 		mine.value[i] = _stats.value[i];
-	damageFoe(*to, combat::makeBlow(mine, t.item, t.strength, combat::kMissile), "your throw hits %s for %d, %d left");
+	combat::Blow blow = combat::makeBlow(mine, t.item, t.strength, combat::kMissile);
+	if (skillCheck(4, 0, 0))                    // Luck
+		blow.attack += _stats.value[4] / 8;
+	if (_inventory.find(kRingOfBlows))
+		blow.damage += 5;
+	damageFoe(*to, blow, "your throw hits %s for %d, %d left");
 }
 
 void RoomEngine::updateThrown() {
@@ -1768,6 +1784,8 @@ void RoomEngine::strikeFoe(Foe &f, int strength) {
 			blow.attack += 25;
 		blow.damage += (int)random(10);
 	}
+	if (_inventory.find(kRingOfBlows))
+		blow.damage += 5;
 	damageFoe(f, blow, "you hit %s for %d, %d left");
 }
 
@@ -1810,7 +1828,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 		kill(f, damage, !by);
 		return;
 	}
-	if (!damage || !message || f.flight != Foe::kGrounded)
+	if (!damage || !message || f.flight != Foe::kGrounded || f.action == kStateHit || blow.kind == combat::kWind)
 		return;
 	// does it flinch? Hardly while it blocks, less often while it strikes, and the tougher the more rarely
 	const int toughness = f.monster.stats.value[0];
@@ -1818,7 +1836,9 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 	if (f.action == kStateGuard)
 		threshold = damage < 20 ? 255 : 20;
 	else if (f.action == kStateAttack)
-		threshold = 160 + toughness / 8;
+		threshold = (blow.kind == combat::kMissile ? 185 : 160) + toughness / 8;
+	else if (blow.kind == combat::kElemental)
+		threshold = damage < 10 ? 227 : 175 + toughness / 8;
 	if (damage < 50)
 		threshold += 25;
 	const int variants = combat::classData(npcSeqClass(f.model)).hitVariants;
@@ -1914,7 +1934,7 @@ void RoomEngine::strikeHero(Foe &f, int strength, int kind, int weapon) {
 		mine.value[i] = _stats.value[i];
 	const bool guarded = _heroAction == kStateGuard;
 	const int damage = combat::receiveBlow(mine, blow, 0, guarded, rnd);
-	heroHurtBy(damage, !guarded);
+	heroHurtBy(damage, guarded ? 0 : kind);
 	combatMessage(f, guarded ? "you block %s: %d damage, %d left" : kind == combat::kMissile ? "%s's shot hits you for %d, %d left" :
 	              "%s hits you for %d, %d left", damage, _health);
 }

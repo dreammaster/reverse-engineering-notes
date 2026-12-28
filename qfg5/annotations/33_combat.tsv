@@ -85,3 +85,4 @@
 426370	QGCharacter_StandFast	-	+0x530 = 1 and the figures worked out again: no dodging or holding off between attacks
 46B910	QGSearchPage_ctor	-	the page of what a body holds, by the model: gives it to the hero (QGInventory_AddItem) as it is made
 46C630	QGSearchPage_AddItem	-	(item id, count): gives it and shows its picture, up to nine
+42D860	QGPlayer_TakeBlow	-	second base slot +0xA8: the hero's TakeBlow: any blow or shot that hurts posts the flinch (0x0F), one blocked 0x10
