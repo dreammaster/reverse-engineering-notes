@@ -1,4 +1,5 @@
 #include "hero.h"
+#include <algorithm>
 
 namespace {
 
@@ -6,6 +7,7 @@ struct SkillEntry {
 	int id;
 	int points;
 	uint32_t mask;
+	int name;       // the line (1, 8, n) of tree 161 that names the deed
 };
 
 const SkillEntry kSkills[] = {
@@ -78,6 +80,16 @@ bool Hero::awardStat(int stat, int amount) {
 			value[stat] = 100;
 	}
 	return value[stat] != level;
+}
+
+void Hero::deeds(std::vector<int> &done, std::vector<int> &todo) const {
+	for (const SkillEntry &s : kSkills) {
+		if (classFlags & 0xF & ~s.mask)
+			continue;
+		std::vector<int> &list = flag(s.id) ? done : todo;
+		if (std::find(list.begin(), list.end(), s.name) == list.end())
+			list.push_back(s.name);
+	}
 }
 
 bool Hero::useSkill(int id) {

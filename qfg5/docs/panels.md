@@ -55,6 +55,16 @@ tree 199 (nouns 21, 9, 20, 38, 39), and the widgets stand where the exe's table 
 The port's Help shows the contest's rules from tree 285; the original opens help screen 4 (+0x27C, not ported). Which rivals have folded is
 not saved, as in the original.
 
+## Deeds and scores (+0x280 `(done)`, `sub_40E970`, rooms 240, 280 and 470, src/roomdeeds.cpp)
+
+The page of tree 161: the Experience (`+0x3A8`) and Puzzle Points (`+0x3A0`), their total and the highest total there has been. **Deeds** lists
+what has been done, and after the end of the game (flag 142) **To Do** what has not. The deeds are the entries of the table of points
+(`g_skillTable`, src/hero_skills.inc) open to the hero's trade; the last word of each is the line `1/8/n` that names it.
+
+`done` is called, with the total, when the page is put away. A page opened with one ends a game: the original keeps the high score then, in
+`Fizbang5.qfg`, and asks whether to save the character for another game. The port keeps it in `highscore.txt` and does not ask, as it writes no
+characters. The port has two arrows where the original has a scroll bar, and no multiplayer scores.
+
 ## Pages not ported yet
 
 | Slot | Rooms | What it is |
@@ -63,4 +73,3 @@ not saved, as in the original.
 | +0x264, +0x268 | 390 | two pages of tree 390 (`sub_40BE80`, `sub_40C7F0`) |
 | +0x278 | 420, 470 | `sub_41A9A0` |
 | +0x27C | most rooms | the help screens of tree 162 (`sub_412960`) |
-| +0x280 | 240, 280, 470 | the list of deeds done and to do, with the scores, tree 161 (`sub_40E970`) |

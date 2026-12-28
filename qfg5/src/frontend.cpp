@@ -726,7 +726,7 @@ void FrontEnd::drawRoomPanel() {
 					const size_t space = left.rfind(' ', end - 1);
 					end = space == std::string::npos ? end - 1 : space;
 				}
-				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, t.left ? kAlignLeft : kAlignCentre);
+				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), t.heading ? kGold : kWhite, t.left ? kAlignLeft : t.right ? kAlignRight : kAlignCentre);
 				left.erase(0, end < left.size() ? end + 1 : end);
 				y += 14;
 			} while (!left.empty());

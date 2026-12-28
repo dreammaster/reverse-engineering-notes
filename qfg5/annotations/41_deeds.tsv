@@ -1,0 +1,9 @@
+# addr	name	decl	comment
+# the page of deeds and scores (src/roomdeeds.cpp)
+40E970	QGGame_OpenDeeds	-	slot +0x280 (function for when it closes): the page of deeds and scores, tree 161; with a function it ends a game and keeps the high score
+40DA30	QGDeeds_HighScore	-	reads the scrambled high score of Fizbang5.qfg, and writes the total there if it beats it
+40E060	QGDeeds_OnButton	-	Deeds/Score, To Do (only after the end of the game) and Done
+40E630	QGDeeds_BuildLists	-	the names of the deeds done and to do, each sorted
+40DF20	QGDeeds_ShowList	-	eight lines from the scroll position
+4C3620	QGHeroChar_NextDeed	-	steps through g_skillTable for the hero's trade: the line of tree 161 naming it, and whether it is done
+461FE0	QGHeroChar_PuzzlePoints	-	slot +0xA0: the total at +0x3A0

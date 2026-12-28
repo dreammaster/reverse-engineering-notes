@@ -30,6 +30,7 @@ struct RoomPanel {
 		std::string text;               ///< wrapped by the host; "\n" breaks a line
 		int x;                          ///< if not 0, where it goes instead of textX
 		bool left;                      ///< x is where it begins, not its middle
+		bool right;                     ///< x is where it ends
 	};
 	std::vector<Text> texts;            ///< centred on the page
 	std::string entryLabel;             ///< the field a number is typed into, if it has one

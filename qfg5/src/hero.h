@@ -4,6 +4,7 @@
 #define QFG5_HERO_H
 
 #include <stdint.h>
+#include <vector>
 
 class Hero {
 public:
@@ -35,6 +36,8 @@ public:
 	bool awardStat(int stat, int amount);
 
 	/* QGHeroChar_UseSkill(id). Returns true the first time a skill is used (and the hero's class may use it). */
+	/// The deeds open to the hero's trade, as lines of tree 161: those done, and those still to do.
+	void deeds(std::vector<int> &done, std::vector<int> &todo) const;
 	bool useSkill(int id);
 	/* sub_4C37B0: is `id` an id of the skill table? */
 	static bool isSkillId(int id);

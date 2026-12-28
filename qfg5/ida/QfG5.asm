@@ -18707,7 +18707,7 @@ loc_40D810:                             ; DATA XREF: .rdata:off_507294↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40D820      proc near               ; CODE XREF: sub_40E970+82↓p
+sub_40D820      proc near               ; CODE XREF: QGGame_OpenDeeds+82↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -18804,7 +18804,7 @@ arg_0           = dword ptr  4
                 jz      short locret_40D8F5
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_40E060
+                call    QGDeeds_OnButton
                 add     esp, 4
 
 locret_40D8F5:                          ; CODE XREF: sub_40D8E0+7↑j
@@ -18836,7 +18836,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_40D93C
                 mov     eax, dword_563E9C
                 push    eax
-                call    sub_40E060
+                call    QGDeeds_OnButton
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -18871,7 +18871,7 @@ loc_40D970:                             ; CODE XREF: sub_40D900+6C↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563E9C
                 push    eax
-                call    sub_40E060
+                call    QGDeeds_OnButton
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -18939,8 +18939,9 @@ sub_40DA10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; reads the scrambled high score of Fizbang5.qfg, and writes the total there if it beats it
 
-sub_40DA30      proc near               ; CODE XREF: sub_40E970+AA↓p
+QGDeeds_HighScore proc near             ; CODE XREF: QGGame_OpenDeeds+AA↓p
 
 var_74          = dword ptr -74h
 Buffer          = byte ptr -70h
@@ -19001,7 +19002,7 @@ arg_0           = dword ptr  4
                 jmp     loc_40DBCB
 ; ---------------------------------------------------------------------------
 
-loc_40DAE8:                             ; CODE XREF: sub_40DA30+AB↑j
+loc_40DAE8:                             ; CODE XREF: QGDeeds_HighScore+AB↑j
                 mov     eax, dword_563ED0
                 push    2               ; dwMoveMethod
                 push    ebx             ; int
@@ -19031,7 +19032,7 @@ loc_40DAE8:                             ; CODE XREF: sub_40DA30+AB↑j
                 lea     edi, [esp+84h+var_74]
                 mov     ebp, 4
 
-loc_40DB52:                             ; CODE XREF: sub_40DA30+178↓j
+loc_40DB52:                             ; CODE XREF: QGDeeds_HighScore+178↓j
                 mov     dl, [edi]
                 test    bl, 1
                 jnz     short loc_40DB77
@@ -19046,7 +19047,7 @@ loc_40DB52:                             ; CODE XREF: sub_40DA30+178↓j
                 jmp     short loc_40DB89
 ; ---------------------------------------------------------------------------
 
-loc_40DB77:                             ; CODE XREF: sub_40DA30+127↑j
+loc_40DB77:                             ; CODE XREF: QGDeeds_HighScore+127↑j
                 mov     al, byte_5508FF[ebx]
                 mov     cl, 8
                 and     al, dl
@@ -19055,7 +19056,7 @@ loc_40DB77:                             ; CODE XREF: sub_40DA30+127↑j
                 mov     ecx, ebx
                 shl     dl, cl
 
-loc_40DB89:                             ; CODE XREF: sub_40DA30+145↑j
+loc_40DB89:                             ; CODE XREF: QGDeeds_HighScore+145↑j
                 or      al, dl
                 inc     ebx
                 cmp     ebx, 9
@@ -19064,7 +19065,7 @@ loc_40DB89:                             ; CODE XREF: sub_40DA30+145↑j
                 mov     ebx, 8
                 mov     [esp+84h+arg_0], ebx
 
-loc_40DBA4:                             ; CODE XREF: sub_40DA30+166↑j
+loc_40DBA4:                             ; CODE XREF: QGDeeds_HighScore+166↑j
                 mov     [edi], al
                 inc     edi
                 dec     ebp
@@ -19075,15 +19076,15 @@ loc_40DBA4:                             ; CODE XREF: sub_40DA30+166↑j
                 jmp     short loc_40DBBD
 ; ---------------------------------------------------------------------------
 
-loc_40DBB7:                             ; CODE XREF: sub_40DA30+EB↑j
+loc_40DBB7:                             ; CODE XREF: QGDeeds_HighScore+EB↑j
                 mov     dword_563EAC, ebx
 
-loc_40DBBD:                             ; CODE XREF: sub_40DA30+185↑j
+loc_40DBBD:                             ; CODE XREF: QGDeeds_HighScore+185↑j
                 mov     ecx, dword_563ED0
                 add     ecx, 40h ; '@'
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
 
-loc_40DBCB:                             ; CODE XREF: sub_40DA30+B3↑j
+loc_40DBCB:                             ; CODE XREF: QGDeeds_HighScore+B3↑j
                 cmp     esi, ebx
                 jz      loc_40DCC0
                 mov     edx, dword_563EAC
@@ -19100,7 +19101,7 @@ loc_40DBCB:                             ; CODE XREF: sub_40DA30+B3↑j
                 jnz     loc_40DCC0
                 xor     esi, esi
 
-loc_40DC06:                             ; CODE XREF: sub_40DA30+1EE↓j
+loc_40DC06:                             ; CODE XREF: QGDeeds_HighScore+1EE↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    100h
                 mov     edx, [ecx]
@@ -19116,7 +19117,7 @@ loc_40DC06:                             ; CODE XREF: sub_40DA30+1EE↓j
                 lea     esi, [esp+84h+var_74]
                 mov     edi, 4
 
-loc_40DC3E:                             ; CODE XREF: sub_40DA30+264↓j
+loc_40DC3E:                             ; CODE XREF: QGDeeds_HighScore+264↓j
                 mov     dl, [esi]
                 test    bl, 1
                 jnz     short loc_40DC59
@@ -19130,7 +19131,7 @@ loc_40DC3E:                             ; CODE XREF: sub_40DA30+264↓j
                 jmp     short loc_40DC75
 ; ---------------------------------------------------------------------------
 
-loc_40DC59:                             ; CODE XREF: sub_40DA30+213↑j
+loc_40DC59:                             ; CODE XREF: QGDeeds_HighScore+213↑j
                 mov     al, byte_550907[ebx]
                 mov     ecx, 8
                 and     al, dl
@@ -19140,7 +19141,7 @@ loc_40DC59:                             ; CODE XREF: sub_40DA30+213↑j
                 mov     cl, bl
                 shr     dl, cl
 
-loc_40DC75:                             ; CODE XREF: sub_40DA30+227↑j
+loc_40DC75:                             ; CODE XREF: QGDeeds_HighScore+227↑j
                 or      al, dl
                 inc     ebx
                 cmp     ebx, 9
@@ -19149,7 +19150,7 @@ loc_40DC75:                             ; CODE XREF: sub_40DA30+227↑j
                 mov     ebx, 8
                 mov     [esp+84h+arg_0], ebx
 
-loc_40DC90:                             ; CODE XREF: sub_40DA30+252↑j
+loc_40DC90:                             ; CODE XREF: QGDeeds_HighScore+252↑j
                 mov     [esi], al
                 inc     esi
                 dec     edi
@@ -19166,8 +19167,8 @@ loc_40DC90:                             ; CODE XREF: sub_40DA30+252↑j
                 add     ecx, 40h ; '@'
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
 
-loc_40DCC0:                             ; CODE XREF: sub_40DA30+19D↑j
-                                        ; sub_40DA30+1B0↑j ...
+loc_40DCC0:                             ; CODE XREF: QGDeeds_HighScore+19D↑j
+                                        ; QGDeeds_HighScore+1B0↑j ...
                 mov     ecx, [esp+84h+var_C]
                 pop     edi
                 pop     esi
@@ -19177,7 +19178,7 @@ loc_40DCC0:                             ; CODE XREF: sub_40DA30+19D↑j
                 add     esp, 74h
                 retn
 ; } // starts at 40DA30
-sub_40DA30      endp
+QGDeeds_HighScore endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -19185,7 +19186,7 @@ sub_40DA30      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40DCE0      proc near               ; CODE XREF: sub_40E970+CB↓p
+sub_40DCE0      proc near               ; CODE XREF: QGGame_OpenDeeds+CB↓p
                 mov     eax, g_net
                 push    ebx
                 xor     ebx, ebx
@@ -19317,7 +19318,7 @@ sub_40DE40      endp
 
 
 sub_40DE50      proc near               ; CODE XREF: sub_40DE40↑j
-                                        ; sub_40E060+257↓p
+                                        ; QGDeeds_OnButton+257↓p
                 mov     eax, dword_563EA0
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -19348,7 +19349,7 @@ loc_40DE8D:                             ; CODE XREF: sub_40DE50+1F↑j
 
 loc_40DEA7:                             ; CODE XREF: sub_40DE50+3B↑j
                 mov     [ecx+8], eax
-                call    sub_40DF20
+                call    QGDeeds_ShowList
                 mov     ecx, dword_563ED0
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -19418,9 +19419,10 @@ sub_40DEC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; eight lines from the scroll position
 
-sub_40DF20      proc near               ; CODE XREF: sub_40DE50+5A↑p
-                                        ; sub_40E060+1F1↓p ...
+QGDeeds_ShowList proc near              ; CODE XREF: sub_40DE50+5A↑p
+                                        ; QGDeeds_OnButton+1F1↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -19444,20 +19446,20 @@ arg_8           = dword ptr  0Ch
                 jns     short loc_40DF4E
                 xor     ecx, ecx
 
-loc_40DF4E:                             ; CODE XREF: sub_40DF20+2A↑j
+loc_40DF4E:                             ; CODE XREF: QGDeeds_ShowList+2A↑j
                 test    ebx, ebx
                 jge     short loc_40DF56
                 xor     ebx, ebx
                 jmp     short loc_40DF5C
 ; ---------------------------------------------------------------------------
 
-loc_40DF56:                             ; CODE XREF: sub_40DF20+30↑j
+loc_40DF56:                             ; CODE XREF: QGDeeds_ShowList+30↑j
                 cmp     ebx, ecx
                 jl      short loc_40DF5C
                 mov     ebx, ecx
 
-loc_40DF5C:                             ; CODE XREF: sub_40DF20+34↑j
-                                        ; sub_40DF20+38↑j
+loc_40DF5C:                             ; CODE XREF: QGDeeds_ShowList+34↑j
+                                        ; QGDeeds_ShowList+38↑j
                 cmp     ebp, eax
                 jg      short loc_40DF7D
                 mov     eax, dword_563EA0
@@ -19469,7 +19471,7 @@ loc_40DF5C:                             ; CODE XREF: sub_40DF20+34↑j
                 jmp     short loc_40DFD5
 ; ---------------------------------------------------------------------------
 
-loc_40DF7D:                             ; CODE XREF: sub_40DF20+3E↑j
+loc_40DF7D:                             ; CODE XREF: QGDeeds_ShowList+3E↑j
                 lea     eax, [ecx+1]
                 push    ebx
                 mov     ecx, eax
@@ -19496,7 +19498,7 @@ loc_40DF7D:                             ; CODE XREF: sub_40DF20+3E↑j
                 mov     edx, dword_54FAB4[ecx*4]
                 mov     dword ptr [edx+18h], 1
 
-loc_40DFD5:                             ; CODE XREF: sub_40DF20+5B↑j
+loc_40DFD5:                             ; CODE XREF: QGDeeds_ShowList+5B↑j
                 mov     ecx, dword_563EBC
                 mov     edx, dword_563E58
                 cmp     ecx, edx
@@ -19509,11 +19511,11 @@ loc_40DFD5:                             ; CODE XREF: sub_40DF20+5B↑j
                 jmp     short loc_40E002
 ; ---------------------------------------------------------------------------
 
-loc_40DFF8:                             ; CODE XREF: sub_40DF20+108↓j
+loc_40DFF8:                             ; CODE XREF: QGDeeds_ShowList+108↓j
                 mov     ecx, dword_563EBC
                 mov     ebp, [esp+10h+arg_8]
 
-loc_40E002:                             ; CODE XREF: sub_40DF20+D6↑j
+loc_40E002:                             ; CODE XREF: QGDeeds_ShowList+D6↑j
                 mov     eax, ebx
                 sub     eax, ecx
                 add     eax, esi
@@ -19531,8 +19533,8 @@ loc_40E002:                             ; CODE XREF: sub_40DF20+D6↑j
                 cmp     esi, edx
                 jle     short loc_40DFF8
 
-loc_40E02A:                             ; CODE XREF: sub_40DF20+C5↑j
-                                        ; sub_40DF20+EA↑j
+loc_40E02A:                             ; CODE XREF: QGDeeds_ShowList+C5↑j
+                                        ; QGDeeds_ShowList+EA↑j
                 cmp     esi, edx
                 jg      short loc_40E056
                 lea     ecx, [esi+esi*2]
@@ -19540,7 +19542,7 @@ loc_40E02A:                             ; CODE XREF: sub_40DF20+C5↑j
                 sub     ecx, esi
                 lea     edi, ds:54FAB4h[ecx*4]
 
-loc_40E03D:                             ; CODE XREF: sub_40DF20+134↓j
+loc_40E03D:                             ; CODE XREF: QGDeeds_ShowList+134↓j
                 mov     ecx, [edi]
                 push    offset dword_5630F8
                 mov     edx, [ecx]
@@ -19551,22 +19553,23 @@ loc_40E03D:                             ; CODE XREF: sub_40DF20+134↓j
                 cmp     esi, eax
                 jle     short loc_40E03D
 
-loc_40E056:                             ; CODE XREF: sub_40DF20+A↑j
-                                        ; sub_40DF20+10C↑j
+loc_40E056:                             ; CODE XREF: QGDeeds_ShowList+A↑j
+                                        ; QGDeeds_ShowList+10C↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_40DF20      endp
+QGDeeds_ShowList endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; Deeds/Score, To Do (only after the end of the game) and Done
 
-sub_40E060      proc near               ; CODE XREF: sub_40D8E0+D↑p
+QGDeeds_OnButton proc near              ; CODE XREF: sub_40D8E0+D↑p
                                         ; sub_40D900+23↑p ...
 
 arg_0           = dword ptr  4
@@ -19613,7 +19616,7 @@ arg_0           = dword ptr  4
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40E0E3:                             ; CODE XREF: sub_40E060+8D↓j
+loc_40E0E3:                             ; CODE XREF: QGDeeds_OnButton+8D↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -19644,7 +19647,7 @@ loc_40E0E3:                             ; CODE XREF: sub_40E060+8D↓j
                 call    sub_40DEC0
                 add     esp, 0Ch
 
-loc_40E13F:                             ; CODE XREF: sub_40E060+220↓j
+loc_40E13F:                             ; CODE XREF: QGDeeds_OnButton+220↓j
                 mov     eax, dword_563EC4
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
@@ -19659,7 +19662,7 @@ loc_40E13F:                             ; CODE XREF: sub_40E060+220↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E164:                             ; CODE XREF: sub_40E060+27↑j
+loc_40E164:                             ; CODE XREF: QGDeeds_OnButton+27↑j
                 xor     edx, edx
                 cmp     byte_563EB0, bl
                 setnz   dl
@@ -19693,7 +19696,7 @@ loc_40E164:                             ; CODE XREF: sub_40E060+27↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_40E1C7:                             ; CODE XREF: sub_40E060+171↓j
+loc_40E1C7:                             ; CODE XREF: QGDeeds_OnButton+171↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -19723,14 +19726,14 @@ loc_40E1C7:                             ; CODE XREF: sub_40E060+171↓j
                 push    edx
                 call    sub_40DEC0
                 add     esp, 0Ch
-                call    sub_40E630
+                call    QGDeeds_BuildLists
                 mov     al, byte_563EB0
                 cmp     al, bl
                 mov     eax, offset dword_563EE8
                 jnz     short loc_40E23C
                 mov     eax, offset dword_563ED8
 
-loc_40E23C:                             ; CODE XREF: sub_40E060+1D5↑j
+loc_40E23C:                             ; CODE XREF: QGDeeds_OnButton+1D5↑j
                 mov     edx, [eax]
                 sub     esp, 0Ch
                 mov     ecx, esp
@@ -19739,7 +19742,7 @@ loc_40E23C:                             ; CODE XREF: sub_40E060+1D5↑j
                 mov     eax, [eax+8]
                 mov     [ecx+4], edx
                 mov     [ecx+8], eax
-                call    sub_40DF20
+                call    QGDeeds_ShowList
                 mov     eax, dword_563EC4
                 add     esp, 0Ch
                 lea     ecx, [eax+eax*2]
@@ -19766,7 +19769,7 @@ loc_40E23C:                             ; CODE XREF: sub_40E060+1D5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E2AF:                             ; CODE XREF: sub_40E060+E↑j
+loc_40E2AF:                             ; CODE XREF: QGDeeds_OnButton+E↑j
                 cmp     eax, dword_563EA0
                 jnz     short loc_40E2BF
                 call    sub_40DE50
@@ -19775,7 +19778,7 @@ loc_40E2AF:                             ; CODE XREF: sub_40E060+E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E2BF:                             ; CODE XREF: sub_40E060+255↑j
+loc_40E2BF:                             ; CODE XREF: QGDeeds_OnButton+255↑j
                 cmp     eax, dword_563EC4
                 jnz     loc_40E40D
                 mov     al, byte_563EB0
@@ -19814,7 +19817,7 @@ loc_40E2BF:                             ; CODE XREF: sub_40E060+255↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40E33A:                             ; CODE XREF: sub_40E060+2E4↓j
+loc_40E33A:                             ; CODE XREF: QGDeeds_OnButton+2E4↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -19831,7 +19834,7 @@ loc_40E33A:                             ; CODE XREF: sub_40E060+2E4↓j
                 jmp     short loc_40E3E2
 ; ---------------------------------------------------------------------------
 
-loc_40E364:                             ; CODE XREF: sub_40E060+27E↑j
+loc_40E364:                             ; CODE XREF: QGDeeds_OnButton+27E↑j
                 push    3
                 push    8
                 push    1
@@ -19861,7 +19864,7 @@ loc_40E364:                             ; CODE XREF: sub_40E060+27E↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_40E3BA:                             ; CODE XREF: sub_40E060+364↓j
+loc_40E3BA:                             ; CODE XREF: QGDeeds_OnButton+364↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -19876,9 +19879,9 @@ loc_40E3BA:                             ; CODE XREF: sub_40E060+364↓j
                 mov     ecx, dword_563EF0
                 mov     [eax+4], edx
 
-loc_40E3E2:                             ; CODE XREF: sub_40E060+302↑j
+loc_40E3E2:                             ; CODE XREF: QGDeeds_OnButton+302↑j
                 mov     [eax+8], ecx
-                call    sub_40DF20
+                call    QGDeeds_ShowList
                 mov     al, byte_563EB0
                 mov     ecx, dword_563ED0
                 add     esp, 0Ch
@@ -19893,7 +19896,7 @@ loc_40E3E2:                             ; CODE XREF: sub_40E060+302↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E40D:                             ; CODE XREF: sub_40E060+265↑j
+loc_40E40D:                             ; CODE XREF: QGDeeds_OnButton+265↑j
                 cmp     eax, dword_563EC0
                 jnz     loc_40E554
                 mov     al, byte_563EA8
@@ -19946,7 +19949,7 @@ loc_40E40D:                             ; CODE XREF: sub_40E060+265↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E4B4:                             ; CODE XREF: sub_40E060+3C8↑j
+loc_40E4B4:                             ; CODE XREF: QGDeeds_OnButton+3C8↑j
                 mov     eax, [ecx]
                 push    1
                 push    8
@@ -19999,7 +20002,7 @@ loc_40E4B4:                             ; CODE XREF: sub_40E060+3C8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E554:                             ; CODE XREF: sub_40E060+3B3↑j
+loc_40E554:                             ; CODE XREF: QGDeeds_OnButton+3B3↑j
                 cmp     eax, dword_563E9C
                 jnz     loc_40E627
                 mov     ecx, dword_563ECC
@@ -20011,7 +20014,7 @@ loc_40E554:                             ; CODE XREF: sub_40E060+3B3↑j
                 call    dword ptr [edx]
                 mov     dword_563ECC, ebx
 
-loc_40E578:                             ; CODE XREF: sub_40E060+50A↑j
+loc_40E578:                             ; CODE XREF: QGDeeds_OnButton+50A↑j
                 mov     ecx, dword_563ED8
                 cmp     ecx, ebx
                 jz      short loc_40E5BC
@@ -20020,7 +20023,7 @@ loc_40E578:                             ; CODE XREF: sub_40E060+50A↑j
                 cmp     eax, ebx
                 jle     short loc_40E5AD
 
-loc_40E58D:                             ; CODE XREF: sub_40E060+54B↓j
+loc_40E58D:                             ; CODE XREF: QGDeeds_OnButton+54B↓j
                 mov     eax, [ecx+esi*4]
                 cmp     eax, ebx
                 jz      short loc_40E5A3
@@ -20029,19 +20032,19 @@ loc_40E58D:                             ; CODE XREF: sub_40E060+54B↓j
                 mov     ecx, dword_563ED8
                 add     esp, 4
 
-loc_40E5A3:                             ; CODE XREF: sub_40E060+532↑j
+loc_40E5A3:                             ; CODE XREF: QGDeeds_OnButton+532↑j
                 mov     eax, dword_563EE0
                 inc     esi
                 cmp     esi, eax
                 jl      short loc_40E58D
 
-loc_40E5AD:                             ; CODE XREF: sub_40E060+52B↑j
+loc_40E5AD:                             ; CODE XREF: QGDeeds_OnButton+52B↑j
                 push    ecx
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 mov     dword_563ED8, ebx
 
-loc_40E5BC:                             ; CODE XREF: sub_40E060+520↑j
+loc_40E5BC:                             ; CODE XREF: QGDeeds_OnButton+520↑j
                 mov     ecx, dword_563EE8
                 cmp     ecx, ebx
                 jz      short loc_40E600
@@ -20050,7 +20053,7 @@ loc_40E5BC:                             ; CODE XREF: sub_40E060+520↑j
                 cmp     eax, ebx
                 jle     short loc_40E5F1
 
-loc_40E5D1:                             ; CODE XREF: sub_40E060+58F↓j
+loc_40E5D1:                             ; CODE XREF: QGDeeds_OnButton+58F↓j
                 mov     eax, [ecx+esi*4]
                 cmp     eax, ebx
                 jz      short loc_40E5E7
@@ -20059,19 +20062,19 @@ loc_40E5D1:                             ; CODE XREF: sub_40E060+58F↓j
                 mov     ecx, dword_563EE8
                 add     esp, 4
 
-loc_40E5E7:                             ; CODE XREF: sub_40E060+576↑j
+loc_40E5E7:                             ; CODE XREF: QGDeeds_OnButton+576↑j
                 mov     eax, dword_563EF0
                 inc     esi
                 cmp     esi, eax
                 jl      short loc_40E5D1
 
-loc_40E5F1:                             ; CODE XREF: sub_40E060+56F↑j
+loc_40E5F1:                             ; CODE XREF: QGDeeds_OnButton+56F↑j
                 push    ecx
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 mov     dword_563EE8, ebx
 
-loc_40E600:                             ; CODE XREF: sub_40E060+564↑j
+loc_40E600:                             ; CODE XREF: QGDeeds_OnButton+564↑j
                 mov     eax, dword_563ED0
                 cmp     [eax+1A4h], ebx
                 jz      short loc_40E615
@@ -20081,25 +20084,26 @@ loc_40E600:                             ; CODE XREF: sub_40E060+564↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40E615:                             ; CODE XREF: sub_40E060+5AB↑j
+loc_40E615:                             ; CODE XREF: QGDeeds_OnButton+5AB↑j
                 mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_563ED0, ebx
 
-loc_40E627:                             ; CODE XREF: sub_40E060+4FA↑j
+loc_40E627:                             ; CODE XREF: QGDeeds_OnButton+4FA↑j
                 pop     esi
                 pop     ebx
                 retn
-sub_40E060      endp
+QGDeeds_OnButton endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the names of the deeds done and to do, each sorted
 
-sub_40E630      proc near               ; CODE XREF: sub_40E060+1C4↑p
+QGDeeds_BuildLists proc near            ; CODE XREF: QGDeeds_OnButton+1C4↑p
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -20123,31 +20127,31 @@ var_4           = dword ptr -4
                 mov     ecx, [ecx+80h]
                 push    1
                 push    eax
-                call    sub_4C3620
+                call    QGHeroChar_NextDeed
                 cmp     word ptr [esp+1Ch+var_C], bp
                 jz      short loc_40E6AC
 
-loc_40E67D:                             ; CODE XREF: sub_40E630+7A↓j
+loc_40E67D:                             ; CODE XREF: QGDeeds_BuildLists+7A↓j
                 cmp     eax, ebp
                 jz      short loc_40E689
                 inc     dword_563EE0
                 jmp     short loc_40E68F
 ; ---------------------------------------------------------------------------
 
-loc_40E689:                             ; CODE XREF: sub_40E630+4F↑j
+loc_40E689:                             ; CODE XREF: QGDeeds_BuildLists+4F↑j
                 inc     dword_563EF0
 
-loc_40E68F:                             ; CODE XREF: sub_40E630+57↑j
+loc_40E68F:                             ; CODE XREF: QGDeeds_BuildLists+57↑j
                 mov     eax, g_game
                 lea     edx, [esp+1Ch+var_C]
                 push    ebp
                 push    edx
                 mov     ecx, [eax+80h]
-                call    sub_4C3620
+                call    QGHeroChar_NextDeed
                 cmp     word ptr [esp+1Ch+var_C], bp
                 jnz     short loc_40E67D
 
-loc_40E6AC:                             ; CODE XREF: sub_40E630+4B↑j
+loc_40E6AC:                             ; CODE XREF: QGDeeds_BuildLists+4B↑j
                 mov     eax, dword_563EE0
                 xor     ecx, ecx
                 cmp     eax, ebp
@@ -20175,10 +20179,10 @@ loc_40E6AC:                             ; CODE XREF: sub_40E630+4B↑j
                 jmp     short loc_40E700
 ; ---------------------------------------------------------------------------
 
-loc_40E6FB:                             ; CODE XREF: sub_40E630+DE↓j
+loc_40E6FB:                             ; CODE XREF: QGDeeds_BuildLists+DE↓j
                 mov     eax, dword_563ED8
 
-loc_40E700:                             ; CODE XREF: sub_40E630+C9↑j
+loc_40E700:                             ; CODE XREF: QGDeeds_BuildLists+C9↑j
                 mov     [eax+ecx*4], ebp
                 mov     eax, dword_563EE0
                 inc     ecx
@@ -20186,7 +20190,7 @@ loc_40E700:                             ; CODE XREF: sub_40E630+C9↑j
                 cmp     ecx, edx
                 jl      short loc_40E6FB
 
-loc_40E710:                             ; CODE XREF: sub_40E630+C7↑j
+loc_40E710:                             ; CODE XREF: QGDeeds_BuildLists+C7↑j
                 mov     eax, dword_563EF0
                 lea     ecx, [ebx+eax]
                 shl     ecx, 2
@@ -20204,10 +20208,10 @@ loc_40E710:                             ; CODE XREF: sub_40E630+C7↑j
                 jmp     short loc_40E746
 ; ---------------------------------------------------------------------------
 
-loc_40E741:                             ; CODE XREF: sub_40E630+124↓j
+loc_40E741:                             ; CODE XREF: QGDeeds_BuildLists+124↓j
                 mov     eax, dword_563EE8
 
-loc_40E746:                             ; CODE XREF: sub_40E630+10F↑j
+loc_40E746:                             ; CODE XREF: QGDeeds_BuildLists+10F↑j
                 mov     [eax+ecx*4], ebp
                 mov     eax, dword_563EF0
                 inc     ecx
@@ -20215,20 +20219,20 @@ loc_40E746:                             ; CODE XREF: sub_40E630+10F↑j
                 cmp     ecx, edx
                 jl      short loc_40E741
 
-loc_40E756:                             ; CODE XREF: sub_40E630+10D↑j
+loc_40E756:                             ; CODE XREF: QGDeeds_BuildLists+10D↑j
                 mov     ecx, g_game
                 lea     eax, [esp+1Ch+var_C]
                 push    1
                 push    eax
                 mov     ecx, [ecx+80h]
-                call    sub_4C3620
+                call    QGHeroChar_NextDeed
                 mov     edi, eax
                 mov     eax, [esp+1Ch+var_C]
                 cmp     ax, bp
                 jz      loc_40E80F
                 xor     ebx, ebx
 
-loc_40E77F:                             ; CODE XREF: sub_40E630+1D1↓j
+loc_40E77F:                             ; CODE XREF: QGDeeds_BuildLists+1D1↓j
                 mov     ecx, dword_563ECC
                 push    1
                 push    eax
@@ -20255,12 +20259,12 @@ loc_40E77F:                             ; CODE XREF: sub_40E630+1D1↓j
                 jmp     short loc_40E7D0
 ; ---------------------------------------------------------------------------
 
-loc_40E7C3:                             ; CODE XREF: sub_40E630+182↑j
+loc_40E7C3:                             ; CODE XREF: QGDeeds_BuildLists+182↑j
                 mov     edx, dword_563EE8
                 add     ebx, 4
                 mov     [edx+ebx-4], eax
 
-loc_40E7D0:                             ; CODE XREF: sub_40E630+191↑j
+loc_40E7D0:                             ; CODE XREF: QGDeeds_BuildLists+191↑j
                 mov     ecx, dword_563E48
                 push    eax
                 push    esi
@@ -20271,7 +20275,7 @@ loc_40E7D0:                             ; CODE XREF: sub_40E630+191↑j
                 push    0
                 push    eax
                 mov     ecx, [ecx+80h]
-                call    sub_4C3620
+                call    QGHeroChar_NextDeed
                 mov     edi, eax
                 mov     eax, [esp+1Ch+var_C]
                 test    ax, ax
@@ -20279,7 +20283,7 @@ loc_40E7D0:                             ; CODE XREF: sub_40E630+191↑j
                 mov     ebx, [esp+1Ch+var_8]
                 mov     esi, [esp+1Ch+var_4]
 
-loc_40E80F:                             ; CODE XREF: sub_40E630+147↑j
+loc_40E80F:                             ; CODE XREF: QGDeeds_BuildLists+147↑j
                 push    0Eh
                 push    esi
                 push    offset dword_563ED8
@@ -20291,15 +20295,15 @@ loc_40E80F:                             ; CODE XREF: sub_40E630+147↑j
                 call    sub_40E840
                 add     esp, 0Ch
 
-loc_40E82F:                             ; CODE XREF: sub_40E630+10↑j
-                                        ; sub_40E630+B5↑j ...
+loc_40E82F:                             ; CODE XREF: QGDeeds_BuildLists+10↑j
+                                        ; QGDeeds_BuildLists+B5↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 0Ch
                 retn
-sub_40E630      endp
+QGDeeds_BuildLists endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -20307,8 +20311,8 @@ sub_40E630      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40E840      proc near               ; CODE XREF: sub_40E630+1E7↑p
-                                        ; sub_40E630+1F7↑p
+sub_40E840      proc near               ; CODE XREF: QGDeeds_BuildLists+1E7↑p
+                                        ; QGDeeds_BuildLists+1F7↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -20479,8 +20483,9 @@ sub_40E920      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x280 (function for when it closes): the page of deeds and scores, tree 161; with a function it ends a game and keeps the high score
 
-sub_40E970      proc near               ; CODE XREF: QGGame_v280_Impl+5↓p
+QGGame_OpenDeeds proc near              ; CODE XREF: QGGame_v280_Impl+5↓p
                                         ; sub_4C8A70+19D↓p
 
 var_10          = dword ptr -10h
@@ -20513,10 +20518,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_40E9C0
 ; ---------------------------------------------------------------------------
 
-loc_40E9BE:                             ; CODE XREF: sub_40E970+3E↑j
+loc_40E9BE:                             ; CODE XREF: QGGame_OpenDeeds+3E↑j
                 xor     eax, eax
 
-loc_40E9C0:                             ; CODE XREF: sub_40E970+4C↑j
+loc_40E9C0:                             ; CODE XREF: QGGame_OpenDeeds+4C↑j
                 push    1A8h
                 push    offset g_heap_QGPage
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -20532,10 +20537,10 @@ loc_40E9C0:                             ; CODE XREF: sub_40E970+4C↑j
                 jmp     short loc_40E9FB
 ; ---------------------------------------------------------------------------
 
-loc_40E9F9:                             ; CODE XREF: sub_40E970+7E↑j
+loc_40E9F9:                             ; CODE XREF: QGGame_OpenDeeds+7E↑j
                 xor     eax, eax
 
-loc_40E9FB:                             ; CODE XREF: sub_40E970+87↑j
+loc_40E9FB:                             ; CODE XREF: QGGame_OpenDeeds+87↑j
                 mov     ecx, [esp+10h+arg_0]
                 xor     edx, edx
                 test    ecx, ecx
@@ -20544,10 +20549,10 @@ loc_40E9FB:                             ; CODE XREF: sub_40E970+87↑j
                 push    edx
                 mov     [esp+14h+var_4], 0FFFFFFFFh
                 mov     [eax+1A4h], ecx
-                call    sub_40DA30
+                call    QGDeeds_HighScore
                 add     esp, 4
                 push    0
-                push    offset sub_40E060
+                push    offset QGDeeds_OnButton
                 push    offset dword_54FAA0
                 push    offset dword_563ED0
                 call    sub_406FB0
@@ -20558,7 +20563,7 @@ loc_40E9FB:                             ; CODE XREF: sub_40E970+87↑j
                 add     esp, 10h
                 retn
 ; } // starts at 40E970
-sub_40E970      endp
+QGGame_OpenDeeds endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -20778,7 +20783,7 @@ sub_40EB90      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_40EC60      proc near               ; CODE XREF: sub_40E060+5AD↑p
+sub_40EC60      proc near               ; CODE XREF: QGDeeds_OnButton+5AD↑p
                 mov     eax, dword_563EB8
                 push    esi
                 push    edi
@@ -140812,8 +140817,8 @@ loc_45AA8D:                             ; CODE XREF: .text:0045AA82↑j
 ; QGFile::Open(name, create, write): CreateFileA; handle at +0x160, +0x0 buffer ptr, +0x10 pos, +0x14 size (-1 when unbuffered), +0x18 base offset
 
 ; int __stdcall QGFile_Open(LPCSTR lpFileName, int, int)
-QGFile_Open     proc near               ; CODE XREF: sub_40DA30+A4↑p
-                                        ; sub_40DA30+1C7↑p ...
+QGFile_Open     proc near               ; CODE XREF: QGDeeds_HighScore+A4↑p
+                                        ; QGDeeds_HighScore+1C7↑p ...
 
 lpFileName      = dword ptr  4
 arg_4           = dword ptr  8
@@ -140888,8 +140893,8 @@ sub_45AB10      endp
 
 ; QGFile::Close: frees buffer, CloseHandle
 
-QGFile_Close    proc near               ; CODE XREF: sub_40DA30+196↑p
-                                        ; sub_40DA30+28B↑p ...
+QGFile_Close    proc near               ; CODE XREF: QGDeeds_HighScore+196↑p
+                                        ; QGDeeds_HighScore+28B↑p ...
                 push    esi
                 mov     esi, ecx
                 mov     eax, [esi]
@@ -140921,7 +140926,7 @@ QGFile_Close    endp
 ; QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
 
 ; int __stdcall QGFile_Read(int, LPVOID lpBuffer)
-QGFile_Read     proc near               ; CODE XREF: sub_40DA30+100↑p
+QGFile_Read     proc near               ; CODE XREF: QGDeeds_HighScore+100↑p
                                         ; QGFile_ReadLine+8B↓p ...
 
 arg_0           = dword ptr  4
@@ -141027,7 +141032,7 @@ QGFile_Read     endp
 
 
 ; int __stdcall sub_45AC30(DWORD nNumberOfBytesToWrite, LPCVOID lpBuffer)
-sub_45AC30      proc near               ; CODE XREF: sub_40DA30+27D↑p
+sub_45AC30      proc near               ; CODE XREF: QGDeeds_HighScore+27D↑p
                                         ; QGSave_WriteHeader+68↓p ...
 
 nNumberOfBytesToWrite= dword ptr  4
@@ -141372,7 +141377,7 @@ sub_45AE60      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_45AE90      proc near               ; CODE XREF: sub_40DA30+D1↑p
+sub_45AE90      proc near               ; CODE XREF: QGDeeds_HighScore+D1↑p
                                         ; QGFile_ReadLine+51↑p
                 mov     eax, [ecx+14h]
                 test    eax, eax
@@ -141399,8 +141404,8 @@ sub_45AE90      endp
 ; QGFile::Seek(offset, whence 0/1/2) -> new position
 
 ; int __stdcall QGFile_Seek(int, DWORD dwMoveMethod)
-QGFile_Seek     proc near               ; CODE XREF: sub_40DA30+C3↑p
-                                        ; sub_40DA30+E3↑p ...
+QGFile_Seek     proc near               ; CODE XREF: QGDeeds_HighScore+C3↑p
+                                        ; QGDeeds_HighScore+E3↑p ...
 
 arg_0           = dword ptr  4
 dwMoveMethod    = dword ptr  8
@@ -152985,11 +152990,12 @@ sub_461FC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xA0: the total at +0x3A0
 
-sub_461FE0      proc near               ; DATA XREF: .rdata:0050A4C0↓o
+QGHeroChar_PuzzlePoints proc near       ; DATA XREF: .rdata:0050A4C0↓o
                 mov     eax, [ecx+3A0h]
                 retn
-sub_461FE0      endp
+QGHeroChar_PuzzlePoints endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -200420,7 +200426,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_40E970
+                call    QGGame_OpenDeeds
                 add     esp, 4
                 retn    4
 QGGame_v280_Impl endp
@@ -307359,9 +307365,10 @@ sub_4C34E0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; steps through g_skillTable for the hero's trade: the line of tree 161 naming it, and whether it is done
 
-sub_4C3620      proc near               ; CODE XREF: sub_40E630+41↑p
-                                        ; sub_40E630+70↑p ...
+QGHeroChar_NextDeed proc near           ; CODE XREF: QGDeeds_BuildLists+41↑p
+                                        ; QGDeeds_BuildLists+70↑p ...
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -307386,32 +307393,32 @@ arg_4           = dword ptr  8
                 jmp     short loc_4C3678
 ; ---------------------------------------------------------------------------
 
-loc_4C365E:                             ; CODE XREF: sub_4C3620+10↑j
+loc_4C365E:                             ; CODE XREF: QGHeroChar_NextDeed+10↑j
                 mov     al, byte_568F58
                 mov     edx, dword_568F54
                 mov     edi, [esp+10h+arg_0]
                 jmp     short loc_4C3678
 ; ---------------------------------------------------------------------------
 
-loc_4C366F:                             ; CODE XREF: sub_4C3620+10B↓j
-                                        ; sub_4C3620+138↓j
+loc_4C366F:                             ; CODE XREF: QGHeroChar_NextDeed+10B↓j
+                                        ; QGHeroChar_NextDeed+138↓j
                 mov     al, byte_568F58
                 mov     ebp, [esp+10h+var_4]
 
-loc_4C3678:                             ; CODE XREF: sub_4C3620+3C↑j
-                                        ; sub_4C3620+4D↑j
+loc_4C3678:                             ; CODE XREF: QGHeroChar_NextDeed+3C↑j
+                                        ; QGHeroChar_NextDeed+4D↑j
                 mov     ecx, [edx]
                 mov     esi, g_net
                 test    ecx, ecx
                 jz      short loc_4C36B0
 
-loc_4C3684:                             ; CODE XREF: sub_4C3620+B5↓j
+loc_4C3684:                             ; CODE XREF: QGHeroChar_NextDeed+B5↓j
                 test    al, al
                 jnz     short loc_4C36D7
                 cmp     dword ptr [edx], 0
                 jz      short loc_4C36B0
 
-loc_4C368D:                             ; CODE XREF: sub_4C3620+89↓j
+loc_4C368D:                             ; CODE XREF: QGHeroChar_NextDeed+89↓j
                 mov     ecx, [edx+8]
                 not     ecx
                 and     ecx, [ebp+160h]
@@ -307422,12 +307429,12 @@ loc_4C368D:                             ; CODE XREF: sub_4C3620+89↓j
                 cmp     dword ptr [edx], 0
                 jnz     short loc_4C368D
 
-loc_4C36AB:                             ; CODE XREF: sub_4C3620+7B↑j
+loc_4C36AB:                             ; CODE XREF: QGHeroChar_NextDeed+7B↑j
                 cmp     dword ptr [edx], 0
                 jnz     short loc_4C36D7
 
-loc_4C36B0:                             ; CODE XREF: sub_4C3620+62↑j
-                                        ; sub_4C3620+6B↑j
+loc_4C36B0:                             ; CODE XREF: QGHeroChar_NextDeed+62↑j
+                                        ; QGHeroChar_NextDeed+6B↑j
                 test    al, al
                 jnz     loc_4C3767
                 mov     eax, [esi+8]
@@ -307440,8 +307447,8 @@ loc_4C36B0:                             ; CODE XREF: sub_4C3620+62↑j
                 jmp     short loc_4C3684
 ; ---------------------------------------------------------------------------
 
-loc_4C36D7:                             ; CODE XREF: sub_4C3620+66↑j
-                                        ; sub_4C3620+8E↑j
+loc_4C36D7:                             ; CODE XREF: QGHeroChar_NextDeed+66↑j
+                                        ; QGHeroChar_NextDeed+8E↑j
                 mov     ecx, [edx]
                 mov     esi, g_game
                 mov     eax, ecx
@@ -307461,7 +307468,7 @@ loc_4C36D7:                             ; CODE XREF: sub_4C3620+66↑j
                 xor     ecx, ecx
                 mov     dword_568F48, ecx
 
-loc_4C371B:                             ; CODE XREF: sub_4C3620+118↓j
+loc_4C371B:                             ; CODE XREF: QGHeroChar_NextDeed+118↓j
                 cmp     ecx, esi
                 jge     short loc_4C3775
                 xor     ebp, ebp
@@ -307473,12 +307480,12 @@ loc_4C371B:                             ; CODE XREF: sub_4C3620+118↓j
                 jmp     short loc_4C371B
 ; ---------------------------------------------------------------------------
 
-loc_4C373A:                             ; CODE XREF: sub_4C3620+EB↑j
+loc_4C373A:                             ; CODE XREF: QGHeroChar_NextDeed+EB↑j
                 mov     esi, dword_568850
                 xor     ecx, ecx
                 mov     dword_568F48, ecx
 
-loc_4C3748:                             ; CODE XREF: sub_4C3620+145↓j
+loc_4C3748:                             ; CODE XREF: QGHeroChar_NextDeed+145↓j
                 cmp     ecx, esi
                 jge     short loc_4C378F
                 xor     ebp, ebp
@@ -307490,8 +307497,8 @@ loc_4C3748:                             ; CODE XREF: sub_4C3620+145↓j
                 jmp     short loc_4C3748
 ; ---------------------------------------------------------------------------
 
-loc_4C3767:                             ; CODE XREF: sub_4C3620+92↑j
-                                        ; sub_4C3620+9D↑j
+loc_4C3767:                             ; CODE XREF: QGHeroChar_NextDeed+92↑j
+                                        ; QGHeroChar_NextDeed+9D↑j
                 mov     word ptr [edi], 0
                 xor     eax, eax
                 pop     edi
@@ -307501,7 +307508,7 @@ loc_4C3767:                             ; CODE XREF: sub_4C3620+92↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3775:                             ; CODE XREF: sub_4C3620+FD↑j
+loc_4C3775:                             ; CODE XREF: QGHeroChar_NextDeed+FD↑j
                 xor     edx, edx
                 inc     esi
                 mov     dx, [edi]
@@ -307514,7 +307521,7 @@ loc_4C3775:                             ; CODE XREF: sub_4C3620+FD↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C378F:                             ; CODE XREF: sub_4C3620+12A↑j
+loc_4C378F:                             ; CODE XREF: QGHeroChar_NextDeed+12A↑j
                 xor     ecx, ecx
                 inc     esi
                 mov     cx, [edi]
@@ -307525,7 +307532,7 @@ loc_4C378F:                             ; CODE XREF: sub_4C3620+12A↑j
                 pop     ebp
                 pop     ecx
                 retn    8
-sub_4C3620      endp
+QGHeroChar_NextDeed endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -315950,7 +315957,7 @@ loc_4C8BFB:                             ; CODE XREF: sub_4C8A70+158↑j
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
                 push    0
-                call    sub_40E970
+                call    QGGame_OpenDeeds
                 add     esp, 4
 
 loc_4C8C15:                             ; CODE XREF: sub_4C8A70+18E↑j
@@ -336336,7 +336343,7 @@ QGMessageTree_dtor endp
 
 ; QGMessageTree: binary search tree of message nodes (root at +8, left +0x2DC, right +0x2E0)
 
-QGMessageTree_ctor proc near            ; CODE XREF: sub_40E970+47↑p
+QGMessageTree_ctor proc near            ; CODE XREF: QGGame_OpenDeeds+47↑p
                                         ; sub_411C50+63↑p ...
 
 var_10          = dword ptr -10h
@@ -390224,7 +390231,7 @@ SEH_40D900:                             ; DATA XREF: sub_40D900+8↑o
 ; } // starts at 4F5180
 ; END OF FUNCTION CHUNK FOR sub_40D900
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_40DA30
+; START OF FUNCTION CHUNK FOR QGDeeds_HighScore
 
 loc_4F51A0:                             ; DATA XREF: .rdata:stru_512150↓o
 ; __unwind { // SEH_40DA30              ; void *
@@ -390232,14 +390239,14 @@ loc_4F51A0:                             ; DATA XREF: .rdata:stru_512150↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_40DA30:                             ; DATA XREF: sub_40DA30+2↑o
+SEH_40DA30:                             ; DATA XREF: QGDeeds_HighScore+2↑o
                 mov     eax, offset stru_512130
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F51A0
-; END OF FUNCTION CHUNK FOR sub_40DA30
+; END OF FUNCTION CHUNK FOR QGDeeds_HighScore
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_40E970
+; START OF FUNCTION CHUNK FOR QGGame_OpenDeeds
 
 loc_4F51C0:                             ; DATA XREF: .rdata:stru_512178↓o
 ; __unwind { // SEH_40E970
@@ -390258,11 +390265,11 @@ unknown_libname_36:                     ; DATA XREF: .rdata:00512180↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_40E970:                             ; DATA XREF: sub_40E970+2↑o
+SEH_40E970:                             ; DATA XREF: QGGame_OpenDeeds+2↑o
                 mov     eax, offset stru_512158
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F51C0
-; END OF FUNCTION CHUNK FOR sub_40E970
+; END OF FUNCTION CHUNK FOR QGGame_OpenDeeds
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR sub_40EA50
 
@@ -432502,7 +432509,7 @@ QGHeroChar_vtbl dd offset QGHeroChar_ModifyStat
                 dd offset QGActor_HasSize
                 dd offset QGHeroChar_UseSkill
                 dd offset QGHeroChar_CarryCapacity
-                dd offset sub_461FE0
+                dd offset QGHeroChar_PuzzlePoints
                 dd offset sub_4C31D0
                 dd offset QGHeroChar_CanCast
                 dd offset sub_4CB4F0
@@ -434927,7 +434934,7 @@ dword_50F508    dd 0                    ; DATA XREF: QGStats_ctor+58↑r
                                         ; QGStats_AddEffect+86↑r
 dword_50F50C    dd 0                    ; DATA XREF: QGStats_ctor+61↑r
                                         ; QGStats_AddEffect+8F↑r
-g_skillTable    dd 186h                 ; DATA XREF: sub_4C3620+18↑o
+g_skillTable    dd 186h                 ; DATA XREF: QGHeroChar_NextDeed+18↑o
                                         ; QGHeroChar_UseSkill+8↑r ...
                                         ; table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated
 dword_50F514    dd 0Ah                  ; DATA XREF: QGHeroChar_IsSkillId↑r
@@ -435000,7 +435007,7 @@ dword_50F514    dd 0Ah                  ; DATA XREF: QGHeroChar_IsSkillId↑r
                 dd 0Fh, 0A8h, 247h, 0Ah, 0Fh, 0A9h, 0B0h, 0Ah, 0Fh, 0AAh
                 dd 263h, 32h, 0Fh, 3Fh, 2B4h, 0Ah, 0Fh, 8Dh, 2B5h, 5, 8
                 dd 8Eh, 4 dup(0)
-dword_5100F0    dd 186h                 ; DATA XREF: sub_4C3620+A5↑o
+dword_5100F0    dd 186h                 ; DATA XREF: QGHeroChar_NextDeed+A5↑o
                                         ; QGHeroChar_UseSkill+173↑r ...
                 dd 0Ah, 3Fh, 0Fh, 28Ah, 5, 3Fh, 0ABh, 27Dh, 5, 3Fh, 12h
                 dd 29Ch, 5, 3Fh, 13h, 2C3h, 5, 3Fh, 15h, 28Ch, 5, 3Fh
@@ -436190,12 +436197,12 @@ stru_512120     UnwindMapEntry <-1, offset loc_4F5180>
                                         ; DATA XREF: .rdata:stru_512100↑o
                 UnwindMapEntry <-1, offset loc_4F518B>
 stru_512130     FuncInfoV1 <19930520h, 1, offset stru_512150, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40DA30:SEH_40DA30↑o
+                                        ; DATA XREF: QGDeeds_HighScore:SEH_40DA30↑o
                 align 10h
 stru_512150     UnwindMapEntry <-1, offset loc_4F51A0>
                                         ; DATA XREF: .rdata:stru_512130↑o
 stru_512158     FuncInfoV1 <19930520h, 2, offset stru_512178, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_40E970:SEH_40E970↑o
+                                        ; DATA XREF: QGGame_OpenDeeds:SEH_40E970↑o
                 align 8
 stru_512178     UnwindMapEntry <-1, offset loc_4F51C0>
                                         ; DATA XREF: .rdata:stru_512158↑o
@@ -454449,14 +454456,14 @@ word_54FA88     dw 28h                  ; DATA XREF: QuizPage_OnButton+8B↑r
 word_54FA8A     dw 18h                  ; DATA XREF: QuizPage_OnButton+A1↑r
                                         ; QuizPage_OnButton+B1↑r ...
                 dd 1A0029h, 19002Ah, 16002Bh, 17002Ch, 0
-dword_54FAA0    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_40DA30+1E↑o
-                                        ; sub_40E970+B9↑o
+dword_54FAA0    dd 3, 1, 2 dup(0)       ; DATA XREF: QGDeeds_HighScore+1E↑o
+                                        ; QGGame_OpenDeeds+B9↑o
                 dd 1
 dword_54FAB4    dd 0                    ; DATA XREF: sub_40DCE0+1F↑r
                                         ; sub_40DCE0+4F↑r ...
                 align 10h
                 dd 1D4ECh, 5 dup(0)
-word_54FAD8     dw 0                    ; DATA XREF: sub_40DA30+5A↑w
+word_54FAD8     dw 0                    ; DATA XREF: QGDeeds_HighScore+5A↑w
                 align 4
                 dd 8 dup(0)
                 dd 3, 1, 6Ah, 6Bh, 1, 3 dup(0)
@@ -454638,16 +454645,16 @@ byte_550007     db 0                    ; DATA XREF: .data:0053FCB0↑o
                 dd 1D4FAh, 0Eh dup(0)
                 dd 0Ah, 15h dup(0)
                 db 3 dup(0)
-byte_5508FF     db 0                    ; DATA XREF: sub_40DA30:loc_40DB77↑r
-                                        ; sub_40DA30+215↑r
+byte_5508FF     db 0                    ; DATA XREF: QGDeeds_HighScore:loc_40DB77↑r
+                                        ; QGDeeds_HighScore+215↑r
                 dd 0F0E0C080h
                 db 0F8h, 0FCh, 0FEh
-byte_550907     db 0FFh                 ; DATA XREF: sub_40DA30+129↑r
-                                        ; sub_40DA30:loc_40DC59↑r
+byte_550907     db 0FFh                 ; DATA XREF: QGDeeds_HighScore+129↑r
+                                        ; QGDeeds_HighScore:loc_40DC59↑r
                 dd 0F070301h, 0FF7F3F1Fh
 ; CHAR aFizbang5Qfg[]
-aFizbang5Qfg    db 'FizBang5.QfG',0     ; DATA XREF: sub_40DA30+97↑o
-                                        ; sub_40DA30+1BF↑o
+aFizbang5Qfg    db 'FizBang5.QfG',0     ; DATA XREF: QGDeeds_HighScore+97↑o
+                                        ; QGDeeds_HighScore+1BF↑o
                 align 10h
 dword_550920    dd 3, 1, 2 dup(0)       ; DATA XREF: AccessPanel_Open+71↑o
                 dd 1
@@ -460622,21 +460629,21 @@ dword_563E40    dd ?                    ; DATA XREF: sub_40CE50+82↑w
                                         ; QuizPage_OnButton+29C↑w ...
 dword_563E44    dd ?                    ; DATA XREF: sub_40CE30+3↑r
                                         ; sub_40CE50+59↑r ...
-dword_563E48    dd ?                    ; DATA XREF: sub_40DA30+52↑r
+dword_563E48    dd ?                    ; DATA XREF: QGDeeds_HighScore+52↑r
                                         ; sub_40DCE0+13D↑r ...
 byte_563E4C     db ?                    ; DATA XREF: sub_40DCE0+E8↑w
-                                        ; sub_40E060+14↑r ...
+                                        ; QGDeeds_OnButton+14↑r ...
                 align 10h
 dword_563E50    dd ?                    ; DATA XREF: sub_40DCE0+BD↑r
-                                        ; sub_40E060+A3↑r ...
-dword_563E54    dd ?                    ; DATA XREF: sub_40DA30+8E↑w
+                                        ; QGDeeds_OnButton+A3↑r ...
+dword_563E54    dd ?                    ; DATA XREF: QGDeeds_HighScore+8E↑w
                                         ; .data:0054FD9C↑o
 dword_563E58    dd ?                    ; DATA XREF: sub_40DCE0+D9↑r
-                                        ; sub_40DF20+10↑r ...
-dword_563E5C    dd ?                    ; DATA XREF: sub_40DA30+36↑r
-                                        ; sub_40E060+36↑r ...
-dword_563E60    dd ?                    ; DATA XREF: sub_40DA30+6E↑w
-                                        ; sub_40DA30+82↑r ...
+                                        ; QGDeeds_ShowList+10↑r ...
+dword_563E5C    dd ?                    ; DATA XREF: QGDeeds_HighScore+36↑r
+                                        ; QGDeeds_OnButton+36↑r ...
+dword_563E60    dd ?                    ; DATA XREF: QGDeeds_HighScore+6E↑w
+                                        ; QGDeeds_HighScore+82↑r ...
                 align 8
 dword_563E68    dd ?                    ; DATA XREF: sub_40DCE0+5B↑w
                                         ; sub_40DCE0+9B↑w ...
@@ -460648,57 +460655,57 @@ dword_563E7C    dd ?                    ; DATA XREF: .data:00550130↑o
 dword_563E80    dd ?                    ; DATA XREF: .data:00550244↑o
 dword_563E84    dd ?                    ; DATA XREF: .data:0054FF08↑o
 dword_563E88    dd ?                    ; DATA XREF: sub_40DCE0+DF↑r
-                                        ; sub_40E060+C5↑r ...
+                                        ; QGDeeds_OnButton+C5↑r ...
 dword_563E8C    dd ?                    ; DATA XREF: .data:0054FCE0↑o
 dword_563E90    dd ?                    ; DATA XREF: .data:0054FDF4↑o
 dword_563E94    dd ?                    ; DATA XREF: sub_40DCE0+AE↑r
-                                        ; sub_40E060+94↑r ...
-dword_563E98    dd ?                    ; DATA XREF: sub_40E060+4↑r
-                                        ; sub_40E060+64↑r ...
+                                        ; QGDeeds_OnButton+94↑r ...
+dword_563E98    dd ?                    ; DATA XREF: QGDeeds_OnButton+4↑r
+                                        ; QGDeeds_OnButton+64↑r ...
 dword_563E9C    dd ?                    ; DATA XREF: sub_40D900+1D↑r
                                         ; sub_40D900+7F↑r ...
 dword_563EA0    dd ?                    ; DATA XREF: sub_40DCE0+122↑r
                                         ; sub_40DE50↑r ...
 dword_563EA4    dd ?                    ; DATA XREF: sub_40DCE0:loc_40DD89↑r
-                                        ; sub_40E060+8F↑r ...
+                                        ; QGDeeds_OnButton+8F↑r ...
 byte_563EA8     db ?                    ; DATA XREF: sub_40DCE0+CB↑w
-                                        ; sub_40E060+B1↑w ...
+                                        ; QGDeeds_OnButton+B1↑w ...
                 align 4
-dword_563EAC    dd ?                    ; DATA XREF: sub_40DA30+AD↑w
-                                        ; sub_40DA30+180↑w ...
+dword_563EAC    dd ?                    ; DATA XREF: QGDeeds_HighScore+AD↑w
+                                        ; QGDeeds_HighScore+180↑w ...
 byte_563EB0     db ?                    ; DATA XREF: sub_40DCE0+FB↑w
                                         ; sub_40DE50+14↑r ...
                 align 4
-dword_563EB4    dd ?                    ; DATA XREF: sub_40DA30+9F↑w
-                                        ; sub_40DA30+1A9↑r ...
+dword_563EB4    dd ?                    ; DATA XREF: QGDeeds_HighScore+9F↑w
+                                        ; QGDeeds_HighScore+1A9↑r ...
 dword_563EB8    dd ?                    ; DATA XREF: sub_40EC60↑r
                                         ; .data:00550860↑o
-dword_563EBC    dd ?                    ; DATA XREF: sub_40DF20+15↑r
-                                        ; sub_40DF20:loc_40DFD5↑r ...
+dword_563EBC    dd ?                    ; DATA XREF: QGDeeds_ShowList+15↑r
+                                        ; QGDeeds_ShowList:loc_40DFD5↑r ...
 dword_563EC0    dd ?                    ; DATA XREF: sub_40DCE0+12↑r
-                                        ; sub_40E060:loc_40E40D↑r ...
+                                        ; QGDeeds_OnButton:loc_40E40D↑r ...
 dword_563EC4    dd ?                    ; DATA XREF: sub_40DCE0+F6↑r
-                                        ; sub_40E060:loc_40E13F↑r ...
+                                        ; QGDeeds_OnButton:loc_40E13F↑r ...
 dword_563EC8    dd ?                    ; DATA XREF: sub_40EC60+42↑w
                                         ; sub_40EC60+4D↑r ...
-dword_563ECC    dd ?                    ; DATA XREF: sub_40E060+19↑r
-                                        ; sub_40E060+51↑r ...
+dword_563ECC    dd ?                    ; DATA XREF: QGDeeds_OnButton+19↑r
+                                        ; QGDeeds_OnButton+51↑r ...
 dword_563ED0    dd ?                    ; DATA XREF: sub_40DA10+3↑r
-                                        ; sub_40DA30+88↑r ...
+                                        ; QGDeeds_HighScore+88↑r ...
                 align 8
 dword_563ED8    dd ?                    ; DATA XREF: sub_40DCE0+107↑w
                                         ; sub_40DE50:loc_40DE8D↑r ...
 dword_563EDC    dd ?                    ; DATA XREF: sub_40DE50+48↑w
-                                        ; sub_40E060+2EC↑r ...
+                                        ; QGDeeds_OnButton+2EC↑r ...
 dword_563EE0    dd ?                    ; DATA XREF: sub_40DE50+52↑r
-                                        ; sub_40E060+2F9↑r ...
+                                        ; QGDeeds_OnButton+2F9↑r ...
                 align 8
 dword_563EE8    dd ?                    ; DATA XREF: sub_40DCE0+101↑w
                                         ; sub_40DE50+21↑r ...
 dword_563EEC    dd ?                    ; DATA XREF: sub_40DE50+2C↑w
-                                        ; sub_40E060+36C↑r ...
+                                        ; QGDeeds_OnButton+36C↑r ...
 dword_563EF0    dd ?                    ; DATA XREF: sub_40DE50+36↑r
-                                        ; sub_40E060+379↑r ...
+                                        ; QGDeeds_OnButton+379↑r ...
 dword_563EF4    dd ?                    ; DATA XREF: sub_40EED0+1C6↑r
                                         ; sub_40EED0+1F6↑r ...
 dword_563EF8    dd ?                    ; DATA XREF: sub_40EDA0+1D↑r
@@ -461984,8 +461991,8 @@ dword_568840    dd ?                    ; DATA XREF: sub_4C7330+155↑w
 dword_568844    dd ?                    ; DATA XREF: sub_4C7330+15F↑w
 dword_568848    dd ?                    ; DATA XREF: sub_4C7330+169↑w
 dword_56884C    dd ?                    ; DATA XREF: sub_4C7330+173↑w
-dword_568850    dd ?                    ; DATA XREF: sub_4C3620+28↑w
-                                        ; sub_4C3620:loc_4C373A↑r ...
+dword_568850    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+28↑w
+                                        ; QGHeroChar_NextDeed:loc_4C373A↑r ...
                 align 8
 dword_568858    dd ?                    ; DATA XREF: sub_4C7330+1E↑w
                                         ; sub_4C7330+200↑o
@@ -461993,9 +462000,9 @@ dword_56885C    dd ?                    ; DATA XREF: sub_4C7330+2E↑w
 dword_568860    dd ?                    ; DATA XREF: sub_4C7330+38↑w
 dword_568864    dd ?                    ; DATA XREF: sub_4C7330+42↑w
 dword_568868    dd ?                    ; DATA XREF: sub_4C7330+4C↑w
-dword_56886C    dd ?                    ; DATA XREF: sub_4C3620+17B↑w
+dword_56886C    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+17B↑w
                                         ; sub_4C7330+56↑w
-dword_568870    dd ?                    ; DATA XREF: sub_4C3620+131↑r
+dword_568870    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+131↑r
                 dd 0D3h dup(?)
 dbl_568BC0      dq ?                    ; DATA XREF: sub_4C7330+7D↑w
                                         ; sub_4C7330+18D↑r ...
@@ -462005,9 +462012,9 @@ dword_568BCC    dd ?                    ; DATA XREF: sub_4C7330+A1↑w
                                         ; sub_4C7330+19F↑r
 dword_568BD0    dd ?                    ; DATA XREF: sub_4C7330+AB↑w
                                         ; sub_4C7330+1AB↑r
-dword_568BD4    dd ?                    ; DATA XREF: sub_4C3620+161↑w
+dword_568BD4    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+161↑w
                                         ; sub_4C7330+B5↑w ...
-dword_568BD8    dd ?                    ; DATA XREF: sub_4C3620+104↑r
+dword_568BD8    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+104↑r
                 dd 0D3h dup(?)
 dbl_568F28      dq ?                    ; DATA XREF: sub_4C7330+DC↑w
                                         ; sub_4C7330+1C1↑r ...
@@ -462019,21 +462026,21 @@ dword_568F38    dd ?                    ; DATA XREF: sub_4C7330+10A↑w
                                         ; sub_4C7330+1DF↑r
 dword_568F3C    dd ?                    ; DATA XREF: sub_4C7330+114↑w
                                         ; sub_4C7330+1E5↑r
-dword_568F40    dd ?                    ; DATA XREF: sub_4C3620+32↑w
-                                        ; sub_4C3620+ED↑r ...
+dword_568F40    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+32↑w
+                                        ; QGHeroChar_NextDeed+ED↑r ...
 byte_568F44     db ?                    ; DATA XREF: sub_4C7330+1↑r
                                         ; sub_4C7330+28↑w ...
                 align 4
-dword_568F48    dd ?                    ; DATA XREF: sub_4C3620+F5↑w
-                                        ; sub_4C3620+112↑w ...
+dword_568F48    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+F5↑w
+                                        ; QGHeroChar_NextDeed+112↑w ...
 dword_568F4C    dd ?                    ; DATA XREF: QGHeroChar_ctor+26↑w
                                         ; sub_4C2EC0+23↑r ...
 dword_568F50    dd ?                    ; DATA XREF: sub_4C7590+5E↑r
                                         ; sub_4C7590+83↑w ...
-dword_568F54    dd ?                    ; DATA XREF: sub_4C3620+22↑w
-                                        ; sub_4C3620+43↑r ...
-byte_568F58     db ?                    ; DATA XREF: sub_4C3620+1D↑w
-                                        ; sub_4C3620:loc_4C365E↑r ...
+dword_568F54    dd ?                    ; DATA XREF: QGHeroChar_NextDeed+22↑w
+                                        ; QGHeroChar_NextDeed+43↑r ...
+byte_568F58     db ?                    ; DATA XREF: QGHeroChar_NextDeed+1D↑w
+                                        ; QGHeroChar_NextDeed:loc_4C365E↑r ...
                 align 4
 dword_568F5C    dd ?                    ; DATA XREF: QGHeroChar_ComputeAttack+8B↑w
 g_fontMgr       dd ?                    ; DATA XREF: sub_406830+61↑r
@@ -462060,7 +462067,7 @@ dword_56919C    dd ?                    ; DATA XREF: QGOverland_LoadBitmap+C1↑
 dword_5691A0    dd ?                    ; DATA XREF: MapScreen_Update+16CA↑r
                                         ; MapScreen_Update+174C↑w
 dword_5691A4    dd ?                    ; DATA XREF: sub_4D3E60+225↑w
-g_heap_QGMessageTree dd 7 dup(?)        ; DATA XREF: sub_40E970+1D↑o
+g_heap_QGMessageTree dd 7 dup(?)        ; DATA XREF: QGGame_OpenDeeds+1D↑o
                                         ; sub_411C50+3E↑o ...
                                         ; Class heap
 byte_5691C4     db ?                    ; DATA XREF: sub_4D5950↑r

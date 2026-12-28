@@ -89,3 +89,19 @@ with open(os.path.join(OUT, "qfg5_rooms.h"), "w", newline="\n") as f:
         f.write('\t{ %d, "%s", "%s" },\n' % (n, name.replace('"', '\\"'), ab))
     f.write("};\n\n#endif\n")
 print("%d flags (%d puzzle), %d vars, %d rooms" % (nflags, nflags - first_pf, len(vars_) - 1, len(rooms)))
+
+# ---- the deeds: g_skillTable, 0x10 bytes each {flag number, points, trades it is open to, line of tree 161 naming it}
+rows = []
+va = 0x50F510
+while True:
+    skill, points, mask, name = struct.unpack_from("<4I", d, va2off(va))
+    if not skill:
+        break
+    rows.append("{%d, %d, 0x%x, %d}," % (skill, points, mask, name))
+    va += 0x10
+with open(os.path.join(OUT, "hero_skills.inc"), "w", newline="\r\n") as f:
+    f.write("/* Generated from QfG5.exe g_skillTable (0x50F510): {skill id, points, class mask (1 fighter, 2 thief, 4 mage, 8 paladin), "
+            "line (1, 8, n) of tree 161 naming it}. */\n")
+    for i in range(0, len(rows), 6):
+        f.write("\t" + " ".join(rows[i:i + 6]) + "\n")
+print("%d deeds" % len(rows))

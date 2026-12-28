@@ -154,6 +154,11 @@ public:
 	/* the story */
 	/// Forget everything: flags, time, inventory, message cursors.
 	void newGame();
+	/// Where the highest score is kept; without it none is.
+	void setScoreFile(const std::string &path) {
+		_scoreFile = path;
+	}
+
 	/// What the player has chosen to change (options.h). Set it before the hero is made.
 	void setOptions(const Options &options) {
 		_options = options;
@@ -396,7 +401,12 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel };
+	/* the deeds and scores (roomdeeds.cpp) */
+	std::string deedsLine(int cond) const;
+	void openDeeds(uint32_t done);
+	void showDeeds();
+	void deedsButton(int id);
 	void openBank(uint32_t done, int roomTree, int labels);
 	void showBank();
 	void bankButton(int id);
@@ -543,6 +553,10 @@ private:
 	int _quizStage = 0, _quizTest = 0, _quizSet = 0, _quizQuestion = 0, _quizRight = 0;
 	bool _quizStuck = false;             ///< "Escape" has been tried
 	int _codePlace = 0;                  ///< letters typed at the access panel
+	std::vector<std::string> _deeds[2];  ///< those done and those to do
+	bool _deedsListed = false, _deedsToDo = false;
+	int _deedsAt = 0, _highScore = 0;
+	std::string _scoreFile;
 	bool _codeRight = true;
 	std::vector<RoomDialogChoice> _choices;
 	std::map<uint32_t, ShopDialog> _shops;   ///< by dialog object

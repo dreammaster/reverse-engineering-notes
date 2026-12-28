@@ -72,7 +72,7 @@ enum {
 };
 
 const char *const kSaveFile = "roomwin.sav";
-const char *const kAutoSaveFile = "autosave.sav";
+const char *const kAutoSaveFile = "autosave.sav", *const kScoreFile = "highscore.txt";
 const size_t kOnMap = (size_t) -1;  // a history entry for the world map
 const uint32_t kVoiceChannel = 3;   // of the mixer; the engine uses 1 and 2 for music and its objects' addresses for sounds
 
@@ -2596,6 +2596,7 @@ int main(int argc, char **argv) {
 	if (!v.open(dataDir))
 		return 1;
 	v.engine->setOptions(options);
+	v.engine->setScoreFile(kScoreFile);
 	if (v.front)
 		v.front->setOptions(options);
 	v.engine->setHeroClass(heroClass);
