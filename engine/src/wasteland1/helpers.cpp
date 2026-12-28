@@ -235,5 +235,17 @@ void refreshRosterLocation(Machine &m) {
 	r = X86Regs{};
 	legacy::call(m, 0x0033, r);
 }
+bool runPartyCellHandler(Machine &m, uint8_t al) {
+	X86Regs x;
+	x.dl = uint8_t(m.d8(0x464E) + m.d8(0x46A8));
+	x.bl = uint8_t(m.d8(0x464F) + m.d8(0x46A9));
+	m.d8(0xAA49) = x.bl;
+	const uint16_t handler = m.d16(uint16_t(0xAAB1 + uint8_t(al << 1)));
+	m.setD16(0x4661, handler);
+	x.setAx(handler);
+	legacy::call(m, handler, x);
+	return outsideMap(m, x.dl, m.d8(0xAA49));
+}
+
 
 } // namespace wl

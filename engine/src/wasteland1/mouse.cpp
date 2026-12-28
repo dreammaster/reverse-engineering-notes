@@ -1,3 +1,4 @@
+#include "wasteland1/buttons.h"
 #include "wasteland1/mouse.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/legacy.h"
@@ -135,9 +136,46 @@ HotspotResult hotspotList(Machine &m) {   // 18CE7: the list rows of a window (o
 	return {true, m.d8(uint16_t(0x8DDC + row))};
 }
 
+// 174B7: the mouse over the info window picks the word of the button row under it
+void hoverInfoButtons(Machine &m) {
+	const uint16_t keep = m.d16(g::textString);
+	getButtonsText(m);
+	m.setD16(0x8DCD, 1);
+	const uint16_t text = m.d16(g::textString);
+	uint16_t length = 0;
+	while (m.d8(uint16_t(text + length)) != 0 && ++length != 0) {}
+	// the row is centred: its left column, then the column under the mouse counted from there
+	const uint8_t left = uint8_t(20 - uint8_t(uint16_t(length + 1) >> 1));
+	uint16_t column = uint16_t(uint16_t(m.d16(0x7DF9) + 5) >> 3);
+	column = uint16_t((column & 0xFF00) | uint8_t(column - left + 1));
+	uint8_t word = 0;
+	uint16_t at = 0;
+	if (uint8_t(column) != 0) {
+		for (;;) {
+			const uint8_t c = m.d8(uint16_t(text + at));
+			if (c == 0) break;
+			if (c == ' ') ++word;
+			if (column == at) break;
+			if (++at == 0) break;
+		}
+	}
+	if (m.d8(uint16_t(text + at)) == 0) {
+		word = 127;
+		m.setD16(0x8DCD, 0);
+	}
+	if (word != m.d8(0x4688)) {
+		m.setD16(g::mouseCursorOn, 0);
+		X86Regs x;
+		legacy::call(m, 0x003F, x);
+		drawButton(m, false);
+		m.d8(0x4688) = word;
+		drawButton(m, true);
+	}
+	m.setD16(g::textString, keep);
+}
+
 HotspotResult hotspotInfo(Machine &m) {   // 18D16: runs 174B7 (the info window) and answers RETURN on a click
-	X86Regs x;
-	legacy::call(m, 0x74B7, x);
+	hoverInfoButtons(m);
 	if (!leftPressed(m)) return {false, 0};
 	return {true, 0x0D};
 }

@@ -530,3 +530,5 @@ A26C loadTextPosition
 90A6 drawRosterLocationMarked junk=al,bl,bp,ch,cl,di,dl,pf,si,zf,es
 90B8 drawRosterLocationFrame junk=al,bl,bp,ch,cl,di,dl,pf,si,zf,es
 90F8 refreshRosterLocation junk=al,dl,pf,zf
+64E0 runPartyCellHandler junk=al,ah,bl,dl,sf,pf scratch=4661-4662
+74B7 hoverInfoButtons junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=B250-B251,722F-722F,8DD0-8DD7,4661-4662,465C-4660,CDC0-CE00

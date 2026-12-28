@@ -39,5 +39,7 @@ void writeRowMarker(Machine &m);
 void drawRosterLocation(Machine &m, uint8_t picture);
 void drawRosterLocationFrame(Machine &m);
 void refreshRosterLocation(Machine &m);
+// 164E0 (+ 164E8, 164ED): runs cell handler `al` of the table at ds:AAB1 for the party's cell; true when it is off the map
+bool runPartyCellHandler(Machine &m, uint8_t al);
 
 } // namespace wl

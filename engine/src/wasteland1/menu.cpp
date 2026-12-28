@@ -170,7 +170,7 @@ chosen2:
 			goto again;
 		}
 		D(Target) = uint8_t(d);
-		if (!call(m, 0x64E0).cf) break;   // sub_164E0
+		if (!runPartyCellHandler(m, 0)) break;
 	}
 done:   // 3C45
 	mode = D(Mode);

@@ -17,5 +17,7 @@ HotspotResult hotspotRoster(Machine &m);                  // 18C2E
 HotspotResult hotspotMap(Machine &m);                     // 18C62
 HotspotResult hotspotList(Machine &m);                    // 18CE7
 HotspotResult hotspotInfo(Machine &m);                    // 18D16
+// 174B7
+void hoverInfoButtons(Machine &m);
 
 } // namespace wl

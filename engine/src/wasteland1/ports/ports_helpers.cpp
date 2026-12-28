@@ -1,4 +1,5 @@
 // Adapters for the small routines of helpers.cpp.
+#include "wasteland1/mouse.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/text.h"
@@ -32,6 +33,9 @@ PORT(drawRosterLocation) { drawRosterLocation(m, r.a.b.l); }                    
 PORT(drawRosterLocationMarked) { drawRosterLocation(m, uint8_t(r.a.b.l | 0x80)); }      // 190A6
 PORT(drawRosterLocationFrame) { drawRosterLocationFrame(m); }                           // 190B8
 PORT(refreshRosterLocation) { refreshRosterLocation(m); }                               // 190F8
+PORT(runPartyCellHandler) { r.cf = runPartyCellHandler(m, r.a.b.l); }                    // 164E0: al = handler
+PORT(hoverInfoButtons) { hoverInfoButtons(m); }                                          // 174B7
 
 } // namespace rc
+
 } // namespace wl
