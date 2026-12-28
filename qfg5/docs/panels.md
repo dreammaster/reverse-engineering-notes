@@ -95,8 +95,31 @@ Tree 390. Question nouns 49 to 55, 70 and 71 in that order: node `(noun,0,25)` l
 plays (0 right, 1 wrong, 2 passed, 3 failed) and ends by calling `resume`, which brings the page back. Passing sets `0x10000000` of the flags
 at +0xB4. Leaving calls `react(2)` when passed, else `react(3)`.
 
-## Pages not ported yet
+## Message boxes (+0x150 `(text, button, button, button, fn, arg)`, `sub_481C40`)
 
-| Slot | Rooms | What it is |
-|---|---|---|
-| +0x254 | 250, 720 | a page of trees 199 and 257 (`sub_4050D0`) |
+The rooms' questions and notices: graphic 120042 at (150,150) over whatever is open, with up to three buttons at x 376, 276 and 176, y 274. The
+object returned keeps which was pressed at +0x4C0 (1, 2 or 3 in that order; 0 after Escape; Enter is the first), and `fn(object + 0x40, arg)` is
+called. The engine's own pages use the same box.
+
+## The arena's tote board (+0x254, `sub_4050D0`, room 250, src/roomarena.cpp)
+
+Tree 257 has the words and tree 199 the names. Thirty matches in six weeks of five (table at 0x53FC38: two fighters with their strengths, the
+opening odds, and for five matches a second pair of odds): the week's champion against a challenger on each of four days and against whoever
+challenges (the hero, for 100 drachmas) on the fifth; matches 25 to 29 are the contest of champions, which the room offers after day 25 (500
+drachmas, story flag 106, the day kept at game+0x2F0). Flags 102, 103, 104, 100 and 101 say that the challenge of weeks 1 to 5 was taken up.
+
+* Kept in the game object, one int for each match: tallies of the two sides (+0x110, +0x188), the bet (+0x200; negative on the second
+  fighter), and the result (+0x278: 2 or -2 fought but not yet seen, 1 or -1 seen). Results between others are drawn at random, weighted by
+  strength, when the board is first looked at. The odds drift by random bets of 90 when the day has changed or two hours have gone.
+* Opening the board reveals the results of days gone by and pays: a winning bet returns `(x+y)/x` of itself, x:y being nine tenths of the pool
+  less the loser's share over that share, both brought to small numbers. A challenge of the hero's not fought on its day is forfeit.
+* A bet is up to 1000 and cannot be lowered. Books close at eight in the evening for the day's match. Betting on the other side of one's own
+  fight sets flag 514 and costs 100 points; betting on oneself exercises skill 0x254.
+* Paying takes the purse (leaving at least 50), else the bank, else both.
+* The results of the hero's own fights are written into the same words by the arena room (720).
+
+As the original has it: the odds on the betting page go by the row instead of the match, so after the first week they are those of the first
+week's matches; a lost bet on the second fighter is reported as a negative sum; in the contest only the first day's absence is marked; after
+closing time on the fifth day the question is taken away rather than the button.
+
+Not ported: the tooltips, and the arrow keys on the betting page.

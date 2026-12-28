@@ -1,0 +1,37 @@
+# addr	name	decl	comment
+# the arena's tote board (src/roomarena.cpp) and the message box
+4050D0	QGGame_OpenArena	-	slot +0x254: the arena's tote board (trees 199 and 257), room 250
+402A70	QGArena_Ctor	-	results, odds (game+0x110/+0x188/+0x200/+0x278) and the day's drift
+402D90	QGArena_ScaleOdds	-	a pair brought to a sum of about 2200
+403000	QGArena_Setup	-	widgets (table 0x53FF20); Gort stands in for Kokeeno once flag 394 is set
+4030F0	QGArena_LayoutWeek	-	the champion's week
+403280	QGArena_LayoutContest	-	the contest of champions, days 26 to 30
+4033E0	QGArena_LayoutAfter	-	after the contest, or without the hero in it
+4034A0	QGArena_Refresh	-	settle, pay, draw, and the bookie's messages
+403650	QGArena_Settle	-	reveal results, forfeits, pay the bets (game+0x200)
+403AD0	QGArena_ReduceOdds	-	odds as small numbers
+403BE0	QGArena_Gcd	-	-
+403C00	QGArena_KnownOdds	-	move odds towards the second pair of the match table, never back
+403CB0	QGArena_ResultsMessage	-	You won/lost so many bets
+403EC0	QGArena_DrawWeek	-	-
+404490	QGArena_HeroFirstName	-	-
+404560	QGArena_DrawContest	-	-
+4048A0	QGArena_DrawAfter	-	the Grand Champion's board
+404AF0	QGArena_Button	-	the board's buttons
+404C50	QGArena_ChallengeAnswered	-	100 drachmas to challenge the champion
+404E10	QGArena_Pay	-	purse (keeping 50), else bank, else both
+405090	QGArena_FreeTrees	-	-
+405230	QGArenaBet_Key	-	digits, rub out, arrows
+405410	QGArenaBet_Typing	-	-
+405630	QGArenaBet_Add	-	change the amount added; not below nothing
+405920	QGArenaBet_Init	-	-
+405A20	QGArenaBet_Draw	-	-
+405C50	QGArenaBet_OddsString	-	goes by the row, not the match (a slip of the original)
+405DA0	QGArenaBet_Button	-	sides, reset, arrows, Place Bet (at most 1000)
+4061B0	QGArena_OpenBet	-	widgets at 0x541150
+406670	QGArena_MessageBox	-	the tree's lines to game slot +0x150
+406720	QGArena_FormatNumber	-	thousands marked off
+406830	QGArena_SetTooltip	-	-
+481C40	QGMessageBox_Ctor	-	graphic 120042 at (150,150), buttons at x 376, 276, 176; which was pressed at +0x4C0
+482080	QGMessageBox_Key	-	Enter is the first button, Escape none
+4820C0	QGMessageBox_Button	-	sets +0x4C0 to 1, 2 or 3

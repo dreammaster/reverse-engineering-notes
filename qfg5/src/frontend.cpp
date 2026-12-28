@@ -19,7 +19,7 @@ const int kLeftX = 232, kLeftWidth = 116, kRightX = 410, kRightWidth = 132;
 
 enum {
 	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
-	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kBetUp = 120002, kBetDown = 120003, kButton = 120000,
+	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kBetUp = 120002, kBetDown = 120003, kButton = 120000, kMessageBox = 120042, kFighterButton = 120047, kRoundButton = 140035,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
 	kBarArt = 121000, kBarPortrait = 121006, kBarAction = 100004, kBorderArt = 121003,
@@ -332,17 +332,21 @@ void FrontEnd::layout() {
 	} else if (_screen == kSheet) {
 		addButton(kButtonResume, kButton, 276, 368, label(1));
 	} else if (_screen == kRoom) {
+		const bool boxed = !_room.box.empty();
 		for (const RoomPanel::Area &a : _room.areas) {
 			const Button b = {kButtonRoom + a.id, 0, a.x, a.y, a.w, a.h, std::string()};
-			_buttons.push_back(b);
+			if (!boxed)
+				_buttons.push_back(b);
 		}
-		for (const RoomPanel::Button &b : _room.buttons) {
-			const uint32_t art = b.look == RoomPanel::kWide ? kMenuButton : b.look == RoomPanel::kPlusSign ? kPlus :
-			                     b.look == RoomPanel::kMinusSign ? kMinus : b.look == RoomPanel::kRaise ? kBetUp :
-			                     b.look == RoomPanel::kLower ? kBetDown : kButton;
-			addButton(kButtonRoom + b.id, art, b.x, b.y, b.caption);
-		}
+		for (const RoomPanel::Button &b : boxed ? _room.boxButtons : _room.buttons)
+			addButton(kButtonRoom + b.id, buttonArt(b.look), b.x, b.y, b.caption);
 	}
+}
+
+uint32_t FrontEnd::buttonArt(RoomPanel::Look look) {
+	return look == RoomPanel::kWide ? kMenuButton : look == RoomPanel::kPlusSign ? kPlus : look == RoomPanel::kMinusSign ? kMinus :
+	       look == RoomPanel::kRaise ? kBetUp : look == RoomPanel::kLower ? kBetDown : look == RoomPanel::kFighter ? kFighterButton :
+	       look == RoomPanel::kRound ? kRoundButton : kButton;
 }
 
 int FrontEnd::pageTextWidth(const std::string &s) const {
@@ -718,7 +722,8 @@ void FrontEnd::preview(int slider) {
 
 /* The background of the engine's pages is the original's (graphic 120044); where things lie on it is the port's. */
 void FrontEnd::drawRoomPanel() {
-	draw(_room.background, 80, 80);
+	if (_room.background)
+		draw(_room.background, 80, 80);
 	for (const RoomPanel::Picture &picture : _room.pictures)
 		draw(picture.art, picture.x, picture.y, picture.sub);
 	text(kTitleFont, 320, 116, _room.title, kGold, kAlignCentre);
@@ -736,7 +741,7 @@ void FrontEnd::drawRoomPanel() {
 					const size_t space = left.rfind(' ', end - 1);
 					end = space == std::string::npos ? end - 1 : space;
 				}
-				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), _room.ink ? (t.heading ? kInkHeading : kInk) : t.heading ? kGold : kWhite, t.left ? kAlignLeft : t.right ? kAlignRight : kAlignCentre);
+				text(kBlankFont, t.x ? t.x : _room.textX, y, left.substr(0, end), _room.ink ? (t.heading ? kInkHeading : kInk) : t.dim ? kDim : t.heading ? kGold : kWhite, t.left ? kAlignLeft : t.right ? kAlignRight : kAlignCentre);
 				left.erase(0, end < left.size() ? end + 1 : end);
 				y += 14;
 			} while (!left.empty());
@@ -746,6 +751,28 @@ void FrontEnd::drawRoomPanel() {
 		text(kBlankFont, 320, 236, _room.entryLabel, kGold, kAlignCentre);
 		shade(260, 242, 120, 16, 12);
 		text(kBlankFont, 320, 254, _room.entry, kWhite, kAlignCentre);
+	}
+	if (_room.box.empty())
+		return;
+	// the page's own buttons stay in sight under the box, but are dead
+	for (const RoomPanel::Button &b : _room.buttons) {
+		const GraImage *g = graphic(buttonArt(b.look));
+		draw(buttonArt(b.look), b.x, b.y);
+		if (g && !g->frames.empty())
+			text(kBlankFont, b.x + g->frames[0].w / 2, b.y + g->frames[0].h / 2 + 4, b.caption, kDim, kAlignCentre);
+	}
+	draw(kMessageBox, 150, 150);
+	int y = 195;
+	std::string left = _room.box;
+	while (!left.empty()) {
+		size_t end = std::min(left.find('\n'), left.size());
+		while (end && _fonts[kBlankFont].textWidth(left.substr(0, end)) > 290) {
+			const size_t space = left.rfind(' ', end - 1);
+			end = space == std::string::npos ? end - 1 : space;
+		}
+		text(kBlankFont, 320, y, left.substr(0, end), kWhite, kAlignCentre);
+		left.erase(0, end < left.size() ? end + 1 : end);
+		y += 14;
 	}
 }
 

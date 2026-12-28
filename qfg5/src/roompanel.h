@@ -9,12 +9,12 @@
 #include <vector>
 
 struct RoomPanel {
-	enum Look { kSmall, kWide, kPlusSign, kMinusSign, kRaise, kLower };
+	enum Look { kSmall, kWide, kPlusSign, kMinusSign, kRaise, kLower, kFighter, kRound };
 	struct Button {
 		int id;
 		std::string caption;
 		int x, y;
-		Look look;                      ///< the small button, the wide one of the menus, a sign to step a number with, or an arrow
+		Look look;                      ///< the small button, the wide one of the menus, a sign to step a number with, an arrow...
 	};
 	/// A part of the page that can be clicked on but has nothing drawn for it.
 	struct Area {
@@ -38,10 +38,13 @@ struct RoomPanel {
 		int x;                          ///< if not 0, where it goes instead of textX
 		bool left;                      ///< x is where it begins, not its middle
 		bool right;                     ///< x is where it ends
+		bool dim;                       ///< greyed: something past
 	};
 	std::vector<Text> texts;            ///< centred on the page
 	std::string entryLabel;             ///< the field a number is typed into, if it has one
 	std::string entry;
 	std::vector<Button> buttons;
 	std::vector<Area> areas;
+	std::string box;                    ///< a message box over the page; while it is up only its buttons can be pressed
+	std::vector<Button> boxButtons;
 };

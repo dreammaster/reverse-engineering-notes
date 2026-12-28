@@ -2165,8 +2165,9 @@ loc_402A60:                             ; DATA XREF: .rdata:off_507000↓o
 
 ; =============== S U B R O U T I N E =======================================
 
+; results, odds (game+0x110/+0x188/+0x200/+0x278) and the day's drift
 
-sub_402A70      proc near               ; CODE XREF: sub_4050D0+80↓p
+QGArena_Ctor    proc near               ; CODE XREF: QGGame_OpenArena+80↓p
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -2234,20 +2235,20 @@ var_4           = dword ptr -4
                 add     eax, 19h
                 mov     dword_562E48, eax
 
-loc_402B47:                             ; CODE XREF: sub_402A70+BF↑j
+loc_402B47:                             ; CODE XREF: QGArena_Ctor+BF↑j
                 mov     edx, 19h
                 mov     edi, 1Dh
                 mov     dword_562FF8, 5
                 mov     dword_562F28, edx
                 mov     dword_562FE8, edi
 
-loc_402B67:                             ; CODE XREF: sub_402A70+AA↑j
+loc_402B67:                             ; CODE XREF: QGArena_Ctor+AA↑j
                 cmp     [esi+110h], ebx
                 jnz     loc_402C21
                 mov     esi, 188h
                 mov     edi, offset dword_53FC44
 
-loc_402B7D:                             ; CODE XREF: sub_402A70+153↓j
+loc_402B7D:                             ; CODE XREF: QGArena_Ctor+153↓j
                 mov     ecx, [edi-4]
                 mov     edx, [edi]
                 mov     [esp+30h+var_1C], ecx
@@ -2256,7 +2257,7 @@ loc_402B7D:                             ; CODE XREF: sub_402A70+153↓j
                 push    eax
                 push    ecx
                 mov     [esp+38h+var_18], edx
-                call    sub_402D90
+                call    QGArena_ScaleOdds
                 mov     edx, dword_563050
                 mov     eax, [esp+38h+var_1C]
                 add     esp, 8
@@ -2271,7 +2272,7 @@ loc_402B7D:                             ; CODE XREF: sub_402A70+153↓j
                 mov     edi, 278h
                 mov     esi, offset off_53FC3C
 
-loc_402BCF:                             ; CODE XREF: sub_402A70+1AA↓j
+loc_402BCF:                             ; CODE XREF: QGArena_Ctor+1AA↓j
                 cmp     word ptr [esi-4], 0
                 jz      short loc_402C0E
                 cmp     word ptr [esi], 0
@@ -2294,8 +2295,8 @@ loc_402BCF:                             ; CODE XREF: sub_402A70+1AA↓j
                 add     edx, 0FFFFFFFEh
                 mov     [eax+edi], edx
 
-loc_402C0E:                             ; CODE XREF: sub_402A70+164↑j
-                                        ; sub_402A70+16A↑j
+loc_402C0E:                             ; CODE XREF: QGArena_Ctor+164↑j
+                                        ; QGArena_Ctor+16A↑j
                 add     edi, 4
                 add     esi, 18h
                 cmp     edi, 2F0h
@@ -2303,7 +2304,7 @@ loc_402C0E:                             ; CODE XREF: sub_402A70+164↑j
                 jmp     loc_402CE7
 ; ---------------------------------------------------------------------------
 
-loc_402C21:                             ; CODE XREF: sub_402A70+FD↑j
+loc_402C21:                             ; CODE XREF: QGArena_Ctor+FD↑j
                 mov     ecx, [esi+104h]
                 mov     eax, dword_56306C
                 cmp     ecx, eax
@@ -2315,7 +2316,7 @@ loc_402C21:                             ; CODE XREF: sub_402A70+FD↑j
                 test    ah, 1
                 jnz     loc_402CED
 
-loc_402C4D:                             ; CODE XREF: sub_402A70+1BE↑j
+loc_402C4D:                             ; CODE XREF: QGArena_Ctor+1BE↑j
                 cmp     edx, edi
                 mov     [esp+30h+var_20], edx
                 jg      loc_402CED
@@ -2325,10 +2326,10 @@ loc_402C4D:                             ; CODE XREF: sub_402A70+1BE↑j
                 jmp     short loc_402C72
 ; ---------------------------------------------------------------------------
 
-loc_402C6C:                             ; CODE XREF: sub_402A70+275↓j
+loc_402C6C:                             ; CODE XREF: QGArena_Ctor+275↓j
                 mov     edx, dword_562F28
 
-loc_402C72:                             ; CODE XREF: sub_402A70+1FA↑j
+loc_402C72:                             ; CODE XREF: QGArena_Ctor+1FA↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 xor     ebx, ebx
                 cmp     [esp+30h+var_20], edx
@@ -2341,7 +2342,7 @@ loc_402C72:                             ; CODE XREF: sub_402A70+1FA↑j
                 jle     short loc_402CCE
                 mov     [esp+30h+var_14], eax
 
-loc_402C90:                             ; CODE XREF: sub_402A70+25C↓j
+loc_402C90:                             ; CODE XREF: QGArena_Ctor+25C↓j
                 movsx   eax, word ptr [esi]
                 movsx   ebx, word ptr [esi+4]
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -2360,16 +2361,16 @@ loc_402C90:                             ; CODE XREF: sub_402A70+25C↓j
                 jmp     short loc_402CC3
 ; ---------------------------------------------------------------------------
 
-loc_402CBF:                             ; CODE XREF: sub_402A70+246↑j
+loc_402CBF:                             ; CODE XREF: QGArena_Ctor+246↑j
                 add     dword ptr [eax+edi], 5Ah ; 'Z'
 
-loc_402CC3:                             ; CODE XREF: sub_402A70+24D↑j
+loc_402CC3:                             ; CODE XREF: QGArena_Ctor+24D↑j
                 mov     eax, [esp+30h+var_14]
                 dec     eax
                 mov     [esp+30h+var_14], eax
                 jnz     short loc_402C90
 
-loc_402CCE:                             ; CODE XREF: sub_402A70+21A↑j
+loc_402CCE:                             ; CODE XREF: QGArena_Ctor+21A↑j
                 mov     eax, [esp+30h+var_20]
                 mov     ecx, dword_562FE8
                 inc     eax
@@ -2379,11 +2380,11 @@ loc_402CCE:                             ; CODE XREF: sub_402A70+21A↑j
                 mov     [esp+30h+var_20], eax
                 jle     short loc_402C6C
 
-loc_402CE7:                             ; CODE XREF: sub_402A70+1AC↑j
+loc_402CE7:                             ; CODE XREF: QGArena_Ctor+1AC↑j
                 mov     esi, dword_563050
 
-loc_402CED:                             ; CODE XREF: sub_402A70+1D7↑j
-                                        ; sub_402A70+1E3↑j
+loc_402CED:                             ; CODE XREF: QGArena_Ctor+1D7↑j
+                                        ; QGArena_Ctor+1E3↑j
                 mov     eax, [esi+104h]
                 push    10h
                 mov     dword_56306C, eax
@@ -2407,10 +2408,10 @@ loc_402CED:                             ; CODE XREF: sub_402A70+1D7↑j
                 jmp     short loc_402D4B
 ; ---------------------------------------------------------------------------
 
-loc_402D49:                             ; CODE XREF: sub_402A70+2AC↑j
+loc_402D49:                             ; CODE XREF: QGArena_Ctor+2AC↑j
                 xor     eax, eax
 
-loc_402D4B:                             ; CODE XREF: sub_402A70+2D7↑j
+loc_402D4B:                             ; CODE XREF: QGArena_Ctor+2D7↑j
                 mov     ecx, dword_563050
                 mov     dword_563068, eax
                 mov     eax, [ecx]
@@ -2429,16 +2430,17 @@ loc_402D4B:                             ; CODE XREF: sub_402A70+2D7↑j
                 add     esp, 20h
                 retn
 ; } // starts at 402A70
-sub_402A70      endp
+QGArena_Ctor    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; a pair brought to a sum of about 2200
 
-sub_402D90      proc near               ; CODE XREF: sub_402A70+124↑p
-                                        ; sub_403C00+46↓p
+QGArena_ScaleOdds proc near             ; CODE XREF: QGArena_Ctor+124↑p
+                                        ; QGArena_KnownOdds+46↓p
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -2480,7 +2482,7 @@ arg_4           = dword ptr  8
                 pop     esi
                 pop     ecx
                 retn
-sub_402D90      endp
+QGArena_ScaleOdds endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -2585,7 +2587,7 @@ arg_0           = dword ptr  4
                 jz      short locret_402EE5
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_404AF0
+                call    QGArena_Button
                 add     esp, 4
 
 locret_402EE5:                          ; CODE XREF: sub_402ED0+7↑j
@@ -2617,7 +2619,7 @@ arg_0           = dword ptr  4
                 jnz     short loc_402F2C
                 mov     eax, dword_563038
                 push    eax
-                call    sub_404AF0
+                call    QGArena_Button
                 add     esp, 4
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -2652,7 +2654,7 @@ loc_402F60:                             ; CODE XREF: sub_402EF0+6C↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_563038
                 push    eax
-                call    sub_404AF0
+                call    QGArena_Button
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -2702,8 +2704,9 @@ sub_402EF0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; widgets (table 0x53FF20); Gort stands in for Kokeeno once flag 394 is set
 
-sub_403000      proc near               ; CODE XREF: sub_4050D0+96↓p
+QGArena_Setup   proc near               ; CODE XREF: QGGame_OpenArena+96↓p
                 push    ebx
                 push    esi
                 push    edi
@@ -2721,7 +2724,7 @@ sub_403000      proc near               ; CODE XREF: sub_4050D0+96↓p
                 jmp     short loc_403078
 ; ---------------------------------------------------------------------------
 
-loc_40303A:                             ; CODE XREF: sub_403000+1F↑j
+loc_40303A:                             ; CODE XREF: QGArena_Setup+1F↑j
                 mov     eax, dword_541138
                 test    eax, eax
                 jl      short loc_403078
@@ -2729,7 +2732,7 @@ loc_40303A:                             ; CODE XREF: sub_403000+1F↑j
                 mov     edx, offset dword_541138
                 mov     ebx, 0Ah
 
-loc_403053:                             ; CODE XREF: sub_403000+76↓j
+loc_403053:                             ; CODE XREF: QGArena_Setup+76↓j
                 mov     ecx, [esi+4]
                 mov     ecx, [ecx+eax*4]
                 cmp     ecx, 0FFFFFFFEh
@@ -2737,18 +2740,18 @@ loc_403053:                             ; CODE XREF: sub_403000+76↓j
                 cmp     ecx, 2
                 jnz     short loc_40306E
 
-loc_403063:                             ; CODE XREF: sub_403000+5C↑j
+loc_403063:                             ; CODE XREF: QGArena_Setup+5C↑j
                 lea     eax, [eax+eax*2]
                 mov     word ptr off_53FC3C[eax*8], bx
 
-loc_40306E:                             ; CODE XREF: sub_403000+61↑j
+loc_40306E:                             ; CODE XREF: QGArena_Setup+61↑j
                 mov     eax, [edx+4]
                 add     edx, 4
                 test    eax, eax
                 jge     short loc_403053
 
-loc_403078:                             ; CODE XREF: sub_403000+38↑j
-                                        ; sub_403000+41↑j
+loc_403078:                             ; CODE XREF: QGArena_Setup+38↑j
+                                        ; QGArena_Setup+41↑j
                 mov     eax, [edi+104h]
                 cmp     eax, 19h
                 jg      short loc_4030B0
@@ -2761,7 +2764,7 @@ loc_403078:                             ; CODE XREF: sub_403000+38↑j
                 shr     eax, cl
                 and     al, 1
                 push    eax
-                call    sub_4030F0
+                call    QGArena_LayoutWeek
                 add     esp, 4
                 pop     edi
                 pop     esi
@@ -2769,7 +2772,7 @@ loc_403078:                             ; CODE XREF: sub_403000+38↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4030B0:                             ; CODE XREF: sub_403000+81↑j
+loc_4030B0:                             ; CODE XREF: QGArena_Setup+81↑j
                 mov     ecx, [edi+9Ch]
                 test    ch, 4
                 jz      short loc_4030D1
@@ -2777,36 +2780,37 @@ loc_4030B0:                             ; CODE XREF: sub_403000+81↑j
                 add     ecx, 4
                 cmp     eax, ecx
                 jg      short loc_4030D1
-                call    sub_403280
+                call    QGArena_LayoutContest
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4030D1:                             ; CODE XREF: sub_403000+B9↑j
-                                        ; sub_403000+C6↑j
+loc_4030D1:                             ; CODE XREF: QGArena_Setup+B9↑j
+                                        ; QGArena_Setup+C6↑j
                 mov     edx, [edi+2F0h]
                 xor     ecx, ecx
                 add     edx, 4
                 cmp     eax, edx
                 setnle  cl
                 push    ecx
-                call    sub_4033E0
+                call    QGArena_LayoutAfter
                 add     esp, 4
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_403000      endp
+QGArena_Setup   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the champion's week
 
-sub_4030F0      proc near               ; CODE XREF: sub_403000+A4↑p
+QGArena_LayoutWeek proc near            ; CODE XREF: QGArena_Setup+A4↑p
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -2842,7 +2846,7 @@ arg_0           = dword ptr  4
                 lea     edx, ds:53FF54h[edx*4]
                 lea     ebp, word_53FC38[ebp]
 
-loc_40315A:                             ; CODE XREF: sub_4030F0+90↓j
+loc_40315A:                             ; CODE XREF: QGArena_LayoutWeek+90↓j
                 lea     ecx, [eax+edi]
                 xor     ebx, ebx
                 cmp     ecx, esi
@@ -2882,7 +2886,7 @@ loc_40315A:                             ; CODE XREF: sub_4030F0+90↓j
                 mov     [esp+14h+var_4], ebx
                 lea     edi, off_53FC3C[edi]
 
-loc_4031E2:                             ; CODE XREF: sub_4030F0+15A↓j
+loc_4031E2:                             ; CODE XREF: QGArena_LayoutWeek+15A↓j
                 xor     ebx, ebx
                 cmp     ecx, esi
                 setl    bl
@@ -2922,7 +2926,7 @@ loc_4031E2:                             ; CODE XREF: sub_4030F0+15A↓j
                 mov     [esp+14h+var_4], ebx
                 jnz     short loc_4031E2
 
-loc_40324C:                             ; CODE XREF: sub_4030F0+98↑j
+loc_40324C:                             ; CODE XREF: QGArena_LayoutWeek+98↑j
                 mov     eax, dword_562E28
                 pop     edi
                 pop     esi
@@ -2939,13 +2943,14 @@ loc_40324C:                             ; CODE XREF: sub_4030F0+98↑j
                 mov     word_53FF58[edx*4], 0Eh
                 pop     ecx
                 retn
-sub_4030F0      endp
+QGArena_LayoutWeek endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; the contest of champions, days 26 to 30
 
-sub_403280      proc near               ; CODE XREF: sub_403000+C8↑p
+QGArena_LayoutContest proc near         ; CODE XREF: QGArena_Setup+C8↑p
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -2992,10 +2997,10 @@ var_4           = dword ptr -4
                 jmp     short loc_403316
 ; ---------------------------------------------------------------------------
 
-loc_403311:                             ; CODE XREF: sub_403280+117↓j
+loc_403311:                             ; CODE XREF: QGArena_LayoutContest+117↓j
                 mov     eax, dword_562F28
 
-loc_403316:                             ; CODE XREF: sub_403280+8F↑j
+loc_403316:                             ; CODE XREF: QGArena_LayoutContest+8F↑j
                 mov     ebx, dword_562E48
                 lea     edx, [edi+eax]
                 xor     eax, eax
@@ -3055,15 +3060,16 @@ loc_403316:                             ; CODE XREF: sub_403280+8F↑j
                 mov     word_53FF58[edx*4], 0
                 add     esp, 0Ch
                 retn
-sub_403280      endp
+QGArena_LayoutContest endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; after the contest, or without the hero in it
 
-sub_4033E0      proc near               ; CODE XREF: sub_403000+E2↑p
+QGArena_LayoutAfter proc near           ; CODE XREF: QGArena_Setup+E2↑p
 
 arg_0           = byte ptr  4
 
@@ -3084,7 +3090,7 @@ arg_0           = byte ptr  4
                 lea     eax, ds:53FF54h[edx*4]
                 mov     edx, 5
 
-loc_403424:                             ; CODE XREF: sub_4033E0+55↓j
+loc_403424:                             ; CODE XREF: QGArena_LayoutAfter+55↓j
                 mov     word ptr [eax], 0
                 mov     word ptr [ecx], 0
                 add     eax, 5Ch ; '\'
@@ -3107,7 +3113,7 @@ loc_403424:                             ; CODE XREF: sub_4033E0+55↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40346E:                             ; CODE XREF: sub_4033E0+65↑j
+loc_40346E:                             ; CODE XREF: QGArena_LayoutAfter+65↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 mov     eax, dword_562EA0
@@ -3117,15 +3123,16 @@ loc_40346E:                             ; CODE XREF: sub_4033E0+65↑j
                 sub     edx, eax
                 mov     word_53FF58[edx*4], 0Eh
                 retn
-sub_4033E0      endp
+QGArena_LayoutAfter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; settle, pay, draw, and the bookie's messages
 
-sub_4034A0      proc near               ; CODE XREF: sub_4050D0+B4↓p
+QGArena_Refresh proc near               ; CODE XREF: QGGame_OpenArena+B4↓p
 
 var_10          = dword ptr -10h
 var_C           = byte ptr -0Ch
@@ -3163,7 +3170,7 @@ var_4           = byte ptr -4
                 lea     ecx, [esp+18h+var_4]
                 push    eax
                 push    ecx
-                call    sub_403650
+                call    QGArena_Settle
                 mov     ecx, dword_563050
                 mov     eax, [esp+20h+var_10]
                 add     esp, 10h
@@ -3185,17 +3192,17 @@ var_4           = byte ptr -4
                 push    edx
                 push    eax
                 push    offset byte_563078
-                call    sub_403CB0
+                call    QGArena_ResultsMessage
                 mov     ecx, dword_563050
                 add     esp, 14h
                 mov     eax, [ecx+104h]
                 cmp     eax, 19h
                 jg      short loc_40357D
-                call    sub_403EC0
+                call    QGArena_DrawWeek
                 jmp     short loc_4035B5
 ; ---------------------------------------------------------------------------
 
-loc_40357D:                             ; CODE XREF: sub_4034A0+D4↑j
+loc_40357D:                             ; CODE XREF: QGArena_Refresh+D4↑j
                 mov     edx, [ecx+9Ch]
                 test    dh, 4
                 jz      short loc_40359C
@@ -3203,23 +3210,23 @@ loc_40357D:                             ; CODE XREF: sub_4034A0+D4↑j
                 add     edx, 4
                 cmp     eax, edx
                 jg      short loc_40359C
-                call    sub_404560
+                call    QGArena_DrawContest
                 jmp     short loc_4035B5
 ; ---------------------------------------------------------------------------
 
-loc_40359C:                             ; CODE XREF: sub_4034A0+E6↑j
-                                        ; sub_4034A0+F3↑j
+loc_40359C:                             ; CODE XREF: QGArena_Refresh+E6↑j
+                                        ; QGArena_Refresh+F3↑j
                 mov     ecx, [ecx+2F0h]
                 xor     edx, edx
                 add     ecx, 4
                 cmp     eax, ecx
                 setnle  dl
                 push    edx
-                call    sub_4048A0
+                call    QGArena_DrawAfter
                 add     esp, 4
 
-loc_4035B5:                             ; CODE XREF: sub_4034A0+DB↑j
-                                        ; sub_4034A0+FA↑j
+loc_4035B5:                             ; CODE XREF: QGArena_Refresh+DB↑j
+                                        ; QGArena_Refresh+FA↑j
                 mov     ecx, dword_563050
                 mov     edx, dword_563060
                 push    edx
@@ -3245,7 +3252,7 @@ loc_4035B5:                             ; CODE XREF: sub_4034A0+DB↑j
                 push    offset byte_563078
                 call    dword ptr [edx+150h]
 
-loc_4035FF:                             ; CODE XREF: sub_4034A0+12E↑j
+loc_4035FF:                             ; CODE XREF: QGArena_Refresh+12E↑j
                 mov     al, byte ptr dword_563000
                 test    al, al
                 jnz     short loc_40362C
@@ -3262,8 +3269,8 @@ loc_4035FF:                             ; CODE XREF: sub_4034A0+12E↑j
                 test    al, al
                 jz      short loc_40364B
 
-loc_40362C:                             ; CODE XREF: sub_4034A0+166↑j
-                                        ; sub_4034A0+16F↑j ...
+loc_40362C:                             ; CODE XREF: QGArena_Refresh+166↑j
+                                        ; QGArena_Refresh+16F↑j ...
                 mov     eax, dword_56305C
                 push    0
                 push    0
@@ -3273,21 +3280,22 @@ loc_40362C:                             ; CODE XREF: sub_4034A0+166↑j
                 push    99h
                 push    1
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
 
-loc_40364B:                             ; CODE XREF: sub_4034A0+18A↑j
+loc_40364B:                             ; CODE XREF: QGArena_Refresh+18A↑j
                 add     esp, 10h
                 retn
-sub_4034A0      endp
+QGArena_Refresh endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; reveal results, forfeits, pay the bets (game+0x200)
 
-sub_403650      proc near               ; CODE XREF: sub_4034A0+75↑p
+QGArena_Settle  proc near               ; CODE XREF: QGArena_Refresh+75↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -3324,7 +3332,7 @@ arg_C           = dword ptr  10h
                 jl      loc_40388F
                 mov     ebx, dword_563050
 
-loc_4036B6:                             ; CODE XREF: sub_403650+239↓j
+loc_4036B6:                             ; CODE XREF: QGArena_Settle+239↓j
                 mov     ecx, [ebp+4]
                 cmp     edi, eax
                 mov     esi, [ecx+edi*4]
@@ -3344,8 +3352,8 @@ loc_4036B6:                             ; CODE XREF: sub_403650+239↓j
                 cmp     word ptr off_53FC3C[ecx], 7
                 jnz     short loc_403724
 
-loc_4036F4:                             ; CODE XREF: sub_403650+92↑j
-                                        ; sub_403650+98↑j
+loc_4036F4:                             ; CODE XREF: QGArena_Settle+92↑j
+                                        ; QGArena_Settle+98↑j
                 sub     ax, 8
                 neg     ax
                 sbb     eax, eax
@@ -3362,24 +3370,24 @@ loc_4036F4:                             ; CODE XREF: sub_403650+92↑j
                 test    al, 1
                 jnz     short loc_403748
 
-loc_403724:                             ; CODE XREF: sub_403650+A2↑j
+loc_403724:                             ; CODE XREF: QGArena_Settle+A2↑j
                 cmp     esi, 2
                 jnz     short loc_403731
                 mov     dword ptr [edx], 1
                 jmp     short loc_40373C
 ; ---------------------------------------------------------------------------
 
-loc_403731:                             ; CODE XREF: sub_403650+D7↑j
+loc_403731:                             ; CODE XREF: QGArena_Settle+D7↑j
                 cmp     esi, 0FFFFFFFEh
                 jnz     short loc_403748
                 mov     dword ptr [edx], 0FFFFFFFFh
 
-loc_40373C:                             ; CODE XREF: sub_403650+DF↑j
+loc_40373C:                             ; CODE XREF: QGArena_Settle+DF↑j
                 mov     ebp, dword_563068
                 mov     ebx, dword_563050
 
-loc_403748:                             ; CODE XREF: sub_403650+71↑j
-                                        ; sub_403650+7A↑j ...
+loc_403748:                             ; CODE XREF: QGArena_Settle+71↑j
+                                        ; QGArena_Settle+7A↑j ...
                 mov     edx, dword_562F28
                 cmp     edi, edx
                 jl      loc_403881
@@ -3400,7 +3408,7 @@ loc_403748:                             ; CODE XREF: sub_403650+71↑j
                 jmp     loc_40385C
 ; ---------------------------------------------------------------------------
 
-loc_403794:                             ; CODE XREF: sub_403650+11D↑j
+loc_403794:                             ; CODE XREF: QGArena_Settle+11D↑j
                 cmp     edi, 5
                 jnz     short loc_4037CD
                 test    cl, 40h
@@ -3419,7 +3427,7 @@ loc_403794:                             ; CODE XREF: sub_403650+11D↑j
                 jmp     loc_403857
 ; ---------------------------------------------------------------------------
 
-loc_4037CD:                             ; CODE XREF: sub_403650+147↑j
+loc_4037CD:                             ; CODE XREF: QGArena_Settle+147↑j
                 cmp     edi, 0Ah
                 jnz     short loc_4037F8
                 test    cl, 80h
@@ -3437,7 +3445,7 @@ loc_4037CD:                             ; CODE XREF: sub_403650+147↑j
                 jmp     short loc_403857
 ; ---------------------------------------------------------------------------
 
-loc_4037F8:                             ; CODE XREF: sub_403650+180↑j
+loc_4037F8:                             ; CODE XREF: QGArena_Settle+180↑j
                 cmp     edi, 0Fh
                 jnz     short loc_403817
                 test    ch, 1
@@ -3453,7 +3461,7 @@ loc_4037F8:                             ; CODE XREF: sub_403650+180↑j
                 jmp     short loc_403857
 ; ---------------------------------------------------------------------------
 
-loc_403817:                             ; CODE XREF: sub_403650+1AB↑j
+loc_403817:                             ; CODE XREF: QGArena_Settle+1AB↑j
                 cmp     edi, 14h
                 jnz     short loc_403836
                 test    cl, 10h
@@ -3469,7 +3477,7 @@ loc_403817:                             ; CODE XREF: sub_403650+1AB↑j
                 jmp     short loc_403857
 ; ---------------------------------------------------------------------------
 
-loc_403836:                             ; CODE XREF: sub_403650+1CA↑j
+loc_403836:                             ; CODE XREF: QGArena_Settle+1CA↑j
                 cmp     edi, 19h
                 jnz     short loc_40385C
                 test    cl, 20h
@@ -3485,16 +3493,16 @@ loc_403836:                             ; CODE XREF: sub_403650+1CA↑j
                 jmp     short loc_403857
 ; ---------------------------------------------------------------------------
 
-loc_403855:                             ; CODE XREF: sub_403650+14C↑j
-                                        ; sub_403650+161↑j ...
+loc_403855:                             ; CODE XREF: QGArena_Settle+14C↑j
+                                        ; QGArena_Settle+161↑j ...
                 xor     al, al
 
-loc_403857:                             ; CODE XREF: sub_403650+178↑j
-                                        ; sub_403650+1A6↑j ...
+loc_403857:                             ; CODE XREF: QGArena_Settle+178↑j
+                                        ; QGArena_Settle+1A6↑j ...
                 mov     byte_563004, al
 
-loc_40385C:                             ; CODE XREF: sub_403650+125↑j
-                                        ; sub_403650+13F↑j ...
+loc_40385C:                             ; CODE XREF: QGArena_Settle+125↑j
+                                        ; QGArena_Settle+13F↑j ...
                 test    al, al
                 jz      short loc_403881
                 mov     ecx, [ebp+4]
@@ -3506,19 +3514,19 @@ loc_40385C:                             ; CODE XREF: sub_403650+125↑j
                 mov     ebp, dword_563068
                 mov     ebx, dword_563050
 
-loc_403881:                             ; CODE XREF: sub_403650+100↑j
-                                        ; sub_403650+10C↑j ...
+loc_403881:                             ; CODE XREF: QGArena_Settle+100↑j
+                                        ; QGArena_Settle+10C↑j ...
                 mov     eax, dword_562E48
                 inc     edi
                 cmp     edi, eax
                 jle     loc_4036B6
 
-loc_40388F:                             ; CODE XREF: sub_403650+5A↑j
+loc_40388F:                             ; CODE XREF: QGArena_Settle+5A↑j
                 mov     eax, [ebp+0]
                 xor     cl, cl
                 mov     esi, 1Eh
 
-loc_403899:                             ; CODE XREF: sub_403650+258↓j
+loc_403899:                             ; CODE XREF: QGArena_Settle+258↓j
                 mov     ebp, [eax]
                 xor     edx, edx
                 test    ebp, ebp
@@ -3542,7 +3550,7 @@ loc_403899:                             ; CODE XREF: sub_403650+258↓j
                 mov     ecx, offset off_53FC3C
                 mov     [esp+20h+var_4], ecx
 
-loc_4038E1:                             ; CODE XREF: sub_403650+448↓j
+loc_4038E1:                             ; CODE XREF: QGArena_Settle+448↓j
                 cmp     word ptr [ecx-4], 0
                 jz      short loc_403901
                 cmp     word ptr [ecx], 0
@@ -3557,14 +3565,14 @@ loc_4038E1:                             ; CODE XREF: sub_403650+448↓j
                 jmp     short loc_40390D
 ; ---------------------------------------------------------------------------
 
-loc_403901:                             ; CODE XREF: sub_403650+296↑j
-                                        ; sub_403650+29C↑j
+loc_403901:                             ; CODE XREF: QGArena_Settle+296↑j
+                                        ; QGArena_Settle+29C↑j
                 mov     ecx, [edi+4]
                 xor     ebx, ebx
                 cmp     dword ptr [ecx+eax*4], 0
                 setnle  bl
 
-loc_40390D:                             ; CODE XREF: sub_403650+2AF↑j
+loc_40390D:                             ; CODE XREF: QGArena_Settle+2AF↑j
                 mov     edx, [edi]
                 xor     ecx, ecx
                 mov     esi, [edx+eax*4]
@@ -3590,10 +3598,10 @@ loc_40390D:                             ; CODE XREF: sub_403650+2AF↑j
                 jmp     short loc_403947
 ; ---------------------------------------------------------------------------
 
-loc_403945:                             ; CODE XREF: sub_403650+2ED↑j
+loc_403945:                             ; CODE XREF: QGArena_Settle+2ED↑j
                 xor     edx, edx
 
-loc_403947:                             ; CODE XREF: sub_403650+2F3↑j
+loc_403947:                             ; CODE XREF: QGArena_Settle+2F3↑j
                 mov     edi, [edi+0Ch]
                 mov     edi, [edi+eax*4]
                 add     edi, edx
@@ -3615,7 +3623,7 @@ loc_403947:                             ; CODE XREF: sub_403650+2F3↑j
                 push    eax
                 mov     [esp+28h+var_8], ecx
                 mov     [esp+28h+var_C], edi
-                call    sub_403AD0
+                call    QGArena_ReduceOdds
                 mov     ecx, [esp+28h+var_8]
                 mov     edx, [esp+28h+var_C]
                 add     esp, 8
@@ -3626,7 +3634,7 @@ loc_403947:                             ; CODE XREF: sub_403650+2F3↑j
                 jmp     short loc_4039EC
 ; ---------------------------------------------------------------------------
 
-loc_4039A4:                             ; CODE XREF: sub_403650+309↑j
+loc_4039A4:                             ; CODE XREF: QGArena_Settle+309↑j
                 add     edi, ebp
                 mov     [esp+20h+var_8], edi
                 fild    [esp+20h+var_8]
@@ -3641,7 +3649,7 @@ loc_4039A4:                             ; CODE XREF: sub_403650+309↑j
                 push    eax
                 mov     [esp+28h+var_C], ecx
                 mov     [esp+28h+var_8], ebp
-                call    sub_403AD0
+                call    QGArena_ReduceOdds
                 mov     ecx, [esp+28h+var_C]
                 mov     edx, [esp+28h+var_8]
                 add     esp, 8
@@ -3651,7 +3659,7 @@ loc_4039A4:                             ; CODE XREF: sub_403650+309↑j
                 idiv    ecx
                 neg     eax
 
-loc_4039EC:                             ; CODE XREF: sub_403650+352↑j
+loc_4039EC:                             ; CODE XREF: QGArena_Settle+352↑j
                 mov     ecx, [esp+20h+arg_8]
                 mov     esi, [ecx]
                 inc     esi
@@ -3664,7 +3672,7 @@ loc_4039EC:                             ; CODE XREF: sub_403650+352↑j
                 jmp     short loc_403A14
 ; ---------------------------------------------------------------------------
 
-loc_403A05:                             ; CODE XREF: sub_403650+301↑j
+loc_403A05:                             ; CODE XREF: QGArena_Settle+301↑j
                 mov     ecx, [esp+20h+arg_0]
                 mov     edi, [ecx]
                 inc     edi
@@ -3672,13 +3680,13 @@ loc_403A05:                             ; CODE XREF: sub_403650+301↑j
                 mov     ecx, [esp+20h+arg_4]
                 add     [ecx], esi
 
-loc_403A14:                             ; CODE XREF: sub_403650+3B3↑j
+loc_403A14:                             ; CODE XREF: QGArena_Settle+3B3↑j
                 mov     ecx, dword_563068
                 mov     edx, [ecx]
                 mov     dword ptr [edx+eax*4], 0
                 mov     edi, dword_563068
 
-loc_403A29:                             ; CODE XREF: sub_403650+2CB↑j
+loc_403A29:                             ; CODE XREF: QGArena_Settle+2CB↑j
                 mov     ecx, dword_562E48
                 lea     esi, [ecx-4]    ; switch 16 cases
                 cmp     esi, 0Fh
@@ -3688,7 +3696,7 @@ loc_403A29:                             ; CODE XREF: sub_403650+2CB↑j
                 jmp     ds:jpt_403A3F[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_403A46:                             ; CODE XREF: sub_403650+3EF↑j
+loc_403A46:                             ; CODE XREF: QGArena_Settle+3EF↑j
                                         ; DATA XREF: .text:jpt_403A3F↓o
                 test    bl, bl          ; jumptable 00403A3F case 4
                 jnz     short def_403A3F ; jumptable 00403A3F default case, cases 5-8,10-13,15-18
@@ -3696,18 +3704,18 @@ loc_403A46:                             ; CODE XREF: sub_403650+3EF↑j
                 jmp     short loc_403A6E
 ; ---------------------------------------------------------------------------
 
-loc_403A4E:                             ; CODE XREF: sub_403650+3EF↑j
+loc_403A4E:                             ; CODE XREF: QGArena_Settle+3EF↑j
                                         ; DATA XREF: .text:jpt_403A3F↓o
                 test    bl, bl          ; jumptable 00403A3F case 9
                 jnz     short def_403A3F ; jumptable 00403A3F default case, cases 5-8,10-13,15-18
                 push    0Eh
-                call    sub_403C00
+                call    QGArena_KnownOdds
                 add     esp, 4
                 push    13h
                 jmp     short loc_403A6E
 ; ---------------------------------------------------------------------------
 
-loc_403A60:                             ; CODE XREF: sub_403650+3EF↑j
+loc_403A60:                             ; CODE XREF: QGArena_Settle+3EF↑j
                                         ; DATA XREF: .text:jpt_403A3F↓o
                 test    bl, bl          ; jumptable 00403A3F case 14
                 jnz     short def_403A3F ; jumptable 00403A3F default case, cases 5-8,10-13,15-18
@@ -3715,21 +3723,21 @@ loc_403A60:                             ; CODE XREF: sub_403650+3EF↑j
                 jmp     short loc_403A6E
 ; ---------------------------------------------------------------------------
 
-loc_403A68:                             ; CODE XREF: sub_403650+3EF↑j
+loc_403A68:                             ; CODE XREF: QGArena_Settle+3EF↑j
                                         ; DATA XREF: .text:jpt_403A3F↓o
                 test    bl, bl          ; jumptable 00403A3F case 19
                 jnz     short def_403A3F ; jumptable 00403A3F default case, cases 5-8,10-13,15-18
                 push    1Bh
 
-loc_403A6E:                             ; CODE XREF: sub_403650+3FC↑j
-                                        ; sub_403650+40E↑j ...
-                call    sub_403C00
+loc_403A6E:                             ; CODE XREF: QGArena_Settle+3FC↑j
+                                        ; QGArena_Settle+40E↑j ...
+                call    QGArena_KnownOdds
                 mov     edi, dword_563068
                 mov     eax, [esp+24h+var_10]
                 add     esp, 4
 
-def_403A3F:                             ; CODE XREF: sub_403650+3E5↑j
-                                        ; sub_403650+3EF↑j ...
+def_403A3F:                             ; CODE XREF: QGArena_Settle+3E5↑j
+                                        ; QGArena_Settle+3EF↑j ...
                 mov     ecx, [esp+20h+var_4] ; jumptable 00403A3F default case, cases 5-8,10-13,15-18
                 mov     edx, dword_562E48
                 inc     eax
@@ -3739,25 +3747,25 @@ def_403A3F:                             ; CODE XREF: sub_403650+3E5↑j
                 mov     [esp+20h+var_4], ecx
                 jl      loc_4038E1
 
-loc_403A9E:                             ; CODE XREF: sub_403650+25C↑j
-                                        ; sub_403650+27C↑j
+loc_403A9E:                             ; CODE XREF: QGArena_Settle+25C↑j
+                                        ; QGArena_Settle+27C↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 10h
                 retn
-sub_403650      endp
+QGArena_Settle  endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_403A3F      dd offset loc_403A46    ; DATA XREF: sub_403650+3EF↑r
+jpt_403A3F      dd offset loc_403A46    ; DATA XREF: QGArena_Settle+3EF↑r
                 dd offset loc_403A4E    ; jump table for switch statement
                 dd offset loc_403A60
                 dd offset loc_403A68
                 dd offset def_403A3F
 byte_403ABC     db      0,     4,     4,     4
-                                        ; DATA XREF: sub_403650+3E9↑r
+                                        ; DATA XREF: QGArena_Settle+3E9↑r
                 db      4,     1,     4,     4 ; indirect table for switch statement
                 db      4,     4,     2,     4
                 db      4,     4,     4,     3
@@ -3765,9 +3773,10 @@ byte_403ABC     db      0,     4,     4,     4
 
 ; =============== S U B R O U T I N E =======================================
 
+; odds as small numbers
 
-sub_403AD0      proc near               ; CODE XREF: sub_403650+339↑p
-                                        ; sub_403650+381↑p ...
+QGArena_ReduceOdds proc near            ; CODE XREF: QGArena_Settle+339↑p
+                                        ; QGArena_Settle+381↑p ...
 
 var_8           = qword ptr -8
 arg_0           = dword ptr  4
@@ -3783,7 +3792,7 @@ arg_4           = dword ptr  8
                 fxch    st(1)
                 fst     [esp+10h+var_8]
 
-loc_403AE7:                             ; CODE XREF: sub_403AD0+43↓j
+loc_403AE7:                             ; CODE XREF: QGArena_ReduceOdds+43↓j
                 fcom    ds:dbl_507068
                 fnstsw  ax
                 test    ah, 41h
@@ -3794,7 +3803,7 @@ loc_403AE7:                             ; CODE XREF: sub_403AD0+43↓j
                 test    ah, 41h
                 jnz     short loc_403B15
 
-loc_403B03:                             ; CODE XREF: sub_403AD0+22↑j
+loc_403B03:                             ; CODE XREF: QGArena_ReduceOdds+22↑j
                 fmul    ds:dbl_507070
                 fxch    st(1)
                 fmul    ds:dbl_507070
@@ -3802,7 +3811,7 @@ loc_403B03:                             ; CODE XREF: sub_403AD0+22↑j
                 jmp     short loc_403AE7
 ; ---------------------------------------------------------------------------
 
-loc_403B15:                             ; CODE XREF: sub_403AD0+31↑j
+loc_403B15:                             ; CODE XREF: QGArena_ReduceOdds+31↑j
                 fcom    ds:dbl_507078
                 fnstsw  ax
                 test    ah, 1
@@ -3823,7 +3832,7 @@ loc_403B15:                             ; CODE XREF: sub_403AD0+31↑j
                 jmp     short loc_403B97
 ; ---------------------------------------------------------------------------
 
-loc_403B4F:                             ; CODE XREF: sub_403AD0+50↑j
+loc_403B4F:                             ; CODE XREF: QGArena_ReduceOdds+50↑j
                 fld     st(1)
                 fcomp   ds:dbl_507078
                 fnstsw  ax
@@ -3848,8 +3857,8 @@ loc_403B4F:                             ; CODE XREF: sub_403AD0+50↑j
                 fld     ds:dbl_507078
                 fld     [esp+10h+var_8]
 
-loc_403B97:                             ; CODE XREF: sub_403AD0+73↑j
-                                        ; sub_403AD0+7D↑j ...
+loc_403B97:                             ; CODE XREF: QGArena_ReduceOdds+73↑j
+                                        ; QGArena_ReduceOdds+7D↑j ...
                 fsub    ds:dbl_507058
                 call    __ftol
                 fsub    ds:dbl_507058
@@ -3859,7 +3868,7 @@ loc_403B97:                             ; CODE XREF: sub_403AD0+73↑j
                 push    eax
                 mov     eax, [esi]
                 push    eax
-                call    sub_403BE0
+                call    QGArena_Gcd
                 mov     ecx, eax
                 mov     eax, [esi]
                 cdq
@@ -3874,15 +3883,16 @@ loc_403B97:                             ; CODE XREF: sub_403AD0+73↑j
                 pop     esi
                 add     esp, 8
                 retn
-sub_403AD0      endp
+QGArena_ReduceOdds endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_403BE0      proc near               ; CODE XREF: sub_403AD0+E5↑p
+QGArena_Gcd     proc near               ; CODE XREF: QGArena_ReduceOdds+E5↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -3892,30 +3902,31 @@ arg_4           = dword ptr  8
                 test    ecx, ecx
                 jle     short locret_403BFC
 
-loc_403BEC:                             ; CODE XREF: sub_403BE0+1A↓j
+loc_403BEC:                             ; CODE XREF: QGArena_Gcd+1A↓j
                 cmp     ecx, eax
                 jge     short loc_403BF6
                 mov     edx, ecx
                 mov     ecx, eax
                 mov     eax, edx
 
-loc_403BF6:                             ; CODE XREF: sub_403BE0+E↑j
+loc_403BF6:                             ; CODE XREF: QGArena_Gcd+E↑j
                 sub     ecx, eax
                 test    ecx, ecx
                 jg      short loc_403BEC
 
-locret_403BFC:                          ; CODE XREF: sub_403BE0+A↑j
+locret_403BFC:                          ; CODE XREF: QGArena_Gcd+A↑j
                 retn
-sub_403BE0      endp
+QGArena_Gcd     endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; move odds towards the second pair of the match table, never back
 
-sub_403C00      proc near               ; CODE XREF: sub_403650+404↑p
-                                        ; sub_403650:loc_403A6E↑p
+QGArena_KnownOdds proc near             ; CODE XREF: QGArena_Settle+404↑p
+                                        ; QGArena_Settle:loc_403A6E↑p
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -3942,13 +3953,13 @@ arg_0           = dword ptr  4
                 push    ecx
                 push    edx
                 mov     [esp+1Ch+arg_0], eax
-                call    sub_402D90
+                call    QGArena_ScaleOdds
                 mov     ecx, [esp+1Ch+var_4]
                 mov     esi, [esp+1Ch+arg_0]
                 add     esp, 8
 
-loc_403C56:                             ; CODE XREF: sub_403C00+6E↓j
-                                        ; sub_403C00+7C↓j
+loc_403C56:                             ; CODE XREF: QGArena_KnownOdds+6E↓j
+                                        ; QGArena_KnownOdds+7C↓j
                 cmp     ecx, edi
                 jl      short loc_403C62
                 cmp     esi, ebx
@@ -3956,7 +3967,7 @@ loc_403C56:                             ; CODE XREF: sub_403C00+6E↓j
                 cmp     ecx, edi
                 jge     short loc_403C70
 
-loc_403C62:                             ; CODE XREF: sub_403C00+58↑j
+loc_403C62:                             ; CODE XREF: QGArena_KnownOdds+58↑j
                 mov     eax, esi
                 imul    eax, edi
                 cdq
@@ -3966,7 +3977,7 @@ loc_403C62:                             ; CODE XREF: sub_403C00+58↑j
                 jmp     short loc_403C56
 ; ---------------------------------------------------------------------------
 
-loc_403C70:                             ; CODE XREF: sub_403C00+60↑j
+loc_403C70:                             ; CODE XREF: QGArena_KnownOdds+60↑j
                 mov     eax, ecx
                 imul    eax, ebx
                 cdq
@@ -3976,7 +3987,7 @@ loc_403C70:                             ; CODE XREF: sub_403C00+60↑j
                 jmp     short loc_403C56
 ; ---------------------------------------------------------------------------
 
-loc_403C7E:                             ; CODE XREF: sub_403C00+5C↑j
+loc_403C7E:                             ; CODE XREF: QGArena_KnownOdds+5C↑j
                 mov     eax, dword_563068
                 mov     [esp+14h+var_4], ecx
                 mov     [esp+14h+arg_0], esi
@@ -3992,15 +4003,16 @@ loc_403C7E:                             ; CODE XREF: sub_403C00+5C↑j
                 pop     ebx
                 pop     ecx
                 retn
-sub_403C00      endp
+QGArena_KnownOdds endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; You won/lost so many bets
 
-sub_403CB0      proc near               ; CODE XREF: sub_4034A0+BD↑p
+QGArena_ResultsMessage proc near        ; CODE XREF: QGArena_Refresh+BD↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -4036,7 +4048,7 @@ arg_10          = dword ptr  14h
                 push    eax
                 push    0
                 push    ebx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -4071,7 +4083,7 @@ arg_10          = dword ptr  14h
                 push    eax
                 push    0
                 push    ecx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -4092,7 +4104,7 @@ arg_10          = dword ptr  14h
                 mov     edx, [ecx]
                 call    dword ptr [edx+16Ch]
 
-loc_403D9F:                             ; CODE XREF: sub_403CB0+10↑j
+loc_403D9F:                             ; CODE XREF: QGArena_ResultsMessage+10↑j
                 mov     edi, [esp+0Ch+arg_4]
                 test    edi, edi
                 jle     loc_403EB1
@@ -4105,7 +4117,7 @@ loc_403D9F:                             ; CODE XREF: sub_403CB0+10↑j
                 mov     byte ptr [eax+esi], 0Dh
                 mov     byte ptr [eax+esi+1], 0Ah
 
-loc_403DC7:                             ; CODE XREF: sub_403CB0+FD↑j
+loc_403DC7:                             ; CODE XREF: QGArena_ResultsMessage+FD↑j
                 mov     ecx, dword_563050
                 push    esi
                 mov     edx, [ecx]
@@ -4132,7 +4144,7 @@ loc_403DC7:                             ; CODE XREF: sub_403CB0+FD↑j
                 push    eax
                 push    0
                 push    edi
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -4166,7 +4178,7 @@ loc_403DC7:                             ; CODE XREF: sub_403CB0+FD↑j
                 push    eax
                 push    0
                 push    ecx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -4187,20 +4199,21 @@ loc_403DC7:                             ; CODE XREF: sub_403CB0+FD↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+16Ch]
 
-loc_403EB1:                             ; CODE XREF: sub_403CB0+F5↑j
+loc_403EB1:                             ; CODE XREF: QGArena_ResultsMessage+F5↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn
-sub_403CB0      endp
+QGArena_ResultsMessage endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_403EC0      proc near               ; CODE XREF: sub_4034A0+D6↑p
+QGArena_DrawWeek proc near              ; CODE XREF: QGArena_Refresh+D6↑p
 
 var_4           = dword ptr -4
 
@@ -4213,7 +4226,7 @@ var_4           = dword ptr -4
                 mov     [esp+14h+var_4], offset dword_562F98
                 mov     ebx, 1
 
-loc_403ED4:                             ; CODE XREF: sub_403EC0+36F↓j
+loc_403ED4:                             ; CODE XREF: QGArena_DrawWeek+36F↓j
                 mov     eax, dword_562F28
                 mov     ecx, dword_563050
                 xor     ebp, ebp
@@ -4236,7 +4249,7 @@ loc_403ED4:                             ; CODE XREF: sub_403EC0+36F↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 push    9Fh
                 lea     eax, [esi+edx]
@@ -4244,7 +4257,7 @@ loc_403ED4:                             ; CODE XREF: sub_403EC0+36F↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_56305C
                 push    ebx
                 push    91h
@@ -4264,8 +4277,8 @@ loc_403ED4:                             ; CODE XREF: sub_403EC0+36F↓j
                 mov     ecx, dword_563050
                 mov     byte ptr dword_562EF0[edi], bl
 
-loc_403F98:                             ; CODE XREF: sub_403EC0+2D↑j
-                                        ; sub_403EC0+3F↑j ...
+loc_403F98:                             ; CODE XREF: QGArena_DrawWeek+2D↑j
+                                        ; QGArena_DrawWeek+3F↑j ...
                 test    dword ptr [ecx+0C0h], 10000000h
                 jz      loc_40405C
                 mov     eax, [ecx+edi*4+278h]
@@ -4281,7 +4294,7 @@ loc_403F98:                             ; CODE XREF: sub_403EC0+2D↑j
                 cmp     word ptr off_53FC3C[eax], dx
                 jnz     short loc_40405C
 
-loc_403FDD:                             ; CODE XREF: sub_403EC0+112↑j
+loc_403FDD:                             ; CODE XREF: QGArena_DrawWeek+112↑j
                 mov     eax, dword_562E2C
                 push    9Fh
                 add     eax, esi
@@ -4289,7 +4302,7 @@ loc_403FDD:                             ; CODE XREF: sub_403EC0+112↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 push    9Fh
                 lea     eax, [esi+edx]
@@ -4297,7 +4310,7 @@ loc_403FDD:                             ; CODE XREF: sub_403EC0+112↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_56305C
                 push    ebx
                 push    91h
@@ -4317,8 +4330,8 @@ loc_403FDD:                             ; CODE XREF: sub_403EC0+112↑j
                 mov     ecx, dword_563050
                 mov     byte ptr dword_562EF0[edi], bl
 
-loc_40405C:                             ; CODE XREF: sub_403EC0+E2↑j
-                                        ; sub_403EC0+F1↑j ...
+loc_40405C:                             ; CODE XREF: QGArena_DrawWeek+E2↑j
+                                        ; QGArena_DrawWeek+F1↑j ...
                 test    ebp, ebp
                 jnz     loc_404200
                 mov     edx, dword_562E48
@@ -4336,7 +4349,7 @@ loc_40405C:                             ; CODE XREF: sub_403EC0+E2↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 push    9Eh
                 lea     eax, [esi+edx]
@@ -4344,7 +4357,7 @@ loc_40405C:                             ; CODE XREF: sub_403EC0+E2↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 lea     eax, [esi+edx]
                 lea     ecx, [eax+eax*2]
@@ -4364,10 +4377,10 @@ loc_40405C:                             ; CODE XREF: sub_403EC0+E2↑j
                 jmp     loc_4041F7
 ; ---------------------------------------------------------------------------
 
-loc_4040FE:                             ; CODE XREF: sub_403EC0+1C3↑j
+loc_4040FE:                             ; CODE XREF: QGArena_DrawWeek+1C3↑j
                 cmp     edx, edi
 
-loc_404100:                             ; CODE XREF: sub_403EC0+1AC↑j
+loc_404100:                             ; CODE XREF: QGArena_DrawWeek+1AC↑j
                 jg      short loc_40417F
                 mov     eax, [ecx+9Ch]
                 test    ah, 4
@@ -4376,7 +4389,7 @@ loc_404100:                             ; CODE XREF: sub_403EC0+1AC↑j
                 jmp     short loc_40413A
 ; ---------------------------------------------------------------------------
 
-loc_404115:                             ; CODE XREF: sub_403EC0+24B↑j
+loc_404115:                             ; CODE XREF: QGArena_DrawWeek+24B↑j
                 mov     eax, [ecx+104h]
                 cmp     eax, 19h
                 jge     short loc_40412C
@@ -4385,17 +4398,17 @@ loc_404115:                             ; CODE XREF: sub_403EC0+24B↑j
                 jmp     short loc_40413C
 ; ---------------------------------------------------------------------------
 
-loc_40412C:                             ; CODE XREF: sub_403EC0+25E↑j
+loc_40412C:                             ; CODE XREF: QGArena_DrawWeek+25E↑j
                 mov     ecx, dword_53FC30
                 cdq
                 idiv    ecx
                 mov     edi, eax
                 imul    edi, ecx
 
-loc_40413A:                             ; CODE XREF: sub_403EC0+253↑j
+loc_40413A:                             ; CODE XREF: QGArena_DrawWeek+253↑j
                 add     edi, esi
 
-loc_40413C:                             ; CODE XREF: sub_403EC0+26A↑j
+loc_40413C:                             ; CODE XREF: QGArena_DrawWeek+26A↑j
                 mov     ecx, dword_56305C
                 push    ebx
                 push    5
@@ -4421,7 +4434,7 @@ loc_40413C:                             ; CODE XREF: sub_403EC0+26A↑j
                 jmp     short loc_4041F7
 ; ---------------------------------------------------------------------------
 
-loc_40417F:                             ; CODE XREF: sub_403EC0:loc_404100↑j
+loc_40417F:                             ; CODE XREF: QGArena_DrawWeek:loc_404100↑j
                 mov     eax, dword_563068
                 xor     edx, edx
                 mov     ecx, [eax+4]
@@ -4442,7 +4455,7 @@ loc_40417F:                             ; CODE XREF: sub_403EC0:loc_404100↑j
                 jmp     short loc_4041D8
 ; ---------------------------------------------------------------------------
 
-loc_4041B2:                             ; CODE XREF: sub_403EC0+2D3↑j
+loc_4041B2:                             ; CODE XREF: QGArena_DrawWeek+2D3↑j
                 xor     ecx, ecx
                 test    eax, eax
                 setl    cl
@@ -4458,10 +4471,10 @@ loc_4041B2:                             ; CODE XREF: sub_403EC0+2D3↑j
                 push    eax
                 call    dword ptr [edx+4]
 
-loc_4041D8:                             ; CODE XREF: sub_403EC0+2F0↑j
+loc_4041D8:                             ; CODE XREF: QGArena_DrawWeek+2F0↑j
                 mov     ebp, eax
 
-loc_4041DA:                             ; CODE XREF: sub_403EC0+2FB↑j
+loc_4041DA:                             ; CODE XREF: QGArena_DrawWeek+2FB↑j
                 mov     ecx, dword_562F20
                 lea     eax, [esi+ecx]
                 lea     edx, [eax+eax*2]
@@ -4471,14 +4484,14 @@ loc_4041DA:                             ; CODE XREF: sub_403EC0+2FB↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+3Ch]
 
-loc_4041F7:                             ; CODE XREF: sub_403EC0+239↑j
-                                        ; sub_403EC0+2BD↑j
+loc_4041F7:                             ; CODE XREF: QGArena_DrawWeek+239↑j
+                                        ; QGArena_DrawWeek+2BD↑j
                 test    ebp, ebp
                 jnz     short loc_404200
                 mov     ebp, offset dword_5630F8
 
-loc_404200:                             ; CODE XREF: sub_403EC0+19E↑j
-                                        ; sub_403EC0+339↑j
+loc_404200:                             ; CODE XREF: QGArena_DrawWeek+19E↑j
+                                        ; QGArena_DrawWeek+339↑j
                 mov     ecx, dword_56302C
                 push    ebp
                 lea     eax, [esi+ecx]
@@ -4511,8 +4524,8 @@ loc_404200:                             ; CODE XREF: sub_403EC0+19E↑j
                 jmp     short loc_4042B8
 ; ---------------------------------------------------------------------------
 
-loc_404271:                             ; CODE XREF: sub_403EC0+389↑j
-                                        ; sub_403EC0+397↑j ...
+loc_404271:                             ; CODE XREF: QGArena_DrawWeek+389↑j
+                                        ; QGArena_DrawWeek+397↑j ...
                 mov     byte_562EF4, 0
                 mov     edx, [eax+0C0h]
                 test    edx, 10000000h
@@ -4529,15 +4542,15 @@ loc_404271:                             ; CODE XREF: sub_403EC0+389↑j
                 jmp     short loc_4042B8
 ; ---------------------------------------------------------------------------
 
-loc_4042AC:                             ; CODE XREF: sub_403EC0+3C4↑j
-                                        ; sub_403EC0+3D2↑j ...
+loc_4042AC:                             ; CODE XREF: QGArena_DrawWeek+3C4↑j
+                                        ; QGArena_DrawWeek+3D2↑j ...
                 xor     cl, cl
                 test    cl, cl
                 mov     byte_562EF4, cl
                 jz      short loc_404335
 
-loc_4042B8:                             ; CODE XREF: sub_403EC0+3AF↑j
-                                        ; sub_403EC0+3EA↑j
+loc_4042B8:                             ; CODE XREF: QGArena_DrawWeek+3AF↑j
+                                        ; QGArena_DrawWeek+3EA↑j
                 mov     ecx, dword_562FF8
                 mov     byte_563004, 0
                 mov     ecx, dword_53FF08[ecx*4]
@@ -4558,10 +4571,10 @@ loc_4042B8:                             ; CODE XREF: sub_403EC0+3AF↑j
                 jmp     short loc_4042FC
 ; ---------------------------------------------------------------------------
 
-loc_4042F7:                             ; CODE XREF: sub_403EC0+41F↑j
+loc_4042F7:                             ; CODE XREF: QGArena_DrawWeek+41F↑j
                 mov     eax, offset dword_5630F8
 
-loc_4042FC:                             ; CODE XREF: sub_403EC0+435↑j
+loc_4042FC:                             ; CODE XREF: QGArena_DrawWeek+435↑j
                 mov     ecx, dword_562EB0
                 push    eax
                 lea     edx, [ecx+ecx*2]
@@ -4579,7 +4592,7 @@ loc_4042FC:                             ; CODE XREF: sub_403EC0+435↑j
                 call    dword ptr [edx+3Ch]
                 mov     eax, dword_563050
 
-loc_404335:                             ; CODE XREF: sub_403EC0+3F6↑j
+loc_404335:                             ; CODE XREF: QGArena_DrawWeek+3F6↑j
                 mov     ecx, dword_562FF8
                 mov     ecx, dword_53FF08[ecx*4]
                 mov     edx, ecx
@@ -4606,7 +4619,7 @@ loc_404335:                             ; CODE XREF: sub_403EC0+3F6↑j
                 sub     esi, edx
                 lea     ecx, [edx-1]
 
-loc_404387:                             ; CODE XREF: sub_403EC0+4D1↓j
+loc_404387:                             ; CODE XREF: QGArena_DrawWeek+4D1↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -4621,14 +4634,14 @@ loc_404387:                             ; CODE XREF: sub_403EC0+4D1↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404399:                             ; CODE XREF: sub_403EC0+495↑j
+loc_404399:                             ; CODE XREF: QGArena_DrawWeek+495↑j
                 mov     eax, dword_562FF0
                 lea     ecx, [eax+eax*2]
                 shl     ecx, 3
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     edi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_562FF0
                 lea     ecx, [eax+eax*2]
@@ -4643,7 +4656,7 @@ loc_404399:                             ; CODE XREF: sub_403EC0+495↑j
                 jmp     loc_404465
 ; ---------------------------------------------------------------------------
 
-loc_4043DF:                             ; CODE XREF: sub_403EC0+513↑j
+loc_4043DF:                             ; CODE XREF: QGArena_DrawWeek+513↑j
                 cmp     dword_562E48, 4
                 jnz     short loc_404433
                 mov     edx, dword_563050
@@ -4670,8 +4683,8 @@ loc_4043DF:                             ; CODE XREF: sub_403EC0+513↑j
                 jmp     short loc_404465
 ; ---------------------------------------------------------------------------
 
-loc_404433:                             ; CODE XREF: sub_403EC0+526↑j
-                                        ; sub_403EC0+53F↑j
+loc_404433:                             ; CODE XREF: QGArena_DrawWeek+526↑j
+                                        ; QGArena_DrawWeek+53F↑j
                 mov     ecx, dword_56305C
                 push    ebx
                 push    5
@@ -4689,8 +4702,8 @@ loc_404433:                             ; CODE XREF: sub_403EC0+526↑j
                 call    dword ptr [edx+17Ch]
                 mov     eax, offset dword_562FD8
 
-loc_404465:                             ; CODE XREF: sub_403EC0+51A↑j
-                                        ; sub_403EC0+571↑j
+loc_404465:                             ; CODE XREF: QGArena_DrawWeek+51A↑j
+                                        ; QGArena_DrawWeek+571↑j
                 mov     ecx, dword_56302C
                 push    eax
                 lea     edx, [ecx+ecx*2]
@@ -4705,16 +4718,17 @@ loc_404465:                             ; CODE XREF: sub_403EC0+51A↑j
                 pop     ebx
                 pop     ecx
                 retn
-sub_403EC0      endp
+QGArena_DrawWeek endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_404490      proc near               ; CODE XREF: sub_403EC0+4EF↑p
-                                        ; sub_404560+1B↓p ...
+QGArena_HeroFirstName proc near         ; CODE XREF: QGArena_DrawWeek+4EF↑p
+                                        ; QGArena_DrawContest+1B↓p ...
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -4747,7 +4761,7 @@ var_4           = dword ptr -4
                 jle     short loc_404503
                 mov     dl, 20h ; ' '
 
-loc_4044ED:                             ; CODE XREF: sub_404490+68↓j
+loc_4044ED:                             ; CODE XREF: QGArena_HeroFirstName+68↓j
                 cmp     byte_562F78[ecx], dl
                 jz      short loc_4044FC
                 inc     ecx
@@ -4756,11 +4770,11 @@ loc_4044ED:                             ; CODE XREF: sub_404490+68↓j
                 jmp     short loc_404503
 ; ---------------------------------------------------------------------------
 
-loc_4044FC:                             ; CODE XREF: sub_404490+63↑j
+loc_4044FC:                             ; CODE XREF: QGArena_HeroFirstName+63↑j
                 mov     byte_562F78[ecx], 0
 
-loc_404503:                             ; CODE XREF: sub_404490+59↑j
-                                        ; sub_404490+6A↑j
+loc_404503:                             ; CODE XREF: QGArena_HeroFirstName+59↑j
+                                        ; QGArena_HeroFirstName+6A↑j
                 mov     ecx, dword_562FF0
                 lea     eax, [ecx+ecx*2]
                 shl     eax, 3
@@ -4785,15 +4799,16 @@ loc_404503:                             ; CODE XREF: sub_404490+59↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 404490
-sub_404490      endp
+QGArena_HeroFirstName endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_404560      proc near               ; CODE XREF: sub_4034A0+F5↑p
+QGArena_DrawContest proc near           ; CODE XREF: QGArena_Refresh+F5↑p
 
 var_4           = dword ptr -4
 
@@ -4808,7 +4823,7 @@ var_4           = dword ptr -4
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     esi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_563008
                 lea     ecx, [eax+eax*2]
@@ -4819,7 +4834,7 @@ var_4           = dword ptr -4
                 xor     esi, esi
                 mov     [esp+14h+var_4], offset dword_562E50
 
-loc_4045A2:                             ; CODE XREF: sub_404560+32E↓j
+loc_4045A2:                             ; CODE XREF: QGArena_DrawContest+32E↓j
                 mov     eax, dword_562F10
                 mov     edx, dword_562F28
                 add     eax, esi
@@ -4830,7 +4845,7 @@ loc_4045A2:                             ; CODE XREF: sub_404560+32E↓j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     ebx, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_562F10
                 add     eax, esi
@@ -4863,8 +4878,8 @@ loc_4045A2:                             ; CODE XREF: sub_404560+32E↓j
                 call    dword ptr [edx+3Ch]
                 mov     ecx, dword_563050
 
-loc_40464A:                             ; CODE XREF: sub_404560+94↑j
-                                        ; sub_404560+A3↑j ...
+loc_40464A:                             ; CODE XREF: QGArena_DrawContest+94↑j
+                                        ; QGArena_DrawContest+A3↑j ...
                 mov     al, byte ptr dword_563000[esi]
                 test    al, al
                 jz      short loc_4046CE
@@ -4875,7 +4890,7 @@ loc_40464A:                             ; CODE XREF: sub_404560+94↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 push    9Fh
                 lea     eax, [esi+edx]
@@ -4883,7 +4898,7 @@ loc_40464A:                             ; CODE XREF: sub_404560+94↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_56305C
                 push    1
                 push    91h
@@ -4903,7 +4918,7 @@ loc_40464A:                             ; CODE XREF: sub_404560+94↑j
                 jmp     loc_404856
 ; ---------------------------------------------------------------------------
 
-loc_4046CE:                             ; CODE XREF: sub_404560+F2↑j
+loc_4046CE:                             ; CODE XREF: QGArena_DrawContest+F2↑j
                 test    edi, edi
                 jnz     loc_40485F
                 mov     edx, dword_562E48
@@ -4921,7 +4936,7 @@ loc_4046CE:                             ; CODE XREF: sub_404560+F2↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_562F20
                 push    9Eh
                 lea     eax, [esi+edx]
@@ -4929,7 +4944,7 @@ loc_4046CE:                             ; CODE XREF: sub_404560+F2↑j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_563054
                 push    1
                 push    edi
@@ -4949,10 +4964,10 @@ loc_4046CE:                             ; CODE XREF: sub_404560+F2↑j
                 jmp     loc_404856
 ; ---------------------------------------------------------------------------
 
-loc_40476F:                             ; CODE XREF: sub_404560+195↑j
+loc_40476F:                             ; CODE XREF: QGArena_DrawContest+195↑j
                 cmp     edx, ebp
 
-loc_404771:                             ; CODE XREF: sub_404560+17E↑j
+loc_404771:                             ; CODE XREF: QGArena_DrawContest+17E↑j
                 jg      short loc_4047F1
                 mov     eax, [ecx+9Ch]
                 test    ah, 4
@@ -4961,7 +4976,7 @@ loc_404771:                             ; CODE XREF: sub_404560+17E↑j
                 jmp     short loc_4047AA
 ; ---------------------------------------------------------------------------
 
-loc_404786:                             ; CODE XREF: sub_404560+21C↑j
+loc_404786:                             ; CODE XREF: QGArena_DrawContest+21C↑j
                 mov     eax, [ecx+104h]
                 cmp     eax, 19h
                 jge     short loc_40479C
@@ -4970,17 +4985,17 @@ loc_404786:                             ; CODE XREF: sub_404560+21C↑j
                 jmp     short loc_4047AC
 ; ---------------------------------------------------------------------------
 
-loc_40479C:                             ; CODE XREF: sub_404560+22F↑j
+loc_40479C:                             ; CODE XREF: QGArena_DrawContest+22F↑j
                 mov     ecx, dword_53FC30
                 cdq
                 idiv    ecx
                 mov     edi, eax
                 imul    edi, ecx
 
-loc_4047AA:                             ; CODE XREF: sub_404560+224↑j
+loc_4047AA:                             ; CODE XREF: QGArena_DrawContest+224↑j
                 add     edi, esi
 
-loc_4047AC:                             ; CODE XREF: sub_404560+23A↑j
+loc_4047AC:                             ; CODE XREF: QGArena_DrawContest+23A↑j
                 mov     ecx, dword_56305C
                 push    1
                 push    5
@@ -5006,7 +5021,7 @@ loc_4047AC:                             ; CODE XREF: sub_404560+23A↑j
                 jmp     short loc_404856
 ; ---------------------------------------------------------------------------
 
-loc_4047F1:                             ; CODE XREF: sub_404560:loc_404771↑j
+loc_4047F1:                             ; CODE XREF: QGArena_DrawContest:loc_404771↑j
                 mov     eax, dword_563068
                 xor     edx, edx
                 mov     ecx, [eax+4]
@@ -5015,11 +5030,11 @@ loc_4047F1:                             ; CODE XREF: sub_404560:loc_404771↑j
                 setnle  dl
                 test    dl, dl
                 jz      short loc_40480E
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 jmp     short loc_404837
 ; ---------------------------------------------------------------------------
 
-loc_40480E:                             ; CODE XREF: sub_404560+2A5↑j
+loc_40480E:                             ; CODE XREF: QGArena_DrawContest+2A5↑j
                 xor     ecx, ecx
                 test    eax, eax
                 setl    cl
@@ -5035,10 +5050,10 @@ loc_40480E:                             ; CODE XREF: sub_404560+2A5↑j
                 push    eax
                 call    dword ptr [edx+4]
 
-loc_404837:                             ; CODE XREF: sub_404560+2AC↑j
+loc_404837:                             ; CODE XREF: QGArena_DrawContest+2AC↑j
                 mov     edi, eax
 
-loc_404839:                             ; CODE XREF: sub_404560+2B7↑j
+loc_404839:                             ; CODE XREF: QGArena_DrawContest+2B7↑j
                 mov     ecx, dword_562F20
                 lea     eax, [esi+ecx]
                 lea     edx, [eax+eax*2]
@@ -5048,14 +5063,14 @@ loc_404839:                             ; CODE XREF: sub_404560+2B7↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+3Ch]
 
-loc_404856:                             ; CODE XREF: sub_404560+169↑j
-                                        ; sub_404560+20A↑j ...
+loc_404856:                             ; CODE XREF: QGArena_DrawContest+169↑j
+                                        ; QGArena_DrawContest+20A↑j ...
                 test    edi, edi
                 jnz     short loc_40485F
                 mov     edi, offset dword_5630F8
 
-loc_40485F:                             ; CODE XREF: sub_404560+170↑j
-                                        ; sub_404560+2F8↑j
+loc_40485F:                             ; CODE XREF: QGArena_DrawContest+170↑j
+                                        ; QGArena_DrawContest+2F8↑j
                 mov     ecx, dword_56302C
                 push    edi
                 lea     eax, [esi+ecx]
@@ -5077,15 +5092,16 @@ loc_40485F:                             ; CODE XREF: sub_404560+170↑j
                 pop     ebx
                 pop     ecx
                 retn
-sub_404560      endp
+QGArena_DrawContest endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the Grand Champion's board
 
-sub_4048A0      proc near               ; CODE XREF: sub_4034A0+10D↑p
+QGArena_DrawAfter proc near             ; CODE XREF: QGArena_Refresh+10D↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -5140,10 +5156,10 @@ var_4           = dword ptr -4
                 jmp     short loc_404950
 ; ---------------------------------------------------------------------------
 
-loc_40494E:                             ; CODE XREF: sub_4048A0+9C↑j
+loc_40494E:                             ; CODE XREF: QGArena_DrawAfter+9C↑j
                 xor     eax, eax
 
-loc_404950:                             ; CODE XREF: sub_4048A0+AC↑j
+loc_404950:                             ; CODE XREF: QGArena_DrawAfter+AC↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -5186,7 +5202,7 @@ loc_404950:                             ; CODE XREF: sub_4048A0+AC↑j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     esi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_563008
                 lea     ecx, [eax+eax*2]
@@ -5196,7 +5212,7 @@ loc_404950:                             ; CODE XREF: sub_4048A0+AC↑j
                 call    dword ptr [esi+38h]
                 xor     esi, esi
 
-loc_4049FA:                             ; CODE XREF: sub_4048A0+209↓j
+loc_4049FA:                             ; CODE XREF: QGArena_DrawAfter+209↓j
                 mov     edx, dword_562F10
                 lea     eax, [esi+edx]
                 lea     ecx, [eax+eax*2]
@@ -5204,7 +5220,7 @@ loc_4049FA:                             ; CODE XREF: sub_4048A0+209↓j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     edi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_562F10
                 add     eax, esi
@@ -5220,7 +5236,7 @@ loc_4049FA:                             ; CODE XREF: sub_4048A0+209↓j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     edi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_562EAC
                 add     eax, esi
@@ -5236,7 +5252,7 @@ loc_4049FA:                             ; CODE XREF: sub_4048A0+209↓j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     edi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_56302C
                 add     eax, esi
@@ -5249,11 +5265,11 @@ loc_4049FA:                             ; CODE XREF: sub_4048A0+209↓j
                 cmp     esi, 5
                 jl      loc_4049FA
 
-loc_404AAF:                             ; CODE XREF: sub_4048A0+26↑j
-                                        ; sub_4048A0+3D↑j ...
+loc_404AAF:                             ; CODE XREF: QGArena_DrawAfter+26↑j
+                                        ; QGArena_DrawAfter+3D↑j ...
                 xor     esi, esi
 
-loc_404AB1:                             ; CODE XREF: sub_4048A0+232↓j
+loc_404AB1:                             ; CODE XREF: QGArena_DrawAfter+232↓j
                 mov     edx, dword_562F20
                 lea     eax, [esi+edx]
                 lea     ecx, [eax+eax*2]
@@ -5272,15 +5288,16 @@ loc_404AB1:                             ; CODE XREF: sub_4048A0+232↓j
                 add     esp, 10h
                 retn
 ; } // starts at 4048A0
-sub_4048A0      endp
+QGArena_DrawAfter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; the board's buttons
 
-sub_404AF0      proc near               ; CODE XREF: sub_402ED0+D↑p
+QGArena_Button  proc near               ; CODE XREF: sub_402ED0+D↑p
                                         ; sub_402EF0+23↑p ...
 
 arg_0           = dword ptr  4
@@ -5313,14 +5330,14 @@ arg_0           = dword ptr  4
                 jnz     short loc_404B64
                 mov     eax, dword_56305C
                 push    0
-                push    offset sub_404C50
+                push    offset QGArena_ChallengeAnswered
                 push    0
                 push    1Ah
                 push    17h
                 push    4
                 push    1
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     edi
                 pop     esi
@@ -5329,8 +5346,8 @@ arg_0           = dword ptr  4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404B64:                             ; CODE XREF: sub_404AF0+2B↑j
-                                        ; sub_404AF0+4E↑j
+loc_404B64:                             ; CODE XREF: QGArena_Button+2B↑j
+                                        ; QGArena_Button+4E↑j
                 mov     ecx, dword_562F20
                 cmp     eax, ecx
                 jl      short loc_404B83
@@ -5338,7 +5355,7 @@ loc_404B64:                             ; CODE XREF: sub_404AF0+2B↑j
                 jg      short loc_404B83
                 sub     eax, ecx
                 mov     dword_562EBC, eax
-                call    sub_4061B0
+                call    QGArena_OpenBet
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -5346,8 +5363,8 @@ loc_404B64:                             ; CODE XREF: sub_404AF0+2B↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404B83:                             ; CODE XREF: sub_404AF0+7C↑j
-                                        ; sub_404AF0+80↑j
+loc_404B83:                             ; CODE XREF: QGArena_Button+7C↑j
+                                        ; QGArena_Button+80↑j
                 cmp     eax, dword_562F08
                 jnz     short loc_404B9C
                 mov     edx, [edi]
@@ -5361,7 +5378,7 @@ loc_404B83:                             ; CODE XREF: sub_404AF0+7C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404B9C:                             ; CODE XREF: sub_404AF0+99↑j
+loc_404B9C:                             ; CODE XREF: QGArena_Button+99↑j
                 cmp     eax, dword_563038
                 jnz     loc_404C41
                 mov     eax, dword_563068
@@ -5369,7 +5386,7 @@ loc_404B9C:                             ; CODE XREF: sub_404AF0+99↑j
                 mov     esi, 1Eh
                 mov     eax, [eax]
 
-loc_404BB6:                             ; CODE XREF: sub_404AF0+D5↓j
+loc_404BB6:                             ; CODE XREF: QGArena_Button+D5↓j
                 mov     edx, [eax]
                 xor     ecx, ecx
                 test    edx, edx
@@ -5395,7 +5412,7 @@ loc_404BB6:                             ; CODE XREF: sub_404AF0+D5↓j
                 call    dword ptr [eax+4]
                 mov     ecx, dword_563050
                 push    esi
-                push    offset sub_405090
+                push    offset QGArena_FreeTrees
                 push    esi
                 mov     edx, [ecx]
                 push    esi
@@ -5409,7 +5426,7 @@ loc_404BB6:                             ; CODE XREF: sub_404AF0+D5↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404C15:                             ; CODE XREF: sub_404AF0+F3↑j
+loc_404C15:                             ; CODE XREF: QGArena_Button+F3↑j
                 mov     ecx, dword_563058
                 cmp     ecx, esi
                 jz      short loc_404C2B
@@ -5418,7 +5435,7 @@ loc_404C15:                             ; CODE XREF: sub_404AF0+F3↑j
                 call    dword ptr [eax]
                 mov     dword_563058, esi
 
-loc_404C2B:                             ; CODE XREF: sub_404AF0+12D↑j
+loc_404C2B:                             ; CODE XREF: QGArena_Button+12D↑j
                 mov     ecx, dword_56305C
                 cmp     ecx, esi
                 jz      short loc_404C41
@@ -5427,22 +5444,23 @@ loc_404C2B:                             ; CODE XREF: sub_404AF0+12D↑j
                 call    dword ptr [edx]
                 mov     dword_56305C, esi
 
-loc_404C41:                             ; CODE XREF: sub_404AF0+B2↑j
-                                        ; sub_404AF0+143↑j
+loc_404C41:                             ; CODE XREF: QGArena_Button+B2↑j
+                                        ; QGArena_Button+143↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_404AF0      endp
+QGArena_Button  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; 100 drachmas to challenge the champion
 
-sub_404C50      proc near               ; DATA XREF: sub_404AF0+57↑o
+QGArena_ChallengeAnswered proc near     ; DATA XREF: QGArena_Button+57↑o
 
 arg_0           = dword ptr  4
 
@@ -5454,14 +5472,14 @@ arg_0           = dword ptr  4
                 jmp     short loc_404C60
 ; ---------------------------------------------------------------------------
 
-loc_404C5E:                             ; CODE XREF: sub_404C50+7↑j
+loc_404C5E:                             ; CODE XREF: QGArena_ChallengeAnswered+7↑j
                 xor     eax, eax
 
-loc_404C60:                             ; CODE XREF: sub_404C50+C↑j
+loc_404C60:                             ; CODE XREF: QGArena_ChallengeAnswered+C↑j
                 cmp     dword ptr [eax+4C0h], 2
                 jnz     loc_404E06
                 push    64h ; 'd'
-                call    sub_404E10
+                call    QGArena_Pay
                 add     esp, 4
                 test    al, al
                 jnz     short loc_404C99
@@ -5474,13 +5492,13 @@ loc_404C60:                             ; CODE XREF: sub_404C50+C↑j
                 push    0Bh
                 push    1
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     esi
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404C99:                             ; CODE XREF: sub_404C50+29↑j
+loc_404C99:                             ; CODE XREF: QGArena_ChallengeAnswered+29↑j
                 mov     ecx, dword_562FF8
                 mov     eax, dword_563050
                 mov     ecx, dword_53FF08[ecx*4]
@@ -5499,7 +5517,7 @@ loc_404C99:                             ; CODE XREF: sub_404C50+29↑j
                 sub     ecx, eax
                 mov     edx, dword_53FF34[ecx*4]
                 mov     esi, [edx]
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 push    eax
                 mov     eax, dword_562FF0
                 lea     ecx, [eax+eax*2]
@@ -5561,7 +5579,7 @@ loc_404C99:                             ; CODE XREF: sub_404C50+29↑j
                 sub     esi, ecx
                 lea     edx, [ecx-1]
 
-loc_404DAB:                             ; CODE XREF: sub_404C50+165↓j
+loc_404DAB:                             ; CODE XREF: QGArena_ChallengeAnswered+165↓j
                 inc     edx
                 xor     eax, eax
                 mov     al, [esi+edx]
@@ -5581,28 +5599,29 @@ loc_404DAB:                             ; CODE XREF: sub_404C50+165↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:53FF20h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     eax, dword_562E40
                 push    3Eh ; '>'
                 lea     edx, [eax+eax*2]
                 shl     edx, 3
                 sub     edx, eax
                 lea     ecx, ds:53FF20h[edx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
 
-loc_404E06:                             ; CODE XREF: sub_404C50+17↑j
+loc_404E06:                             ; CODE XREF: QGArena_ChallengeAnswered+17↑j
                 pop     esi
                 retn
-sub_404C50      endp
+QGArena_ChallengeAnswered endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; purse (keeping 50), else bank, else both
 
-sub_404E10      proc near               ; CODE XREF: sub_404C50+1F↑p
-                                        ; sub_405DA0+1E3↓p
+QGArena_Pay     proc near               ; CODE XREF: QGArena_ChallengeAnswered+1F↑p
+                                        ; QGArenaBet_Button+1E3↓p
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -5657,10 +5676,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_404E94
 ; ---------------------------------------------------------------------------
 
-loc_404E92:                             ; CODE XREF: sub_404E10+70↑j
+loc_404E92:                             ; CODE XREF: QGArena_Pay+70↑j
                 xor     eax, eax
 
-loc_404E94:                             ; CODE XREF: sub_404E10+80↑j
+loc_404E94:                             ; CODE XREF: QGArena_Pay+80↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+2Ch+var_4], 0FFFFFFFFh
@@ -5674,8 +5693,8 @@ loc_404E94:                             ; CODE XREF: sub_404E10+80↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_404EB6:                             ; CODE XREF: sub_404E10+31↑j
-                                        ; sub_404E10+48↑j
+loc_404EB6:                             ; CODE XREF: QGArena_Pay+31↑j
+                                        ; QGArena_Pay+48↑j
                 mov     ecx, dword_563050
                 mov     eax, [ecx+560h]
                 cmp     eax, esi
@@ -5716,7 +5735,7 @@ loc_404EB6:                             ; CODE XREF: sub_404E10+31↑j
                 jmp     loc_40501E
 ; ---------------------------------------------------------------------------
 
-loc_404F64:                             ; CODE XREF: sub_404E10+B4↑j
+loc_404F64:                             ; CODE XREF: QGArena_Pay+B4↑j
                 cmp     dword_562EA4, esi
                 jl      loc_40506E
                 mov     dword ptr [ecx+560h], 0
@@ -5760,7 +5779,7 @@ loc_404F64:                             ; CODE XREF: sub_404E10+B4↑j
                 mov     [esp+2Ch+arg_0], eax
                 mov     [esp+2Ch+var_4], 4
 
-loc_40501E:                             ; CODE XREF: sub_404E10+14F↑j
+loc_40501E:                             ; CODE XREF: QGArena_Pay+14F↑j
                 test    eax, eax
                 jz      short loc_40504E
                 push    0               ; int
@@ -5780,7 +5799,7 @@ loc_40501E:                             ; CODE XREF: sub_404E10+14F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40504E:                             ; CODE XREF: sub_404E10+210↑j
+loc_40504E:                             ; CODE XREF: QGArena_Pay+210↑j
                 xor     eax, eax
                 mov     [esp+2Ch+var_4], esi
                 mov     ecx, eax
@@ -5795,7 +5814,7 @@ loc_40504E:                             ; CODE XREF: sub_404E10+210↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40506E:                             ; CODE XREF: sub_404E10+15A↑j
+loc_40506E:                             ; CODE XREF: QGArena_Pay+15A↑j
                 mov     ecx, [esp+2Ch+var_C]
                 pop     esi
                 xor     al, al
@@ -5804,15 +5823,16 @@ loc_40506E:                             ; CODE XREF: sub_404E10+15A↑j
                 add     esp, 24h
                 retn
 ; } // starts at 404E10
-sub_404E10      endp
+QGArena_Pay     endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_405090      proc near               ; DATA XREF: sub_404AF0+10F↑o
+QGArena_FreeTrees proc near             ; DATA XREF: QGArena_Button+10F↑o
                 mov     ecx, dword_563058
                 test    ecx, ecx
                 jz      short loc_4050AA
@@ -5821,7 +5841,7 @@ sub_405090      proc near               ; DATA XREF: sub_404AF0+10F↑o
                 call    dword ptr [eax]
                 mov     dword_563058, 0
 
-loc_4050AA:                             ; CODE XREF: sub_405090+8↑j
+loc_4050AA:                             ; CODE XREF: QGArena_FreeTrees+8↑j
                 mov     ecx, dword_56305C
                 test    ecx, ecx
                 jz      short locret_4050C4
@@ -5830,17 +5850,18 @@ loc_4050AA:                             ; CODE XREF: sub_405090+8↑j
                 call    dword ptr [edx]
                 mov     dword_56305C, 0
 
-locret_4050C4:                          ; CODE XREF: sub_405090+22↑j
+locret_4050C4:                          ; CODE XREF: QGArena_FreeTrees+22↑j
                 retn
-sub_405090      endp
+QGArena_FreeTrees endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x254: the arena's tote board (trees 199 and 257), room 250
 
-sub_4050D0      proc near               ; CODE XREF: QGGame_v254_Impl↓j
+QGGame_OpenArena proc near              ; CODE XREF: QGGame_v254_Impl↓j
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -5878,30 +5899,30 @@ var_4           = dword ptr -4
                 mov     [esp+10h+var_4], 0
                 jz      short loc_405157
                 mov     ecx, eax
-                call    sub_402A70
+                call    QGArena_Ctor
                 jmp     short loc_405159
 ; ---------------------------------------------------------------------------
 
-loc_405157:                             ; CODE XREF: sub_4050D0+7C↑j
+loc_405157:                             ; CODE XREF: QGGame_OpenArena+7C↑j
                 xor     eax, eax
 
-loc_405159:                             ; CODE XREF: sub_4050D0+85↑j
+loc_405159:                             ; CODE XREF: QGGame_OpenArena+85↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_563060, eax
-                call    sub_403000
+                call    QGArena_Setup
                 push    0
-                push    offset sub_404AF0
+                push    offset QGArena_Button
                 push    offset dword_53FF20
                 push    offset dword_563060
                 call    sub_406FB0
                 add     esp, 10h
-                call    sub_4034A0
+                call    QGArena_Refresh
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
                 retn
 ; } // starts at 4050D0
-sub_4050D0      endp
+QGGame_OpenArena endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -5909,7 +5930,7 @@ sub_4050D0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4051A0      proc near               ; CODE XREF: sub_4061B0+38↓p
+sub_4051A0      proc near               ; CODE XREF: QGArena_OpenBet+38↓p
                 push    esi
                 mov     esi, ecx
                 call    sub_4672E0
@@ -5969,7 +5990,7 @@ arg_0           = dword ptr  4
                 jz      short locret_405225
                 mov     eax, [eax+14h]
                 push    eax
-                call    sub_405DA0
+                call    QGArenaBet_Button
                 add     esp, 4
 
 locret_405225:                          ; CODE XREF: sub_405210+7↑j
@@ -5981,8 +6002,9 @@ sub_405210      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; digits, rub out, arrows
 
-sub_405230      proc near               ; DATA XREF: .rdata:005070F4↓o
+QGArenaBet_Key  proc near               ; DATA XREF: .rdata:005070F4↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -6013,17 +6035,17 @@ arg_0           = dword ptr  4
                 test    al, al
                 jz      short loc_40529B
                 push    ebx
-                call    sub_405410
+                call    QGArenaBet_Typing
                 add     esp, 4
                 test    al, al
                 jz      short loc_405288
 
-loc_405280:                             ; CODE XREF: sub_405230+94↓j
+loc_405280:                             ; CODE XREF: QGArenaBet_Key+94↓j
                 push    ebx
                 mov     ecx, esi
                 call    sub_4676C0
 
-loc_405288:                             ; CODE XREF: sub_405230+4E↑j
+loc_405288:                             ; CODE XREF: QGArenaBet_Key+4E↑j
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
                 pop     esi
@@ -6032,13 +6054,13 @@ loc_405288:                             ; CODE XREF: sub_405230+4E↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_40529B:                             ; CODE XREF: sub_405230+34↑j
-                                        ; sub_405230+41↑j
+loc_40529B:                             ; CODE XREF: QGArenaBet_Key+34↑j
+                                        ; QGArenaBet_Key+41↑j
                 cmp     bl, 1Bh
                 jnz     short loc_4052C1
                 mov     eax, dword_563030
                 push    eax
-                call    sub_405DA0
+                call    QGArenaBet_Button
                 add     esp, 4
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -6048,7 +6070,7 @@ loc_40529B:                             ; CODE XREF: sub_405230+34↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4052C1:                             ; CODE XREF: sub_405230+6E↑j
+loc_4052C1:                             ; CODE XREF: QGArenaBet_Key+6E↑j
                 cmp     bl, 0Dh
                 jnz     short loc_405280
                 push    28h ; '('
@@ -6065,10 +6087,10 @@ loc_4052C1:                             ; CODE XREF: sub_405230+6E↑j
                 jmp     short loc_4052F2
 ; ---------------------------------------------------------------------------
 
-loc_4052F0:                             ; CODE XREF: sub_405230+AE↑j
+loc_4052F0:                             ; CODE XREF: QGArenaBet_Key+AE↑j
                 xor     eax, eax
 
-loc_4052F2:                             ; CODE XREF: sub_405230+BE↑j
+loc_4052F2:                             ; CODE XREF: QGArenaBet_Key+BE↑j
                 mov     edx, [eax]
                 or      esi, 0FFFFFFFFh
                 mov     ecx, eax
@@ -6076,7 +6098,7 @@ loc_4052F2:                             ; CODE XREF: sub_405230+BE↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, dword_562EA8
                 push    eax
-                call    sub_405DA0
+                call    QGArenaBet_Button
                 add     esp, 4
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -6101,7 +6123,7 @@ loc_4052F2:                             ; CODE XREF: sub_405230+BE↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_405354:                             ; CODE XREF: sub_405230+F6↑j
+loc_405354:                             ; CODE XREF: QGArenaBet_Key+F6↑j
                 xor     eax, eax
                 mov     [esp+14h+var_4], esi
                 mov     ecx, eax
@@ -6114,7 +6136,7 @@ loc_405354:                             ; CODE XREF: sub_405230+F6↑j
                 add     esp, 0Ch
                 retn    4
 ; } // starts at 405230
-sub_405230      endp
+QGArenaBet_Key  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -6135,7 +6157,7 @@ sub_405380      endp
 
 
 sub_405390      proc near               ; CODE XREF: sub_401090+2B↑p
-                                        ; sub_405230+37↑p ...
+                                        ; QGArenaBet_Key+37↑p ...
 
 var_10          = byte ptr -10h
 var_F           = byte ptr -0Fh
@@ -6199,8 +6221,9 @@ sub_405390      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_405410      proc near               ; CODE XREF: sub_405230+44↑p
+QGArenaBet_Typing proc near             ; CODE XREF: QGArenaBet_Key+44↑p
 
 var_30          = byte ptr -30h
 var_20          = dword ptr -20h
@@ -6261,7 +6284,7 @@ arg_0           = byte ptr  4
                 jmp     ds:jpt_4054CB[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4054D2:                             ; CODE XREF: sub_405410+BB↑j
+loc_4054D2:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     eax, dword_562ECC ; jumptable 004054CB case 8
                 test    eax, eax
@@ -6276,7 +6299,7 @@ loc_4054D2:                             ; CODE XREF: sub_405410+BB↑j
                 jmp     loc_4055B7
 ; ---------------------------------------------------------------------------
 
-loc_4054F3:                             ; CODE XREF: sub_405410+C9↑j
+loc_4054F3:                             ; CODE XREF: QGArenaBet_Typing+C9↑j
                 neg     ebp
                 cmp     eax, ebp
                 jle     short loc_40552F
@@ -6302,12 +6325,12 @@ loc_4054F3:                             ; CODE XREF: sub_405410+C9↑j
                 jmp     loc_4055B5
 ; ---------------------------------------------------------------------------
 
-loc_40552F:                             ; CODE XREF: sub_405410+E7↑j
+loc_40552F:                             ; CODE XREF: QGArenaBet_Typing+E7↑j
                 mov     ecx, esi
                 jmp     loc_4055B7
 ; ---------------------------------------------------------------------------
 
-loc_405536:                             ; CODE XREF: sub_405410+BB↑j
+loc_405536:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     eax, dword_562ECC ; jumptable 004054CB case 28
                 dec     eax
@@ -6321,7 +6344,7 @@ loc_405536:                             ; CODE XREF: sub_405410+BB↑j
                 jmp     short def_4054CB ; jumptable 004054CB default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_405555:                             ; CODE XREF: sub_405410+BB↑j
+loc_405555:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     eax, dword_562ECC ; jumptable 004054CB case 29
                 inc     eax
@@ -6330,25 +6353,25 @@ loc_405555:                             ; CODE XREF: sub_405410+BB↑j
                 jle     short loc_40556E
                 mov     dword_562ECC, 0
 
-loc_40556E:                             ; CODE XREF: sub_405410+137↑j
-                                        ; sub_405410+152↑j
+loc_40556E:                             ; CODE XREF: QGArenaBet_Typing+137↑j
+                                        ; QGArenaBet_Typing+152↑j
                 mov     bl, 1
                 jmp     short def_4054CB ; jumptable 004054CB default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_405572:                             ; CODE XREF: sub_405410+BB↑j
+loc_405572:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     ecx, 0Ah        ; jumptable 004054CB case 30
                 jmp     short def_4054CB ; jumptable 004054CB default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_405579:                             ; CODE XREF: sub_405410+BB↑j
+loc_405579:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     ecx, 0FFFFFFF6h ; jumptable 004054CB case 31
                 jmp     short def_4054CB ; jumptable 004054CB default case, cases 9-27,32-47
 ; ---------------------------------------------------------------------------
 
-loc_405580:                             ; CODE XREF: sub_405410+BB↑j
+loc_405580:                             ; CODE XREF: QGArenaBet_Typing+BB↑j
                                         ; DATA XREF: .text:jpt_4054CB↓o
                 mov     eax, dword_562ECC ; jumptable 004054CB cases 48-57
                 test    eax, eax
@@ -6358,7 +6381,7 @@ loc_405580:                             ; CODE XREF: sub_405410+BB↑j
                 jmp     short loc_4055B7
 ; ---------------------------------------------------------------------------
 
-loc_405592:                             ; CODE XREF: sub_405410+177↑j
+loc_405592:                             ; CODE XREF: QGArenaBet_Typing+177↑j
                 lea     ecx, ds:0[eax*4]
                 lea     edx, [esp+40h+var_20]
                 sub     edx, ecx
@@ -6373,15 +6396,15 @@ loc_405592:                             ; CODE XREF: sub_405410+177↑j
                 imul    ecx, ebp
                 idiv    ebp
 
-loc_4055B5:                             ; CODE XREF: sub_405410+11A↑j
+loc_4055B5:                             ; CODE XREF: QGArenaBet_Typing+11A↑j
                 add     ecx, edx
 
-loc_4055B7:                             ; CODE XREF: sub_405410+DE↑j
-                                        ; sub_405410+121↑j ...
+loc_4055B7:                             ; CODE XREF: QGArenaBet_Typing+DE↑j
+                                        ; QGArenaBet_Typing+121↑j ...
                 sub     ecx, esi
 
-def_4054CB:                             ; CODE XREF: sub_405410+AD↑j
-                                        ; sub_405410+BB↑j ...
+def_4054CB:                             ; CODE XREF: QGArenaBet_Typing+AD↑j
+                                        ; QGArenaBet_Typing+BB↑j ...
                 test    ecx, ecx        ; jumptable 004054CB default case, cases 9-27,32-47
                 jz      short loc_4055D3
                 lea     edx, [ecx+esi]
@@ -6389,11 +6412,11 @@ def_4054CB:                             ; CODE XREF: sub_405410+AD↑j
                 jg      short loc_4055D3
                 push    0
                 push    ecx
-                call    sub_405630
+                call    QGArenaBet_Add
                 add     esp, 8
 
-loc_4055D3:                             ; CODE XREF: sub_405410+1AB↑j
-                                        ; sub_405410+1B6↑j
+loc_4055D3:                             ; CODE XREF: QGArenaBet_Typing+1AB↑j
+                                        ; QGArenaBet_Typing+1B6↑j
                 pop     edi
                 pop     esi
                 mov     al, bl
@@ -6401,11 +6424,11 @@ loc_4055D3:                             ; CODE XREF: sub_405410+1AB↑j
                 pop     ebx
                 add     esp, 30h
                 retn
-sub_405410      endp
+QGArenaBet_Typing endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
-jpt_4054CB      dd offset loc_4054D2    ; DATA XREF: sub_405410+BB↑r
+jpt_4054CB      dd offset loc_4054D2    ; DATA XREF: QGArenaBet_Typing+BB↑r
                 dd offset loc_405536    ; jump table for switch statement
                 dd offset loc_405555
                 dd offset loc_405572
@@ -6413,7 +6436,7 @@ jpt_4054CB      dd offset loc_4054D2    ; DATA XREF: sub_405410+BB↑r
                 dd offset loc_405580
                 dd offset def_4054CB
 byte_4055FC     db      0,     6,     6,     6
-                                        ; DATA XREF: sub_405410+B5↑r
+                                        ; DATA XREF: QGArenaBet_Typing+B5↑r
                 db      6,     6,     6,     6 ; indirect table for switch statement
                 db      6,     6,     6,     6
                 db      6,     6,     6,     6
@@ -6430,9 +6453,10 @@ byte_4055FC     db      0,     6,     6,     6
 
 ; =============== S U B R O U T I N E =======================================
 
+; change the amount added; not below nothing
 
-sub_405630      proc near               ; CODE XREF: sub_405410+1BB↑p
-                                        ; sub_405A20+9F↓p ...
+QGArenaBet_Add  proc near               ; CODE XREF: QGArenaBet_Typing+1BB↑p
+                                        ; QGArenaBet_Draw+9F↓p ...
 
 var_1C          = dword ptr -1Ch
 var_18          = dword ptr -18h
@@ -6490,7 +6514,7 @@ arg_4           = byte ptr  8
                 jmp     short loc_405700
 ; ---------------------------------------------------------------------------
 
-loc_4056C4:                             ; CODE XREF: sub_405630+77↑j
+loc_4056C4:                             ; CODE XREF: QGArenaBet_Add+77↑j
                 jge     short loc_4056E5
                 mov     eax, dword_56305C
                 push    0
@@ -6501,10 +6525,10 @@ loc_4056C4:                             ; CODE XREF: sub_405630+77↑j
                 push    83h
                 push    1
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
 
-loc_4056E5:                             ; CODE XREF: sub_405630:loc_4056C4↑j
+loc_4056E5:                             ; CODE XREF: QGArenaBet_Add:loc_4056C4↑j
                 mov     eax, dword_562EE8
                 xor     ebx, ebx
                 lea     ecx, [eax+eax*2]
@@ -6514,7 +6538,7 @@ loc_4056E5:                             ; CODE XREF: sub_405630:loc_4056C4↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+3Ch]
 
-loc_405700:                             ; CODE XREF: sub_405630+92↑j
+loc_405700:                             ; CODE XREF: QGArenaBet_Add+92↑j
                 mov     ecx, dword_563050
                 push    offset dword_563040
                 push    ebx
@@ -6606,7 +6630,7 @@ loc_405700:                             ; CODE XREF: sub_405630+92↑j
                 push    0
                 call    dword ptr [eax+20h]
 
-loc_40583E:                             ; CODE XREF: sub_405630+205↑j
+loc_40583E:                             ; CODE XREF: QGArenaBet_Add+205↑j
                 test    edi, edi
                 mov     [esi], edi
                 jz      short loc_40584D
@@ -6615,20 +6639,20 @@ loc_40583E:                             ; CODE XREF: sub_405630+205↑j
                 mov     ecx, edi
                 call    dword ptr [edx+20h]
 
-loc_40584D:                             ; CODE XREF: sub_405630+212↑j
+loc_40584D:                             ; CODE XREF: QGArenaBet_Add+212↑j
                 mov     esi, dword_562ECC
                 test    esi, esi
                 jge     short loc_405869
                 neg     esi
 
-loc_405859:                             ; CODE XREF: sub_405630+237↓j
+loc_405859:                             ; CODE XREF: QGArenaBet_Add+237↓j
                 mov     ecx, dword_563064
                 push    1Ch
                 call    sub_4676C0
                 dec     esi
                 jnz     short loc_405859
 
-loc_405869:                             ; CODE XREF: sub_405630+225↑j
+loc_405869:                             ; CODE XREF: QGArenaBet_Add+225↑j
                 mov     eax, dword_562EC8
                 xor     edx, edx
                 test    ebx, ebx
@@ -6657,7 +6681,7 @@ loc_405869:                             ; CODE XREF: sub_405630+225↑j
                 call    dword ptr [edx+38h]
                 mov     word_541148, si
 
-loc_4058C9:                             ; CODE XREF: sub_405630+263↑j
+loc_4058C9:                             ; CODE XREF: QGArenaBet_Add+263↑j
                 mov     ecx, dword_563050
                 mov     edx, dword_562EC0
                 push    offset dword_563040
@@ -6683,15 +6707,16 @@ loc_4058C9:                             ; CODE XREF: sub_405630+263↑j
                 add     esp, 1Ch
                 retn
 ; } // starts at 405630
-sub_405630      endp
+QGArenaBet_Add  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_405920      proc near               ; CODE XREF: sub_4061B0+4E↓p
+QGArenaBet_Init proc near               ; CODE XREF: QGArena_OpenBet+4E↓p
                 mov     eax, dword_562EBC
                 mov     ecx, dword_562F28
                 mov     edx, dword_563068
@@ -6706,7 +6731,7 @@ sub_405920      proc near               ; CODE XREF: sub_4061B0+4E↓p
                 jge     short loc_405948
                 neg     eax
 
-loc_405948:                             ; CODE XREF: sub_405920+24↑j
+loc_405948:                             ; CODE XREF: QGArenaBet_Init+24↑j
                 push    offset dword_541150
                 mov     dword_562EC8, eax
                 mov     dword_562EE0, ecx
@@ -6757,15 +6782,16 @@ loc_405948:                             ; CODE XREF: sub_405920+24↑j
                 sub     ecx, eax
                 mov     dword_54119C[ecx*4], 1
                 retn
-sub_405920      endp
+QGArenaBet_Init endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_405A20      proc near               ; CODE XREF: sub_4061B0+6C↓p
+QGArenaBet_Draw proc near               ; CODE XREF: QGArena_OpenBet+6C↓p
 
 var_1C          = dword ptr -1Ch
 var_18          = dword ptr -18h
@@ -6817,12 +6843,12 @@ var_4           = dword ptr -4
                 mov     [eax+0Ch], ecx
                 mov     eax, dword_562EE0
                 push    eax
-                call    sub_405630
+                call    QGArenaBet_Add
                 mov     eax, dword_562FF8
                 add     esp, 8
                 cmp     eax, 5
                 jnz     short loc_405B03
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 mov     ecx, dword_562EC4
                 lea     edx, [ecx+ecx*2]
                 shl     edx, 3
@@ -6833,7 +6859,7 @@ var_4           = dword ptr -4
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_405AF5:                             ; CODE XREF: sub_405A20+DF↓j
+loc_405AF5:                             ; CODE XREF: QGArenaBet_Draw+DF↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -6843,10 +6869,10 @@ loc_405AF5:                             ; CODE XREF: sub_405A20+DF↓j
                 jmp     short loc_405B3C
 ; ---------------------------------------------------------------------------
 
-loc_405B03:                             ; CODE XREF: sub_405A20+AF↑j
+loc_405B03:                             ; CODE XREF: QGArenaBet_Draw+AF↑j
                 cmp     dword_562EBC, 4
                 jnz     short loc_405B3C
-                call    sub_404490
+                call    QGArena_HeroFirstName
                 mov     ecx, dword_562FEC
                 lea     edx, [ecx+ecx*2]
                 shl     edx, 3
@@ -6857,7 +6883,7 @@ loc_405B03:                             ; CODE XREF: sub_405A20+AF↑j
                 sub     edx, esi
                 lea     ecx, [esi-1]
 
-loc_405B30:                             ; CODE XREF: sub_405A20+11A↓j
+loc_405B30:                             ; CODE XREF: QGArenaBet_Draw+11A↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -6865,8 +6891,8 @@ loc_405B30:                             ; CODE XREF: sub_405A20+11A↓j
                 mov     [ecx], al
                 jnz     short loc_405B30
 
-loc_405B3C:                             ; CODE XREF: sub_405A20+E1↑j
-                                        ; sub_405A20+EA↑j
+loc_405B3C:                             ; CODE XREF: QGArenaBet_Draw+E1↑j
+                                        ; QGArenaBet_Draw+EA↑j
                 mov     eax, dword_562ED8
                 push    1
                 lea     ecx, [eax+eax*2]
@@ -6876,7 +6902,7 @@ loc_405B3C:                             ; CODE XREF: sub_405A20+E1↑j
                 push    eax
                 mov     edx, dword_541164[ecx*4]
                 mov     esi, [edx]
-                call    sub_405C50
+                call    QGArenaBet_OddsString
                 add     esp, 8
                 push    eax
                 mov     eax, dword_562ED8
@@ -6894,7 +6920,7 @@ loc_405B3C:                             ; CODE XREF: sub_405A20+E1↑j
                 sub     edx, eax
                 mov     eax, dword_541164[edx*4]
                 mov     esi, [eax]
-                call    sub_405C50
+                call    QGArenaBet_OddsString
                 add     esp, 8
                 push    eax
                 mov     eax, dword_562EDC
@@ -6921,7 +6947,7 @@ loc_405B3C:                             ; CODE XREF: sub_405A20+E1↑j
                 jmp     short loc_405C23
 ; ---------------------------------------------------------------------------
 
-loc_405BF2:                             ; CODE XREF: sub_405A20+1AB↑j
+loc_405BF2:                             ; CODE XREF: QGArenaBet_Draw+1AB↑j
                 jle     short loc_405C19
                 mov     eax, dword_562EC4
                 mov     dword_563028, eax
@@ -6935,11 +6961,11 @@ loc_405BF2:                             ; CODE XREF: sub_405A20+1AB↑j
                 jmp     short loc_405C23
 ; ---------------------------------------------------------------------------
 
-loc_405C19:                             ; CODE XREF: sub_405A20:loc_405BF2↑j
+loc_405C19:                             ; CODE XREF: QGArenaBet_Draw:loc_405BF2↑j
                 mov     dword_563028, 0
 
-loc_405C23:                             ; CODE XREF: sub_405A20+1D0↑j
-                                        ; sub_405A20+1F7↑j
+loc_405C23:                             ; CODE XREF: QGArenaBet_Draw+1D0↑j
+                                        ; QGArenaBet_Draw+1F7↑j
                 mov     ecx, dword_563050
                 mov     edx, dword_563064
                 push    edx
@@ -6952,16 +6978,17 @@ loc_405C23:                             ; CODE XREF: sub_405A20+1D0↑j
                 add     esp, 1Ch
                 retn
 ; } // starts at 405A20
-sub_405A20      endp
+QGArenaBet_Draw endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; goes by the row, not the match (a slip of the original)
 
-sub_405C50      proc near               ; CODE XREF: sub_405A20+13A↑p
-                                        ; sub_405A20+179↑p ...
+QGArenaBet_OddsString proc near         ; CODE XREF: QGArenaBet_Draw+13A↑p
+                                        ; QGArenaBet_Draw+179↑p ...
 
 var_20          = byte ptr -20h
 var_10          = byte ptr -10h
@@ -6996,14 +7023,14 @@ arg_4           = dword ptr  8
                 jmp     short loc_405CD9
 ; ---------------------------------------------------------------------------
 
-loc_405C95:                             ; CODE XREF: sub_405C50+39↑j
+loc_405C95:                             ; CODE XREF: QGArenaBet_OddsString+39↑j
                 mov     esi, [esi+0Ch]
                 xor     ecx, ecx
                 mov     esi, [esi+edx]
                 jmp     short loc_405CD9
 ; ---------------------------------------------------------------------------
 
-loc_405C9F:                             ; CODE XREF: sub_405C50+B↑j
+loc_405C9F:                             ; CODE XREF: QGArenaBet_OddsString+B↑j
                 mov     ecx, [esp+28h+arg_0]
                 mov     edi, dword_563068
                 mov     edx, [edi]
@@ -7016,10 +7043,10 @@ loc_405C9F:                             ; CODE XREF: sub_405C50+B↑j
                 jmp     short loc_405CC1
 ; ---------------------------------------------------------------------------
 
-loc_405CBF:                             ; CODE XREF: sub_405C50+67↑j
+loc_405CBF:                             ; CODE XREF: QGArenaBet_OddsString+67↑j
                 xor     edx, edx
 
-loc_405CC1:                             ; CODE XREF: sub_405C50+6D↑j
+loc_405CC1:                             ; CODE XREF: QGArenaBet_OddsString+6D↑j
                 mov     eax, [edi+0Ch]
                 mov     eax, [eax+esi]
                 add     eax, edx
@@ -7031,8 +7058,8 @@ loc_405CC1:                             ; CODE XREF: sub_405C50+6D↑j
                 mov     edx, [edi+8]
                 mov     esi, [edx+esi]
 
-loc_405CD9:                             ; CODE XREF: sub_405C50+43↑j
-                                        ; sub_405C50+4D↑j
+loc_405CD9:                             ; CODE XREF: QGArenaBet_OddsString+43↑j
+                                        ; QGArenaBet_OddsString+4D↑j
                 add     esi, ecx
                 add     eax, esi
                 mov     [esp+28h+arg_4], eax
@@ -7048,14 +7075,14 @@ loc_405CD9:                             ; CODE XREF: sub_405C50+43↑j
                 push    eax
                 mov     [esp+30h+arg_4], ecx
                 mov     [esp+30h+arg_0], esi
-                call    sub_403AD0
+                call    QGArena_ReduceOdds
                 mov     edx, [esp+30h+arg_4]
                 add     esp, 8
                 lea     ecx, [esp+28h+var_20]
                 push    ecx
                 push    0
                 push    edx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 lea     edx, [esp+28h+var_20]
@@ -7074,7 +7101,7 @@ loc_405CD9:                             ; CODE XREF: sub_405C50+43↑j
                 push    0
                 push    edx
                 mov     byte_562F30[esi], 3Ah ; ':'
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, dword_563050
                 add     esp, 0Ch
                 lea     edx, byte_562F31[esi]
@@ -7088,16 +7115,17 @@ loc_405CD9:                             ; CODE XREF: sub_405C50+43↑j
                 pop     esi
                 add     esp, 20h
                 retn
-sub_405C50      endp
+QGArenaBet_OddsString endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; sides, reset, arrows, Place Bet (at most 1000)
 
-sub_405DA0      proc near               ; CODE XREF: sub_405210+D↑p
-                                        ; sub_405230+76↑p ...
+QGArenaBet_Button proc near             ; CODE XREF: sub_405210+D↑p
+                                        ; QGArenaBet_Key+76↑p ...
 
 arg_0           = dword ptr  4
 
@@ -7120,7 +7148,7 @@ arg_0           = dword ptr  4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405DD0:                             ; CODE XREF: sub_405DA0+D↑j
+loc_405DD0:                             ; CODE XREF: QGArenaBet_Button+D↑j
                 cmp     ecx, dword_562ED0
                 jnz     short loc_405E4E
                 mov     eax, dword_562EC8
@@ -7129,7 +7157,7 @@ loc_405DD0:                             ; CODE XREF: sub_405DA0+D↑j
                 mov     dword_562EE0, 0
                 mov     dword_562EC0, eax
                 mov     dword_562ECC, 0
-                call    sub_405630
+                call    QGArenaBet_Add
                 mov     eax, dword_562EC8
                 add     esp, 8
                 test    eax, eax
@@ -7154,7 +7182,7 @@ loc_405DD0:                             ; CODE XREF: sub_405DA0+D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405E4E:                             ; CODE XREF: sub_405DA0+36↑j
+loc_405E4E:                             ; CODE XREF: QGArenaBet_Button+36↑j
                 mov     edx, dword_562FEC
                 cmp     ecx, edx
                 jnz     short loc_405E75
@@ -7170,31 +7198,31 @@ loc_405E4E:                             ; CODE XREF: sub_405DA0+36↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405E75:                             ; CODE XREF: sub_405DA0+B6↑j
+loc_405E75:                             ; CODE XREF: QGArenaBet_Button+B6↑j
                 cmp     ecx, dword_562F14
                 jnz     short loc_405E8C
                 push    0
                 push    0Ah
-                call    sub_405630
+                call    QGArenaBet_Add
                 add     esp, 8
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405E8C:                             ; CODE XREF: sub_405DA0+DB↑j
+loc_405E8C:                             ; CODE XREF: QGArenaBet_Button+DB↑j
                 cmp     ecx, dword_562EE8
                 jnz     short loc_405EA3
                 push    0
                 push    0FFFFFFF6h
-                call    sub_405630
+                call    QGArenaBet_Add
                 add     esp, 8
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405EA3:                             ; CODE XREF: sub_405DA0+F2↑j
+loc_405EA3:                             ; CODE XREF: QGArenaBet_Button+F2↑j
                 cmp     ecx, dword_562EA8
                 jnz     loc_406164
                 mov     eax, dword_563034
@@ -7225,7 +7253,7 @@ loc_405EA3:                             ; CODE XREF: sub_405DA0+F2↑j
                 jmp     short loc_405F6F
 ; ---------------------------------------------------------------------------
 
-loc_405F0B:                             ; CODE XREF: sub_405DA0+15C↑j
+loc_405F0B:                             ; CODE XREF: QGArenaBet_Button+15C↑j
                 test    eax, eax
                 jge     short loc_405F20
                 push    0
@@ -7237,7 +7265,7 @@ loc_405F0B:                             ; CODE XREF: sub_405DA0+15C↑j
                 jmp     short loc_405F9B
 ; ---------------------------------------------------------------------------
 
-loc_405F20:                             ; CODE XREF: sub_405DA0+16D↑j
+loc_405F20:                             ; CODE XREF: QGArenaBet_Button+16D↑j
                 cmp     ecx, 3E8h
                 jle     short loc_405F4B
                 mov     edx, dword_56305C
@@ -7249,14 +7277,14 @@ loc_405F20:                             ; CODE XREF: sub_405DA0+16D↑j
                 push    98h
                 push    1
                 push    edx
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405F4B:                             ; CODE XREF: sub_405DA0+186↑j
+loc_405F4B:                             ; CODE XREF: QGArenaBet_Button+186↑j
                 mov     ecx, dword_563028
                 mov     edx, dword_562EC4
                 cmp     ecx, edx
@@ -7270,21 +7298,21 @@ loc_405F4B:                             ; CODE XREF: sub_405DA0+186↑j
                 push    18h
                 push    29h ; ')'
 
-loc_405F6F:                             ; CODE XREF: sub_405DA0+169↑j
+loc_405F6F:                             ; CODE XREF: QGArenaBet_Button+169↑j
                 mov     eax, dword_56305C
                 push    1
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405F82:                             ; CODE XREF: sub_405DA0+1B9↑j
-                                        ; sub_405DA0+1C1↑j
+loc_405F82:                             ; CODE XREF: QGArenaBet_Button+1B9↑j
+                                        ; QGArenaBet_Button+1C1↑j
                 push    eax
-                call    sub_404E10
+                call    QGArena_Pay
                 add     esp, 4
                 test    al, al
                 jnz     short loc_405FAF
@@ -7295,23 +7323,23 @@ loc_405F82:                             ; CODE XREF: sub_405DA0+1B9↑j
                 push    18h
                 push    0Ah
 
-loc_405F9B:                             ; CODE XREF: sub_405DA0+17E↑j
+loc_405F9B:                             ; CODE XREF: QGArenaBet_Button+17E↑j
                 mov     ecx, dword_56305C
                 push    1
                 push    ecx
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_405FAF:                             ; CODE XREF: sub_405DA0+1ED↑j
+loc_405FAF:                             ; CODE XREF: QGArenaBet_Button+1ED↑j
                 mov     edx, dword_562EA4
                 push    offset dword_562EF8
                 push    0
                 push    edx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     eax, dword_562F18
                 add     esp, 0Ch
                 lea     ecx, [eax+eax*2]
@@ -7326,7 +7354,7 @@ loc_405FAF:                             ; CODE XREF: sub_405DA0+1ED↑j
                 push    0
                 mov     dword_562EC8, eax
                 mov     dword_562EE0, 0
-                call    sub_405630
+                call    QGArenaBet_Add
                 mov     ecx, dword_563028
                 mov     eax, dword_562FEC
                 add     esp, 8
@@ -7335,7 +7363,7 @@ loc_405FAF:                             ; CODE XREF: sub_405DA0+1ED↑j
                 jnz     short loc_406019
                 neg     eax
 
-loc_406019:                             ; CODE XREF: sub_405DA0+275↑j
+loc_406019:                             ; CODE XREF: QGArenaBet_Button+275↑j
                 mov     edx, dword_563068
                 push    1
                 mov     ecx, [edx]
@@ -7349,7 +7377,7 @@ loc_406019:                             ; CODE XREF: sub_405DA0+275↑j
                 push    eax
                 mov     edx, dword_541164[ecx*4]
                 mov     esi, [edx]
-                call    sub_405C50
+                call    QGArenaBet_OddsString
                 add     esp, 8
                 push    eax
                 mov     eax, dword_562ED8
@@ -7367,7 +7395,7 @@ loc_406019:                             ; CODE XREF: sub_405DA0+275↑j
                 sub     edx, eax
                 mov     eax, dword_541164[edx*4]
                 mov     esi, [eax]
-                call    sub_405C50
+                call    QGArenaBet_OddsString
                 add     esp, 8
                 push    eax
                 mov     eax, dword_562EDC
@@ -7385,7 +7413,7 @@ loc_406019:                             ; CODE XREF: sub_405DA0+275↑j
                 cmp     word_53FC38[esi*8], 0
                 jz      short loc_4060E2
 
-loc_4060CA:                             ; CODE XREF: sub_405DA0+31A↑j
+loc_4060CA:                             ; CODE XREF: QGArenaBet_Button+31A↑j
                 mov     esi, dword_562FEC
                 cmp     eax, esi
                 jnz     short loc_406108
@@ -7393,7 +7421,7 @@ loc_4060CA:                             ; CODE XREF: sub_405DA0+31A↑j
                 cmp     word ptr off_53FC3C[ebx*8], 0
                 jnz     short loc_406108
 
-loc_4060E2:                             ; CODE XREF: sub_405DA0+328↑j
+loc_4060E2:                             ; CODE XREF: QGArenaBet_Button+328↑j
                 mov     eax, g_game
                 push    254h
                 mov     ecx, [eax+80h]
@@ -7407,22 +7435,22 @@ loc_4060E2:                             ; CODE XREF: sub_405DA0+328↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_406108:                             ; CODE XREF: sub_405DA0+332↑j
-                                        ; sub_405DA0+340↑j
+loc_406108:                             ; CODE XREF: QGArenaBet_Button+332↑j
+                                        ; QGArenaBet_Button+340↑j
                 cmp     eax, edx
                 jnz     short loc_40611A
                 lea     edx, [ecx+ecx*2]
                 cmp     word ptr off_53FC3C[edx*8], 0
                 jz      short loc_40612C
 
-loc_40611A:                             ; CODE XREF: sub_405DA0+36A↑j
+loc_40611A:                             ; CODE XREF: QGArenaBet_Button+36A↑j
                 cmp     eax, esi
                 jnz     short loc_406156
                 lea     eax, [ecx+ecx*2]
                 cmp     word_53FC38[eax*8], 0
                 jnz     short loc_406156
 
-loc_40612C:                             ; CODE XREF: sub_405DA0+378↑j
+loc_40612C:                             ; CODE XREF: QGArenaBet_Button+378↑j
                 mov     eax, dword_563050
                 push    0FFFFFF9Ch
                 mov     ecx, [eax+0D0h]
@@ -7433,8 +7461,8 @@ loc_40612C:                             ; CODE XREF: sub_405DA0+378↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+80h]
 
-loc_406156:                             ; CODE XREF: sub_405DA0+37C↑j
-                                        ; sub_405DA0+38A↑j
+loc_406156:                             ; CODE XREF: QGArenaBet_Button+37C↑j
+                                        ; QGArenaBet_Button+38A↑j
                 mov     ecx, dword_563064
                 mov     eax, [ecx]
                 call    dword ptr [eax+14h]
@@ -7443,7 +7471,7 @@ loc_406156:                             ; CODE XREF: sub_405DA0+37C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_406164:                             ; CODE XREF: sub_405DA0+109↑j
+loc_406164:                             ; CODE XREF: QGArenaBet_Button+109↑j
                 cmp     ecx, dword_562F0C
                 jnz     short loc_40617F
                 mov     ecx, dword_563050
@@ -7455,7 +7483,7 @@ loc_406164:                             ; CODE XREF: sub_405DA0+109↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_40617F:                             ; CODE XREF: sub_405DA0+3CA↑j
+loc_40617F:                             ; CODE XREF: QGArenaBet_Button+3CA↑j
                 cmp     ecx, dword_563030
                 jnz     short loc_4061A2
                 mov     eax, dword_563064
@@ -7464,20 +7492,21 @@ loc_40617F:                             ; CODE XREF: sub_405DA0+3CA↑j
                 call    sub_473650
                 mov     dword_563064, 0
 
-loc_4061A2:                             ; CODE XREF: sub_405DA0+69↑j
-                                        ; sub_405DA0+3E5↑j
+loc_4061A2:                             ; CODE XREF: QGArenaBet_Button+69↑j
+                                        ; QGArenaBet_Button+3E5↑j
                 pop     esi
                 pop     ebx
                 retn
-sub_405DA0      endp
+QGArenaBet_Button endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; widgets at 0x541150
 
-sub_4061B0      proc near               ; CODE XREF: sub_404AF0+89↑p
+QGArena_OpenBet proc near               ; CODE XREF: QGArena_Button+89↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -7505,26 +7534,26 @@ var_4           = dword ptr -4
                 jmp     short loc_4061F1
 ; ---------------------------------------------------------------------------
 
-loc_4061EF:                             ; CODE XREF: sub_4061B0+34↑j
+loc_4061EF:                             ; CODE XREF: QGArena_OpenBet+34↑j
                 xor     eax, eax
 
-loc_4061F1:                             ; CODE XREF: sub_4061B0+3D↑j
+loc_4061F1:                             ; CODE XREF: QGArena_OpenBet+3D↑j
                 mov     [esp+10h+var_4], 0FFFFFFFFh
                 mov     dword_563064, eax
-                call    sub_405920
+                call    QGArenaBet_Init
                 push    0
-                push    offset sub_405DA0
+                push    offset QGArenaBet_Button
                 push    offset dword_541150
                 push    offset dword_563064
                 call    sub_406FB0
                 add     esp, 10h
-                call    sub_405A20
+                call    QGArenaBet_Draw
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
                 retn
 ; } // starts at 4061B0
-sub_4061B0      endp
+QGArena_OpenBet endp
 
 ; ---------------------------------------------------------------------------
 
@@ -7544,7 +7573,7 @@ loc_406240:                             ; DATA XREF: .rdata:off_5070D4↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_406260      proc near               ; CODE XREF: sub_402A70+F1E6E↓j
+sub_406260      proc near               ; CODE XREF: QGArena_Ctor+F1E6E↓j
                                         ; sub_402E30+F1ACE↓j
 
 var_C           = dword ptr -0Ch
@@ -7775,9 +7804,10 @@ sub_406650      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the tree's lines to game slot +0x150
 
-sub_406670      proc near               ; CODE XREF: sub_4034A0+1A3↑p
-                                        ; sub_404AF0+67↑p ...
+QGArena_MessageBox proc near            ; CODE XREF: QGArena_Refresh+1A3↑p
+                                        ; QGArena_Button+67↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -7843,20 +7873,20 @@ arg_1C          = dword ptr  20h
                 push    ebp
                 call    dword ptr [edx+150h]
 
-loc_4066EB:                             ; CODE XREF: sub_406670+23↑j
+loc_4066EB:                             ; CODE XREF: QGArena_MessageBox+23↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn
-sub_406670      endp
+QGArena_MessageBox endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4066F0      proc near               ; CODE XREF: sub_403000+8↑p
-                                        ; sub_405920+43↑p ...
+sub_4066F0      proc near               ; CODE XREF: QGArena_Setup+8↑p
+                                        ; QGArenaBet_Init+43↑p ...
 
 arg_0           = dword ptr  4
 
@@ -7891,9 +7921,10 @@ sub_4066F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; thousands marked off
 
-sub_406720      proc near               ; CODE XREF: sub_403CB0+4E↑p
-                                        ; sub_403CB0+B1↑p ...
+QGArena_FormatNumber proc near          ; CODE XREF: QGArena_ResultsMessage+4E↑p
+                                        ; QGArena_ResultsMessage+B1↑p ...
 
 var_40          = byte ptr -40h
 var_2           = byte ptr -2
@@ -7934,7 +7965,7 @@ arg_8           = dword ptr  0Ch
                 lea     esi, [esp+4Ch+var_2]
                 js      short loc_40679A
 
-loc_40677E:                             ; CODE XREF: sub_406720+78↓j
+loc_40677E:                             ; CODE XREF: QGArena_FormatNumber+78↓j
                 cmp     ecx, 3
                 jnz     short loc_40678F
                 cmp     [esp+eax+4Ch+var_40], 2Dh ; '-'
@@ -7943,8 +7974,8 @@ loc_40677E:                             ; CODE XREF: sub_406720+78↓j
                 mov     [esi], bl
                 dec     esi
 
-loc_40678F:                             ; CODE XREF: sub_406720+61↑j
-                                        ; sub_406720+68↑j
+loc_40678F:                             ; CODE XREF: QGArena_FormatNumber+61↑j
+                                        ; QGArena_FormatNumber+68↑j
                 mov     dl, [esp+eax+4Ch+var_40]
                 inc     ecx
                 mov     [esi], dl
@@ -7952,7 +7983,7 @@ loc_40678F:                             ; CODE XREF: sub_406720+61↑j
                 dec     eax
                 jns     short loc_40677E
 
-loc_40679A:                             ; CODE XREF: sub_406720+5C↑j
+loc_40679A:                             ; CODE XREF: QGArena_FormatNumber+5C↑j
                 mov     edi, [esp+4Ch+arg_4]
                 test    edi, edi
                 setl    bl
@@ -7963,7 +7994,7 @@ loc_40679A:                             ; CODE XREF: sub_406720+5C↑j
                 jge     short loc_4067B0
                 neg     edi
 
-loc_4067B0:                             ; CODE XREF: sub_406720+8C↑j
+loc_4067B0:                             ; CODE XREF: QGArena_FormatNumber+8C↑j
                 mov     ecx, g_game
                 inc     esi
                 push    esi
@@ -7973,13 +8004,13 @@ loc_4067B0:                             ; CODE XREF: sub_406720+8C↑j
                 test    edi, edi
                 jle     short loc_4067CC
 
-loc_4067C6:                             ; CODE XREF: sub_406720+AA↓j
+loc_4067C6:                             ; CODE XREF: QGArena_FormatNumber+AA↓j
                 dec     esi
                 dec     edi
                 mov     [esi], bl
                 jnz     short loc_4067C6
 
-loc_4067CC:                             ; CODE XREF: sub_406720+A4↑j
+loc_4067CC:                             ; CODE XREF: QGArena_FormatNumber+A4↑j
                 mov     ecx, g_game
                 mov     eax, [esp+4Ch+arg_8]
                 push    eax
@@ -7991,7 +8022,7 @@ loc_4067CC:                             ; CODE XREF: sub_406720+A4↑j
                 pop     ebx
                 add     esp, 40h
                 retn
-sub_406720      endp
+QGArena_FormatNumber endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -8013,7 +8044,7 @@ arg_0           = dword ptr  4
                 push    eax
                 push    0
                 push    ecx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     ecx, [esi+14h]
                 add     esp, 0Ch
                 mov     edx, [ecx]
@@ -8036,9 +8067,10 @@ sub_4067F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; -
 
-sub_406830      proc near               ; CODE XREF: sub_403EC0+74↑p
-                                        ; sub_403EC0+96↑p ...
+QGArena_SetTooltip proc near            ; CODE XREF: QGArena_DrawWeek+74↑p
+                                        ; QGArena_DrawWeek+96↑p ...
 
 var_18          = dword ptr -18h
 var_14          = dword ptr -14h
@@ -8067,7 +8099,7 @@ arg_0           = word ptr  4
                 jz      short loc_406864
                 mov     [esi+48h], ax
 
-loc_406864:                             ; CODE XREF: sub_406830+2E↑j
+loc_406864:                             ; CODE XREF: QGArena_SetTooltip+2E↑j
                 mov     eax, [esi+40h]
                 test    eax, eax
                 jnz     short loc_40686F
@@ -8075,7 +8107,7 @@ loc_406864:                             ; CODE XREF: sub_406830+2E↑j
                 jmp     short loc_406889
 ; ---------------------------------------------------------------------------
 
-loc_40686F:                             ; CODE XREF: sub_406830+39↑j
+loc_40686F:                             ; CODE XREF: QGArena_SetTooltip+39↑j
                 mov     dx, [esi+48h]
                 mov     ecx, [eax]
                 push    1
@@ -8088,7 +8120,7 @@ loc_40686F:                             ; CODE XREF: sub_406830+39↑j
                 call    dword ptr [eax+4]
                 mov     ebp, eax
 
-loc_406889:                             ; CODE XREF: sub_406830+3D↑j
+loc_406889:                             ; CODE XREF: QGArena_SetTooltip+3D↑j
                 test    ebp, ebp
                 jz      loc_4069A7
                 mov     ecx, g_fontMgr
@@ -8127,14 +8159,14 @@ loc_406889:                             ; CODE XREF: sub_406830+3D↑j
                 jmp     ds:jpt_4068FC[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_406903:                             ; CODE XREF: sub_406830+CC↑j
+loc_406903:                             ; CODE XREF: QGArena_SetTooltip+CC↑j
                                         ; DATA XREF: .text:jpt_4068FC↓o
                 mov     eax, [esi+4Ch]  ; jumptable 004068FC case 0
                 sub     eax, ebx
                 jmp     short loc_406931
 ; ---------------------------------------------------------------------------
 
-loc_40690A:                             ; CODE XREF: sub_406830+CC↑j
+loc_40690A:                             ; CODE XREF: QGArena_SetTooltip+CC↑j
                                         ; DATA XREF: .text:jpt_4068FC↓o
                 mov     eax, [esi+4Ch]  ; jumptable 004068FC case 1
                 mov     edx, [esi+54h]
@@ -8152,11 +8184,11 @@ loc_40690A:                             ; CODE XREF: sub_406830+CC↑j
                 jmp     short loc_406994
 ; ---------------------------------------------------------------------------
 
-loc_40692E:                             ; CODE XREF: sub_406830+CC↑j
+loc_40692E:                             ; CODE XREF: QGArena_SetTooltip+CC↑j
                                         ; DATA XREF: .text:jpt_4068FC↓o
                 mov     eax, [esi+54h]  ; jumptable 004068FC case 2
 
-loc_406931:                             ; CODE XREF: sub_406830+D8↑j
+loc_406931:                             ; CODE XREF: QGArena_SetTooltip+D8↑j
                 mov     ecx, [esi+50h]
                 mov     [esp+28h+var_14], eax
                 mov     [esp+28h+var_10], ecx
@@ -8164,7 +8196,7 @@ loc_406931:                             ; CODE XREF: sub_406830+D8↑j
                 jmp     short loc_406994
 ; ---------------------------------------------------------------------------
 
-loc_406943:                             ; CODE XREF: sub_406830+CC↑j
+loc_406943:                             ; CODE XREF: QGArena_SetTooltip+CC↑j
                                         ; DATA XREF: .text:jpt_4068FC↓o
                 mov     eax, [esi+4Ch]  ; jumptable 004068FC case 3
                 mov     ebx, [esi+54h]
@@ -8179,7 +8211,7 @@ loc_406943:                             ; CODE XREF: sub_406830+CC↑j
                 jmp     short loc_406994
 ; ---------------------------------------------------------------------------
 
-loc_40695F:                             ; CODE XREF: sub_406830+CC↑j
+loc_40695F:                             ; CODE XREF: QGArena_SetTooltip+CC↑j
                                         ; DATA XREF: .text:jpt_4068FC↓o
                 mov     eax, [esi+4Ch]  ; jumptable 004068FC case 4
                 mov     ebx, [esi+54h]
@@ -8205,11 +8237,11 @@ loc_40695F:                             ; CODE XREF: sub_406830+CC↑j
                 jmp     short loc_406994
 ; ---------------------------------------------------------------------------
 
-def_4068FC:                             ; CODE XREF: sub_406830+C6↑j
+def_4068FC:                             ; CODE XREF: QGArena_SetTooltip+C6↑j
                 mov     eax, dword ptr [esp+28h+arg_0] ; jumptable 004068FC default case
 
-loc_406994:                             ; CODE XREF: sub_406830+FC↑j
-                                        ; sub_406830+111↑j ...
+loc_406994:                             ; CODE XREF: QGArena_SetTooltip+FC↑j
+                                        ; QGArena_SetTooltip+111↑j ...
                 mov     esi, [esi+14h]
                 push    1
                 push    eax
@@ -8220,7 +8252,7 @@ loc_406994:                             ; CODE XREF: sub_406830+FC↑j
                 mov     ecx, esi
                 call    dword ptr [edx+0Ch]
 
-loc_4069A7:                             ; CODE XREF: sub_406830+5B↑j
+loc_4069A7:                             ; CODE XREF: QGArena_SetTooltip+5B↑j
                 mov     ecx, [esp+28h+var_C]
                 pop     edi
                 pop     esi
@@ -8230,10 +8262,10 @@ loc_4069A7:                             ; CODE XREF: sub_406830+5B↑j
                 add     esp, 18h
                 retn    4
 ; } // starts at 406830
-sub_406830      endp
+QGArena_SetTooltip endp
 
 ; ---------------------------------------------------------------------------
-jpt_4068FC      dd offset loc_406903    ; DATA XREF: sub_406830+CC↑r
+jpt_4068FC      dd offset loc_406903    ; DATA XREF: QGArena_SetTooltip+CC↑r
                 dd offset loc_40690A    ; jump table for switch statement
                 dd offset loc_40692E
                 dd offset loc_406943
@@ -8585,7 +8617,7 @@ loc_406C7D:                             ; CODE XREF: sub_406AB0+190↑j
                 jz      short loc_406CBF
                 push    0
                 mov     ecx, esi
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     eax, [esi+10h]
                 test    eax, eax
                 jz      short loc_406CB5
@@ -8617,7 +8649,7 @@ loc_406CD4:                             ; CODE XREF: sub_406AB0+6F↑j
                 push    edi
                 mov     edx, [ecx]
                 push    edx
-                call    sub_406720
+                call    QGArena_FormatNumber
                 mov     eax, [esi+28h]
                 add     esp, 0Ch
                 mov     ecx, g_game
@@ -8911,8 +8943,8 @@ jpt_406B1F      dd offset loc_406B26    ; DATA XREF: sub_406AB0+6F↑r
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_406FB0      proc near               ; CODE XREF: sub_4050D0+AC↑p
-                                        ; sub_4061B0+64↑p ...
+sub_406FB0      proc near               ; CODE XREF: QGGame_OpenArena+AC↑p
+                                        ; QGArena_OpenBet+64↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -10172,7 +10204,7 @@ sub_407D50      endp
 
 
 sub_407D70      proc near               ; CODE XREF: BankPage_Open+F2B74↓p
-                                        ; sub_4050D0+EF8F4↓p ...
+                                        ; QGGame_OpenArena+EF8F4↓p ...
 
 arg_0           = dword ptr  4
 
@@ -22393,7 +22425,7 @@ loc_40FBC9:                             ; CODE XREF: Contest_ChangeBet+103↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:551010h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_563F54
                 mov     eax, dword_563FBC
 
@@ -22467,7 +22499,7 @@ loc_40FCC5:                             ; CODE XREF: Contest_ChangeBet+1FF↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:551010h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     ecx, dword_563F54
                 mov     eax, dword_563FBC
 
@@ -23480,7 +23512,7 @@ loc_4107F0:                             ; CODE XREF: Contest_OnClick+C↑j
                 push    58h ; 'X'
                 push    14h
                 push    ecx
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 retn
 ; ---------------------------------------------------------------------------
@@ -23914,7 +23946,7 @@ loc_410D06:                             ; CODE XREF: Contest_Enter+150↓j
                 shl     ecx, 3
                 sub     ecx, eax
                 lea     ecx, ds:551010h[ecx*4]
-                call    sub_406830
+                call    QGArena_SetTooltip
                 mov     edx, dword_563F54
                 mov     eax, [edx+318h]
                 push    eax
@@ -37717,7 +37749,7 @@ loc_419FB4:                             ; CODE XREF: sub_419F90+20↑j
                 push    57h ; 'W'
                 push    1
                 push    edx
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -37799,7 +37831,7 @@ loc_41A0B3:                             ; CODE XREF: sub_41A090+C↑j
                 push    1
                 push    ecx
                 mov     byte_5664B0, al
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 pop     esi
                 retn
@@ -37836,7 +37868,7 @@ loc_41A11B:                             ; CODE XREF: sub_41A090+5D↑j
                 push    1
                 push    ecx
                 mov     byte_5664B0, 1
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
 
 loc_41A14A:                             ; CODE XREF: sub_41A090+91↑j
@@ -93393,7 +93425,7 @@ loc_43C347:                             ; CODE XREF: sub_43C020+211↑j
                 mov     ecx, [eax+2D8h]
                 push    ecx
                 mov     ecx, edi
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     edi, eax
                 jmp     short loc_43C3B5
 ; ---------------------------------------------------------------------------
@@ -161493,7 +161525,7 @@ sub_467110      endp
 
 
 sub_4672E0      proc near               ; CODE XREF: sub_401000+3↑p
-                                        ; sub_402A70+22↑p ...
+                                        ; QGArena_Ctor+22↑p ...
                 mov     eax, ecx
                 mov     edx, 50h ; 'P'
                 xor     ecx, ecx
@@ -179040,7 +179072,7 @@ sub_4735F0      endp
 
 
 sub_473650      proc near               ; CODE XREF: BankPage_OnAction+1D4↑p
-                                        ; sub_404AF0+E4↑p ...
+                                        ; QGArena_Button+E4↑p ...
 
 arg_0           = dword ptr  4
 
@@ -196665,7 +196697,7 @@ loc_47E04A:                             ; CODE XREF: QGGame_SayImpl+316↑j
                 mov     ecx, [eax+2D8h]
                 push    ecx
                 mov     ecx, ebx
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     ebx, eax
                 jmp     short loc_47E0BE
 ; ---------------------------------------------------------------------------
@@ -197127,7 +197159,7 @@ arg_8           = dword ptr  0Ch
                 push    0
                 push    ecx
                 mov     ecx, eax
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     esi, eax
                 jmp     short loc_47E4F2
 ; ---------------------------------------------------------------------------
@@ -197202,7 +197234,7 @@ arg_14          = dword ptr  18h
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     esi, eax
                 jmp     short loc_47E58B
 ; ---------------------------------------------------------------------------
@@ -197286,7 +197318,7 @@ arg_18          = dword ptr  1Ch
                 call    dword ptr [eax+4]
                 push    eax
                 mov     ecx, esi
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     esi, eax
                 jmp     short loc_47E63D
 ; ---------------------------------------------------------------------------
@@ -200286,7 +200318,7 @@ QGGame_v24C_Impl endp
 ; Attributes: thunk
 
 QGGame_v254_Impl proc near              ; DATA XREF: .rdata:0050D96C↓o
-                jmp     sub_4050D0
+                jmp     QGGame_OpenArena
 QGGame_v254_Impl endp
 
 ; ---------------------------------------------------------------------------
@@ -203167,7 +203199,7 @@ sub_481800      endp
 ; Heap_Alloc(heap, size)
 
 Heap_Alloc      proc near               ; CODE XREF: BankPage_Open+2D↑p
-                                        ; sub_4050D0+65↑p ...
+                                        ; QGGame_OpenArena+65↑p ...
 
 pExceptionObject= dword ptr -8
 var_4           = dword ptr -4
@@ -203662,8 +203694,9 @@ operator_delete endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; graphic 120042 at (150,150), buttons at x 376, 276, 176; which was pressed at +0x4C0
 
-sub_481C40      proc near               ; CODE XREF: sub_43C020+38A↑p
+QGMessageBox_Ctor proc near             ; CODE XREF: sub_43C020+38A↑p
                                         ; QGGame_SayImpl+473↑p ...
 
 var_3C          = dword ptr -3Ch
@@ -203728,10 +203761,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_481CC5
 ; ---------------------------------------------------------------------------
 
-loc_481CC3:                             ; CODE XREF: sub_481C40+71↑j
+loc_481CC3:                             ; CODE XREF: QGMessageBox_Ctor+71↑j
                 xor     eax, eax
 
-loc_481CC5:                             ; CODE XREF: sub_481C40+81↑j
+loc_481CC5:                             ; CODE XREF: QGMessageBox_Ctor+81↑j
                 mov     ecx, 96h
                 mov     [esi+4BCh], eax
                 mov     [eax+30h], ecx
@@ -203778,23 +203811,23 @@ loc_481CC5:                             ; CODE XREF: sub_481C40+81↑j
                 jmp     short loc_481D6E
 ; ---------------------------------------------------------------------------
 
-loc_481D6C:                             ; CODE XREF: sub_481C40+F5↑j
+loc_481D6C:                             ; CODE XREF: QGMessageBox_Ctor+F5↑j
                 xor     eax, eax
 
-loc_481D6E:                             ; CODE XREF: sub_481C40+12A↑j
+loc_481D6E:                             ; CODE XREF: QGMessageBox_Ctor+12A↑j
                 test    bl, 1
                 mov     [esp+4Ch+var_4], 7
                 jz      short loc_481D7E
                 and     ebx, 0FFFFFFFEh
 
-loc_481D7E:                             ; CODE XREF: sub_481C40+139↑j
+loc_481D7E:                             ; CODE XREF: QGMessageBox_Ctor+139↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+50h+var_4], 5
                 mov     [esi+4B0h], eax
                 call    sub_4674D0
 
-loc_481D91:                             ; CODE XREF: sub_481C40+DA↑j
+loc_481D91:                             ; CODE XREF: QGMessageBox_Ctor+DA↑j
                 mov     edi, [esp+4Ch+arg_8]
                 cmp     edi, ebp
                 jz      short loc_481E0C
@@ -203821,23 +203854,23 @@ loc_481D91:                             ; CODE XREF: sub_481C40+DA↑j
                 jmp     short loc_481DE9
 ; ---------------------------------------------------------------------------
 
-loc_481DE7:                             ; CODE XREF: sub_481C40+172↑j
+loc_481DE7:                             ; CODE XREF: QGMessageBox_Ctor+172↑j
                 xor     eax, eax
 
-loc_481DE9:                             ; CODE XREF: sub_481C40+1A5↑j
+loc_481DE9:                             ; CODE XREF: QGMessageBox_Ctor+1A5↑j
                 test    bl, 2
                 mov     [esp+4Ch+var_4], 9
                 jz      short loc_481DF9
                 and     ebx, 0FFFFFFFDh
 
-loc_481DF9:                             ; CODE XREF: sub_481C40+1B4↑j
+loc_481DF9:                             ; CODE XREF: QGMessageBox_Ctor+1B4↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+50h+var_4], 5
                 mov     [esi+4B4h], eax
                 call    sub_4674D0
 
-loc_481E0C:                             ; CODE XREF: sub_481C40+157↑j
+loc_481E0C:                             ; CODE XREF: QGMessageBox_Ctor+157↑j
                 mov     edi, [esp+4Ch+arg_C]
                 cmp     edi, ebp
                 jz      short loc_481E87
@@ -203864,23 +203897,23 @@ loc_481E0C:                             ; CODE XREF: sub_481C40+157↑j
                 jmp     short loc_481E64
 ; ---------------------------------------------------------------------------
 
-loc_481E62:                             ; CODE XREF: sub_481C40+1ED↑j
+loc_481E62:                             ; CODE XREF: QGMessageBox_Ctor+1ED↑j
                 xor     eax, eax
 
-loc_481E64:                             ; CODE XREF: sub_481C40+220↑j
+loc_481E64:                             ; CODE XREF: QGMessageBox_Ctor+220↑j
                 test    bl, 4
                 mov     [esp+4Ch+var_4], 0Bh
                 jz      short loc_481E74
                 and     ebx, 0FFFFFFFBh
 
-loc_481E74:                             ; CODE XREF: sub_481C40+22F↑j
+loc_481E74:                             ; CODE XREF: QGMessageBox_Ctor+22F↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+50h+var_4], 5
                 mov     [esi+4B8h], eax
                 call    sub_4674D0
 
-loc_481E87:                             ; CODE XREF: sub_481C40+1D2↑j
+loc_481E87:                             ; CODE XREF: QGMessageBox_Ctor+1D2↑j
                 mov     eax, [esi+2Ch]
                 mov     ecx, [esi+30h]
                 mov     edx, [esi+34h]
@@ -203899,7 +203932,7 @@ loc_481E87:                             ; CODE XREF: sub_481C40+1D2↑j
                 lea     ecx, [edi-1]
                 sub     edx, edi
 
-loc_481EC0:                             ; CODE XREF: sub_481C40+28A↓j
+loc_481EC0:                             ; CODE XREF: QGMessageBox_Ctor+28A↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -203934,10 +203967,10 @@ loc_481EC0:                             ; CODE XREF: sub_481C40+28A↓j
                 jmp     short loc_481F3C
 ; ---------------------------------------------------------------------------
 
-loc_481F3A:                             ; CODE XREF: sub_481C40+2A5↑j
+loc_481F3A:                             ; CODE XREF: QGMessageBox_Ctor+2A5↑j
                 xor     eax, eax
 
-loc_481F3C:                             ; CODE XREF: sub_481C40+2F8↑j
+loc_481F3C:                             ; CODE XREF: QGMessageBox_Ctor+2F8↑j
                 mov     [esp+4Ch+var_4], 0Eh
                 push    eax
                 mov     ecx, esi
@@ -203955,7 +203988,7 @@ loc_481F3C:                             ; CODE XREF: sub_481C40+2F8↑j
                 add     esp, 3Ch
                 retn    10h
 ; } // starts at 481C40
-sub_481C40      endp
+QGMessageBox_Ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -204082,8 +204115,9 @@ sub_482070      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Enter is the first button, Escape none
 
-sub_482080      proc near               ; DATA XREF: .rdata:0050DA7C↓o
+QGMessageBox_Key proc near              ; DATA XREF: .rdata:0050DA7C↓o
 
 arg_0           = byte ptr  4
 
@@ -204100,23 +204134,24 @@ arg_0           = byte ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4820A9:                             ; CODE XREF: sub_482080+6↑j
+loc_4820A9:                             ; CODE XREF: QGMessageBox_Key+6↑j
                 cmp     al, 1Bh
                 jnz     short locret_4820B8
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
 
-locret_4820B8:                          ; CODE XREF: sub_482080+2B↑j
+locret_4820B8:                          ; CODE XREF: QGMessageBox_Key+2B↑j
                 retn    4
-sub_482080      endp
+QGMessageBox_Key endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; sets +0x4C0 to 1, 2 or 3
 
-sub_4820C0      proc near               ; DATA XREF: .rdata:0050DA80↓o
+QGMessageBox_Button proc near           ; DATA XREF: .rdata:0050DA80↓o
 
 arg_0           = dword ptr  4
 
@@ -204130,7 +204165,7 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4820E6:                             ; CODE XREF: sub_4820C0+C↑j
+loc_4820E6:                             ; CODE XREF: QGMessageBox_Button+C↑j
                 cmp     eax, [ecx+4B4h]
                 jnz     short loc_482106
                 mov     dword ptr [ecx+4C0h], 2
@@ -204139,16 +204174,16 @@ loc_4820E6:                             ; CODE XREF: sub_4820C0+C↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_482106:                             ; CODE XREF: sub_4820C0+2C↑j
+loc_482106:                             ; CODE XREF: QGMessageBox_Button+2C↑j
                 cmp     eax, [ecx+4B8h]
                 jnz     short locret_482123
                 mov     dword ptr [ecx+4C0h], 3
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
 
-locret_482123:                          ; CODE XREF: sub_4820C0+4C↑j
+locret_482123:                          ; CODE XREF: QGMessageBox_Button+4C↑j
                 retn    4
-sub_4820C0      endp
+QGMessageBox_Button endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -290592,7 +290627,7 @@ loc_4BA14B:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     eax, [esi+48h]
                 push    eax
                 mov     ecx, edi
-                call    sub_481C40
+                call    QGMessageBox_Ctor
                 mov     edi, eax
                 jmp     short loc_4BA1AA
 ; ---------------------------------------------------------------------------
@@ -315943,7 +315978,7 @@ loc_4C8B8A:                             ; CODE XREF: sub_4C8A70+CB↑j
                 push    1
                 call    dword ptr [eax+120h]
                 push    eax
-                call    sub_406670
+                call    QGArena_MessageBox
                 add     esp, 20h
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
@@ -322235,7 +322270,7 @@ sub_4CCD90      endp
 
 ; (text, style)
 
-QgfFontMgr_TextWidth proc near          ; CODE XREF: sub_406830+7D↑p
+QgfFontMgr_TextWidth proc near          ; CODE XREF: QGArena_SetTooltip+7D↑p
                                         ; QGHelp_Build+C2↑p ...
 
 arg_0           = dword ptr  4
@@ -322373,7 +322408,7 @@ QgfFontMgr_LineBreak endp
 
 ; (text, width, style)
 
-QgfFontMgr_LineCount proc near          ; CODE XREF: sub_406830+B9↑p
+QgfFontMgr_LineCount proc near          ; CODE XREF: QGArena_SetTooltip+B9↑p
                                         ; QGHelp_Draw+181↑p ...
 
 arg_0           = dword ptr  4
@@ -322426,7 +322461,7 @@ QgfFontMgr_LineCount endp
 
 ; (style): font height + leading; styles 0..7 map to fonts 0,0,1,1,2,2,3,4
 
-QgfFontMgr_LineHeight proc near         ; CODE XREF: sub_406830+69↑p
+QgfFontMgr_LineHeight proc near         ; CODE XREF: QGArena_SetTooltip+69↑p
                                         ; QGHelp_Build+98↑p ...
 
 arg_0           = dword ptr  4
@@ -370581,8 +370616,8 @@ __cfltcvt_init_13 endp
 
 ; Attributes: library function bp-based frame
 
-__ftol          proc near               ; CODE XREF: sub_402D90+4C↑p
-                                        ; sub_402D90+55↑p ...
+__ftol          proc near               ; CODE XREF: QGArena_ScaleOdds+4C↑p
+                                        ; QGArena_ScaleOdds+55↑p ...
 
 var_C           = qword ptr -0Ch
 var_4           = word ptr -4
@@ -388903,7 +388938,7 @@ SEH_401BF0:                             ; DATA XREF: BankPage_Open+2↑o
 ; END OF FUNCTION CHUNK FOR BankPage_Open
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_402A70
+; START OF FUNCTION CHUNK FOR QGArena_Ctor
 
 loc_4F48D0:                             ; DATA XREF: .rdata:stru_5118A0↓o
 ; __unwind { // SEH_402A70
@@ -388917,11 +388952,11 @@ loc_4F48D8:                             ; DATA XREF: .rdata:005118A8↓o
                 jmp     sub_406260
 ; ---------------------------------------------------------------------------
 
-SEH_402A70:                             ; DATA XREF: sub_402A70+2↑o
+SEH_402A70:                             ; DATA XREF: QGArena_Ctor+2↑o
                 mov     eax, offset stru_511880
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F48D0
-; END OF FUNCTION CHUNK FOR sub_402A70
+; END OF FUNCTION CHUNK FOR QGArena_Ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_402E30
@@ -388976,7 +389011,7 @@ SEH_402EF0:                             ; DATA XREF: sub_402EF0+8↑o
 ; } // starts at 4F4920
 ; END OF FUNCTION CHUNK FOR sub_402EF0
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_404490
+; START OF FUNCTION CHUNK FOR QGArena_HeroFirstName
 
 loc_4F4940:                             ; DATA XREF: .rdata:stru_511938↓o
 ; __unwind { // SEH_404490              ; void *
@@ -388984,14 +389019,14 @@ loc_4F4940:                             ; DATA XREF: .rdata:stru_511938↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_404490:                             ; DATA XREF: sub_404490+8↑o
+SEH_404490:                             ; DATA XREF: QGArena_HeroFirstName+8↑o
                 mov     eax, offset stru_511918
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4940
-; END OF FUNCTION CHUNK FOR sub_404490
+; END OF FUNCTION CHUNK FOR QGArena_HeroFirstName
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4048A0
+; START OF FUNCTION CHUNK FOR QGArena_DrawAfter
 
 unknown_libname_27:                     ; DATA XREF: .rdata:stru_511960↓o
 ; __unwind { // SEH_4048A0              ; Microsoft VisualC 2-14/net runtime
@@ -389002,14 +389037,14 @@ unknown_libname_27:                     ; DATA XREF: .rdata:stru_511960↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4048A0:                             ; DATA XREF: sub_4048A0+2↑o
+SEH_4048A0:                             ; DATA XREF: QGArena_DrawAfter+2↑o
                 mov     eax, offset stru_511940
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4960
-; END OF FUNCTION CHUNK FOR sub_4048A0
+; END OF FUNCTION CHUNK FOR QGArena_DrawAfter
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_404E10
+; START OF FUNCTION CHUNK FOR QGArena_Pay
 
 loc_4F4980:                             ; DATA XREF: .rdata:stru_511988↓o
 ; __unwind { // SEH_404E10
@@ -389046,14 +389081,14 @@ loc_4F49A6:                             ; DATA XREF: .rdata:005119A8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_404E10:                             ; DATA XREF: sub_404E10+E↑o
+SEH_404E10:                             ; DATA XREF: QGArena_Pay+E↑o
                 mov     eax, offset stru_511968
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4980
-; END OF FUNCTION CHUNK FOR sub_404E10
+; END OF FUNCTION CHUNK FOR QGArena_Pay
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4050D0
+; START OF FUNCTION CHUNK FOR QGGame_OpenArena
 
 unknown_libname_28:                     ; DATA XREF: .rdata:stru_5119D0↓o
 ; __unwind { // SEH_4050D0              ; Microsoft VisualC 2-14/net runtime
@@ -389064,14 +389099,14 @@ unknown_libname_28:                     ; DATA XREF: .rdata:stru_5119D0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4050D0:                             ; DATA XREF: sub_4050D0+2↑o
+SEH_4050D0:                             ; DATA XREF: QGGame_OpenArena+2↑o
                 mov     eax, offset stru_5119B0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F49C0
-; END OF FUNCTION CHUNK FOR sub_4050D0
+; END OF FUNCTION CHUNK FOR QGGame_OpenArena
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_405230
+; START OF FUNCTION CHUNK FOR QGArenaBet_Key
 
 loc_4F49E0:                             ; DATA XREF: .rdata:stru_5119F8↓o
 ; __unwind { // SEH_405230
@@ -389090,13 +389125,13 @@ loc_4F49EB:                             ; DATA XREF: .rdata:00511A00↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_405230:                             ; DATA XREF: sub_405230+8↑o
+SEH_405230:                             ; DATA XREF: QGArenaBet_Key+8↑o
                 mov     eax, offset stru_5119D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F49E0
-; END OF FUNCTION CHUNK FOR sub_405230
+; END OF FUNCTION CHUNK FOR QGArenaBet_Key
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_405630
+; START OF FUNCTION CHUNK FOR QGArenaBet_Add
 
 loc_4F4A00:                             ; DATA XREF: .rdata:stru_511A28↓o
 ; __unwind { // SEH_405630              ; void *
@@ -389104,14 +389139,14 @@ loc_4F4A00:                             ; DATA XREF: .rdata:stru_511A28↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_405630:                             ; DATA XREF: sub_405630+2↑o
+SEH_405630:                             ; DATA XREF: QGArenaBet_Add+2↑o
                 mov     eax, offset stru_511A08
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4A00
-; END OF FUNCTION CHUNK FOR sub_405630
+; END OF FUNCTION CHUNK FOR QGArenaBet_Add
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_405A20
+; START OF FUNCTION CHUNK FOR QGArenaBet_Draw
 
 loc_4F4A20:                             ; DATA XREF: .rdata:stru_511A50↓o
 ; __unwind { // SEH_405A20              ; void *
@@ -389119,14 +389154,14 @@ loc_4F4A20:                             ; DATA XREF: .rdata:stru_511A50↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_405A20:                             ; DATA XREF: sub_405A20+2↑o
+SEH_405A20:                             ; DATA XREF: QGArenaBet_Draw+2↑o
                 mov     eax, offset stru_511A30
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4A20
-; END OF FUNCTION CHUNK FOR sub_405A20
+; END OF FUNCTION CHUNK FOR QGArenaBet_Draw
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4061B0
+; START OF FUNCTION CHUNK FOR QGArena_OpenBet
 
 unknown_libname_29:                     ; DATA XREF: .rdata:stru_511A78↓o
 ; __unwind { // SEH_4061B0              ; Microsoft VisualC 2-14/net runtime
@@ -389137,11 +389172,11 @@ unknown_libname_29:                     ; DATA XREF: .rdata:stru_511A78↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4061B0:                             ; DATA XREF: sub_4061B0+2↑o
+SEH_4061B0:                             ; DATA XREF: QGArena_OpenBet+2↑o
                 mov     eax, offset stru_511A58
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4A40
-; END OF FUNCTION CHUNK FOR sub_4061B0
+; END OF FUNCTION CHUNK FOR QGArena_OpenBet
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_406260
@@ -389160,7 +389195,7 @@ SEH_406260:                             ; DATA XREF: sub_406260+8↑o
 ; END OF FUNCTION CHUNK FOR sub_406260
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_406830
+; START OF FUNCTION CHUNK FOR QGArena_SetTooltip
 
 loc_4F4A80:                             ; DATA XREF: .rdata:stru_511AC8↓o
 ; __unwind { // SEH_406830              ; void *
@@ -389168,11 +389203,11 @@ loc_4F4A80:                             ; DATA XREF: .rdata:stru_511AC8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_406830:                             ; DATA XREF: sub_406830+2↑o
+SEH_406830:                             ; DATA XREF: QGArena_SetTooltip+2↑o
                 mov     eax, offset stru_511AA8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F4A80
-; END OF FUNCTION CHUNK FOR sub_406830
+; END OF FUNCTION CHUNK FOR QGArena_SetTooltip
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4069D0
@@ -413116,7 +413151,7 @@ SEH_480ED0:                             ; DATA XREF: sub_480ED0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_480ED0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_481C40
+; START OF FUNCTION CHUNK FOR QGMessageBox_Ctor
 
 loc_4FF490:                             ; DATA XREF: .rdata:stru_51AF48↓o
 ; __unwind { // SEH_481C40
@@ -413179,7 +413214,7 @@ loc_4FF4EE:                             ; DATA XREF: .rdata:0051AF88↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FF504:                          ; CODE XREF: sub_481C40+7D8B6↑j
+locret_4FF504:                          ; CODE XREF: QGMessageBox_Ctor+7D8B6↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -413200,7 +413235,7 @@ loc_4FF510:                             ; DATA XREF: .rdata:0051AF98↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FF526:                          ; CODE XREF: sub_481C40+7D8D8↑j
+locret_4FF526:                          ; CODE XREF: QGMessageBox_Ctor+7D8D8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -413221,7 +413256,7 @@ loc_4FF532:                             ; DATA XREF: .rdata:0051AFA8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FF548:                          ; CODE XREF: sub_481C40+7D8FA↑j
+locret_4FF548:                          ; CODE XREF: QGMessageBox_Ctor+7D8FA↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -413247,15 +413282,15 @@ loc_4FF55C:                             ; DATA XREF: .rdata:0051AFC0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4FF572:                          ; CODE XREF: sub_481C40+7D924↑j
+locret_4FF572:                          ; CODE XREF: QGMessageBox_Ctor+7D924↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_481C40:                             ; DATA XREF: sub_481C40+2↑o
+SEH_481C40:                             ; DATA XREF: QGMessageBox_Ctor+2↑o
                 mov     eax, offset stru_51AF28
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF490
-; END OF FUNCTION CHUNK FOR sub_481C40
+; END OF FUNCTION CHUNK FOR QGMessageBox_Ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_481FB0
@@ -429876,27 +429911,27 @@ off_507008      dd offset loc_401020    ; DATA XREF: sub_401000+8↑o
                 dd 3FF00000h
 dbl_507040      dq 0.0                  ; DATA XREF: sub_4062D0+6↑r
 dbl_507048      dq 2.0                  ; DATA XREF: sub_4062D0↑r
-dbl_507050      dq 7200.0               ; DATA XREF: sub_402A70+1CC↑r
-dbl_507058      dq -0.5                 ; DATA XREF: sub_402D90+42↑r
-                                        ; sub_403AD0:loc_403B97↑r ...
-dbl_507060      dq -0.9                 ; DATA XREF: sub_403650+316↑r
-                                        ; sub_403650+35E↑r ...
-dbl_507068      dq 12.0                 ; DATA XREF: sub_403AD0:loc_403AE7↑r
-                                        ; sub_403AD0+26↑r ...
-dbl_507070      dq 0.5                  ; DATA XREF: sub_403AD0:loc_403B03↑r
-                                        ; sub_403AD0+3B↑r
-dbl_507078      dq 1.0                  ; DATA XREF: sub_403AD0:loc_403B15↑r
-                                        ; sub_403AD0+66↑r ...
-dbl_507080      dq 72000.0              ; DATA XREF: sub_403EC0+1B8↑r
-                                        ; sub_403EC0+534↑r ...
+dbl_507050      dq 7200.0               ; DATA XREF: QGArena_Ctor+1CC↑r
+dbl_507058      dq -0.5                 ; DATA XREF: QGArena_ScaleOdds+42↑r
+                                        ; QGArena_ReduceOdds:loc_403B97↑r ...
+dbl_507060      dq -0.9                 ; DATA XREF: QGArena_Settle+316↑r
+                                        ; QGArena_Settle+35E↑r ...
+dbl_507068      dq 12.0                 ; DATA XREF: QGArena_ReduceOdds:loc_403AE7↑r
+                                        ; QGArena_ReduceOdds+26↑r ...
+dbl_507070      dq 0.5                  ; DATA XREF: QGArena_ReduceOdds:loc_403B03↑r
+                                        ; QGArena_ReduceOdds+3B↑r
+dbl_507078      dq 1.0                  ; DATA XREF: QGArena_ReduceOdds:loc_403B15↑r
+                                        ; QGArena_ReduceOdds+66↑r ...
+dbl_507080      dq 72000.0              ; DATA XREF: QGArena_DrawWeek+1B8↑r
+                                        ; QGArena_DrawWeek+534↑r ...
 dbl_507088      dq 0.01666666666666667  ; DATA XREF: sub_4062D0+C↑r
                 dd 0
                 dd 0C0518000h, 0
                 dd 0C055C000h, 33333333h, 40153333h
-off_5070A8      dd offset loc_406230    ; DATA XREF: sub_402A70+64↑o
+off_5070A8      dd offset loc_406230    ; DATA XREF: QGArena_Ctor+64↑o
                                         ; sub_402E30+23↑o
                 align 10h
-off_5070B0      dd offset loc_402E00    ; DATA XREF: sub_402A70+5D↑o
+off_5070B0      dd offset loc_402E00    ; DATA XREF: QGArena_Ctor+5D↑o
                                         ; sub_402E30+1D↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484040
@@ -429916,7 +429951,7 @@ off_5070D8      dd offset loc_4051C0    ; DATA XREF: sub_4051A0+8↑o
                 dd offset sub_4674D0
                 dd offset sub_467730
                 dd offset sub_405380
-                dd offset sub_405230
+                dd offset QGArenaBet_Key
                 dd offset sub_405210
                 dd 4 dup(0)
                 dd 3FF00000h, 70A3D70Ah, 3FD70A3Dh, 0AE147AE1h, 3FCAE147h
@@ -429924,7 +429959,7 @@ off_5070D8      dd offset loc_4051C0    ; DATA XREF: sub_4051A0+8↑o
                 dd 3FE99999h, 0
                 dd 3FE00000h, 0
                 dd 3FE80000h, 9999999Ah, 3FE19999h, 66666666h, 3FD66666h
-dbl_507158      dq 1.5                  ; DATA XREF: sub_406830+92↑r
+dbl_507158      dq 1.5                  ; DATA XREF: QGArena_SetTooltip+92↑r
                 dd 33333333h, 3FE33333h, 2 dup(0)
 off_507170      dd offset loc_407DA0    ; DATA XREF: sub_407070+48↑o
                                         ; sub_407AE0+18↑o
@@ -433378,13 +433413,13 @@ off_50DA40      dd offset loc_481700    ; DATA XREF: std::strstreambuf::~strstre
                                         ; sub_47FE80+1823↑o ...
                 dd offset G2Node_Unlink
                 align 10h
-off_50DA50      dd offset loc_482140    ; DATA XREF: sub_481C40+56↑o
+off_50DA50      dd offset loc_482140    ; DATA XREF: QGMessageBox_Ctor+56↑o
                                         ; sub_481FB0+2E↑o
                 dd offset sub_407D10
-off_50DA58      dd offset loc_482130    ; DATA XREF: sub_481C40+4F↑o
+off_50DA58      dd offset loc_482130    ; DATA XREF: QGMessageBox_Ctor+4F↑o
                                         ; sub_481FB0+27↑o
                 align 10h
-off_50DA60      dd offset loc_481F80    ; DATA XREF: sub_481C40+49↑o
+off_50DA60      dd offset loc_481F80    ; DATA XREF: QGMessageBox_Ctor+49↑o
                                         ; sub_481FB0+21↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484040
@@ -433392,8 +433427,8 @@ off_50DA60      dd offset loc_481F80    ; DATA XREF: sub_481C40+49↑o
                 dd offset sub_4674D0
                 dd offset sub_482040
                 dd offset sub_482070
-                dd offset sub_482080
-                dd offset sub_4820C0
+                dd offset QGMessageBox_Key
+                dd offset QGMessageBox_Button
                 align 8
 off_50DA88      dd offset loc_483E40    ; DATA XREF: sub_482150+6C↑o
                                         ; sub_482230+22↑o
@@ -435934,7 +435969,7 @@ stru_511728     UnwindMapEntry <-1, offset loc_4F4760>
                 UnwindMapEntry <-1, offset unknown_libname_26> ; Microsoft VisualC 2-14/net runtime
                 UnwindMapEntry <41, offset loc_4F48B3>
 stru_511880     FuncInfoV1 <19930520h, 2, offset stru_5118A0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_402A70:SEH_402A70↑o
+                                        ; DATA XREF: QGArena_Ctor:SEH_402A70↑o
                 align 10h
 stru_5118A0     UnwindMapEntry <-1, offset loc_4F48D0>
                                         ; DATA XREF: .rdata:stru_511880↑o
@@ -435953,18 +435988,18 @@ stru_511908     UnwindMapEntry <-1, offset loc_4F4920>
                                         ; DATA XREF: .rdata:stru_5118E8↑o
                 UnwindMapEntry <-1, offset loc_4F492B>
 stru_511918     FuncInfoV1 <19930520h, 1, offset stru_511938, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_404490:SEH_404490↑o
+                                        ; DATA XREF: QGArena_HeroFirstName:SEH_404490↑o
                 align 8
 stru_511938     UnwindMapEntry <-1, offset loc_4F4940>
                                         ; DATA XREF: .rdata:stru_511918↑o
 stru_511940     FuncInfoV1 <19930520h, 1, offset stru_511960, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4048A0:SEH_4048A0↑o
+                                        ; DATA XREF: QGArena_DrawAfter:SEH_4048A0↑o
                 align 10h
 stru_511960     UnwindMapEntry <-1, offset unknown_libname_27>
                                         ; DATA XREF: .rdata:stru_511940↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_511968     FuncInfoV1 <19930520h, 5, offset stru_511988, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_404E10:SEH_404E10↑o
+                                        ; DATA XREF: QGArena_Pay:SEH_404E10↑o
                 align 8
 stru_511988     UnwindMapEntry <-1, offset loc_4F4980>
                                         ; DATA XREF: .rdata:stru_511968↑o
@@ -435973,29 +436008,29 @@ stru_511988     UnwindMapEntry <-1, offset loc_4F4980>
                 UnwindMapEntry <-1, offset loc_4F499E>
                 UnwindMapEntry <-1, offset loc_4F49A6>
 stru_5119B0     FuncInfoV1 <19930520h, 1, offset stru_5119D0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4050D0:SEH_4050D0↑o
+                                        ; DATA XREF: QGGame_OpenArena:SEH_4050D0↑o
                 align 10h
 stru_5119D0     UnwindMapEntry <-1, offset unknown_libname_28>
                                         ; DATA XREF: .rdata:stru_5119B0↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_5119D8     FuncInfoV1 <19930520h, 2, offset stru_5119F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_405230:SEH_405230↑o
+                                        ; DATA XREF: QGArenaBet_Key:SEH_405230↑o
                 align 8
 stru_5119F8     UnwindMapEntry <-1, offset loc_4F49E0>
                                         ; DATA XREF: .rdata:stru_5119D8↑o
                 UnwindMapEntry <-1, offset loc_4F49EB>
 stru_511A08     FuncInfoV1 <19930520h, 1, offset stru_511A28, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_405630:SEH_405630↑o
+                                        ; DATA XREF: QGArenaBet_Add:SEH_405630↑o
                 align 8
 stru_511A28     UnwindMapEntry <-1, offset loc_4F4A00>
                                         ; DATA XREF: .rdata:stru_511A08↑o
 stru_511A30     FuncInfoV1 <19930520h, 1, offset stru_511A50, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_405A20:SEH_405A20↑o
+                                        ; DATA XREF: QGArenaBet_Draw:SEH_405A20↑o
                 align 10h
 stru_511A50     UnwindMapEntry <-1, offset loc_4F4A20>
                                         ; DATA XREF: .rdata:stru_511A30↑o
 stru_511A58     FuncInfoV1 <19930520h, 1, offset stru_511A78, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4061B0:SEH_4061B0↑o
+                                        ; DATA XREF: QGArena_OpenBet:SEH_4061B0↑o
                 align 8
 stru_511A78     UnwindMapEntry <-1, offset unknown_libname_29>
                                         ; DATA XREF: .rdata:stru_511A58↑o
@@ -436006,7 +436041,7 @@ stru_511A80     FuncInfoV1 <19930520h, 1, offset stru_511AA0, 0, 0, 0, 0>
 stru_511AA0     UnwindMapEntry <-1, offset loc_4F4A60>
                                         ; DATA XREF: .rdata:stru_511A80↑o
 stru_511AA8     FuncInfoV1 <19930520h, 1, offset stru_511AC8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_406830:SEH_406830↑o
+                                        ; DATA XREF: QGArena_SetTooltip:SEH_406830↑o
                 align 8
 stru_511AC8     UnwindMapEntry <-1, offset loc_4F4A80>
                                         ; DATA XREF: .rdata:stru_511AA8↑o
@@ -440868,7 +440903,7 @@ __TI2?AVMemoryException@QG@@ _ThrowInfo <0, 0, 0, offset __CTA2?AVMemoryExceptio
                                         ; Heap_Alloc+19C↑o
                                         ; attributes
 stru_51AF28     FuncInfoV1 <19930520h, 16, offset stru_51AF48, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_481C40:SEH_481C40↑o
+                                        ; DATA XREF: QGMessageBox_Ctor:SEH_481C40↑o
                 align 8
 stru_51AF48     UnwindMapEntry <-1, offset loc_4FF490>
                                         ; DATA XREF: .rdata:stru_51AF28↑o
@@ -451178,18 +451213,18 @@ dword_53FBBC    dd 0FFFFFFFCh, 53FBA8h, 18h dup(0)
                 dd 0FFFFFFFCh
 dword_53FC28    dd 20h, 0               ; DATA XREF: BankPage_SetAmount+12B↑o
                                         ; QGAcademy_OnButton+98↑o ...
-dword_53FC30    dd 5                    ; DATA XREF: sub_402A70+71↑r
-                                        ; sub_403EC0:loc_40412C↑r ...
+dword_53FC30    dd 5                    ; DATA XREF: QGArena_Ctor+71↑r
+                                        ; QGArena_DrawWeek:loc_40412C↑r ...
                 align 8
-word_53FC38     dw 8                    ; DATA XREF: sub_4030F0+21↑r
-                                        ; sub_4030F0+64↑o ...
+word_53FC38     dw 8                    ; DATA XREF: QGArena_LayoutWeek+21↑r
+                                        ; QGArena_LayoutWeek+64↑o ...
                 dw 37h
-off_53FC3C      dd offset loc_410002+1  ; DATA XREF: sub_402A70+15A↑o
-                                        ; sub_403000+66↑w ...
+off_53FC3C      dd offset loc_410002+1  ; DATA XREF: QGArena_Ctor+15A↑o
+                                        ; QGArena_Setup+66↑w ...
                 dd 5
-dword_53FC44    dd 2                    ; DATA XREF: sub_402A70+108↑o
-dword_53FC48    dd 0                    ; DATA XREF: sub_403C00+2C↑r
-dword_53FC4C    dd 0                    ; DATA XREF: sub_403C00+32↑r
+dword_53FC44    dd 2                    ; DATA XREF: QGArena_Ctor+108↑o
+dword_53FC48    dd 0                    ; DATA XREF: QGArena_KnownOdds+2C↑r
+dword_53FC4C    dd 0                    ; DATA XREF: QGArena_KnownOdds+32↑r
                 dd 370008h, 500005h, 5, 1, 2 dup(0)
                 dd 370008h, 5F0006h, 2, 1, 2 dup(0)
 a7U:
@@ -451206,7 +451241,7 @@ a7:
                 dd offset byte_550007
                 dd 5F0006h, 3, 2, 2 dup(0)
                 dd offset byte_550007
-word_53FCFC     dw 8                    ; DATA XREF: sub_403000+32↑w
+word_53FCFC     dw 8                    ; DATA XREF: QGArena_Setup+32↑w
                 dw 37h
                 dd 2 dup(1), 2 dup(0)
                 dd offset byte_550007
@@ -451214,14 +451249,14 @@ word_53FCFC     dw 8                    ; DATA XREF: sub_403000+32↑w
                 dd 5, 1, 2, 1, 5F0006h, 410003h, 0Ch, 1, 2 dup(0)
                 dd 2D0006h, 500005h, 5, 1, 2 dup(0)
                 dd 5F0006h
-word_53FD5C     dw 8                    ; DATA XREF: sub_403000+2C↑w
+word_53FD5C     dw 8                    ; DATA XREF: QGArena_Setup+2C↑w
                 dw 37h
                 dd 3, 1, 2 dup(0)
                 dd 5F0006h, 550007h, 3, 2, 2 dup(0)
                 dd 5F0006h, 0
                 dd 4, 1, 3, 2, 500005h, 410003h, 3, 1, 2 dup(0)
                 dd 500005h
-word_53FDBC     dw 8                    ; DATA XREF: sub_403000+26↑w
+word_53FDBC     dw 8                    ; DATA XREF: QGArena_Setup+26↑w
                 dw 37h
                 dd 3, 2, 2 dup(0)
                 dd 500005h, 550007h, 1, 6, 2 dup(0)
@@ -451245,33 +451280,33 @@ aD:
                 dd 5F0006h, 1, 2 dup(3), 1, 0
                 dd offset byte_550007
                 dd 1, 2, 2 dup(0)
-dword_53FF08    dd 66h                  ; DATA XREF: sub_403000+89↑r
-                                        ; sub_403EC0+405↑r ...
+dword_53FF08    dd 66h                  ; DATA XREF: QGArena_Setup+89↑r
+                                        ; QGArena_DrawWeek+405↑r ...
                 dd 67h, 68h, 64h, 65h, 6Ah
-dword_53FF20    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_403000+3↑o
-                                        ; sub_4050D0+A2↑o
+dword_53FF20    dd 3, 1, 2 dup(0)       ; DATA XREF: QGArena_Setup+3↑o
+                                        ; QGGame_OpenArena+A2↑o
                 dd 1
-dword_53FF34    dd 0                    ; DATA XREF: sub_403EC0+C0↑r
-                                        ; sub_403EC0+184↑r ...
+dword_53FF34    dd 0                    ; DATA XREF: QGArena_DrawWeek+C0↑r
+                                        ; QGArena_DrawWeek+184↑r ...
                 align 10h
                 dd 1D4ECh
-dword_53FF44    dd 0                    ; DATA XREF: sub_404490+8C↑r
+dword_53FF44    dd 0                    ; DATA XREF: QGArena_HeroFirstName+8C↑r
                 dd 3 dup(0)
-word_53FF54     dw 0                    ; DATA XREF: sub_4030F0+2B↑w
-                                        ; sub_403280+23↑w ...
+word_53FF54     dw 0                    ; DATA XREF: QGArena_LayoutWeek+2B↑w
+                                        ; QGArena_LayoutContest+23↑w ...
                 align 4
-word_53FF58     dw 0                    ; DATA XREF: sub_4030F0+175↑w
-                                        ; sub_4030F0+184↑w ...
+word_53FF58     dw 0                    ; DATA XREF: QGArena_LayoutWeek+175↑w
+                                        ; QGArena_LayoutWeek+184↑w ...
                 align 4
                 dd 4 dup(0)
-dword_53FF6C    dd 0                    ; DATA XREF: sub_4034A0+22↑r
-                                        ; sub_4034A0+2E↑w ...
-dword_53FF70    dd 0                    ; DATA XREF: sub_4034A0+43↑r
-                                        ; sub_4034A0+4C↑w
-dword_53FF74    dd 0                    ; DATA XREF: sub_4034A0+34↑r
-                                        ; sub_4034A0+3D↑w ...
-dword_53FF78    dd 0                    ; DATA XREF: sub_4034A0+52↑r
-                                        ; sub_4034A0+5F↑w
+dword_53FF6C    dd 0                    ; DATA XREF: QGArena_Refresh+22↑r
+                                        ; QGArena_Refresh+2E↑w ...
+dword_53FF70    dd 0                    ; DATA XREF: QGArena_Refresh+43↑r
+                                        ; QGArena_Refresh+4C↑w
+dword_53FF74    dd 0                    ; DATA XREF: QGArena_Refresh+34↑r
+                                        ; QGArena_Refresh+3D↑w ...
+dword_53FF78    dd 0                    ; DATA XREF: QGArena_Refresh+52↑r
+                                        ; QGArena_Refresh+5F↑w
                 dd 3, 1, 69h, 56h, 1, 3 dup(0)
                 dd 1D4DAh, 0Eh dup(0)
                 dd 8, 0
@@ -451285,7 +451320,7 @@ dword_540040    dd 13h, 1, 4 dup(0)
                 dd offset dword_56305C
                 dd 80001h, 0Fh, 8 dup(0)
                 dd 8, 1, 0C6h, 99h, 1
-dword_5400A4    dd 0                    ; DATA XREF: sub_403EC0+5B4↑r
+dword_5400A4    dd 0                    ; DATA XREF: QGArena_DrawWeek+5B4↑r
                 dd offset dword_562ED4
                 dd 2 dup(0)
                 dd 3, 2 dup(0)
@@ -451513,40 +451548,40 @@ dword_5400A4    dd 0                    ; DATA XREF: sub_403EC0+5B4↑r
 a789:
                 text "UTF-16LE", '789:;',0
                 align 8
-asc_541128:                             ; DATA XREF: sub_4030F0+A5↑o
-                                        ; sub_403280+1B↑o
+asc_541128:                             ; DATA XREF: QGArena_LayoutWeek+A5↑o
+                                        ; QGArena_LayoutContest+1B↑o
                 text "UTF-16LE", '>>>>?',0
                 align 8
-dword_541138    dd 8                    ; DATA XREF: sub_403000:loc_40303A↑r
-                                        ; sub_403000+49↑o
+dword_541138    dd 8                    ; DATA XREF: QGArena_Setup:loc_40303A↑r
+                                        ; QGArena_Setup+49↑o
                 dd 0Ch, 10h, 0FFFFFFFFh
-word_541148     dw 8Bh                  ; DATA XREF: sub_405630+256↑r
-                                        ; sub_405630+292↑w
+word_541148     dw 8Bh                  ; DATA XREF: QGArenaBet_Add+256↑r
+                                        ; QGArenaBet_Add+292↑w
                 align 10h
-dword_541150    dd 3, 1, 2 dup(0)       ; DATA XREF: sub_405920:loc_405948↑o
-                                        ; sub_4061B0+5A↑o
+dword_541150    dd 3, 1, 2 dup(0)       ; DATA XREF: QGArenaBet_Init:loc_405948↑o
+                                        ; QGArena_OpenBet+5A↑o
                 dd 1
-dword_541164    dd 0                    ; DATA XREF: sub_405230+2D↑r
-                                        ; sub_405410+43↑r ...
+dword_541164    dd 0                    ; DATA XREF: QGArenaBet_Key+2D↑r
+                                        ; QGArenaBet_Typing+43↑r ...
                 align 10h
                 dd 1D4ECh
-dword_541174    dd 0                    ; DATA XREF: sub_405630+F9↑r
+dword_541174    dd 0                    ; DATA XREF: QGArenaBet_Add+F9↑r
                 dd 3 dup(0)
-word_541184     dw 0                    ; DATA XREF: sub_405920+72↑w
-                                        ; sub_405920+A6↑w
+word_541184     dw 0                    ; DATA XREF: QGArenaBet_Init+72↑w
+                                        ; QGArenaBet_Init+A6↑w
                 align 4
-word_541188     dw 0                    ; DATA XREF: sub_405920+D0↑w
-                                        ; sub_405920+DC↑w
+word_541188     dw 0                    ; DATA XREF: QGArenaBet_Init+D0↑w
+                                        ; QGArenaBet_Init+DC↑w
                 align 4
                 dd 4 dup(0)
-dword_54119C    dd 0                    ; DATA XREF: sub_405630+123↑r
-                                        ; sub_405920+EB↑w ...
-dword_5411A0    dd 0                    ; DATA XREF: sub_405A20+55↑r
-                                        ; sub_405A20+5B↑w
-dword_5411A4    dd 0                    ; DATA XREF: sub_405630+129↑r
-                                        ; sub_405A20+61↑r ...
-dword_5411A8    dd 0                    ; DATA XREF: sub_405A20+6D↑r
-                                        ; sub_405A20+73↑w
+dword_54119C    dd 0                    ; DATA XREF: QGArenaBet_Add+123↑r
+                                        ; QGArenaBet_Init+EB↑w ...
+dword_5411A0    dd 0                    ; DATA XREF: QGArenaBet_Draw+55↑r
+                                        ; QGArenaBet_Draw+5B↑w
+dword_5411A4    dd 0                    ; DATA XREF: QGArenaBet_Add+129↑r
+                                        ; QGArenaBet_Draw+61↑r ...
+dword_5411A8    dd 0                    ; DATA XREF: QGArenaBet_Draw+6D↑r
+                                        ; QGArenaBet_Draw+73↑w
                 align 10h
                 dd 1, 2 dup(71h), 1, 0
                 dd offset dword_562EC4
@@ -460066,115 +460101,115 @@ dword_562E20    dd ?                    ; DATA XREF: BankPage_OnAction+16F↑r
                                         ; BankPage_OnAction+2C6↑w ...
 dword_562E24    dd ?                    ; DATA XREF: BankPage_SetAmount+8B↑r
                                         ; BankPage_OnAction+C1↑w ...
-dword_562E28    dd ?                    ; DATA XREF: sub_4030F0:loc_40324C↑r
-                                        ; sub_403280+11D↑r ...
-dword_562E2C    dd ?                    ; DATA XREF: sub_4030F0+9E↑r
-                                        ; sub_403280+14↑r ...
-dword_562E30    dd 4 dup(?)             ; DATA XREF: sub_404C50+E6↑o
-                                        ; sub_404C50+F7↑o
-dword_562E40    dd ?                    ; DATA XREF: sub_403EC0+457↑r
-                                        ; sub_403EC0+4A8↑r ...
-dword_562E44    dd ?                    ; DATA XREF: sub_405630+277↑r
-                                        ; sub_405920+B8↑r ...
-dword_562E48    dd ?                    ; DATA XREF: sub_402A70+85↑w
-                                        ; sub_402A70+AC↑w ...
-dword_562E4C    dd ?                    ; DATA XREF: sub_405630+2B3↑r
+dword_562E28    dd ?                    ; DATA XREF: QGArena_LayoutWeek:loc_40324C↑r
+                                        ; QGArena_LayoutContest+11D↑r ...
+dword_562E2C    dd ?                    ; DATA XREF: QGArena_LayoutWeek+9E↑r
+                                        ; QGArena_LayoutContest+14↑r ...
+dword_562E30    dd 4 dup(?)             ; DATA XREF: QGArena_ChallengeAnswered+E6↑o
+                                        ; QGArena_ChallengeAnswered+F7↑o
+dword_562E40    dd ?                    ; DATA XREF: QGArena_DrawWeek+457↑r
+                                        ; QGArena_DrawWeek+4A8↑r ...
+dword_562E44    dd ?                    ; DATA XREF: QGArenaBet_Add+277↑r
+                                        ; QGArenaBet_Init+B8↑r ...
+dword_562E48    dd ?                    ; DATA XREF: QGArena_Ctor+85↑w
+                                        ; QGArena_Ctor+AC↑w ...
+dword_562E4C    dd ?                    ; DATA XREF: QGArenaBet_Add+2B3↑r
                                         ; .data:0054183C↑o
-dword_562E50    dd 14h dup(?)           ; DATA XREF: sub_404560+3A↑o
-dword_562EA0    dd ?                    ; DATA XREF: sub_4030F0+16D↑r
-                                        ; sub_403280+12E↑r ...
-dword_562EA4    dd ?                    ; DATA XREF: sub_402A70+309↑w
-                                        ; sub_4034A0+9A↑r ...
-dword_562EA8    dd ?                    ; DATA XREF: sub_405230+D0↑r
-                                        ; sub_405DA0:loc_405EA3↑r ...
-dword_562EAC    dd ?                    ; DATA XREF: sub_4030F0+C9↑r
-                                        ; sub_403280+48↑r ...
-dword_562EB0    dd ?                    ; DATA XREF: sub_403EC0:loc_4042FC↑r
-                                        ; sub_404C50+F2↑r ...
-dword_562EB4    dd ?                    ; DATA XREF: sub_404C50+180↑r
+dword_562E50    dd 14h dup(?)           ; DATA XREF: QGArena_DrawContest+3A↑o
+dword_562EA0    dd ?                    ; DATA XREF: QGArena_LayoutWeek+16D↑r
+                                        ; QGArena_LayoutContest+12E↑r ...
+dword_562EA4    dd ?                    ; DATA XREF: QGArena_Ctor+309↑w
+                                        ; QGArena_Refresh+9A↑r ...
+dword_562EA8    dd ?                    ; DATA XREF: QGArenaBet_Key+D0↑r
+                                        ; QGArenaBet_Button:loc_405EA3↑r ...
+dword_562EAC    dd ?                    ; DATA XREF: QGArena_LayoutWeek+C9↑r
+                                        ; QGArena_LayoutContest+48↑r ...
+dword_562EB0    dd ?                    ; DATA XREF: QGArena_DrawWeek:loc_4042FC↑r
+                                        ; QGArena_ChallengeAnswered+F2↑r ...
+dword_562EB4    dd ?                    ; DATA XREF: QGArena_ChallengeAnswered+180↑r
                                         ; .data:0054077C↑o
-dword_562EB8    dd ?                    ; DATA XREF: sub_4034A0↑r
+dword_562EB8    dd ?                    ; DATA XREF: QGArena_Refresh↑r
                                         ; .data:0054060C↑o
-dword_562EBC    dd ?                    ; DATA XREF: sub_404AF0+84↑w
-                                        ; sub_405920↑r ...
-dword_562EC0    dd ?                    ; DATA XREF: sub_405630+25D↑w
-                                        ; sub_405630+29F↑r ...
-dword_562EC4    dd ?                    ; DATA XREF: sub_405920+58↑r
-                                        ; sub_405A20+B6↑r ...
-dword_562EC8    dd ?                    ; DATA XREF: sub_405630:loc_405869↑r
-                                        ; sub_405920+2D↑w ...
-dword_562ECC    dd ?                    ; DATA XREF: sub_405410:loc_4054D2↑r
-                                        ; sub_405410:loc_405536↑r ...
-dword_562ED0    dd ?                    ; DATA XREF: sub_405DA0:loc_405DD0↑r
+dword_562EBC    dd ?                    ; DATA XREF: QGArena_Button+84↑w
+                                        ; QGArenaBet_Init↑r ...
+dword_562EC0    dd ?                    ; DATA XREF: QGArenaBet_Add+25D↑w
+                                        ; QGArenaBet_Add+29F↑r ...
+dword_562EC4    dd ?                    ; DATA XREF: QGArenaBet_Init+58↑r
+                                        ; QGArenaBet_Draw+B6↑r ...
+dword_562EC8    dd ?                    ; DATA XREF: QGArenaBet_Add:loc_405869↑r
+                                        ; QGArenaBet_Init+2D↑w ...
+dword_562ECC    dd ?                    ; DATA XREF: QGArenaBet_Typing:loc_4054D2↑r
+                                        ; QGArenaBet_Typing:loc_405536↑r ...
+dword_562ED0    dd ?                    ; DATA XREF: QGArenaBet_Button:loc_405DD0↑r
                                         ; .data:005412D8↑o
-dword_562ED4    dd ?                    ; DATA XREF: sub_4048A0+D7↑r
+dword_562ED4    dd ?                    ; DATA XREF: QGArena_DrawAfter+D7↑r
                                         ; .data:005400A8↑o
-dword_562ED8    dd ?                    ; DATA XREF: sub_405A20:loc_405B3C↑r
-                                        ; sub_405A20+143↑r ...
-dword_562EDC    dd ?                    ; DATA XREF: sub_405A20+15A↑r
-                                        ; sub_405A20+182↑r ...
-dword_562EE0    dd ?                    ; DATA XREF: sub_405630+250↑w
-                                        ; sub_405920+32↑w ...
-dword_562EE4    dd ?                    ; DATA XREF: sub_405630+138↑r
-                                        ; sub_405630+167↑r ...
-dword_562EE8    dd ?                    ; DATA XREF: sub_405630+79↑r
-                                        ; sub_405630:loc_4056E5↑r ...
+dword_562ED8    dd ?                    ; DATA XREF: QGArenaBet_Draw:loc_405B3C↑r
+                                        ; QGArenaBet_Draw+143↑r ...
+dword_562EDC    dd ?                    ; DATA XREF: QGArenaBet_Draw+15A↑r
+                                        ; QGArenaBet_Draw+182↑r ...
+dword_562EE0    dd ?                    ; DATA XREF: QGArenaBet_Add+250↑w
+                                        ; QGArenaBet_Init+32↑w ...
+dword_562EE4    dd ?                    ; DATA XREF: QGArenaBet_Add+138↑r
+                                        ; QGArenaBet_Add+167↑r ...
+dword_562EE8    dd ?                    ; DATA XREF: QGArenaBet_Add+79↑r
+                                        ; QGArenaBet_Add:loc_4056E5↑r ...
                 align 10h
-dword_562EF0    dd ?                    ; DATA XREF: sub_403650+44↑w
-                                        ; sub_403EC0+D2↑w ...
-byte_562EF4     db ?                    ; DATA XREF: sub_403650+54↑w
-                                        ; sub_403EC0+3A9↑w ...
+dword_562EF0    dd ?                    ; DATA XREF: QGArena_Settle+44↑w
+                                        ; QGArena_DrawWeek+D2↑w ...
+byte_562EF4     db ?                    ; DATA XREF: QGArena_Settle+54↑w
+                                        ; QGArena_DrawWeek+3A9↑w ...
                 align 4
-dword_562EF8    dd 4 dup(?)             ; DATA XREF: sub_405DA0+215↑o
-                                        ; sub_405DA0+22D↑o
-dword_562F08    dd ?                    ; DATA XREF: sub_404AF0:loc_404B83↑r
+dword_562EF8    dd 4 dup(?)             ; DATA XREF: QGArenaBet_Button+215↑o
+                                        ; QGArenaBet_Button+22D↑o
+dword_562F08    dd ?                    ; DATA XREF: QGArena_Button:loc_404B83↑r
                                         ; .data:00541078↑o
-dword_562F0C    dd ?                    ; DATA XREF: sub_405DA0:loc_406164↑r
+dword_562F0C    dd ?                    ; DATA XREF: QGArenaBet_Button:loc_406164↑r
                                         ; .data:005418F4↑o
-dword_562F10    dd ?                    ; DATA XREF: sub_4030F0+46↑r
-                                        ; sub_403280+76↑r ...
-dword_562F14    dd ?                    ; DATA XREF: sub_405DA0:loc_405E75↑r
+dword_562F10    dd ?                    ; DATA XREF: QGArena_LayoutWeek+46↑r
+                                        ; QGArena_LayoutContest+76↑r ...
+dword_562F14    dd ?                    ; DATA XREF: QGArenaBet_Button:loc_405E75↑r
                                         ; .data:005415B8↑o
-dword_562F18    dd ?                    ; DATA XREF: sub_405DA0+222↑r
+dword_562F18    dd ?                    ; DATA XREF: QGArenaBet_Button+222↑r
                                         ; .data:0054155C↑o
 dword_562F1C    dd ?                    ; DATA XREF: .data:00541614↑o
-dword_562F20    dd ?                    ; DATA XREF: sub_403EC0+79↑r
-                                        ; sub_403EC0+B1↑r ...
-dword_562F24    dd ?                    ; DATA XREF: sub_405920+9F↑r
+dword_562F20    dd ?                    ; DATA XREF: QGArena_DrawWeek+79↑r
+                                        ; QGArena_DrawWeek+B1↑r ...
+dword_562F24    dd ?                    ; DATA XREF: QGArenaBet_Init+9F↑r
                                         ; .data:00541448↑o
-dword_562F28    dd ?                    ; DATA XREF: sub_402A70+9B↑w
-                                        ; sub_402A70+EB↑w ...
+dword_562F28    dd ?                    ; DATA XREF: QGArena_Ctor+9B↑w
+                                        ; QGArena_Ctor+EB↑w ...
                 align 10h
-byte_562F30     db ?                    ; DATA XREF: sub_405C50+E0↑o
-                                        ; sub_405C50+F2↑o ...
-byte_562F31     db 3 dup(?)             ; DATA XREF: sub_405C50+122↑o
+byte_562F30     db ?                    ; DATA XREF: QGArenaBet_OddsString+E0↑o
+                                        ; QGArenaBet_OddsString+F2↑o ...
+byte_562F31     db 3 dup(?)             ; DATA XREF: QGArenaBet_OddsString+122↑o
                 dd 0Fh dup(?)
 dbl_562F70      dq ?                    ; DATA XREF: sub_4062D0+12↑w
-byte_562F78     db ?                    ; DATA XREF: sub_404490+1D↑o
-                                        ; sub_404490+48↑o ...
+byte_562F78     db ?                    ; DATA XREF: QGArena_HeroFirstName+1D↑o
+                                        ; QGArena_HeroFirstName+48↑o ...
                 align 4
                 dd 7 dup(?)
-dword_562F98    dd 10h dup(?)           ; DATA XREF: sub_403EC0+7↑o
-dword_562FD8    dd 4 dup(?)             ; DATA XREF: sub_403EC0+366↑o
-                                        ; sub_403EC0+594↑o ...
-dword_562FE8    dd ?                    ; DATA XREF: sub_402A70+A4↑w
-                                        ; sub_402A70+F1↑w ...
-dword_562FEC    dd ?                    ; DATA XREF: sub_405920+8A↑r
-                                        ; sub_405A20+F1↑r ...
-dword_562FF0    dd ?                    ; DATA XREF: sub_4034A0+6↑r
-                                        ; sub_403EC0:loc_404399↑r ...
+dword_562F98    dd 10h dup(?)           ; DATA XREF: QGArena_DrawWeek+7↑o
+dword_562FD8    dd 4 dup(?)             ; DATA XREF: QGArena_DrawWeek+366↑o
+                                        ; QGArena_DrawWeek+594↑o ...
+dword_562FE8    dd ?                    ; DATA XREF: QGArena_Ctor+A4↑w
+                                        ; QGArena_Ctor+F1↑w ...
+dword_562FEC    dd ?                    ; DATA XREF: QGArenaBet_Init+8A↑r
+                                        ; QGArenaBet_Draw+F1↑r ...
+dword_562FF0    dd ?                    ; DATA XREF: QGArena_Refresh+6↑r
+                                        ; QGArena_DrawWeek:loc_404399↑r ...
 dword_562FF4    dd ?                    ; DATA XREF: .data:00540218↑o
-dword_562FF8    dd ?                    ; DATA XREF: sub_402A70+8E↑w
-                                        ; sub_402A70+E1↑w ...
-dword_562FFC    dd ?                    ; DATA XREF: sub_405920+13↑w
-                                        ; sub_405A20+19E↑r ...
-dword_563000    dd ?                    ; DATA XREF: sub_4034A0:loc_4035FF↑r
-                                        ; sub_403650+3E↑w ...
-byte_563004     db ?                    ; DATA XREF: sub_4034A0+183↑r
-                                        ; sub_403650+4E↑w ...
+dword_562FF8    dd ?                    ; DATA XREF: QGArena_Ctor+8E↑w
+                                        ; QGArena_Ctor+E1↑w ...
+dword_562FFC    dd ?                    ; DATA XREF: QGArenaBet_Init+13↑w
+                                        ; QGArenaBet_Draw+19E↑r ...
+dword_563000    dd ?                    ; DATA XREF: QGArena_Refresh:loc_4035FF↑r
+                                        ; QGArena_Settle+3E↑w ...
+byte_563004     db ?                    ; DATA XREF: QGArena_Refresh+183↑r
+                                        ; QGArena_Settle+4E↑w ...
                 align 4
-dword_563008    dd ?                    ; DATA XREF: sub_4030F0+1↑r
-                                        ; sub_403280+3↑r ...
+dword_563008    dd ?                    ; DATA XREF: QGArena_LayoutWeek+1↑r
+                                        ; QGArena_LayoutContest+3↑r ...
                 align 10h
 dword_563010    dd ?                    ; DATA XREF: __cfltcvt_init↑w
 dword_563014    dd ?                    ; DATA XREF: __cfltcvt_init+A↑w
@@ -460182,43 +460217,43 @@ dword_563018    dd ?                    ; DATA XREF: __cfltcvt_init+14↑w
 dword_56301C    dd ?                    ; DATA XREF: __cfltcvt_init+1E↑w
 dword_563020    dd ?                    ; DATA XREF: __cfltcvt_init+28↑w
 dword_563024    dd ?                    ; DATA XREF: __cfltcvt_init+32↑w
-dword_563028    dd ?                    ; DATA XREF: sub_405A20+1B2↑w
-                                        ; sub_405A20+1D9↑w ...
-dword_56302C    dd ?                    ; DATA XREF: sub_4030F0+B5↑r
-                                        ; sub_403280+3B↑r ...
-dword_563030    dd ?                    ; DATA XREF: sub_405230+70↑r
-                                        ; sub_405DA0:loc_40617F↑r ...
-dword_563034    dd ?                    ; DATA XREF: sub_405230+E↑r
-                                        ; sub_405410+C↑r ...
+dword_563028    dd ?                    ; DATA XREF: QGArenaBet_Draw+1B2↑w
+                                        ; QGArenaBet_Draw+1D9↑w ...
+dword_56302C    dd ?                    ; DATA XREF: QGArena_LayoutWeek+B5↑r
+                                        ; QGArena_LayoutContest+3B↑r ...
+dword_563030    dd ?                    ; DATA XREF: QGArenaBet_Key+70↑r
+                                        ; QGArenaBet_Button:loc_40617F↑r ...
+dword_563034    dd ?                    ; DATA XREF: QGArenaBet_Key+E↑r
+                                        ; QGArenaBet_Typing+C↑r ...
 dword_563038    dd ?                    ; DATA XREF: sub_402EF0+1D↑r
                                         ; sub_402EF0+7F↑r ...
                 align 10h
-dword_563040    dd 4 dup(?)             ; DATA XREF: sub_405630+26↑o
-                                        ; sub_405630+56↑o ...
-dword_563050    dd ?                    ; DATA XREF: sub_402A70+6B↑r
-                                        ; sub_402A70+129↑r ...
-dword_563054    dd ?                    ; DATA XREF: sub_403EC0+224↑r
-                                        ; sub_403EC0+55C↑r ...
-dword_563058    dd ?                    ; DATA XREF: sub_403EC0+2D5↑r
-                                        ; sub_403EC0+2FD↑r ...
-dword_56305C    dd ?                    ; DATA XREF: sub_4034A0+130↑r
-                                        ; sub_4034A0:loc_40362C↑r ...
-dword_563060    dd ?                    ; DATA XREF: sub_4034A0+11B↑r
-                                        ; sub_404AF0+D7↑r ...
-dword_563064    dd ?                    ; DATA XREF: sub_405630+1F0↑r
-                                        ; sub_405630:loc_405859↑r ...
-dword_563068    dd ?                    ; DATA XREF: sub_402A70+2E1↑w
+dword_563040    dd 4 dup(?)             ; DATA XREF: QGArenaBet_Add+26↑o
+                                        ; QGArenaBet_Add+56↑o ...
+dword_563050    dd ?                    ; DATA XREF: QGArena_Ctor+6B↑r
+                                        ; QGArena_Ctor+129↑r ...
+dword_563054    dd ?                    ; DATA XREF: QGArena_DrawWeek+224↑r
+                                        ; QGArena_DrawWeek+55C↑r ...
+dword_563058    dd ?                    ; DATA XREF: QGArena_DrawWeek+2D5↑r
+                                        ; QGArena_DrawWeek+2FD↑r ...
+dword_56305C    dd ?                    ; DATA XREF: QGArena_Refresh+130↑r
+                                        ; QGArena_Refresh:loc_40362C↑r ...
+dword_563060    dd ?                    ; DATA XREF: QGArena_Refresh+11B↑r
+                                        ; QGArena_Button+D7↑r ...
+dword_563064    dd ?                    ; DATA XREF: QGArenaBet_Add+1F0↑r
+                                        ; QGArenaBet_Add:loc_405859↑r ...
+dword_563068    dd ?                    ; DATA XREF: QGArena_Ctor+2E1↑w
                                         ; sub_402E30+2A↑r ...
-dword_56306C    dd ?                    ; DATA XREF: sub_402A70+1B7↑r
-                                        ; sub_402A70+285↑w
-dbl_563070      dq ?                    ; DATA XREF: sub_402A70+1C6↑r
-                                        ; sub_402A70+296↑w ...
-byte_563078     db ?                    ; DATA XREF: sub_4034A0+B8↑o
-                                        ; sub_4034A0+127↑r ...
+dword_56306C    dd ?                    ; DATA XREF: QGArena_Ctor+1B7↑r
+                                        ; QGArena_Ctor+285↑w
+dbl_563070      dq ?                    ; DATA XREF: QGArena_Ctor+1C6↑r
+                                        ; QGArena_Ctor+296↑w ...
+byte_563078     db ?                    ; DATA XREF: QGArena_Refresh+B8↑o
+                                        ; QGArena_Refresh+127↑r ...
                 align 4
                 dd 1Fh dup(?)
-dword_5630F8    dd ?                    ; DATA XREF: sub_403EC0+33B↑o
-                                        ; sub_403EC0:loc_4042F7↑o ...
+dword_5630F8    dd ?                    ; DATA XREF: QGArena_DrawWeek+33B↑o
+                                        ; QGArena_DrawWeek:loc_4042F7↑o ...
                 align 10h
 dword_563100    dd ?                    ; DATA XREF: __cfltcvt_init_0↑w
                                         ; sub_406650+9↑o ...
@@ -461612,7 +461647,7 @@ dword_56703C    dd ?                    ; DATA XREF: sub_46FF20+337↑w
 dword_567040    dd ?                    ; DATA XREF: sub_46FF20+341↑w
 dword_567044    dd ?                    ; DATA XREF: sub_46FF20+34B↑w
 g_heap_QGPage   dd 8 dup(?)             ; DATA XREF: BankPage_Open+23↑o
-                                        ; sub_4050D0+5B↑o ...
+                                        ; QGGame_OpenArena+5B↑o ...
                                         ; Class heap
 g_heap_QGElement dd 8 dup(?)            ; DATA XREF: sub_407070+93↑o
                                         ; sub_407070+11F↑o ...
@@ -461877,7 +461912,7 @@ dword_568080    dd ?                    ; DATA XREF: QGGame_v008_Impl+63↑w
 dword_568084    dd ?                    ; DATA XREF: QGGame_v008_Impl+6D↑w
                                         ; QGGame_v008_Impl+227↑r
 g_game          dd ?                    ; DATA XREF: BankPage_Open+18↑r
-                                        ; sub_4050D0+16↑r ...
+                                        ; QGGame_OpenArena+16↑r ...
                                         ; The engine interface object handed to every room DLL's Constructor(). Class QGGame, created in QGApp_Run (0x6A8 bytes, ctor QGGame_ctor)
                 align 10h
 g_theHeap       dd ?                    ; DATA XREF: TheHeap_Init+A↑o
@@ -462068,8 +462103,8 @@ byte_568F58     db ?                    ; DATA XREF: QGHeroChar_NextDeed+1D↑w
                                         ; QGHeroChar_NextDeed:loc_4C365E↑r ...
                 align 4
 dword_568F5C    dd ?                    ; DATA XREF: QGHeroChar_ComputeAttack+8B↑w
-g_fontMgr       dd ?                    ; DATA XREF: sub_406830+61↑r
-                                        ; sub_406830+6E↑r ...
+g_fontMgr       dd ?                    ; DATA XREF: QGArena_SetTooltip+61↑r
+                                        ; QGArena_SetTooltip+6E↑r ...
                                         ; (?) 0x458 byte font/text-metrics object built by sub_4CCC80, QGGame+0x68; QGTalkMgr_ShowText sizes caption boxes with sub_4CCEE0/4CCDC0/4CCE90
                 align 8
 g_heap_QGTimer  dd 7 dup(?)             ; DATA XREF: QGSpell_Execute+281↑o

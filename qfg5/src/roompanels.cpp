@@ -458,8 +458,50 @@ void RoomEngine::closePanel() {
 		call(done, 0, 2, 0, 0);
 }
 
+void RoomEngine::openBox(const std::string &text, const std::string &first, const std::string &second, const std::string &third,
+                         BoxAnswer answer) {
+	const Box box = {text, {first, second, third}, answer, 0, 0, 0};
+	_boxes.push_back(box);
+}
+
+const RoomPanel *RoomEngine::boxedPanel() const {
+	static const int kButtonX[3] = {376, 276, 176};
+	_boxed = _panelKind ? _panel : RoomPanel();
+	if (!_panelKind)
+		_boxed.background = 0;
+	const Box &box = _boxes.front();
+	_boxed.box = box.text.empty() ? std::string(" ") : box.text;
+	_boxed.boxButtons.clear();
+	for (int i = 0; i < 3; i++)
+		if (!box.buttons[i].empty())
+			_boxed.boxButtons.push_back({i + 1, box.buttons[i], kButtonX[i], 274, RoomPanel::kSmall});
+	return &_boxed;
+}
+
+/* The first button of a box is 1, and so on; 0 is Escape. */
+void RoomEngine::boxButton(int id) {
+	const Box box = _boxes.front();
+	_boxes.pop_front();
+	if (box.answer == kBoxChallenge && id == 2)
+		arenaChallenge();
+	if (box.fn && isCode(box.fn)) {
+		write32(box.page + 0x4C0, (uint32_t)id);
+		Later l = later(0);
+		l.fn = box.fn;
+		l.a = box.page + 0x40;
+		l.b = box.arg;
+		_later.push_back(l);
+	}
+}
+
 void RoomEngine::panelButton(int id) {
-	if (_panelKind == kBankPanel)
+	if (!_boxes.empty())
+		boxButton(id);
+	else if (_panelKind == kArenaPanel)
+		arenaButton(id);
+	else if (_panelKind == kBetPanel)
+		betButton(id);
+	else if (_panelKind == kBankPanel)
 		bankButton(id);
 	else if (_panelKind == kNewsPanel || _panelKind == kBulletinPanel)
 		boardButton(id);
@@ -484,6 +526,20 @@ void RoomEngine::panelButton(int id) {
 }
 
 void RoomEngine::panelKey(int key) {
+	if (!_boxes.empty()) {
+		if (key == 27 || (key == 13 && !_boxes.front().buttons[0].empty()))
+			boxButton(key == 13 ? 1 : 0);
+		return;
+	}
+	if (_panelKind == kBetPanel) {
+		betKey(key);
+		return;
+	}
+	if (_panelKind == kArenaPanel) {
+		if (key == 27 || key == 13)
+			arenaButton(9);   // Exit
+		return;
+	}
 	if (_panelKind == kHelpPanel) {
 		helpKey(key);
 		return;

@@ -206,6 +206,7 @@ private:
 	void text(int font, int x, int y, const std::string &s, const uint8_t color[3], int align);
 	void shade(int x, int y, int w, int h, int by);
 	void addButton(int id, uint32_t graphic, int x, int y, const std::string &label);
+	static uint32_t buttonArt(RoomPanel::Look look);
 	void layout();
 	void listSaves(const std::string &dir);
 	void showImport();

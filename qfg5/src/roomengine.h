@@ -21,6 +21,7 @@
 #include "options.h"
 #include "roompanel.h"
 #include "roomvm.h"
+#include <deque>
 #include <map>
 #include <set>
 #include <memory>
@@ -332,6 +333,8 @@ public:
 	}
 	/// The page the room has open, null when it has none.
 	const RoomPanel *panel() const {
+		if (!_boxes.empty())
+			return boxedPanel();
 		return _panelKind ? &_panel : 0;
 	}
 	/// A button of the page was pressed, or a key typed at it (a digit, 8 to rub one out, 13 to confirm, 27 to leave).
@@ -410,7 +413,7 @@ private:
 	};
 	void checkTriggers();
 	/* the pages (roompanels.cpp) */
-	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel, kSignPanel, kAcademyPanel };
+	enum PanelKind { kNoPanel, kBankPanel, kNewsPanel, kBulletinPanel, kPosterPanel, kQuizPanel, kKeypadPanel, kContestPanel, kDeedsPanel, kHelpPanel, kWhirlPanel, kSignPanel, kAcademyPanel, kArenaPanel, kBetPanel };
 	/* the entrance quiz of the Academy of Science (roompanels.cpp) */
 	enum AcademyView { kAcademyWelcome, kAcademyAsking, kAcademyReply, kAcademyVerdict };
 	AcademyView _academyView = kAcademyWelcome;
@@ -467,6 +470,47 @@ private:
 	std::string contestLine(int cond) const;
 	void openNews();
 	void openBulletin();
+	/* message boxes: the rooms' own (QGGame +0x150) and those of the engine's pages */
+	enum BoxAnswer { kBoxNothing, kBoxChallenge };
+	struct Box {
+		std::string text, buttons[3];    ///< from the right
+		BoxAnswer answer;
+		uint32_t page, fn, arg;          ///< a room's: its function is told which button through the page
+	};
+	std::deque<Box> _boxes;
+	mutable RoomPanel _boxed;            ///< the page with the first box over it
+	void openBox(const std::string &text, const std::string &first, const std::string &second = std::string(),
+	             const std::string &third = std::string(), BoxAnswer answer = kBoxNothing);
+	uint32_t openRoomBox(const uint32_t *a);
+	const RoomPanel *boxedPanel() const;
+	void boxButton(int id);
+	/* the tote board of the arena (roomarena.cpp) */
+	void openArena();
+	std::string arenaSettle();
+	bool arenaVictory() const;
+	void showArena();
+	void arenaButton(int id);
+	void arenaChallenge();
+	bool arenaPay(int cost);
+	void openBet(int row);
+	void showBet();
+	void betAdd(int delta);
+	void betButton(int id);
+	void betKey(int key);
+	std::string arenaLine(int noun, int cond) const;
+	std::string arenaName(int noun) const;
+	std::string arenaHero() const;
+	int arenaChallenger(int match) const;
+	std::string arenaNumber(int n) const;
+	std::string arenaOdds(int row, bool onA) const;
+	int arenaWord(int table, int match) const;
+	void setArenaWord(int table, int match, int value);
+	void arenaKnown(int match);
+	int _arenaDay = 0, _arenaWeek = 0, _arenaStart = 0, _arenaToday = 0;
+	uint32_t _arenaStandIns = 0;        ///< a bit for each match Gort fights in Kokeeno's place
+	double _arenaTime = 0;
+	bool _arenaForfeit[5] = {}, _arenaNoShow = false;
+	int _betRow = 0, _betPrevious = 0, _betAdded = 0, _betSide = 0;
 	/* the Science Academy (roompanels.cpp) */
 	void openPoster(int which);
 	void openQuiz();

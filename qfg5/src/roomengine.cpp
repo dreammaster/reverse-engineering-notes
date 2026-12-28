@@ -527,6 +527,7 @@ void RoomEngine::leaveRoom() {
 	_timers.clear();
 	_triggers.clear();
 	_panelKind = kNoPanel;
+	_boxes.clear();
 	for (size_t i = 0; i < _dead.size(); i++)
 		engineFree(_dead[i].atoms);
 	_dead.clear();
@@ -1700,6 +1701,20 @@ uint32_t RoomEngine::ignore(VmClassId cls, int slot, uint32_t result) {
 	return result;
 }
 
+/* A room's own box (sub_481C40): the buttons' words are lines of its tree, and the page it gets back says which was pressed (+0x4C0). */
+uint32_t RoomEngine::openRoomBox(const uint32_t *a) {
+	const uint32_t page = makeActorLike(kVmPage, 0x500);
+	write32(page + kObjSecondary, vtable(kVmNodeSub));
+	write32(page + 0x40, vtable(kVmNodeSub));
+	_pageTrees[page] = 0;
+	Box box = {a[0] ? readString(a[0]) : std::string(), {}, kBoxNothing, page, a[4], a[5]};
+	for (int i = 0; i < 3; i++)
+		if (a[1 + i])
+			box.buttons[i] = readString(a[1 + i]);
+	_boxes.push_back(box);
+	return page;
+}
+
 uint32_t RoomEngine::random(uint32_t n) {
 	_rng[0] = _rng[0] * 0x16DA7C95u + 1;
 	_rng[1] = 1 - _rng[1] * 0x7058C113u;
@@ -2272,12 +2287,16 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		speak(a[0], (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), l);
 		return 0;
 	}
-	case 0x138:  // NewQGPage(tree, ...)
-	case 0x150: {
+	case 0x150:  // NewQGPage(text, button, button, button, function, argument): a message box
+		return openRoomBox(a);
+	case 0x254:  // the tote board of the arena (roomarena.cpp)
+		openArena();
+		return 0;
+	case 0x138: { // NewQGPage(tree, ...)
 		const uint32_t o = makeActorLike(kVmPage, 0x400);
 		write32(o + kObjSecondary, vtable(kVmNodeSub));
 		write32(o + 0x40, vtable(kVmNodeSub));
-		_pageTrees[o] = offset == 0x138 ? treeNumber(a[0]) : 0;
+		_pageTrees[o] = treeNumber(a[0]);
 		return o;
 	}
 	case 0x13C: { // RunDialogPage(page, noun, verb, cond)

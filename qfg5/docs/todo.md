@@ -2,10 +2,6 @@
 
 What is known to be missing from the port. The documents named hold the details.
 
-## Pages of the engine's own (docs/panels.md)
-
-* The page of trees 199 and 257 (+0x254, rooms 250 and 720).
-
 ## Fights (docs/combat.md)
 
 * The spells made of particles (Frost Bite, Dragon Fire and the monsters'): the summoned dragon that breathes Dragon Fire is not drawn, the
