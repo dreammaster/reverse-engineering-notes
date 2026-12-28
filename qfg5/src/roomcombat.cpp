@@ -121,6 +121,8 @@ const StreamKind *streamKind(int spell) {
 const double kEmberSpeed = 0.03, kEmberReach = 10.0, kEmberClosing = -0.05, kSummonedBack = 20.0, kEmberHeight = 5.0;
 const uint32_t kEmberLifeMs = 1000, kEmberLifeSpread = 0x1FF;
 const uint32_t kStreamStepMs = 33;     // ASSUMPTION: the original sends one burning particle a frame; the port takes 30 frames a second
+/* The dragon Dragon Fire calls up (QGDragonFire_Tick): model 694, a frame every 8 ms, held at frame 50 while it breathes. */
+const uint32_t kSummonedModel = 694, kSummonedFrameMs = 8, kSummonedBreathing = 50;
 
 double along(const double a[3], const double b[3]) {
 	return hypot(b[0] - a[0], b[1] - a[1]);
@@ -976,7 +978,19 @@ void RoomEngine::updateStreams() {
 				}
 			}
 		}
-		if (heroDead() || (b.embers.empty() && (!cast || _clock >= b.endMs))) {
+		bool leaving = false;
+		if (kind.aim == kFromAfar && cast && !heroDead()) {   // the dragon rises, breathes and sinks again
+			const uint32_t frames = _world->animFrames ? _world->animFrames(kSummonedModel * 100) : 0;
+			const uint32_t last = frames > kSummonedBreathing ? kSummonedBreathing + (_clock - std::min(_clock, b.endMs)) / kSummonedFrameMs : 0;
+			leaving = _clock >= b.endMs && last < frames;
+			if (_clock < b.endMs || leaving) {
+				const uint32_t since = _clock - (b.fromMs - kind.delayMs);
+				GameFlyer d = {kSummonedModel, {b.from[0], b.from[1], pos[2]}, atan2(b.way[1], b.way[0]), 0, 0, 12.0};
+				d.frame = _clock < b.endMs ? std::min(since / kSummonedFrameMs, kSummonedBreathing) : last;
+				_world->flyers.push_back(d);
+			}
+		}
+		if (heroDead() || (b.embers.empty() && !leaving && (!cast || _clock >= b.endMs))) {
 			for (const auto &hurt : b.burnt) {
 				const Foe *o = foeOf(hurt.first);
 				if (!hurt.first && f)
@@ -1063,6 +1077,8 @@ void RoomEngine::updateThrown() {
 			f.pos[k] = t.from[k] + (t.to[k] - t.from[k]) * part;
 		f.yaw = facing(t.from, t.to);
 		f.tumble = spins(t.item) ? (_clock - t.startMs) * kThrowSpin : 0;
+		f.frame = ~0u;
+		f.unitsPerFoot = 12;
 		_world->flyers.push_back(f);
 		i++;
 	}

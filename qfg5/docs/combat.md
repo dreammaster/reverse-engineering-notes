@@ -295,6 +295,10 @@ damage. `Particles_Update` adds each such particle's damage for every millisecon
 | 18D47 (the dragon's breath), 18D4C, 18D4D | at once | the spell's time | the same | a box, 3e-5 |
 | 18D4E | at once | the spell's time | the caster, at the target | a cone, up to 0.255 |
 
+The dragon Dragon Fire calls up (`QGDragonFire_Tick`, 0x446F70) is model 694, the head and neck of one: it rises through its frames at one
+every 8 ms, holds frame 50 while it breathes and then plays the rest of them as it goes. The original also ramps a value over it as it comes and
+goes (+0x30, handed to the model's +0x40), which the port leaves out.
+
 Particles fly 30 ft a second and live 1 to 1.5 s; one burns within 10 ft. The port does this in `startStream` / `updateStreams` (table `kStreams`).
 Its choices: one burning particle every 33 ms (the original sends one a frame, so what it does depends on the frame rate (?)); only the ground
 plane counts; particles start at the caster's radius rather than at a part of its model; the summoned dragon is never behind its caster; the hero

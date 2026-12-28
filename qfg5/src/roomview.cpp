@@ -104,7 +104,8 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 		const MdlModel *m = cache.model(f.objId);
 		const AnmAnim *an = cache.anim(f.objId * 100);
 		if (m && an && an->numFrames)
-			renderer.drawModel(*m, *an, an->numFrames - 1, f.pos, f.yaw, 12.0, m->parts.size() == 1 ? 0 : -1, f.tumble);   // one part turns about its middle
+			renderer.drawModel(*m, *an, f.frame < an->numFrames ? f.frame : an->numFrames - 1, f.pos, f.yaw, f.unitsPerFoot,
+			                   m->parts.size() == 1 && f.tumble ? 0 : -1, f.tumble);   // one part turns about its middle
 	}
 }
 

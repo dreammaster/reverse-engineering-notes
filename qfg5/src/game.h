@@ -109,11 +109,13 @@ struct GameFragment {
 	}
 };
 
-/* A thrown or shot thing in the air (the class at 0x50EF78): the model of the item. */
+/* A model that is not a character: a thrown or shot thing in the air (the class at 0x50EF78), or the dragon a spell calls up. */
 struct GameFlyer {
 	uint32_t objId;
 	double pos[3];
 	double yaw, tumble;   /* heading and how far it has turned over (radians) */
+	uint32_t frame;       /* of animation objId * 100; past the end, the last */
+	double unitsPerFoot;
 };
 
 /* One particle of the 2-D/3-D effects system (g_sys_5687A0, 0x400 slots of 0x108 bytes, built by sub_49FCF0): type 0 = a single z-tested pixel, type 2 = a round blob of radius `size` feet.
