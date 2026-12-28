@@ -1,6 +1,6 @@
 # What is still generated code in the Wasteland 1 engine
 
-Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (507 of 817 functions of
+Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (513 of 817 functions of
 WL.EXE are hand written; see `wl-port-status.md`). The native code still reaches the recompiled original through
 `legacy::call(m, 0x....)` (code offset = IDA address - 0x10000) for the routines below. Everything not listed here is either reached
 only from those routines or is not used at run time of a normal game.
@@ -23,7 +23,8 @@ only from those routines or is not used at run time of a normal game.
 * `1C590`: the last message before the program ends after game over.
 * The DOS file calls (`11384`-`118C3`): open, seek, read, write and the disk prompts. What is read and written, the
   checksums, the encryption, saving and loading are in `files.cpp`.
-* Picture and tile loading and decompression (`184E8`, `186B6`, `118D2`-`11CA4`) and the graphics routines.
+* The buffered reads of the picture loader (`118D2`, `119A8`); the loading and Huffman decoding are in `pictures.cpp`.
+* The graphics routines.
 
 ## Stack resets (done)
 

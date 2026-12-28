@@ -6,6 +6,7 @@
 #include "wasteland1/menu.h"
 #include "wasteland1/roster.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/files.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/movement.h"
@@ -113,7 +114,7 @@ void checkEnteredTime(Machine &m) {   // 1CB30: after 4 minutes of game time on 
 	const uint32_t now = uint32_t(s2(2)) | (uint32_t(s2(3)) << 8) | (uint32_t(s2(4)) << 16);
 	const uint32_t then = uint32_t(m.d8(uint16_t(g::saved + 0xFA))) | (uint32_t(m.d8(uint16_t(g::saved + 0xFB))) << 8) | (uint32_t(m.d8(uint16_t(g::saved + 0xFC))) << 16);
 	if (((now - then) & 0xFFFFFF) < 0xF0) return;
-	call(m, 0x83B1);
+	saveLocation(m);
 	call(m, 0x2C80, 0x84);   // showView
 }
 
@@ -459,7 +460,7 @@ void leaveRoster(Machine &m) {   // 1A32C: closes an empty group (the following 
 	}
 	D(0x46FB) = D(0xCE4A);
 	D(0x46FA) = D(0xCE49);
-	call(m, 0x8801);   // rosterInit
+	saveGame(m);
 	D(0x46E1) = 0;
 	throw RestartExploration{};
 }
@@ -480,15 +481,15 @@ void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the save
 	m.d8(0x46FB) = 0;
 	m.d8(0x4715) = 0;
 	m.d8(0x46C5) = 0xFF;
-	call(m, 0x85E6);
-	call(m, 0x8744);
+	loadItemDetails(m);
+	loadSavegame(m);
 	m.d8(0x46E0) = 0xFF;
 	beginExploration(m, sp);
 }
 
 
 void rosterView(Machine &m) {   // 1A2C0: the roster screen of the Ranger Center (CREATE, DELETE, PLAY); runs until a button leaves it
-	call(m, 0x8801);   // rosterInit
+	saveGame(m);
 	const uint16_t record = m.d16(g::locationDetailsPtr);
 	for (uint16_t i = 0; i != 13; ++i) m.d8(uint16_t(0x7201 + i)) = m.d8(uint16_t(record + 3 + i));
 	rosterButtons(m);

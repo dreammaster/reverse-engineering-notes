@@ -2,6 +2,7 @@
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/files.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/listmenu.h"
@@ -116,7 +117,7 @@ bool generalStore(Machine &m) {   // 1BE50: the shop where the party buys, sells
 		writeEncodedText(m, id);
 	};
 	D(locationSection) = rec(m, 6);
-	call(m, 0x85E6);   // loadItemDetails
+	loadItemDetails(m);   // loadItemDetails
 	const uint8_t keepPicture = D(0x46FA), keepRoster = D(g::rosterLocOn);
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(7 + i));
 	drawRosterLocation(m, 1 | 0x80);
@@ -172,7 +173,7 @@ total:   // 1BF29
 		}
 	}
 leave:   // 1BEF8
-	if (D(changed)) call(m, 0xA2B1);
+	if (D(changed)) { saveGame(m); saveLocation(m); }
 	D(g::rosterLocOn) = keepRoster;
 	D(0x46FA) = keepPicture;
 	return true;

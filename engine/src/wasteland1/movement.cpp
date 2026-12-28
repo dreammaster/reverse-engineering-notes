@@ -4,7 +4,9 @@
 #include "wasteland1/globals.h"
 #include "wasteland1/interact.h"
 #include "wasteland1/helpers.h"
+#include "wasteland1/files.h"
 #include "wasteland1/legacy.h"
+#include "wasteland1/pictures.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
 #include "wasteland1/rules.h"
@@ -272,9 +274,9 @@ void loadLocationMap(Machine &m) {   // 18350: makes the map of saved2.field7 th
 	const uint8_t id = D(0x4655);
 	if (id == D(0x46E0)) return;
 	X86Regs x;
-	legacy::call(m, 0x83B1, x);
+	saveLocation(m);
 	D(0x46E0) = D(0x4655);
-	legacy::call(m, 0x841F, x);
+	loadLocation(m);
 	D(0x46A3) = 19;
 	const uint16_t loc = m.d16(0x46B0);
 	D(0x46A4) = D(uint16_t(loc + 44));
@@ -287,9 +289,10 @@ void loadLocationMap(Machine &m) {   // 18350: makes the map of saved2.field7 th
 	if (shared != D(0xBF13)) {
 		D(0xBF13) = shared;
 		D(0x4655) = shared;
-		legacy::call(m, 0x86B6, x);
+		loadTiles(m);
 		D(0x4655) = D(0x46E0);
 	}
+	x.bl = 8;   // 10003 draws the tiles only when bl is not 0; the file routines before it always left it so
 	legacy::call(m, 0x0003, x);   // j_processTitlePic
 }
 

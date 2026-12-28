@@ -10,7 +10,7 @@ effort. Keep this current across sessions.
 | 1 | Fountain of Dreams (FoD) analysis | Functions named; data formats decoded |
 | 2 | FoD stand-alone C++ engine | Covers the main game; a few gaps |
 | 3 | Wasteland 1 analysis | Done as needed for the port; IDB mostly unnamed |
-| 4 | Wasteland 1 stand-alone C++ engine | Playable; 507 of 817 functions hand-ported |
+| 4 | Wasteland 1 stand-alone C++ engine | Playable; 513 of 817 functions hand-ported |
 | 5 | Combined engine feasibility review | Done |
 | 6 | ScummVM engine (*Paul, separate thread*) | No conversion of the new engines in the repo yet |
 
@@ -70,7 +70,7 @@ needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
 [wl-remaining.md](wl-remaining.md) (what is still generated).
 
 - [x] Playable front-end (`wlplay`), headless runner and oracle test tools.
-- [x] 507 of 817 functions hand-ported (36,020 of 50,603 code bytes), including
+- [x] 513 of 817 functions hand-ported (36,752 of 50,603 code bytes), including
       the exploration loop, title screen, combat, mouse and headquarters promotions.
 - [x] Stack resets replaced by `RestartExploration`.
 - [x] Video modes: this copy of `WL.EXE` has EGA only (see [wl-engine.md](wl-engine.md#video-modes)).

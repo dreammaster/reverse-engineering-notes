@@ -2,6 +2,7 @@
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/legacy.h"
+#include "wasteland1/pictures.h"
 
 namespace wl {
 namespace {
@@ -184,11 +185,8 @@ void loadLocation(Machine &m) {
 		read(m, 0, uint16_t(m.d16(uint16_t(0xBD22 + m.d8(location) * 2)) - 6));
 		if (decryptLocation(m)) break;
 	}
-	X86Regs x;
-	legacy::call(m, 0x1AE8, x);   // the Huffman coded tile map that follows: read ...
-	x.setCx(0x1000);
-	x.setDx(0x3448);
-	legacy::call(m, 0x1B83, x);   // ... and decode
+	openPackedBlock(m, false);   // the Huffman coded tile map that follows
+	unpack(m, 0x1CE2, 0x3448, 0x1000);
 	close(m);
 	m.d8(0x916A) = m.d8(location);
 	m.d8(location) = m.d8(0x46E0);

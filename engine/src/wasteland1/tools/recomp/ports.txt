@@ -541,3 +541,9 @@ A26C loadTextPosition
 83B1 saveLocation junk=ah,al,bl,bp,cl,dl,es,sf,si
 85E6 loadItemDetails junk=al,pf,zf
 841F loadLocation junk=ah,al,bl,bp,ch,cl,di,dl,es,si
+1AE8 openPackedBlock junk=ah,al,bp,ch,cl,di,es,pf,si,zf
+1B83 unpack junk=ah,al,ch,cl,di,es,pf,si,zf
+1B5C copyStored junk=ah,al,bl,ch,cl,di,dl,es,pf,si,zf
+0144 xorDecodePicture junk=ah,al,pf,si,zf
+84E8 loadPicture junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
+86B6 loadTiles junk=ah,al,bl,bp,cl,di,es,si

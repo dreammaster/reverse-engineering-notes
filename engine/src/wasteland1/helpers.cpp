@@ -7,6 +7,7 @@
 #include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
+#include "wasteland1/pictures.h"
 #include "wasteland1/roster.h"
 #include "wasteland1/text.h"
 #include "wasteland1/ui.h"
@@ -174,9 +175,7 @@ void writeRowMarker(Machine &m) {
 void drawRosterLocation(Machine &m, uint8_t picture) {
 	m.d8(0x46FB) = 0;
 	m.d8(0x46FA) = picture;
-	X86Regs r;
-	r.al = picture;
-	legacy::call(m, 0x84E8, r);   // load the picture
+	loadPicture(m, picture);
 	m.d8(0x46FB) = 1;
 	drawRosterLocationFrame(m);
 }
@@ -200,11 +199,7 @@ void drawRosterLocationFrame(Machine &m) {
 			legacy::call(m, 0x002D, r);   // drawRosterLocationImage
 			m.d8(0x4727) = 1;
 			if (m.d8(0x46FB) == 0) return;
-			r = X86Regs{};
-			r.al = m.d8(0x46FA);
-			legacy::call(m, 0x84E8, r);
-			if (!r.cf) break;
-		} while (true);
+		} while (loadPicture(m, m.d8(0x46FA)));
 		if ((m.d8(0x4708) & m.d8(0x4727)) != 0) break;
 	}
 	X86Regs r;
@@ -213,26 +208,20 @@ void drawRosterLocationFrame(Machine &m) {
 
 void refreshRosterLocation(Machine &m) {
 	if (m.d8(0x46FB) == 0) return;
-	X86Regs r;
-	r.al = m.d8(0x46FA);
-	legacy::call(m, 0x84E8, r);
-	if (r.cf) {
+	if (loadPicture(m, m.d8(0x46FA))) {
 		do {
-			r = X86Regs{};
+			X86Regs r;
 			r.si = m.d16(0x472D);
 			legacy::call(m, 0x002D, r);
 			m.d8(0x4727) = 1;
 			if (m.d8(0x46FB) == 0) return;
-			r = X86Regs{};
-			r.al = m.d8(0x46FA);
-			legacy::call(m, 0x84E8, r);
-		} while (r.cf);
+		} while (loadPicture(m, m.d8(0x46FA)));
 	}
 	if ((m.d8(0x4708) & m.d8(0x4727)) == 0) {
 		drawRosterLocationFrame(m);
 		return;
 	}
-	r = X86Regs{};
+	X86Regs r;
 	legacy::call(m, 0x0033, r);
 }
 bool runPartyCellHandler(Machine &m, uint8_t al) {
