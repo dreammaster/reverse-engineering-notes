@@ -82,3 +82,4 @@
 4A6BA0	Particles_Spray4D	-	slot +0x44
 41D750	QGGame_ThinkMonsters	-	the world update for monsters: runs QGMonster_Decide for those of non-zero kind (+0x2EC) with nothing running, and has the nearest one that has noticed the hero (kind >= 4, group +0x35C 0, no post +0x540, no opponent) start a fight, up to a number at once
 426A80	QGCharacter_ApplyCommand	-	slot +0x18 of the second base, (command, data): sets what a Set_cmd message carries; 0x11 = the monster kind (+0x2EC). Reached from QGNet_HandleMessage (also in a game of one) and from QGCharacter_SetupAppearance
+426370	QGCharacter_StandFast	-	+0x530 = 1 and the figures worked out again: no dodging or holding off between attacks

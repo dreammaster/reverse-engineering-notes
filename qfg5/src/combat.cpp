@@ -313,6 +313,14 @@ Monster makeMonster(int model, int cls, int difficulty, bool dodges, bool thiefH
 	return m;
 }
 
+/* QGMonster_SetupStats with +0x530 set (QGCharacter_StandFast): a swordsman guards more often than not and does nothing else between attacks; the others only wait. */
+void standFast(Monster &m, int cls) {
+	m.blockChance = classData(cls).skilled ? 160 : 0;
+	m.dodgeChance = 0;
+	m.holdChance = 0;
+	m.attackSpec = 0x660004B0;
+}
+
 Blow makeBlow(const Stats &by, int weapon, int strength, int kind) {
 	int bonus, power;
 	weaponData(weapon, &bonus, &power);

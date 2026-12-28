@@ -101,6 +101,8 @@ struct Blow {
 
 /// The monster number of a character model, 0 none.
 int monsterNumber(int model);
+/// A room's order to a monster to stand and fight (sub_426370), by its sequence class.
+void standFast(Monster &monster, int cls);
 /**
  * How a character behaves in a fight (+0x2EC, set in sub_425970 by its model). kFighter trades blows (QGMonster_ThinkFight);
  * the hit-and-run kinds keep their distance and run in to strike.

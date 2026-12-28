@@ -11,6 +11,11 @@ What is known to be missing from the port. The documents named hold the details.
 * The page of rooms 420 and 470 (+0x278).
 * The list of deeds done and to do, with the scores (+0x280, tree 161).
 
+## Searching a creature
+
+* The port has nothing for it. As far as the disassembly goes, `QGCharacter_OnClickEvent`, for verbs 0xD and 0xE on a creature in the right state,
+  calls +0x2C (message 0x1C), which opens a page (`sub_46B910`) filled with items that depend on who is searched. Room 500 calls +0x2C itself.
+
 ## Fights (docs/combat.md)
 
 * The spells made of particles (Frost Bite, Dragon Fire and the monsters'): the summoned dragon that breathes Dragon Fire is not drawn, the

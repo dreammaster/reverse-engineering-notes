@@ -58885,8 +58885,9 @@ QGCharacter_Set_cmd0A endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; +0x530 = 1 and the figures worked out again: no dodging or holding off between attacks
 
-sub_426370      proc near               ; DATA XREF: .rdata:00508B28↓o
+QGCharacter_StandFast proc near         ; DATA XREF: .rdata:00508B28↓o
                                         ; .rdata:00508CC0↓o ...
 
 arg_0           = dword ptr  4
@@ -58896,7 +58897,7 @@ arg_0           = dword ptr  4
                 mov     [ecx+530h], eax
                 call    QGMonster_SetupStats
                 retn    4
-sub_426370      endp
+QGCharacter_StandFast endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -430814,7 +430815,7 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
                 dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
-                dd offset sub_426370
+                dd offset QGCharacter_StandFast
                 dd offset sub_426390
 off_508B30      dd offset loc_42D050    ; DATA XREF: sub_4256E0+21↑o
                                         ; sub_4257A0+21↑o ...
@@ -430922,7 +430923,7 @@ QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                 dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
-                dd offset sub_426370
+                dd offset QGCharacter_StandFast
                 dd offset sub_426390
                 dd offset sub_42E240
 off_508CCC      dd offset sub_423D50    ; DATA XREF: QGCharacter_Construct+49↑o
@@ -431026,7 +431027,7 @@ off_508DE8      dd offset loc_42E920    ; DATA XREF: QGCharacter_Construct+32↑
                 dd offset QGCharacter_ClearRoute
                 dd offset QGCharacter_Set_cmd1A
                 dd offset QGCharacter_Set_cmd0A
-                dd offset sub_426370
+                dd offset QGCharacter_StandFast
                 dd offset sub_426390
 dword_508E58    dd 0Ah                  ; DATA XREF: QGApp_GiveStartingKit+825↑r
                                         ; CharacterPage_OnEvent+42B↑r

@@ -166,6 +166,21 @@ have no post and no one to fight and are of group 0 (+0x35C), the nearest goes f
 inert; from 1 to 3 it starts nothing on its own; at 4 or more it goes for the hero at once, unless it has a post to keep. It does not follow the
 other differences between the kinds a room sets (5, 8, 9, 10).
 
+**What else the rooms set.** The character's other setters work the same way: each sends a message that `QGCharacter_ApplyCommand` takes to a field.
+The port follows these:
+
+| Call | Sets | Rooms |
+|---|---|---|
+| second base +0xEC | the group, +0x35C: the side of the record, changed. Those of group 0 start on the hero | 230, 350, 355, 550, 735, 740 |
+| +0x34 | the pause between attacks, +0x520 (1600 ms for one in room 530) | 530 |
+| +0x68 (`QGCharacter_StandFast`) | no dodging or holding off (+0x528, +0x52C); a swordsman guards 160 times in 256, others never (+0x524); 1200 ms | 460, 530, 735 |
+| second base +0x9C | to an entry point, the back turned to its heading if asked (as +0x0C does) | 550 |
+
+Rooms also call these, which the port does not follow: +0x18 (a figure of the record replaced, room 500), +0x30 (+0x554, a time the idle tick waits,
+rooms 500, 530, 740), +0x38 (+0x558, a distance the monster's deciding reads, rooms 735 and 740), +0x3C (+0x560, a number handed on with its blows),
++0x48 (+0x598 and +0x5A0, room 530), +0x60 (three items for one of the dragon's battle, rooms 735 and 740), +0x70 (a slot of its own, room 530) and
+second base +0xF0 and +0xF4 (+0x2E4 and +0x2E8, bearing on how it moves). What several of them are for has not been worked out.
+
 Not ported: the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
 their circling share (?), as it is thrown.

@@ -598,6 +598,7 @@ private:
 	void showView();
 	bool testsResult(uint32_t afterCall) const;
 	void moveTo(uint32_t target, int entry);
+	void placeAt(uint32_t object, int entry, bool turnedBack);
 
 	/// Speak a line; `done` runs when it is over, or soon if there is nothing to say.
 	void speak(uint32_t treeObject, int noun, int verb, int cond, const Later &done);

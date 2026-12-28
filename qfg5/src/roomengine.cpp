@@ -1956,6 +1956,16 @@ void RoomEngine::patrol() {
 	}
 }
 
+/// QGCharacter_PlaceAt and QGPlayer_PlaceAt: to an entry point, facing as it does or the other way.
+void RoomEngine::placeAt(uint32_t object, int entry, bool turnedBack) {
+	moveTo(object, entry);
+	NavPoint pos;
+	double heading = 0;
+	int region;
+	if (turnedBack && _world->nav().getEntryPoint(entry, &pos, &heading, &region))
+		turnTo(object, heading + 3.14159265358979323846);
+}
+
 /* Characters are turned at once; the original turns them over a few frames. Headings are in radians, as the entry points have them. */
 void RoomEngine::turnTo(uint32_t object, double heading) {
 	RoomPerson *p = personAt(object);
@@ -2002,12 +2012,17 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 		return 0;
 	}
 	if (cls == kVmChar && offset == 0x0C && p) {   // to another entry point, or its back turned to that heading
-		moveTo(self, (int)a[1]);
-		NavPoint pos;
-		double heading = 0;
-		int region;
-		if (a[2] && _world->nav().getEntryPoint((int)a[1], &pos, &heading, &region))
-			turnTo(self, heading + 3.14159265358979323846);
+		placeAt(self, (int)a[1], a[2] != 0);
+		return 0;
+	}
+	if (cls == kVmChar && p && offset == 0x34) {   // how long it waits between its attacks, packed as the times of Time_ApplyJitter are
+		if (Foe *f = foeOf(self))
+			f->monster.attackSpec = a[0];
+		return 0;
+	}
+	if (cls == kVmChar && p && offset == 0x68 && a[0]) {   // it is to fight without guarding or stepping away (QGCharacter_StandFast)
+		if (Foe *f = foeOf(self))
+			combat::standFast(f->monster, npcSeqClass(f->model));
 		return 0;
 	}
 	if (cls == kVmChar && p && (offset == 0x50 || offset == 0x54)) {   // forget its post; keep a post(place)
@@ -2055,9 +2070,19 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 		case 0x98:     // turn to face someone
 			face(self, a[0]);
 			return 0;
+		case 0x9C:     // to another entry point, its back to the heading there if asked (the second base's own way of +0x0C)
+			if (p)
+				placeAt(p->obj, (int)a[0], a[1] != 0);
+			return 0;
 		case 0xE8:
 			setAttitude(self, (int)a[0]);
 			return 0;
+		case 0xEC: {   // whose side it is on (+0x35C): those on different sides fight, and only side 0 starts on the hero by itself
+			Foe *f = foeOf(self);
+			if (f)
+				f->monster.side = (int)a[0];
+			return 0;
+		}
 		case 0xA0: {   // fight (at the one named, or the nearest)
 			Foe *f = foeOf(self);
 			if (f)
