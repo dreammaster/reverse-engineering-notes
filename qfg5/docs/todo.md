@@ -8,8 +8,7 @@ What is known to be missing from the port. The documents named hold the details.
   particles are the port's own, and only the hero's Frost Bite and Dragon Fire have been tried by casting them; the monsters' were tried by lending
   them to another creature.
 * The dragon's battle has not been played through: rooms 735 and 740 were each entered directly, and the hero there is a new one.
-* Monsters dodging what flies at them as the original times it (`QGMonster_IdleTick`, `sub_423530`).
-* The projectiles' own effects: the port draws its own particles, and nothing flies for a thrown weapon or an arrow.
+* The bolts' own effects: the port draws its own particles.
 
 ## The patcher's features (docs/options.md)
 

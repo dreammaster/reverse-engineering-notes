@@ -1265,7 +1265,7 @@ struct Viewer {
 					sum = sum * 31 + clock;
 					break;
 				}
-		if (!onMap && (!game->particles().empty() || !game->fragments().empty()))
+		if (!onMap && (!game->particles().empty() || !game->fragments().empty() || !game->flyers.empty()))
 			sum = sum * 31 + game->now();
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++) {
@@ -1677,7 +1677,7 @@ struct Viewer {
 				drawPeople(px);
 			if (engine->inRoom() && engine->heroHas(combat::kJugglingLights))
 				drawLights(px);
-			if (!game->particles().empty() || !game->fragments().empty()) {   // blood, spell flashes and what comes apart
+			if (!game->particles().empty() || !game->fragments().empty() || !game->flyers.empty()) {   // blood, spell flashes and what comes apart
 				drawFragments(*game, *actors, *renderer);
 				drawParticles(*game, *renderer);
 				px = renderer->rgba();

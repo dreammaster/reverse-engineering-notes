@@ -89,7 +89,7 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 }
 
 void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
-	const std::vector<GameFragment> &fs = game.fragments();
+	const std::vector<GameFragment> &fs = game.fragments();   // and what is in the air
 	for (size_t i = 0; i < fs.size(); i++) {
 		const GameFragment &f = fs[i];
 		const MdlModel *m = cache.model(f.objId);
@@ -99,6 +99,12 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 		uint32_t frameMs = an->frameMs ? an->frameMs : 66;
 		uint32_t frame = ((f.poseMs - f.animStartMs) / frameMs) % an->numFrames;
 		renderer.drawModel(*m, *an, frame, f.pos, f.yaw, f.objId == 100 ? 1.0 : 12.0, f.part, f.tumble);   // the dragon's model is in feet
+	}
+	for (const GameFlyer &f : game.flyers) {
+		const MdlModel *m = cache.model(f.objId);
+		const AnmAnim *an = cache.anim(f.objId * 100);
+		if (m && an && an->numFrames)
+			renderer.drawModel(*m, *an, an->numFrames - 1, f.pos, f.yaw, 12.0, m->parts.size() == 1 ? 0 : -1, f.tumble);   // one part turns about its middle
 	}
 }
 

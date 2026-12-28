@@ -181,9 +181,10 @@ rooms 500, 530, 740), +0x38 (+0x558, a distance the monster's deciding reads, ro
 +0x48 (+0x598 and +0x5A0, room 530), +0x60 (three items for one of the dragon's battle, rooms 735 and 740), +0x70 (a slot of its own, room 530) and
 second base +0xF0 and +0xF4 (+0x2E4 and +0x2E8, bearing on how it moves). What several of them are for has not been worked out.
 
-Not ported: the original's watch for what flies at a monster (every 200 ms in
-`QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
-their circling share (?), as it is thrown.
+**What flies at a monster.** Every 200 ms `QGMonster_IdleTick` looks through the room's projectiles that have been more than 200 ms on their way
+and times each (`sub_423530`). One that will arrive within 350 ms is a choice of command 0x11B: a byte above 128 and it looks again only when
+the thing has landed, otherwise it steps. The port does this for bolts and thrown things aimed at the creature; one that is stepping aside when
+they arrive is missed. (The same code has a command 0x118 for a monster numbered 250 or above, and there is none.)
 
 ## Searching a body
 
@@ -312,6 +313,11 @@ guards for a while. The rest of that tick (stamina, loads, swimming, meals, slee
 A dagger or spear from the pack is thrown (`Y` in the viewer) and used up, up to 40 ft. Whether it lands is a Throwing check, its
 damage that of a blow with the thing thrown (?: both).
 
+What is thrown or shot, the hero's and the monsters' alike, flies as the model of the item (the class at vtable 0x50EF78): 100 ft a second
+(+0xE8), from 4.45 ft above the thrower's feet to where the target stood (?: the height). Daggers 0x18AF6..0x18AF9 and items 0x18B1A..0x18B1F
+and 0x18B4D turn over at 0.02 radians a millisecond (0x50EC88, `sub_4B4040`); spears go point first. An arrow (0x18C93) is model 712.
+It takes effect when it arrives.
+
 ## Potions and gear
 
 Pills and potions (`QGHeroChar_OnClickEvent`): healing 100 or 1000, stamina 200 or all of it, mana 100 or 1000; refused when full.
@@ -331,4 +337,3 @@ scene. Saved games keep the choice (save version 6).
   take effect when they arrive. A creature decides whether to step aside as the bolt leaves; the hero avoids one by being in a side step when
   it lands. They are drawn with the port's trail and burst particles in the colour the original bursts each in where it lands; the original's
   own emitters (the projectile classes at vtables 0x50ED98 and 0x50EDF8) are not reproduced.
-* Thrown weapons and arrows take effect the moment they are let go: nothing flies.

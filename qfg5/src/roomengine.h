@@ -95,6 +95,7 @@ struct Foe {
 	double sweep;          ///< how far to a side of where it faces the breath it is drawing goes
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
+	uint32_t nextWatchMs;  ///< when it next looks out for what is flying at it
 	/**
 	 * What it has settled on between attacks: nothing (it chooses again), a guard, circling the hero, holding its ground or a short pause.
 	 * Those that keep their distance have instead: closing to it, a run in to strike, a pass by, a wide turn round the hero, a retreat.
@@ -123,7 +124,6 @@ struct SpellBolt {
 	uint32_t target;       ///< the creature it is sent at, 0 the hero
 	double from[3], to[3];
 	uint32_t startMs, hitMs, trailMs;
-	bool missed;           ///< its target has stepped aside: it flies on past
 };
 
 /// A spell made of particles: it pours from its caster and burns whoever it flies close to (Particles_Update, 0x49FED0).
@@ -147,6 +147,16 @@ struct RoomExitRequest {
 };
 /// A room number below 0 ends the game: -1 goes to the main menu, this to the credits and then the menu.
 const int kExitCredits = -2;
+
+/// A thrown or shot thing on its way.
+struct ThrownThing {
+	int item;
+	uint32_t thrower;      ///< the creature that sent it, 0 the hero
+	uint32_t target;       ///< the creature it is sent at, 0 the hero
+	int strength;          ///< what the animation gave the blow
+	double from[3], to[3];
+	uint32_t startMs, hitMs;
+};
 
 /// The open conversation menu.
 struct RoomDialogChoice {
@@ -745,6 +755,7 @@ private:
 
 	std::vector<Foe> _foes;
 	std::vector<SpellBolt> _bolts;              ///< spells in the air
+	std::vector<ThrownThing> _thrown;           ///< thrown and shot things in the air
 	std::vector<SpellStream> _streams;
 	uint32_t _heroBurn;       ///< burning not yet taken off the hero, in 65536ths of a point
 	std::vector<std::string> _combatLog;
@@ -775,6 +786,9 @@ private:
 	void launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
 	/// Move the bolts on, leaving their trails, and let those that have arrived strike.
 	void updateBolts();
+	void launchThrown(int item, uint32_t thrower, uint32_t target, int strength);
+	void updateThrown();
+	void landThrown(const ThrownThing &t);
 	/// Caster and target: a creature, or 0 the hero.
 	void startStream(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target);
 	void updateStreams();
@@ -783,7 +797,7 @@ private:
 	bool dragonBreath(Foe &f, const double pos[3], double yaw);
 	void liftFoe(Foe &f, double by);
 	void burnFoe(uint32_t obj, SpellStream &stream);
-	bool dodges(Foe &f);
+	void watchMissiles(Foe &f);
 	int wardOff(const combat::Blow &blow);
 	void heroHurtBy(int damage, bool flinch);
 	void calmFoe(Foe &f, int durationMs, const char *message);

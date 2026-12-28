@@ -67,6 +67,15 @@ const int kCombatSpells[] = {
 const uint32_t kHeroModels[3] = {10, 20, 25};   // fighter (and paladin), mage, thief: monsters 1 to 3 are the same figures
 const double kBoltSpeed = 0.06;                 // feet per ms (0x5098C8)
 const double kBoltHeight = 4.45;                // above the feet of who casts it (0x5098B8)
+const uint32_t kWatchEveryMs = 200, kDodgeWithinMs = 350;
+const double kThrowSpeed = 0.1;                 // feet per ms, what is thrown or shot (0x50EF78, +0xE8)
+const double kThrowSpin = 0.02;                 // radians per ms it turns over (0x50EC88); an arrow does not
+const int kArrow = 0x18C93, kArrowModel = 712, kItemModels = 0x18A24;
+
+/// Daggers, stones and the like turn over as they fly; spears and arrows go point first.
+bool spins(int item) {
+	return (item >= 0x18AF6 && item <= 0x18AF9) || item == 0x18B4D || (item >= 0x18B1A && item <= 0x18B1F);
+}
 
 /// The colour of a bolt: the one the original bursts it in where it lands.
 const double *boltColour(int spell) {
@@ -667,17 +676,35 @@ void RoomEngine::calmFoe(Foe &f, int durationMs, const char *message) {
 	combatMessage(f, message, 0, 0);
 }
 
-/* The original's creatures time what is flying at them (sub_423530) and get out of its way; how often is the port's choice: their dodge's share
- * of the choices they make while waiting. */
-bool RoomEngine::dodges(Foe &f) {
+/*
+ * A creature watches for what flies at it (QGMonster_IdleTick, every 200 ms). Something that has been 200 ms on its way and will reach it
+ * within 350 ms (sub_423530) gets one choice: half the time it steps aside, otherwise it takes it.
+ */
+void RoomEngine::watchMissiles(Foe &f) {
+	if (_clock < f.nextWatchMs)
+		return;
+	f.nextWatchMs = _clock + kWatchEveryMs;
 	if (!f.fighting || f.action || underSpell(f, combat::kDazzle) || underSpell(f, combat::kWhirlwind) || underSpell(f, combat::kFascination))
-		return false;
-	const int r = (int)random(255);
-	if (r < f.monster.blockChance || r >= f.monster.dodgeChance ||
-	        !act(f.actor, random(2) ? kStateStepRight : kStateStepLeft, 0, &f.action, &f.actionUntilMs))
-		return false;
-	combatMessage(f, "%s steps out of the way", 0, 0);
-	return true;
+		return;
+	const auto soon = [&](uint32_t target, uint32_t startMs, uint32_t hitMs) {
+		return target == f.obj && _clock - startMs > kWatchEveryMs && hitMs > _clock && hitMs - _clock < kDodgeWithinMs;
+	};
+	uint32_t hitMs = 0;
+	for (const SpellBolt &b : _bolts)
+		if (soon(b.target, b.startMs, b.hitMs))
+			hitMs = b.hitMs;
+	for (const ThrownThing &t : _thrown)
+		if (soon(t.target, t.startMs, t.hitMs))
+			hitMs = t.hitMs;
+	if (!hitMs)
+		return;
+	const uint32_t left = hitMs - _clock;
+	if (random(255) > 128) {
+		f.nextWatchMs = hitMs + 100;
+	} else if (act(f.actor, random(2) ? kStateStepRight : kStateStepLeft, 0, &f.action, &f.actionUntilMs)) {
+		f.nextWatchMs = _clock + left + kWatchEveryMs;
+		combatMessage(f, "%s steps out of the way", 0, 0);
+	}
 }
 
 /* A spell of the hero's reaching a creature (QGCharacter_UseItemOn and the monster's override sub_4CB050). */
@@ -809,7 +836,7 @@ void RoomEngine::releaseFoeSpell(Foe &f) {
 }
 
 void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target) {
-	SpellBolt b = {spell, s, caster, target, {0, 0, 0}, {0, 0, 0}, _clock, _clock, _clock, false};
+	SpellBolt b = {spell, s, caster, target, {0, 0, 0}, {0, 0, 0}, _clock, _clock, _clock};
 	Foe *from = caster ? foeOf(caster) : 0, *to = target ? foeOf(target) : 0;
 	double hero[3], yaw;
 	heroPosition(hero);
@@ -820,7 +847,6 @@ void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t 
 	if (to) {
 		_world->actorPlace(to->actor, b.to, &yaw);
 		engage(*to);
-		b.missed = dodges(*to);           // it sees the thing coming
 	}
 	b.from[2] += kBoltHeight;
 	b.to[2] += kBoltHeight;
@@ -968,6 +994,83 @@ void RoomEngine::updateStreams() {
 	}
 }
 
+/*
+ * A thing thrown or shot flies to where its target stands as it leaves and takes effect there. ASSUMPTION: a throw of the hero's lands on a
+ * Throwing check and is otherwise figured like a strike with what was thrown.
+ */
+void RoomEngine::launchThrown(int item, uint32_t thrower, uint32_t target, int strength) {
+	ThrownThing t = {item, thrower, target, strength, {0, 0, 0}, {0, 0, 0}, _clock, _clock};
+	Foe *from = thrower ? foeOf(thrower) : 0, *to = target ? foeOf(target) : 0;
+	double yaw;
+	heroPosition(t.from);
+	heroPosition(t.to);
+	if (from)
+		_world->actorPlace(from->actor, t.from, &yaw);
+	if (to) {
+		_world->actorPlace(to->actor, t.to, &yaw);
+	}
+	t.from[2] += kBoltHeight;
+	t.to[2] += kBoltHeight;
+	const double gap = hypot(along(t.from, t.to), t.to[2] - t.from[2]);
+	t.hitMs = _clock + std::max(1u, (uint32_t)(gap / kThrowSpeed));
+	_thrown.push_back(t);
+}
+
+void RoomEngine::landThrown(const ThrownThing &t) {
+	Foe *to = t.target ? foeOf(t.target) : 0;
+	if (t.target && (!to || to->dead))
+		return;
+	const bool aside = to ? to->action == kStateStepLeft || to->action == kStateStepRight :
+	                   _heroAction == kStateStepLeft || _heroAction == kStateStepRight;
+	if (t.thrower) {                  // a creature's shot
+		Foe *from = foeOf(t.thrower);
+		if (!from || heroDead())
+			return;
+		if (to)
+			strikeCreature(*from, *to, t.strength, combat::kMissile, t.item);
+		else if (aside)
+			combatMessage(*from, "you step out of the way of %s", 0, 0);
+		else
+			strikeHero(*from, t.strength, combat::kMissile, t.item);
+		return;
+	}
+	if (!to || aside)
+		return;
+	if (!skillCheck(kStatThrowing, 0, 0)) {
+		combatMessage(*to, "your throw misses %s", 0, 0);
+		return;
+	}
+	combat::Stats mine = {};
+	for (int i = 0; i < 16; i++)
+		mine.value[i] = _stats.value[i];
+	damageFoe(*to, combat::makeBlow(mine, t.item, t.strength, combat::kMissile), "your throw hits %s for %d, %d left");
+}
+
+void RoomEngine::updateThrown() {
+	std::vector<ThrownThing> arrived;
+	_world->flyers.clear();
+	for (size_t i = 0; i < _thrown.size();) {
+		const ThrownThing &t = _thrown[i];
+		if (_clock >= t.hitMs) {
+			arrived.push_back(t);
+			_thrown.erase(_thrown.begin() + i);
+			continue;
+		}
+		const double part = (double)(_clock - t.startMs) / (t.hitMs - t.startMs);
+		GameFlyer f;
+		f.objId = (uint32_t)(t.item == kArrow ? kArrowModel : t.item - kItemModels);
+		for (int k = 0; k < 3; k++)
+			f.pos[k] = t.from[k] + (t.to[k] - t.from[k]) * part;
+		f.yaw = facing(t.from, t.to);
+		f.tumble = spins(t.item) ? (_clock - t.startMs) * kThrowSpin : 0;
+		_world->flyers.push_back(f);
+		i++;
+	}
+	// what they do may change the room, and with it the list
+	for (const ThrownThing &t : arrived)
+		landThrown(t);
+}
+
 void RoomEngine::updateBolts() {
 	std::vector<SpellBolt> arrived;
 	for (size_t i = 0; i < _bolts.size();) {
@@ -989,11 +1092,9 @@ void RoomEngine::updateBolts() {
 	}
 	// what they do may change the room, and with it the list
 	for (const SpellBolt &b : arrived) {
-		if (b.missed)
-			continue;
 		if (b.target) {
 			Foe *f = foeOf(b.target);
-			if (!f || f->dead)
+			if (!f || f->dead || f->action == kStateStepLeft || f->action == kStateStepRight)
 				continue;
 			_world->spawnBurst(b.to, boltColour(b.spell), 200);
 			if (const Foe *from = b.caster ? foeOf(b.caster) : 0) {     // one creature's at another
@@ -1220,10 +1321,7 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 			if (!act(f.actor, kStateCast, 0, &f.action, &f.actionUntilMs))
 				releaseFoeSpell(f);
 		} else if (!act(f.actor, kStateThrow, 0, &f.action, &f.actionUntilMs)) {
-			if (Foe *o = f.against ? foeOf(f.against) : 0)
-				strikeCreature(f, *o, 0, combat::kMissile, f.monster.thrown);
-			else
-				strikeHero(f, 0, combat::kMissile, f.monster.thrown);
+			launchThrown(f.monster.thrown, f.obj, f.against && foeOf(f.against) ? f.against : 0, 0);
 		}
 		return;
 	}
@@ -1838,18 +1936,7 @@ void RoomEngine::updateCombat() {
 				continue;
 			const bool aside = f->action == kStateStepLeft || f->action == kStateStepRight;
 			if (thrown) {
-				// ASSUMPTION: a throw lands on a Throwing check and is otherwise figured like a strike with what was thrown
-				if (aside || dodges(*f)) {
-					continue;
-				}
-				if (!skillCheck(kStatThrowing, 0, 0)) {
-					combatMessage(*f, "your throw misses %s", 0, 0);
-					continue;
-				}
-				combat::Stats mine = {};
-				for (int i = 0; i < 16; i++)
-					mine.value[i] = _stats.value[i];
-				damageFoe(*f, combat::makeBlow(mine, thrown, s.second, combat::kMissile), "your throw hits %s for %d, %d left");
+				launchThrown(thrown, 0, f->obj, s.second);
 			} else if (!aside && along(pos, hero) - f->radius() - kHeroRadius <= kHeroReach + kReachSlack) {
 				strikeFoe(*f, s.second);
 			}
@@ -1880,19 +1967,21 @@ void RoomEngine::updateCombat() {
 				continue;
 			double at[3];
 			opponentPlace(o, pos, hero, at);
-			if (!o && aside)
+			if (shot)
+				launchThrown(f.monster.thrown, f.obj, o ? f.against : 0, s.second);
+			else if (!o && aside)
 				combatMessage(f, "you step out of the way of %s", 0, 0);
-			else if (shot || along(pos, at) - f.radius() - kHeroRadius <= f.reach() + kReachSlack) {
-				const int kind = shot ? combat::kMissile : combat::kStrike, weapon = shot ? f.monster.thrown : f.monster.weapon;
+			else if (along(pos, at) - f.radius() - kHeroRadius <= f.reach() + kReachSlack) {
 				if (o)
-					strikeCreature(f, *o, s.second, kind, weapon);
+					strikeCreature(f, *o, s.second, combat::kStrike, f.monster.weapon);
 				else
-					strikeHero(f, s.second, kind, weapon);
+					strikeHero(f, s.second, combat::kStrike, f.monster.weapon);
 			}
 		}
 	}
 	tickEffects();
 	updateBolts();
+	updateThrown();
 	updateStreams();
 
 	for (Foe &f : _foes) {
@@ -1902,6 +1991,7 @@ void RoomEngine::updateCombat() {
 		if (!_world->actorPlace(f.actor, pos, &yaw))
 			continue;
 		writePosition(f.obj, pos);
+		watchMissiles(f);
 		// ASSUMPTION: who starts on their own: those not of the townsfolk's side, out in the wilds and the dungeons, not told to be calm
 		const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
 		const bool hidden = heroHas(combat::kHide);

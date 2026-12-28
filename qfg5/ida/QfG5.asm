@@ -38898,7 +38898,7 @@ loc_41AA50:                             ; DATA XREF: .rdata:off_50763C↓o
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_41AA60      proc near               ; CODE XREF: sub_450F10+1DA↓p
+sub_41AA60      proc near               ; CODE XREF: QGHero_SendThrow+1DA↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -38932,7 +38932,7 @@ sub_41AA60      endp
 
 
 ; int __stdcall sub_41AAA0(double)
-sub_41AAA0      proc near               ; CODE XREF: sub_450F10+1D3↓p
+sub_41AAA0      proc near               ; CODE XREF: QGHero_SendThrow+1D3↓p
 
 arg_0           = qword ptr  4
 
@@ -119259,7 +119259,7 @@ loc_44CDDF:                             ; CODE XREF: sub_44CAB0+294↑j
                 push    18C93h
                 push    ecx
                 mov     ecx, eax
-                call    sub_4B3E60
+                call    QGThrown_ctor
                 jmp     short loc_44CE25
 ; ---------------------------------------------------------------------------
 
@@ -119332,8 +119332,9 @@ sub_44CAB0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; waits 400 to 600 ms (0x758 for model 0x4A), then lets the thing fly (sub_44D000)
 
-sub_44CEC0      proc near               ; CODE XREF: QGNet_HandleMessage+104F↓p
+QGThrowDelay_ctor proc near             ; CODE XREF: QGNet_HandleMessage+104F↓p
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -119391,7 +119392,7 @@ arg_C           = dword ptr  10h
                 jmp     short loc_44CF66
 ; ---------------------------------------------------------------------------
 
-loc_44CF4D:                             ; CODE XREF: sub_44CEC0+82↑j
+loc_44CF4D:                             ; CODE XREF: QGThrowDelay_ctor+82↑j
                 mov     edx, [edx+50h]
                 sub     edx, 0Bh
                 neg     edx
@@ -119400,7 +119401,7 @@ loc_44CF4D:                             ; CODE XREF: sub_44CEC0+82↑j
                 add     edx, 190h
                 mov     [esi+40h], edx
 
-loc_44CF66:                             ; CODE XREF: sub_44CEC0+8B↑j
+loc_44CF66:                             ; CODE XREF: QGThrowDelay_ctor+8B↑j
                 mov     edx, [ecx]
                 mov     [ecx+3C0h], eax
                 xor     eax, eax
@@ -119420,7 +119421,7 @@ loc_44CF66:                             ; CODE XREF: sub_44CEC0+8B↑j
                 add     esp, 20h
                 retn    10h
 ; } // starts at 44CEC0
-sub_44CEC0      endp
+QGThrowDelay_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -119461,8 +119462,9 @@ sub_44CFE0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; makes the flying object
 
-sub_44D000      proc near               ; DATA XREF: .rdata:00509E7C↓o
+QGThrowDelay_Expire proc near           ; DATA XREF: .rdata:00509E7C↓o
 
 var_38          = qword ptr -38h
 var_28          = dword ptr -28h
@@ -119530,14 +119532,14 @@ var_4           = dword ptr -4
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    sub_4B3E60
+                call    QGThrown_ctor
                 jmp     short loc_44D0B6
 ; ---------------------------------------------------------------------------
 
-loc_44D0B4:                             ; CODE XREF: sub_44D000+86↑j
+loc_44D0B4:                             ; CODE XREF: QGThrowDelay_Expire+86↑j
                 xor     eax, eax
 
-loc_44D0B6:                             ; CODE XREF: sub_44D000+B2↑j
+loc_44D0B6:                             ; CODE XREF: QGThrowDelay_Expire+B2↑j
                 mov     edx, [esi+14h]
                 push    0
                 push    eax
@@ -119554,15 +119556,15 @@ loc_44D0B6:                             ; CODE XREF: sub_44D000+B2↑j
                 mov     ecx, esi
                 call    dword ptr [eax]
 
-loc_44D0E4:                             ; CODE XREF: sub_44D000+32↑j
-                                        ; sub_44D000+DA↑j
+loc_44D0E4:                             ; CODE XREF: QGThrowDelay_Expire+32↑j
+                                        ; QGThrowDelay_Expire+DA↑j
                 mov     ecx, [esp+2Ch+var_C]
                 pop     esi
                 mov     large fs:0, ecx
                 add     esp, 28h
                 retn    4
 ; } // starts at 44D000
-sub_44D000      endp
+QGThrowDelay_Expire endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -120599,7 +120601,7 @@ sub_44D940      endp
 
 
 sub_44DA20      proc near               ; CODE XREF: sub_44D940+3F↑p
-                                        ; sub_450F10+26F↓p ...
+                                        ; QGHero_SendThrow+26F↓p ...
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -124837,8 +124839,9 @@ byte_450E38     db 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2Ch, 0Ah, 0Bh, 0Ch, 0Dh
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) aims a throw and sends net message 0x15
 
-sub_450F10      proc near               ; DATA XREF: .rdata:00509EC4↓o
+QGHero_SendThrow proc near              ; DATA XREF: .rdata:00509EC4↓o
 
 var_C8          = qword ptr -0C8h
 var_A8          = qword ptr -0A8h
@@ -124902,7 +124905,7 @@ arg_10          = dword ptr  14h
                 jmp     short loc_450FB3
 ; ---------------------------------------------------------------------------
 
-loc_450F86:                             ; CODE XREF: sub_450F10+6A↑j
+loc_450F86:                             ; CODE XREF: QGHero_SendThrow+6A↑j
                 lea     eax, [ebp-18AFDh]
                 cmp     eax, 4
                 jb      short loc_450FAB
@@ -124915,13 +124918,13 @@ loc_450F86:                             ; CODE XREF: sub_450F10+6A↑j
                 jmp     short loc_450FB3
 ; ---------------------------------------------------------------------------
 
-loc_450FAB:                             ; CODE XREF: sub_450F10+7F↑j
-                                        ; sub_450F10+87↑j
+loc_450FAB:                             ; CODE XREF: QGHero_SendThrow+7F↑j
+                                        ; QGHero_SendThrow+87↑j
                 fstp    st
                 fld     ds:dbl_509938
 
-loc_450FB3:                             ; CODE XREF: sub_450F10+74↑j
-                                        ; sub_450F10+8F↑j ...
+loc_450FB3:                             ; CODE XREF: QGHero_SendThrow+74↑j
+                                        ; QGHero_SendThrow+8F↑j ...
                 fld     st
                 fmul    ds:dbl_509880
                 fld     [esp+0B4h+var_84]
@@ -124961,7 +124964,7 @@ loc_450FB3:                             ; CODE XREF: sub_450F10+74↑j
                 cmp     eax, 1
                 jnz     short loc_451088
 
-loc_451027:                             ; CODE XREF: sub_450F10+110↑j
+loc_451027:                             ; CODE XREF: QGHero_SendThrow+110↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx+144h]
                 test    eax, eax
@@ -124970,10 +124973,10 @@ loc_451027:                             ; CODE XREF: sub_450F10+110↑j
                 jmp     short loc_45103E
 ; ---------------------------------------------------------------------------
 
-loc_45103C:                             ; CODE XREF: sub_450F10+125↑j
+loc_45103C:                             ; CODE XREF: QGHero_SendThrow+125↑j
                 xor     eax, eax
 
-loc_45103E:                             ; CODE XREF: sub_450F10+12A↑j
+loc_45103E:                             ; CODE XREF: QGHero_SendThrow+12A↑j
                 cmp     ebx, eax
                 jnz     short loc_451088
                 mov     ecx, g_inventory
@@ -125002,11 +125005,11 @@ loc_45103E:                             ; CODE XREF: sub_450F10+12A↑j
                 jmp     short loc_45108F
 ; ---------------------------------------------------------------------------
 
-loc_451088:                             ; CODE XREF: sub_450F10+115↑j
-                                        ; sub_450F10+130↑j
+loc_451088:                             ; CODE XREF: QGHero_SendThrow+115↑j
+                                        ; QGHero_SendThrow+130↑j
                 mov     edi, [esp+0B4h+arg_10]
 
-loc_45108F:                             ; CODE XREF: sub_450F10+176↑j
+loc_45108F:                             ; CODE XREF: QGHero_SendThrow+176↑j
                 test    edi, edi
                 jz      loc_45113A
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -125052,7 +125055,7 @@ loc_45108F:                             ; CODE XREF: sub_450F10+176↑j
                 fmul    ds:dbl_509948
                 fsubr   [esp+0B4h+var_90]
 
-loc_45113A:                             ; CODE XREF: sub_450F10+181↑j
+loc_45113A:                             ; CODE XREF: QGHero_SendThrow+181↑j
                 fld     st
                 fcos
                 mov     ecx, dword ptr [esp+0B4h+var_98]
@@ -125102,7 +125105,7 @@ loc_45113A:                             ; CODE XREF: sub_450F10+181↑j
                 add     esp, 0A4h
                 retn    14h
 ; } // starts at 450F10
-sub_450F10      endp
+QGHero_SendThrow endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -233580,7 +233583,7 @@ sub_494700      endp
 ; (?) sends a message of a given type (called as (type, 1, flag...) from QGNet_HandleMessage for replies)
 
 QGNet_SendMessage proc near             ; CODE XREF: sub_44D940+C7↑p
-                                        ; sub_450F10+2C4↑p ...
+                                        ; QGHero_SendThrow+2C4↑p ...
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -235313,7 +235316,7 @@ loc_495C4D:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                 push    edi
                 mov     ecx, ebx
                 mov     byte ptr [esp+358h+var_4], 0Ah
-                call    sub_44CEC0
+                call    QGThrowDelay_ctor
                 jmp     short loc_495CE8
 ; ---------------------------------------------------------------------------
 
@@ -278705,9 +278708,10 @@ sub_4B3E20      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the flying model of an item (vtable 0x50EF78): 0.1 ft/ms; arrow 0x18C93 is model 712
 
-sub_4B3E60      proc near               ; CODE XREF: sub_44CAB0+36C↑p
-                                        ; sub_44D000+AD↑p
+QGThrown_ctor   proc near               ; CODE XREF: sub_44CAB0+36C↑p
+                                        ; QGThrowDelay_Expire+AD↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -278741,7 +278745,7 @@ arg_18          = dword ptr  1Ch
                 jnz     short loc_4B3E97
                 mov     eax, 2C8h
 
-loc_4B3E97:                             ; CODE XREF: sub_4B3E60+30↑j
+loc_4B3E97:                             ; CODE XREF: QGThrown_ctor+30↑j
                 mov     ebx, [esp+20h+arg_18]
                 mov     ecx, [esp+20h+arg_14]
                 mov     edx, [esp+20h+arg_10]
@@ -278783,7 +278787,7 @@ loc_4B3E97:                             ; CODE XREF: sub_4B3E60+30↑j
                 jmp     short loc_4B3F75
 ; ---------------------------------------------------------------------------
 
-loc_4B3F47:                             ; CODE XREF: sub_4B3E60+D3↑j
+loc_4B3F47:                             ; CODE XREF: QGThrown_ctor+D3↑j
                 mov     dword ptr [esi+0E8h], 9999999Ah
                 cmp     edi, 18AF6h
                 mov     dword ptr [esi+0ECh], 3FB99999h
@@ -278792,8 +278796,8 @@ loc_4B3F47:                             ; CODE XREF: sub_4B3E60+D3↑j
                 jg      short loc_4B3F75
                 mov     dword ptr [esi+0BCh], 0Ah
 
-loc_4B3F75:                             ; CODE XREF: sub_4B3E60+E5↑j
-                                        ; sub_4B3E60+101↑j ...
+loc_4B3F75:                             ; CODE XREF: QGThrown_ctor+E5↑j
+                                        ; QGThrown_ctor+101↑j ...
                 mov     eax, [ebp+0]
                 mov     ecx, ebp
                 call    dword ptr [eax+0D8h]
@@ -278816,7 +278820,7 @@ loc_4B3F75:                             ; CODE XREF: sub_4B3E60+E5↑j
                 add     esp, 10h
                 retn    1Ch
 ; } // starts at 4B3E60
-sub_4B3E60      endp
+QGThrown_ctor   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -278889,8 +278893,9 @@ sub_4B3FF0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; turns daggers and stones over at 0.02 rad/ms
 
-sub_4B4040      proc near               ; DATA XREF: .rdata:0050EFA0↓o
+QGThrown_Tick   proc near               ; DATA XREF: .rdata:0050EFA0↓o
 
 var_EC          = qword ptr -0ECh
 var_D4          = qword ptr -0D4h
@@ -278935,7 +278940,7 @@ var_4           = dword ptr -4
                 mov     ecx, esi
                 call    dword ptr [edx]
 
-loc_4B408F:                             ; CODE XREF: sub_4B4040+45↑j
+loc_4B408F:                             ; CODE XREF: QGThrown_Tick+45↑j
                 xor     al, al
                 mov     ecx, [esp+0DCh+var_C]
                 mov     large fs:0, ecx
@@ -278945,7 +278950,7 @@ loc_4B408F:                             ; CODE XREF: sub_4B4040+45↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4B40A8:                             ; CODE XREF: sub_4B4040+41↑j
+loc_4B40A8:                             ; CODE XREF: QGThrown_Tick+41↑j
                 mov     eax, [esi+0FCh]
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edi
@@ -278957,11 +278962,11 @@ loc_4B40A8:                             ; CODE XREF: sub_4B4040+41↑j
                 cmp     [esi+104h], ebx
                 jg      short loc_4B40DA
 
-loc_4B40CF:                             ; CODE XREF: sub_4B4040+85↑j
+loc_4B40CF:                             ; CODE XREF: QGThrown_Tick+85↑j
                 cmp     eax, 18B4Dh
                 jnz     loc_4B4164
 
-loc_4B40DA:                             ; CODE XREF: sub_4B4040+8D↑j
+loc_4B40DA:                             ; CODE XREF: QGThrown_Tick+8D↑j
                 fmul    ds:dbl_50EC88
                 sub     esp, 8
                 lea     ecx, [esp+0ECh+var_9C]
@@ -279007,7 +279012,7 @@ loc_4B40DA:                             ; CODE XREF: sub_4B4040+8D↑j
                 jmp     loc_4B42DE
 ; ---------------------------------------------------------------------------
 
-loc_4B4164:                             ; CODE XREF: sub_4B4040+94↑j
+loc_4B4164:                             ; CODE XREF: QGThrown_Tick+94↑j
                 lea     ecx, [eax-18B1Ah]
                 cmp     ecx, 6
                 jnb     loc_4B41FD
@@ -279056,7 +279061,7 @@ loc_4B4164:                             ; CODE XREF: sub_4B4040+94↑j
                 jmp     loc_4B42DE
 ; ---------------------------------------------------------------------------
 
-loc_4B41FD:                             ; CODE XREF: sub_4B4040+12D↑j
+loc_4B41FD:                             ; CODE XREF: QGThrown_Tick+12D↑j
                 cmp     eax, 18C93h
                 fstp    st
                 jnz     short loc_4B4285
@@ -279090,7 +279095,7 @@ loc_4B41FD:                             ; CODE XREF: sub_4B4040+12D↑j
                 jmp     short loc_4B42DE
 ; ---------------------------------------------------------------------------
 
-loc_4B4285:                             ; CODE XREF: sub_4B4040+1C4↑j
+loc_4B4285:                             ; CODE XREF: QGThrown_Tick+1C4↑j
                 fld     qword ptr [esi+80h]
                 fld     qword ptr [esi+78h]
                 fst     [esp+0E4h+var_D4]
@@ -279122,8 +279127,8 @@ loc_4B4285:                             ; CODE XREF: sub_4B4040+1C4↑j
                 mov     [esi+5Ch], ecx
                 fstp    st
 
-loc_4B42DE:                             ; CODE XREF: sub_4B4040+11F↑j
-                                        ; sub_4B4040+1B8↑j ...
+loc_4B42DE:                             ; CODE XREF: QGThrown_Tick+11F↑j
+                                        ; QGThrown_Tick+1B8↑j ...
                 mov     ecx, esi
                 call    Physics_Step
                 mov     ecx, [esp+0E4h+var_C]
@@ -279135,7 +279140,7 @@ loc_4B42DE:                             ; CODE XREF: sub_4B4040+11F↑j
                 add     esp, 0D4h
                 retn
 ; } // starts at 4B4040
-sub_4B4040      endp
+QGThrown_Tick   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -401290,7 +401295,7 @@ SEH_44CAB0:                             ; DATA XREF: sub_44CAB0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_44CAB0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_44CEC0
+; START OF FUNCTION CHUNK FOR QGThrowDelay_ctor
 
 loc_4F9EE0:                             ; DATA XREF: .rdata:stru_516900↓o
 ; __unwind { // SEH_44CEC0
@@ -401304,14 +401309,14 @@ loc_4F9EE8:                             ; DATA XREF: .rdata:00516908↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_44CEC0:                             ; DATA XREF: sub_44CEC0+2↑o
+SEH_44CEC0:                             ; DATA XREF: QGThrowDelay_ctor+2↑o
                 mov     eax, offset stru_5168E0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9EE0
-; END OF FUNCTION CHUNK FOR sub_44CEC0
+; END OF FUNCTION CHUNK FOR QGThrowDelay_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_44D000
+; START OF FUNCTION CHUNK FOR QGThrowDelay_Expire
 
 loc_4F9F00:                             ; DATA XREF: .rdata:stru_516930↓o
 ; __unwind { // SEH_44D000              ; void *
@@ -401327,11 +401332,11 @@ loc_4F9F08:                             ; DATA XREF: .rdata:00516938↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_44D000:                             ; DATA XREF: sub_44D000+8↑o
+SEH_44D000:                             ; DATA XREF: QGThrowDelay_Expire+8↑o
                 mov     eax, offset stru_516910
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9F00
-; END OF FUNCTION CHUNK FOR sub_44D000
+; END OF FUNCTION CHUNK FOR QGThrowDelay_Expire
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_44D240
@@ -402227,7 +402232,7 @@ SEH_44DA50:                             ; DATA XREF: QGSpell_Execute+8↑o
 ; END OF FUNCTION CHUNK FOR QGSpell_Execute
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_450F10
+; START OF FUNCTION CHUNK FOR QGHero_SendThrow
 
 loc_4FA5C0:                             ; DATA XREF: .rdata:stru_516DE0↓o
 ; __unwind { // SEH_450F10              ; void *
@@ -402255,11 +402260,11 @@ loc_4FA5E6:                             ; DATA XREF: .rdata:00516E00↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_450F10:                             ; DATA XREF: sub_450F10+2↑o
+SEH_450F10:                             ; DATA XREF: QGHero_SendThrow+2↑o
                 mov     eax, offset stru_516DC0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FA5C0
-; END OF FUNCTION CHUNK FOR sub_450F10
+; END OF FUNCTION CHUNK FOR QGHero_SendThrow
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_451200
@@ -422959,7 +422964,7 @@ SEH_4B3C70:                             ; DATA XREF: sub_4B3C70+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4B3C70
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B3E60
+; START OF FUNCTION CHUNK FOR QGThrown_ctor
 
 loc_503CD0:                             ; DATA XREF: .rdata:stru_51EF68↓o
 ; __unwind { // SEH_4B3E60
@@ -422973,13 +422978,13 @@ loc_503CD8:                             ; DATA XREF: .rdata:0051EF70↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B3E60:                             ; DATA XREF: sub_4B3E60+2↑o
+SEH_4B3E60:                             ; DATA XREF: QGThrown_ctor+2↑o
                 mov     eax, offset stru_51EF48
                 jmp     ___CxxFrameHandler
 ; } // starts at 503CD0
-; END OF FUNCTION CHUNK FOR sub_4B3E60
+; END OF FUNCTION CHUNK FOR QGThrown_ctor
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_4B4040
+; START OF FUNCTION CHUNK FOR QGThrown_Tick
 
 loc_503CF0:                             ; DATA XREF: .rdata:stru_51EF98↓o
 ; __unwind { // SEH_4B4040              ; void *
@@ -423007,11 +423012,11 @@ loc_503D16:                             ; DATA XREF: .rdata:0051EFB8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B4040:                             ; DATA XREF: sub_4B4040+2↑o
+SEH_4B4040:                             ; DATA XREF: QGThrown_Tick+2↑o
                 mov     eax, offset stru_51EF78
                 jmp     ___CxxFrameHandler
 ; } // starts at 503CF0
-; END OF FUNCTION CHUNK FOR sub_4B4040
+; END OF FUNCTION CHUNK FOR QGThrown_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B4300
@@ -431699,7 +431704,7 @@ dbl_509850      dq 100.0                ; DATA XREF: sub_4488B0+1BD↑r
 dbl_509858      dq 0.00001              ; DATA XREF: QGWorldObj7_ctor+A4↑r
 dbl_509860      dq -0.1                 ; DATA XREF: QGWorldObj7_ctor+C9↑r
 dbl_509868      dq 0.2                  ; DATA XREF: QGWorldObj7_ctor+CF↑r
-                                        ; sub_450F10+93↑r
+                                        ; QGHero_SendThrow+93↑r
 dbl_509870      dq 127.0                ; DATA XREF: sub_449430+E0↑r
 dbl_509878      dq 0.000064             ; DATA XREF: sub_449680+C1↑r
 dbl_509880      dq 8.0                  ; DATA XREF: sub_449680+F6↑r
@@ -431730,9 +431735,9 @@ dbl_509908      dq -0.0625              ; DATA XREF: sub_44D240+E5↑r
                 dd 40080000h
 dbl_509930      dq 20.0                 ; DATA XREF: QGSpell_Execute+1DF2↑r
                                         ; QGSpell_Execute+1E21↑r ...
-dbl_509938      dq 6.0                  ; DATA XREF: sub_450F10+9D↑r
-dbl_509940      dq 0.0000035            ; DATA XREF: sub_450F10+1C2↑r
-dbl_509948      dq -0.0000035           ; DATA XREF: sub_450F10+220↑r
+dbl_509938      dq 6.0                  ; DATA XREF: QGHero_SendThrow+9D↑r
+dbl_509940      dq 0.0000035            ; DATA XREF: QGHero_SendThrow+1C2↑r
+dbl_509948      dq -0.0000035           ; DATA XREF: QGHero_SendThrow+220↑r
 dbl_509950      dq -3.0                 ; DATA XREF: sub_451200+42↑r
                                         ; sub_451360+4B↑r ...
 off_509958      dd offset loc_451DC0    ; DATA XREF: sub_43FBD0+4E↑o
@@ -432152,14 +432157,14 @@ off_509E58      dd offset loc_44CA60    ; DATA XREF: sub_44C960+3D↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset sub_44CAB0
-off_509E68      dd offset loc_452040    ; DATA XREF: sub_44CEC0+33↑o
+off_509E68      dd offset loc_452040    ; DATA XREF: QGThrowDelay_ctor+33↑o
                                         ; sub_44CFE0+6↑o
                 align 10h
-off_509E70      dd offset loc_44CFB0    ; DATA XREF: sub_44CEC0+2D↑o
+off_509E70      dd offset loc_44CFB0    ; DATA XREF: QGThrowDelay_ctor+2D↑o
                                         ; sub_44CFE0↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_44D000
+                dd offset QGThrowDelay_Expire
 off_509E80      dd offset loc_4520A0    ; DATA XREF: sub_44D100+29↑o
                                         ; sub_44D190+D↑o
                 align 8
@@ -432184,7 +432189,7 @@ off_509EB8      dd offset loc_44D420    ; DATA XREF: sub_44D240+4E↑o
                                         ; sub_44D380+1D↑o
                 dd offset sub_44D690
                 dd offset sub_44D940
-                dd offset sub_450F10
+                dd offset QGHero_SendThrow
                 dd offset sub_4516E0
                 dd offset sub_451790
                 dd offset sub_4519D0
@@ -434465,7 +434470,7 @@ dbl_50ECD8      dq -0.03125             ; DATA XREF: sub_4B2530+316↑r
 dbl_50ECE0      dq -0.0625              ; DATA XREF: sub_4B2B60+2A7↑r
 dbl_50ECE8      dq -0.2                 ; DATA XREF: sub_4B3D90+B↑r
                                         ; sub_4B4780+723↑r
-dbl_50ECF0      dq -0.4                 ; DATA XREF: sub_4B4040+207↑r
+dbl_50ECF0      dq -0.4                 ; DATA XREF: QGThrown_Tick+207↑r
 dbl_50ECF8      dq -0.004               ; DATA XREF: QGFragment_ctor+F0↑r
 dbl_50ED00      dq -3.0                 ; DATA XREF: QGFragment_ctor+F9↑r
 dbl_50ED08      dq -0.0001              ; DATA XREF: QGFragment_ctor+173↑r
@@ -434626,7 +434631,7 @@ off_50EF18      dd offset loc_4B3C10    ; DATA XREF: sub_4B3B20+63↑o
                 dd offset sub_4B3D50
                 dd offset sub_4B3E20
                 align 8
-off_50EF78      dd offset loc_4B3FC0    ; DATA XREF: sub_4B3E60+69↑o
+off_50EF78      dd offset loc_4B3FC0    ; DATA XREF: QGThrown_ctor+69↑o
                                         ; sub_4B3FE0↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484030
@@ -434637,7 +434642,7 @@ off_50EF78      dd offset loc_4B3FC0    ; DATA XREF: sub_4B3E60+69↑o
                 dd offset sub_4B3FF0
                 dd offset sub_4B0B60
                 dd offset sub_4B0B70
-                dd offset sub_4B4040
+                dd offset QGThrown_Tick
                 dd offset sub_4B1000
                 dd offset j_j_nullsub_2
                 dd offset sub_4D73D0
@@ -438576,13 +438581,13 @@ stru_5168A0     UnwindMapEntry <-1, offset loc_4F9E80>
                 UnwindMapEntry <5, offset loc_4F9EAB>
                 UnwindMapEntry <5, offset loc_4F9EB9>
 stru_5168E0     FuncInfoV1 <19930520h, 2, offset stru_516900, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_44CEC0:SEH_44CEC0↑o
+                                        ; DATA XREF: QGThrowDelay_ctor:SEH_44CEC0↑o
                 align 10h
 stru_516900     UnwindMapEntry <-1, offset loc_4F9EE0>
                                         ; DATA XREF: .rdata:stru_5168E0↑o
                 UnwindMapEntry <0, offset loc_4F9EE8>
 stru_516910     FuncInfoV1 <19930520h, 2, offset stru_516930, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_44D000:SEH_44D000↑o
+                                        ; DATA XREF: QGThrowDelay_Expire:SEH_44D000↑o
                 align 10h
 stru_516930     UnwindMapEntry <-1, offset loc_4F9F00>
                                         ; DATA XREF: .rdata:stru_516910↑o
@@ -438732,7 +438737,7 @@ stru_516A78     UnwindMapEntry <-1, offset loc_4F9FF0>
                 UnwindMapEntry <-1, offset loc_4FA598>
                 UnwindMapEntry <103, offset loc_4FA5A3>
 stru_516DC0     FuncInfoV1 <19930520h, 5, offset stru_516DE0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_450F10:SEH_450F10↑o
+                                        ; DATA XREF: QGHero_SendThrow:SEH_450F10↑o
                 align 10h
 stru_516DE0     UnwindMapEntry <-1, offset loc_4FA5C0>
                                         ; DATA XREF: .rdata:stru_516DC0↑o
@@ -442980,13 +442985,13 @@ stru_51EF38     UnwindMapEntry <-1, offset loc_503CB0>
                                         ; DATA XREF: .rdata:stru_51EF18↑o
                 UnwindMapEntry <0, offset loc_503CBB>
 stru_51EF48     FuncInfoV1 <19930520h, 2, offset stru_51EF68, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B3E60:SEH_4B3E60↑o
+                                        ; DATA XREF: QGThrown_ctor:SEH_4B3E60↑o
                 align 8
 stru_51EF68     UnwindMapEntry <-1, offset loc_503CD0>
                                         ; DATA XREF: .rdata:stru_51EF48↑o
                 UnwindMapEntry <0, offset loc_503CD8>
 stru_51EF78     FuncInfoV1 <19930520h, 5, offset stru_51EF98, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B4040:SEH_4B4040↑o
+                                        ; DATA XREF: QGThrown_Tick:SEH_4B4040↑o
                 align 8
 stru_51EF98     UnwindMapEntry <-1, offset loc_503CF0>
                                         ; DATA XREF: .rdata:stru_51EF78↑o

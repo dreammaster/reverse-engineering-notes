@@ -109,6 +109,13 @@ struct GameFragment {
 	}
 };
 
+/* A thrown or shot thing in the air (the class at 0x50EF78): the model of the item. */
+struct GameFlyer {
+	uint32_t objId;
+	double pos[3];
+	double yaw, tumble;   /* heading and how far it has turned over (radians) */
+};
+
 /* One particle of the 2-D/3-D effects system (g_sys_5687A0, 0x400 slots of 0x108 bytes, built by sub_49FCF0): type 0 = a single z-tested pixel, type 2 = a round blob of radius `size` feet.
    Per frame: vel += acc * dt; pos += vel * dt (sub_49FED0). */
 struct GameParticle {
@@ -196,6 +203,8 @@ public:
 	/// The strikes sequences have made since they were last taken: actor handle and the strength the animation gives the blow, -1 for the moment
 	/// a spell leaves the hand.
 	std::vector<std::pair<int, int> > strikes;
+	/// The things in the air, put there by whoever runs the fight.
+	std::vector<GameFlyer> flyers;
 	/// Put an actor at another entry point.
 	void moveActor(int handle, int entrySlot);
 	/// Let an actor walk to an entry point, finishing `finish` when it is there. False, with nothing changed, if there is no way to show it

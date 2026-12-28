@@ -1,0 +1,7 @@
+# addr	name	decl	comment
+# what is thrown and shot (src/roomcombat.cpp)
+450F10	QGHero_SendThrow	-	(?) aims a throw and sends net message 0x15
+44CEC0	QGThrowDelay_ctor	-	waits 400 to 600 ms (0x758 for model 0x4A), then lets the thing fly (sub_44D000)
+44D000	QGThrowDelay_Expire	-	makes the flying object
+4B3E60	QGThrown_ctor	-	the flying model of an item (vtable 0x50EF78): 0.1 ft/ms; arrow 0x18C93 is model 712
+4B4040	QGThrown_Tick	-	turns daggers and stones over at 0.02 rad/ms
