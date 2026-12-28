@@ -137,6 +137,21 @@ down.
 * Until a sacrifice is made (flag 428) blows do half. At half its health the dragon leaves for room 740; a move in the scene between is timed
   by `GetTickCount`.
 * In room 740 the blow that takes the last of its health sets flag 611, and the room goes on to room 240.
+* A blow the filter turns down has not happened. The companions' filters turn down everything that is not the dragon's, so a hero whose spell
+  catches them does not make enemies of them.
+* A companion who falls with no potion left loses the battle: the script ends on the death screen ("the Dragon would arise"), and the dragon
+  can no longer be finished.
+
+**Who can win it** (played in the viewer with unlimited health, stamina and mana, statistics of 1000, the pillar raised first):
+
+* Fighter and thief by attacking; the thief meets a weaker dragon.
+* A mage with Frost Bite. The other attack spells do about 5 a cast (the room quarters some and the dragon halves what is left; fire does
+  nothing), too little for the time there is. Frost Bite lands as many particles and takes 80 to 190 a cast. It burns whoever stands in it.
+* In room 740 the dragon starts 140 ft away, where a cast does little: the mage has to close. In the port an attack walks the hero up.
+
+**Death screens.** Every page `QGGame` slot +0x1F8 puts up (a script's step 0x14, or a room calling it) is one: class 0x43ABA0, a verse of tree
+109 over the page's buttons. The game is over whatever the hero's health. The port shows the verse and holds the hero dead; the buttons are not
+drawn.
 
 **The statistics object** (`QGStats`, `QGCharacter` +0x608, sub-vtable slot +0xD8). Rooms read and set health through it: sixteen statistics from +8,
 the limit at +0x48, health at +0x4C, the owner at +0x158, and `SetHealth` at slot +4. Room 735 puts the dragon at nine tenths, and keeps everyone's

@@ -1847,12 +1847,12 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 	write32(record + 4, blow.damage);
 	write32(record + 8, blow.attack);
 	write32(record + 0x20, by ? by->obj + kObjSecondary : _player + kObjSecondary);
-	if (!by)
-		f.turned = true;
 	write32(record + 0x24, blow.weapon);
 	const uint32_t filter = read32(f.obj + kOnBlow);
 	if (isCode(filter) && !(call(filter, 0, 3, f.obj + kObjSecondary, record, animation) & 0xFF))
-		return;
+		return;                                 // the room will not have it: nothing has happened
+	if (!by)
+		f.turned = true;
 	blow.damage = (int)read32(record + 4);      // the room may have changed it
 	const bool physical = blow.kind == combat::kStrike || blow.kind == combat::kMissile;
 	const bool guarded = physical && f.action == kStateGuard;

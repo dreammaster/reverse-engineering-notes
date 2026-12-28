@@ -62,6 +62,7 @@ int ownPractice(int stat) {
 
 void RoomEngine::setHeroClass(uint32_t heroClass) {
 	_heroClass = heroClass;
+	_gameOver = false;
 	_stats = Hero();
 	_stats.classFlags = heroClass;
 	// the paladin's figures are the fighter's

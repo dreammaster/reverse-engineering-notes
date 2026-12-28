@@ -448,6 +448,7 @@ const uint32_t magic = get(), version = get();
 	_stats.skillTotal = stats.skillTotal;
 	_stats.specialUses = stats.specialUses;
 	_health = health;
+	_gameOver = false;
 	_stamina = stamina;
 	_mana = mana;
 	for (int pool = 16; pool <= 18; pool++)      // unlimited ones come back full
@@ -1043,9 +1044,13 @@ void RoomEngine::speak(uint32_t treeObject, int noun, int verb, int cond, const 
 }
 
 /* QGPage: a picture that fills the view, with a line of message tree 109 (QGGame +0x1F8, step 0x14). */
+/* QGGame's ShowPage (slot +0x1F8) makes the death screen (QGDeathPage, 0x43ABA0: a verse of tree 109): whoever asks for it, the game is over, and unlimited
+ * health does not change that. */
 void RoomEngine::showPage(int cond, uint32_t graphic, const Later &done) {
 	const uint32_t kPageGraphic = 130000;
 	const int kPageTree = 109;
+	_gameOver = true;
+	_deadMs = UINT32_MAX;       // the verse is up: none is to follow for the fall
 	newMessageTree(kPageTree);
 	_page = graphic ? graphic : kPageGraphic;
 	Later after = done;

@@ -322,7 +322,7 @@ public:
 	/// Swallow a pill or potion from the pack. False if it is not one, or would do nothing.
 	bool useOnSelf(int item, bool quiet = false);
 	bool heroDead() const {
-		return _health <= 0;
+		return _health <= 0 || _gameOver;
 	}
 	/// The hero's actor in the world while there is a fight (0 none), and its model.
 	int heroActor() const {
@@ -677,6 +677,7 @@ private:
 	Inventory _inventory;
 	static const int kGraveVerse = 0x39;    ///< the death screen's line unless a creature or a room says otherwise
 	int _deathVerse = kGraveVerse;          ///< of the last blow that reached the hero
+	bool _gameOver = false;                 ///< a death screen is up, whatever the hero's health
 	/// A guest object standing for a stack of the inventory, and the count it was last given.
 	struct StackObject {
 		int id, kind, count;

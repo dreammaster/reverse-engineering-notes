@@ -113,3 +113,4 @@
 43BCB0	QGDialogPage_Choose	-	phase 2 of the room function, then speaks the reply (first name of the choice) and offers the next lines
 4D6060	QGMessageTree_FindByName	-	the line a 13 byte voice file name stands for
 4D62A0	QGMessageTree_ParseName	-	voice file name -> noun, verb, cond, seq (base 36)
+43ABA0	QGDeathPage_ctor	-	(cond, graphic): the death screen: the verse of tree 109 line 2/8/cond over its buttons (sub_43AF10)

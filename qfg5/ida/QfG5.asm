@@ -90924,8 +90924,9 @@ loc_43AB8F:                             ; CODE XREF: .text:0043AB7D↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (cond, graphic): the death screen: the verse of tree 109 line 2/8/cond over its buttons (sub_43AF10)
 
-sub_43ABA0      proc near               ; CODE XREF: QGGame_v1F8_NewQGScript+E3↓p
+QGDeathPage_ctor proc near              ; CODE XREF: QGGame_v1F8_NewQGScript+E3↓p
                                         ; sub_4B06B0+3F↓p
 
 var_10          = dword ptr -10h
@@ -90967,7 +90968,7 @@ arg_4           = dword ptr  8
                 add     esp, 10h
                 retn    8
 ; } // starts at 43ABA0
-sub_43ABA0      endp
+QGDeathPage_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -91317,7 +91318,7 @@ sub_43AE60      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_43AF10      proc near               ; CODE XREF: sub_43ABA0+4D↑p
+sub_43AF10      proc near               ; CODE XREF: QGDeathPage_ctor+4D↑p
                                         ; sub_43AC10+4D↑p
 
 var_3C          = dword ptr -3Ch
@@ -91624,7 +91625,7 @@ sub_43AF10      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_43B240      proc near               ; CODE XREF: sub_43ABA0+3F↑p
+sub_43B240      proc near               ; CODE XREF: QGDeathPage_ctor+3F↑p
                                         ; sub_43AF10+8D↑p
 
 var_10          = dword ptr -10h
@@ -198173,7 +198174,7 @@ loc_47ECB7:                             ; CODE XREF: QGGame_v1F8_NewQGScript+1C�
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_43ABA0
+                call    QGDeathPage_ctor
                 jmp     short loc_47ECEC
 ; ---------------------------------------------------------------------------
 
@@ -273200,7 +273201,7 @@ arg_4           = dword ptr  8
                 push    0
                 push    ecx
                 mov     ecx, eax
-                call    sub_43ABA0
+                call    QGDeathPage_ctor
                 jmp     short loc_4B06F8
 ; ---------------------------------------------------------------------------
 
@@ -397086,7 +397087,7 @@ SEH_439BC0:                             ; DATA XREF: QGAnimCtl_Execute+8↑o
 ; END OF FUNCTION CHUNK FOR QGAnimCtl_Execute
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_43ABA0
+; START OF FUNCTION CHUNK FOR QGDeathPage_ctor
 
 loc_4F8180:                             ; DATA XREF: .rdata:stru_514B28↓o
 ; __unwind { // SEH_43ABA0
@@ -397094,11 +397095,11 @@ loc_4F8180:                             ; DATA XREF: .rdata:stru_514B28↓o
                 jmp     sub_467380
 ; ---------------------------------------------------------------------------
 
-SEH_43ABA0:                             ; DATA XREF: sub_43ABA0+2↑o
+SEH_43ABA0:                             ; DATA XREF: QGDeathPage_ctor+2↑o
                 mov     eax, offset stru_514B08
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F8180
-; END OF FUNCTION CHUNK FOR sub_43ABA0
+; END OF FUNCTION CHUNK FOR QGDeathPage_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_43AC10
@@ -431577,10 +431578,10 @@ dword_5095B8    dd 208h                 ; DATA XREF: sub_43AD00+87↑r
                 dd 3 dup(0)
                 dd 9999999Ah, 3FE99999h, 0
                 dd 3FF00000h
-off_509620      dd offset loc_43B3A0    ; DATA XREF: sub_43ABA0+38↑o
+off_509620      dd offset loc_43B3A0    ; DATA XREF: QGDeathPage_ctor+38↑o
                                         ; sub_43AC10+38↑o ...
                 align 8
-off_509628      dd offset loc_43AB70    ; DATA XREF: sub_43ABA0+31↑o
+off_509628      dd offset loc_43AB70    ; DATA XREF: QGDeathPage_ctor+31↑o
                                         ; sub_43AC10+31↑o ...
                 dd offset G2Node_Unlink
                 dd offset sub_484040
@@ -437624,7 +437625,7 @@ stru_514AE0     UnwindMapEntry <-1, offset loc_4F8140>
                 UnwindMapEntry <2, offset loc_4F8158>
                 UnwindMapEntry <2, offset loc_4F8163>
 stru_514B08     FuncInfoV1 <19930520h, 1, offset stru_514B28, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_43ABA0:SEH_43ABA0↑o
+                                        ; DATA XREF: QGDeathPage_ctor:SEH_43ABA0↑o
                 align 8
 stru_514B28     UnwindMapEntry <-1, offset loc_4F8180>
                                         ; DATA XREF: .rdata:stru_514B08↑o
