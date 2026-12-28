@@ -21,6 +21,8 @@ struct Sys {
 	std::map<std::string, std::string> names;   // lower case -> real file name
 	std::map<int, FILE *> files;
 	std::map<int, std::string> openNames;
+	bool readOnly = false;                                  // tests: writes go to writeLog, the files stay as they are
+	std::string writeLog;
 	int nextHandle = 5;
 	int videoMode = 3;
 	bool exited = false, inTimer = false;

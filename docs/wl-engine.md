@@ -116,6 +116,8 @@ A ported function is accepted when every check below passes:
   party orders, ...) can be exercised.
   Routines that wait for keys need `--keys "0d*100000"` (hex key `*` count): the text printer polls the keyboard for
   speed keys and throws the queued keys away, so only an enormous queue is still there when the wait starts.
+* `wlrctest` never writes to the game files: both sides record their `int 21h` writes, and the two records have to be
+  equal (`filediff`).
 * `tools/decomp/flagcheck.py` finds callers that read a flag right after a call to a ported function.
 * `tools/scramblecheck.sh` plays the game with `WL_SCRAMBLE` set, which overwrites the junk registers of every port with
   garbage, and compares the result with a normal run; a difference means some caller depends on a "junk" register.

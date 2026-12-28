@@ -69,6 +69,9 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	{   // native runtime without loading an image (the state file already holds it)
 		n.sys = std::make_shared<rc::Sys>();
 		n.sys->gameDir = gameDir;
+		n.sys->readOnly = true;
+		n.sys->writeLog.clear();
+		o.writeLog.clear();
 		n.sys->indexGameDir();
 		n.sys->edgesPerTick = ~0ull / 2;
 		n.sys->nextTick = ~0ull / 2;
@@ -184,9 +187,10 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	for (int p = 0; p < 4; ++p)
 		for (size_t i = 0; i < 65536; ++i)
 			if (o.ega.planes[p][i] != n.ega.planes[p][i]) { if (vbad++ < (std::getenv("VDUMP") ? 200u : 3u)) md << " pl" << p << "[" << std::hex << i << "]=" << unsigned(o.ega.planes[p][i]) << "/" << unsigned(n.ega.planes[p][i]); }
-	if (!d.str().empty() || bad || vbad) {
+	const bool wrote = o.writeLog != n.sys->writeLog;   // what each side would have put into the game files
+	if (!d.str().empty() || bad || vbad || wrote) {
 		res.kind = Result::Diff;
-		res.note = d.str() + (bad ? " memdiff " + std::to_string(bad) : "") + (vbad ? " vramdiff " + std::to_string(vbad) : "") + md.str();
+		res.note = d.str() + (wrote ? " filediff " + std::to_string(o.writeLog.size()) + "/" + std::to_string(n.sys->writeLog.size()) : "") + (bad ? " memdiff " + std::to_string(bad) : "") + (vbad ? " vramdiff " + std::to_string(vbad) : "") + md.str();
 	}
 	return res;
 }

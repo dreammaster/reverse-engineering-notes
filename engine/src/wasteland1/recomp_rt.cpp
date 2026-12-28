@@ -157,7 +157,7 @@ void intr(Machine &m, Regs &r, int n) {
 			if (slash != std::string::npos) l = l.substr(slash + 1);
 			if (log) std::fprintf(stderr, "  name=\"%s\" first bytes %02X %02X\n", name.c_str(), rb(m, r.ds, r.d.x), rb(m, r.ds, uint16_t(r.d.x + 1)));
 			const auto it = s.names.find(l);
-			FILE *f = it == s.names.end() ? nullptr : std::fopen((s.gameDir + "/" + it->second).c_str(), (al & 3) ? "r+b" : "rb");
+			FILE *f = it == s.names.end() ? nullptr : std::fopen((s.gameDir + "/" + it->second).c_str(), (al & 3) && !s.readOnly ? "r+b" : "rb");
 			if (!f) { if (log) std::fprintf(stderr, "open %s failed\n", name.c_str()); r.a.x = 2; r.cf = true; return; }
 			s.files[s.nextHandle] = f;
 			s.openNames[s.nextHandle] = it->second;
@@ -188,7 +188,7 @@ void intr(Machine &m, Regs &r, int n) {
 			if (slash != std::string::npos) { l = l.substr(slash + 1); name = name.substr(slash + 1); }
 			const auto it = s.names.find(l);
 			const std::string real = it == s.names.end() ? name : it->second;
-			FILE *f = std::fopen((s.gameDir + "/" + real).c_str(), "w+b");
+			FILE *f = s.readOnly ? std::tmpfile() : std::fopen((s.gameDir + "/" + real).c_str(), "w+b");
 			if (!f) { r.a.x = 5; r.cf = true; return; }
 			s.names[l] = real;
 			s.files[s.nextHandle] = f;
@@ -202,8 +202,14 @@ void intr(Machine &m, Regs &r, int n) {
 			if (it == s.files.end()) { r.a.x = r.c.x; r.cf = false; return; }   // stdout and friends: ignored
 			std::vector<uint8_t> buf(r.c.x);
 			for (size_t i = 0; i < buf.size(); ++i) buf[i] = rb(m, r.ds, uint16_t(r.d.x + i));
-			const size_t put = std::fwrite(buf.data(), 1, buf.size(), it->second);
-			std::fflush(it->second);
+			size_t put = buf.size();
+			if (s.readOnly) {
+				s.writeLog += s.openNames[r.b.x] + "@" + std::to_string(std::ftell(it->second)) + ":" + std::to_string(put) + "=" + std::string(buf.begin(), buf.end());
+				std::fseek(it->second, long(put), SEEK_CUR);
+			} else {
+				put = std::fwrite(buf.data(), 1, buf.size(), it->second);
+				std::fflush(it->second);
+			}
 			r.a.x = uint16_t(put);
 			r.cf = false;
 			return;

@@ -532,3 +532,12 @@ A26C loadTextPosition
 90F8 refreshRosterLocation junk=al,dl,pf,zf
 64E0 runPartyCellHandler junk=al,ah,bl,dl,sf,pf scratch=4661-4662
 74B7 hoverInfoButtons junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=B250-B251,722F-722F,8DD0-8DD7,4661-4662,465C-4660,CDC0-CE00
+19DB readBlockHeader
+1AA3 readEncrypted
+1A10 writeEncrypted junk=ah,al,bp,cl,es,pf,si,zf
+1A59 decryptLocation junk=al,cl,pf,si,zf
+8801 saveGame junk=ah,al,bl,bp,ch,cl,dl,es,si
+8744 loadSavegame junk=ah,al,bl,bp,cl,dl,es,pf,si,zf
+83B1 saveLocation junk=ah,al,bl,bp,cl,dl,es,sf,si
+85E6 loadItemDetails junk=al,pf,zf
+841F loadLocation junk=ah,al,bl,bp,ch,cl,di,dl,es,si

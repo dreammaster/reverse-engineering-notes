@@ -37,6 +37,7 @@ struct Machine {
 	std::map<std::string, std::pair<uint64_t, uint64_t>> callCounts;   // name -> (first-use order, count)
 	uint64_t callOrder = 0;
 	std::map<int, std::string> openNames;       // handle -> real file name (for state files)
+	std::string writeLog;                       // the int 21h writes, which never reach the files
 
 	explicit Machine(const std::string &dir) : gameDir(dir) {
 		for (const auto &e : std::filesystem::directory_iterator(dir)) {
@@ -122,7 +123,15 @@ struct Machine {
 				setCarry(false);
 				return true;
 			}
-			case 0x40: c.ax = c.cx; setCarry(false); return true;
+			case 0x40: {
+				auto it = files.find(c.bx);
+				if (it != files.end()) {
+					writeLog += openNames[c.bx] + "@" + std::to_string(std::ftell(it->second)) + ":" + std::to_string(c.cx) + "=";
+					for (uint16_t i = 0; i != c.cx; ++i) writeLog += char(c.rb(c.ds, uint16_t(c.dx + i)));
+					std::fseek(it->second, c.cx, SEEK_CUR);
+				}
+				c.ax = c.cx; setCarry(false); return true;
+			}
 			case 0x42: {
 				auto it = files.find(c.bx);
 				if (it == files.end()) { c.ax = 6; setCarry(true); return true; }
