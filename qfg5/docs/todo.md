@@ -13,7 +13,6 @@ What is known to be missing from the port. The documents named hold the details.
 
 ## Fights (docs/combat.md)
 
-* Posts (`QGCharacter` +0x54; rooms 460 and 735): going back to them, and attacking whoever comes near.
 * The spells made of particles (Frost Bite, Dragon Fire and the monsters'): the summoned dragon that breathes Dragon Fire is not drawn, the
   particles are the port's own, and only the hero's Frost Bite and Dragon Fire have been tried by casting them; the monsters' were tried by lending
   them to another creature.

@@ -63,6 +63,7 @@ struct RoomPerson {
 	int count;             ///< and how many of it
 	std::vector<std::pair<int, uint32_t> > route;   ///< its patrol: entry points to walk to, with the wait in ms before each
 	bool posted;           ///< the room has given it a post to keep
+	double post[3], postYaw;   ///< where that is, and the way it faces there
 	size_t leg;            ///< the next of them
 	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
 	double scale;          ///< feet per unit of a prop's model, 0 for a character (a twelfth)
@@ -97,7 +98,7 @@ struct Foe {
 	double keep;           ///< how far off the hero it likes to be, for those that keep their distance
 	double goal[3];        ///< where a retreat is heading
 	int strikeBlock;       ///< which of its attacks it is making
-	bool aware;            ///< a guard has seen the hero
+	bool aware;            ///< a guard, or one with a post, has seen the hero
 	uint32_t against;      ///< the creature it fights, 0 the hero
 	bool turned;           ///< the hero has hurt it: of the townsfolk's side or not, it is no companion now
 	int spell;             ///< what it is casting, 0 nothing
@@ -715,6 +716,8 @@ private:
 	void watch(Foe &f, const double hero[3], const double pos[3], double yaw);
 	/// Whether the hero has a weapon out.
 	bool armed() const;
+	/// What one with a post does about the hero and about getting back to it; false to leave it to fight.
+	bool keepPost(Foe &f, const RoomPerson &p, const double hero[3], const double pos[3], double yaw);
 	/// Set it walking to `to` if nothing is in the way.
 	bool walkFoe(Foe &f, const double pos[3], const double to[3], double speed);
 	void strikeFoe(Foe &f, int strength);

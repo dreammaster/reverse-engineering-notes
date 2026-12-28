@@ -46,6 +46,9 @@ const double kGiveUpRange = 150.0;   // further off than this a creature that ke
 const uint32_t kWalkLimitMs = 10000; // ours: a walk that gets nowhere is given up
 // a guard: how far it sees and to either side, how near it takes a weapon amiss and how far round, how far it turns to follow the hero
 const double kSightRange = 50.0, kSightArc = 1.0, kWarnRange = 8.0, kWarnArc = 1.178, kWatchRange = 20.0, kWatchSlack = 0.589;
+/* One with a post: how far from it it lets itself be drawn (and how far off the hero must be before it goes back), how near it must be to have got
+ * back, and how far off the hero it still turns to watch (sub_42B580). */
+const double kPostRange = 25.0, kPostSlack = 0.5, kPostWatch = 30.0;
 // an area attacker's four attacks, by the way each goes from the way it faces, and how wide each is to either side
 const double kAttackCentres[4] = {-kPi / 8, kPi / 8, 2.35, -2.35}, kAttackArc = kPi / 3;
 const int kWarningTree = 160, kWarningNoun = 175, kWarningVerb = 8, kWarningCond = 110;   // the guard's line
@@ -1372,6 +1375,52 @@ void RoomEngine::watch(Foe &f, const double hero[3], const double pos[3], double
 	}
 }
 
+/*
+ * sub_42B580 for a creature the room has given a post (room 460's two tritons and their queen): it goes for whoever comes within its reach; drawn too
+ * far from its post it walks back; near it, it takes on a hero it has noticed and stands within 20 ft, watches one within 30, and otherwise turns the
+ * way the post faces. False if it is to fight as it would anyway.
+ */
+bool RoomEngine::keepPost(Foe &f, const RoomPerson &p, const double hero[3], const double pos[3], double yaw) {
+	// no room posts a guard: one that has not been provoked is left to watch()
+	if (!f.fighting && combat::monsterKind(f.model) == combat::kGuardian)
+		return false;
+	const double gap = along(pos, hero) - f.radius() - kHeroRadius, away = along(pos, p.post);
+	const double towards = facing(pos, hero);
+	if (f.fighting || (gap < kSightRange && fabs(remainder(towards - yaw, 2 * kPi)) < kSightArc))
+		f.aware = true;                          // and it does not forget
+	// one told to be calm still keeps to its post and watches, but starts nothing
+	const bool calm = f.calm || underSpell(f, combat::kCalm);
+	if (gap <= f.reach() && !calm) {
+		engage(f);
+		return false;
+	}
+	if (away > kPostRange || (away > kPostSlack && gap > kPostRange)) {
+		const GameActor &a = _world->actors()[f.actor - 1];
+		if (!a.walking || a.path.empty() || hypot(a.path.back().x - p.post[0], a.path.back().y - p.post[1]) > kPostSlack) {
+			// round what is in the way if it has a walk to show, else straight there
+			const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+			if (!_world->walkActorTo(f.actor, p.post, 0))
+				_world->approach(f.actor, p.post, (data.walk > 0 ? data.walk : data.run) * 1000);
+		}
+		return true;
+	}
+	if (f.aware && gap < kWatchRange && !calm) {
+		engage(f);
+		return false;
+	}
+	double to = p.postYaw;
+	if (f.aware && gap <= kPostWatch)
+		to = towards;
+	else if (f.aware && f.fighting) {           // the hero has got well away: it lets the fight go
+		f.fighting = false;
+		endCommand(f);
+	}
+	_world->stopActor(f.actor);
+	if (fabs(remainder(to - yaw, 2 * kPi)) > 0.01)
+		_world->placeActor(f.actor, pos, to);
+	return true;
+}
+
 bool RoomEngine::walkFoe(Foe &f, const double pos[3], const double to[3], double speed) {
 	const bool flying = f.flight == Foe::kFlying;      // it goes where the ground would let it walk
 	const int region = _world->nav().findRegion(pos[0], pos[1], pos[2] - (flying ? kFlightHeight : 0), 1.0);
@@ -1875,6 +1924,10 @@ void RoomEngine::updateCombat() {
 			if (p && p->route.empty())
 				watch(f, hero, pos, yaw);
 		}
+		const RoomPerson *keeper = personAt(f.obj);
+		if (keeper && keeper->posted && !o && !held && !f.action && f.command == Foe::kNone && !locked() && !menuOpen() && !hidden && !heroDead() &&
+		        combat::monsterKind(f.model) != combat::kAreaCaster && keepPost(f, *keeper, hero, pos, yaw))
+			continue;
 		if (!f.fighting || f.action || f.command != Foe::kNone || locked() || menuOpen() || (hidden && !o))
 			continue;
 		if (held) {

@@ -2006,6 +2006,11 @@ uint32_t RoomEngine::charCall(VmClassId cls, int offset, uint32_t self, const ui
 	}
 	if (cls == kVmChar && p && (offset == 0x50 || offset == 0x54)) {   // forget its post; keep a post(place)
 		p->posted = offset == 0x54 && a[0];
+		if (p->posted) {   // the place: a heading at +0, a position from +0x10
+			p->postYaw = readDouble(a[0]);
+			for (int i = 0; i < 3; i++)
+				p->post[i] = readDouble(a[0] + 0x10 + 8 * i);
+		}
 		return 0;
 	}
 	if (cls == kVmChar && p && offset == 0x58) {   // add a place to its patrol(entry, ms to wait first)

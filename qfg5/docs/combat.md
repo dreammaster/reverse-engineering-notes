@@ -143,13 +143,30 @@ never be far enough off to breathe; the sweeping stream is turned 0.5 rad to its
 inches (the viewer draws it so; where the original sets that scale was not found). Room 735's fixed view does not take the dragon in: its flight
 was looked at with the viewer's limit on turning lifted for the purpose.
 
-Not ported: the return to a post and the attack on whoever comes near it; and the original's watch for what flies at a monster (every 200 ms in
+**A post** (`QGCharacter` +0x54: heading +0, position +0x10; +0x50 forgets it). Room 460 gives one to the queen and her two tritons, and room 735
+to the dragon, whose kind never looks at it. A monster with a post and nothing running is decided by `QGMonster_Decide` as follows, `dt` being the
+gap to the hero and `dp` its distance from the post:
+
+| when | it |
+|---|---|
+| `dt` within its reach (class record +0x10) | starts a fight with the hero and fights |
+| `dp` over 25 ft, or over 0 with `dt` over 25 | goes back: walking (0x104), backwards if `dt` is under 10 (0x108), by a path where the navigation mesh has one (0x100) |
+| it has noticed the hero, `dt` under 20 | fights, starting the fight if there is none |
+| noticed, `dt` 30 or under | faces the hero (0x10E) |
+| noticed, farther | lets the fight go and turns the way the post faces (0x10D) |
+| not noticed | turns the way the post faces |
+
+Room 460 puts both tritons on one entry point and has one of them keep the other side of the throne: walking back is what sets them there. It also
+calls the attitude slot (+0xE8) with 0 on them; in the executable that slot (`QGCharacter_Set_cmd11`) only sends a network message, so by the code a
+game of one would not calm them. The port does calm them (?): they go to their posts and watch, and start nothing. It does not walk them backwards.
+
+Not ported: the original's watch for what flies at a monster (every 200 ms in
 `QGMonster_IdleTick`, timing it with `sub_423530` and then dodging). The port has creatures with stepping animations dodge a bolt or a thrown weapon, by
 their circling share (?), as it is thrown.
 
 ## The rooms' side
 
-A character's second base takes: +0xE8 attitude (0 calms, 3 or more fights), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,
+A character's second base takes: +0xE8 attitude (the port's reading: 0 calms, 3 or more fights; see **A post**), +0xA0 fight, +0xA4 stop. Rooms install callbacks in it,
 and do so in most monster rooms: +0x320 `(character, target)` may refuse a fight (passed the primary pointer), +0x324
 `(character, blow, arg)` may swallow or change a blow, +0x32C `(character)` may refuse a death (both passed the second base).
 
