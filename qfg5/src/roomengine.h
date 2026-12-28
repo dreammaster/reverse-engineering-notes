@@ -178,6 +178,8 @@ public:
 	void newGame();
 	/// Open one of the help screens: 0 the manual, 1 to 3 the games of chance, 4 the Thieves' Guild's contest.
 	void openHelp(int which);
+	/// The page of deeds and scores; `done` is a room's function for when it is put away, or 0.
+	void openDeeds(uint32_t done);
 	/// Where the highest score is kept; without it none is.
 	void setScoreFile(const std::string &path) {
 		_scoreFile = path;
@@ -463,7 +465,6 @@ private:
 	void closeHelp();
 	/* the deeds and scores (roomdeeds.cpp) */
 	std::string deedsLine(int cond) const;
-	void openDeeds(uint32_t done);
 	void showDeeds();
 	void deedsButton(int id);
 	void openBank(uint32_t done, int roomTree, int labels);

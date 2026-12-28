@@ -22,7 +22,7 @@
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
 // "who" (the characters), "person n [look]" (act on that one, or look, in sight or not), "choose n" (from a conversation menu), "wait ms" (printing what is said meanwhile), "sounds" (what is being played), "money n" (give the hero drachmas, for the shops), "give id" (an item, hexadecimal id), "wear id" (take that one up), "pack",
-// "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics),
+// "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics), "deeds" (that page),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
 // run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
 // "flag n" (set a story flag), "goto room [entry]" (go there, keeping what has been set), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
@@ -2169,6 +2169,8 @@ bool runScript(Viewer &v, const std::string &script) {
 					       v.people[i].objId, f->health, f->monster.health, f->fighting ? " fighting" : "", f->dead ? " dead" : "", v.people[i].pos[0],
 					       v.people[i].pos[1]);
 			}
+		} else if (!strcmp(word, "deeds")) {
+			v.engine->openDeeds(0);
 		} else if (!strcmp(word, "pack")) {
 			v.openPack();
 			v.printMenu();

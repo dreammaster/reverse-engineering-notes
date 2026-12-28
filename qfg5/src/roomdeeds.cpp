@@ -38,6 +38,13 @@ void RoomEngine::openDeeds(uint32_t done) {
 	std::vector<int> names[2];
 	syncHeroFlags(true);
 	_stats.deeds(names[0], names[1]);
+	if (_options.deedsListed) {   // every one of them on one list
+		std::vector<int> &to = names[_options.deedsListed > 0 ? 0 : 1], &from = names[_options.deedsListed > 0 ? 1 : 0];
+		for (const int name : from)
+			if (std::find(to.begin(), to.end(), name) == to.end())
+				to.push_back(name);
+		from.clear();
+	}
 	for (int list = 0; list < 2; list++) {
 		_deeds[list].clear();
 		for (const int name : names[list])
@@ -97,7 +104,7 @@ void RoomEngine::showDeeds() {
 		}
 	}
 	_panel.buttons.push_back({kShowDeeds, deedsLine(_deedsListed ? kScore : kDeeds), 106, 362, RoomPanel::kSmall});
-	if (_deedsListed && flag(kEndgame))
+	if (_deedsListed && (_options.deedsToDo ? _options.deedsToDo > 0 : flag(kEndgame)))
 		_panel.buttons.push_back({kShowToDo, deedsLine(_deedsToDo ? kDeeds : kToDo), 201, 362, RoomPanel::kSmall});
 	_panel.buttons.push_back({kPutAway, deedsLine(kClose), 446, 362, RoomPanel::kSmall});
 }

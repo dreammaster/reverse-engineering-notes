@@ -59,7 +59,8 @@ bool figures(const std::string &s, int *out) {
 
 Options::Options() : creationPoints(150), learnCost(100), raiseCost(10), creationMax(400), keepImported(false), bankMoney(0),
 	cutWeapons(false), skillCap(500), skillCapFavoured(550), unlimitedHealth(false), unlimitedStamina(false), unlimitedMana(false),
-	clockSpeed(1.0), magnetRoom(300), magnetAnywhere(false), moreRings(false), magicLimits(true), weight(true), hunger(true) {
+	clockSpeed(1.0), magnetRoom(300), magnetAnywhere(false), moreRings(false), magicLimits(true), deedsListed(0),
+	deedsToDo(0), weight(true), hunger(true) {
 	memcpy(baseStats, kClassStats, sizeof baseStats);
 }
 
@@ -115,7 +116,15 @@ bool Options::set(const std::string &line, std::string *err) {
 		ok = yesNo(value, &moreRings);
 	else if (name == "magic_limits")
 		ok = yesNo(value, &magicLimits);
-	else if (name == "weight")
+	else if (name == "deeds") {
+		ok = value == "earned" || value == "all" || value == "none";
+		if (ok)
+			deedsListed = value == "all" ? 1 : value == "none" ? -1 : 0;
+	} else if (name == "deeds_not_done") {
+		ok = value == "won" || value == "always" || value == "never";
+		if (ok)
+			deedsToDo = value == "always" ? 1 : value == "never" ? -1 : 0;
+	} else if (name == "weight")
 		ok = yesNo(value, &weight);
 	else if (name == "hunger")
 		ok = yesNo(value, &hunger);

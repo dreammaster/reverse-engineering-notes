@@ -30,6 +30,8 @@ struct Options {
 	bool magnetAnywhere;                    ///< it needs no partner left in the bedroom chest
 	bool moreRings;                         ///< the jeweller sells Hera's ring however often
 	bool magicLimits;                       ///< some rooms are warded against magic
+	int deedsListed;                        ///< the deeds page: 0 as earned, 1 every deed done, -1 none done
+	int deedsToDo;                          ///< the list of deeds not done: 0 once the game is won, 1 always, -1 never
 	bool weight, hunger;                    ///< a heavy load tires; meals are missed
 
 	/// Take one "name=value"; a line that is empty or begins with '#' is nothing. False, with `err` saying why, for anything else.
