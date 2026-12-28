@@ -191,6 +191,8 @@ public:
 	void setActorIdleCycle(int handle, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim);
 	void endIdleCycle(int handle);
 	bool seqStart(int handle, int state, int block);
+	/// Run the sequence the actor is in to its end at once, unheard: for one found as it was left, a creature lying dead.
+	void seqSkip(int handle);
 	/// postSeq for one actor by handle (several may share a model).
 	bool postSeqActor(int handle, int state, int block, ScriptAtom *finish);
 	/// Where an actor is and which way it faces (radians). False if it has no place.

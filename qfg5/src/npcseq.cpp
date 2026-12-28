@@ -52,6 +52,32 @@ bool Game::seqStart(int h, int state, int block) {
 	return true;
 }
 
+void Game::seqSkip(int h) {
+	if (h < 1 || h > (int)_actors.size())
+		return;
+	GameActor &a = _actors[h - 1];
+	SeqPlayer &p = a.seq;
+	std::function<void(uint32_t, const double[3])> heard, seen;
+	heard.swap(soundHook);
+	seen.swap(effectHook);
+	const size_t struck = strikes.size();
+	for (int guard = 0; a.seqOn && p.speed && guard < 4096; guard++) {
+		p.frame += p.speed;
+		int f = p.frame;
+		if (p.listOn)
+			seqEntries(a, &f);
+		p.frame = f;
+		if (p.frame >= p.frames || p.frame < 0) {
+			p.frame = p.frame < 0 ? 0 : p.frames - 1;
+			p.speed = 0;
+		}
+	}
+	p.elapsed = 0;
+	strikes.resize(struck);
+	heard.swap(soundHook);
+	seen.swap(effectHook);
+}
+
 /* sub_4395C0: consume the entries that are due at *frame (it may rewrite *frame). */
 void Game::seqEntries(GameActor &a, int *frame) {
 	SeqPlayer &p = a.seq;

@@ -606,6 +606,15 @@ private:
 	void removeObject(uint32_t object);
 	void rememberGone(uint32_t object);
 	std::set<uint32_t> _gone;                        ///< the world's characters that are dead and objects that have been taken
+	/// One of the world's creatures lying where it was killed, until it is searched.
+	struct Body {
+		int room, id;
+		double pos[3], yaw;
+	};
+	std::vector<Body> _bodies;
+	void keepBody(const Foe &f);
+	void forgetBody(uint32_t object);
+	void layBodies();                                ///< those of the room entered, once its code has set it up
 	/// An item the rooms have put down.
 	struct Dropped {
 		int room, id, item, entry, count;

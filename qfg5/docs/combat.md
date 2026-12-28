@@ -256,8 +256,11 @@ as the page is made, up to nine entries; its one button (line 1 of the tree) onl
 
 **Bodies after leaving.** A search clears the field that keeps the creature in the world (+0x390, as fleeing does; (?)), so its body is gone on return.
 The others stay: `QGRoom_dtor` (0x49F2B0) only takes things of kind 2, and only in the sixteen rooms of the table at 0x50E298, out of the world
-when a room is left, not characters. The port does not keep bodies: one of the world's creatures once killed is not put back at all, searched or
-not, so what was on it is lost to a hero who leaves first.
+when a room is left, not characters.
+
+The port does the same for the world's creatures (`keepBody`, `layBodies`): where one fell is remembered and saved (state version 14), and on
+entering the room it is made again, dead before the room's code sees it, and laid there on the last frame of its dying once that code has run. A
+room that gives it health again has it up and alive. Creatures the rooms make for themselves are left to the rooms.
 
 ## The rooms' side
 

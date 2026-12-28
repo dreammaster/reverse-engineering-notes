@@ -184,6 +184,7 @@ void RoomEngine::newGame() {
 	_pictureFrames.clear();
 	memset(_contestRivals, 0, sizeof _contestRivals);
 	_gone.clear();
+	_bodies.clear();
 	_dropped.clear();
 	_nextWorldId = kFirstNewId;
 	memset(_worn, 0, sizeof _worn);
@@ -257,7 +258,7 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 			out.push_back((uint8_t)(v >> (8 * i)));
 	};
 	put(0x53354751);
-	put(13);
+	put(14);
 	put(_heroClass);
 	for (int i = 0; i < Hero::kNumStats; i++) {
 		put((uint32_t)_stats.value[i]);
@@ -320,6 +321,19 @@ std::vector<uint8_t> RoomEngine::saveState() const {
 	            _today.strain, _posture
 	        })
 		put((uint32_t)v);
+	put((uint32_t)_bodies.size());
+	for (const Body &b : _bodies) {
+		put((uint32_t)b.room);
+		put((uint32_t)b.id);
+		for (double v : {
+		            b.pos[0], b.pos[1], b.pos[2], b.yaw
+		        }) {
+			uint64_t bits;
+			memcpy(&bits, &v, sizeof bits);
+			put((uint32_t)bits);
+			put((uint32_t)(bits >> 32));
+		}
+	}
 	return out;
 }
 
@@ -337,7 +351,7 @@ bool RoomEngine::restoreState(const std::vector<uint8_t> &data) {
 		return v;
 	};
 const uint32_t magic = get(), version = get();
-	if (magic != 0x53354751 || version < 5 || version > 13)
+	if (magic != 0x53354751 || version < 5 || version > 14)
 		return false;
 	const uint32_t heroClass = get();
 	Hero stats;
@@ -401,6 +415,20 @@ const uint32_t magic = get(), version = get();
 	int today[9] = {};
 	for (int i = 0; i < 9 && version >= 13; i++)
 		today[i] = (int)get();
+	std::vector<Body> bodies;
+	for (uint32_t i = 0, n = version >= 14 ? get() : 0; i < n && ok; i++) {
+		Body b;
+		b.room = (int)get();
+		b.id = (int)get();
+		for (double *v : {
+		            &b.pos[0], &b.pos[1], &b.pos[2], &b.yaw
+		        }) {
+			const uint64_t low = get();
+			const uint64_t bits = low | (uint64_t)get() << 32;
+			memcpy(v, &bits, sizeof bits);
+		}
+		bodies.push_back(b);
+	}
 	if (!ok)
 		return false;
 	newGame();
@@ -430,6 +458,7 @@ const uint32_t magic = get(), version = get();
 	_inventory = inventory;
 	_pictureFrames = pictures;
 	_gone = gone;
+	_bodies = bodies;
 	_dropped = dropped;
 	for (const std::pair<const uint32_t, uint32_t> &v : values)
 		if (_values.count(v.first))
@@ -483,6 +512,7 @@ bool RoomEngine::enterRoom(int number, const uint8_t *dll, size_t size, Game *wo
 	write32(_currentRoom + 0x14, _room);
 	addWorldPeople();
 	call(method(_room, 2), _room, 1, restoring ? 1 : 0);
+	layBodies();
 	showView();
 	return true;
 }

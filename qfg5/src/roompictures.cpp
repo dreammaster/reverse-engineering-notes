@@ -54,9 +54,17 @@ uint32_t graphicOf(const WorldPicture &p, int view) {
    An item's model has the item's number less a fixed amount; it rests on the last frame of its animation. */
 void RoomEngine::addWorldPeople() {
 	for (const WorldPerson &w : kWorldPeople) {
-		if (w.room != _number || _gone.count((uint32_t)w.id))
+		bool lies = false;
+		for (const Body &b : _bodies)
+			lies = lies || (b.room == _number && b.id == w.id);
+		if (w.room != _number || (!lies && _gone.count((uint32_t)w.id)))
 			continue;
 		const uint32_t o = newPerson((uint32_t)w.id, w.model, 0, w.entry, 0);
+		if (lies)
+			if (Foe *f = foeOf(o)) {          // dead already, whatever the room asks of it
+				f->dead = true;
+				f->health = 0;
+			}
 		const QgmTree *t = w.tree > 0 ? _client->tree(w.tree) : 0;
 		const QgmNode *node = t ? qgmFind(*t, w.noun, w.verb, w.cond, w.seq) : 0;
 		if (!node)
@@ -107,6 +115,30 @@ void RoomEngine::removeWorldObject(int id) {
 			_gone.insert((uint32_t)id);
 }
 
+/* The original's world keeps its characters, so one killed still lies in its room, unless it has been searched (which takes it out of the world
+ * when the room is left, as fleeing does). Those the rooms make for themselves are theirs to make again. */
+void RoomEngine::keepBody(const Foe &f) {
+	const RoomPerson *p = personAt(f.obj);
+	Body b = {_number, 0, {0, 0, 0}, 0};
+	if (!p || !_world->actorPlace(f.actor, b.pos, &b.yaw))
+		return;
+	for (const WorldPerson &w : kWorldPeople)
+		if (w.room == _number && (uint32_t)w.id == p->id) {
+			b.id = w.id;
+			_bodies.push_back(b);
+			return;
+		}
+}
+
+void RoomEngine::forgetBody(uint32_t object) {
+	const RoomPerson *p = personAt(object);
+	if (!p)
+		return;
+	for (size_t i = _bodies.size(); i--;)
+		if (_bodies[i].room == _number && (uint32_t)_bodies[i].id == p->id)
+			_bodies.erase(_bodies.begin() + i);
+}
+
 /* One of them that has been killed or taken does not come back. */
 void RoomEngine::rememberGone(uint32_t object) {
 	const RoomPerson *p = personAt(object);
@@ -130,6 +162,7 @@ void RoomEngine::removeObject(uint32_t object) {
 	if (!p || _leaving)
 		return;
 	rememberGone(object);
+	forgetBody(object);
 	p->hidden = true;
 	if (Foe *f = foeOf(p->obj))
 		f->dead = true;

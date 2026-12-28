@@ -21,8 +21,9 @@ the pictures, the characters, the items lying in rooms, the numbers and the stoc
 entry point it stands at (`QGCharacter` slot +0x34 of its second vtable stores it where a position goes, and the position is taken from the
 navigation data when the room is entered) and a name from a message tree. A room never makes these; it looks them up and gives them their lines.
 
-The port makes them on entering the room, before the room's code runs. One that is killed stays dead (saved from state version 10 on). That is
-the port's reading of a persistent world; it has not been checked against the original.
+The port makes them on entering the room, before the room's code runs. One that is killed stays dead (saved from state version 10 on), and a
+creature's body lies where it fell until it is searched (version 14; [combat.md](combat.md), "Bodies after leaving"). That is the port's reading
+of a persistent world; it has not been checked against the running original.
 
 ## Items lying in rooms
 

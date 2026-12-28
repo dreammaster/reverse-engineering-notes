@@ -1956,8 +1956,38 @@ void RoomEngine::kill(Foe &f, int damage, bool byHero) {
 		useSkill(skill);
 	if (f.model == 0x45)
 		setFlag(kDeadWordFlag, true);
+	if (!f.apart)
+		keepBody(f);
 	rememberGone(f.obj);
 	combatMessage(f, "%s dies", 0, 0);
+}
+
+void RoomEngine::layBodies() {
+	for (size_t i = _bodies.size(); i--;) {
+		const Body &b = _bodies[i];
+		if (b.room != _number)
+			continue;
+		for (const RoomPerson &p : _people) {
+			Foe *f = p.id == (uint32_t)b.id && !p.hidden ? foeOf(p.obj) : 0;
+			if (!f)
+				continue;
+			if (f->health > 0) {          // the room has made it whole again
+				f->dead = false;
+				_gone.erase((uint32_t)b.id);
+				_bodies.erase(_bodies.begin() + i);
+				break;
+			}
+			f->fighting = false;
+			f->action = kStateDie;
+			_world->stopActor(f->actor);
+			_world->endIdleCycle(f->actor);
+			_world->placeActor(f->actor, b.pos, b.yaw);
+			writePosition(f->obj, b.pos);
+			_world->seqStart(f->actor, kStateDie, 0);
+			_world->seqSkip(f->actor);
+			break;
+		}
+	}
 }
 
 /* The original has no sides: a creature goes for whoever goes for it, nearest and most ahead first, and for the hero if none does
