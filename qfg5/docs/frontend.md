@@ -18,8 +18,17 @@ checked by playing up to it.
 | 120074 | burning title, 31 pictures of 430x70 | 103,81 |
 | 120001 | button, 152x28: plain, pointed at, pressed | x 244; Play y 236, Load 270, Introduction 304, Quit 338 |
 
-The original also has a Multiplayer button (hidden under Load) and a 63x63 button (graphic 120066) at 290,410, neither ported. Music is HDN
+A 63x63 button (graphic 120066) at 290,410 rolls the credits. The original also has a Multiplayer button (hidden under Load), not ported. Music is HDN
 type 11: 60986, then 70000, 70173, 70158 and 70008 in turn. Sounds 60870 (pointer on a button) and 60871 (click).
+
+## The credits (`sub_4CECE0`, src/frontcredits.cpp)
+
+Lines rising over black, 20 pixels every 550 ms, to music 70205; when it ends, or at a click or a key, the main menu. The 426 rows are the
+exe's table at `0x55ED20`, each naming up to two lines of tree 997 (`(noun,0,0,sequence)`): the first stands to the left of the middle, or in
+it when it is alone, the second to the right. A sequence of 0 or less makes the first a heading in the largest lettering; a line break in either
+puts the rest on the next row. Lines fade above y 44 and below 444.
+
+A room ends the game by changing to room -2 (the credits, as after the Chief Thief ceremony in room 280) or -1 (the main menu).
 
 ## Character creation
 

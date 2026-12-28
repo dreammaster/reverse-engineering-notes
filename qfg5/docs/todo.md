@@ -14,7 +14,3 @@ What is known to be missing from the port. The documents named hold the details.
 ## The patcher's features (docs/options.md)
 
 * Those the list there gives, room magic limits among them.
-
-## Not tried
-
-* The scene after winning the Chief Thief contest.

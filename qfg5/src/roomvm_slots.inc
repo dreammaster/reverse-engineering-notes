@@ -25,7 +25,7 @@ static const VmSlot kSlots_GAME[] = {
 	{"Impl", 1},
 	{"Impl", 0},
 	{"Impl", 1},
-	{"Impl", -1},
+	{"Impl", 0},
 	{"NewQGPage", 0},
 	{"NewQGPage", 1},
 	{"NewQGPage", 2},

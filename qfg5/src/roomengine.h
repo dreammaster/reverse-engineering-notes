@@ -145,6 +145,8 @@ struct SpellStream {
 struct RoomExitRequest {
 	int room, view, entry;
 };
+/// A room number below 0 ends the game: -1 goes to the main menu, this to the credits and then the menu.
+const int kExitCredits = -2;
 
 /// The open conversation menu.
 struct RoomDialogChoice {

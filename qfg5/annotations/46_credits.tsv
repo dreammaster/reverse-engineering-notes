@@ -1,0 +1,9 @@
+# addr	name	decl	comment
+# the end credits (src/frontcredits.cpp)
+4CECE0	QGCredits_ctor	-	the credits page: tree 997, music 70205; from the main menu, from room -2 and QGGame +0x7C
+4CF0D0	QGCredits_Tick	-	a row of 20 every 550 ms; brings in the next row of g_creditRows
+4CF4F0	QGCredits_Draw	-	fades above 44 and below 444
+4CEF20	QGCredits_MusicDone	-	to the main menu
+4CEFB0	QGCredits_OnClick	-	to the main menu
+4CF040	QGCredits_OnKey	-	to the main menu
+55ED20	g_creditRows	-	426 rows of {noun, sequence, noun, sequence} of tree 997

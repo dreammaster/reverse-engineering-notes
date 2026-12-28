@@ -18,7 +18,7 @@ const int kRowTop = 150, kRowStep = 18;
 const int kLeftX = 232, kLeftWidth = 116, kRightX = 410, kRightWidth = 132;
 
 enum {
-	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
+	kMenuBackground = 120075, kMenuTitle = 120074, kMenuButton = 120001, kCreditsButton = 120066, kFrame = 101000, kBanner = 120016, kPortrait = 120048,
 	kNamePlate = 120025, kArrowBack = 120006, kArrowOn = 120007, kPointsBox = 120046, kPlus = 120004, kMinus = 120005, kBetUp = 120002, kBetDown = 120003, kButton = 120000, kMessageBox = 120042, kFighterButton = 120047, kRoundButton = 140035,
 	kHoverSound = 60870, kClickSound = 60871, kFirstTrack = 60986, kVolumeSound = 60940,
 	kSliderArt = 120060,
@@ -33,7 +33,7 @@ const uint32_t kMenuTracks[4] = {70000, 70173, 70158, 70008};   // 0x510A00
 enum {
 	kButtonPlay = 1, kButtonLoad, kButtonIntro, kButtonQuit, kButtonBack, kButtonNext, kButtonPlus, kButtonMinus, kButtonImport, kButtonCancel,
 	kButtonStart, kButtonYes, kButtonNo, kButtonRestore, kButtonSave, kButtonResume, kButtonLeave, kButtonControls, kButtonManual, kButtonDefaults,
-	kButtonAccept, kButtonWrite, kButtonTake, kButtonRoom = 100
+	kButtonAccept, kButtonWrite, kButtonTake, kButtonCredits, kButtonRoom = 100
 };
 
 // the Controls page: what each slider is called and what its ends are, lines of tree 160; where it lies
@@ -294,6 +294,7 @@ void FrontEnd::layout() {
 		addButton(kButtonLoad, kMenuButton, 244, 270, label(27));
 		addButton(kButtonIntro, kMenuButton, 244, 304, label(28));
 		addButton(kButtonQuit, kMenuButton, 244, 338, label(9));
+		addButton(kButtonCredits, kCreditsButton, 290, 410, "");
 	} else if (_screen == kCreation && _asking) {
 		addButton(kButtonYes, kButton, 200, 260, label(133));
 		addButton(kButtonNo, kButton, 352, 260, label(134));
@@ -557,6 +558,10 @@ bool FrontEnd::update(uint32_t ms) {
 		}
 		return _film->frameAt(_filmMs) != _filmFrame;
 	}
+	if (_screen == kCredits) {
+		updateCredits(ms);
+		return true;
+	}
 	if (!_inGame)
 		music();
 	return _screen == kMenu;    // the burning title
@@ -599,6 +604,10 @@ void FrontEnd::mouseMove(int x, int y) {
 void FrontEnd::mouseDown(int x, int y) {
 	if (_screen == kFilm) {
 		endFilm();
+		return;
+	}
+	if (_screen == kCredits) {
+		showMenu();
 		return;
 	}
 	_held = buttonAt(x, y);
@@ -851,6 +860,9 @@ void FrontEnd::press(int id) {
 	case kButtonPlay:
 		showCreation();
 		break;
+	case kButtonCredits:
+		showCredits();
+		break;
 	case kButtonLoad:
 		showLoad(".");
 		break;
@@ -968,6 +980,10 @@ void FrontEnd::key(int k) {
 	if (_screen == kFilm) {
 		if (k == kEscape || k == kEnter || k == ' ')
 			endFilm();
+		return;
+	}
+	if (_screen == kCredits) {
+		showMenu();
 		return;
 	}
 	if (_screen == kMenu)
@@ -1143,6 +1159,10 @@ const std::vector<uint8_t> &FrontEnd::compose() {
 				}
 			}
 		}
+		return _picture;
+	}
+	if (_screen == kCredits) {
+		drawCredits();
 		return _picture;
 	}
 	if (_inGame) {

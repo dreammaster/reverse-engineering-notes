@@ -148935,7 +148935,7 @@ loc_45F1E3:                             ; CODE XREF: QG_DrawDebugInfo+19D↑j
                 mov     [esp+0CCh+var_4], ebp
                 jz      short loc_45F21A
                 mov     ecx, eax
-                call    sub_4CECE0
+                call    QGCredits_ctor
                 jmp     short loc_45F21C
 ; ---------------------------------------------------------------------------
 
@@ -192468,7 +192468,7 @@ var_4           = dword ptr -4
                 mov     [esp+10h+var_4], 0
                 jz      short loc_47BBFF
                 mov     ecx, eax
-                call    sub_4CECE0
+                call    QGCredits_ctor
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
@@ -323430,7 +323430,7 @@ sub_4CD5C0      endp
 ; the main menu page: background graphic 120075, burning title 120074, buttons 120001; music from g_menuMusic (?)
 
 MainMenuPage_ctor proc near             ; CODE XREF: MainMenu_Run+85↓p
-                                        ; sub_4CEF20+4C↓p ...
+                                        ; QGCredits_MusicDone+4C↓p ...
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -325148,7 +325148,7 @@ loc_4CE72A:                             ; CODE XREF: MainMenuPage_OnEvent+77D↑
                 mov     [esp+34h+var_4], 8
                 jz      short loc_4CE762
                 mov     ecx, eax
-                call    sub_4CECE0
+                call    QGCredits_ctor
                 jmp     short loc_4CE764
 ; ---------------------------------------------------------------------------
 
@@ -325683,8 +325683,9 @@ QGApp_EnterStartRoom endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the credits page: tree 997, music 70205; from the main menu, from room -2 and QGGame +0x7C
 
-sub_4CECE0      proc near               ; CODE XREF: QG_DrawDebugInfo+1F3↑p
+QGCredits_ctor  proc near               ; CODE XREF: QG_DrawDebugInfo+1F3↑p
                                         ; QGGame_v07C_NewQGPage+3B↑p ...
 
 var_14          = dword ptr -14h
@@ -325744,16 +325745,16 @@ var_4           = dword ptr -4
                 jmp     short loc_4CED97
 ; ---------------------------------------------------------------------------
 
-loc_4CED95:                             ; CODE XREF: sub_4CECE0+A5↑j
+loc_4CED95:                             ; CODE XREF: QGCredits_ctor+A5↑j
                 xor     eax, eax
 
-loc_4CED97:                             ; CODE XREF: sub_4CECE0+B3↑j
+loc_4CED97:                             ; CODE XREF: QGCredits_ctor+B3↑j
                 mov     [esi+40h], eax
                 mov     byte ptr [esp+1Ch+var_4], 2
                 lea     eax, [esi+0BCh]
                 mov     ecx, 19h
 
-loc_4CEDAA:                             ; CODE XREF: sub_4CECE0+D3↓j
+loc_4CEDAA:                             ; CODE XREF: QGCredits_ctor+D3↓j
                 mov     [eax-64h], edi
                 mov     [eax], edi
                 add     eax, 4
@@ -325777,14 +325778,14 @@ loc_4CEDAA:                             ; CODE XREF: sub_4CECE0+D3↓j
                 jmp     short loc_4CEDF2
 ; ---------------------------------------------------------------------------
 
-loc_4CEDF0:                             ; CODE XREF: sub_4CECE0+FE↑j
+loc_4CEDF0:                             ; CODE XREF: QGCredits_ctor+FE↑j
                 xor     eax, eax
 
-loc_4CEDF2:                             ; CODE XREF: sub_4CECE0+10E↑j
+loc_4CEDF2:                             ; CODE XREF: QGCredits_ctor+10E↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
-                push    offset sub_4CEF20
+                push    offset QGCredits_MusicDone
                 mov     byte ptr [esp+24h+var_4], 2
                 mov     [esi+44h], eax
                 call    dword ptr [edx+4]
@@ -325799,7 +325800,7 @@ loc_4CEDF2:                             ; CODE XREF: sub_4CECE0+10E↑j
                 add     esp, 14h
                 retn
 ; } // starts at 4CECE0
-sub_4CECE0      endp
+QGCredits_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -325906,8 +325907,9 @@ loc_4CEECC:                             ; CODE XREF: filebuf::~filebuf(void)+64�
 
 ; =============== S U B R O U T I N E =======================================
 
+; to the main menu
 
-sub_4CEF20      proc near               ; DATA XREF: sub_4CECE0+119↑o
+QGCredits_MusicDone proc near           ; DATA XREF: QGCredits_ctor+119↑o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -325939,10 +325941,10 @@ arg_4           = dword ptr  8
                 jmp     short loc_4CEF75
 ; ---------------------------------------------------------------------------
 
-loc_4CEF73:                             ; CODE XREF: sub_4CEF20+46↑j
+loc_4CEF73:                             ; CODE XREF: QGCredits_MusicDone+46↑j
                 xor     eax, eax
 
-loc_4CEF75:                             ; CODE XREF: sub_4CEF20+51↑j
+loc_4CEF75:                             ; CODE XREF: QGCredits_MusicDone+51↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -325955,15 +325957,16 @@ loc_4CEF75:                             ; CODE XREF: sub_4CEF20+51↑j
                 add     esp, 0Ch
                 retn
 ; } // starts at 4CEF20
-sub_4CEF20      endp
+QGCredits_MusicDone endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; to the main menu
 
-sub_4CEFB0      proc near               ; DATA XREF: .rdata:00510A74↓o
+QGCredits_OnClick proc near             ; DATA XREF: .rdata:00510A74↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -325995,10 +325998,10 @@ var_4           = dword ptr -4
                 jmp     short loc_4CF002
 ; ---------------------------------------------------------------------------
 
-loc_4CF000:                             ; CODE XREF: sub_4CEFB0+43↑j
+loc_4CF000:                             ; CODE XREF: QGCredits_OnClick+43↑j
                 xor     eax, eax
 
-loc_4CF002:                             ; CODE XREF: sub_4CEFB0+4E↑j
+loc_4CF002:                             ; CODE XREF: QGCredits_OnClick+4E↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -326011,15 +326014,16 @@ loc_4CF002:                             ; CODE XREF: sub_4CEFB0+4E↑j
                 add     esp, 10h
                 retn    4
 ; } // starts at 4CEFB0
-sub_4CEFB0      endp
+QGCredits_OnClick endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; to the main menu
 
-sub_4CF040      proc near               ; DATA XREF: .rdata:00510A78↓o
+QGCredits_OnKey proc near               ; DATA XREF: .rdata:00510A78↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -326051,10 +326055,10 @@ var_4           = dword ptr -4
                 jmp     short loc_4CF092
 ; ---------------------------------------------------------------------------
 
-loc_4CF090:                             ; CODE XREF: sub_4CF040+43↑j
+loc_4CF090:                             ; CODE XREF: QGCredits_OnKey+43↑j
                 xor     eax, eax
 
-loc_4CF092:                             ; CODE XREF: sub_4CF040+4E↑j
+loc_4CF092:                             ; CODE XREF: QGCredits_OnKey+4E↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -326067,16 +326071,17 @@ loc_4CF092:                             ; CODE XREF: sub_4CF040+4E↑j
                 add     esp, 10h
                 retn    4
 ; } // starts at 4CF040
-sub_4CF040      endp
+QGCredits_OnKey endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; a row of 20 every 550 ms; brings in the next row of g_creditRows
 ; Attributes: fuzzy-sp
 
-sub_4CF0D0      proc near               ; DATA XREF: .rdata:00510A70↓o
+QGCredits_Tick  proc near               ; DATA XREF: .rdata:00510A70↓o
 
 var_4           = dword ptr -4
 
@@ -326107,7 +326112,7 @@ var_4           = dword ptr -4
                 add     eax, edx
                 mov     [esi+54h], eax
 
-loc_4CF114:                             ; CODE XREF: sub_4CF0D0+17↑j
+loc_4CF114:                             ; CODE XREF: QGCredits_Tick+17↑j
                 mov     eax, [esi+54h]
                 mov     ecx, eax
                 and     ecx, 0FFFF0000h
@@ -326121,7 +326126,7 @@ loc_4CF114:                             ; CODE XREF: sub_4CF0D0+17↑j
                 mov     [esi+54h], edx
                 mov     edx, 18h
 
-loc_4CF144:                             ; CODE XREF: sub_4CF0D0+109↓j
+loc_4CF144:                             ; CODE XREF: QGCredits_Tick+109↓j
                 mov     edi, [ecx+4]
                 add     eax, 18h
                 mov     [ecx], edi
@@ -326178,7 +326183,7 @@ loc_4CF144:                             ; CODE XREF: sub_4CF0D0+109↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF207:                             ; CODE XREF: sub_4CF0D0+122↑j
+loc_4CF207:                             ; CODE XREF: QGCredits_Tick+122↑j
                 mov     edx, [esi+4Ch]
                 mov     ecx, [esi+48h]
                 inc     edx
@@ -326190,11 +326195,11 @@ loc_4CF207:                             ; CODE XREF: sub_4CF0D0+122↑j
                 jmp     short loc_4CF225
 ; ---------------------------------------------------------------------------
 
-loc_4CF221:                             ; CODE XREF: sub_4CF0D0+2CF↓j
+loc_4CF221:                             ; CODE XREF: QGCredits_Tick+2CF↓j
                 mov     eax, [esp+18h+var_4]
 
-loc_4CF225:                             ; CODE XREF: sub_4CF0D0+14F↑j
-                cmp     word_55ED20[eax*8], bp
+loc_4CF225:                             ; CODE XREF: QGCredits_Tick+14F↑j
+                cmp     g_creditRows[eax*8], bp
                 mov     edi, 16h
                 jz      short loc_4CF254
                 cmp     word_55ED24[eax*8], bp
@@ -326204,9 +326209,9 @@ loc_4CF225:                             ; CODE XREF: sub_4CF0D0+14F↑j
                 mov     edi, 17h
                 mov     dword ptr [esi+50h], 1
 
-loc_4CF254:                             ; CODE XREF: sub_4CF0D0+162↑j
-                                        ; sub_4CF0D0+16C↑j ...
-                mov     dx, word_55ED20[eax*8]
+loc_4CF254:                             ; CODE XREF: QGCredits_Tick+162↑j
+                                        ; QGCredits_Tick+16C↑j ...
+                mov     dx, g_creditRows[eax*8]
                 cmp     dx, bp
                 jz      loc_4CF34C
                 mov     ax, word_55ED22[eax*8]
@@ -326254,14 +326259,14 @@ loc_4CF254:                             ; CODE XREF: sub_4CF0D0+162↑j
                 mov     dword ptr [ebp+20Ch], 3FE99999h
                 mov     dword ptr [ebp+214h], 3FF00000h
 
-loc_4CF346:                             ; CODE XREF: sub_4CF0D0+21F↑j
+loc_4CF346:                             ; CODE XREF: QGCredits_Tick+21F↑j
                 xor     ebp, ebp
 
-loc_4CF348:                             ; CODE XREF: sub_4CF0D0+3E4↓j
-                                        ; sub_4CF0D0+40E↓j
+loc_4CF348:                             ; CODE XREF: QGCredits_Tick+3E4↓j
+                                        ; QGCredits_Tick+40E↓j
                 mov     eax, [esp+18h+var_4]
 
-loc_4CF34C:                             ; CODE XREF: sub_4CF0D0+18F↑j
+loc_4CF34C:                             ; CODE XREF: QGCredits_Tick+18F↑j
                 mov     cx, word_55ED24[eax*8]
                 cmp     cx, bp
                 mov     [esp+18h+var_4], ecx
@@ -326285,7 +326290,7 @@ loc_4CF34C:                             ; CODE XREF: sub_4CF0D0+18F↑j
                 cmp     byte ptr [ebx], 0
                 jnz     short loc_4CF3B4
 
-loc_4CF38D:                             ; CODE XREF: sub_4CF0D0+1B7↑j
+loc_4CF38D:                             ; CODE XREF: QGCredits_Tick+1B7↑j
                 mov     edx, [esi+4Ch]
                 mov     ecx, [esi+48h]
                 inc     edx
@@ -326306,7 +326311,7 @@ loc_4CF38D:                             ; CODE XREF: sub_4CF0D0+1B7↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF3B4:                             ; CODE XREF: sub_4CF0D0+2BB↑j
+loc_4CF3B4:                             ; CODE XREF: QGCredits_Tick+2BB↑j
                 lea     ecx, [edi+edi*2]
                 mov     [esi+edi*4+0BCh], ebx
                 mov     dword ptr [esi+edi*4+120h], 2
@@ -326345,8 +326350,8 @@ loc_4CF3B4:                             ; CODE XREF: sub_4CF0D0+2BB↑j
                 mov     [eax+0Ch], ecx
                 mov     [eax+14h], ecx
 
-loc_4CF44E:                             ; CODE XREF: sub_4CF0D0+55↑j
-                                        ; sub_4CF0D0+149↑j ...
+loc_4CF44E:                             ; CODE XREF: QGCredits_Tick+55↑j
+                                        ; QGCredits_Tick+149↑j ...
                 mov     edx, [esi]
                 mov     ecx, esi
                 call    dword ptr [edx+14h]
@@ -326359,7 +326364,7 @@ loc_4CF44E:                             ; CODE XREF: sub_4CF0D0+55↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF45D:                             ; CODE XREF: sub_4CF0D0+1A0↑j
+loc_4CF45D:                             ; CODE XREF: QGCredits_Tick+1A0↑j
                 mov     ecx, [esi+40h]
                 neg     eax
                 mov     ebx, eax
@@ -326385,7 +326390,7 @@ loc_4CF45D:                             ; CODE XREF: sub_4CF0D0+1A0↑j
                 jmp     loc_4CF348
 ; ---------------------------------------------------------------------------
 
-loc_4CF4B9:                             ; CODE XREF: sub_4CF0D0+3B3↑j
+loc_4CF4B9:                             ; CODE XREF: QGCredits_Tick+3B3↑j
                 lea     edx, [edi+edi*2]
                 mov     ecx, 3FE99999h
                 lea     eax, [esi+edx*8+1E8h]
@@ -326397,16 +326402,17 @@ loc_4CF4B9:                             ; CODE XREF: sub_4CF0D0+3B3↑j
                 mov     [eax+0Ch], ecx
                 mov     [eax+14h], ecx
                 jmp     loc_4CF348
-sub_4CF0D0      endp
+QGCredits_Tick  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; fades above 44 and below 444
 ; Attributes: fuzzy-sp
 
-sub_4CF4F0      proc near               ; DATA XREF: .rdata:00510A6C↓o
+QGCredits_Draw  proc near               ; DATA XREF: .rdata:00510A6C↓o
 
 var_A0          = qword ptr -0A0h
 var_98          = dword ptr -98h
@@ -326474,7 +326480,7 @@ var_4           = dword ptr -4
                 lea     esi, [ebp+184h]
                 lea     ebx, [ebp+440h]
 
-loc_4CF58A:                             ; CODE XREF: sub_4CF4F0+28A↓j
+loc_4CF58A:                             ; CODE XREF: QGCredits_Draw+28A↓j
                 mov     eax, [ebp+54h]
                 mov     dword ptr [esp+0B4h+var_A0], 0
                 add     eax, 8000h
@@ -326494,7 +326500,7 @@ loc_4CF58A:                             ; CODE XREF: sub_4CF4F0+28A↓j
                 jmp     short loc_4CF5E5
 ; ---------------------------------------------------------------------------
 
-loc_4CF5C5:                             ; CODE XREF: sub_4CF4F0+BD↑j
+loc_4CF5C5:                             ; CODE XREF: QGCredits_Draw+BD↑j
                 cmp     edi, 1BCh
                 jle     short loc_4CF5EF
                 mov     eax, 1D0h
@@ -326506,11 +326512,11 @@ loc_4CF5C5:                             ; CODE XREF: sub_4CF4F0+BD↑j
                 mov     dword ptr [esp+0B4h+var_A0], edx
                 fild    dword ptr [esp+0B4h+var_A0]
 
-loc_4CF5E5:                             ; CODE XREF: sub_4CF4F0+D3↑j
+loc_4CF5E5:                             ; CODE XREF: QGCredits_Draw+D3↑j
                 fmul    ds:dbl_510A20
                 fstp    [esp+0B4h+var_A0]
 
-loc_4CF5EF:                             ; CODE XREF: sub_4CF4F0+DB↑j
+loc_4CF5EF:                             ; CODE XREF: QGCredits_Draw+DB↑j
                 mov     eax, [esi-12Ch]
                 test    eax, eax
                 mov     eax, [esi-0C8h]
@@ -326564,7 +326570,7 @@ loc_4CF5EF:                             ; CODE XREF: sub_4CF4F0+DB↑j
                 jmp     loc_4CF751
 ; ---------------------------------------------------------------------------
 
-loc_4CF6B6:                             ; CODE XREF: sub_4CF4F0+115↑j
+loc_4CF6B6:                             ; CODE XREF: QGCredits_Draw+115↑j
                 lea     edx, [esp+0B4h+var_A0]
                 lea     eax, [esp+0B4h+var_54]
                 push    edx
@@ -326588,7 +326594,7 @@ loc_4CF6B6:                             ; CODE XREF: sub_4CF4F0+115↑j
                 jmp     short loc_4CF751
 ; ---------------------------------------------------------------------------
 
-loc_4CF703:                             ; CODE XREF: sub_4CF4F0+10D↑j
+loc_4CF703:                             ; CODE XREF: QGCredits_Draw+10D↑j
                 test    eax, eax
                 jz      short loc_4CF763
                 lea     ecx, [esp+0B4h+var_A0]
@@ -326612,13 +326618,13 @@ loc_4CF703:                             ; CODE XREF: sub_4CF4F0+10D↑j
                 push    ecx
                 push    edx
 
-loc_4CF751:                             ; CODE XREF: sub_4CF4F0+1C1↑j
-                                        ; sub_4CF4F0+211↑j
+loc_4CF751:                             ; CODE XREF: QGCredits_Draw+1C1↑j
+                                        ; QGCredits_Draw+211↑j
                 mov     ecx, ebp
                 call    sub_4675A0
                 mov     [esp+0B4h+var_4], 0FFFFFFFFh
 
-loc_4CF763:                             ; CODE XREF: sub_4CF4F0+215↑j
+loc_4CF763:                             ; CODE XREF: QGCredits_Draw+215↑j
                 mov     edi, [esp+0B4h+var_98]
                 add     esi, 4
                 add     edi, 14h
@@ -326636,7 +326642,7 @@ loc_4CF763:                             ; CODE XREF: sub_4CF4F0+215↑j
                 pop     ebp
                 retn
 ; } // starts at 4CF4F0
-sub_4CF4F0      endp
+QGCredits_Draw  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -426187,7 +426193,7 @@ SEH_4CEB00:                             ; DATA XREF: sub_4CEB00+2↑o
 ; } // starts at 5054D0
 ; END OF FUNCTION CHUNK FOR sub_4CEB00
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_4CECE0
+; START OF FUNCTION CHUNK FOR QGCredits_ctor
 
 loc_5054F0:                             ; DATA XREF: .rdata:stru_520520↓o
 ; __unwind { // SEH_4CECE0
@@ -426233,16 +426239,16 @@ unknown_libname_166:                    ; DATA XREF: .rdata:00520540↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4CECE0:                             ; DATA XREF: sub_4CECE0+2↑o
+SEH_4CECE0:                             ; DATA XREF: QGCredits_ctor+2↑o
                 mov     eax, offset stru_520500
                 jmp     ___CxxFrameHandler
 ; } // starts at 5054F0
-; END OF FUNCTION CHUNK FOR sub_4CECE0
+; END OF FUNCTION CHUNK FOR QGCredits_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; [00000042 BYTES: COLLAPSED CHUNK OF FUNCTION filebuf::~filebuf(void). PRESS NUMPAD+ TO EXPAND]
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CEF20
+; START OF FUNCTION CHUNK FOR QGCredits_MusicDone
 
 loc_5055A0:                             ; DATA XREF: .rdata:stru_5205A0↓o
 ; __unwind { // SEH_4CEF20
@@ -426253,14 +426259,14 @@ loc_5055A0:                             ; DATA XREF: .rdata:stru_5205A0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4CEF20:                             ; DATA XREF: sub_4CEF20+E↑o
+SEH_4CEF20:                             ; DATA XREF: QGCredits_MusicDone+E↑o
                 mov     eax, offset stru_520580
                 jmp     ___CxxFrameHandler
 ; } // starts at 5055A0
-; END OF FUNCTION CHUNK FOR sub_4CEF20
+; END OF FUNCTION CHUNK FOR QGCredits_MusicDone
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CEFB0
+; START OF FUNCTION CHUNK FOR QGCredits_OnClick
 
 unknown_libname_167:                    ; DATA XREF: .rdata:stru_5205C8↓o
 ; __unwind { // SEH_4CEFB0              ; Microsoft VisualC 2-14/net runtime
@@ -426271,14 +426277,14 @@ unknown_libname_167:                    ; DATA XREF: .rdata:stru_5205C8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4CEFB0:                             ; DATA XREF: sub_4CEFB0+2↑o
+SEH_4CEFB0:                             ; DATA XREF: QGCredits_OnClick+2↑o
                 mov     eax, offset stru_5205A8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5055C0
-; END OF FUNCTION CHUNK FOR sub_4CEFB0
+; END OF FUNCTION CHUNK FOR QGCredits_OnClick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CF040
+; START OF FUNCTION CHUNK FOR QGCredits_OnKey
 
 unknown_libname_168:                    ; DATA XREF: .rdata:stru_5205F0↓o
 ; __unwind { // SEH_4CF040              ; Microsoft VisualC 2-14/net runtime
@@ -426289,14 +426295,14 @@ unknown_libname_168:                    ; DATA XREF: .rdata:stru_5205F0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4CF040:                             ; DATA XREF: sub_4CF040+2↑o
+SEH_4CF040:                             ; DATA XREF: QGCredits_OnKey+2↑o
                 mov     eax, offset stru_5205D0
                 jmp     ___CxxFrameHandler
 ; } // starts at 5055E0
-; END OF FUNCTION CHUNK FOR sub_4CF040
+; END OF FUNCTION CHUNK FOR QGCredits_OnKey
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CF4F0
+; START OF FUNCTION CHUNK FOR QGCredits_Draw
 
 loc_505600:                             ; DATA XREF: .rdata:stru_520618↓o
 ; __unwind { // SEH_4CF4F0              ; void *
@@ -426349,11 +426355,11 @@ loc_50564E:                             ; DATA XREF: .rdata:00520660↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4CF4F0:                             ; DATA XREF: sub_4CF4F0+8↑o
+SEH_4CF4F0:                             ; DATA XREF: QGCredits_Draw+8↑o
                 mov     eax, offset stru_5205F8
                 jmp     ___CxxFrameHandler
 ; } // starts at 505600
-; END OF FUNCTION CHUNK FOR sub_4CF4F0
+; END OF FUNCTION CHUNK FOR QGCredits_Draw
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGOverland_LoadBitmap
@@ -435285,7 +435291,7 @@ g_menuMusic     dd 11170h               ; DATA XREF: sub_4CDD60+50↑r
                                         ; menu music: 60986, then 70000, 70173, 70158, 70008 in turn
                 dd 1121Dh, 1120Eh, 11178h, 3 dup(0)
                 dd 3FF00000h
-dbl_510A20      dq 0.05                 ; DATA XREF: sub_4CF4F0:loc_4CF5E5↑r
+dbl_510A20      dq 0.05                 ; DATA XREF: QGCredits_Draw:loc_4CF5E5↑r
 off_510A28      dd offset loc_4CF7B0    ; DATA XREF: MainMenuPage_ctor+3F↑o
                                         ; sub_4CD810+23↑o
                 align 10h
@@ -435300,18 +435306,18 @@ MainMenuPage_vtbl dd offset loc_4CD7E0  ; DATA XREF: MainMenuPage_ctor+39↑o
                 dd offset sub_4CDE60
                 dd offset sub_4CDEB0
                 dd offset MainMenuPage_OnEvent
-off_510A54      dd offset loc_4CF7A0    ; DATA XREF: sub_4CECE0+6C↑o
+off_510A54      dd offset loc_4CF7A0    ; DATA XREF: QGCredits_ctor+6C↑o
                                         ; filebuf::~filebuf(void)+23↑o
-off_510A58      dd offset loc_4CEE30    ; DATA XREF: sub_4CECE0+66↑o
+off_510A58      dd offset loc_4CEE30    ; DATA XREF: QGCredits_ctor+66↑o
                                         ; filebuf::~filebuf(void)+1D↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484040
                 dd offset sub_467460
                 dd offset sub_4674D0
-                dd offset sub_4CF4F0
-                dd offset sub_4CF0D0
-                dd offset sub_4CEFB0
-                dd offset sub_4CF040
+                dd offset QGCredits_Draw
+                dd offset QGCredits_Tick
+                dd offset QGCredits_OnClick
+                dd offset QGCredits_OnKey
                 align 10h
 off_510A80      dd offset loc_4CF840    ; DATA XREF: sub_4CF820+7↑o
                                         ; sub_4CF860+42↑o
@@ -443702,7 +443708,7 @@ stru_5204F0     UnwindMapEntry <-1, offset loc_5054D0>
                                         ; DATA XREF: .rdata:stru_5204D0↑o
                 UnwindMapEntry <0, offset loc_5054DB>
 stru_520500     FuncInfoV1 <19930520h, 5, offset stru_520520, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CECE0:SEH_4CECE0↑o
+                                        ; DATA XREF: QGCredits_ctor:SEH_4CECE0↑o
                 align 10h
 stru_520520     UnwindMapEntry <-1, offset loc_5054F0>
                                         ; DATA XREF: .rdata:stru_520500↑o
@@ -443718,24 +443724,24 @@ stru_520568     UnwindMapEntry <-1, offset loc_505550>
                 UnwindMapEntry <0, offset loc_505558>
                 UnwindMapEntry <1, offset loc_505570>
 stru_520580     FuncInfoV1 <19930520h, 1, offset stru_5205A0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CEF20:SEH_4CEF20↑o
+                                        ; DATA XREF: QGCredits_MusicDone:SEH_4CEF20↑o
                 align 10h
 stru_5205A0     UnwindMapEntry <-1, offset loc_5055A0>
                                         ; DATA XREF: .rdata:stru_520580↑o
 stru_5205A8     FuncInfoV1 <19930520h, 1, offset stru_5205C8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CEFB0:SEH_4CEFB0↑o
+                                        ; DATA XREF: QGCredits_OnClick:SEH_4CEFB0↑o
                 align 8
 stru_5205C8     UnwindMapEntry <-1, offset unknown_libname_167>
                                         ; DATA XREF: .rdata:stru_5205A8↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_5205D0     FuncInfoV1 <19930520h, 1, offset stru_5205F0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CF040:SEH_4CF040↑o
+                                        ; DATA XREF: QGCredits_OnKey:SEH_4CF040↑o
                 align 10h
 stru_5205F0     UnwindMapEntry <-1, offset unknown_libname_168>
                                         ; DATA XREF: .rdata:stru_5205D0↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_5205F8     FuncInfoV1 <19930520h, 10, offset stru_520618, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CF4F0:SEH_4CF4F0↑o
+                                        ; DATA XREF: QGCredits_Draw:SEH_4CF4F0↑o
                 align 8
 stru_520618     UnwindMapEntry <-1, offset loc_505600>
                                         ; DATA XREF: .rdata:stru_5205F8↑o
@@ -459270,13 +459276,14 @@ dword_55EC80    dd 0                    ; DATA XREF: sub_4C7590+954↑r
 dword_55ECF8    dd 2                    ; DATA XREF: sub_4C7170+18↑r
                                         ; sub_4C7170+3F↑o
                 dd 5, 2, 12h, 2, 11h, 2, 10h, 0FFFFFFFFh, 0
-word_55ED20     dw 3                    ; DATA XREF: sub_4CF0D0:loc_4CF225↑r
-                                        ; sub_4CF0D0:loc_4CF254↑r
-word_55ED22     dw 0FFFFh               ; DATA XREF: sub_4CF0D0+195↑r
-word_55ED24     dw 0                    ; DATA XREF: sub_4CF0D0+164↑r
-                                        ; sub_4CF0D0:loc_4CF34C↑r
-word_55ED26     dw 0                    ; DATA XREF: sub_4CF0D0+16E↑r
-                                        ; sub_4CF0D0+291↑r
+g_creditRows    dw 3                    ; DATA XREF: QGCredits_Tick:loc_4CF225↑r
+                                        ; QGCredits_Tick:loc_4CF254↑r
+                                        ; 426 rows of {noun, sequence, noun, sequence} of tree 997
+word_55ED22     dw 0FFFFh               ; DATA XREF: QGCredits_Tick+195↑r
+word_55ED24     dw 0                    ; DATA XREF: QGCredits_Tick+164↑r
+                                        ; QGCredits_Tick:loc_4CF34C↑r
+word_55ED26     dw 0                    ; DATA XREF: QGCredits_Tick+16E↑r
+                                        ; QGCredits_Tick+291↑r
                 dd 0FFFE0003h, 0
                 dd 0FFFD0003h, 19h dup(0)
                 dd 10005h, 10006h, 2 dup(0)

@@ -528,6 +528,21 @@ struct Viewer {
 		frontActive = true;
 	}
 
+	/// The room's code has ended the game: to the menu, by way of the credits if it says so.
+	void leaveGame(bool credits) {
+		if (!front) {
+			printf("the game is over\n");
+			return;
+		}
+		silence();
+		if (credits)
+			front->showCredits();
+		else
+			front->showMenu();
+		front->resume();
+		frontActive = true;
+	}
+
 	/// Tell the room's code which view is shown.
 	void setView() {
 		const SpkEntry *e = spkFindId(&cdn, 4, panos[index]);
@@ -603,7 +618,9 @@ struct Viewer {
 		RoomExitRequest exit;
 		if (engine->takeExit(&exit)) {
 			const Way w = {exit.room, exit.view, exit.entry, !onMap && exit.room == assets->room, true};
-			if (follow(w))
+			if (exit.room < 0)
+				leaveGame(exit.room == kExitCredits);
+			else if (follow(w))
 				changed = true;
 			else
 				fprintf(stderr, "cannot go to room %d view %d\n", exit.room, exit.view);

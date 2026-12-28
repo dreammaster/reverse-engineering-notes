@@ -187,11 +187,13 @@ public:
 	const std::string &loadPath() const {
 		return _loadPath;
 	}
+	/// The end credits, which give way to the main menu.
+	void showCredits();
 	/// Stop the music and whatever film is running (the game is taking over).
 	void silence();
 
 private:
-	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet, kControls, kRoom };
+	enum Screen { kFilm, kMenu, kCreation, kLoad, kImport, kPanel, kSave, kSheet, kControls, kRoom, kCredits };
 	enum { kAfterNothing, kAfterMenu, kAfterSecondFilm, kAfterGame };
 	struct Button {
 		int id;
@@ -213,6 +215,21 @@ private:
 	void showSave();
 	void drawFigures(const HeroStatus &status, int dy);
 	void drawRoomPanel();
+	/// A row of the credits on the screen: a line in the middle, or one each side of it.
+	struct CreditLine {
+		std::string left, right;
+		int font = 0;
+		int lift = 0;                   ///< how far above its row it stands
+		const uint8_t *leftColor = nullptr, *rightColor = nullptr;
+	};
+	std::vector<CreditLine> _credits;
+	QgmTree _creditTree;                ///< tree 997
+	int _creditRow = -1, _creditBlanks = 0;
+	uint32_t _creditMs = 0;             ///< into the step under way
+	bool _creditsSung = false;          ///< their music is playing, and ends them
+	void creditStep();
+	void updateCredits(uint32_t ms);
+	void drawCredits();
 	RoomPanel _room;
 	int _roomPress = 0;
 	void drawBar(const HeroStatus &status);

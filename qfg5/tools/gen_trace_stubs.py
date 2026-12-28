@@ -121,6 +121,9 @@ for cid, cname, labels, n in CLASSES:
     rows = []
     for k, sym in enumerate(syms):
         r = retn_of(sym)
+        # QGGame +0x64 ends in a jump into the talk manager (QGTalkMgr_Clear), so its pops are not to be seen; it takes nothing
+        if r is None and cid == "GAME" and 4 * k == 0x64:
+            r = 0
         nargs = (r // 4) if r is not None else (1 if k == 0 else 0)   # unknown slot 0 = scalar deleting destructor(flag)
         nm = game_names.get(4 * k) if cid == "GAME" else None
         if nm is None and cid in BASE and k < len(names[BASE[cid]]): nm = names[BASE[cid]][k]

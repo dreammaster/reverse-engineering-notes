@@ -2233,6 +2233,8 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 			_exits.push_back(exit);
 		}
 		return 0;
+	case 0x64:   // puts the caption away (QGTalkMgr_Clear); ours go by themselves
+		return 0;
 	case 0xB4:   // NewSound(resource, flag)
 		return _sounds[a[0]] = newSound(a[0]);
 	case 0xB8: {   // how long the a[1] sounds listed at a[0] are
