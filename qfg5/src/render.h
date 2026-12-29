@@ -45,7 +45,8 @@ public:
 	void beginFrame();
 
 	/* Draws the model posed with anim frame `frame`, feet at (pos[0], pos[1], pos[2]), facing azimuth `yaw`. Returns the number of triangles rasterised. */
-	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0, int onlyPart = -1, double tumble = 0, bool standing = true);
+	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0, int onlyPart = -1, double tumble = 0, bool standing = true,
+	                 double opacity = 1.0, uint64_t hidden = 0);
 
 	/* Effects particle (Game::particles): type 0 = one pixel, type 2 = a flat round blob of radius `size` feet; both depth-tested against the scene, colour 0..1. */
 	void drawParticle(const double pos[3], int type, const double rgb[3], double size);
@@ -96,6 +97,8 @@ private:
 	int _near[256];                     ///< how much the water moves at each ZZZ depth, out of 256
 	void drawRipples();
 	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
+	int _pass = 0;                  ///< drawing a model that shows through: 1 its depth, 2 its colour
+	float _opacity = 1;
 };
 
 #endif

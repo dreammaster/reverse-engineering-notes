@@ -202,9 +202,13 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 			float ow = l0 * a.ow + l1 * b.ow + l2 * d.ow;
 			float &zb = _invDepth[(size_t)y * _w + x];
 			/* nearer than what is there; the model may sink 0.75 ft into scenery so feet on the floor are not clipped */
-			if (ow <= zb / (1.0f + 0.75f * zb))
+			if (_pass == 2 ? ow != zb : ow <= zb / (1.0f + 0.75f * zb))
 				continue;
 			zb = ow;
+			if (_pass == 1)
+				continue;
+			if (_pass == 2)
+				zb = nextafterf(ow, HUGE_VALF);     // blended: not again
 			float u = (l0 * a.uow + l1 * b.uow + l2 * d.uow) / ow, v = (l0 * a.vow + l1 * b.vow + l2 * d.vow) / ow;
 			uint8_t col[3] = {200, 200, 200};
 			if (tex) {
@@ -214,8 +218,10 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 				memcpy(col, pal[tex->pix[(size_t)ty * tex->w + tx]], 3);
 			}
 			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
-			for (int k = 0; k < 3; k++)
-				o[k] = (uint8_t)fminf(255.0f, col[k] * shade);
+			for (int k = 0; k < 3; k++) {
+				const float lit = fminf(255.0f, col[k] * shade);
+				o[k] = (uint8_t)(_pass == 2 ? o[k] + (lit - o[k]) * _opacity : lit);
+			}
 		}
 }
 
@@ -244,13 +250,15 @@ void Renderer::drawParticle(const double pos[3], int type, const double rgb[3], 
 		}
 }
 
-size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble, bool standing) {
-	if (anim.numParts != model.parts.size() || frame >= anim.numFrames)
+size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble, bool standing,
+                           double opacity, uint64_t hidden) {
+	if (anim.numParts != model.parts.size() || frame >= anim.numFrames || opacity <= 0)
 		return 0;
-	const MdlTexture *tex = 0;
-	for (size_t i = 0; i < model.parts.size() && !tex; i++)
+	// one part holds the model's textures, of which each face names one
+	const std::vector<MdlTexture> *textures = 0;
+	for (size_t i = 0; i < model.parts.size() && !textures; i++)
 		if (!model.parts[i].textures.empty())
-			tex = &model.parts[i].textures[0];
+			textures = &model.parts[i].textures;
 
 	/* pose every part, find the lowest point so the feet stand on pos[2] */
 	std::vector<std::vector<float> > posed(model.parts.size());
@@ -284,55 +292,64 @@ size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t 
 		}
 	}
 	size_t drawn = 0;
-	std::vector<std::string> seen;
-	for (size_t p = 0; p < model.parts.size(); p++) {
-		const MdlPart &pt = model.parts[p];
-		if (onlyPart >= 0 && (int)p != onlyPart)
-			continue;
-		bool dup = false;
-		for (size_t k = 0; k < seen.size() && onlyPart < 0; k++)
-			dup |= seen[k] == pt.name;
-		if (dup)
-			continue;
-		seen.push_back(pt.name);
-		const AnmXform &xf = anim.at(frame, (uint32_t)p);
-		for (size_t f = 0; f < pt.faces.size(); f++) {
-			const MdlFace &fc = pt.faces[f];
-			Vtx v[3];
-			bool ok = true;
-			for (int k = 0; k < 3 && ok; k++) {
-				const float *q = &posed[p][3 * fc.v[k]];
-				double lx = q[0] / upf, ly = -q[1] / upf, lz = (q[2] - minZ) / upf;   /* the panorama world is mirrored relative to the model space */
-				if (onlyPart >= 0) {
-					double dx = lx - pcx, dz = lz - pcz;
-					lx = pcx + dx * ct + dz * st;
-					lz = pcz - dx * st + dz * ct;
-				}
-				double w[3] = {pos[0] + lx *cy - ly * sy, pos[1] + lx *sy + ly * cy, pos[2] + lz};
-				double sx, sy2, depth;
-				if (!_cam.project(w, sx, sy2, depth)) {
-					ok = false;
-					break;
-				}
-				float ow = (float)(1.0 / depth);
-				v[k].sx = (float)sx;
-				v[k].sy = (float)sy2;
-				v[k].ow = ow;
-				v[k].uow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k]]) * ow;
-				v[k].vow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k] + 1]) * ow;
-			}
-			if (!ok)
+	// one that shows through: first only what of it is nearest, then that blended once over what is behind
+	for (int pass = opacity < 1 ? 0 : 1; pass < 2; pass++) {
+		_pass = opacity < 1 ? pass + 1 : 0;
+		_opacity = (float)opacity;
+		std::vector<std::string> seen;
+		for (size_t p = 0; p < model.parts.size(); p++) {
+			const MdlPart &pt = model.parts[p];
+			if (p < 64 && (hidden >> p & 1))
 				continue;
-			float nx = xf.m[0] * fc.normal[0] + xf.m[1] * fc.normal[1] + xf.m[2] * fc.normal[2];
-			float ny = -(xf.m[3] * fc.normal[0] + xf.m[4] * fc.normal[1] + xf.m[5] * fc.normal[2]);
-			float nz = xf.m[6] * fc.normal[0] + xf.m[7] * fc.normal[1] + xf.m[8] * fc.normal[2];
-			float len = sqrtf(nx * nx + ny * ny + nz * nz) + 1e-9f;
-			float wx = (float)(nx * cy - ny * sy), wy = (float)(nx * sy + ny * cy);
-			float tcx = (float)(_cam.cam[0] - pos[0]), tcy = (float)(_cam.cam[1] - pos[1]), tl = sqrtf(tcx * tcx + tcy * tcy) + 1e-9f;
-			float shade = 0.55f + 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);
-			triangle(v[0], v[1], v[2], tex, model.palette, shade);
-			drawn++;
+			if (onlyPart >= 0 && (int)p != onlyPart)
+				continue;
+			bool dup = false;
+			for (size_t k = 0; k < seen.size() && onlyPart < 0; k++)
+				dup |= seen[k] == pt.name;
+			if (dup)
+				continue;
+			seen.push_back(pt.name);
+			const AnmXform &xf = anim.at(frame, (uint32_t)p);
+			for (size_t f = 0; f < pt.faces.size(); f++) {
+				const MdlFace &fc = pt.faces[f];
+				Vtx v[3];
+				bool ok = true;
+				for (int k = 0; k < 3 && ok; k++) {
+					const float *q = &posed[p][3 * fc.v[k]];
+					double lx = q[0] / upf, ly = -q[1] / upf, lz = (q[2] - minZ) / upf;   /* the panorama world is mirrored relative to the model space */
+					if (onlyPart >= 0) {
+						double dx = lx - pcx, dz = lz - pcz;
+						lx = pcx + dx * ct + dz * st;
+						lz = pcz - dx * st + dz * ct;
+					}
+					double w[3] = {pos[0] + lx *cy - ly * sy, pos[1] + lx *sy + ly * cy, pos[2] + lz};
+					double sx, sy2, depth;
+					if (!_cam.project(w, sx, sy2, depth)) {
+						ok = false;
+						break;
+					}
+					float ow = (float)(1.0 / depth);
+					v[k].sx = (float)sx;
+					v[k].sy = (float)sy2;
+					v[k].ow = ow;
+					v[k].uow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k]]) * ow;
+					v[k].vow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k] + 1]) * ow;
+				}
+				if (!ok)
+					continue;
+				float nx = xf.m[0] * fc.normal[0] + xf.m[1] * fc.normal[1] + xf.m[2] * fc.normal[2];
+				float ny = -(xf.m[3] * fc.normal[0] + xf.m[4] * fc.normal[1] + xf.m[5] * fc.normal[2]);
+				float nz = xf.m[6] * fc.normal[0] + xf.m[7] * fc.normal[1] + xf.m[8] * fc.normal[2];
+				float len = sqrtf(nx * nx + ny * ny + nz * nz) + 1e-9f;
+				float wx = (float)(nx * cy - ny * sy), wy = (float)(nx * sy + ny * cy);
+				float tcx = (float)(_cam.cam[0] - pos[0]), tcy = (float)(_cam.cam[1] - pos[1]), tl = sqrtf(tcx * tcx + tcy * tcy) + 1e-9f;
+				float shade = 0.55f + 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);
+				const MdlTexture *tex = !textures ? 0 : &(*textures)[fc.material < textures->size() ? fc.material : 0];
+				triangle(v[0], v[1], v[2], tex, model.palette, shade);
+				drawn++;
+			}
 		}
 	}
+	_pass = 0;
 	return drawn;
 }

@@ -288,7 +288,7 @@ walks that the original may make differently (characters sent across closed regi
 | 0x67 | circles it about a character or point |
 | 0x69 | moves it, gathering speed |
 | 0x6C | the script takes another character |
-| 0x65, 0x68, 0x6A, 0x6D | other changes the port does not show |
+| 0x65, 0x68, 0x6A, 0x6D | other changes the port does not show (no room DLL calls the helpers that make them) |
 
 A step that answers 0x20000000 runs again next frame while the seconds it has run add up at +0x40. `SetRepeat(0, ms)` ends such a step after `ms`
 (sub_4B7660). `src/tools/helpermap.cpp` reads what each helper puts into a step out of the executable (`src/roomvm_subhelpers.inc`);
@@ -334,3 +334,15 @@ double, feet per model unit (characters are 1/12). It is animated like a charact
 A room may also rescale anything it has placed through its model object: `QGModel` +0x50 takes a vector of three equal factors (0.3 to 1 in the rooms
 vmcheck reaches), applied on top of the size the factory gave. The hero's scale is not applied: the rooms that change it have no fights, the only
 time the port draws the hero.
+
+The model object also changes how a character or prop looks (`modelCall` in `src/roomengine.cpp`):
+
+| slot | does |
+|------|------|
+| +0x30, +0x34 | take 1 from, or add 1 to, the count of a part (`sub_4DFAE0`, `sub_4DFB10`); every count starts at 1 and a part is drawn while its count is above 0 |
+| +0x38, +0x3C | the same for every part |
+| +0x40 | (double) how solid it is from now on: the two wraiths of rooms 565 and 570 are half see-through |
+| +0x44 | (ms, double) fade to that over that time; a searched body goes this way over 3 s |
+
+Room 480's two Sibyls are one model, each showing its own half of the parts (flesh or stone). Rooms also call +0x0C and +0x10 (not worked out,
+rooms 290 and 390), which the port does not follow.

@@ -204,6 +204,8 @@ void RoomEngine::search(Foe &f) {
 	// gone through once: rooms can see that it has been, and it is clicked no more
 	f.searched = true;
 	forgetBody(f.obj);           // it will be gone when the room is next entered
+	if (RoomPerson *body = personAt(f.obj))
+		fade(*body, 1.0, 3000);      // and goes from sight over three seconds
 	write32(f.obj + kCharSearched, 1);
 	write32(f.obj + kObjClickable, 0);
 	if (finds.empty()) {

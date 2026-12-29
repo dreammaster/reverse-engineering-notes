@@ -115,3 +115,13 @@
 4D62A0	QGMessageTree_ParseName	-	voice file name -> noun, verb, cond, seq (base 36)
 43ABA0	QGDeathPage_ctor	-	(cond, graphic): the death screen: the verse of tree 109 line 2/8/cond over its buttons (sub_43AF10)
 429C00	QGMonster_SetRecordWord	-	slot +0x18: (word, value, relative) changes a word of its copy of the monster record (+0x4DC) and sets the stats up again; room 500 makes word 12 (Shrink) 1
+4DFAE0	MdlNode_HidePart	-	(part) takes 1 from the count at +0x80 of the part of that number; a part is drawn while its count (from 1) is above 0
+4DFB10	MdlNode_ShowPart	-	(part) adds 1 to it
+4DFB40	MdlNode_HideAllParts	-	
+4DFB60	MdlNode_ShowAllParts	-	
+482F10	QGModel_HidePart	-	slot +0x30
+482F20	QGModel_ShowPart	-	slot +0x34
+482F30	QGModel_HideAll	-	slot +0x38
+482F40	QGModel_ShowAll	-	slot +0x3C
+482F50	QGModel_SetOpacity	-	slot +0x40 (double): how solid the model is drawn
+482FD0	QGModel_Fade	-	slot +0x44 (ms, double): goes to that opacity over that time

@@ -2132,6 +2132,8 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmModel:
 		if (offset == 0x18)   // a pointer into the model's data
 			return make(kVmNull, 0x400);
+		if (modelCall(offset, self, a))
+			return 0;
 		if (offset == 0x04 || offset == 0x08) {   // stop and start drawing the body it belongs to
 			for (size_t i = 0; i < _people.size(); i++)
 				if (read32(_people[i].obj + kObjModel) == self) {
@@ -2223,6 +2225,65 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		break;
 	}
 	return ignore(cls, slot, 0);
+}
+
+uint64_t RoomPerson::hiddenParts() const {
+	uint64_t hidden = 0;
+	if (!partsCount && partCounts.empty())
+		return hidden;
+	for (int part = 0; part < 64; part++) {
+		const std::map<int, int>::const_iterator own = partCounts.find(part);
+		if (1 + partsCount + (own != partCounts.end() ? own->second : 0) <= 0)
+			hidden |= (uint64_t)1 << part;
+	}
+	return hidden;
+}
+
+double RoomEngine::opacity(const RoomPerson &p) const {
+	const uint32_t since = _clock - p.fadeStartMs;
+	const double clear = since >= p.fadeMs ? p.clearTo : p.clearFrom + (p.clearTo - p.clearFrom) * since / p.fadeMs;
+	return std::max(0.0, std::min(1.0, 1.0 - clear));
+}
+
+void RoomEngine::fade(RoomPerson &p, double clear, uint32_t ms) {
+	p.clearFrom = 1.0 - opacity(p);
+	p.clearTo = clear;
+	p.fadeStartMs = _clock;
+	p.fadeMs = ms;
+}
+
+/* The calls of a model that change how it looks: parts hidden and shown, how far it shows through. */
+bool RoomEngine::modelCall(int offset, uint32_t model, const uint32_t *a) {
+	if (offset < 0x30 || offset > 0x44)
+		return false;
+	for (RoomPerson &p : _people) {
+		if (read32(p.obj + kObjModel) != model)
+			continue;
+		double amount;
+		memcpy(&amount, offset == 0x44 ? a + 1 : a, sizeof amount);
+		switch (offset) {
+		case 0x30:           // hide a part
+			p.partCounts[(int)a[0]]--;
+			break;
+		case 0x34:           // and show it again
+			p.partCounts[(int)a[0]]++;
+			break;
+		case 0x38:           // the same for all of them
+			p.partsCount--;
+			break;
+		case 0x3C:
+			p.partsCount++;
+			break;
+		case 0x40:           // how far it shows through from now on
+			fade(p, amount, 0);
+			break;
+		case 0x44:           // (ms, how much of it is to be left): fade there
+			fade(p, 1.0 - amount, a[0]);
+			break;
+		}
+		return true;
+	}
+	return false;
 }
 
 /* QGCharacter +0x58 queues (entry point, ms) pairs; with no command to carry out the character goes round them (sub_427340): it takes the

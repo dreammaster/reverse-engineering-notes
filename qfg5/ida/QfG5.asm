@@ -30699,7 +30699,7 @@ sub_4153E0      proc near               ; CODE XREF: sub_4150C0+230↑p
                 jz      short loc_415419
                 mov     ecx, [esi+0F4h]
                 mov     ecx, [ecx+0B8h]
-                call    sub_4DFB40
+                call    MdlNode_HideAllParts
 
 loc_415419:                             ; CODE XREF: sub_4153E0+26↑j
                 mov     edx, [esi+0F0h]
@@ -30710,7 +30710,7 @@ loc_415419:                             ; CODE XREF: sub_4153E0+26↑j
                 jz      short loc_415441
                 mov     eax, [esi+0F0h]
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB40
+                call    MdlNode_HideAllParts
 
 loc_415441:                             ; CODE XREF: sub_4153E0+4E↑j
                 mov     ecx, [esi+0F0h]
@@ -30928,7 +30928,7 @@ arg_1C          = dword ptr  20h
                 mov     eax, [esi+0F0h]
                 mov     [esi+10h], ebx
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB60
+                call    MdlNode_ShowAllParts
                 mov     ecx, [esi+0F0h]
                 pop     edi
                 mov     [esi+0F8h], ecx
@@ -31014,7 +31014,7 @@ loc_415744:                             ; CODE XREF: sub_4156C0+80↑j
                 call    dword ptr [edx+2Ch]
                 mov     eax, [esi+0F4h]
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB60
+                call    MdlNode_ShowAllParts
                 mov     eax, [esi+0F4h]
                 mov     ecx, [eax+54h]
                 fld     qword ptr [ecx+20h]
@@ -31177,7 +31177,7 @@ loc_41590D:                             ; CODE XREF: sub_415850+B9↑j
 loc_41591E:                             ; CODE XREF: sub_415850+108↓j
                 mov     eax, [esi]
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB60
+                call    MdlNode_ShowAllParts
                 mov     eax, [esi]
                 push    40140000h
                 push    edi             ; double
@@ -31316,11 +31316,11 @@ loc_4159FE:                             ; CODE XREF: sub_4159B0+4A↑j
                 mov     dword ptr [eax+14h], 0C0340000h
                 mov     eax, [esi]
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 mov     eax, [esi]
                 push    1
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 mov     ecx, [esp+0ACh+var_C]
                 mov     eax, esi
                 pop     edi
@@ -31666,16 +31666,16 @@ loc_415DC8:                             ; CODE XREF: sub_415BD0+186↑j
                 mov     ecx, [ebx]
                 push    edi
                 mov     ecx, [ecx+0B8h]
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 mov     edx, [ebx]
                 mov     esi, 1
                 push    esi
                 mov     ecx, [edx+0B8h]
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 mov     eax, [ebx]
                 push    2
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB10
+                call    MdlNode_ShowPart
                 mov     [ebx+0Ch], esi
 
 loc_415E1C:                             ; CODE XREF: sub_415BD0+212↑j
@@ -33285,15 +33285,15 @@ arg_0           = dword ptr  4
                 mov     edi, [esi+0A4h]
                 mov     edx, [edi]
                 mov     ecx, [edx+0B8h]
-                call    sub_4DFB10
+                call    MdlNode_ShowPart
                 mov     eax, [edi]
                 push    1
                 mov     ecx, [eax+0B8h]
-                call    sub_4DFB10
+                call    MdlNode_ShowPart
                 mov     ecx, [edi]
                 push    2
                 mov     ecx, [ecx+0B8h]
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 mov     dword ptr [esi+134h], 1
                 mov     eax, [esi+ebp*4+78h]
                 lea     edx, [esp+40h+var_34]
@@ -205610,8 +205610,9 @@ sub_482F00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x30
 
-sub_482F10      proc near               ; DATA XREF: .rdata:0050DB10↓o
+QGModel_HidePart proc near              ; DATA XREF: .rdata:0050DB10↓o
                                         ; .rdata:0050DB68↓o
 
 arg_0           = dword ptr  4
@@ -205619,15 +205620,16 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+0Ch]
                 push    eax
-                call    sub_4DFAE0
+                call    MdlNode_HidePart
                 retn    4
-sub_482F10      endp
+QGModel_HidePart endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x34
 
-sub_482F20      proc near               ; DATA XREF: .rdata:0050DB14↓o
+QGModel_ShowPart proc near              ; DATA XREF: .rdata:0050DB14↓o
                                         ; .rdata:0050DB6C↓o
 
 arg_0           = dword ptr  4
@@ -205635,40 +205637,43 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+0Ch]
                 push    eax
-                call    sub_4DFB10
+                call    MdlNode_ShowPart
                 retn    4
-sub_482F20      endp
+QGModel_ShowPart endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x38
 
-sub_482F30      proc near               ; DATA XREF: .rdata:0050DB18↓o
+QGModel_HideAll proc near               ; DATA XREF: .rdata:0050DB18↓o
                                         ; .rdata:0050DB70↓o
                 mov     ecx, [ecx+0Ch]
-                jmp     sub_4DFB40
-sub_482F30      endp
+                jmp     MdlNode_HideAllParts
+QGModel_HideAll endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x3C
 
-sub_482F40      proc near               ; DATA XREF: .rdata:0050DB1C↓o
+QGModel_ShowAll proc near               ; DATA XREF: .rdata:0050DB1C↓o
                                         ; .rdata:0050DB74↓o
                 mov     ecx, [ecx+0Ch]
-                jmp     sub_4DFB60
-sub_482F40      endp
+                jmp     MdlNode_ShowAllParts
+QGModel_ShowAll endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x40 (double): how solid the model is drawn
 
-; int __stdcall sub_482F50(double)
-sub_482F50      proc near               ; CODE XREF: sub_4833F0+12C↓p
+; int __stdcall QGModel_SetOpacity(double)
+QGModel_SetOpacity proc near            ; CODE XREF: sub_4833F0+12C↓p
                                         ; DATA XREF: .rdata:0050DB20↓o ...
 
 arg_0           = qword ptr  4
@@ -205689,7 +205694,7 @@ arg_0           = qword ptr  4
                 jmp     short loc_482F86
 ; ---------------------------------------------------------------------------
 
-loc_482F74:                             ; CODE XREF: sub_482F50+1E↑j
+loc_482F74:                             ; CODE XREF: QGModel_SetOpacity+1E↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+44h]
                 test    ecx, ecx
@@ -205698,11 +205703,11 @@ loc_482F74:                             ; CODE XREF: sub_482F50+1E↑j
                 jmp     short loc_482F86
 ; ---------------------------------------------------------------------------
 
-loc_482F84:                             ; CODE XREF: sub_482F50+2E↑j
+loc_482F84:                             ; CODE XREF: QGModel_SetOpacity+2E↑j
                 push    3
 
-loc_482F86:                             ; CODE XREF: sub_482F50+22↑j
-                                        ; sub_482F50+32↑j
+loc_482F86:                             ; CODE XREF: QGModel_SetOpacity+22↑j
+                                        ; QGModel_SetOpacity+32↑j
                 mov     ecx, [esi+10h]
                 call    sub_4E0030
                 mov     edi, dword ptr [esp+0Ch+arg_0+4]
@@ -205715,7 +205720,7 @@ loc_482F86:                             ; CODE XREF: sub_482F50+22↑j
                 test    esi, esi
                 jz      short loc_482FBC
 
-loc_482FAA:                             ; CODE XREF: sub_482F50+6A↓j
+loc_482FAA:                             ; CODE XREF: QGModel_SetOpacity+6A↓j
                 mov     edx, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    edi
@@ -205725,22 +205730,23 @@ loc_482FAA:                             ; CODE XREF: sub_482F50+6A↓j
                 test    esi, esi
                 jnz     short loc_482FAA
 
-loc_482FBC:                             ; CODE XREF: sub_482F50+D↑j
-                                        ; sub_482F50+58↑j
+loc_482FBC:                             ; CODE XREF: QGModel_SetOpacity+D↑j
+                                        ; QGModel_SetOpacity+58↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    8
-sub_482F50      endp
+QGModel_SetOpacity endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x44 (ms, double): goes to that opacity over that time
 
-; int __stdcall sub_482FD0(int, double)
-sub_482FD0      proc near               ; DATA XREF: .rdata:0050DB24↓o
+; int __stdcall QGModel_Fade(int, double)
+QGModel_Fade    proc near               ; DATA XREF: .rdata:0050DB24↓o
                                         ; .rdata:0050DB7C↓o
 
 var_10          = qword ptr -10h
@@ -205770,7 +205776,7 @@ arg_4           = qword ptr  8
                 push    edi
                 mov     edi, [esp+8+arg_0]
 
-loc_483012:                             ; CODE XREF: sub_482FD0+55↓j
+loc_483012:                             ; CODE XREF: QGModel_Fade+55↓j
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    0
@@ -205782,10 +205788,10 @@ loc_483012:                             ; CODE XREF: sub_482FD0+55↓j
                 jnz     short loc_483012
                 pop     edi
 
-loc_483028:                             ; CODE XREF: sub_482FD0+3B↑j
+loc_483028:                             ; CODE XREF: QGModel_Fade+3B↑j
                 pop     esi
                 retn    0Ch
-sub_482FD0      endp
+QGModel_Fade    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -206341,7 +206347,7 @@ loc_48347C:                             ; CODE XREF: sub_4833F0+84↑j
                 push    ecx
                 push    edx             ; double
                 mov     ecx, edi
-                call    sub_482F50
+                call    QGModel_SetOpacity
 
 loc_483521:                             ; CODE XREF: sub_4833F0+11E↑j
                 mov     ecx, [esp+28h+var_C]
@@ -353978,7 +353984,7 @@ sub_4DF7C0      endp
 
 
 ; int __stdcall sub_4DF7E0(double)
-sub_4DF7E0      proc near               ; CODE XREF: sub_482F50+4B↑p
+sub_4DF7E0      proc near               ; CODE XREF: QGModel_SetOpacity+4B↑p
 
 arg_0           = qword ptr  4
 
@@ -354406,8 +354412,9 @@ sub_4DFAC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (part) takes 1 from the count at +0x80 of the part of that number; a part is drawn while its count (from 1) is above 0
 
-sub_4DFAE0      proc near               ; CODE XREF: sub_4159B0+C8↑p
+MdlNode_HidePart proc near              ; CODE XREF: sub_4159B0+C8↑p
                                         ; sub_4159B0+D7↑p ...
 
 arg_0           = dword ptr  4
@@ -354417,7 +354424,7 @@ arg_0           = dword ptr  4
                 jz      short locret_4DFB03
                 mov     ecx, [esp+arg_0]
 
-loc_4DFAEB:                             ; CODE XREF: sub_4DFAE0+18↓j
+loc_4DFAEB:                             ; CODE XREF: MdlNode_HidePart+18↓j
                 mov     edx, [eax+70h]
                 cmp     [edx+10h], ecx
                 jz      short loc_4DFAFD
@@ -354427,20 +354434,21 @@ loc_4DFAEB:                             ; CODE XREF: sub_4DFAE0+18↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4DFAFD:                             ; CODE XREF: sub_4DFAE0+11↑j
+loc_4DFAFD:                             ; CODE XREF: MdlNode_HidePart+11↑j
                 dec     dword ptr [eax+80h]
 
-locret_4DFB03:                          ; CODE XREF: sub_4DFAE0+5↑j
+locret_4DFB03:                          ; CODE XREF: MdlNode_HidePart+5↑j
                 retn    4
-sub_4DFAE0      endp
+MdlNode_HidePart endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (part) adds 1 to it
 
-sub_4DFB10      proc near               ; CODE XREF: sub_415BD0+244↑p
+MdlNode_ShowPart proc near              ; CODE XREF: sub_415BD0+244↑p
                                         ; sub_416E60+47↑p ...
 
 arg_0           = dword ptr  4
@@ -354450,7 +354458,7 @@ arg_0           = dword ptr  4
                 jz      short locret_4DFB33
                 mov     ecx, [esp+arg_0]
 
-loc_4DFB1B:                             ; CODE XREF: sub_4DFB10+18↓j
+loc_4DFB1B:                             ; CODE XREF: MdlNode_ShowPart+18↓j
                 mov     edx, [eax+70h]
                 cmp     [edx+10h], ecx
                 jz      short loc_4DFB2D
@@ -354460,12 +354468,12 @@ loc_4DFB1B:                             ; CODE XREF: sub_4DFB10+18↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4DFB2D:                             ; CODE XREF: sub_4DFB10+11↑j
+loc_4DFB2D:                             ; CODE XREF: MdlNode_ShowPart+11↑j
                 inc     dword ptr [eax+80h]
 
-locret_4DFB33:                          ; CODE XREF: sub_4DFB10+5↑j
+locret_4DFB33:                          ; CODE XREF: MdlNode_ShowPart+5↑j
                 retn    4
-sub_4DFB10      endp
+MdlNode_ShowPart endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -354473,13 +354481,13 @@ sub_4DFB10      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4DFB40      proc near               ; CODE XREF: sub_4153E0+34↑p
+MdlNode_HideAllParts proc near          ; CODE XREF: sub_4153E0+34↑p
                                         ; sub_4153E0+5C↑p ...
                 mov     eax, [ecx+6Ch]
                 test    eax, eax
                 jz      short locret_4DFB5B
 
-loc_4DFB47:                             ; CODE XREF: sub_4DFB40+19↓j
+loc_4DFB47:                             ; CODE XREF: MdlNode_HideAllParts+19↓j
                 mov     ecx, [eax+80h]
                 dec     ecx
                 mov     [eax+80h], ecx
@@ -354487,9 +354495,9 @@ loc_4DFB47:                             ; CODE XREF: sub_4DFB40+19↓j
                 test    eax, eax
                 jnz     short loc_4DFB47
 
-locret_4DFB5B:                          ; CODE XREF: sub_4DFB40+5↑j
+locret_4DFB5B:                          ; CODE XREF: MdlNode_HideAllParts+5↑j
                 retn
-sub_4DFB40      endp
+MdlNode_HideAllParts endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -354497,13 +354505,13 @@ sub_4DFB40      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4DFB60      proc near               ; CODE XREF: sub_4154B0+1E2↑p
+MdlNode_ShowAllParts proc near          ; CODE XREF: sub_4154B0+1E2↑p
                                         ; sub_4156C0+A2↑p ...
                 mov     eax, [ecx+6Ch]
                 test    eax, eax
                 jz      short locret_4DFB7B
 
-loc_4DFB67:                             ; CODE XREF: sub_4DFB60+19↓j
+loc_4DFB67:                             ; CODE XREF: MdlNode_ShowAllParts+19↓j
                 mov     ecx, [eax+80h]
                 inc     ecx
                 mov     [eax+80h], ecx
@@ -354511,9 +354519,9 @@ loc_4DFB67:                             ; CODE XREF: sub_4DFB60+19↓j
                 test    eax, eax
                 jnz     short loc_4DFB67
 
-locret_4DFB7B:                          ; CODE XREF: sub_4DFB60+5↑j
+locret_4DFB7B:                          ; CODE XREF: MdlNode_ShowAllParts+5↑j
                 retn
-sub_4DFB60      endp
+MdlNode_ShowAllParts endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -433468,7 +433476,7 @@ dbl_50DAB0      dq 1.0                  ; DATA XREF: sub_4825D0+7↑r
 dbl_50DAC0      dq 65535.0              ; DATA XREF: sub_482980+BB↑r
 dbl_50DAC8      dq 5.0                  ; DATA XREF: sub_482A90+B9↑r
 dbl_50DAD0      dq 0.2                  ; DATA XREF: sub_482A90+FA↑r
-dbl_50DAD8      dq 0.0                  ; DATA XREF: sub_482F50+13↑r
+dbl_50DAD8      dq 0.0                  ; DATA XREF: QGModel_SetOpacity+13↑r
                                         ; sub_4833F0+113↑r
 off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                                         ; DATA XREF: Model_ByObjectId+62↑o
@@ -433485,12 +433493,12 @@ off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                 dd offset sub_482ED0
                 dd offset sub_482EE0
                 dd offset sub_482F00
-                dd offset sub_482F10
-                dd offset sub_482F20
-                dd offset sub_482F30
-                dd offset sub_482F40
-                dd offset sub_482F50
-                dd offset sub_482FD0
+                dd offset QGModel_HidePart
+                dd offset QGModel_ShowPart
+                dd offset QGModel_HideAll
+                dd offset QGModel_ShowAll
+                dd offset QGModel_SetOpacity
+                dd offset QGModel_Fade
                 dd offset sub_483030
                 dd offset sub_483160
                 dd offset QGModel_SetScale
@@ -433509,12 +433517,12 @@ off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
                 dd offset sub_482ED0
                 dd offset sub_482EE0
                 dd offset sub_482F00
-                dd offset sub_482F10
-                dd offset sub_482F20
-                dd offset sub_482F30
-                dd offset sub_482F40
-                dd offset sub_482F50
-                dd offset sub_482FD0
+                dd offset QGModel_HidePart
+                dd offset QGModel_ShowPart
+                dd offset QGModel_HideAll
+                dd offset QGModel_ShowAll
+                dd offset QGModel_SetOpacity
+                dd offset QGModel_Fade
                 dd offset sub_483030
                 dd offset sub_483160
                 dd offset QGModel_SetScale

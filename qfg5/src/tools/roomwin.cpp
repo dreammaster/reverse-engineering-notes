@@ -96,6 +96,8 @@ struct Person {
 	std::string name;    // empty if the room gives none
 	double unitsPerFoot = 12;
 	bool clickable = true;
+	double opacity = 1;
+	uint64_t hidden = 0;
 };
 
 /// A line with a recording.
@@ -1135,6 +1137,8 @@ struct Viewer {
 			// the dragon's model is made in feet, the other characters' in inches (where the original sets its scale was not found)
 			p.unitsPerFoot = (r.scale ? 1 / r.scale : r.model == 100 ? 1 : 12) / (r.size > 0 ? r.size : 1);
 			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
+			p.opacity = engine->opacity(r);
+			p.hidden = r.hiddenParts();
 			p.actor = r.actor;
 			p.name = r.name;
 			p.inSight = false;
@@ -1273,6 +1277,7 @@ struct Viewer {
 			for (size_t i = 0; i < people.size(); i++) {
 				sum = sum * 31 + people[i].actor + game->actors()[people[i].actor - 1].entrySlot * 64;
 				const GameActor &a = game->actors()[people[i].actor - 1];
+				sum = sum * 31 + (uint32_t)(people[i].opacity * 255) + (uint32_t)(people[i].hidden ^ people[i].hidden >> 32) * 131;
 				if (a.walking || a.placed)   // it may walk into sight
 					sum = sum * 31 + (uint32_t)(int32_t)(people[i].pos[0] * 16) + (uint32_t)(int32_t)(people[i].pos[1] * 16) * 4096;
 				if (people[i].inSight) {
@@ -1711,15 +1716,18 @@ struct Viewer {
 	/// Draw the characters over `px`, noting which pixels each one covers.
 	void drawPeople(std::vector<uint8_t> &px) {
 		mask.assign((size_t)kWidth * kHeight, 0);
-		for (size_t i = 0; i < people.size(); i++) {
+		for (size_t n = 0; n < 2 * people.size(); n++) {     // those that show through after the rest
+			const size_t i = n % people.size();
 			Person &p = people[i];
+			if ((p.opacity < 1) != (n >= people.size()))
+				continue;
 			p.inSight = false;
 			uint32_t frame = 0;
 			const AnmAnim *anim = poseOf(p, frame);
 			if (!anim)
 				continue;
 			// the dragon rises off the ground in its animations, so its lowest point is not held to the floor
-			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot, -1, 0, p.objId != 100);
+			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot, -1, 0, p.objId != 100, p.opacity, p.hidden);
 			const std::vector<uint8_t> &now = renderer->rgba();
 			for (size_t k = 0; k < mask.size(); k++)
 				if (memcmp(&now[4 * k], &px[4 * k], 4)) {

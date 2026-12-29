@@ -73,6 +73,13 @@ struct RoomPerson {
 	uint32_t legDueMs;     ///< when it sets out, 0 while it is not waiting to
 	double scale;          ///< feet per unit of a prop's model, 0 for a character (a twelfth)
 	double size;           ///< how much larger or smaller the room draws it, 0 as it is
+	/* QGModel +0x30 to +0x3C: each part of a model has a count that starts at 1, and is drawn while it is above 0 */
+	int partsCount;                  ///< what has been added to every part's
+	std::map<int, int> partCounts;   ///< and to one's
+	/* QGModel +0x40 and +0x44: how far it can be seen through, 0 solid to 1 not at all, going from one to the other over fadeMs */
+	double clearFrom, clearTo;
+	uint32_t fadeStartMs, fadeMs;
+	uint64_t hiddenParts() const;    ///< a bit for each part that is not drawn
 };
 
 /// A character that is a monster.
@@ -408,6 +415,8 @@ public:
 	}
 	/// Resources of the sounds being played (or about to be), the music first.
 	std::vector<uint32_t> playingSounds() const;
+	/// How solid a character or prop is drawn now, 1 as usual and 0 not at all.
+	double opacity(const RoomPerson &p) const;
 
 private:
 	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.
@@ -764,6 +773,8 @@ private:
 	void showPage(int cond, uint32_t graphic, const Later &done);
 	bool _deathMusic = false;                ///< the death screen's music is playing
 	uint32_t deathMusic() const;
+	void fade(RoomPerson &p, double clear, uint32_t ms);
+	bool modelCall(int offset, uint32_t model, const uint32_t *a);
 	uint32_t _deadMs = 0;                    ///< how long the hero has lain dead, while that is short
 	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);
 	uint32_t askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase);

@@ -277,7 +277,10 @@ Older parts (`offVerts == 0x78`, 4 models in 652 "TWO_ARMS") have a 6-entry tabl
 Models are static meshes in a common rest pose; faces are small triangles (hero 2293 faces, with 3 alternate `face2`/`uppertorso`/`pelvis`
 parts that are probably expression / level-of-detail variants: only one of each name is drawn).
 Not yet decoded: the `VOX8` models stored in type 13 (13 of them, header 0x4xx, e.g. ROACH), 3 `TRIM` models with a different header (660-662), the
-meaning of header fields at 0x20-0x28 and of `material`.
+meaning of header fields at 0x20-0x28.
+
+A face's `material` is the number of its texture among the model's (a statue's stone parts name the second). The `int` at 0x10 of a part, inside
+the space for its name, is the part's number, which is what the engine's calls to hide and show parts give ([classes.md](classes.md), "Props").
 
 ## ANM animations (type 12, HDNW) – **verified** (`tools/anm.py`; all 1365 resources, size = 0x24 + parts*frames*56)
 
