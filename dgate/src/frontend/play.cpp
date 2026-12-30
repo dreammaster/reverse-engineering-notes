@@ -1,9 +1,10 @@
 // The game without a window and without waiting: a script moves the mouse and takes screenshots, so that they can be compared with the original's.
 //
-//     play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save DGATE000.SAV] [--seed N] [--still] [--trace]
+//     play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save DGATE000.SAV] [--saves FOLDER] [--seed N] [--ask] [--still] [--trace]
 //
 // The scripts are those of the oracle (oracle/run.py): "+<ms> key NAME | type TEXT | move X Y | click | rdown | rup | shot FILE | state FILE | exit". The clock
-// only runs when the game waits. --still: without animations, like F7. The introduction isn't there: "include first_room.ts" takes its screenshot and state when the first room is shown.
+// only runs when the game waits. --saves: where the game saves and finds
+// its savegames, OUTFOLDER otherwise. --ask: "Restore?" is asked if there are any. --still: without animations, like F7. The introduction isn't there: "include first_room.ts" takes its screenshot and state when the first room is shown.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -12,6 +13,7 @@
 #include <vector>
 
 #include "dgate/game.h"
+#include "frontend/savefolder.h"
 
 using namespace DGate;
 
@@ -61,6 +63,15 @@ public:
 	}
 
 	uint32 time() override { return _now; }
+	void movePointer(int x, int y) override {
+		_x = x;
+		_y = y;
+	}
+	std::vector<int> saves() override { return folder.list(); }
+	bool readSave(int number, Common::Bytes &data) override { return folder.read(number, data); }
+	bool writeSave(int number, const Common::Bytes &data) override { return folder.write(number, data); }
+	void deleteSave(int number) override { folder.remove(number); }
+	SaveFolder folder;
 	void sleep(uint32 ms) override { _now += ms ? ms : 1; }
 	void show(const Screen &screen, const Pointer *pointer) override {
 		_screen = &screen;
@@ -97,6 +108,8 @@ public:
 			_queue.push_back(Event(Event::kRelease, _x, _y, Event::kLeft));
 			return Event(Event::kPress, _x, _y, Event::kLeft);
 		}
+		if (s.what == "down" || s.what == "up")
+			return Event(s.what == "down" ? Event::kPress : Event::kRelease, _x, _y, Event::kLeft);
 		if (s.what == "rdown" || s.what == "rup")
 			return Event(s.what == "rdown" ? Event::kPress : Event::kRelease, _x, _y, Event::kRight);
 		if (s.what == "key")
@@ -108,6 +121,8 @@ public:
 		}
 		if (s.what == "shot")
 			shot(_out + "/" + s.arg);
+		else if (s.what == "talk" && game)
+			game->logic().setOnlyConversation((int)(strtoul(s.arg.c_str(), nullptr, 10) >> 16), (int)(strtoul(s.arg.c_str(), nullptr, 10) & 0xFFFF));
 		else if (s.what == "state" && game) {
 			const Common::Bytes data = game->state().save();
 			write(_out + "/" + s.arg + ".sav", data.empty() ? nullptr : &data[0], data.size());
@@ -189,10 +204,11 @@ private:
 
 int main(int argc, char **argv) {
 	if (argc < 4) {
-		fprintf(stderr, "play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save FILE] [--seed N] [--still] [--trace]\n");
+		fprintf(stderr, "play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save FILE] [--saves FOLDER] [--seed N] [--ask] [--still] [--trace]\n");
 		return 2;
 	}
-	std::string save;
+	bool ask = false;
+	std::string save, saves = argv[3];
 	bool trace = false, still = false;
 	uint32 seed = 1;
 	for (int i = 4; i < argc; i++) {
@@ -202,10 +218,15 @@ int main(int argc, char **argv) {
 			still = true;
 		else if (!strcmp(argv[i], "--save") && i + 1 < argc)
 			save = argv[++i];
+		else if (!strcmp(argv[i], "--ask"))
+			ask = true;
+		else if (!strcmp(argv[i], "--saves") && i + 1 < argc)
+			saves = argv[++i];
 		else if (!strcmp(argv[i], "--seed") && i + 1 < argc)
 			seed = (uint32)atoi(argv[++i]);
 	}
 	ScriptHost host(argv[3], trace);
+	host.folder.set(saves);
 	if (!host.load(argv[2])) {
 		fprintf(stderr, "can't read %s\n", argv[2]);
 		return 2;
@@ -223,6 +244,6 @@ int main(int argc, char **argv) {
 		std::ifstream in(save.c_str(), std::ios::binary);
 		data.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 	}
-	game.run(save.empty() ? nullptr : &data);
+	game.run(save.empty() ? nullptr : &data, ask);
 	return 0;
 }

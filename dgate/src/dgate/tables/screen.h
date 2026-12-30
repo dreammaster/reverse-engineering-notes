@@ -37,6 +37,21 @@ struct StudyStep {
 struct StudyAnimation {
 	int32 picture, count;
 };
+/** Pictures that follow one after the other; count 0 = none. */
+struct Sequence {
+	int32 picture, count;
+};
+struct Talking {
+	Sequence loop, before, after;
+};
+/** How a person in a conversation moves. */
+struct Portrait {
+	int32 picture;
+	uint8 idleCount, talkCount;
+	Sequence idle[4];
+	Talking talk[4];
+	Sequence opening, closing;
+};
 
 extern const VerbEntry kVerbs[];
 extern const int kVerbCount;
@@ -51,6 +66,10 @@ extern const SmallBox kWorkerBoxes[58], kSnakeBoxes[58];
 extern const StudyStep kStudySteps[10][3];
 extern const SmallBox kStudyBoxes[3];
 extern const StudyAnimation kStudyAnimations[8];
+extern const Portrait kPortraits[];
+extern const int kPortraitCount;
+/** Texts during which the person doesn't move. */
+extern const int kStillTexts[11];
 
 } // namespace Tables
 } // namespace DGate

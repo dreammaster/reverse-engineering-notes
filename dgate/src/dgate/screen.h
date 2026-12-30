@@ -21,7 +21,7 @@ struct Box {
 class Screen {
 public:
 	enum { kWidth = 640, kHeight = 480 };
-	enum Color { kDark = 6, kPlain = 10, kLight = 15, kHighlight = 16, kBoxColor = 21, kPointer = 15, kIconBackground = 254, kWhite = 255 };
+	enum Color { kDark = 6, kPlain = 10, kLight = 15, kHighlight = 16, kSpeech = 31, kBoxColor = 21, kPointer = 15, kIconBackground = 254, kWhite = 255 };
 	enum Bevel { kSunken = 0x10, kRaised = 0x14, kButton = 4, kButtonPressed = 8, kInset = 0x18 };
 	enum { kNoOutline = -1 };
 
@@ -58,6 +58,8 @@ public:
 	byte *palette() { return _s.palette; }
 	/** The palette of a picture for all colors, then the interface's; it is seen with showPalette(). */
 	void applyPalette(const byte *palette);
+	/** Of a person in a conversation: only 16 colors are the interface's. */
+	void applyPersonPalette(const byte *palette);
 	void keepInterfaceColors();
 	/** What a dog sees. */
 	void makeGray();

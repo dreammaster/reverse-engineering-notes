@@ -7,6 +7,9 @@
  *   mainscreen.cpp    loop, time, the whole screen
  *   roomview.cpp      the room: picture, overlays, animations
  *   command.cpp       what mouse and keys do
+ *   talkscreen.cpp    conversations
+ *   dialogs.cpp       options, help, undo and the like
+ *   savescreen.cpp    saving and restoring
  *   automap.cpp       the map that can be there instead of the room */
 #ifndef DGATE_MAINSCREEN_H
 #define DGATE_MAINSCREEN_H
@@ -34,7 +37,7 @@ struct Animation {
 
 class MainScreen : public Stage {
 public:
-	enum Request { kNothing, kQuit, kRestart, kRestore, kUndo };
+	enum Request { kNothing, kQuit, kRestart, kRestore, kUndo, kTutorial, kTutorialOver };
 
 	MainScreen(Host &host, const Common::GameFiles &files, GameState &state, Random &random, const ProgramText &program, const Layout &layout);
 	/** False if a file is missing. */
@@ -47,7 +50,23 @@ public:
 	/** Until something is requested. */
 	void play();
 	Request request() const { return _request; }
-	void ask(Request request) { _request = request; }
+	/** Before a game starts, if there are savegames: "Restore?" True if one was chosen, it is wanted(). */
+	bool restoreFirst();
+	/** The first request counts: the rules may go on for a while and ask for something else. */
+	void ask(Request request) {
+		if (!leaving())
+			_request = request;
+	}
+	/** The state for kRestore or kUndo. */
+	const GameState &wanted() const { return _wanted; }
+	/** It isn't a conversation or another special screen. */
+	bool isWhole() const { return _regions.hasWindow(Layout::kPictureWindow); }
+	/** After an undo: the screen stays, but nothing is going on any more. */
+	void resume();
+	/** The empty text window, then a text. */
+	void showOnly(const std::string &text);
+	/** The new game that has just started is played by a list of what a player has done. */
+	void startTutorial();
 	bool leaving() const { return _request != kNothing; }
 	/** To be called for another game, before anything is drawn. */
 	void reset();
@@ -59,6 +78,7 @@ public:
 	const Pointer *_shownPointer;
 
 	// Stage
+	void turnStarts() override;
 	void print(const std::string &text) override;
 	void showWindow(const std::string &text) override;
 	void showCommand(int offered, int verb, int obj, int obj2, int verb2, int obj3) override;
@@ -167,8 +187,7 @@ private:
 	std::string verbName(int verb) const { return _logic->verbName(verb); }
 	void flushText();
 	void clearText();
-	int textHeight(const std::string &text, int width) const;
-	void drawButton(const Box &box, const std::string &label, bool pressed);
+	int textHeight(const Legend::Font &font, const std::string &text, int width) const;
 	void setOverlay(int mode);
 	void drawMapButton();
 	int verbLine() const { return _menuFont.lineHeight(); }
@@ -189,6 +208,8 @@ private:
 	void pointerMoved();
 	void clicked(int button);
 	void keyPressed(int key);
+	/** One of the buttons at the left is seen going down. */
+	void pressAction(int button);
 	void doAction(int button);
 	void processCommand();
 	/** Forgets the command that is being put together. */
@@ -209,13 +230,58 @@ private:
 	void verbKey(int verb);
 	void shorten(Logic::Offer &offer) const;
 
+	// ---- talkscreen.cpp
+	/** Until the last picture. */
+	void playSequence(const Tables::Sequence &sequence);
+	void startSequence(const Tables::Sequence &sequence);
+	void drawPortrait();
+	/** The person as it is on the screen now becomes the picture between the animations. */
+	void keepPortrait();
+	void closePortrait();
+	void idle();
+	void scheduleIdle();
+	void finishIdle();
+	void drawSpeech(const Box &box, const std::string &text);
+	void drawTalkBox(const Box &box);
+	void drawLine(const std::string &line, const Box &box, int y, bool selected);
+
 	// ---- dialogs.cpp
+	/** Boxes over the screen: the backdrop with a double bevel; returns what was there, to be drawn again afterwards. */
+	Picture openBox(const Box &box);
+	void drawButton(const Box &box, const std::string &label);
+	/** The button is seen going down until the mouse button is released. */
+	void pressButton(const Box &box);
+	/** Yes or no. */
+	bool confirm(const std::string &question);
+	std::string programText(uint32 address) const { return _program.string(address); }
 	void askToQuit();
-	void save();
-	void restore();
 	void options();
+	void soundOptions();
+	void drawVolume();
+	void drawToggle(int which, bool on);
+	void useSoundSettings();
+	void showScore();
 	void undo();
 	void help();
+	/** "x, y, width, text" at a place of its own. */
+	void showHelpPage(const std::string &page);
+	void tutorialGoesOn();
+
+	// ---- savescreen.cpp
+	struct SaveList;
+	void save();
+	void restore();
+	/** The player chooses a savegame; it is asked for as a request. */
+	bool pickSave();
+	/** The number of a savegame; -1 for none. */
+	int chooseSave(bool restoring, std::string &title);
+	void readSaves(SaveList &list);
+	void drawSaveWindow(const SaveList &list, bool restoring);
+	void drawSaveInput(const SaveList &list);
+	void drawSaveList(const SaveList &list);
+	int sliderY(const SaveList &list) const;
+	void dragSaveList(SaveList &list, int y);
+	void clickSaveList(SaveList &list, int x, int y);
 
 	// ---- automap.cpp
 	void drawMap();
@@ -244,14 +310,34 @@ private:
 	PictureStore _pictures;
 	Screen _screen;
 	RegionMap _regions;
-	Legend::Font _textFont, _menuFont;
+	Legend::Font _textFont, _menuFont, _listFont, _helpFont;
 	Pointer _pointers[3];
 	int _pointer, _pointerHidden;
 	Request _request;
 
+	// Other states of the game
+	GameState _wanted, _beforeTurn;
+	bool _canUndo;
+
+	// Sound
+	struct SoundSettings {
+		bool music, sounds, voices, haplo;           // haplo: he speaks, too
+		int volume;                      // of the music, 0 .. 127
+	} _sound;
+	int _tune;
+
+	// The tutorial
+	struct Tutorial {
+		bool active = false;
+		std::string script;
+		size_t next = 0;                 // position in the script
+		uint32 last = 0, now = 0, due = 0;           // its time stands still if the game does
+	} _tutorial;
+
 	// Input
 	std::deque<Event> _events;
 	int _mouseX, _mouseY, _buttons;
+	bool _unseenMove;                    // the pointer has moved while something was waited for
 
 	// The room
 	Picture _room;
@@ -289,6 +375,17 @@ private:
 	int _magicRegion;
 	int _magicPicture;
 	uint32 _compass;                     // arrows that are lit
+
+	// Conversations
+	struct {
+		bool shown = false, moving = false, closed = false;
+		Picture portrait;                // where it belongs on the screen
+		Box box;
+		const Tables::Portrait *moves = nullptr;
+		const Tables::Sequence *next = nullptr;      // idle, from `due` on
+		uint32 due = 0;
+		int listTop = 0;
+	} _talk;
 
 	// The map
 	MapPlace _mapPlace;

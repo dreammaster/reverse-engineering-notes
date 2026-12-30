@@ -20,7 +20,8 @@ public:
 	const std::string &error() const { return _error; }
 
 	/** Until the player quits. With a savegame, the game starts there. */
-	void run(const Common::Bytes *savegame = nullptr);
+	/** Without a savegame the player is asked, if `ask`, whether to restore one, otherwise a new game starts. */
+	void run(const Common::Bytes *savegame = nullptr, bool ask = false);
 
 	/** Starts with the animations switched off. */
 	void setStill(bool still) { _still = still; }
@@ -35,7 +36,7 @@ private:
 	bool fail(const std::string &what);
 	/** The first room, as a new game shows it. */
 	void start();
-	/** As after restoring a game. */
+	/** As after restoring a game, or, without the description of the room, after an undo. */
 	void show(bool describe);
 
 	Host &_host;

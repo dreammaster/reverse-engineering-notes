@@ -26,6 +26,8 @@ the program to the first command takes about five seconds.
 
 - `rooms.py`: compares the engine's main screen with the original's, room by room; see the top of the file. `python oracle/rooms.py 44 --play 3 --set "carry 16"` makes ten random clicks in
   room 44. What the original did is kept in `temp/dgate/rooms`, so only the first run is slow.
+  `--talk` compares the conversations, `--menus` what `menus.txt` does with the dialogs.
+- `exchange.py`: savegames of the engine in the original and the other way round.
 
 ## Good to know
 

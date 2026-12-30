@@ -60,6 +60,17 @@ const VerbEntry kVerbs[] = {"""]
     table(rows(0x939D3, "<4i", 3))
     out.append("const StudyAnimation kStudyAnimations[] = {")
     table(("pic(%d, %d)" % (p >> 8, p & 255), n) for p, n in rows(0x25951, "<ii", 8))
+    out.append("\n// picture, idle, talking (loop, before, after), at the start, at the end\nconst Portrait kPortraits[] = {")
+    seq = lambda p, n: "{pic(%d, %d), %d}" % (p >> 8, p & 255, n & 255) if n & 255 else "{0, 0}"
+    for r in rows(0x92CA3, "<38H", 36):
+        idle, talk = r[1] & 255, r[1] >> 8
+        pairs = [seq(r[i], r[i + 1]) for i in range(2, 38, 2)]
+        out.append("\t{pic(%d, %d), %d, %d, {%s}, {%s}, %s, %s}," % (r[0] >> 8, r[0] & 255, idle, talk, ", ".join(pairs[:4]),
+            ", ".join("{%s}" % ", ".join(pairs[4 + 3 * i:7 + 3 * i]) for i in range(4)), pairs[16], pairs[17]))
+    out.append("};\nconst int kPortraitCount = sizeof(kPortraits) / sizeof(kPortraits[0]);")
+    silent = rows(0x93753, "<Hh", 11)
+    assert all(b == -1 for a, b in silent)
+    out.append("const int kStillTexts[11] = {%s};" % ", ".join(str(a) for a, b in silent))
     out.append("\n} // namespace Tables\n} // namespace DGate\n")
     with open("src/dgate/tables/screen.cpp", "w", newline="\n") as f:
         f.write("\n".join(out))

@@ -2,16 +2,19 @@
 
     python src/tests/test_screen.py BUILDFOLDER GAMEFOLDER WORKFOLDER [--write]
 
-Each line of screens.txt: room, clicks of rooms.py --play, words for make_save, then a checksum for each screenshot.
+Each line of screens.txt: room, what is done, words for make_save, then a checksum for each screenshot. What is done: the seed of rooms.py --play,
+"talk" and a conversation of rooms.py --talk, or "menu": the line of oracle/menus.txt with this room and these words.
 --write makes the checksums anew: only after rooms.py has found no difference for the same lines."""
 import concurrent.futures
 import hashlib
 import os
+import re
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "oracle"))
+run_folder = os.path.join(HERE, "..", "..", "oracle")
+sys.path.insert(0, run_folder)
 import rooms
 import shot
 
@@ -22,28 +25,37 @@ def checksum(name):
     return hashlib.sha1(data).hexdigest()[:12]
 
 
-def run(line, build, game, work):
-    room, seed, words = [f.strip() for f in line.split("|")[:3]]
-    folder = os.path.join(work, "%s_%s" % (room, seed))
+def run(line, work):
+    room, what, words = [f.strip() for f in line.split("|")[:3]]
+    folder = os.path.join(work, "_".join([room, what.replace(",", "_").replace(" ", "_")] + (words.split() if what == "menu" else [])))
     os.makedirs(folder, exist_ok=True)
-    save, script = os.path.join(folder, "T.SAV"), os.path.join(folder, "t.ts")
-    subprocess.run([os.path.join(build, "make_save"), save, "room", room] + words.split(), check=True)
-    with open(script, "w", newline="\n") as f:
-        f.write("+100 move 630 470\n+4000 move 630 469\n+100 shot start.dgs\n" + rooms.clicks(int(room), int(seed)).replace(";", "\n") + "\n+1 exit\n")
-    subprocess.run([os.path.join(build, "play"), game, script, folder, "--save", save, "--still"], check=True, stdout=subprocess.DEVNULL)
-    names = ["start"] + [k + str(i) for i in range(10) for k in "mn"]
-    return room, seed, words, [checksum(os.path.join(folder, n + ".dgs")) for n in names]
+    save = os.path.join(folder, "DGATE000.SAV")
+    subprocess.run([rooms.program("make_save"), save, "room", room] + words.split(), check=True)
+    more = []
+    if what == "menu":
+        with open(os.path.join(run_folder, "menus.txt")) as f:
+            do = next(l.split(" | ")[2] for l in f if l.startswith("%s | %s | " % (room, words)))
+        do, more = rooms.copies(save, do)
+    elif what.startswith("talk "):
+        do = rooms.talk(what[5:])
+    else:
+        do = rooms.clicks(int(room), int(what))
+    script = "+100 move 630 470\n+4000 move 630 469\n+100 shot start.dgs\n" + do.strip().replace(";", "\n") + "\n+2000 shot end.dgs\n+1 exit\n"
+    if rooms.play(folder, save, more, script):
+        return room, what, words, ["stopped"]
+    return room, what, words, [checksum(os.path.join(folder, n + ".dgs")) for n in re.findall(r"shot (\w+)\.dgs", script)]
 
 
 def main():
     build, game, work = sys.argv[1:4]
+    os.environ["DGATE_BUILD"] = rooms.BUILD = build
     if not os.path.exists(os.path.join(game, "DGATE.EXE")):
         return 77
     listing = os.path.join(HERE, "screens.txt")
     with open(listing) as f:
         lines = [l.strip() for l in f if l.strip()]
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        results = list(pool.map(lambda l: run(l, build, game, work), lines))
+        results = list(pool.map(lambda l: run(l, work), lines))
     if "--write" in sys.argv:
         with open(listing, "w", newline="\n") as f:
             for room, seed, words, sums in results:
@@ -54,7 +66,7 @@ def main():
         wrong = [i for i, (a, b) in enumerate(zip(line.split("|")[3].split(), sums)) if a != b]
         if wrong:
             bad += 1
-            print("room %s: differs from screenshot %d on (%d of %d)" % (room, wrong[0], len(wrong), len(sums)))
+            print("room %s, %s %s: differs from screenshot %d on (%d of %d)" % (room, seed, words, wrong[0], len(wrong), len(sums)))
     print("%d rooms, %d differ" % (len(lines), bad))
     return 1 if bad else 0
 

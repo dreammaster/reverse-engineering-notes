@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "dgate/game.h"
+#include "frontend/savefolder.h"
 
 using namespace DGate;
 
@@ -45,6 +46,17 @@ public:
 		_info.head.biPlanes = 1;
 		_info.head.biBitCount = 8;
 		_self = this;
+	}
+
+	std::vector<int> saves() override { return folder.list(); }
+	bool readSave(int number, Common::Bytes &data) override { return folder.read(number, data); }
+	bool writeSave(int number, const Common::Bytes &data) override { return folder.write(number, data); }
+	void deleteSave(int number) override { folder.remove(number); }
+	SaveFolder folder;
+	void movePointer(int x, int y) override {
+		_x = x;
+		_y = y;
+		InvalidateRect(_window, nullptr, FALSE);
 	}
 
 	bool open() {
@@ -232,7 +244,9 @@ std::string findGame() {
 
 int main(int argc, char **argv) {
 	WindowHost host;
-	Game game(host, argc > 1 ? argv[1] : findGame());
+	const std::string folder = argc > 1 ? argv[1] : findGame();
+	host.folder.set(folder);
+	Game game(host, folder);
 	if (!game.load()) {
 		MessageBoxA(nullptr, game.error().c_str(), "Death Gate", MB_ICONERROR);
 		return 1;
@@ -246,7 +260,7 @@ int main(int argc, char **argv) {
 		std::ifstream in(argv[2], std::ios::binary);
 		save.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 	}
-	game.run(save.empty() ? nullptr : &save);
+	game.run(save.empty() ? nullptr : &save, true);
 	timeEndPeriod(1);
 	return 0;
 }

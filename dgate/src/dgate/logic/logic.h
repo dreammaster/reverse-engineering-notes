@@ -27,6 +27,8 @@ struct Command {
 
 class Logic {
 public:
+	/** For comparisons: every conversation becomes this one. */
+	void setOnlyConversation(int id, int picture) { _onlyTalk = id; _onlyPicture = picture; }
 	typedef int (Logic::*ObjectFunction)(int phase);
 	typedef int (Logic::*ExitFunction)(bool going);
 	typedef int (Logic::*EventFunction)();
@@ -49,6 +51,11 @@ public:
 	void command(int verb, int dobj, int iobj);
 	/** Commands that rules have asked for, to be done as if the player had given them. */
 	std::deque<Command> &posted() { return _posted; }
+	/** The state is that of another game; nothing goes on of what was running. */
+	void startAgain() {
+		_posted.clear();
+		_depth = _repeats = 0;
+	}
 
 	/** Carries out a verb, as part of a command. Returns 0 if nothing answered. */
 	int run(int verb, int dobj, int iobj);
@@ -284,6 +291,7 @@ private:
 	bool _skipTime;
 	int _currentEvent;                   // index in GameState::events while they are looked at
 	int _shownPicture;
+	int _onlyTalk = -1, _onlyPicture = 0;
 	int _lastMenu, _nextLine;            // of this conversation: so that the line after the last one is offered first
 };
 

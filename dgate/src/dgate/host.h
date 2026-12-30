@@ -2,6 +2,8 @@
 #ifndef DGATE_HOST_H
 #define DGATE_HOST_H
 
+#include <vector>
+
 #include "common/types.h"
 
 namespace DGate {
@@ -42,6 +44,17 @@ public:
 	/** Shows the screen; pointer: null for none. */
 	virtual void show(const Screen &screen, const Pointer *pointer) = 0;
 
+	/** Moves the pointer, as if the player had done it. */
+	virtual void movePointer(int x, int y) { (void)x; (void)y; }
+
+	// Savegames: the numbers are those in the names of the files, 0 .. kMaxSaves - 1
+	enum { kMaxSaves = 256 };
+	/** Those there are, the newest first. */
+	virtual std::vector<int> saves() { return std::vector<int>(); }
+	virtual bool readSave(int number, Common::Bytes &data) { (void)number; (void)data; return false; }
+	virtual bool writeSave(int number, const Common::Bytes &data) { (void)number; (void)data; return false; }
+	virtual void deleteSave(int number) { (void)number; }
+
 	// Sound; ids as in DGATE001.VOC. Without sound nothing plays
 	virtual void playSound(int id, bool loop) { (void)id; (void)loop; }
 	/** -1: all */
@@ -49,9 +62,16 @@ public:
 	virtual bool isSoundPlaying(int id) { (void)id; return false; }
 	/** 0 .. 127, reached after `time` ms */
 	virtual void setSoundVolume(int id, int volume, int time) { (void)id; (void)volume; (void)time; }
+	/** A line of speech; false if there won't be any. A new one ends the one before. */
+	virtual bool playVoice(int id) { (void)id; return false; }
+	virtual void stopVoice() {}
+	virtual bool isVoicePlaying() { return false; }
 	/** -1: silence */
 	virtual void playMusic(int tune) { (void)tune; }
 	virtual void setMusicVolume(int volume, int time) { (void)volume; (void)time; }
+	enum Output { kMusic, kSounds, kVoices };
+	/** Whether there is a device for it. */
+	virtual bool canPlay(Output what) { (void)what; return false; }
 	virtual bool isMusicPlaying() { return true; }
 };
 

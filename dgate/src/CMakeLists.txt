@@ -38,6 +38,7 @@ add_library(dgate_engine STATIC
 	dgate/command.cpp
 	dgate/datafiles.cpp
 	dgate/dialogs.cpp
+	dgate/talkscreen.cpp
 	dgate/game.cpp
 	dgate/gamestate.cpp
 	dgate/layout.cpp
@@ -78,6 +79,7 @@ add_library(dgate_engine STATIC
 	dgate/programtext.cpp
 	dgate/region.cpp
 	dgate/roomview.cpp
+	dgate/savescreen.cpp
 	dgate/screen.cpp
 	dgate/tables/initial_state.cpp
 	dgate/tables/screen.cpp

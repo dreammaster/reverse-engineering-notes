@@ -91,7 +91,7 @@ def run(path, version, window, timeout, saves):
     drive = next(d for d in ("c%d" % i for i in range(1, 10000)) if not os.path.exists(os.path.join(out, d)))
     os.makedirs(os.path.join(out, drive, "DGATE"))
     for f in saves:
-        shutil.copy(f, os.path.join(out, drive, "DGATE"))
+        shutil.copy2(f, os.path.join(out, drive, "DGATE"))
     def write(file, text, newline="\r\n"):
         with open(os.path.join(out, file), "w", encoding="ascii", newline=newline) as f:
             f.write(text)

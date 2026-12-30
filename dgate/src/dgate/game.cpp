@@ -4,6 +4,8 @@ namespace DGate {
 
 /** The verbs that are always offered: lists in the program. */
 enum { kVerbsOfPlayer = 0x8417F, kVerbsOfDog = 0x8419F };
+/** What the program says after an undo. */
+enum { kUndone = 0x80008 };
 
 void prepareNewGame(World &world, GameState &state) {
 	static const struct { uint16 object; uint8 verb; } kGone[] = {{Obj::ClothesLine, Verb::Swing}, {Obj::BlackDisk, Verb::Drop}, {Obj::Stump, Verb::Enter}, {Obj::Branch264, Verb::Pull}, {Obj::Branch264, Verb::Push}, {Obj::Bottle387, Verb::Drop},
@@ -45,7 +47,7 @@ bool Game::load() {
 	return true;
 }
 
-void Game::run(const Common::Bytes *savegame) {
+void Game::run(const Common::Bytes *savegame, bool ask) {
 	_state.reset();
 	_logic.reset(new Logic(_world, _text, _program, _random, *_screen));
 	_screen->reset();
@@ -53,9 +55,42 @@ void Game::run(const Common::Bytes *savegame) {
 	_logic->sceneVars().noAnimations = _still;
 	if (savegame && _state.load(*savegame))
 		show(true);
-	else
+	else if (ask && _screen->restoreFirst()) {
+		_state = _screen->wanted();
+		_logic->startAgain();
+		_screen->reset();
+		show(true);
+	} else if (_screen->request() == MainScreen::kNothing)
 		start();
-	_screen->play();
+	GameState before;
+	for (;;) {
+		_screen->play();
+		const MainScreen::Request request = _screen->request();
+		if (request == MainScreen::kQuit || request == MainScreen::kNothing)
+			break;
+		// Nothing of the old game is running any more: all loops have ended because of the request
+		const int room = _state.vars.currentRoom;
+		_host.stopSound(-1);
+		_host.stopVoice();
+		if (request == MainScreen::kTutorial)
+			before = _state;
+		if (request == MainScreen::kRestart || request == MainScreen::kTutorial)
+			_state.reset();
+		else
+			_state = request == MainScreen::kTutorialOver ? before : _screen->wanted();
+		_logic->startAgain();
+		if (request == MainScreen::kUndo)
+			_screen->resume();
+		else
+			_screen->reset();
+		_logic->callObject(room, Phase::HideRoom);
+		if (request == MainScreen::kRestart || request == MainScreen::kTutorial) {
+			start();
+			if (request == MainScreen::kTutorial)
+				_screen->startTutorial();
+		} else
+			show(request != MainScreen::kUndo);
+	}
 }
 
 void Game::start() {
@@ -78,11 +113,12 @@ void Game::show(bool describe) {
 	_logic->callObject(room, Phase::ShowRoom);
 	_screen->clearHighlights();
 	_screen->highlight(_state.vars.playingAsDog ? kVerbsOfDog : kVerbsOfPlayer);
-	_screen->redraw(Stage::kEverything);
+	_screen->redraw(describe || !_screen->isWhole() ? Stage::kEverything : Stage::kRoom);
 	if (describe) {
 		_logic->callObject(room, Phase::Visit);
 		_screen->print("\v");
-	}
+	} else
+		_screen->showOnly(_program.string(kUndone));
 	_logic->startRoomMusic(room);
 }
 

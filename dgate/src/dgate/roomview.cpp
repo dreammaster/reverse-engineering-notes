@@ -133,7 +133,7 @@ uint32 MainScreen::frameTime(const Picture &frame) {
 }
 
 void MainScreen::showRoomFrame(const Picture &frame) {
-	const Box &w = window(Layout::kPictureWindow);
+	const Box &w = _talk.shown ? _talk.box : window(Layout::kPictureWindow);
 	_screen.draw(frame, w.x1, w.y1, w);
 }
 

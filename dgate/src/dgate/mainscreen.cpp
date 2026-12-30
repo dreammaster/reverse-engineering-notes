@@ -12,14 +12,21 @@ static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4};
 MainScreen::MainScreen(Host &host, const Common::GameFiles &files, GameState &state, Random &random, const ProgramText &program, const Layout &layout)
 	: _host(host), _files(files), _state(state), _random(random), _program(program), _layout(layout), _logic(nullptr), _texts(nullptr), _pictures(files) {
 	_mouseX = _mouseY = _buttons = 0;
-	_pointerHidden = 0;
+	_unseenMove = _canUndo = false;
+	_sound = SoundSettings{_host.canPlay(Host::kMusic), _host.canPlay(Host::kSounds), _host.canPlay(Host::kVoices), true, 100};
+	_tune = -1;
+	_shownParty = 0;
+	_party = &_layout.party[0];
 	reset();
 }
 
 void MainScreen::reset() {
 	_pointer = kNormalPointer;
+	_pointerHidden = 0;
 	_shownPointer = nullptr;
 	_request = kNothing;
+	_unseenMove = true;                  // what is under the pointer now?
+	_tutorial.active = false;
 	_room.clear();
 	_shownPicture = 0;
 	_newRoomPicture = _paletteOnly = false;
@@ -39,8 +46,6 @@ void MainScreen::reset() {
 	_globalVerbsChanged = true;
 	_verbsEnd = _objectVerbsEnd = 0;
 	_commandPosted = false;
-	_shownParty = 0;
-	_party = &_layout.party[0];
 	_scroll = 0;
 	_things.clear();
 	_magicRegion = 0;
@@ -54,10 +59,29 @@ void MainScreen::reset() {
 	_events.clear();
 }
 
+void MainScreen::resume() {
+	_unseenMove = true;
+	_request = kNothing;
+	_pointer = kNormalPointer;
+	_pointerHidden = 0;
+	_canUndo = false;
+	_buffer.clear();
+	_events.clear();
+	_commandPosted = false;
+	if (_regions.hasWindow(Layout::kPictureWindow))
+		resetCommand();
+}
+
+void MainScreen::showOnly(const std::string &text) {
+	clearText();
+	print(text);
+}
+
 bool MainScreen::load() {
 	Common::Bytes data;
 	if (!_files.load(dataFileName(_layout.textFont, "FNT"), data) || !_textFont.load(data) || !_files.load(dataFileName(_layout.menuFont, "FNT"), data) ||
-			!_menuFont.load(data))
+			!_menuFont.load(data) || !_files.load(dataFileName(_layout.listFont, "FNT"), data) || !_listFont.load(data) ||
+			!_files.load(dataFileName(_layout.helpFont, "FNT"), data) || !_helpFont.load(data))
 		return false;
 	Picture backdrop;
 	if (!_pictures.load(_layout.backdropPicture, 0, backdrop) || !backdrop.hasPalette)
@@ -100,7 +124,12 @@ void MainScreen::play() {
 		} else if (!_events.empty()) {
 			const Event e = _events.front();
 			_events.pop_front();
+			if (e.type == Event::kMove)
+				_unseenMove = false;
 			handleEvent(e);
+		} else if (_unseenMove) {
+			_unseenMove = false;
+			handleEvent(Event(Event::kMove, _mouseX, _mouseY));
 		} else
 			pass(animationsWanted());
 	}
@@ -113,6 +142,8 @@ bool MainScreen::animationsWanted() {
 void MainScreen::pass(bool animations) {
 	if (animations)
 		updateAnimations(1);
+	if (_tutorial.active)
+		tutorialGoesOn();
 	if (_screen.takeChanged() || pointer() != _shownPointer) {
 		_shownPointer = pointer();
 		_host.show(_screen, _shownPointer);
@@ -124,8 +155,18 @@ void MainScreen::pass(bool animations) {
 	}
 	for (; e.type != Event::kNone; e = _host.nextEvent()) {
 		if (e.type == Event::kQuit) {
-			ask(kQuit);
+			_request = kQuit;            // the window has been closed
 			return;
+		}
+		if (_tutorial.active) {
+			// the player can only end it
+			if (e.type == Event::kKey && (e.key == kKeyEscape || e.key == 3)) {
+				_tutorial.active = false;
+				showHelpPage(_texts->message(0xF0020003));
+				ask(kTutorialOver);
+				return;
+			}
+			continue;
 		}
 		if (e.type != Event::kKey) {
 			_mouseX = e.x;
@@ -157,6 +198,7 @@ bool MainScreen::takeInput(Event &event) {
 		_events.pop_front();
 		if (event.type == Event::kKey || event.type == Event::kPress)
 			return true;
+		_unseenMove = _unseenMove || event.type == Event::kMove;
 	}
 	return false;
 }
@@ -470,7 +512,7 @@ void MainScreen::flushText() {
 
 	const Box &w = window(Layout::kTextWindow);
 	const int half = _textFont.yCenter();
-	int bottom = w.y1 + textHeight(text, w.x2 - w.x1);
+	int bottom = w.y1 + textHeight(_textFont, text, w.x2 - w.x1);
 	_textWindow.setup(w.x1, w.y1, w.x2, w.y2, &_textFont, Screen::kLight, Screen::kBoxColor);
 	_textWindow.clearPause();
 	if (bottom > _layout.textBottom) {
@@ -497,13 +539,13 @@ void MainScreen::flushText() {
 }
 
 /** Height of a text in a window with this width (x2 - x1), with half a line above it and none below. */
-int MainScreen::textHeight(const std::string &text, int width) const {
+int MainScreen::textHeight(const Legend::Font &font, const std::string &text, int width) const {
 	Legend::Surface none(1, 1);
 	Legend::TextWindow w;
-	w.setMargins(_textFont.xCenter(), _textFont.yCenter());
-	w.setup(0, 0, width, 0x7000, &_textFont, 0, -1);
+	w.setMargins(font.xCenter(), font.yCenter());
+	w.setup(0, 0, width, 0x7000, &font, 0, -1);
 	w.print(none, text);
-	return w.penOffsetY() + _textFont.lineHeight();
+	return w.penOffsetY() + font.lineHeight();
 }
 
 void MainScreen::setOverlay(int mode) {
@@ -519,7 +561,7 @@ void MainScreen::setOverlay(int mode) {
 
 void MainScreen::showWindow(const std::string &text) {
 	const Box &d = _layout.dialog;
-	const int height = std::min(textHeight(text, d.x2 - d.x1), d.y2);
+	const int height = std::min(textHeight(_textFont, text, d.x2 - d.x1), d.y2);
 	const int top = (d.y1 - height) / 2 + 4, bottom = top + height;
 	const Box outer = {d.x1 - 10, top - 9, d.x2 + 10, bottom + 9}, inner = {d.x1 - 1, top - 1, d.x2 + 1, bottom + 1}, box = {d.x1, top, d.x2, bottom};
 	const Picture under = _screen.grab(outer);
@@ -537,65 +579,6 @@ void MainScreen::showWindow(const std::string &text) {
 	_screen.draw(under, 0, 0);
 }
 
-int MainScreen::choose(const std::string &title, const std::vector<std::string> &labels) {
-	enum { kButtonHeight = 34, kStep = 38 };
-	std::vector<std::string> buttons(labels);
-	int width = 120;
-	for (size_t i = 0; i < buttons.size(); i++) {
-		if (!buttons[i].empty() && buttons[i][0] >= 'a' && buttons[i][0] <= 'z')
-			buttons[i][0] -= 32;
-		width = std::max(width, Screen::textWidth(_menuFont, buttons[i], false) + 16);
-	}
-	const int titleWidth = title.empty() ? 0 : Screen::textWidth(_menuFont, title, true), count = (int)buttons.size();
-	const int boxWidth = std::max(width, titleWidth) + 20, boxHeight = (titleWidth ? 43 : 9) + kStep * count;
-	const int x = (Screen::kWidth - boxWidth) / 2, y = (468 - boxHeight) / 2;
-	const Box box = {x, y, x + boxWidth, y + boxHeight}, inner = {x + 1, y + 1, box.x2 - 1, box.y2 - 1};
-	const Picture under = _screen.grab(box);
-	_screen.clear(box);
-	_screen.bevel(box, Screen::kRaised);
-	_screen.bevel(inner, Screen::kRaised);
-	if (titleWidth)
-		_screen.drawText(_menuFont, x + (boxWidth - titleWidth) / 2, y + 4, title, Screen::kLight, 0);
-	std::vector<Box> places;
-	for (int i = 0; i < count; i++) {
-		const int left = x + (boxWidth - width) / 2, top = y + (titleWidth ? 36 : 8) + kStep * i;
-		const Box place = {left, top, left + width - 1, top + kButtonHeight - 1};
-		places.push_back(place);
-		drawButton(place, buttons[(size_t)i], false);
-	}
-	const int oldPointer = _pointer;
-	_pointer = kNormalPointer;
-	_screen.touch();
-	int chosen = 0;
-	while (!chosen && !leaving()) {
-		Event e;
-		if (!takeInput(e)) {
-			pass(false);
-			continue;
-		}
-		for (int i = 0; i < count && !chosen; i++) {
-			if (e.type == Event::kPress ? places[(size_t)i].contains(e.x, e.y) : e.key < 256 && toupper(e.key) == (byte)buttons[(size_t)i][0])
-				chosen = i + 1;
-		}
-		if (e.type == Event::kKey && e.key == kKeyEscape)
-			chosen = count;
-	}
-	if (chosen) {
-		drawButton(places[(size_t)chosen - 1], buttons[(size_t)chosen - 1], true);
-		waitForRelease();
-	}
-	_pointer = oldPointer;
-	_screen.draw(under, 0, 0);
-	return chosen;
-}
-
-void MainScreen::drawButton(const Box &box, const std::string &label, bool pressed) {
-	_screen.fill(box, Screen::kPlain);
-	_screen.bevel(box, pressed ? Screen::kButtonPressed : Screen::kButton);
-	const int x = box.x1 + (box.width() - Screen::textWidth(_menuFont, label, false)) / 2, y = box.y1 + (box.height() - _menuFont.lineHeight()) / 2;
-	_screen.drawText(_menuFont, x + (pressed ? 1 : 0), y + (pressed ? 1 : 0), label, 0);
-}
-
 // ---- sound
 
 void MainScreen::speak(int voice) {
@@ -603,13 +586,16 @@ void MainScreen::speak(int voice) {
 }
 
 void MainScreen::playSound(int id, int how, uint32 whenDone) {
-	_host.playSound(id, how == 0);
+	if (_sound.sounds)
+		_host.playSound(id, how == 0);
 	if (whenDone)
 		_soundFunction = whenDone;
 }
 
 void MainScreen::playMusic(int tune, uint32) {
-	_host.playMusic(tune);
+	_tune = tune;
+	if (_sound.music)
+		_host.playMusic(tune);
 }
 
 } // namespace DGate

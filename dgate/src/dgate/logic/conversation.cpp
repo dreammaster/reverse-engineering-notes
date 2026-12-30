@@ -3,6 +3,10 @@
 namespace DGate {
 
 void Logic::converse(int id, int picture) {
+	if (_onlyTalk >= 0) {
+		id = _onlyTalk;
+		picture = _onlyPicture;
+	}
 	callObject(_v.currentRoom, Phase::HideRoom);
 	_stage.stopAnimations();
 	_stage.unloadPictures();

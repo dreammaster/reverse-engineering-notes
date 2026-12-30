@@ -14,10 +14,12 @@ The original's screenshots are kept in temp/dgate/rooms and only made once for e
 """
 import argparse
 import concurrent.futures
+import glob
 import os
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import zlib
@@ -25,7 +27,7 @@ import zlib
 import run
 import shot
 
-BUILD = os.path.join(run.TEMP, "dgate", "build")
+BUILD = os.environ.get("DGATE_BUILD") or os.path.join(run.TEMP, "dgate", "build")
 OUT = os.path.join(run.TEMP, "dgate", "rooms")
 
 
@@ -58,6 +60,9 @@ def shuffled(room, seed):
     return " ".join(out)
 
 
+UNUSED = 0x1E0C9        # a function of the original that nothing calls
+
+
 def clicks(room, seed):
     r = random.Random(seed * 1000 + room)
     out = []
@@ -77,9 +82,85 @@ def clicks(room, seed):
     return ";".join(out)
 
 
+def talk(what):
+    """In room 198 two clicks make Zifnab talk; play_scene? is changed so that it is always the conversation we want."""
+    number, file, entry = map(int, what.split(","))
+    start = run.symbols("Dgate")["play_scene?"]
+    patch = b"\xb8" + struct.pack("<I", number) + b"\xba" + struct.pack("<I", file << 8 | entry) + b"\x53\x51\x56\x57\x55\xe9"
+    patch += struct.pack("<i", start + 5 - (UNUSED + len(patch) + 4))
+    out = ["+10 poke @0x%X %s" % (UNUSED, patch.hex()), "+10 poke @0x%X e9%s" % (start, struct.pack("<i", UNUSED - start - 5).hex()),
+           "+10 talk %d" % (number << 16 | file << 8 | entry), "+200 move 302 95", "+100 click", "+1800 move 320 103", "+100 click"]
+    r = random.Random(number)
+    for i in range(10):
+        out += ["+3500 shot t%d.dgs" % i, "+100 move %d %d" % (r.randrange(60, 600), r.randrange(230, 440)), "+200 click"]
+    return ";".join(out)
+
+
+def talks():
+    out = set()
+    for f in glob.glob(os.path.join(run.ROOT, "src", "dgate", "logic", "*.cpp")):
+        with open(f) as text:
+            for i, file, entry in re.findall(r"converse\((?:.* )?(\d+), pic\((\d+), (\d+)\)\)", text.read()):
+                out.add("%s,%s,%s" % (i, file, entry))
+    return sorted(out, key=lambda t: list(map(int, t.split(","))))
+
+
+def person(entry):
+    """Where the person is on the screen."""
+    if entry not in PERSONS:
+        name = os.path.join(OUT, "person_%s.bmp" % entry.replace(",", "_"))
+        subprocess.run([program("export"), os.path.join(run.ROOT, "game", "DGATE"), "pic"] + entry.split(",") + [name], check=True, stdout=subprocess.DEVNULL)
+        with open(name, "rb") as f:
+            w, h = struct.unpack("<ii", f.read(26)[18:])
+        PERSONS[entry] = (8, 8, 8 + w, 8 + abs(h))
+    return PERSONS[entry]
+
+
+PERSONS = {}
+
+
+def copies(save, do):
+    """"saves N;" at the start of what is done: N savegames in all, copies with other titles, each older than the one before."""
+    m = re.match(r"saves (\d+);", do)
+    if not m:
+        return do, []
+    made = []
+    with open(save, "rb") as f:
+        data = f.read()
+    now = os.path.getmtime(save)
+    for i in range(1, int(m.group(1))):
+        made.append(os.path.join(os.path.dirname(save), "DGATE%03d.SAV" % i))
+        with open(made[-1], "wb") as f:
+            f.write((b"game%02d" % i).ljust(32, b"\0") + data[32:])
+        os.utime(made[-1], (now - 60 * i,) * 2)
+    return do[m.end():], made
+
+
+def play(folder, save, more_saves, script):
+    """Runs the engine; its savegames are in a folder of their own."""
+    saves = os.path.join(folder, "saves")
+    os.makedirs(saves, exist_ok=True)
+    for f in os.listdir(saves):
+        os.remove(os.path.join(saves, f))
+    for f in [save] + more_saves:
+        shutil.copy2(f, saves)
+    file = os.path.join(folder, "engine.ts")
+    with open(file, "w", newline="\n") as f:
+        f.write(script)
+    return subprocess.run([program("play"), os.path.join(run.ROOT, "game", "DGATE"), file, folder, "--save", save, "--saves", saves, "--still"],
+                          stdout=subprocess.DEVNULL, timeout=60).returncode
+
+
 def compare(room, a):
-    words = a.set
-    name = "room_%d" % room
+    if a.menus:
+        room, words, do = room.split(" | ")
+        a = argparse.Namespace(**vars(a))
+        a.menus, a.set, a.do = False, words, do.strip()
+        return room + " " + words, compare(room, a)[1]
+    words, what = a.set, room
+    if a.talk:
+        room = 198
+    name = "room_%d" % int(room)
     if a.set:
         name += "_" + re.sub(r"\W+", "_", a.set)
     if a.shuffle:
@@ -90,6 +171,8 @@ def compare(room, a):
         name += "_visited"
     if a.play:
         name += "_play%d" % a.play
+    if a.talk:
+        name += "_talk" + what.replace(",", "_")
     if a.hover:
         name += "_hover"
     if a.do:
@@ -99,8 +182,11 @@ def compare(room, a):
     save = os.path.join(folder, "DGATE000.SAV")
     subprocess.run([program("make_save"), save, "room", str(room)] + words.split(), check=True)
     do = a.do
+    do, more_saves = copies(save, do or "")
     if a.play:
         do = clicks(room, a.play)
+    if a.talk:
+        do = talk(what)
     if a.hover:
         do = ";".join("+100 move %d %d;+300 shot p%02d.dgs" % (140 + 90 * x, 40 + 70 * y, y * 6 + x) for y in range(4) for x in range(6)) + (";" + do if do else "")
     more = "+4000 " if not do else "+4000 move 630 469\n" + do.replace(";", "\n").replace("\n ", "\n") + "\n+2000 "
@@ -110,54 +196,61 @@ def compare(room, a):
         with open(os.path.join(run.HERE, "scripts", "restore_still.ts")) as f:
             lines = f.read()
         with open(script, "w") as f:
-            f.write(lines.replace("+4000 shot", more + "shot"))
-        ok, text = run.run(script, "Dgate", False, 300, [save])
+            f.write(re.sub(r"\S+ talk .*\n", "", lines.replace("+4000 shot", more + "shot")))
+        ok, text = run.run(script, "Dgate", False, 300, [save] + more_saves)
         made = os.path.join(run.TEMP, "dgate", "oracle", name)
         if not ok or not os.path.exists(os.path.join(made, "room.dgs")):
-            return room, text
+            return what, text
         for shots in re.findall(r"shot (\w+)\.dgs", more):
             shutil.copy(os.path.join(made, shots + ".dgs"), os.path.join(folder, "original_%s.dgs" % shots))
         shutil.copy(os.path.join(made, "room.dgs"), original)
-    script = os.path.join(folder, "engine.ts")
-    with open(script, "w") as f:
-        f.write("+100 move 630 470\n%sshot room.dgs\n+1 exit\n" % more)
-    code = subprocess.run([program("play"), os.path.join(run.ROOT, "game", "DGATE"), script, folder, "--save", save, "--still"], stdout=subprocess.DEVNULL, timeout=60).returncode
+    code = play(folder, save, more_saves, re.sub(r"\S+ poke .*\n", "", "+100 move 630 470\n%sshot room.dgs\n+1 exit\n" % more))
     if code:
-        return room, "the engine stopped with %d" % code
+        return what, "the engine stopped with %d" % code
     out = []
     for s in re.findall(r"shot (\w+)\.dgs", more) + ["room"]:
         if not os.path.exists(os.path.join(folder, s + ".dgs")):
             out.append("no %s" % s)
             continue
         text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [])
+        if text and a.talk:
+            # it moves at random; the comparison without it decides
+            text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [person(what.split(",", 1)[1])])
         if text and "320x200" in text:
             text = "the original shows a screen of its own (magic)"
         if text:
             out.append(("%s: " % s if s != "room" else "") + text)
-        if text and a.play:
+        if text and (a.play or a.talk):
             break       # everything after it follows from it
-    return room, "; ".join(out)
+    return what, "; ".join(out)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("rooms", nargs="*", type=int)
+    p.add_argument("rooms", nargs="*")
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--set", default="")
     p.add_argument("--shuffle", type=int, default=0)
     p.add_argument("--visited", action="store_true")
+    p.add_argument("--talk", action="store_true", help="instead of rooms: conversations that the rules start, ID or ID,FILE,ENTRY; none: all. With random choices")
     p.add_argument("--play", type=int, default=0)
+    p.add_argument("--menus", action="store_true", help="instead of rooms: the boxes in menus.txt")
     p.add_argument("--hover", action="store_true")
     p.add_argument("--do", default="")
     a = p.parse_args()
     rooms = a.rooms or [int(r) for r in subprocess.run([program("make_save"), "rooms"], capture_output=True, text=True, check=True).stdout.split()]
     bad = 0
+    if a.talk:
+        rooms = [t for t in talks() if not a.rooms or t in a.rooms or t.split(",")[0] in a.rooms]
+    if a.menus:
+        with open(os.path.join(run.HERE, "menus.txt")) as f:
+            rooms = [line for line in f if line.strip() and line[0] != "#"]
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
         for room, text in pool.map(lambda r: compare(r, a), rooms):
             if text:
                 bad += 1
-                print("%d: %s" % (room, text), flush=True)
-    print("%d rooms, %d differ" % (len(rooms), bad))
+                print("%s: %s" % (room, text), flush=True)
+    print("%d %s, %d differ" % (len(rooms), "conversations" if a.talk else "rooms", bad))
     sys.exit(bool(bad))
 
 

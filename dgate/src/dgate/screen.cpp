@@ -153,6 +153,12 @@ void Screen::applyPalette(const byte *palette) {
 	keepInterfaceColors();
 }
 
+void Screen::applyPersonPalette(const byte *palette) {
+	applyPalette(palette);
+	memcpy(_s.palette, palette, 16 * 3);
+	memcpy(_s.palette + 32 * 3, palette + 32 * 3, 224 * 3);
+}
+
 void Screen::keepInterfaceColors() {
 	byte *p = _s.palette;
 	for (int i = 0; i < 16 * 3; i++)

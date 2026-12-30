@@ -145,7 +145,7 @@ void MainScreen::clicked(int button) {
 		go(clickCompass(x, y));
 		break;
 	case Region::kAction:
-		waitForRelease();
+		pressAction(hit.region);
 		doAction(hit.region);
 		break;
 	default:
@@ -276,6 +276,19 @@ void MainScreen::verbKey(int verb) {
 			_obj2 = hit.what->id;
 	}
 	command(true, _verb, _obj, _obj2, 0, 0);
+}
+
+void MainScreen::pressAction(int button) {
+	const Box &b = _layout.buttons[button - Layout::kWaitButton];
+	const Box box = {b.x1, b.y1, b.x1 + _layout.pressedWidth - 1, b.y1 + _layout.pressedHeight - 1};
+	const Picture before = _screen.grab(box);
+	const bool map = button == Layout::kMapButton;
+	drawPart(_layout.pressedPictures[button - Layout::kWaitButton] + (map && !scene().roomHidden ? 1 : 0), b.x1, b.y1);
+	const uint32 end = _host.time() + 150;
+	while ((_buttons || (int32)(_host.time() - end) < 0) && !leaving())
+		pass(false);
+	if (!map)
+		_screen.draw(before, 0, 0);
 }
 
 void MainScreen::doAction(int button) {

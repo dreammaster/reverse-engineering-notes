@@ -141,3 +141,29 @@ Good to know:
 - A click that ends a long text does nothing else. A key does what it always does.
 - The right button chooses a verb from the list for itself, and from then on uses it at once.
 - Pictures of rooms are stored 200 lines high and stretched by 12/5.
+
+## 5: Conversations and dialogs
+
+`talkscreen.cpp`: the person, what they say, the player's lines, pictures that move while nobody speaks. `dialogs.cpp`: boxes with buttons, options, sound, score, help, the tutorial, undo,
+the end of the game. `savescreen.cpp`: the list of savegames. A restart, restore or undo is only noted as a request; `Game::run` does it when all loops have ended.
+
+**Against the original**, pixel by pixel:
+
+- `rooms.py --talk`: all 113 conversations with a person that the rules start, each for ten clicks. No difference, except three that go on to
+  the magic screen (milestone 6) and 567, see below
+- `rooms.py --menus`: the 14 lines of `oracle/menus.txt`: main menu, sound options, quit, score, help pages, saving, overwriting, deleting, a list of 19 savegames with arrows, slider and
+  keys, restoring, undo, restart, undo of a restart, and the box at the end of the game with each of its choices
+- "Restore?" at the start, with a savegame there
+- `exchange.py`: savegames made by the engine after some turns in six rooms; the original restores and saves them, the engine restores that. The same bytes each time, but for the title
+- the ten random clicks in 85 rooms of milestone 4 again: besides those with the magic screen only 198 and 339 differ, where somebody
+  moves by chance during a conversation
+
+The ctest test `screens` now has the menus and six conversations too.
+
+Not compared: how people move while they wait (time and random numbers), the sound options with a sound card, and the tutorial, which was only looked at in the engine: it runs to its end,
+but its part about magic needs the magic screen.
+
+Different on purpose: Cancel never saves (in the original it does when a title was typed), and undo stays possible after saving. When
+lines are longer than a row and the mouse jumps up by more than a line, the original leaves the old line selected, and a click takes that one; conversation 567 shows it.
+
+Placeholders until milestone 6: the magic screen with its list of spells and the other special screens.
