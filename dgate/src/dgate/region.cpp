@@ -115,8 +115,6 @@ void RegionMap::move(int window, int region, const Box &box) {
 RegionMap::Hit RegionMap::find(int x, int y) const {
 	Hit hit;
 	for (size_t w = 0; w < _windows.size(); w++) {
-		if (_windows[w].empty() || !_windows[w][0].box.contains(x, y))
-			continue;
 		for (size_t i = 0; i < _windows[w].size(); i++) {
 			const Region &r = _windows[w][i];
 			if (!r.disabled && r.contains(x, y)) {

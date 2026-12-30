@@ -117,7 +117,7 @@ void MainScreen::clicked(int button) {
 		if (!_obj || id == _obj) {
 			_obj = id;
 			if (!runs)
-				command(false, _verb, id, _obj2, 0, 0);
+				command(false, _verb, id, _obj2, 0, id);
 		} else
 			_obj2 = id;
 		if (runs) {

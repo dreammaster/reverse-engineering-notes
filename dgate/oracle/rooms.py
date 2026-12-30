@@ -7,6 +7,7 @@ Compares the engine's pictures of rooms with the original's: both restore a save
         --visited              the player has been everywhere (for the map)
         --do "+500 key F3"     more lines for both scripts, separated by ";"; the screenshot is taken 2 s after the last,
                                but there can be others in between: "+200 shot a.dgs"
+        --play N               ten random clicks on verbs, things and places, the same for the same N, with a screenshot after each
         --hover                points at 24 places of the picture in turn, with a screenshot of each
 
 The original's screenshots are kept in temp/dgate/rooms and only made once for each room and options. Needs the engine built in temp/dgate/build.
@@ -19,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 
 import run
 import shot
@@ -56,6 +58,25 @@ def shuffled(room, seed):
     return " ".join(out)
 
 
+def clicks(room, seed):
+    r = random.Random(seed * 1000 + room)
+    out = []
+    for i in range(10):
+        where = r.random()
+        if where < 0.3:
+            x, y = 30, 20 + 22 * r.randrange(12)
+        elif where < 0.75:
+            x, y = r.randrange(110, 620), r.randrange(15, 275)
+        elif where < 0.95:
+            x, y = 265 + 56 * r.randrange(6), 390 + 52 * r.randrange(2)
+        else:
+            x, y = 130, 390
+        out += ["+200 move %d %d" % (x, y), "+300 shot m%d.dgs" % i]
+        out += ["+100 rdown", "+100 rup"] if r.random() < 0.15 else ["+100 click"]
+        out += ["+1800 shot n%d.dgs" % i]
+    return ";".join(out)
+
+
 def compare(room, a):
     words = a.set
     name = "room_%d" % room
@@ -67,15 +88,19 @@ def compare(room, a):
     if a.visited:
         words += " visited"
         name += "_visited"
+    if a.play:
+        name += "_play%d" % a.play
     if a.hover:
         name += "_hover"
     if a.do:
-        name += "_" + re.sub(r"\W+", "_", a.do)
+        name += "_do%08x" % zlib.crc32(a.do.encode())
     folder = os.path.join(OUT, name)
     os.makedirs(folder, exist_ok=True)
     save = os.path.join(folder, "DGATE000.SAV")
     subprocess.run([program("make_save"), save, "room", str(room)] + words.split(), check=True)
     do = a.do
+    if a.play:
+        do = clicks(room, a.play)
     if a.hover:
         do = ";".join("+100 move %d %d;+300 shot p%02d.dgs" % (140 + 90 * x, 40 + 70 * y, y * 6 + x) for y in range(4) for x in range(6)) + (";" + do if do else "")
     more = "+4000 " if not do else "+4000 move 630 469\n" + do.replace(";", "\n").replace("\n ", "\n") + "\n+2000 "
@@ -101,6 +126,9 @@ def compare(room, a):
         return room, "the engine stopped with %d" % code
     out = []
     for s in re.findall(r"shot (\w+)\.dgs", more) + ["room"]:
+        if not os.path.exists(os.path.join(folder, s + ".dgs")):
+            out.append("no %s" % s)
+            continue
         text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [])
         if text:
             out.append(("%s: " % s if s != "room" else "") + text)
@@ -114,6 +142,7 @@ def main():
     p.add_argument("--set", default="")
     p.add_argument("--shuffle", type=int, default=0)
     p.add_argument("--visited", action="store_true")
+    p.add_argument("--play", type=int, default=0)
     p.add_argument("--hover", action="store_true")
     p.add_argument("--do", default="")
     a = p.parse_args()

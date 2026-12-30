@@ -1,6 +1,6 @@
 // Writes a savegame with the player somewhere in the world, for comparisons of the engine with the original:
 //
-//     make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited ...
+//     make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT ...
 //     make_save rooms            lists the numbers of all rooms
 #include <cstdio>
 #include <cstdlib>
@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (argc < 3) {
-		fprintf(stderr, "make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited ...\n");
+		fprintf(stderr, "make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT ...\n");
 		return 2;
 	}
 	prepareNewGame(world, state);
@@ -57,6 +57,21 @@ int main(int argc, char **argv) {
 		} else if (op == "move" && left >= 3) {
 			world.move(atoi(argv[i]), atoi(argv[i + 1]), atoi(argv[i + 2]));
 			i += 3;
+		} else if (op == "carry" && left >= 1) {
+			// the first N things that can be carried
+			int n = atoi(argv[i++]);
+			for (int k = 1; k <= Tables::kObjectCount && n > 0; k++) {
+				if (world.type(k) != kRoom && k != kPlayer && world.hasAttr(k, kAttrPortable)) {
+					world.move(k, kPlayer, 0);
+					n--;
+				}
+			}
+		} else if (op == "party" && left >= 1) {
+			// characters go with the player
+			const int who = atoi(argv[i++]), n = ++state.vars.partyCount;
+			world.move(who, state.vars.currentRoom, 0);
+			state.vars.partyList[n - 1].picture = world.icon(who);
+			state.vars.partyList[n - 1].object = who;
 		} else if (op == "visited") {
 			for (int k = 1; k <= Tables::kObjectCount; k++) {
 				if (world.type(k) == kRoom)
