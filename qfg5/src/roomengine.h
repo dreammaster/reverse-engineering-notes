@@ -873,7 +873,8 @@ private:
 	bool underSpell(const Foe &f, int spell) const;
 	void tickEffects();
 	/// `by` is the creature that dealt it, null the hero.
-	void damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by = 0);
+	/// Returns what it took off (a room may give some back in the same moment, as when a companion drinks a potion).
+	int damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by = 0);
 	/// Whom a fighting creature goes for: another creature, or null for the hero.
 	Foe *opponentOf(const Foe &f);
 	/// Where a creature takes its opponent to be: the hero's place, or another creature's brought nearer by the difference in their girth.

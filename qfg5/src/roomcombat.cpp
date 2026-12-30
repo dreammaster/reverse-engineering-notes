@@ -1138,10 +1138,7 @@ void RoomEngine::burnFoe(uint32_t obj, SpellStream &stream) {
 	const Foe *by = foeOf(stream.caster);
 	if (!by || by->monster.side)
 		engage(*f);
-	const int before = f->health;
-	damageFoe(*f, blow, 0, by);
-	if (Foe *after = foeOf(obj))
-		stream.burnt[obj] += before - after->health;
+	stream.burnt[obj] += damageFoe(*f, blow, 0, by);
 }
 
 /* It pours from its caster for as long as the spell lasts. A particle burns whoever it is near while it is still coming closer; what has burnt is
@@ -1952,7 +1949,7 @@ void RoomEngine::strikeFoe(Foe &f, int strength) {
 	damageFoe(f, blow, "you hit %s for %d, %d left");
 }
 
-void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by) {
+int RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const Foe *by) {
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};
@@ -1964,7 +1961,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 	write32(record + 0x24, blow.weapon);
 	const uint32_t filter = read32(f.obj + kOnBlow);
 	if (isCode(filter) && !(call(filter, 0, 3, f.obj + kObjSecondary, record, animation) & 0xFF))
-		return;                                 // the room will not have it: nothing has happened
+		return 0;                               // the room will not have it: nothing has happened
 	if (!by)
 		f.turned = true;
 	blow.damage = (int)read32(record + 4);      // the room may have changed it
@@ -1986,13 +1983,13 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 		const uint32_t dying = read32(f.obj + kOnDeath);
 		if (isCode(dying) && !(call(dying, 0, 1, f.obj + kObjSecondary) & 0xFF)) {
 			f.health = 1;
-			return;
+			return damage;
 		}
 		kill(f, damage, !by);
-		return;
+		return damage;
 	}
 	if (!damage || !message || f.flight != Foe::kGrounded || f.action == kStateHit || blow.kind == combat::kWind)
-		return;
+		return damage;
 	// does it flinch? Hardly while it blocks, less often while it strikes, and the tougher the more rarely
 	const int toughness = f.monster.stats.value[0];
 	int threshold = 20 + toughness / 4;
@@ -2007,6 +2004,7 @@ void RoomEngine::damageFoe(Foe &f, combat::Blow blow, const char *message, const
 	const int variants = combat::classData(npcSeqClass(f.model)).hitVariants;
 	if ((int)random(256) > threshold)
 		act(f.actor, kStateHit, variants ? (int)random(variants) : 0, &f.action, &f.actionUntilMs);
+	return damage;
 }
 
 void RoomEngine::kill(Foe &f, int damage, bool byHero) {
