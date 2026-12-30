@@ -171,7 +171,7 @@ private:
 		// The pointer uses two colours that are always there
 		for (int y = 0; _pointer && y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
-				const int px = _x + x, py = _y + y;
+				const int px = _x * s.width() / Screen::kWidth + x, py = _y * s.height() / Screen::kHeight + y;
 				if (px >= s.width() || py >= s.height())
 					continue;
 				if (!(_pointer->mask[y] >> (15 - x) & 1))

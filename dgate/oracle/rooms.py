@@ -37,7 +37,7 @@ def program(name):
 
 def shuffled(room, seed):
     """Half of the attributes that overlays look at are set, half of their objects are where they can be seen, and half of the flags are on."""
-    r = random.Random(seed * 1000 + room)
+    r = random.Random(seed * 1000 + int(room))
     text = open(os.path.join(run.ROOT, "src", "dgate", "logic", "overlays.cpp"), encoding="utf-8").read()
     names = {}
     for kind in ("Obj", ""):
@@ -64,7 +64,7 @@ UNUSED = 0x1E0C9        # a function of the original that nothing calls
 
 
 def clicks(room, seed):
-    r = random.Random(seed * 1000 + room)
+    r = random.Random(seed * 1000 + int(room))
     out = []
     for i in range(10):
         where = r.random()
@@ -155,14 +155,14 @@ def compare(room, a):
     if a.menus:
         room, words, do = room.split(" | ")
         a = argparse.Namespace(**vars(a))
-        a.menus, a.set, a.do = False, words, do.strip()
+        a.menus, a.set, a.do, a.menus_line = None, words, do.strip(), True
         return room + " " + words, compare(room, a)[1]
     words, what = a.set, room
     if a.talk:
         room = 198
     name = "room_%d" % int(room)
     if a.set:
-        name += "_" + re.sub(r"\W+", "_", a.set)
+        name += "_" + (re.sub(r"\W+", "_", a.set) if len(a.set) < 80 else "set%08x" % zlib.crc32(a.set.encode()))
     if a.shuffle:
         words += " " + shuffled(room, a.shuffle)
         name += "_shuffle%d" % a.shuffle
@@ -208,16 +208,28 @@ def compare(room, a):
     if code:
         return what, "the engine stopped with %d" % code
     out = []
+    pointer, x, y = {}, 0, 0
+    for m in re.finditer(r"move (\d+) (\d+)|shot (\w+)\.dgs", more + "shot room.dgs"):
+        if m.group(3):
+            pointer[m.group(3)] = x, y
+        else:
+            x, y = int(m.group(1)), int(m.group(2))
     for s in re.findall(r"shot (\w+)\.dgs", more) + ["room"]:
         if not os.path.exists(os.path.join(folder, s + ".dgs")):
             out.append("no %s" % s)
             continue
-        text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [])
+        mine, theirs = shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s))
+        skip = []
+        if mine.w == 320 and not a.menus_line:
+            # when a small screen opens, the original's pointer keeps the numbers it had on the large one until the mouse moves
+            x, y = pointer[s]
+            skip = [(px - 1, py - 1, px + 17, py + 17) for px, py in ((x // 2, y * 5 // 12), (min(x, 319), min(y, 199)))]
+        text = shot.compare(mine, theirs, skip)
         if text and a.talk:
             # it moves at random; the comparison without it decides
-            text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [person(what.split(",", 1)[1])])
+            text = shot.compare(mine, theirs, skip + [person(what.split(",", 1)[1])])
         if text and "320x200" in text:
-            text = "the original shows a screen of its own (magic)"
+            text = "the original shows a screen of its own"
         if text:
             out.append(("%s: " % s if s != "room" else "") + text)
         if text and (a.play or a.talk):
@@ -234,16 +246,17 @@ def main():
     p.add_argument("--visited", action="store_true")
     p.add_argument("--talk", action="store_true", help="instead of rooms: conversations that the rules start, ID or ID,FILE,ENTRY; none: all. With random choices")
     p.add_argument("--play", type=int, default=0)
-    p.add_argument("--menus", action="store_true", help="instead of rooms: the boxes in menus.txt")
+    p.add_argument("--menus", nargs="?", const="menus.txt", metavar="FILE", help="instead of rooms: what is in menus.txt, or in another list")
     p.add_argument("--hover", action="store_true")
     p.add_argument("--do", default="")
     a = p.parse_args()
+    a.menus_line = False
     rooms = a.rooms or [int(r) for r in subprocess.run([program("make_save"), "rooms"], capture_output=True, text=True, check=True).stdout.split()]
     bad = 0
     if a.talk:
         rooms = [t for t in talks() if not a.rooms or t in a.rooms or t.split(",")[0] in a.rooms]
     if a.menus:
-        with open(os.path.join(run.HERE, "menus.txt")) as f:
+        with open(os.path.join(run.HERE, a.menus)) as f:
             rooms = [line for line in f if line.strip() and line[0] != "#"]
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
         for room, text in pool.map(lambda r: compare(r, a), rooms):

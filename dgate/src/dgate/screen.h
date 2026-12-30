@@ -1,4 +1,4 @@
-/* The 640 x 480 screen: 256 colors, bevels, pictures and texts on it, fades (original: 0x60690 - 0x61490, 0x67EF0 - 0x68590).
+/* The 640 x 480 screen, or one of 320 x 200: 256 colors, bevels, pictures and texts on it, fades (original: 0x60690 - 0x61490, 0x67EF0 - 0x68590).
  *
  * Each picture that fills the picture window brings a palette for everything; the colors 0-79 and the last two belong to the interface and are put back
  * by applyPalette(). Rectangles are inclusive on all sides, as in the original. */
@@ -24,8 +24,12 @@ public:
 	enum Color { kDark = 6, kPlain = 10, kLight = 15, kHighlight = 16, kSpeech = 31, kBoxColor = 21, kPointer = 15, kIconBackground = 254, kWhite = 255 };
 	enum Bevel { kSunken = 0x10, kRaised = 0x14, kButton = 4, kButtonPressed = 8, kInset = 0x18 };
 	enum { kNoOutline = -1 };
+	/** A pixel of this color isn't drawn by drawOver(). */
+	enum { kTransparent = 254 };
 
-	Screen();
+	explicit Screen(int width = kWidth, int height = kHeight);
+	int width() const { return _s.width(); }
+	int height() const { return _s.height(); }
 
 	Legend::Surface &surface() { return _s; }
 	const Legend::Surface &surface() const { return _s; }
@@ -46,6 +50,8 @@ public:
 
 	/** The picture at its place in a window that starts at (x, y); what is outside of clip isn't drawn. */
 	void draw(const Picture &picture, int x, int y, const Box &clip = kWhole);
+	/** The same, but what is transparent in the picture stays as it is. */
+	void drawOver(const Picture &picture, int x, int y);
 	/** Replaces one color by another. */
 	void recolor(const Box &box, byte from, byte to);
 	/** What is there now, as a picture that belongs there. */
@@ -60,6 +66,8 @@ public:
 	void applyPalette(const byte *palette);
 	/** Of a person in a conversation: only 16 colors are the interface's. */
 	void applyPersonPalette(const byte *palette);
+	/** Of a small screen: 0-31 are the interface's, and the color for highlights is that of the backdrop. */
+	void applySmallPalette(const byte *palette);
 	void keepInterfaceColors();
 	/** What a dog sees. */
 	void makeGray();
@@ -76,6 +84,7 @@ private:
 	void framePass(const Box &box, bool raised);
 
 	Legend::Surface _s;
+	bool _large;
 	Picture _backdrop;
 	byte _shown[768];
 	bool _black, _changed;

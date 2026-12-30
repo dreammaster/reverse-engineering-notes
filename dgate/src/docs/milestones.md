@@ -167,3 +167,14 @@ Different on purpose: Cancel never saves (in the original it does when a title w
 lines are longer than a row and the mouse jumps up by more than a line, the original leaves the old line selected, and a click takes that one; conversation 567 shows it.
 
 Placeholders until milestone 6: the magic screen with its list of spells and the other special screens.
+
+## 6: Special screens
+
+Each is a class in `src/dgate/screens`, on top of `SpecialScreen`, with a `Screen` of 320 x 200 of its own. In progress:
+
+- **Magic** (`magic.cpp`): runes that fly, the list of spells, identify, undo, reset, help, casting; the animation of each spell, also backwards. `rooms.py --menus magic.txt`: no difference
+  from the original. So the ten random clicks of milestone 4 now agree in all 85 rooms, but for the two with people who move, and the conversations that end in magic do as well.
+
+Different on purpose: the line of the spell list under the pointer is shown in red. The original has the code for it, but it never happens there.
+
+Good to know: when a small screen opens, the original's pointer keeps the numbers it had on the large screen, so it jumps until the mouse is moved; the engine's doesn't.

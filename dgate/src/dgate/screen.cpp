@@ -7,7 +7,7 @@ namespace DGate {
 
 const Box Screen::kWhole = {0, 0, kWidth - 1, kHeight - 1};
 
-Screen::Screen() : _s(kWidth, kHeight), _black(true), _changed(true) {
+Screen::Screen(int width, int height) : _s(width, height), _large(width == kWidth), _black(true), _changed(true) {
 	memset(_shown, 0, sizeof(_shown));
 }
 
@@ -62,10 +62,12 @@ void Screen::bevel(const Box &box, int kind) {
 	const Box second = {box.x1 + in, box.y1 + in, box.x2 - in, box.y2 - in};
 	if (kind & 0x10) {
 		bevelPass(box, raised);
-		bevelPass(second, raised);
+		if (_large)
+			bevelPass(second, raised);
 	} else {
 		framePass(box, raised);
-		framePass(second, raised);
+		if (_large)
+			framePass(second, raised);
 	}
 	_changed = true;
 }
@@ -104,13 +106,24 @@ void Screen::draw(const Picture &picture, int x, int y, const Box &clip) {
 		return;
 	x += picture.x;
 	y += picture.y;
-	const int left = std::max(std::max(x, clip.x1), 0), right = std::min(std::min(x + picture.width - 1, clip.x2), kWidth - 1);
-	const int top = std::max(std::max(y, clip.y1), 0), bottom = std::min(std::min(y + picture.height - 1, clip.y2), kHeight - 1);
+	const int left = std::max(std::max(x, clip.x1), 0), right = std::min(std::min(x + picture.width - 1, clip.x2), width() - 1);
+	const int top = std::max(std::max(y, clip.y1), 0), bottom = std::min(std::min(y + picture.height - 1, clip.y2), height() - 1);
 	for (int row = top; row <= bottom; row++) {
 		const byte *from = &picture.pixels[(size_t)(row - y) * picture.width];
-		byte *to = _s.pixels() + (size_t)row * kWidth;
+		byte *to = _s.pixels() + (size_t)row * width();
 		for (int column = left; column <= right; column++)
 			to[column] = picture.invert ? to[column] ^ from[column - x] : from[column - x];
+	}
+	_changed = true;
+}
+
+void Screen::drawOver(const Picture &picture, int x, int y) {
+	for (int row = 0; row < picture.height; row++) {
+		for (int column = 0; column < picture.width; column++) {
+			const byte color = picture.pixels[(size_t)row * picture.width + column];
+			if (color != kTransparent)
+				_s.put(x + picture.x + column, y + picture.y + row, color);
+		}
 	}
 	_changed = true;
 }
@@ -156,6 +169,12 @@ void Screen::applyPalette(const byte *palette) {
 void Screen::applyPersonPalette(const byte *palette) {
 	applyPalette(palette);
 	memcpy(_s.palette, palette, 16 * 3);
+	memcpy(_s.palette + 32 * 3, palette + 32 * 3, 224 * 3);
+}
+
+void Screen::applySmallPalette(const byte *palette) {
+	applyPalette(palette);
+	memcpy(_s.palette + 16 * 3, _backdrop.palette + 16 * 3, 3);
 	memcpy(_s.palette + 32 * 3, palette + 32 * 3, 224 * 3);
 }
 

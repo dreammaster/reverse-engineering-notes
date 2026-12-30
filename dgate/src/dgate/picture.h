@@ -32,7 +32,9 @@ class PictureStore {
 public:
 	explicit PictureStore(const Common::GameFiles &files) : _files(files) {}
 	/** frame: which of its positions the picture gets, from 1; 0 = none, it is drawn at the window's corner. False if there is no such picture. */
-	bool load(int picture, int frame, Picture &out);
+	bool load(int picture, int frame, Picture &out) { return load(picture, frame, out, true); }
+	/** For a screen of 320 x 200: as it is in the file. */
+	bool loadSmall(int picture, int frame, Picture &out) { return load(picture, frame, out, false); }
 
 	/** 320 x 200 to 640 x 480 */
 	static int scaleX(int x) { return 2 * x; }
@@ -40,6 +42,7 @@ public:
 
 private:
 	enum { kFilesKept = 8 };
+	bool load(int picture, int frame, Picture &out, bool large);
 	const Legend::PicFile *file(int number);
 
 	const Common::GameFiles &_files;

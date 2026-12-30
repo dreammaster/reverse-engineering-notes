@@ -10,6 +10,7 @@
  *   talkscreen.cpp    conversations
  *   dialogs.cpp       options, help, undo and the like
  *   savescreen.cpp    saving and restoring
+ *   screens/          magic, books, puzzles and maps: each has a screen of its own
  *   automap.cpp       the map that can be there instead of the room */
 #ifndef DGATE_MAINSCREEN_H
 #define DGATE_MAINSCREEN_H
@@ -36,6 +37,7 @@ struct Animation {
 };
 
 class MainScreen : public Stage {
+	friend class SpecialScreen;
 public:
 	enum Request { kNothing, kQuit, kRestart, kRestore, kUndo, kTutorial, kTutorialOver };
 
@@ -309,9 +311,10 @@ private:
 	const Text *_texts;
 	PictureStore _pictures;
 	Screen _screen;
+	Screen *_front;                      // what is seen: _screen, or that of a special screen
 	RegionMap _regions;
 	Legend::Font _textFont, _menuFont, _listFont, _helpFont;
-	Pointer _pointers[3];
+	Pointer _pointers[6];                // of PointerKind; from 3 on for small screens
 	int _pointer, _pointerHidden;
 	Request _request;
 

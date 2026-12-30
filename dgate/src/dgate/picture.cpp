@@ -55,7 +55,7 @@ const Legend::PicFile *PictureStore::file(int number) {
 	return &_open.front().second;
 }
 
-bool PictureStore::load(int picture, int frame, Picture &out) {
+bool PictureStore::load(int picture, int frame, Picture &out, bool large) {
 	out.clear();
 	const Legend::PicFile *f = picture >= 0 ? file(picture >> 8) : nullptr;
 	Legend::PicImage in;
@@ -67,7 +67,7 @@ bool PictureStore::load(int picture, int frame, Picture &out) {
 		x = p.x;
 		y = p.y;
 	}
-	if (isSmall(in.flags)) {
+	if (large && isSmall(in.flags)) {
 		out.x = scaleX(x);
 		out.y = scaleY(y);
 		enlarge(in, y, out);

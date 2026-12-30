@@ -43,6 +43,9 @@ public:
 	/** The margins (the pen's start and the space kept at the right and bottom) instead of half a character: Shannara's windows set their own. Puts the pen there. */
 	void setMargins(int mx, int my) { _mx = mx; _my = my; _xpos = mx; _ypos = my; }
 
+	/** Where the next text starts, from the window's corner: later lines start at the margin. */
+	void setPen(int x, int y) { _xpos = x; _ypos = y; }
+
 	/** Paging on (set_window_pause?): the first "- MORE -" comes when the pen reaches the last line, the next ones every page after; off with clearPause. */
 	void setPause() { _pause = _ypos - _my; }
 	void clearPause() { _pause = -1; }

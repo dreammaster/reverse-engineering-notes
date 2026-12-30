@@ -105,7 +105,9 @@ public:
 
 	void show(const Screen &screen, const Pointer *pointer) override {
 		const Legend::Surface &s = screen.surface();
-		memcpy(&_pixels[0], s.pixels(), _pixels.size());
+		memcpy(&_pixels[0], s.pixels(), (size_t)s.width() * s.height());
+		_info.head.biWidth = s.width();
+		_info.head.biHeight = -s.height();
 		for (int i = 0; i < 256; i++) {
 			const byte *p = screen.shownPalette() + i * 3;
 			_info.colors[i].rgbRed = (byte)(p[0] << 2 | p[0] >> 4);
@@ -135,15 +137,16 @@ private:
 		PAINTSTRUCT p;
 		HDC dc = BeginPaint(_window, &p);
 		std::vector<byte> image = _pixels;
-		for (int y = 0; _pointer && y < 16 && _y + y < Screen::kHeight; y++) {
-			for (int x = 0; x < 16 && _x + x < Screen::kWidth; x++) {
+		const int width = _info.head.biWidth, height = -_info.head.biHeight, left = _x * width / Screen::kWidth, top = _y * height / Screen::kHeight;
+		for (int y = 0; _pointer && y < 16 && top + y < height; y++) {
+			for (int x = 0; x < 16 && left + x < width; x++) {
 				if (!(_pointer->mask[y] >> (15 - x) & 1))
-					image[(size_t)((_y + y) * Screen::kWidth + _x + x)] = (byte)(_pointer->image[y] >> (15 - x) & 1 ? Screen::kPointer : 0);
+					image[(size_t)((top + y) * width + left + x)] = (byte)(_pointer->image[y] >> (15 - x) & 1 ? Screen::kPointer : 0);
 			}
 		}
 		const RECT r = place();
 		SetStretchBltMode(dc, COLORONCOLOR);
-		StretchDIBits(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, 0, 0, Screen::kWidth, Screen::kHeight, &image[0], (const BITMAPINFO *)&_info, DIB_RGB_COLORS,
+		StretchDIBits(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, 0, 0, width, height, &image[0], (const BITMAPINFO *)&_info, DIB_RGB_COLORS,
 			SRCCOPY);
 		ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
 		FillRect(dc, &p.rcPaint, (HBRUSH)GetStockObject(BLACK_BRUSH));

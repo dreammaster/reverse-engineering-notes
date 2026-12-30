@@ -1,6 +1,7 @@
 /* Boxes over the main screen: options, help, the score, quitting, the end of the game, undo (original: 0x130B9, 0x199A0 - 0x1A1C0, 0x1B742 - 0x1C040,
  * 0x1E082); and for now what milestones 6 and 7 will show instead. */
 #include "dgate/mainscreen.h"
+#include "dgate/screens/magic.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -469,7 +470,7 @@ void MainScreen::gameOver() {
 
 // Special screens
 int MainScreen::readBook(int, int page) { return page; }
-int MainScreen::chooseSpell() { return 0; }
+int MainScreen::chooseSpell() { return MagicScreen(*this).run(); }
 int MainScreen::choosePlace(int, uint32, int) { return -1; }
 void MainScreen::playCutscene(uint32, int, uint32) {}
 int MainScreen::pipePuzzle() { return 0; }

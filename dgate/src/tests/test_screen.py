@@ -3,7 +3,8 @@
     python src/tests/test_screen.py BUILDFOLDER GAMEFOLDER WORKFOLDER [--write]
 
 Each line of screens.txt: room, what is done, words for make_save, then a checksum for each screenshot. What is done: the seed of rooms.py --play,
-"talk" and a conversation of rooms.py --talk, or "menu": the line of oracle/menus.txt with this room and these words.
+"talk" and a conversation of rooms.py --talk, "menu": the line of oracle/menus.txt with this room
+and these words, or a file in oracle/ and the number of its line.
 --write makes the checksums anew: only after rooms.py has found no difference for the same lines."""
 import concurrent.futures
 import hashlib
@@ -35,6 +36,13 @@ def run(line, work):
     if what == "menu":
         with open(os.path.join(run_folder, "menus.txt")) as f:
             do = next(l.split(" | ")[2] for l in f if l.startswith("%s | %s | " % (room, words)))
+        do, more = rooms.copies(save, do)
+    elif re.match(r"\w+\.txt \d+$", what):
+        name, number = what.split()
+        with open(os.path.join(run_folder, name)) as f:
+            _, words, do = [l for l in f if l.strip() and l[0] != "#"][int(number) - 1].split(" | ")
+        subprocess.run([rooms.program("make_save"), save, "room", room] + words.split(), check=True)
+        words = ""
         do, more = rooms.copies(save, do)
     elif what.startswith("talk "):
         do = rooms.talk(what[5:])

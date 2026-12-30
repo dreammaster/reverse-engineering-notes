@@ -7,10 +7,11 @@
 namespace DGate {
 
 /** Where the pointers are in the program: 16 words of the mask, then 16 of the image. */
-static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4};
+static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4, 0x9A034, 0x9A134, 0x9A0B4};
 
 MainScreen::MainScreen(Host &host, const Common::GameFiles &files, GameState &state, Random &random, const ProgramText &program, const Layout &layout)
 	: _host(host), _files(files), _state(state), _random(random), _program(program), _layout(layout), _logic(nullptr), _texts(nullptr), _pictures(files) {
+	_front = &_screen;
 	_mouseX = _mouseY = _buttons = 0;
 	_unseenMove = _canUndo = false;
 	_sound = SoundSettings{_host.canPlay(Host::kMusic), _host.canPlay(Host::kSounds), _host.canPlay(Host::kVoices), true, 100};
@@ -87,7 +88,7 @@ bool MainScreen::load() {
 	if (!_pictures.load(_layout.backdropPicture, 0, backdrop) || !backdrop.hasPalette)
 		return false;
 	_screen.setBackdrop(backdrop);
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < 6; i++) {
 		const std::string bytes = _program.bytes(kPointerAddresses[i], sizeof(Pointer));
 		if (bytes.size() != sizeof(Pointer))
 			return false;
@@ -100,7 +101,7 @@ bool MainScreen::load() {
 }
 
 const Pointer *MainScreen::pointer() const {
-	return _pointerHidden > 0 ? nullptr : &_pointers[_pointer];
+	return _pointerHidden > 0 ? nullptr : &_pointers[_pointer + (_front == &_screen ? 0 : 3)];
 }
 
 // ---- time and input
@@ -144,9 +145,9 @@ void MainScreen::pass(bool animations) {
 		updateAnimations(1);
 	if (_tutorial.active)
 		tutorialGoesOn();
-	if (_screen.takeChanged() || pointer() != _shownPointer) {
+	if (_front->takeChanged() || pointer() != _shownPointer) {
 		_shownPointer = pointer();
-		_host.show(_screen, _shownPointer);
+		_host.show(*_front, _shownPointer);
 	}
 	Event e = _host.nextEvent();
 	if (e.type == Event::kNone) {
@@ -181,7 +182,7 @@ void MainScreen::pass(bool animations) {
 		else
 			_events.push_back(e);
 	}
-	_host.show(_screen, pointer());
+	_host.show(*_front, pointer());
 }
 
 bool MainScreen::inputWaiting() const {

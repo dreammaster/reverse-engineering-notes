@@ -124,6 +124,7 @@ public:
 
 private:
 	friend struct LogicTest;     // tools/rules_ops.cpp
+	friend class MagicScreen;
 	struct Exit {
 		uint16 room;
 		uint8 direction, kind;
