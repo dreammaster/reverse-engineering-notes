@@ -7,6 +7,7 @@
  * them. Skill checks, spending and resting are those of QGHeroChar (slots +0x04..+0x20 and +0x68). What worn equipment adds to a stat (slot 0)
  * is left out.
  */
+#include "qfg5_flags.h"
 #include "combat.h"
 #include "roomengine.h"
 #include <algorithm>
@@ -17,7 +18,7 @@
 namespace {
 enum {
 	// in the QGHeroChar object, which rooms also read directly
-	kHeroClass = 0x160, kHeroMaxHealth = 0x48, kHeroHealth = 0x4C, kHeroStamina = 0x50, kHeroMana = 0x54,
+	kHeroClass = 0x160, kHeroStats = 0x08, kHeroMaxHealth = 0x48, kHeroHealth = 0x4C, kHeroStamina = 0x50, kHeroMana = 0x54,
 	kGameFlags = 0x90,
 	kStatStrength = 0, kStatIntelligence = 1, kStatAgility = 2, kStatVitality = 3, kStatLuck = 4, kStatOffense = 6, kStatDefense = 7,
 	kStatHonor = 5, kStatMagic = 8, kStatLockPicking = 13, kStatPickpocket = 14, kStats = 16,
@@ -243,6 +244,8 @@ int RoomEngine::heroStat(int stat) const {
 }
 
 void RoomEngine::syncHeroStats() {
+	for (int i = 0; i < kStatHealth; i++)   // rooms read them in place: the one in Hades works out a revived hero's health from them
+		write32(_hero + kHeroStats + 4 * i, _stats.value[i]);
 	write32(_hero + kHeroMaxHealth, maxStat(kStatHealth));
 	write32(_hero + kHeroHealth, _health);
 	write32(_hero + kHeroStamina, _stamina);
@@ -391,8 +394,13 @@ uint32_t RoomEngine::heroCall(int slot, int offset, const uint32_t *a) {
 	case 0xD0:   // may the hero sleep
 		return canSleep(a[0] != 0) ? 1 : 0;
 	case 0x98:   // UseSkill(id): true the first time
-	case 0xC0:
-		return useSkill((int)a[0]) ? 1 : 0;
+	case 0xC0: {
+		const bool first = useSkill((int)a[0]);
+		// Room 570 marks whoever the price was paid for as alive this way; the other follows if both are to be saved
+		if (_options.saveBoth && (a[0] == QG_fEranaAlive || a[0] == QG_fKatrinaAlive))
+			setFlag(a[0] == QG_fEranaAlive ? QG_fKatrinaAlive : QG_fEranaAlive, true);
+		return first ? 1 : 0;
+	}
 	case 0xDC:     // be poisoned(amount, dose)
 		return poisonHero((int)a[0], (int)a[1]) ? 1 : 0;
 	default:     // in good health, and nothing yet to tell the room

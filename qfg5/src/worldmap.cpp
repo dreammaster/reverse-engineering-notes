@@ -4,7 +4,7 @@
 #include <string.h>
 
 /* The cases of the switch in sub_4D0930.  Region 76 is the town (another room before the hero has arrived there), 39 the other choice of 550,
-   65 opens a dialog in the engine; 40 and 90 exist only once their story flag is set.  The engine's numbers 704, 765, 766 and 767 have no
+   65 opens a dialog in the engine; 40, 65 and 90 are there only once their story flag is set (RoomEngine::mapShows).  The engine's numbers 704, 765, 766 and 767 have no
    panoramas of their own: they share the DLLs of rooms 700, 760, 761 and 762 (qgRoomDllNumber), which are given here. */
 const std::vector<MapLocation> &WorldMap::locations() {
 	static const MapLocation list[] = {

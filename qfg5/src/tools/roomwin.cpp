@@ -25,7 +25,7 @@
 // "use id x y" (that item on what is at x y), "save file", "load file", "hero" (the statistics), "deeds" (that page), "arena" (the tote board),
 // "attack [n] [second]" (that character, or a monster in view), "cast flame|bolt|lightning|protect [n]", "drink" (a pill or potion), "self" (walk,
 // run, sneak or rest; the U key), "block", "dodge left|right", "foes" (the monsters and the hero),
-// "flag n" (set a story flag), "goto room [entry]" (go there, keeping what has been set), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
+// "flag n" (set a story flag), "goto room [entry]" (go there, keeping what has been set), "day n", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "spot n" (step on script spot n), "back", "map", "outlines" (toggle). --record writes what would have been heard while the script waited to a WAVE file.
 #include "../frontend.h"
 #include "../audio.h"
 #include "../caption.h"
@@ -718,7 +718,8 @@ struct Viewer {
 	const MapLocation *locationAt(int x, int y) const {
 		double mx, my;
 		world->toMap(kWidth, kHeight, x, y, mx, my);
-		return world->locationAt(mx, my, kMapSlack);
+		const MapLocation *l = world->locationAt(mx, my, kMapSlack);
+		return l && engine->mapShows(l->room) ? l : NULL;
 	}
 
 	static Way mapWay(const MapLocation &l) {
@@ -1994,6 +1995,11 @@ bool runScript(Viewer &v, const std::string &script) {
 		} else if (!strcmp(word, "take") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
 			const bool went = v.take(x);
 			printf("take %d: %s %u\n", x, went ? "now in view" : "stayed in view", v.panos[v.index]);
+		} else if (!strcmp(word, "spot") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {   // the hero steps on a room's script spot
+			v.engine->trigger(x);
+			v.engine->update(0);
+			v.sync();
+			printf("spot %d\n", x);
 		} else if (!strcmp(word, "back")) {
 			const bool went = v.back();
 			if (went && v.onMap)

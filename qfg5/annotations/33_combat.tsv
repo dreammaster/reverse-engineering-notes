@@ -89,3 +89,7 @@
 482690	QGModel_PartPoint	-	slot +0x1C (out, part, offset): where a point of a part is now; the model scale is the double at +0x170
 4CF8D0	QGRamp_Start	-	(low, high, step a ms, flags: 8 downwards) a value that moves over time
 4CF900	QGRamp_Update	-	per frame; 0 in +0x30 when done
+4D53F0	MapScreen_ShowPlace	-	(room number, shown): whether the world map has that place; 770, 780 and 680 go by story flags 146, 238 and 467
+4B8C60	QGScript_AddNewCharacterD4	-	QGScript slot +0x17C: step 0x49, (time, delay, out, id, name, entry, callback): game +0xD4 later, into *out
+4B8CC0	QGScript_AddNewCharacter	-	QGScript slot +0x180: step 0x4A, (time, delay, out, model, name, entry, callback): game +0xDC later, into *out
+444AF0	QGEffect_SetLife	-	slot +0x10 of the effect QGGame +0x21C makes: milliseconds it has left (-1 for ever)

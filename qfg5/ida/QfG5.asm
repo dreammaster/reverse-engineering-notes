@@ -106711,8 +106711,9 @@ sub_444A70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10 of the effect QGGame +0x21C makes: milliseconds it has left (-1 for ever)
 
-sub_444AF0      proc near               ; DATA XREF: .rdata:00509AC0↓o
+QGEffect_SetLife proc near              ; DATA XREF: .rdata:00509AC0↓o
 
 arg_0           = dword ptr  4
 
@@ -106723,9 +106724,9 @@ arg_0           = dword ptr  4
                 jz      short locret_444B01
                 mov     [ecx+8], eax
 
-locret_444B01:                          ; CODE XREF: sub_444AF0+C↑j
+locret_444B01:                          ; CODE XREF: QGEffect_SetLife+C↑j
                 retn    4
-sub_444AF0      endp
+QGEffect_SetLife endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -287845,8 +287846,9 @@ QGScript_GameNewObj endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGScript slot +0x17C: step 0x49, (time, delay, out, id, name, entry, callback): game +0xD4 later, into *out
 
-sub_4B8C60      proc near               ; DATA XREF: .rdata:005090BC↓o
+QGScript_AddNewCharacterD4 proc near    ; DATA XREF: .rdata:005090BC↓o
                                         ; .rdata:0050DD6C↓o ...
 
 arg_0           = dword ptr  4
@@ -287869,7 +287871,7 @@ arg_18          = dword ptr  1Ch
                 lea     edx, [eax-1]
                 sub     esi, eax
 
-loc_4B8C7E:                             ; CODE XREF: sub_4B8C60+28↓j
+loc_4B8C7E:                             ; CODE XREF: QGScript_AddNewCharacterD4+28↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [esi+edx]
@@ -287880,10 +287882,10 @@ loc_4B8C7E:                             ; CODE XREF: sub_4B8C60+28↓j
                 jmp     short loc_4B8C8F
 ; ---------------------------------------------------------------------------
 
-loc_4B8C8D:                             ; CODE XREF: sub_4B8C60+12↑j
+loc_4B8C8D:                             ; CODE XREF: QGScript_AddNewCharacterD4+12↑j
                 xor     eax, eax
 
-loc_4B8C8F:                             ; CODE XREF: sub_4B8C60+2B↑j
+loc_4B8C8F:                             ; CODE XREF: QGScript_AddNewCharacterD4+2B↑j
                 mov     ecx, [esp+4+arg_18]
                 mov     edx, [edi]
                 push    ecx
@@ -287903,15 +287905,16 @@ loc_4B8C8F:                             ; CODE XREF: sub_4B8C60+2B↑j
                 call    dword ptr [edx+3Ch]
                 pop     edi
                 retn    1Ch
-sub_4B8C60      endp
+QGScript_AddNewCharacterD4 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGScript slot +0x180: step 0x4A, (time, delay, out, model, name, entry, callback): game +0xDC later, into *out
 
-sub_4B8CC0      proc near               ; DATA XREF: .rdata:005090C0↓o
+QGScript_AddNewCharacter proc near      ; DATA XREF: .rdata:005090C0↓o
                                         ; .rdata:0050DD70↓o ...
 
 arg_0           = dword ptr  4
@@ -287934,7 +287937,7 @@ arg_18          = dword ptr  1Ch
                 lea     edx, [eax-1]
                 sub     esi, eax
 
-loc_4B8CDE:                             ; CODE XREF: sub_4B8CC0+28↓j
+loc_4B8CDE:                             ; CODE XREF: QGScript_AddNewCharacter+28↓j
                 inc     edx
                 xor     ecx, ecx
                 mov     cl, [esi+edx]
@@ -287945,10 +287948,10 @@ loc_4B8CDE:                             ; CODE XREF: sub_4B8CC0+28↓j
                 jmp     short loc_4B8CEF
 ; ---------------------------------------------------------------------------
 
-loc_4B8CED:                             ; CODE XREF: sub_4B8CC0+12↑j
+loc_4B8CED:                             ; CODE XREF: QGScript_AddNewCharacter+12↑j
                 xor     eax, eax
 
-loc_4B8CEF:                             ; CODE XREF: sub_4B8CC0+2B↑j
+loc_4B8CEF:                             ; CODE XREF: QGScript_AddNewCharacter+2B↑j
                 mov     ecx, [esp+4+arg_18]
                 mov     edx, [edi]
                 push    ecx
@@ -287968,7 +287971,7 @@ loc_4B8CEF:                             ; CODE XREF: sub_4B8CC0+2B↑j
                 call    dword ptr [edx+3Ch]
                 pop     edi
                 retn    1Ch
-sub_4B8CC0      endp
+QGScript_AddNewCharacter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -330302,7 +330305,7 @@ loc_4D1F29:                             ; CODE XREF: MapScreen_Update+ED8↑j
                 push    1
                 push    edi
                 mov     ecx, esi
-                call    sub_4D53F0
+                call    MapScreen_ShowPlace
                 mov     ecx, esi
                 call    nullsub_2
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -332983,7 +332986,7 @@ loc_4D3959:                             ; CODE XREF: MapScreen_Setup+265↑j
                 push    ecx
                 push    302h
                 mov     ecx, esi
-                call    sub_4D53F0
+                call    MapScreen_ShowPlace
                 mov     edx, g_game
                 mov     ecx, esi
                 mov     eax, [edx+0ACh]
@@ -332991,7 +332994,7 @@ loc_4D3959:                             ; CODE XREF: MapScreen_Setup+265↑j
                 and     al, 1
                 push    eax
                 push    30Ch
-                call    sub_4D53F0
+                call    MapScreen_ShowPlace
                 mov     ecx, g_game
                 mov     edx, [ecx+0C8h]
                 mov     ecx, esi
@@ -332999,7 +333002,7 @@ loc_4D3959:                             ; CODE XREF: MapScreen_Setup+265↑j
                 and     dl, 1
                 push    edx
                 push    2A8h
-                call    sub_4D53F0
+                call    MapScreen_ShowPlace
                 mov     eax, [ebp+arg_4]
                 mov     ecx, g_game
                 test    eax, eax
@@ -333030,7 +333033,7 @@ loc_4D39EC:                             ; CODE XREF: MapScreen_Setup+2E6↑j
                 push    1
                 push    ecx
                 mov     ecx, esi
-                call    sub_4D53F0
+                call    MapScreen_ShowPlace
                 mov     edx, g_net
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+1Ch]
@@ -335657,8 +335660,9 @@ sub_4D51D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (room number, shown): whether the world map has that place; 770, 780 and 680 go by story flags 146, 238 and 467
 
-sub_4D53F0      proc near               ; CODE XREF: MapScreen_Update+1625↑p
+MapScreen_ShowPlace proc near           ; CODE XREF: MapScreen_Update+1625↑p
                                         ; MapScreen_Setup+28C↑p ...
 
 arg_0           = dword ptr  4
@@ -335674,25 +335678,25 @@ arg_4           = dword ptr  8
                 jmp     short loc_4D541E
 ; ---------------------------------------------------------------------------
 
-loc_4D540B:                             ; CODE XREF: sub_4D53F0+10↑j
+loc_4D540B:                             ; CODE XREF: MapScreen_ShowPlace+10↑j
                 mov     eax, 226h
                 jmp     short loc_4D541E
 ; ---------------------------------------------------------------------------
 
-loc_4D5412:                             ; CODE XREF: sub_4D53F0+9↑j
+loc_4D5412:                             ; CODE XREF: MapScreen_ShowPlace+9↑j
                 cmp     eax, 2EEh
                 jnz     short loc_4D541E
 
-loc_4D5419:                             ; CODE XREF: sub_4D53F0+17↑j
+loc_4D5419:                             ; CODE XREF: MapScreen_ShowPlace+17↑j
                 mov     eax, 2EEh
 
-loc_4D541E:                             ; CODE XREF: sub_4D53F0+19↑j
-                                        ; sub_4D53F0+20↑j ...
+loc_4D541E:                             ; CODE XREF: MapScreen_ShowPlace+19↑j
+                                        ; MapScreen_ShowPlace+20↑j ...
                 mov     ecx, [ecx+64h]
                 test    ecx, ecx
                 jz      short locret_4D543E
 
-loc_4D5425:                             ; CODE XREF: sub_4D53F0+3F↓j
+loc_4D5425:                             ; CODE XREF: MapScreen_ShowPlace+3F↓j
                 cmp     [ecx+28h], eax
                 jz      short loc_4D5434
                 mov     ecx, [ecx+8]
@@ -335701,14 +335705,14 @@ loc_4D5425:                             ; CODE XREF: sub_4D53F0+3F↓j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4D5434:                             ; CODE XREF: sub_4D53F0+38↑j
+loc_4D5434:                             ; CODE XREF: MapScreen_ShowPlace+38↑j
                 mov     eax, [esp+arg_4]
                 push    eax
                 call    sub_4D5710
 
-locret_4D543E:                          ; CODE XREF: sub_4D53F0+33↑j
+locret_4D543E:                          ; CODE XREF: MapScreen_ShowPlace+33↑j
                 retn    8
-sub_4D53F0      endp
+MapScreen_ShowPlace endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -336066,7 +336070,7 @@ sub_4D5630      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D5710      proc near               ; CODE XREF: sub_4D53F0+49↑p
+sub_4D5710      proc near               ; CODE XREF: MapScreen_ShowPlace+49↑p
 
 arg_0           = byte ptr  4
 
@@ -431256,8 +431260,8 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
                 dd offset QGScript_GameNewObj
-                dd offset sub_4B8C60
-                dd offset sub_4B8CC0
+                dd offset QGScript_AddNewCharacterD4
+                dd offset QGScript_AddNewCharacter
                 dd offset QGScript_Add_4B
                 dd offset sub_4B8EB0
                 dd offset sub_4B8DB0
@@ -431879,7 +431883,7 @@ off_509AB0      dd offset loc_444A40    ; DATA XREF: sub_444870+62↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset sub_444B10
-                dd offset sub_444AF0
+                dd offset QGEffect_SetLife
                 align 8
 off_509AC8      dd offset loc_451DA0    ; DATA XREF: sub_444CB0+72↑o
                                         ; sub_444E70+28↑o
@@ -433659,8 +433663,8 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
                 dd offset QGScript_GameNewObj
-                dd offset sub_4B8C60
-                dd offset sub_4B8CC0
+                dd offset QGScript_AddNewCharacterD4
+                dd offset QGScript_AddNewCharacter
                 dd offset QGScript_Add_4B
                 dd offset sub_4B8EB0
                 dd offset sub_4B8DB0
@@ -434837,8 +434841,8 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
                 dd offset QGScript_GameNewObj
-                dd offset sub_4B8C60
-                dd offset sub_4B8CC0
+                dd offset QGScript_AddNewCharacterD4
+                dd offset QGScript_AddNewCharacter
                 dd offset QGScript_Add_4B
                 dd offset sub_4B8EB0
                 dd offset sub_4B8DB0

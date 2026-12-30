@@ -60,7 +60,7 @@ bool figures(const std::string &s, int *out) {
 Options::Options() : creationPoints(150), learnCost(100), raiseCost(10), creationMax(400), keepImported(false), bankMoney(0),
 	cutWeapons(false), skillCap(500), skillCapFavoured(550), unlimitedHealth(false), unlimitedStamina(false), unlimitedMana(false),
 	clockSpeed(1.0), magnetRoom(300), magnetAnywhere(false), moreRings(false), magicLimits(true), deedsListed(0),
-	deedsToDo(0), weight(true), hunger(true) {
+	deedsToDo(0), weight(true), hunger(true), saveBoth(false) {
 	memcpy(baseStats, kClassStats, sizeof baseStats);
 }
 
@@ -128,6 +128,8 @@ bool Options::set(const std::string &line, std::string *err) {
 		ok = yesNo(value, &weight);
 	else if (name == "hunger")
 		ok = yesNo(value, &hunger);
+	else if (name == "save_both")
+		ok = yesNo(value, &saveBoth);
 	else {
 		if (err)
 			*err = "no option \"" + name + "\"";

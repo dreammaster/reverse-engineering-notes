@@ -218,6 +218,8 @@ public:
 	}
 	bool flag(int n) const;
 	void setFlag(int n, bool on);
+	/// Whether the world map has the place that is room `number`: a few wait for the story, save for where the hero now is.
+	bool mapShows(int number) const;
 	double timeOfDay() const;
 	void setTimeOfDay(double seconds);
 	/// The day of the story, from 1.

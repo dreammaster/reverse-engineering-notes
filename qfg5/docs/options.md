@@ -37,11 +37,13 @@ deeds = earned             # the deeds page: earned, all (every deed done) or no
 deeds_not_done = won       # its list of deeds not done: once the game is won, always or never
 weight = yes               # a load over what the hero can carry tires
 hunger = yes               # meals come round, and a hero who misses them starves
+save_both = no             # the price paid in Hades brings back both Erana and Katrina, not just the one chosen
 ```
 
 Choices of the port's own: which arms count as cut (those in the item table that no room's code names, leaving out the paladin's sword), and that
 they are handed out at the start. The magnet goes to entry point 4 of the chosen room, as it does in the original's bedroom; in another room that
-point may be an odd place to arrive.
+point may be an odd place to arrive. With `save_both` the choice is still asked and the scene is the chosen one's, down to the line
+commending the other to oblivion; the other is simply alive afterwards too. Refusing the price saves neither, as in the original.
 
 ## What the patcher has that the port does not
 
@@ -50,15 +52,16 @@ The patcher's repository holds only the built program, so none of its byte chang
 | patcher feature | why not here |
 | --- | --- |
 | start as Elsa or Magnum Opus | their figures and how the game treats them are not worked out |
-| auto-disarm the Greek traps, deeds, freeing both Erana and Katrina, marriage rules and jealousy | they belong to the story logic in the rooms, only begun (below) |
+| auto-disarm the Greek traps, deeds, marriage rules and jealousy | they belong to the story logic in the rooms, only begun (below) |
 | crash and stuck-animation fixes | faults of the original program; the port logs a fault in room code and carries on |
 | text in other languages, display modes, no-CD, debug information | not game rules: the port reads whatever data it is given |
 
+The story flags of the rite in Hades (room 570), for reference: 436 and 437 are set as Erana or Katrina is chosen, 108 if no one is, 115
+once the rite is over; 146 and 238 mean alive, and are set only if the price is paid. The world map shows their islands by them, and rooms
+240, 520, 735 and 740 read them.
+
 For whoever takes up the story features (the flags are named in `src/qfg5_flags.h`, the bit array at `QGGame` +0x90):
 
-* Freeing both: room 570 has a case for each, at 0x1000279B (200 to the hero's slot +0x80, then flag 436, Erana saved) and 0x100027C7 (the
-  same unless hero slot +0x90 says otherwise, then flag 437, Katrina saved). No reader of 436 or 437 was found, so setting both is not enough:
-  what the rite does next has to be traced.
 * Marriage: flags 286, 287, 288 (Elsa, Erana, Nawar); room 210 sets 288, rooms 240 and 735 read 286.
 * Traps: flags 521 (the trap goes off) and 522 (given up) are read by rooms 230, 280, 340, 360, 370, 520 and 540; the trap's own text is tree
   140. Which traps the patcher calls Greek was not found (?).

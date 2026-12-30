@@ -1,3 +1,4 @@
+#include "qfg5_flags.h"
 #include "roomengine.h"
 
 #include <algorithm>
@@ -227,6 +228,13 @@ void RoomEngine::setFlag(int n, bool on) {
 		return;
 	const uint32_t a = _game + kGameFlags + 4 * (n >> 5);
 	write32(a, on ? read32(a) | 1u << (n & 31) : read32(a) & ~(1u << (n & 31)));
+}
+
+/* MapScreen_Setup: the island where Erana waits (room 770), Katrina's (780), and room 680 are there only once their story flag is set. */
+bool RoomEngine::mapShows(int number) const {
+	if (number == room())
+		return true;
+	return number == 770 ? flag(QG_fEranaAlive) : number == 780 ? flag(QG_fKatrinaAlive) : number == 680 ? flag(QG_fSifnosDone) : true;
 }
 
 int RoomEngine::day() const {
@@ -526,6 +534,7 @@ void RoomEngine::leaveRoom() {
 		_cursors = _world->seqCursors();
 		_world->particlePool().clear();
 	}
+	write32(_player + 0x33C, 0);   // the room's say in the hero's death goes with its code
 	_room = 0;
 	_world = 0;
 	_contextTree = 0;
@@ -652,12 +661,18 @@ void RoomEngine::update(uint32_t ms) {
 	_world->update(ms);
 	updateCombat();
 	patrol();
+	syncHeroStats();   // practice raises stats as things are done
 	// once the hero has had time to fall, the verse that fits the death
 	const uint32_t kFallMs = 2000;
 	if (!heroDead())
 		_deadMs = 0;
-	else if (_deadMs < kFallMs && (_deadMs += ms) >= kFallMs)
-		showPage(_deathVerse, 0, later(0));
+	else if (_deadMs < kFallMs && (_deadMs += ms) >= kFallMs) {
+		// A room may refuse a death, asked as the fall ends (QGAnimCtl_Execute, +0x32C of the second base): in Hades a life given for a
+		// life is not the end.
+		const uint32_t dying = read32(_player + 0x33C);
+		if (!isCode(dying) || (call(dying, 0, 1, _player + kObjSecondary) & 0xFF))
+			showPage(_deathVerse, 0, later(0));
+	}
 	writeDouble(_app + kAppFrameMs, ms);   // how long the frame took: rooms move things by it
 	tickCount = _clock + 1;
 	write32(_app + kAppClockMs, _clock);   // and the clock they time things by, such as how long the dragon stays
@@ -927,9 +942,10 @@ bool RoomEngine::clickPersonAs(size_t index, int event, int verb) {
 	return false;
 }
 
+/// Vtable +0x24.  The walker the original names is the player (g_app +0x144); several rooms look before they act (QGApp_RoomTrigger).
 void RoomEngine::trigger(int id) {
 	if (_room && !aloft())
-		call(method(_room, 9), _room, 2, _hero + kObjSecondary, (uint32_t)id);
+		call(method(_room, 9), _room, 2, _player + kObjSecondary, (uint32_t)id);
 }
 
 /*------------------------------------------------------------------------ people ---------------------------------------------------------------*/
@@ -1342,6 +1358,17 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 		return addAtom(script, time, delay, 0x2D, a[4], a[3], a[2]);
 	case 0x154:
 		return addAtom(script, time, delay, 0x15, a[2], a[5], a[3], 0, a[7]);
+	case 0x17C:   // make a character a while from now (where to put it, id, name, entry point, callback)
+	case 0x180: { // the same, by its model: (where to put it, model, name, entry point, callback)
+		if (n < 7)
+			break;
+		uint32_t name = 0;   // copied, as the original copies it: the line it came from may be gone when the step runs
+		if (a[4]) {
+			name = make(kVmNull, 0x40);
+			writeString(name, readString(a[4]).substr(0, 31));
+		}
+		return addAtom(script, time, delay, offset == 0x17C ? 0x49 : 0x4A, a[2], a[3], name, a[5], a[6]);
+	}
 	case 0x174:   // ShowDialogPage(tree, noun, verb, cond, function, 1)
 		return addAtom(script, time, delay, 0x47, a[2], (a[3] << 16) | (a[4] & 0xFFFF), a[7], a[5] & 0xFFFF, a[6]);
 	default:
@@ -1814,6 +1841,14 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		l.menuFn = p70;
 		if (l.menuTree > 0)
 			_later.push_back(l);
+		return kDone;
+	}
+	case 0x49:   // NewCharacterD4(id, name, entry, callback), put where p48 says
+	case 0x4A: { // NewCharacter(model, name, entry, callback)
+		const uint32_t id = type == 0x49 ? p50 : _nextId++;
+		const uint32_t made = newPerson(id, (int)p50, p58, (int)p68, p70);
+		if (p48)
+			write32(p48, made);
 		return kDone;
 	}
 	case 0x4C:

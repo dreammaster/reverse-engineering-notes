@@ -31,9 +31,9 @@ int main() {
 	// skills: first use only, class mask
 	h.value[1] = 100;
 	bool a = h.useSkill(177), b = h.useSkill(177); // all classes, 5 points
-	bool c = h.useSkill(718);                      // mage only: not usable by a fighter
-	printf("useSkill 177 %d then %d, mage skill as fighter %d, skillTotal %d\n", a, b, c, h.skillTotal);
-	if (!a || b || c || h.skillTotal != 5)
+	bool c = h.useSkill(718), d = h.useSkill(718); // mage only: done all the same by a fighter, once, for no points
+	printf("useSkill 177 %d then %d, mage skill as fighter %d then %d, skillTotal %d\n", a, b, c, d, h.skillTotal);
+	if (!a || b || !c || d || !h.flag(718) || h.skillTotal != 5)
 		fail++;
 	printf(fail ? "FAIL %d\n" : "ok\n", fail);
 	return fail != 0;

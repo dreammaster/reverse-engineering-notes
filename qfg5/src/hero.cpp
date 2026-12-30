@@ -94,14 +94,22 @@ void Hero::deeds(std::vector<int> &done, std::vector<int> &todo) const {
 
 bool Hero::useSkill(int id) {
 	const SkillEntry *e = 0;
+	bool listed = false;
 	for (const SkillEntry &s : kSkills) {
-		if (s.id == id && !(classFlags & 0xF & ~s.mask)) {
+		if (s.id != id)
+			continue;
+		listed = true;
+		if (!(classFlags & 0xF & ~s.mask)) {
 			e = &s;
 			break;
 		}
 	}
-	if (!e || flag(id))
+	if (!listed || flag(id))
 		return false;
+	if (!e) {   // another class's: the hero has done it all the same, and gets nothing for it
+		setFlag(id, true);
+		return true;
+	}
 	int bonus = 0;
 	if (id == 0xF5 || id == 0xEA || id == 0x138 || id == 0x14D || id == 0x203) {
 		specialUses++;

@@ -64,7 +64,7 @@ CLASSES = [
     ("TREE", "QGMessageTree", ["QGMessageTree_vtbl", "off_510BE8"], 3),
     ("CHAR", "QGCharacter", ["QGCharacter_vtbl", "off_508C58"], 64),
     ("PAGE", "QGPage", ["off_509670"], 40),
-    ("EFFECT", "QGEffect", ["off_509A00"], 40),
+    ("EFFECT", "QGEffect", ["off_509AB0"], 5),        # what QGGame +0x21C makes; +0x10 sets how long it has left
     ("APP", "QGApp", ["QGApp_vtbl", "off_5083D0"], 20),
     ("HERO", "QGHeroChar", ["QGHeroChar_vtbl", "off_50A420"], 57),
     ("INV", "QGInventory", ["QGInventory_vtbl", "off_50D5D0"], 8),

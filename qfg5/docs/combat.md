@@ -268,6 +268,18 @@ A character's second base takes: +0xE8 attitude (see **The attitude**), +0xA0 fi
 and do so in most monster rooms: +0x320 `(character, target)` may refuse a fight (passed the primary pointer), +0x324
 `(character, blow, arg)` may swallow or change a blow, +0x32C `(character)` may refuse a death (both passed the second base).
 
+The hero has the same say, set on the player (`g_app` +0x144, +0x33C from its first base): several rooms put one there. It is asked as the
+hero's fall ends, just before the death screen (`QGAnimCtl_Execute`), so whatever took the last of the health. 1 is the usual screen; 0 means
+the room has seen to it, with a screen of its own (room 565), a scene that ends on one (room 735) or no death at all: in Hades (room 570) the
+price of a life is the hero's own, after which the room halves their Vitality and gets them up, working the new health out from the figures it
+reads in the hero's condition object (16 stats from +8, the maximum health at +0x48).
+
+The hero has the same say, set on the player (`g_app` +0x144, +0x33C from its first base): several rooms put one there. It is asked as the
+hero's fall ends, just before the death screen (`QGAnimCtl_Execute`), so whatever took the last of the health. 1 is the usual screen; 0 means
+the room has seen to it, with a screen of its own (room 565), a scene that ends on one (room 735) or no death at all: in Hades (room 570) the
+price of a life is the hero's own, after which the room halves their Vitality and gets them up, working the new health out from the figures it
+reads in the hero's condition object (16 stats from +8, the maximum health at +0x48).
+
 ## Spells
 
 Spells and paladin abilities are items (type 10), so the pack can hold them and their names are among the item texts (tree 101).

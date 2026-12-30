@@ -30,7 +30,7 @@ is at `g_app+0xBC`.
 | +0x18 | view shown, 1 arg: `QGRoom_SetView` (0x49F4C0) calls it after switching views; the room puts up the graphics of what has changed there | partly |
 | +0x1C | every frame (`QGRoom_Update`, 0x49F840) | partly |
 | +0x20 | `OnEvent(type, data)` – engine caller `sub_4CB810` passes type `0x0F` | all |
-| +0x24 | optional hook, 2 args (called from `sub_460FB0`) | partly |
+| +0x24 | `(walker, id)` as the player crosses a script spot (`QGApp_RoomTrigger`); the walker is the player's second base, and rooms look before they act | partly |
 | +0x28 … +0x34 | always empty | none |
 
 `docs/room_vtables.tsv` has the per-DLL pattern (`R` = method body, `.` = empty stub).
