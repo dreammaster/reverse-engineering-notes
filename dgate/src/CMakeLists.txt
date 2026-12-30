@@ -121,6 +121,8 @@ add_test(NAME references_vga COMMAND test_references ${DGATE_GAME}/DGATEVGA ${DG
 # Comparisons with the original in the CPU emulator: need Python with the module unicorn, and Dgate.LE (reversing/scripts/extract_le.py)
 find_program(PYTHON NAMES python3 python)
 if(PYTHON)
+	add_test(NAME screens COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_screen.py $<TARGET_FILE_DIR:play> ${DGATE_GAME}/DGATE ${CMAKE_CURRENT_BINARY_DIR}/screens)
+	set_tests_properties(screens PROPERTIES SKIP_RETURN_CODE 77)
 	add_test(NAME compare_state COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_state.py $<TARGET_FILE:state_ops>)
 	add_test(NAME compare_rules_random COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> 8)
 	add_test(NAME compare_rules_aimed COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> aimed)

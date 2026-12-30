@@ -24,6 +24,9 @@ the program to the first command takes about five seconds.
 | `state.py`, `shot.py` | show and compare states and screenshots |
 | `scripts/` | `first_room.ts` is the way from the title to the first room, to be included; `look_at_xar.ts` an example of a command; `save.ts` and `restore.ts` save and restore |
 
+- `rooms.py`: compares the engine's main screen with the original's, room by room; see the top of the file. `python oracle/rooms.py 44 --play 3 --set "carry 16"` makes ten random clicks in
+  room 44. What the original did is kept in `temp/dgate/rooms`, so only the first run is slow.
+
 ## Good to know
 
 - **Runs repeat exactly.** Everything goes by emulated time, the number of cycles is fixed and so is the clock, from which the game seeds its random numbers.
