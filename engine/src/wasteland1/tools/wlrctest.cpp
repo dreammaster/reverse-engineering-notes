@@ -90,6 +90,7 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 			if (std::sscanf(item.c_str(), "%x=%x", &off, &val) == 2) { o.cpu.mem[kDsLinear + off] = uint8_t(val); n.mem[kDsLinear + off] = uint8_t(val); }
 		}
 	}
+	if (entry == 0xCC76 || entry == 0xCBD3) { res.kind = Result::Skip; res.note = "soundcheck"; return res; }   // runs in the driver's own segment
 	o.cpu.fault.clear(); o.cpu.halted = false; o.exited = false; o.needKey = false;
 	o.keys.clear(); n.keys.clear();
 	const std::vector<uint16_t> *keyList = &gKeys;

@@ -1,4 +1,5 @@
 #include "wasteland1/actions.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/charscreen.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/globals.h"
@@ -325,9 +326,8 @@ void restartClock(Machine &m) {   // 1AB0E
 	m.d8(uint16_t(g::saved + 0xFC)) = s2(m, 4);
 	m.d8(uint16_t(g::saved + 0xF9)) = 1;
 	m.d8(uint16_t(m.d16(g::locationsPtr) + 0x2F)) = 0;
-	X86Regs x;
-	legacy::call(m, 0x142B, x);   // sub_1142B (twice)
-	legacy::call(m, 0x142B, x);
+	queueSound(m, 7);   // twice (1142B)
+	queueSound(m, 7);
 }
 
 void showTime(Machine &m) {   // 1A7E8: the elapsed time in the "clock" message

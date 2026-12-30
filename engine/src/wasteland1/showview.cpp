@@ -1,4 +1,5 @@
 #include "wasteland1/showview.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/actions.h"
 #include "wasteland1/draw.h"
 #include "wasteland1/ending.h"
@@ -26,8 +27,7 @@ bool nothing(Machine &) { return false; }                           // 1A7E7
 bool yes(Machine &) { return true; }                                // 1AA3D
 bool clockView(Machine &m) { showTime(m); return true; }                 // 1A7E8
 bool sound(Machine &m) {                                            // 1A9B9
-	X86Regs x;
-	legacy::call(m, 0x142B, x);
+	queueSound(m, 7);
 	return false;
 }
 bool exchangeTiles(Machine &m) {                                    // 1A515

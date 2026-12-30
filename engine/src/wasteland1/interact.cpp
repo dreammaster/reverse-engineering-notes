@@ -1,4 +1,5 @@
 #include "wasteland1/interact.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
@@ -72,8 +73,7 @@ void useUpItem(Machine &m, uint8_t offset) {
 	}
 	getItemDetails(m, itemId);   // 199FC
 	if ((itemFlag(m, 3) & 7) != 0) {
-		X86Regs x;
-		legacy::call(m, 0x142B, x);   // sub_1142B
+		queueSound(m, 7);
 	}
 }
 

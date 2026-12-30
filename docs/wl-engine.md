@@ -173,3 +173,10 @@ The end of the game (`1B4F0`, `ending.cpp`) marks every character, removes the r
 `END.CPA` with its animation and the closing texts, and puts the remaining party outside.
 
 A picture and the tile set share the work buffer at `2AE2:`, so tiles are converted only when a new set is loaded.
+
+## Sound
+
+`sound.cpp` is the driver in segment `3920h`: nine effects (table at `:0192`), four voices of `2Eh` bytes, each running a
+small program of notes, jumps and envelope changes. `soundTick` runs once per timer interrupt (divisor `24E3h`, about
+126 Hz) and returns the PC speaker divisor and gate. `build/.../soundcheck image gamedir state` plays every effect on the
+original and on the port and compares them after every interrupt. For ScummVM: call `soundTick` from a 126 Hz timer.

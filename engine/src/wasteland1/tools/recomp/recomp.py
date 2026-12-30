@@ -21,6 +21,7 @@ CS = 0x1000
 
 CHECK = "--check" in sys.argv
 PORTS = {}              # entry -> (name, junk bit names, scratch data segment ranges)
+FAR = set()             # ported entries that are called far
 REG8 = ["al", "cl", "dl", "bl", "ah", "ch", "dh", "bh"]
 REG16 = ["ax", "cx", "dx", "bx", "sp", "bp", "si", "di"]
 SREG = ["es", "cs", "ss", "ds"]
@@ -530,7 +531,7 @@ class Emitter:
     def emit_function(self, entry):
         name = "f_%04X" % entry
         if entry in PORTS:
-            self.out.append("void %s(Machine &m, Regs &r) { Regs *outer = m.sys->current; m.sys->current = &r; port_%s(m, r); m.sys->current = outer; if (m.sys->scramble) scrambleJunk(m, r, %s, 0x%04X); r.sp = (uint16_t)(r.sp + 2); }\n" % (name, PORTS[entry][0], " | ".join("j_" + j for j in PORTS[entry][1] if j not in ("sp", "es")) or "0", entry))
+            self.out.append("void %s(Machine &m, Regs &r) { Regs *outer = m.sys->current; m.sys->current = &r; port_%s(m, r); m.sys->current = outer; if (m.sys->scramble) scrambleJunk(m, r, %s, 0x%04X); r.sp = (uint16_t)(r.sp + %d); }\n" % (name, PORTS[entry][0], " | ".join("j_" + j for j in PORTS[entry][1] if j not in ("sp", "es")) or "0", entry, 4 if entry in FAR else 2))
             return
         if entry in self.interp:
             self.out.append("void %s(Machine &m, Regs &r) { interpret(m, r, 0x%04X); }\n" % (name, entry))
@@ -693,6 +694,8 @@ def main():
                             for rng in extra[8:].split(","):
                                 lo, _, hi = rng.partition("-")
                                 scratch.append((int(lo, 16), int(hi or lo, 16)))
+                    if "far" in line[2:]:
+                        FAR.add(int(line[0], 16))
                     PORTS[int(line[0], 16)] = (line[1], junk, scratch)
     em = Emitter(image, entries, interp)
     em.run()

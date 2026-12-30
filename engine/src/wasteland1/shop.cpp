@@ -1,4 +1,5 @@
 #include "wasteland1/shop.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
@@ -344,9 +345,7 @@ void trainingMessage(Machine &m, uint8_t id) {
 }
 
 void promotionAnimation(Machine &m) {
-	X86Regs r;
-	r.setAx(4);
-	legacy::call(m, 0xCBD3, r);   // sub_1CBD3
+	queueSound(m, 4);
 }
 
 namespace {

@@ -1,4 +1,5 @@
 #include "wasteland1/ending.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/character.h"
 #include "wasteland1/draw.h"
 #include "wasteland1/files.h"
@@ -180,8 +181,7 @@ bool endingSequence(Machine &m) {
 	loadEndingPicture(m);
 	m.d8(keysEnd) = 0;
 	endingWait(m, 60);
-	X86Regs x;
-	legacy::call(m, 0x142B, x);   // sound
+	queueSound(m, 7);
 	endingWait(m, 60);
 	m.d8(keysEnd) = 1;
 	showTexts(m);
@@ -192,7 +192,7 @@ bool endingSequence(Machine &m) {
 
 	m.d8(0x46EE) = 0xFF;
 	drawStatusBar(m);
-	x = X86Regs();
+	X86Regs x;
 	legacy::call(m, 0x7E42, x);
 	auto page = [&](uint8_t p, uint16_t ticks) {
 		clearBottomArea(m, true);

@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include "wasteland1/combat.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/character.h"
@@ -823,9 +824,7 @@ void partyMemberAttack(Machine &m, uint8_t member) {
 	} else if (high == 2) {
 		uint8_t shots = burstSize(m, member);
 		m.d8(0xA55A) = shots;
-		X86Regs y;
-		y.setAx(5);
-		legacy::call(m, 0xCBD3, y);   // sub_1CBD3 (reached through sub_11438)
+		queueSound(m, 5);
 		printAttackMessageC(m);
 		for (;;) {
 			const CombatantId t = splitCombatantIndex(m.d8(0xA55B));

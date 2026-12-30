@@ -1,4 +1,4 @@
-add_library(wl STATIC draw.cpp ending.cpp showview.cpp pictures.cpp files.cpp helpers.cpp movement.cpp interact.cpp menu.cpp listmenu.cpp roster.cpp combatmenu.cpp buttons.cpp shop.cpp charscreen.cpp actions.cpp character.cpp combat.cpp mapcells.cpp codec.cpp gamefile.cpp graphics.cpp exe.cpp machine.cpp input.cpp mouse.cpp mainloop.cpp ui.cpp video.cpp assets.cpp mapview.cpp rules.cpp party.cpp text.cpp x86.cpp)
+add_library(wl STATIC sound.cpp draw.cpp ending.cpp showview.cpp pictures.cpp files.cpp helpers.cpp movement.cpp interact.cpp menu.cpp listmenu.cpp roster.cpp combatmenu.cpp buttons.cpp shop.cpp charscreen.cpp actions.cpp character.cpp combat.cpp mapcells.cpp codec.cpp gamefile.cpp graphics.cpp exe.cpp machine.cpp input.cpp mouse.cpp mainloop.cpp ui.cpp video.cpp assets.cpp mapview.cpp rules.cpp party.cpp text.cpp x86.cpp)
 target_link_libraries(wl PUBLIC shared)
 target_compile_options(wl PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra>)
 
@@ -26,6 +26,12 @@ endif()
 # is committed: the generated C++ is a build artifact.
 set(WL_EXE "" CACHE FILEPATH "path of the original WL.EXE")
 set(WL_GAME_DIR ${PROJECT_SOURCE_DIR}/../wasteland1/game CACHE PATH "directory with WLA.BIN and the data files")
+add_executable(soundcheck tools/soundcheck.cpp)
+target_link_libraries(soundcheck wl)
+if(MINGW)
+    target_link_options(soundcheck PRIVATE -static)
+endif()
+
 add_executable(wlimage tools/wlimage.cpp)
 target_link_libraries(wlimage wl)
 if(MINGW)

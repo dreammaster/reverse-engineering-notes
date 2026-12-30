@@ -1,4 +1,5 @@
 #include "wasteland1/mainloop.h"
+#include "wasteland1/sound.h"
 #include "wasteland1/character.h"
 #include "wasteland1/buttons.h"
 #include "wasteland1/charscreen.h"
@@ -120,9 +121,7 @@ void checkEnteredTime(Machine &m) {   // 1CB30: after 4 minutes of game time on 
 
 void startIdleEvent(Machine &m) {   // 1656D
 	call(m, 0x651A, 4);
-	X86Regs x;
-	x.setAx(1);
-	legacy::call(m, 0xCBD3, x);
+	queueSound(m, 1);
 	call(m, 0x6890);   // randomEncounter
 	call(m, 0x63A0);
 }
@@ -345,9 +344,7 @@ void explorationLoop(Machine &m) {
 			if (now != m.d16(lastTimer)) {
 				m.setD16(lastTimer, now);
 				if (--D(quickTimer) == 0) {
-					X86Regs x;
-					x.al = 2;
-					legacy::call(m, 0xCBD3, x);
+					queueSound(m, 2);
 				}
 			}
 		}

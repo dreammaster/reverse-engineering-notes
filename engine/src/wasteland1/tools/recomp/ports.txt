@@ -567,3 +567,5 @@ B735 endingWait
 B7B7 endingText junk=al,bl,bp,ch,cl,di,dl,es,pf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
 B875 drawEndingFrame junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
 0C5A swapTiles junk=ah,cl,pf,si,zf
+CBD3 queueSound far
+CC76 soundTick
