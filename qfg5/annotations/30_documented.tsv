@@ -125,3 +125,7 @@
 482F40	QGModel_ShowAll	-	slot +0x3C
 482F50	QGModel_SetOpacity	-	slot +0x40 (double): how solid the model is drawn
 482FD0	QGModel_Fade	-	slot +0x44 (ms, double): goes to that opacity over that time
+4DF850	MdlNode_SetAnim	-	(n) loads animation model*100+n of the model, -1 drops it
+4DF910	MdlNode_SetPose	-	(frame) places every part by that frame of the loaded animation
+482EB0	QGModel_SetAnim	-	slot +0x0C
+482EC0	QGModel_SetPose	-	slot +0x10

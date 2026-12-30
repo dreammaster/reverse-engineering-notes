@@ -29740,7 +29740,7 @@ loc_4148FE:                             ; CODE XREF: sub_4148A0+5A↑j
                 call    sub_414D00
                 mov     ecx, [esi+0B8h]
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    22D8h
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -29865,7 +29865,7 @@ loc_414993:                             ; CODE XREF: sub_4148A0+EF↑j
                 call    sub_41AB50
                 mov     ecx, [esi+0B8h]
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     eax, [esi+24h]
                 xor     ecx, ecx
                 cmp     eax, edi
@@ -30018,7 +30018,7 @@ arg_0           = dword ptr  4
                 mov     esi, ecx
                 push    eax
                 mov     ecx, [esi+0B8h]
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+0B8h]
                 call    sub_4DF800
                 mov     ecx, [eax+1Ch]
@@ -30372,7 +30372,7 @@ loc_41505C:                             ; CODE XREF: sub_414D60+2F0↑j
                 jl      short loc_41508D
                 mov     ecx, [esi+0B8h]
                 push    eax
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     ecx, [esp+1F4h+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -30387,7 +30387,7 @@ loc_41508D:                             ; CODE XREF: sub_414D60+304↑j
                                         ; sub_414D60+308↑j
                 push    ecx
                 mov     ecx, [esi+0B8h]
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     dword ptr [esi+20h], 0
 
 loc_4150A0:                             ; CODE XREF: sub_414D60+2C0↑j
@@ -31525,7 +31525,7 @@ loc_415C18:                             ; CODE XREF: sub_415BD0+38↑j
                 call    sub_41AB50
                 mov     ecx, [esi+0B8h]
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     eax, [esi+24h]
                 xor     ecx, ecx
                 cmp     eax, edi
@@ -76580,7 +76580,7 @@ arg_0           = dword ptr  4
                 jnz     loc_431EA3
                 push    5Ah ; 'Z'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ebx, 9
                 push    0
                 push    ebx
@@ -76721,7 +76721,7 @@ loc_431EA3:                             ; CODE XREF: sub_431C40+6A↑j
                 jnz     loc_432320
                 push    5Ch ; '\'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 push    9
                 mov     ecx, esi
@@ -76821,7 +76821,7 @@ loc_43200E:                             ; CODE XREF: sub_431C40+58↑j
                                         ; sub_431C40+61↑j
                 push    5Bh ; '['
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ebx, 9
                 push    0
                 push    ebx
@@ -76995,7 +76995,7 @@ loc_43229B:                             ; CODE XREF: sub_431C40+50↑j
                 jnz     short loc_4322E6
                 push    5Bh ; '['
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 push    0Ah
                 mov     ecx, esi
@@ -77026,7 +77026,7 @@ loc_4322E6:                             ; CODE XREF: sub_431C40+65E↑j
                 jnz     short loc_432320
                 push    5Bh ; '['
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 push    7
                 mov     ecx, esi
@@ -77050,7 +77050,7 @@ loc_432320:                             ; CODE XREF: sub_431C40+25E↑j
                                         ; sub_431C40+266↑j ...
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     ecx, [esp+114h+var_C]
                 pop     edi
                 pop     esi
@@ -132189,10 +132189,10 @@ loc_45523C:                             ; CODE XREF: sub_4551C0+78↑j
                 mov     [esi+4Ch], edi
                 mov     [esi+198h], edi
                 mov     [esi+194h], edi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+48h]
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    22D8h
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -132691,10 +132691,10 @@ loc_4558D9:                             ; CODE XREF: sub_455870+65↑j
                 mov     ecx, eax
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
                 mov     [esi+48h], eax
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+48h]
                 push    0
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [esi+48h]
                 mov     ecx, [esi+54h]
                 push    edx
@@ -132775,10 +132775,10 @@ loc_45598A:                             ; CODE XREF: sub_455940+46↑j
                 mov     ecx, eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+4Ch], eax
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+4Ch]
                 push    0
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [esi+4Ch]
                 mov     ecx, [esi+58h]
                 push    edx
@@ -132891,10 +132891,10 @@ loc_455ADA:                             ; CODE XREF: sub_455A90+46↑j
                 mov     ecx, eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+50h], eax
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+50h]
                 push    0
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [esi+50h]
                 mov     ecx, [esi+5Ch]
                 push    edx
@@ -133382,7 +133382,7 @@ loc_455FE9:                             ; CODE XREF: sub_455DA0+1B0↑j
                 mov     [esp+128h+var_104], ecx
                 mov     ecx, [ebp+4Ch]
                 lea     ebx, [eax+28h]
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [ebp+4Ch]
                 mov     edi, [edx+6Ch]
                 test    edi, edi
@@ -133478,7 +133478,7 @@ loc_45613E:                             ; CODE XREF: sub_455DA0+25B↑j
                 mov     dword ptr [esp+128h+var_110], ecx
                 mov     ecx, [ebp+50h]
                 lea     ebx, [eax+28h]
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [ebp+50h]
                 mov     edi, [edx+6Ch]
                 test    edi, edi
@@ -187996,10 +187996,10 @@ var_4           = dword ptr -4
                 jnz     loc_479267
                 push    59h ; 'Y'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    ebx
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     eax, g_inventory
                 mov     ebx, 2
                 mov     edi, [eax+10h]
@@ -188429,10 +188429,10 @@ loc_479267:                             ; CODE XREF: sub_478C20+4C↑j
                 jnz     loc_47985B
                 push    5Dh ; ']'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    0
                 push    0Bh
                 mov     ecx, esi
@@ -188840,10 +188840,10 @@ loc_47985B:                             ; CODE XREF: sub_478C20+64A↑j
                 jnz     loc_479DF0
                 push    59h ; 'Y'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, g_inventory
                 mov     edi, [edx+10h]
                 test    edi, edi
@@ -189378,10 +189378,10 @@ loc_479F83:                             ; CODE XREF: sub_478C20+7E6↑j
                 call    sub_455C50
                 push    5Eh ; '^'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    0
                 push    0Ah
                 mov     ecx, esi
@@ -199479,25 +199479,25 @@ QGGame_v23C_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 144 (+0x240) Impl args=1 heap=- subs=-
+; slot +0x240 (character): +0x70 of it = -1
 
-QGGame_v240_Impl proc near              ; DATA XREF: .rdata:0050D958↓o
+QGGame_ForgetWalkRegion proc near       ; DATA XREF: .rdata:0050D958↓o
 
 arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 mov     dword ptr [eax+70h], 0FFFFFFFFh
                 retn    4
-QGGame_v240_Impl endp
+QGGame_ForgetWalkRegion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 145 (+0x244) Impl args=1 heap=- subs=-
+; slot +0x244 (character): slot +0xDC if +0x70 is -1
 
-QGGame_v244_Impl proc near              ; DATA XREF: .rdata:0050D95C↓o
+QGGame_FindWalkRegion proc near         ; DATA XREF: .rdata:0050D95C↓o
 
 arg_0           = dword ptr  4
 
@@ -199507,9 +199507,9 @@ arg_0           = dword ptr  4
                 mov     eax, [ecx]
                 call    dword ptr [eax+0DCh]
 
-locret_47F792:                          ; CODE XREF: QGGame_v244_Impl+8↑j
+locret_47F792:                          ; CODE XREF: QGGame_FindWalkRegion+8↑j
                 retn    4
-QGGame_v244_Impl endp
+QGGame_FindWalkRegion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -201013,12 +201013,12 @@ loc_480312:                             ; CODE XREF: Object_IdLookup+9E↑j
                 mov     edx, [ecx+34h]
                 mov     ecx, eax
                 push    edx
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     eax, [edi+110h]
                 mov     ecx, [eax+3Ch]
                 push    ecx
                 mov     ecx, [edi+1Ch]
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     eax, [edi+110h]
                 mov     ecx, [edi+1Ch]
                 push    ecx
@@ -201959,7 +201959,7 @@ loc_480C29:                             ; CODE XREF: sub_480AE0+E8↑j
                 mov     eax, [edx+3Ch]
                 mov     ecx, [esi+1Ch]
                 push    eax
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, g_net
                 mov     ecx, [esi+78h]
                 sub     ecx, [edx+1Ch]
@@ -202050,7 +202050,7 @@ loc_480D44:                             ; CODE XREF: sub_480AE0+31↑j
                 lea     edi, [ecx-1]
                 mov     ecx, ebx
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 jmp     loc_480E6B
 ; ---------------------------------------------------------------------------
 
@@ -202061,7 +202061,7 @@ loc_480D81:                             ; CODE XREF: sub_480AE0+281↑j
                 mov     edi, [ebp+40h]
                 mov     ecx, ebx
                 push    edi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 jmp     loc_480E6B
 ; ---------------------------------------------------------------------------
 
@@ -202079,7 +202079,7 @@ loc_480D9A:                             ; CODE XREF: sub_480AE0+27E↑j
                 mov     eax, [ebp+3Ch]
                 mov     ecx, ebx
                 push    eax
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 jmp     loc_480E6B
 ; ---------------------------------------------------------------------------
 
@@ -202127,7 +202127,7 @@ loc_480E5F:                             ; CODE XREF: sub_480AE0+28B↑j
                                         ; sub_480AE0+2A4↑j ...
                 push    edi
                 mov     ecx, ebx
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 jmp     short loc_480E6B
 ; ---------------------------------------------------------------------------
 
@@ -205526,23 +205526,25 @@ sub_482DA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C
 
-sub_482EB0      proc near               ; DATA XREF: .rdata:0050DAEC↓o
+QGModel_SetAnim proc near               ; DATA XREF: .rdata:0050DAEC↓o
 
 arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+0Ch]
                 push    eax
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 retn    4
-sub_482EB0      endp
+QGModel_SetAnim endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10
 
-sub_482EC0      proc near               ; DATA XREF: .rdata:0050DAF0↓o
+QGModel_SetPose proc near               ; DATA XREF: .rdata:0050DAF0↓o
                                         ; .rdata:0050DB48↓o
 
 arg_0           = dword ptr  4
@@ -205550,9 +205552,9 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+0Ch]
                 push    eax
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 retn    4
-sub_482EC0      endp
+QGModel_SetPose endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -206470,7 +206472,7 @@ arg_0           = dword ptr  4
                 mov     esi, ecx
                 push    eax
                 mov     ecx, [esi+0Ch]
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 mov     ecx, [esi+0Ch]
                 call    sub_4DF800
                 mov     ecx, [eax+20h]
@@ -206899,7 +206901,7 @@ loc_483B33:                             ; CODE XREF: sub_483A10+C4↑j
                 sar     ecx, 10h
                 push    ecx
                 mov     ecx, [ebx+1Ch]
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, [ebx+1Ch]
                 mov     edi, [edx+6Ch]
                 test    edi, edi
@@ -316150,10 +316152,10 @@ var_4           = dword ptr -4
                 jnz     loc_4C92CB
                 push    59h ; 'Y'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    ebx
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     eax, g_inventory
                 mov     ebx, 2
                 mov     ebp, [eax+10h]
@@ -316583,10 +316585,10 @@ loc_4C92CB:                             ; CODE XREF: sub_4C8C90+46↑j
                 jnz     loc_4C98C4
                 push    0
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    0
                 push    0Bh
                 mov     ecx, esi
@@ -317007,10 +317009,10 @@ loc_4C98C4:                             ; CODE XREF: sub_4C8C90+63E↑j
                 jnz     loc_4C9E4A
                 push    0
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 mov     edx, g_inventory
                 mov     ebp, [edx+10h]
                 test    ebp, ebp
@@ -317418,10 +317420,10 @@ loc_4C9E63:                             ; CODE XREF: sub_4C8C90+7D4↑j
                 call    sub_455C50
                 push    5Eh ; '^'
                 mov     ecx, esi
-                call    sub_4DF850
+                call    MdlNode_SetAnim
                 push    0
                 mov     ecx, esi
-                call    sub_4DF910
+                call    MdlNode_SetPose
                 push    0
                 push    0Ah
                 mov     ecx, esi
@@ -352938,7 +352940,7 @@ Model_Instantiate endp
 
 
 sub_4DEEB0      proc near               ; CODE XREF: sub_4DF810+17↓p
-                                        ; sub_4DF850+86↓p
+                                        ; MdlNode_SetAnim+86↓p
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -354059,8 +354061,9 @@ sub_4DF810      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (n) loads animation model*100+n of the model, -1 drops it
 
-sub_4DF850      proc near               ; CODE XREF: sub_414D00+E↑p
+MdlNode_SetAnim proc near               ; CODE XREF: sub_414D00+E↑p
                                         ; sub_431C40+74↑p ...
 
 arg_0           = dword ptr  4
@@ -354089,20 +354092,20 @@ arg_0           = dword ptr  4
                 mov     esi, [eax+0Ch]
                 mov     [edx+0Ch], esi
 
-loc_4DF890:                             ; CODE XREF: sub_4DF850+38↑j
+loc_4DF890:                             ; CODE XREF: MdlNode_SetAnim+38↑j
                 mov     edx, [eax+0Ch]
                 test    edx, edx
                 jz      short loc_4DF89D
                 mov     esi, [eax+8]
                 mov     [edx+8], esi
 
-loc_4DF89D:                             ; CODE XREF: sub_4DF850+45↑j
+loc_4DF89D:                             ; CODE XREF: MdlNode_SetAnim+45↑j
                 cmp     [ecx+4], eax
                 jnz     short loc_4DF8A8
                 mov     edx, [eax+0Ch]
                 mov     [ecx+4], edx
 
-loc_4DF8A8:                             ; CODE XREF: sub_4DF850+50↑j
+loc_4DF8A8:                             ; CODE XREF: MdlNode_SetAnim+50↑j
                 mov     edx, [ecx+8]
                 mov     [edx+0Ch], eax
                 mov     edx, [ecx+8]
@@ -354114,12 +354117,12 @@ loc_4DF8A8:                             ; CODE XREF: sub_4DF850+50↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4DF8C3:                             ; CODE XREF: sub_4DF850+25↑j
+loc_4DF8C3:                             ; CODE XREF: MdlNode_SetAnim+25↑j
                 mov     ecx, g_sys_569618
                 push    eax
                 call    sub_4DF010
 
-loc_4DF8CF:                             ; CODE XREF: sub_4DF850+20↑j
+loc_4DF8CF:                             ; CODE XREF: MdlNode_SetAnim+20↑j
                 mov     ecx, g_sys_569618
                 push    edi
                 call    sub_4DEEB0
@@ -354130,7 +354133,7 @@ loc_4DF8CF:                             ; CODE XREF: sub_4DF850+20↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4DF8EA:                             ; CODE XREF: sub_4DF850+A↑j
+loc_4DF8EA:                             ; CODE XREF: MdlNode_SetAnim+A↑j
                 mov     eax, [esi+64h]
                 test    eax, eax
                 jz      short loc_4DF8FD
@@ -354138,22 +354141,23 @@ loc_4DF8EA:                             ; CODE XREF: sub_4DF850+A↑j
                 push    eax
                 call    sub_4DF010
 
-loc_4DF8FD:                             ; CODE XREF: sub_4DF850+9F↑j
+loc_4DF8FD:                             ; CODE XREF: MdlNode_SetAnim+9F↑j
                 mov     dword ptr [esi+64h], 0
                 mov     dword ptr [esi+74h], 0FFFFFFFFh
 
-loc_4DF90B:                             ; CODE XREF: sub_4DF850+2D↑j
+loc_4DF90B:                             ; CODE XREF: MdlNode_SetAnim+2D↑j
                 pop     edi
                 pop     esi
                 retn    4
-sub_4DF850      endp
+MdlNode_SetAnim endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; (frame) places every part by that frame of the loaded animation
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4DF910      proc near               ; CODE XREF: sub_4148A0+C9↑p
+MdlNode_SetPose proc near               ; CODE XREF: sub_4148A0+C9↑p
                                         ; sub_4148A0+32D↑p ...
 
 var_70          = qword ptr -70h
@@ -354197,7 +354201,7 @@ arg_0           = dword ptr  8
                 test    esi, esi
                 jz      loc_4DFA13
 
-loc_4DF949:                             ; CODE XREF: sub_4DF910+F9↓j
+loc_4DF949:                             ; CODE XREF: MdlNode_SetPose+F9↓j
                 mov     ecx, [esi+70h]
                 mov     eax, [ecx+14h]
                 mov     edx, eax
@@ -354256,16 +354260,16 @@ loc_4DF949:                             ; CODE XREF: sub_4DF910+F9↓j
                 jmp     short loc_4DFA04
 ; ---------------------------------------------------------------------------
 
-loc_4DF9FD:                             ; CODE XREF: sub_4DF910+4E↑j
+loc_4DF9FD:                             ; CODE XREF: MdlNode_SetPose+4E↑j
                 mov     dword ptr [esi+7Ch], 0
 
-loc_4DFA04:                             ; CODE XREF: sub_4DF910+EB↑j
+loc_4DFA04:                             ; CODE XREF: MdlNode_SetPose+EB↑j
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     loc_4DF949
                 mov     edx, [esp+28h+var_1C]
 
-loc_4DFA13:                             ; CODE XREF: sub_4DF910+33↑j
+loc_4DFA13:                             ; CODE XREF: MdlNode_SetPose+33↑j
                 mov     ecx, [ebp+arg_0]
                 pop     edi
                 pop     esi
@@ -354274,7 +354278,7 @@ loc_4DFA13:                             ; CODE XREF: sub_4DF910+33↑j
                 mov     esp, ebp
                 pop     ebp
                 retn    4
-sub_4DF910      endp
+MdlNode_SetPose endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -433384,8 +433388,8 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_v234_NewObj
                 dd offset QGGame_v238_Impl
                 dd offset QGGame_v23C_Impl
-                dd offset QGGame_v240_Impl
-                dd offset QGGame_v244_Impl
+                dd offset QGGame_ForgetWalkRegion
+                dd offset QGGame_FindWalkRegion
                 dd offset QGGame_v248_NewQGPage
                 dd offset QGGame_v24C_Impl
                 dd offset QGGame_v250_NewQGPage
@@ -433484,8 +433488,8 @@ off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                                         ; std::locale::_Locimp::`scalar deleting destructor'(uint)
                 dd offset sub_4825F0
                 dd offset sub_482620
-                dd offset sub_482EB0
-                dd offset sub_482EC0
+                dd offset QGModel_SetAnim
+                dd offset QGModel_SetPose
                 dd offset sub_482650
                 dd offset sub_482670
                 dd offset sub_482690
@@ -433509,7 +433513,7 @@ off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
                 dd offset sub_4825F0
                 dd offset sub_482620
                 dd offset sub_4835F0
-                dd offset sub_482EC0
+                dd offset QGModel_SetPose
                 dd offset sub_482650
                 dd offset sub_482670
                 dd offset sub_482690

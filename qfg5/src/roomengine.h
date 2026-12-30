@@ -80,6 +80,10 @@ struct RoomPerson {
 	double clearFrom, clearTo;
 	uint32_t fadeStartMs, fadeMs;
 	uint64_t hiddenParts() const;    ///< a bit for each part that is not drawn
+	/* QGModel +0x0C and +0x10: the room picks one of the model's animations and poses it at a frame of it */
+	int poseAnim;                    ///< 1 + its number (model * 100 + n), 0 the one the character is in
+	int poseFrame;
+	uint32_t posedUnder;             ///< the animation the character was in then, 0 not posed: a new one takes over
 };
 
 /// A character that is a monster.
@@ -417,6 +421,8 @@ public:
 	std::vector<uint32_t> playingSounds() const;
 	/// How solid a character or prop is drawn now, 1 as usual and 0 not at all.
 	double opacity(const RoomPerson &p) const;
+	/// The animation and frame the room has posed a character or prop at, false if it goes by its own.
+	bool posed(const RoomPerson &p, uint32_t &anim, uint32_t &frame) const;
 
 private:
 	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.

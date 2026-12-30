@@ -16,8 +16,3 @@ What is known to be missing from the port. The documents named hold the details.
 
 * Those the list there gives: the story ones (marriage, jealousy, saving both, the Greek traps) need the rooms' logic worked out.
 
-## Pictures (docs/classes.md)
-
-* A model's slots +0x0C and +0x10 (rooms 290 and 390) are not worked out.
-* `QGGame` +0x240, used mostly by rooms 560 to 570, is not analysed.
-* Props are not hidden or rescaled through their model objects (+0x04, +0x50), only people.

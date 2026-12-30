@@ -2252,16 +2252,33 @@ void RoomEngine::fade(RoomPerson &p, double clear, uint32_t ms) {
 	p.fadeMs = ms;
 }
 
-/* The calls of a model that change how it looks: parts hidden and shown, how far it shows through. */
+bool RoomEngine::posed(const RoomPerson &p, uint32_t &anim, uint32_t &frame) const {
+	const GameActor &a = _world->actors()[p.actor - 1];
+	if (!p.posedUnder || a.walking || a.anim != p.posedUnder)
+		return false;
+	anim = p.poseAnim ? (uint32_t)p.model * 100 + p.poseAnim - 1 : a.anim;
+	frame = (uint32_t)p.poseFrame;
+	return true;
+}
+
+/* The calls of a model that change how it looks: its pose, parts hidden and shown, how far it shows through. */
 bool RoomEngine::modelCall(int offset, uint32_t model, const uint32_t *a) {
-	if (offset < 0x30 || offset > 0x44)
+	if (offset != 0x0C && offset != 0x10 && (offset < 0x30 || offset > 0x44))
 		return false;
 	for (RoomPerson &p : _people) {
 		if (read32(p.obj + kObjModel) != model)
 			continue;
-		double amount;
-		memcpy(&amount, offset == 0x44 ? a + 1 : a, sizeof amount);
+		double amount = 0;
+		if (offset >= 0x40)
+			memcpy(&amount, offset == 0x44 ? a + 1 : a, sizeof amount);
 		switch (offset) {
+		case 0x0C:           // pick an animation, -1 none
+			p.poseAnim = (int)a[0] < 0 ? 0 : (int)a[0] + 1;
+			break;
+		case 0x10:           // and pose it at a frame of it
+			p.poseFrame = (int)a[0] < 0 ? 0 : (int)a[0];
+			p.posedUnder = _world->actors()[p.actor - 1].anim;
+			break;
 		case 0x30:           // hide a part
 			p.partCounts[(int)a[0]]--;
 			break;
@@ -2743,6 +2760,9 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		write32(o + 0x40, vtable(kVmNodeSub));
 		return o;
 	}
+	case 0x240:   // (character) forget which walk region it is in, after it has been moved
+	case 0x244:   // and look it up again if so: the port keeps none
+		return 0;
 	case 0x104:   // FindSceneItem(item): one lying in the room, if there is one
 		for (size_t k = 0; k < _people.size(); k++)
 			if (_people[k].item && _people[k].item == (int)a[0] && !_people[k].hidden)

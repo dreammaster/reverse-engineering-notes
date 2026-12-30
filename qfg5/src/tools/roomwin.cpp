@@ -98,6 +98,7 @@ struct Person {
 	bool clickable = true;
 	double opacity = 1;
 	uint64_t hidden = 0;
+	uint32_t posedAnim = 0, posedFrame = 0;   // the room has posed it, 0 it has not
 };
 
 /// A line with a recording.
@@ -1139,6 +1140,8 @@ struct Viewer {
 			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
 			p.opacity = engine->opacity(r);
 			p.hidden = r.hiddenParts();
+			if (!engine->posed(r, p.posedAnim, p.posedFrame))
+				p.posedAnim = 0;
 			p.actor = r.actor;
 			p.name = r.name;
 			p.inSight = false;
@@ -1243,9 +1246,13 @@ struct Viewer {
 	/// The animation a character is in and the frame of it.
 	const AnmAnim *poseOf(const Person &p, uint32_t &frame) const {
 		const GameActor &a = game->actors()[p.actor - 1];
-		const AnmAnim *anim = actors->anim(a.walking ? a.walkAnim : a.anim);
+		const AnmAnim *anim = actors->anim(p.posedAnim ? p.posedAnim : a.walking ? a.walkAnim : a.anim);
 		if (!anim || anim->numFrames == 0)
 			return NULL;
+		if (p.posedAnim) {
+			frame = std::min<uint32_t>(p.posedFrame, anim->numFrames - 1);
+			return anim;
+		}
 		if (a.walking)
 			frame = (game->now() - a.walkStartMs) / (anim->frameMs ? anim->frameMs : 66) % anim->numFrames;
 		else
@@ -1278,6 +1285,7 @@ struct Viewer {
 				sum = sum * 31 + people[i].actor + game->actors()[people[i].actor - 1].entrySlot * 64;
 				const GameActor &a = game->actors()[people[i].actor - 1];
 				sum = sum * 31 + (uint32_t)(people[i].opacity * 255) + (uint32_t)(people[i].hidden ^ people[i].hidden >> 32) * 131;
+				sum = sum * 31 + people[i].posedAnim + people[i].posedFrame * 7;
 				if (a.walking || a.placed)   // it may walk into sight
 					sum = sum * 31 + (uint32_t)(int32_t)(people[i].pos[0] * 16) + (uint32_t)(int32_t)(people[i].pos[1] * 16) * 4096;
 				if (people[i].inSight) {

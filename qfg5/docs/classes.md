@@ -344,5 +344,9 @@ The model object also changes how a character or prop looks (`modelCall` in `src
 | +0x40 | (double) how solid it is from now on: the two wraiths of rooms 565 and 570 are half see-through |
 | +0x44 | (ms, double) fade to that over that time; a searched body goes this way over 3 s |
 
-Room 480's two Sibyls are one model, each showing its own half of the parts (flesh or stone). Rooms also call +0x0C and +0x10 (not worked out,
-rooms 290 and 390), which the port does not follow.
+Room 480's two Sibyls are one model, each showing its own half of the parts (flesh or stone). +0x0C picks one of the model's animations (number
+`model * 100 + n`, `sub_4DF850`) and +0x10 poses the model at a frame of it (`sub_4DF910`): room 290 makes a second copy of Gnome Ann with every
+part hidden, posed at the last frame of her setting down the tray, so that showing part 7 later leaves the tray on the table.
+
+`QGGame` +0x240 (character) sets `+0x70` of its second base to -1, "which walk region it is in is not known" (rooms 560 to 570 call it after moving
+their wraiths), and +0x244 looks it up again if so. The port keeps no such record.
