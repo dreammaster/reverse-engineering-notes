@@ -75,10 +75,25 @@ void TManagedObject::ClickedWithoutReach(TGCharacter *character, TMouseEventEnum
 	static_cast<TGameControl *>(g_pGameControl)->GetObjectManager()->SaveEventInfo(event);
 }
 
+// WORKAROUND: a text is held by one object only. The original's SetText() (Night of the Rabbit: the same as this one without the two
+// detaching steps) leaves the object that had the text before holding it. That happens when a savegame is loaded into the scene that
+// is shown: Load() gives the text to the object of that scene and ReattachSceneObjectTexts() then to the object of the scene that is
+// made for it, while the first one stays with the scene control. Only the second one is told when the text ends, so the first keeps a
+// pointer to a deleted text, and the check of TGText::DetachOwner() fails when it is destroyed (textGame.cpp:118).
 void TManagedObject::SetText(TGText *text) {
+	if (_text && _text != text)
+		_text->DetachOwner(this);
+
 	_text = text;
-	if (text)
+
+	if (text) {
+		TManagedObject *previous = text->GetOwner();
+
+		if (previous && previous != this)
+			previous->TextFinished(text);
+
 		text->SetOwner(this);
+	}
 }
 
 void TManagedObject::RemoveSprites() {

@@ -214,3 +214,8 @@ E is `build/nrida/rabbit.asm`, R a headless run of this reconstruction (`src/vis
 - **The way a script gives** (`system.waysystemHook`): `LuaExecuteFunction` takes a list of points (asm 1550426-1550457, 1550849) and `SetFreeDestination` (asm 161845-161990) does
   nothing with an empty list; with a list it takes it as the way, its last point as the destination. The reconstruction dropped the list. Fixed here and in `src/visionnaire`
   (`tests/vis/waytest.cpp`).
+- **`textGame.cpp:118` (`TGText::DetachOwner`): fixed (WORKAROUND in `TManagedObject::SetText`).** After a save is loaded into the scene that is shown, `Load()` gives a text of an
+  object to the object of that scene and `ReattachSceneObjectTexts()` then to the object of the scene made for it; the first one stays with the scene control. Only the second is
+  told when the text ends, so the first keeps a pointer to a deleted text and fails the check when it is destroyed (at the latest at shutdown). E: `SetText` (asm 280789-280820),
+  `DetachOwner` (313070), `~TManagedObject` (279496) and `EndScene` do as the reconstruction did, so the original should have it too (inferred; it was not run). R: the check failed
+  with that sequence and does not with the workaround.
