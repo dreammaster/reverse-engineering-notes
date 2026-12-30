@@ -1570,7 +1570,8 @@ void TGCharacter::SetFreeDestination(wxPoint destination, bool keepDestinationOb
 	int previousDirection = _directionIndex;
 
 	// Confirmed (Night of the Rabbit, asm 161671-161900): when a script has registered a function for the way, it is asked first (debug name
-	// "CharacterCalculateWay"): with the answer, a list of points, that is the way; with none the way is found as always.
+	// "CharacterCalculateWay"): with the answer, a list of points, that is the way. When the function cannot be run or does not
+	// answer with a list, the way is found as always; with an empty list the character stays as it is (asm 161932-161933).
 	bool hooked = false;
 
 	if (!HookCalculateWay.IsEmpty()) {
@@ -1590,6 +1591,10 @@ void TGCharacter::SetFreeDestination(wxPoint destination, bool keepDestinationOb
 		LuaDebugName("CharacterCalculateWay");
 
 		if (LuaExecuteFunction(std::string(HookCalculateWay.mb_str()), arguments, results)) {
+			// (an empty list: the script does not let the character walk)
+			if (answer.GetPointList().empty())
+				return;
+
 			_waySystem.SetPath(answer.GetPointList());
 			_objRef.SetValue(kCharacterDestination, _waySystem.GetDestination(), TSendEventEnum::kSendEvent);
 

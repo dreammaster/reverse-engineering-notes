@@ -182,6 +182,43 @@ int main() {
 		printf("hero after the free walk into the wall at %d,%d\n", hero.GetPoint(kCharacterPosition)->x, hero.GetPoint(kCharacterPosition)->y);
 		CHECK(!insideWall2);
 		CHECK(hero.GetPoint(kCharacterPosition)->x > 285);
+
+		// a way that a script gives (5.0.3 on, and the combined engine for every release): the points of its list are walked,
+		// an empty list keeps the character where it is, and with no list the engine finds the way itself
+		LuaDoString("calls = 0\n"
+		            "function theWay(character, destination, triangles) calls = calls + 1; return answer end\n"
+		            "system.waysystemHook = 'theWay'\n"
+		            "answer = {{x = 150, y = 250}, {x = 200, y = 300}}", "test");
+
+		auto walkFreely = [&](int x, int y) {
+			control->GetCurrentCharacter()->SetFreeDestination(wxPoint{x, y}, false, false, false);
+			frames(400);
+			printf("hero at %d,%d after asking for %d,%d\n", hero.GetPoint(kCharacterPosition)->x, hero.GetPoint(kCharacterPosition)->y, x, y);
+		};
+
+		walkFreely(100, 100);
+
+		lua_getglobal(L, "calls");
+
+		bool hooked = lua_tointeger(L, -1) > 0;
+
+		lua_settop(L, -2);
+#ifdef VISIONNAIRE_COMBINED
+		CHECK(hooked);
+#endif
+		if (hooked) {
+			CHECK(distance(200, 300) < 5);
+			CHECK(hero.GetPoint(kCharacterDestination)->x == 200 && hero.GetPoint(kCharacterDestination)->y == 300);
+
+			LuaDoString("answer = {}", "test");
+			walkFreely(100, 100);
+			CHECK(distance(200, 300) < 5);
+			CHECK(hero.GetPoint(kCharacterDestination)->x == 200 && hero.GetPoint(kCharacterDestination)->y == 300);
+
+			LuaDoString("answer = nil", "test");
+			walkFreely(100, 100);
+			CHECK(distance(100, 100) < 5);
+		}
 	}
 
 	printf("%d failures\n", failures);

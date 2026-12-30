@@ -206,3 +206,11 @@ fading. Found with The Whispered World (2009) in `src/vis-5.0.1-2017`; corrected
   `DrawBoxPremultiplied`, which the sprite drawing calls, reads the top byte; this tree has no such function.
 - R (`renderscene`, `RENDER_FADE=3:8000`, from the main menu to the options): the brightness of the shown frames goes 140 -> 0 -> 148 in steps (before, with 1500 ms: one black frame). Anna's Quest and Chains of Satinav
   were not looked at.
+
+## Problems found by the ScummVM port (30 Dec 2026)
+
+E is `build/nrida/rabbit.asm`, R a headless run of this reconstruction (`src/visionnaire`, engine 5.0.3) on the game's data.
+
+- **The way a script gives** (`system.waysystemHook`): `LuaExecuteFunction` takes a list of points (asm 1550426-1550457, 1550849) and `SetFreeDestination` (asm 161845-161990) does
+  nothing with an empty list; with a list it takes it as the way, its last point as the destination. The reconstruction dropped the list. Fixed here and in `src/visionnaire`
+  (`tests/vis/waytest.cpp`).

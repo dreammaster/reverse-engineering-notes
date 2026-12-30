@@ -857,7 +857,12 @@ void argsort(const std::vector<int> &values, std::vector<size_t> &indices) {
 		indices.push_back(pair.first);
 }
 
+// Confirmed (Night of the Rabbit, inlined in TGCharacter::SetFreeDestination, asm 161934-161963): the destination is the end of
+// the way that was given.
 void TGWaySystem::SetPath(const std::vector<wxPoint> &path) {
 	_path = path;
 	_pathIndex = path.empty() ? -1 : 0;
+
+	if (!path.empty())
+		_destination = path.back();
 }

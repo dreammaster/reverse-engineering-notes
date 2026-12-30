@@ -516,6 +516,20 @@ static bool executeFunction(const std::string &name, int reference, std::vector<
 			}
 
 			break;
+		// Confirmed (Night of the Rabbit, LuaExecuteFunction, asm 1550426-1550457 and 1550849): a list of points, the way that the
+		// "waysystemHook" of a script gives. A list with an entry that is no point fails without a message.
+		case TArgType::kPointList: {
+			std::vector<wxPoint> points;
+
+			// WORKAROUND: the original indexes the value as it is, which for a function that answers with no list is an error outside a
+			// protected call and ends the program
+			if (lua_type(L, -1) == LUA_TTABLE && ConvertFromLua(points, lua_gettop(L)))
+				result->Set(points);
+			else
+				ok = false;
+
+			break;
+		}
 		case TArgType::kObject: {
 			// (the original looks at the first stack slot here, not the top: a result that is an
 			// object is not found unless the stack is just that)
