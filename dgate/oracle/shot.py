@@ -35,6 +35,10 @@ def write_png(path, w, rows):
 def compare(a, b, skip):
     if (a.w, a.h) != (b.w, b.h):
         return "sizes %dx%d and %dx%d" % (a.w, a.h, b.w, b.h)
+    if a.pixels == b.pixels and a.palette == b.palette:
+        return ""
+    if [a.palette[p] for p in a.pixels] == [b.palette[p] for p in b.pixels]:
+        return ""
     bad = [(i % a.w, i // a.w) for i in range(a.w * a.h) if a.palette[a.pixels[i]] != b.palette[b.pixels[i]]]
     bad = [(x, y) for x, y in bad if not any(l <= x < r and t <= y < d for l, t, r, d in skip)]
     if bad:

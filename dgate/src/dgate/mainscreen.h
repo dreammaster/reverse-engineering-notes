@@ -56,6 +56,7 @@ public:
 	Screen &screen() { return _screen; }
 	/** What the player sees as a pointer; null while it is hidden. */
 	const Pointer *pointer() const;
+	const Pointer *_shownPointer;
 
 	// Stage
 	void print(const std::string &text) override;

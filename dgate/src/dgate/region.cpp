@@ -61,7 +61,8 @@ Region *RegionMap::get(int window, int region) {
 void RegionMap::setPicture(int window, const Legend::RgnFile::Scene &scene) {
 	remove(window, 1);
 	Region *whole = get(window, 0);
-	if (!whole)
+	// where there is nothing to point at the picture is no thing either
+	if (!whole || (scene.regions.empty() && !scene.baseId))
 		return;
 	whole->type = Region::kObject;
 	whole->id = scene.baseId;

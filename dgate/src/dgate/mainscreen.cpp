@@ -18,6 +18,7 @@ MainScreen::MainScreen(Host &host, const Common::GameFiles &files, GameState &st
 
 void MainScreen::reset() {
 	_pointer = kNormalPointer;
+	_shownPointer = nullptr;
 	_request = kNothing;
 	_room.clear();
 	_shownPicture = 0;
@@ -112,8 +113,10 @@ bool MainScreen::animationsWanted() {
 void MainScreen::pass(bool animations) {
 	if (animations)
 		updateAnimations(1);
-	if (_screen.takeChanged())
-		_host.show(_screen, pointer());
+	if (_screen.takeChanged() || pointer() != _shownPointer) {
+		_shownPointer = pointer();
+		_host.show(_screen, _shownPointer);
+	}
 	Event e = _host.nextEvent();
 	if (e.type == Event::kNone) {
 		_host.sleep(10);

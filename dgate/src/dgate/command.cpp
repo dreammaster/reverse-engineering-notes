@@ -357,9 +357,11 @@ bool MainScreen::command(bool run, int verb, int obj, int obj2, int verb2, int o
 	} else {
 		if (!obj)
 			obj = obj3;
-		if (obj)
+		// without anything the verb of the last line stays lit, as in the original
+		if (obj) {
 			offer.text = _texts->displayName(obj);
-		_input.verb = 0;
+			_input.verb = 0;
+		}
 	}
 	const bool runs = run && offer.state != Logic::Offer::kNo;
 	if (runs)
@@ -470,6 +472,11 @@ void MainScreen::processCommand() {
 		while (!leaving() && !inputWaiting() && _mouseX >= party.x1 && _mouseY >= party.y1)
 			pass(animationsWanted());
 		waitForRelease();
+		// a click has done its work with that, a key hasn't
+		for (size_t i = _events.size(); i-- > 0;) {
+			if (_events[i].type == Event::kPress)
+				_events.erase(_events.begin() + (int)i);
+		}
 	}
 }
 

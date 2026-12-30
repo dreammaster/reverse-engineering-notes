@@ -130,8 +130,12 @@ def compare(room, a):
             out.append("no %s" % s)
             continue
         text = shot.compare(shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s)), [])
+        if text and "320x200" in text:
+            text = "the original shows a screen of its own (magic)"
         if text:
             out.append(("%s: " % s if s != "room" else "") + text)
+        if text and a.play:
+            break       # everything after it follows from it
     return room, "; ".join(out)
 
 
