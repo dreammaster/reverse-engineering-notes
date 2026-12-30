@@ -29,3 +29,7 @@
 40F330	AccessPanel_Open	-	QGGame +0x270(done): the letter pad of the secret laboratory
 40F100	AccessPanel_OnKey	-	(line of the key letters): checks the next letter of the password
 40F170	AccessPanel_OnButton	-	the nine letter keys, reset and enter
+4B7960	QGScript_AddCharCommand	-	QGScript slot +0xA4: (when, delay, character, command, datum) as step 0x11; for commands with bit 1 in g_commandArgFlags the datum is an entry point
+508340	g_commandArgFlags	-	a byte a character command: which fields of the data it copies (1 a position, 0x10 the character it goes to)
+556D80	g_commandSequences	-	the sequence each animation command below 0x1F plays, -1 none
+424E90	QGCharacter_FindRegion	-	slot +0xDC: +0x70 = the walk region under the character (script step 0x09 with -2)

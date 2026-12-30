@@ -105,7 +105,7 @@ struct Foe {
 	int swoops;            ///< in the air: the strikes it has left before it comes down
 	uint32_t breathAtMs;   ///< its next breath, 0 not yet set
 	double sweep;          ///< how far to a side of where it faces the breath it is drawing goes
-	double roomReach;      ///< the reach the room has written over its class's, 0 none (room 530 moves the Hydra's with the hero)
+	double roomRadius;     ///< the radius the room has written over its class's, 0 none (room 530 changes the Hydra's with where the hero stands)
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
 	uint32_t nextWatchMs;  ///< when it next looks out for what is flying at it
@@ -405,6 +405,10 @@ public:
 	}
 	/// Stand the hero at an entry point of the room entered (rooms measure distances from there).
 	void placeHero(int entry);
+	/// How fast a script is turning the hero's view, radians a second to the left of where they face; 0 none.
+	double heroSpin() const {
+		return _heroSpin;
+	}
 	/// Entry point the hero was last sent to by the room, -1 none since the last call.
 	int takeHeroEntry();
 
@@ -782,6 +786,8 @@ private:
 	bool _deathMusic = false;                ///< the death screen's music is playing
 	uint32_t deathMusic() const;
 	void fade(RoomPerson &p, double clear, uint32_t ms);
+	void dissolve(RoomPerson &p, bool away, double clear, uint32_t ms);
+	double _heroSpin = 0;                    ///< radians a second a script is turning the hero's view
 	bool modelCall(int offset, uint32_t model, const uint32_t *a);
 	uint32_t _deadMs = 0;                    ///< how long the hero has lain dead, while that is short
 	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);

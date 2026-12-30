@@ -680,7 +680,10 @@ struct Viewer {
 		// in a game (not while looking at one view by script) rooms save it where the original does
 		if (engine->takeAutosave() && showFilms && !onMap && !engine->heroDead())
 			saveGame(kAutoSaveFile);
-		return sync();
+		const bool spun = engine->inRoom() && engine->heroSpin() != 0;
+		if (spun)
+			turn(engine->heroSpin() * ms / 1000.0);
+		return sync() || spun;
 	}
 
 	/// Face a world point, as far as the panorama allows.

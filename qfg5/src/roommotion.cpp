@@ -268,6 +268,18 @@ uint32_t RoomEngine::motionStep(uint32_t script, uint32_t atom, uint32_t type) {
 		return kDone;
 	}
 
+	if (type == 0x22) {   // a character fades out (p58) or in over p50 ms, and the step lasts as long
+		if (first) {
+			if (RoomPerson *p = personAt(read32(atom + 0x48))) {
+				const uint64_t bits = read32(atom + 0x68) | (uint64_t)read32(atom + 0x6C) << 32;
+				double clear;
+				memcpy(&clear, &bits, sizeof clear);
+				dissolve(*p, p58 != 0, clear, p50);
+			}
+		}
+		return t < p50 / 1000.0 ? kRunning : kDone;
+	}
+
 	if (type == 0x51 || type == 0x62) {   // a number, or a character's height, changes
 		Tween w;
 		w.mode = (int)mode;

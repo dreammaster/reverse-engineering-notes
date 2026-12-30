@@ -52553,7 +52553,7 @@ loc_4226B9:                             ; CODE XREF: QGCharacter_SetAnimState+BF
                 mov     ecx, [esi+270h]
                 mov     [ecx+0A8h], ebp
                 mov     [ecx+0ACh], ebp
-                movsx   ecx, ds:byte_508340[ebx]
+                movsx   ecx, ds:g_commandArgFlags[ebx]
                 test    cl, 1
                 jz      short loc_422739
                 mov     edx, [edi]
@@ -56705,8 +56705,9 @@ QGPlayer_PlaceAt endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xDC: +0x70 = the walk region under the character (script step 0x09 with -2)
 
-sub_424E90      proc near               ; DATA XREF: .rdata:0050896C↓o
+QGCharacter_FindRegion proc near        ; DATA XREF: .rdata:0050896C↓o
                                         ; .rdata:00508A8C↓o ...
                 push    ebx
                 push    esi
@@ -56732,7 +56733,7 @@ sub_424E90      proc near               ; DATA XREF: .rdata:0050896C↓o
                 pop     esi
                 pop     ebx
                 retn
-sub_424E90      endp
+QGCharacter_FindRegion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -77377,7 +77378,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 cmp     edi, 100h
                 jl      short loc_4325EA
-                test    ds:byte_508340[edi], 1
+                test    ds:g_commandArgFlags[edi], 1
                 jz      short loc_4325EA
                 mov     eax, [esp+3Ch+arg_C]
                 lea     ecx, [esp+3Ch+var_34]
@@ -89341,7 +89342,7 @@ loc_439C00:                             ; CODE XREF: QGAnimCtl_Execute+35↑j
 
 loc_439C54:                             ; CODE XREF: QGAnimCtl_Execute+81↑j
                                         ; QGAnimCtl_Execute+86↑j
-                mov     edi, dword_556D80[eax*4]
+                mov     edi, g_commandSequences[eax*4]
                 cmp     eax, 8
                 mov     dword ptr [esp+0C0h+var_AC], edi
                 jz      short loc_439C69
@@ -284818,8 +284819,9 @@ QGScript_GameLockInc endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGScript slot +0xA4: (when, delay, character, command, datum) as step 0x11; for commands with bit 1 in g_commandArgFlags the datum is an entry point
 
-sub_4B7960      proc near               ; DATA XREF: .rdata:00508FE4↓o
+QGScript_AddCharCommand proc near       ; DATA XREF: .rdata:00508FE4↓o
                                         ; .rdata:0050DC94↓o ...
 
 var_34          = byte ptr -34h
@@ -284847,7 +284849,7 @@ arg_10          = dword ptr  14h
                 mov     esi, ecx
                 cmp     edi, 100h
                 jl      short loc_4B79D8
-                test    ds:byte_508340[edi], 1
+                test    ds:g_commandArgFlags[edi], 1
                 jz      short loc_4B79D8
                 mov     eax, [esp+3Ch+arg_10]
                 lea     ecx, [esp+3Ch+var_34]
@@ -284874,8 +284876,8 @@ arg_10          = dword ptr  14h
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_4B79D8:                             ; CODE XREF: sub_4B7960+26↑j
-                                        ; sub_4B7960+2F↑j
+loc_4B79D8:                             ; CODE XREF: QGScript_AddCharCommand+26↑j
+                                        ; QGScript_AddCharCommand+2F↑j
                 mov     eax, [esp+3Ch+arg_10]
                 mov     ecx, [esp+3Ch+arg_8]
                 mov     edx, [esi]
@@ -284898,7 +284900,7 @@ loc_4B79D8:                             ; CODE XREF: sub_4B7960+26↑j
                 add     esp, 34h
                 retn    14h
 ; } // starts at 4B7960
-sub_4B7960      endp
+QGScript_AddCharCommand endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -423624,7 +423626,7 @@ SEH_4B7120:                             ; DATA XREF: sub_4B7120+2↑o
 ; } // starts at 5040A0
 ; END OF FUNCTION CHUNK FOR sub_4B7120
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_4B7960
+; START OF FUNCTION CHUNK FOR QGScript_AddCharCommand
 
 loc_504100:                             ; DATA XREF: .rdata:stru_51F3F8↓o
 ; __unwind { // SEH_4B7960              ; void *
@@ -423632,11 +423634,11 @@ loc_504100:                             ; DATA XREF: .rdata:stru_51F3F8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B7960:                             ; DATA XREF: sub_4B7960+8↑o
+SEH_4B7960:                             ; DATA XREF: QGScript_AddCharCommand+8↑o
                 mov     eax, offset stru_51F3D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 504100
-; END OF FUNCTION CHUNK FOR sub_4B7960
+; END OF FUNCTION CHUNK FOR QGScript_AddCharCommand
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B7CD0
@@ -430513,8 +430515,9 @@ off_508338      dd offset QGSys566540_AddEntry
                                         ; DATA XREF: QGSys566540_ctor+21↑o
                                         ; sub_41D0A0+18↑o
                 dd offset sub_41D1D0
-byte_508340     db 60h                  ; DATA XREF: QGCharacter_SetAnimState+108↑r
+g_commandArgFlags db 60h                ; DATA XREF: QGCharacter_SetAnimState+108↑r
                                         ; sub_432570+28↑r ...
+                                        ; a byte a character command: which fields of the data it copies (1 a position, 0x10 the character it goes to)
                 db 0D3h, 41h, 0
                 dd offset sub_41D380
                 dd offset sub_41D3B0
@@ -430802,7 +430805,7 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
@@ -430879,7 +430882,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset nullsub_7
                 dd offset sub_42D030
                 dd offset QGCharacter_GetStats
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset QGCharacter_Set_cmd11
@@ -430986,7 +430989,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset QGMonster_CastSpell
                 dd offset sub_42D030
                 dd offset QGCharacter_GetStats
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset QGCharacter_Set_cmd11
@@ -431091,7 +431094,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset nullsub_7
                 dd offset sub_42D030
                 dd offset QGCharacter_GetStats
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset QGCharacter_Set_cmd11
@@ -431206,7 +431209,7 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset QGScript_PostCmd1C
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
-                dd offset sub_4B7960
+                dd offset QGScript_AddCharCommand
                 dd offset QGScript_CharSetCmd06
                 dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
@@ -433609,7 +433612,7 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset QGScript_PostCmd1C
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
-                dd offset sub_4B7960
+                dd offset QGScript_AddCharCommand
                 dd offset QGScript_CharSetCmd06
                 dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
@@ -434285,7 +434288,7 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
@@ -434364,7 +434367,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset QGPlayer_GetHeroChar
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
@@ -434443,7 +434446,7 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset nullsub_7
                 dd offset sub_4CBA20
                 dd offset sub_4CBA10
-                dd offset sub_424E90
+                dd offset QGCharacter_FindRegion
                 dd offset sub_4225D0
                 dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
@@ -434787,7 +434790,7 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset QGScript_PostCmd1C
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
-                dd offset sub_4B7960
+                dd offset QGScript_AddCharCommand
                 dd offset QGScript_CharSetCmd06
                 dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
@@ -443167,7 +443170,7 @@ stru_51F3C0     UnwindMapEntry <-1, offset loc_5040A0>
                 UnwindMapEntry <0, offset loc_5040A8>
                 UnwindMapEntry <1, offset loc_5040CF>
 stru_51F3D8     FuncInfoV1 <19930520h, 1, offset stru_51F3F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B7960:SEH_4B7960↑o
+                                        ; DATA XREF: QGScript_AddCharCommand:SEH_4B7960↑o
                 align 8
 stru_51F3F8     UnwindMapEntry <-1, offset loc_504100>
                                         ; DATA XREF: .rdata:stru_51F3D8↑o
@@ -456447,7 +456450,8 @@ off_556C14      dd offset off_5263D0    ; DATA XREF: sub_437F40+3↑r
                 dd offset dword_53FA9C+4
                 dd offset dword_53FBBC+4
                 align 10h
-dword_556D80    dd 0                    ; DATA XREF: QGAnimCtl_Execute:loc_439C54↑r
+g_commandSequences dd 0                 ; DATA XREF: QGAnimCtl_Execute:loc_439C54↑r
+                                        ; the sequence each animation command below 0x1F plays, -1 none
                 dd 1, 2, 3 dup(0FFFFFFFFh), 17h, 18h, 0Bh, 15h, 0Dh, 0Eh
                 dd 0Fh, 10h, 11h, 12h, 13h, 0FFFFFFFFh, 16h, 8, 0Ah, 9
                 dd 0Ch, 5 dup(0FFFFFFFFh), 0

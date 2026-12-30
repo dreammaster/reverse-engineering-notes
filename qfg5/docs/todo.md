@@ -20,7 +20,9 @@ What is known to be missing from the port. The documents named hold the details.
   do. What they look like when the story gets there has not been played.
 * A hero killed in each room that sets a say in it dies without a fault. Several rooms set one only during a fight or a scene, so theirs have
   not been asked; 570's alone has been played to a life given back.
-* Script steps not carried out, met on those spots: 0x05 (walk to whoever is being fought), 0x09, 0x11 (a command 1 to a character) and 0x3C.
+* The script steps that walk one character up to another (0x05), post a command (0x11) and fade a figure (0x22) are carried out (docs/world.md).
+  The walk-up goes once to where its target then is and does not follow it on. Room 390's spin of the view has been worked from the code, not
+  seen in its scene.
 
 ## The patcher's features (docs/options.md)
 

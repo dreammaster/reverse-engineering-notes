@@ -1,5 +1,6 @@
 #include "qfg5_flags.h"
 #include "roomengine.h"
+#include "npcseq.h"
 
 #include <algorithm>
 #include <stdio.h>
@@ -530,6 +531,7 @@ void RoomEngine::leaveRoom() {
 	if (_room)
 		call(method(_room, 3), _room, 0);
 	_leaving = false;
+	_heroSpin = 0;
 	if (_world) {
 		_cursors = _world->seqCursors();
 		_world->particlePool().clear();
@@ -1343,9 +1345,19 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 	case 0x8C:
 		return addAtom(script, time, delay, 0x06, a[2], a[3]);
 	case 0xA4:
-		if (a[3] >= 0x100)
+		// (command, datum): for the commands that walk to a position (bit 1 of the table at 0x508340) the datum is an entry point
+		if (a[3] == 0x104 || a[3] == 0x108 || a[3] == 0x109 || a[3] == 0x117)
 			return addAtom(script, time, delay, 0x06, a[2], a[4]);
 		return addAtom(script, time, delay, 0x11, a[2], a[4], a[3]);
+	case 0x19C:     // a character fades into view, or (+0x1A0) out of it: (character, ms, a double: how see-through)
+	case 0x1A0: {
+		if (n < 6)
+			break;
+		const uint32_t atom = addAtom(script, time, delay, 0x22, a[2], a[3], offset == 0x1A0, a[4]);
+		if (atom)
+			write32(atom + 0x6C, a[5]);
+		return atom;
+	}
 	case 0xE8:
 		return addAtom(script, time, delay, 0x25, a[2], a[3] ? a[3] | 0x20 : 0);
 	case 0xF4:   // Say(tree, noun, verb, cond, text, p68, p70)
@@ -1560,12 +1572,12 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		write32(atom + 0x48, read32(script + 0x40));
 	const uint32_t type = read32(atom + 0x3C), p48 = read32(atom + 0x48), p50 = read32(atom + 0x50), p58 = read32(atom + 0x58);
 	const uint32_t p54 = read32(atom + 0x54), p68 = read32(atom + 0x68), p70 = read32(atom + 0x70);
-	switch (type) {
-	case 0x00: {   // play a sequence
+	// Play sequence `seq` on a character; the step waits for it
+	const auto play = [&](uint32_t seq, int32_t block) -> uint32_t {
 		RoomPerson *p = personAt(p48);
 		// rooms ask a character what it was last told to do: the dragon pillar counts who is heaving at it
 		if (p || p48 == _player + kObjSecondary || p48 == _hero + kObjSecondary)
-			write32(read32((p ? p->obj : p48 - kObjSecondary) + kCharStruct) + kCharSequence, p50);
+			write32(read32((p ? p->obj : p48 - kObjSecondary) + kCharStruct) + kCharSequence, seq);
 		if (!p)
 			return kDone;
 		Sequence q;
@@ -1573,12 +1585,13 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		q.proxy->time = ST_PENDING;
 		q.atom = atom;
 		q.script = script;
-		if (!_world->postSeqActor(p->actor, (int)p50, (int)((int32_t)p58 < 0 ? 0 : p58), q.proxy.get()))
+		if (!_world->postSeqActor(p->actor, (int)seq, block < 0 ? 0 : block, q.proxy.get()))
 			return kDone;
 		_sequences.push_back(std::move(q));
 		return kPending;
-	}
-	case 0x10: {   // stand: whatever the character was doing is over
+	};
+	// Stand: whatever the character was doing is over
+	const auto stand = [&]() -> uint32_t {
 		RoomPerson *p = personAt(p48);
 		if (p || p48 == _player + kObjSecondary || p48 == _hero + kObjSecondary)
 			write32(read32((p ? p->obj : p48 - kObjSecondary) + kCharStruct) + kCharSequence, 1);
@@ -1586,7 +1599,77 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		if (p && !(f && f->dead))
 			_world->standActor(p->actor);
 		return kDone;
+	};
+	// Walk a character to a point; rooms reading its position see where it is bound for
+	const auto walkTo = [&](RoomPerson & p, const double to[3]) -> uint32_t {
+		Sequence q;
+		q.proxy.reset(new ScriptAtom());
+		q.proxy->time = ST_PENDING;
+		q.atom = atom;
+		q.script = script;
+		for (int i = 0; i < 3; i++)
+			writeDouble(p.obj + kCharPos + 8 * i, to[i]);
+		if (_world->walkActorTo(p.actor, to, q.proxy.get())) {
+			_sequences.push_back(std::move(q));
+			return kPending;
+		}
+		double pos[3], yaw;
+		if (_world->actorPlace(p.actor, pos, &yaw))
+			_world->placeActor(p.actor, to, yaw);
+		return kDone;
+	};
+	switch (type) {
+	case 0x00:     // play a sequence
+		return play(p50, (int32_t)p58);
+	case 0x10:     // stand
+		return stand();
+	case 0x11: {
+		// Post a command to a character: one from 0x100 in p70, else p58 with p50 its datum. The ones with nothing to show here (loading ahead,
+		// the walk's waits, sounds) do nothing.
+		switch (p70 >= 0x100 ? p70 : p58) {
+		case 0x1B:   // play the sequence in the low word, the block of it in the high
+			return play(p50 & 0xFFFF, (int32_t)p50 >> 16);
+		case 0x1C:
+			return stand();
+		case 0x01:   // the commands that have a sequence of their own (the table at 0x556D80)
+		case 0x02:
+			return play(p58, 0);
+		case 0x12:   // fall dead
+			return play(22, 0);
+		case 0x16:
+			return play(12, 0);
+		case 0x03:   // stop turning, or turn at p50 ten-thousandths of a radian a ms: room 390 spins the hero's view
+		case 0x04:
+			if (isHero(p48))
+				_heroSpin = p58 == 0x04 ? (int32_t)p50 * 0.1 : 0;
+			return kDone;
+		default:
+			return kDone;
+		}
 	}
+	case 0x05:     // walk up to a character, the hero if none is named (command 0x101, which follows it)
+		if (RoomPerson *p = personAt(p48)) {
+			double to[3], pos[3], yaw, gap = 1.25;
+			if (const RoomPerson *other = personAt(p50)) {
+				if (!_world->actorPlace(other->actor, to, &yaw))
+					return kDone;
+				gap = combat::classData(npcSeqClass(other->model)).radius;
+			} else
+				heroPosition(to);
+			if (!_world->actorPlace(p->actor, pos, &yaw))
+				return kDone;
+			// it stops with the two bodies touching
+			gap += std::max(combat::classData(npcSeqClass(p->model)).radius, 1.25);
+			const double dx = pos[0] - to[0], dy = pos[1] - to[1], d = hypot(dx, dy);
+			if (d <= gap) {
+				face(p48, p50 && personAt(p50) ? p50 : _player + kObjSecondary);
+				return kDone;
+			}
+			to[0] += dx / d * gap;
+			to[1] += dy / d * gap;
+			return walkTo(*p, to);
+		}
+		return kDone;
 	case 0x01:     // go to a position
 	case 0x04:     // (the same along the floor)
 	case 0x07:     // (and another way of saying it)
@@ -1596,21 +1679,7 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 			walked();
 		} else if (RoomPerson *p = personAt(p48)) {
 			const double to[3] = {readDouble(atom + 0x50), readDouble(atom + 0x58), readDouble(atom + 0x68)};
-			Sequence q;
-			q.proxy.reset(new ScriptAtom());
-			q.proxy->time = ST_PENDING;
-			q.atom = atom;
-			q.script = script;
-			// rooms reading the position see where the character is bound for
-			for (int i = 0; i < 3; i++)
-				writeDouble(p->obj + kCharPos + 8 * i, to[i]);
-			if (_world->walkActorTo(p->actor, to, q.proxy.get())) {
-				_sequences.push_back(std::move(q));
-				return kPending;
-			}
-			double pos[3], yaw;
-			if (_world->actorPlace(p->actor, pos, &yaw))
-				_world->placeActor(p->actor, to, yaw);
+			return walkTo(*p, to);
 		}
 		return kDone;
 	case 0x06:     // walk to an entry point
@@ -1693,6 +1762,7 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 	case 0x6A:
 	case 0x6C:
 	case 0x6D:
+	case 0x22:     // a character fades out of view or into it
 		return motionStep(script, atom, type);
 	case 0x14: {   // a close-up page: the usual one, one of the game's (p50, picture p58), or one the room wrote
 		if (p48 > 1)
@@ -1735,7 +1805,6 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		setAttitude(p48, (int)p50);
 		return kDone;
 	case 0x16:     // fight
-	case 0x22:     // (the same, at the one named)
 		if (Foe *f = foeOf(p48))
 			engage(*f);
 		return kDone;
@@ -2285,6 +2354,16 @@ double RoomEngine::opacity(const RoomPerson &p) const {
 	return std::max(0.0, std::min(1.0, 1.0 - clear));
 }
 
+/* QGModel +0x44 runs a ramp of the model's see-throughness from `clear` up to 1; +0x48 from 1 down to `clear`, drawing the model again first. */
+void RoomEngine::dissolve(RoomPerson &p, bool away, double clear, uint32_t ms) {
+	p.clearFrom = away ? clear : 1.0;
+	p.clearTo = away ? 1.0 : clear;
+	p.fadeStartMs = _clock;
+	p.fadeMs = ms;
+	if (!away)
+		p.hidden = false;
+}
+
 void RoomEngine::fade(RoomPerson &p, double clear, uint32_t ms) {
 	p.clearFrom = 1.0 - opacity(p);
 	p.clearTo = clear;
@@ -2303,14 +2382,14 @@ bool RoomEngine::posed(const RoomPerson &p, uint32_t &anim, uint32_t &frame) con
 
 /* The calls of a model that change how it looks: its pose, parts hidden and shown, how far it shows through. */
 bool RoomEngine::modelCall(int offset, uint32_t model, const uint32_t *a) {
-	if (offset != 0x0C && offset != 0x10 && (offset < 0x30 || offset > 0x44))
+	if (offset != 0x0C && offset != 0x10 && (offset < 0x30 || offset > 0x48))
 		return false;
 	for (RoomPerson &p : _people) {
 		if (read32(p.obj + kObjModel) != model)
 			continue;
 		double amount = 0;
 		if (offset >= 0x40)
-			memcpy(&amount, offset == 0x44 ? a + 1 : a, sizeof amount);
+			memcpy(&amount, offset >= 0x44 ? a + 1 : a, sizeof amount);
 		switch (offset) {
 		case 0x0C:           // pick an animation, -1 none
 			p.poseAnim = (int)a[0] < 0 ? 0 : (int)a[0] + 1;
@@ -2334,8 +2413,9 @@ bool RoomEngine::modelCall(int offset, uint32_t model, const uint32_t *a) {
 		case 0x40:           // how far it shows through from now on
 			fade(p, amount, 0);
 			break;
-		case 0x44:           // (ms, how much of it is to be left): fade there
-			fade(p, 1.0 - amount, a[0]);
+		case 0x44:           // (ms, how see-through to start): fade from there out of sight
+		case 0x48:           // (ms, how see-through to end): come into sight and fade to there
+			dissolve(p, offset == 0x44, amount, a[0]);
 			break;
 		}
 		return true;

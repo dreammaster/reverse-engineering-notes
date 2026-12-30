@@ -28,8 +28,9 @@ Every character carries a statistics object (primary base +0x608): the 16 stats,
   health = (Strength + 2 Vitality) / 3.
 * **Weapons** (table 0x5102E0): item id, attack bonus, power.
 * **Animation classes** (table 0x556AA0): radius, reach, running speed, number of attacks and of flinches, whether they fight with skill.
-  A character's animation controller (+0x280) points to its class's record at +0x8C, and a room may write on it: room 530 sets the Hydra's
-  reach to 9, 9.5 or 12.5 feet by which part of the cave the hero stands in. The port takes such a figure over the table's.
+  A character's animation controller (+0x280) points to its class's record at +0x8C, and a room may write on it (radius at +8, reach at +0x10):
+  room 530 sets the Hydra's radius, 18.4 in the table, to 9, 9.5 or 12.5 feet by which part of the cave the hero stands in, and the
+  character's own radius (+0xA0) with it. The port takes such a figure over the table's.
 
 ## Damage
 

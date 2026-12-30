@@ -80,6 +80,25 @@ The port keeps the frames that differ from the world's first ones (saved from st
 
 Step 0x10 posts command 0x1C, *stand*: a walk or looping animation under way is over, and the character rests (`Game::standActor`).
 
-Left out, having nothing to show: 0x09 (the walk region, +0x70, to be found again; or slot +0xDC), 0x0D (the animation's priority, +0x280), 0x11 where
-it is commands 0x18 and 0x19 (load an animation ahead of time) and 0x30 (load a sound ahead of time). Also left out: the other commands of 0x11 (rooms
-post 1 and 0x1C to the hero), 0x1D and 0x1E (slot +0x28 of the model), 0x23 (an effect of particles) and 0x3C.
+Step 0x05 walks a character up to another, the hero if none is named (command 0x101, which follows its target; the port walks once, to where
+the target then is, and stops with the two bodies touching).
+
+Step 0x11 posts a command to a character: the one in +0x70 if that is 0x100 or more, with six words of data, else the one in +0x58 with +0x50 its
+datum. Scripts make it through slots +0x9C (a command alone), +0xA0 (command and data) and +0xA4 (command and datum; for the commands that walk
+to a position, those with bit 1 in the table at 0x508340 - 0x104, 0x108, 0x109 and 0x117 - the datum is an entry point). Commands below 0x1F go
+to `QGAnimCtl_Execute`, and have a sequence of their own in the table at 0x556D80:
+
+| command | what it does |
+|---|---|
+| 1, 2, 0x12, 0x16 | play sequence 1, 2, 22 (fall dead), 12 |
+| 3, 4 | stop turning; turn at datum / 10000 radians a ms (room 390 spins the hero's view) |
+| 0x1B | play the sequence in the datum's low word, the block in its high (what step 0x00 posts) |
+| 0x1C | stand |
+
+Step 0x22 fades a character's model out of view (+0x58 set, `QGModel` slot +0x44: from the see-throughness given up to 1) or into it (slot
++0x48: from 1 down to it), over +0x50 ms; scripts make it through slots +0x1A0 and +0x19C, the see-throughness a double in +0x68.
+
+Left out, having nothing to show: 0x09 (+0x70 of the character, the region it walks in, set to -1; or with -2 found again by slot +0xDC), 0x0D (the
+animation's priority, +0x280), 0x3C (the original does nothing either: the step only takes its time), and of the commands of 0x11 the loading
+ahead of an animation (0x18, 0x19) or a sound (0x30), the model's slot +0x28 (0x1D, 0x1E), particles (0x23, which no room posts by a constant)
+and the waits of the walk commands (0x11D and others).
