@@ -50,6 +50,15 @@ The patcher's repository holds only the built program, so none of its byte chang
 | patcher feature | why not here |
 | --- | --- |
 | start as Elsa or Magnum Opus | their figures and how the game treats them are not worked out |
-| auto-disarm the Greek traps, deeds, freeing both Erana and Katrina, marriage rules and jealousy | they belong to the story logic in the rooms, not looked at |
+| auto-disarm the Greek traps, deeds, freeing both Erana and Katrina, marriage rules and jealousy | they belong to the story logic in the rooms, only begun (below) |
 | crash and stuck-animation fixes | faults of the original program; the port logs a fault in room code and carries on |
 | text in other languages, display modes, no-CD, debug information | not game rules: the port reads whatever data it is given |
+
+For whoever takes up the story features (the flags are named in `src/qfg5_flags.h`, the bit array at `QGGame` +0x90):
+
+* Freeing both: room 570 has a case for each, at 0x1000279B (200 to the hero's slot +0x80, then flag 436, Erana saved) and 0x100027C7 (the
+  same unless hero slot +0x90 says otherwise, then flag 437, Katrina saved). No reader of 436 or 437 was found, so setting both is not enough:
+  what the rite does next has to be traced.
+* Marriage: flags 286, 287, 288 (Elsa, Erana, Nawar); room 210 sets 288, rooms 240 and 735 read 286.
+* Traps: flags 521 (the trap goes off) and 522 (given up) are read by rooms 230, 280, 340, 360, 370, 520 and 540; the trap's own text is tree
+  140. Which traps the patcher calls Greek was not found (?).
