@@ -140,3 +140,9 @@ fading. Found with The Whispered World (2009) in `src/vis-5.0.1-2017`; corrected
   blue from the three low bytes, and `alpha` is the opacity; the box of two colours clears the top bytes. `FadeIn` draws with `DrawBox` and the colour 0. Only the sprite drawing calls `DrawBoxPremultiplied`.
 - R (`renderscene` on Not Another Weekend, `RENDER_FADE=3:8000:59 RENDER_SWEEP=30:30`): the brightness of the shown frames goes 130 -> 0 -> 144 in steps (before: one black frame). The game's scripts set the fade
   themselves, hence the frame in `RENDER_FADE`. Dude, Where Is My Beer? (stripped) was not looked at.
+
+## Dude: `fieldID != -1` is the game's scripts (30 Dec 2026)
+
+R (`src/visionnaire`, engine 5.3, on `dwimb.vis`): the failed check comes with `Unknown data-field "Value"` or `"Int"` for object (-1,-1): the scripts write to values and conditions
+that the data does not have. The script `GOG` writes `Conditions["gogLoaded"]` (at the start, and again when New Game replaces the game); `read_ini`, when there is no
+`config.ini`, writes `Values["cfg_res_x"]` and `Values["cfg_res_y"]`. Nothing to change in the engine.

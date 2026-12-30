@@ -214,6 +214,12 @@ E is `build/nrida/rabbit.asm`, R a headless run of this reconstruction (`src/vis
 - **The way a script gives** (`system.waysystemHook`): `LuaExecuteFunction` takes a list of points (asm 1550426-1550457, 1550849) and `SetFreeDestination` (asm 161845-161990) does
   nothing with an empty list; with a list it takes it as the way, its last point as the destination. The reconstruction dropped the list. Fixed here and in `src/visionnaire`
   (`tests/vis/waytest.cpp`).
+- **The labyrinth (`a4_24`), walking across gaps: not reproduced.** Its way system is a thin strip and one outline of 74 points. R: paths of the game's `NavigationSystem` between
+  points inside the outline (531 pairs, and 600 with a tree rebuilt by the script), about 80 walks with the hook and 70 without it (the engine's own path finding), some with
+  destinations outside the outline: none left it. Starting positions were always inside.
+- **`RunningActions.size() == ActionIdToRunningAction.size()` around loading a save: the original's own check, no change.** `LoadActions` (asm 128479-) marks the running actions
+  finished, appends the saved ones and points the table at the new entries; `DeleteFinishedActions` checks the sizes before it removes the finished ones (asm 111082-111090). So the
+  check fails once after every load in which a saved action was also running. `x_assert` only logs. R: 8 running, after the load 16 in the list and 8 in the table, then 8.
 - **`textGame.cpp:118` (`TGText::DetachOwner`): fixed (WORKAROUND in `TManagedObject::SetText`).** After a save is loaded into the scene that is shown, `Load()` gives a text of an
   object to the object of that scene and `ReattachSceneObjectTexts()` then to the object of the scene made for it; the first one stays with the scene control. Only the second is
   told when the text ends, so the first keeps a pointer to a deleted text and fails the check when it is destroyed (at the latest at shutdown). E: `SetText` (asm 280789-280820),
