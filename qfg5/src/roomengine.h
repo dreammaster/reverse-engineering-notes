@@ -105,6 +105,7 @@ struct Foe {
 	int swoops;            ///< in the air: the strikes it has left before it comes down
 	uint32_t breathAtMs;   ///< its next breath, 0 not yet set
 	double sweep;          ///< how far to a side of where it faces the breath it is drawing goes
+	double roomReach;      ///< the reach the room has written over its class's, 0 none (room 530 moves the Hydra's with the hero)
 	int action;            ///< the sequence state it is busy with, 0 standing
 	uint32_t actionUntilMs, nextAttackMs, lastAttackMs;
 	uint32_t nextWatchMs;  ///< when it next looks out for what is flying at it

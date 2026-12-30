@@ -1735,6 +1735,7 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		setAttitude(p48, (int)p50);
 		return kDone;
 	case 0x16:     // fight
+	case 0x22:     // (the same, at the one named)
 		if (Foe *f = foeOf(p48))
 			engage(*f);
 		return kDone;

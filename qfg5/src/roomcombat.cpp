@@ -170,7 +170,7 @@ double Foe::radius() const {
 }
 
 double Foe::reach() const {
-	return combat::classData(npcSeqClass(model)).reach;
+	return roomReach > 0 ? roomReach : combat::classData(npcSeqClass(model)).reach;
 }
 
 const Foe *RoomEngine::foe(size_t index) const {
@@ -1500,6 +1500,9 @@ void RoomEngine::think(Foe &f, const double hero[3], double pos[3], double yaw) 
 	}
 	const combat::MonsterMagic *magic = combat::monsterMagic(f.model);
 	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
+	// The class record its animation controller points to (+0x280, +0x8C in that) is the room's to write on; ours holds only what a room put there
+	const uint32_t record = read32(read32(f.obj + 0x280) + 0x8C);
+	f.roomReach = record ? readDouble(record + 8) : 0;
 	const combat::Random rnd = [this](uint32_t n) {
 		return random(n);
 	};
@@ -1636,7 +1639,7 @@ int RoomEngine::attackReaching(const Foe &f, const double hero[3], const double 
 	const double radii = f.radius() + kHeroRadius;
 	// with only the hero to count, the first sector that holds it is the fullest
 	if (fabs(rel) <= kPi / 2) {
-		if (fabs(rel) >= kPi / 4 || d >= radii + data.reach)
+		if (fabs(rel) >= kPi / 4 || d >= radii + f.reach())
 			return -1;
 		return rel < kPi / 8 ? 0 : 1;
 	}
@@ -1648,7 +1651,7 @@ int RoomEngine::attackReaching(const Foe &f, const double hero[3], const double 
 bool RoomEngine::attackCatches(const Foe &f, const double hero[3], const double pos[3], double yaw) const {
 	const combat::ClassData &data = combat::classData(npcSeqClass(f.model));
 	const double centre = kAttackCentres[f.strikeBlock % 4];
-	const double reach = fabs(centre) > kPi / 2 ? data.back : data.reach;
+	const double reach = fabs(centre) > kPi / 2 ? data.back : f.reach();
 	return along(pos, hero) - f.radius() - kHeroRadius <= reach + kReachSlack &&
 	       fabs(remainder(facing(pos, hero) - yaw - centre, 2 * kPi)) <= kAttackArc;
 }
