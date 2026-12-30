@@ -164,3 +164,12 @@ states with `WLPOLLS=<n>`, long key queues and `WLTICKPOLL=1`); `fightcheck.sh` 
 20000 polls, the USE/ENC/ORDER/VIEW/RADIO commands and character screens, START on the title screen, and the fight scripts (attack,
 evade, mixed, two rounds bit identical; reload, use, weapon, run and skill menus compared at the 2500th poll). In poll-limited runs
 "DIFF (seed ...)" without memdiff/vramdiff means equal: only sp differs because the native side stops inside the keyboard poll.
+
+## Views and the end of the game
+
+`showView` (`12C80`, `showview.cpp`) dispatches through the table at `ds:A4E0`: five entries for views with bit 7 set
+(doctor, general store, skill school, roster, end of the game), then the map actions, picked by table 10h of the location.
+The end of the game (`1B4F0`, `ending.cpp`) marks every character, removes the rangers standing on maps 10h-14h, shows
+`END.CPA` with its animation and the closing texts, and puts the remaining party outside.
+
+A picture and the tile set share the work buffer at `2AE2:`, so tiles are converted only when a new set is loaded.

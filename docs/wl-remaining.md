@@ -1,6 +1,6 @@
 # What is still generated code in the Wasteland 1 engine
 
-Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (524 of 817 functions of
+Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (533 of 817 functions of
 WL.EXE are hand written; see `wl-port-status.md`). The native code still reaches the recompiled original through
 `legacy::call(m, 0x....)` (code offset = IDA address - 0x10000) for the routines below. Everything not listed here is either reached
 only from those routines or is not used at run time of a normal game.
@@ -19,7 +19,6 @@ only from those routines or is not used at run time of a normal game.
 ## Still generated
 
 * `1B170`: the PRINT command (a physical printer through `int 17h`), with its helpers `1B415`-`1B4DC` and `16C6F`.
-* `12C80` (`showView`): runs handlers that may unbalance the stack, so it stays recompiled.
 * `1C590`: the last message before the program ends after game over.
 * The DOS file calls (`11384`-`118C3`): open, seek, read, write and the disk prompts. What is read and written, the
   checksums, the encryption, saving and loading are in `files.cpp`.
@@ -33,9 +32,8 @@ only from those routines or is not used at run time of a normal game.
 
 The three places that did `mov sp, ds:CE10; jmp 16B31` (the title's START, `1A32C`, `1BB45`) no longer reset the stack: the exploration
 is entered by `beginExploration` (mainloop.cpp), and a menu that leaves to the loop throws `RestartExploration` (`leaveRoster`,
-`leaveHeadquarters`) which `beginExploration` catches to start the loop again. No generated code jumps to 16B31 any more. Still
-recompiled because their callers are not ported: `1A5C3`, `1A515` (their stack
-tricks are only the pops of a return address: harmless as long as the recompiled caller runs).
+`leaveHeadquarters`) which `beginExploration` catches to start the loop again. No generated code jumps to 16B31 any more. The return address that `1A5C3` pops is
+reproduced in `showview.cpp`.
 
 ## How the pieces fit
 

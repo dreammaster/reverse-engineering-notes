@@ -1,0 +1,18 @@
+#include "wasteland1/ending.h"
+#include "wasteland1/ports/port.h"
+#include "wasteland1/showview.h"
+
+namespace wl {
+namespace rc {
+
+PORT(showView) { showView(m, r.a.b.l); }                                              // 12C80
+PORT(endingSequence) { r.cf = endingSequence(m); }                                    // 1B4F0
+PORT(loadEndingPicture) { loadEndingPicture(m); }                                     // 1B7FE
+PORT(drawEndingPortrait) { drawEndingPortrait(m); r.b.x = 0; r.d.x = 0; }             // 10F64
+PORT(drawEndingPatch) { drawEndingPatch(m, r.si); r.b.x = 0; r.d.x = 0; }             // 10FA7
+PORT(endingWait) { endingWait(m, r.d.x); r.b.x = 0; r.d.x = 0; }                      // 1B735
+PORT(endingText) { endingText(m, r.a.b.l); }                                          // 1B7B7
+PORT(drawEndingFrame) { drawEndingFrame(m); }                                         // 1B875
+
+} // namespace rc
+} // namespace wl

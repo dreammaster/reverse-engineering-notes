@@ -98,7 +98,7 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	for (uint16_t k : *keyList) { o.keys.push_back(k); n.keys.push_back(k); }
 	o.detectIdle = true;
 	const bool pollMode = std::getenv("WLPOLLS") != nullptr;   // WLPOLLS=<n>: both sides stop at the n-th keyboard poll and the states are compared there
-	if (pollMode) { o.pollLimit = n.pollLimit = std::strtoull(std::getenv("WLPOLLS"), nullptr, 10); o.tickOnPoll = n.tickOnPoll = true; }
+	if (pollMode) { o.pollLimit = n.pollLimit = std::strtoull(std::getenv("WLPOLLS"), nullptr, 10); o.tickOnPoll = n.tickOnPoll = true; o.detectIdle = false; }   // waits that only watch the timer poll hundreds of times
 	if (std::getenv("WLTICKPOLL")) { o.tickOnPoll = true; n.tickOnPoll = true; }   // WLTICKPOLL=1: keyboard polls drive the game timer on both sides (fights wait for ticks)
 	o.nextTick = ~0ull / 2;   // no timer interrupts on the oracle either: the native side has none, and the interrupt handler animates the portrait and stirs the generator
 	// register inputs: the state's own values with a few random small ones
@@ -110,6 +110,7 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	if (axMod) ax = uint16_t(ax % axMod);
 	if (bxMod) bx = uint16_t(bx % bxMod);
 	if (dxMod) dx = uint16_t(dx % dxMod);
+	if (const char *v = std::getenv("WLAX")) ax = uint16_t(std::strtoul(v, nullptr, 16));   // WLAX=<hex>: fixed AX input
 	const uint16_t si = uint16_t(rng(s) & 0xFFF), di = uint16_t(rng(s) & 0xFFF);
 	r.a.x = ax; r.b.x = bx; r.c.x = cx; r.d.x = dx; r.si = si; r.di = di;
 	r.bp = o.cpu.bp; r.sp = o.cpu.sp; r.es = o.cpu.es; r.cs = 0x1000; r.ss = 0x3900; r.ds = 0x1CE2;

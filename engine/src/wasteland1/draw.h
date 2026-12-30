@@ -12,6 +12,7 @@ void setupAnimation(Machine &m, uint8_t picture);     // 10A7A: unpacks the anim
 void animateLocation(Machine &m);                     // 10B11: one step, at most once per timer tick
 void drawTile(Machine &m, uint8_t tile);              // 10156: map tile at ds:4685 (column), ds:4686 (line)
 void drawSprite(Machine &m, uint8_t sprite, uint8_t background);   // 1029B: a sprite over a tile
+void swapTiles(Machine &m, uint8_t a, uint8_t b);      // 10C5A: a map action exchanges two tile images
 void scrollMapLeft(Machine &m);                       // 108A3
 void scrollMapRight(Machine &m);                      // 108FF
 void scrollMapUp(Machine &m);                         // 1095D

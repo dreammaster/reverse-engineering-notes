@@ -1,4 +1,5 @@
 #include "wasteland1/movement.h"
+#include "wasteland1/draw.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
@@ -273,7 +274,6 @@ void loadLocationMap(Machine &m) {   // 18350: makes the map of saved2.field7 th
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	const uint8_t id = D(0x4655);
 	if (id == D(0x46E0)) return;
-	X86Regs x;
 	saveLocation(m);
 	D(0x46E0) = D(0x4655);
 	loadLocation(m);
@@ -291,9 +291,8 @@ void loadLocationMap(Machine &m) {   // 18350: makes the map of saved2.field7 th
 		D(0x4655) = shared;
 		loadTiles(m);
 		D(0x4655) = D(0x46E0);
+		convertTiles(m);   // only a new set: the buffer of the old one may have been reused (the end of the game does)
 	}
-	x.bl = 8;   // 10003 draws the tiles only when bl is not 0; the file routines before it always left it so
-	legacy::call(m, 0x0003, x);   // j_processTitlePic
 }
 
 } // namespace wl

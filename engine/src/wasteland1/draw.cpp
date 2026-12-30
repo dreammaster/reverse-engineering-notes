@@ -1,6 +1,8 @@
 #include "wasteland1/draw.h"
+#include "wasteland1/ending.h"
 #include "wasteland1/legacy.h"
 #include <array>
+#include <utility>
 
 namespace wl {
 namespace {
@@ -87,6 +89,30 @@ TileClip tileClip(Machine &m) {
 }
 
 } // namespace
+
+void swapTiles(Machine &m, uint8_t a, uint8_t b) {
+	const uint32_t base = uint32_t(m.d16(tileSegment)) << 4;
+	auto swap = [&](uint16_t x, uint16_t y, int count) {
+		for (int i = 0; i < count; ++i) std::swap(m.mem[base + uint16_t(x + i)], m.mem[base + uint16_t(y + i)]);
+	};
+	swap(uint16_t(a * 128 + 0x420), uint16_t(b * 128 + 0x420), 128);
+	// the first ten are sprites: the mask goes with the image (exchanged with a spare slot)
+	if (a >= 10 && b >= 10) return;
+	swap(uint16_t(0xDA60 + (a < 10 ? a : b) * 32), 0xDF60, 32);
+}
+
+void drawEndingPortrait(Machine &m) {
+	const uint32_t base = uint32_t(m.d16(tileSegment)) << 4;
+	for (int y = 0; y < 104; ++y) drawPacked(m, base + 0x920 + uint32_t(y * 144), uint16_t(321 + y * 40), 13, 1);
+	m.mem[base + 0xE192] = m.mem[base + 0xE193] = m.mem[base + 0xE194] = 0;
+}
+
+void drawEndingPatch(Machine &m, uint16_t record) {
+	const uint32_t base = uint32_t(m.d16(tileSegment)) << 4;
+	const uint16_t at = uint16_t(321 + (m.mem[base + record] | (m.mem[base + uint16_t(record + 1)] << 8)));
+	m.ega.gcIdx = 4;
+	drawPacked(m, base + uint16_t(record + 2), at, 1, 1);
+}
 
 void convertTiles(Machine &m) {
 	const uint32_t base = uint32_t(m.d16(tileSegment)) << 4;

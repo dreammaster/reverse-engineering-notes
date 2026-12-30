@@ -14,6 +14,7 @@ PORT(setupAnimation) { setupAnimation(m, r.a.b.l); clearPair(r); }              
 PORT(animateLocation) { animateLocation(m); clearPair(r); }                            // 10B11
 PORT(drawTile) { drawTile(m, r.a.b.l); clearPair(r); }                                 // 10156
 PORT(drawSprite) { drawSprite(m, r.a.b.l, r.a.b.h); clearPair(r); }                    // 1029B
+PORT(swapTiles) { swapTiles(m, r.a.b.l, r.c.b.l); clearPair(r); }                       // 10C5A
 PORT(scrollMapLeft) { scrollMapLeft(m); clearPair(r); }                                // 108A3
 PORT(scrollMapRight) { scrollMapRight(m); clearPair(r); }                              // 108FF
 PORT(scrollMapUp) { scrollMapUp(m); clearPair(r); }                                    // 1095D

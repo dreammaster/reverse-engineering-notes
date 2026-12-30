@@ -558,3 +558,12 @@ A26C loadTextPosition
 08FF scrollMapRight junk=ah,al,bp,cl,di,es,pf,si,zf
 095D scrollMapUp junk=ah,al,bp,cl,di,es,pf,si,zf
 09BC scrollMapDown junk=ah,al,bp,cl,di,es,pf,si,zf
+2C80 showView junk=ah,al,bl,ch,cl,di,dl,si
+B4F0 endingSequence scratch=4661-4662,BA08-BA0B
+B7FE loadEndingPicture junk=al,bl,bp,ch,cl,di,dl,es,pf,si,zf
+0F64 drawEndingPortrait junk=al,ch,cl,di,es,pf,si,zf
+0FA7 drawEndingPatch junk=al,cl,di,pf,zf
+B735 endingWait
+B7B7 endingText junk=al,bl,bp,ch,cl,di,dl,es,pf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
+B875 drawEndingFrame junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
+0C5A swapTiles junk=ah,cl,pf,si,zf
