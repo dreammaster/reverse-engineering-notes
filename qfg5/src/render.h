@@ -8,6 +8,7 @@
 #ifndef QFG5_RENDER_H
 #define QFG5_RENDER_H
 
+#include "particles.h"
 #include "gfx.h"
 #include "water.h"
 #include "model.h"
@@ -48,8 +49,8 @@ public:
 	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0, int onlyPart = -1, double tumble = 0, bool standing = true,
 	                 double opacity = 1.0, uint64_t hidden = 0);
 
-	/* Effects particle (Game::particles): type 0 = one pixel, type 2 = a flat round blob of radius `size` feet; both depth-tested against the scene, colour 0..1. */
-	void drawParticle(const double pos[3], int type, const double rgb[3], double size);
+	/// One particle, as Particles_Draw does it: a dot, opaque, or a line or a glow added to the picture; nothing within 5 ft of the eye.
+	void drawParticle(const Particle &p);
 
 	int width() const {
 		return _w;
@@ -96,6 +97,8 @@ private:
 	bool _waterStale, _waterDirty;      ///< _bg changed; the water has to be redone
 	int _near[256];                     ///< how much the water moves at each ZZZ depth, out of 256
 	void drawRipples();
+	/// Add `colour` * `weight` to a pixel that is nearer than what is there.
+	void glow(int x, int y, float ow, const double colour[3], double weight);
 	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
 	int _pass = 0;                  ///< drawing a model that shows through: 1 its depth, 2 its colour
 	float _opacity = 1;

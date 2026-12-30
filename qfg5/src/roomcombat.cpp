@@ -93,27 +93,29 @@ const double *boltColour(int spell) {
 /* The spells made of particles. QGSpell_Execute makes an effect for each, which pours particles from its caster for as long as the spell lasts
  * (Particles slots +0x24 to +0x44); Particles_Update burns whoever one of them is near and still coming closer. */
 enum StreamAim {
-	kAlongFacing,       ///< the way its caster faces at the time
-	kAtTarget,          ///< at where its target stood when it began
-	kFromAfar           ///< the dragon the spell calls up: from short of the target, towards it
+	kCone,              ///< from just ahead of its caster, at where its target stood when it began, turning with it
+	kFromModel,         ///< from one point of its caster's model towards another
+	kFromAfar           ///< the same from the dragon the spell calls up, short of the target
 };
 struct StreamKind {
 	int spell;
 	uint32_t delayMs, forMs;     ///< before it begins; how long it lasts, 0 as long as the spell
-	double cone, scatter;        ///< spread: across a disk round its way, or of each part of its speed
 	StreamAim aim;
+	int part;                    ///< of the model, and the two points in that part's own units
+	double from[3], to[3];
+	double up;                   ///< a cone: how high it starts
 };
 const StreamKind kStreams[] = {
-	{combat::kFrostBite, 600, 0, 0.001, 0, kAtTarget},
-	{combat::kDragonFire, 176, 3000, 0, 0.00003, kFromAfar},
-	{0x18D44, 0, 0, 0, 0.00004, kAlongFacing},
-	{0x18D45, 0, 0, 0, 0.00004, kAlongFacing},
-	{0x18D46, 0, 0, 0, 0.00004, kAlongFacing},
-	{0x18D47, 0, 0, 0, 0.00003, kAlongFacing},
-	{0x18D48, 176, 3000, 0, 0.00003, kFromAfar},
-	{0x18D4C, 0, 0, 0, 0.00003, kAlongFacing},
-	{0x18D4D, 0, 0, 0, 0.00003, kAlongFacing},
-	{0x18D4E, 0, 0, 0.001, 0, kAtTarget}
+	{combat::kFrostBite, 600, 0, kCone, 0, {0, 0, 0}, {0, 0, 0}, 6.0},
+	{combat::kDragonFire, 426, 3000, kFromAfar, 0, {0, 0.5, -0.4}, {0, -0.5, -0.85}, 0},
+	{0x18D44, 0, 0, kFromModel, 20, {1.0, -0.7, 0.35}, {0, -0.9, 0.35}, 0},
+	{0x18D45, 0, 0, kFromModel, 7, {1.0, -0.7, 0.35}, {0, -0.9, 0.35}, 0},
+	{0x18D46, 0, 0, kFromModel, 33, {1.0, -0.7, 0.35}, {0, -0.9, 0.35}, 0},
+	{0x18D47, 0, 0, kFromModel, 10, {0, 0.5, -0.4}, {0, -0.5, -0.9}, 0},
+	{0x18D48, 426, 3000, kFromAfar, 0, {0, 0.5, -0.4}, {0, -0.5, -0.85}, 0},
+	{0x18D4C, 0, 0, kFromModel, 3, {0, 0, -30.0}, {0, -1.0, -30.0}, 0},
+	{0x18D4D, 0, 0, kFromModel, 10, {0, 0.5, -0.4}, {0, -0.5, -0.7}, 0},
+	{0x18D4E, 0, 0, kCone, 0, {0, 0, 0}, {0, 0, 0}, 5.0}
 };
 const StreamKind *streamKind(int spell) {
 	for (const StreamKind &k : kStreams)
@@ -121,11 +123,14 @@ const StreamKind *streamKind(int spell) {
 			return &k;
 	return 0;
 }
-const double kEmberSpeed = 0.03, kEmberReach = 10.0, kEmberClosing = -0.05, kSummonedBack = 20.0, kEmberHeight = 5.0;
-const uint32_t kEmberLifeMs = 1000, kEmberLifeSpread = 0x1FF;
-const uint32_t kStreamStepMs = 33;     // ASSUMPTION: the original sends one burning particle a frame; the port takes 30 frames a second
-/* The dragon Dragon Fire calls up (QGDragonFire_Tick): model 694, a frame every 8 ms, held at frame 50 while it breathes. */
-const uint32_t kSummonedModel = 694, kSummonedFrameMs = 8, kSummonedBreathing = 50;
+// a burning particle's reach (Particles_Update): this far from the middle of a body, that high, while the distance is still closing
+const double kBurnReach = 10.0, kBurnCentre = 5.0, kBurnClosing = -0.05;
+const double kConeAhead = 0.4, kAimAt = 4.5, kAimAtHero = 4.0;
+const uint32_t kStreamStepMs = 33;     // ASSUMPTION: the original emits once a frame; the port takes 30 frames a second
+/* The dragon Dragon Fire calls up (QGDragonFire_Tick): model 694, 20 ft short of the target and 8 up. It appears over 250 ms, half see-through,
+ * draws its head back a frame every 8 ms, breathes while it goes on to frame 50, and fades again. */
+const uint32_t kSummonedModel = 694, kSummonedFrameMs = 8, kSummonedBreathing = 50, kSummonedFadeMs = 250;
+const double kSummonedBack = 20.0, kSummonedUp = 8.0, kSummonedScale = 0.03, kSummonedFade = 0.002;
 
 double along(const double a[3], const double b[3]) {
 	return hypot(b[0] - a[0], b[1] - a[1]);
@@ -979,29 +984,144 @@ void RoomEngine::startStream(int spell, const combat::SpellStrength &s, uint32_t
 	double pos[3], goal[3], yaw = 0, unused;
 	if (!_world->actorPlace(by ? by->actor : _heroActor, pos, &yaw))
 		return;
-	SpellStream b;
+	SpellStream b = SpellStream();
 	b.caster = caster;
-	b.spell = spell;
+	b.spell = b.burnsAs = spell;
 	b.value = s.value;
+	b.id = ++_castings;
 	b.stepMs = _clock;
 	b.fromMs = _clock + kind.delayMs;
 	b.endMs = b.fromMs + (kind.forMs ? kind.forMs : s.durationMs);
 	heroPosition(goal);
-	if (at)
-		_world->actorPlace(at->actor, goal, &unused);
+	goal[2] += kAimAtHero;
+	if (at && _world->actorPlace(at->actor, goal, &unused))
+		goal[2] += kAimAt;
 	else if (!by) {          // the hero with nobody to aim at casts straight ahead
 		goal[0] = pos[0] + cos(yaw) * kSummonedBack;
 		goal[1] = pos[1] + sin(yaw) * kSummonedBack;
+		goal[2] = pos[2] + (kind.aim == kCone ? kind.up : kAimAt);
 	}
+
+	// a cone keeps its direction as its caster sees it, and so turns with it
+	const double start[3] = {pos[0] + cos(yaw) *kConeAhead, pos[1] + sin(yaw) *kConeAhead, pos[2] + kind.up};
+	const double d[3] = {goal[0] - start[0], goal[1] - start[1], goal[2] - start[2]};
+	const double length = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+	b.aim[0] = length > 0 ? (d[0] * cos(yaw) + d[1] * sin(yaw)) / length : 1;
+	b.aim[1] = length > 0 ? (d[1] * cos(yaw) - d[0] * sin(yaw)) / length : 0;
+	b.aim[2] = length > 0 ? d[2] / length : 0;
+
+	// the dragon hangs short of the target, on the caster's side of it
 	const double gap = hypot(goal[0] - pos[0], goal[1] - pos[1]);
 	b.way[0] = gap > 0 ? (goal[0] - pos[0]) / gap : cos(yaw);
 	b.way[1] = gap > 0 ? (goal[1] - pos[1]) / gap : sin(yaw);
-	// (never behind its caster, or it would burn whoever cast it)
-	const double back = std::min(gap, kSummonedBack);
 	for (int a = 0; a < 2; a++)
-		b.from[a] = goal[a] - b.way[a] * back;
+		b.from[a] = goal[a] - b.way[a] * kSummonedBack;
+	b.from[2] = goal[2] + kSummonedUp;
 	b.turn = by ? by->sweep : 0;
 	_streams.push_back(b);
+	_world->burnHook = [this](const Particle & p, uint32_t dt) {
+		burnNear(p, dt);
+	};
+}
+
+bool RoomEngine::summonedDragon(const SpellStream &b, uint32_t at, GameFlyer &d) const {
+	if (at >= b.endMs + kSummonedFadeMs)
+		return false;
+	d = GameFlyer();
+	d.objId = kSummonedModel;
+	for (int a = 0; a < 3; a++)
+		d.pos[a] = b.from[a];
+	d.yaw = atan2(b.way[1], b.way[0]);
+	d.unitsPerFoot = 1 / kSummonedScale;
+	d.atOrigin = true;
+	const uint32_t since = at - (b.fromMs - streamKind(b.spell)->delayMs);
+	if (at >= b.endMs) {
+		d.frame = kSummonedBreathing + (at - b.endMs) / kSummonedFrameMs;
+		d.clear = 0.5 + kSummonedFade * (at - b.endMs);
+	} else if (since < kSummonedFadeMs) {
+		d.clear = 1.0 - kSummonedFade * since;
+	} else {
+		d.frame = std::min((since - kSummonedFadeMs) / kSummonedFrameMs, kSummonedBreathing);
+		d.clear = 0.5;
+	}
+	return true;
+}
+
+void RoomEngine::pourStream(SpellStream &b, const double pos[3], double yaw) {
+	const StreamKind &kind = *streamKind(b.spell);
+	particles::Pool &pool = _world->particlePool();
+	const size_t first = pool.size();
+	double from[3], to[3], dir[3];
+	if (kind.aim == kCone) {
+		from[0] = pos[0] + cos(yaw) * kConeAhead;
+		from[1] = pos[1] + sin(yaw) * kConeAhead;
+		from[2] = pos[2] + kind.up;
+		dir[0] = b.aim[0] * cos(yaw) - b.aim[1] * sin(yaw);
+		dir[1] = b.aim[0] * sin(yaw) + b.aim[1] * cos(yaw);
+		dir[2] = b.aim[2];
+		particles::cone(pool, _world->particleRandom(), b.spell, from, dir, b.value, kStreamStepMs >> 2);
+	} else {
+		bool placed = false;
+		GameFlyer dragon;
+		if (kind.aim == kFromAfar)
+			placed = summonedDragon(b, b.stepMs, dragon) && _world->flyerPoint && _world->flyerPoint(dragon, kind.part, kind.from, from) &&
+			         _world->flyerPoint(dragon, kind.part, kind.to, to);
+		else {
+			const Foe *f = foeOf(b.caster);
+			const int actor = f ? f->actor : _heroActor;
+			placed = _world->actorPoint && _world->actorPoint(actor, kind.part, kind.from, from) && _world->actorPoint(actor, kind.part, kind.to, to);
+		}
+		if (!placed) {       // with no models to go by (the headless checks): from in front of whoever it is, level
+			const double way = kind.aim == kFromAfar ? atan2(b.way[1], b.way[0]) : yaw;
+			for (int a = 0; a < 3; a++)
+				from[a] = kind.aim == kFromAfar ? b.from[a] : pos[a];
+			if (kind.aim != kFromAfar)
+				from[2] += kBurnCentre;
+			to[0] = from[0] + cos(way);
+			to[1] = from[1] + sin(way);
+			to[2] = from[2] - (kind.aim == kFromAfar ? 0.3 : 0.0);
+		}
+		for (int a = 0; a < 3; a++)
+			dir[a] = to[a] - from[a];
+		if (kind.aim == kFromModel && b.turn != 0) {   // a breath swept to one side
+			const double x = from[0] - pos[0], y = from[1] - pos[1], c = cos(b.turn), s = sin(b.turn), dx = dir[0];
+			from[0] = pos[0] + x * c - y * s;
+			from[1] = pos[1] + x * s + y * c;
+			dir[0] = dx * c - dir[1] * s;
+			dir[1] = dx * s + dir[1] * c;
+		}
+		particles::spray(pool, _world->particleRandom(), b.spell, from, dir, b.value, kStreamStepMs >> 1);
+	}
+	for (size_t i = first; i < pool.size(); i++)
+		pool[i].owner = b.id;
+}
+
+void RoomEngine::burnNear(const Particle &p, uint32_t dt) {
+	SpellStream *b = 0;
+	for (SpellStream &s : _streams)
+		if (s.id == p.owner)
+			b = &s;
+	if (!b || heroDead())
+		return;
+	b->burnsAs = p.spell;
+	const auto reaches = [&p](const double at[3]) {
+		const double d[3] = {p.pos[0] - at[0], p.pos[1] - at[1], p.pos[2] - at[2] - kBurnCentre};
+		return d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= kBurnReach * kBurnReach &&
+		       d[0] * p.vel[0] + d[1] * p.vel[1] + d[2] * p.vel[2] < kBurnClosing;
+	};
+	double at[3], unused;
+	heroPosition(at);
+	if (reaches(at)) {
+		_heroBurn += p.damage * dt;
+		_heroBurnBy = p.owner;
+	}
+	for (Foe &o : _foes) {
+		if (o.obj == b->caster || o.dead || !_world->actors()[o.actor - 1].present || (o.monster.side && !o.fighting) ||
+		        !_world->actorPlace(o.actor, at, &unused) || !reaches(at))
+			continue;
+		o.burn += p.damage * dt;
+		o.burnBy = p.owner;
+	}
 }
 
 /* What has burnt a creature is taken off as a blow, which its room may change and its own kind of magic does not do at all. */
@@ -1009,11 +1129,11 @@ void RoomEngine::burnFoe(uint32_t obj, SpellStream &stream) {
 	Foe *f = foeOf(obj);
 	if (!f || f->dead)
 		return;
-	const combat::Blow blow = combat::spellBlow(stream.spell, (int)(f->burn >> 16));
+	const combat::Blow blow = combat::spellBlow(stream.burnsAs, (int)(f->burn >> 16));
 	f->burn &= 0xFFFF;
 	const combat::MonsterMagic *magic = combat::monsterMagic(f->model);
 	for (int i = 0; magic && i < magic->count; i++)
-		if (magic->spells[i].spell == stream.spell && blow.kind == combat::kElemental)
+		if (magic->spells[i].spell == stream.burnsAs && blow.kind == combat::kElemental)
 			return;
 	const Foe *by = foeOf(stream.caster);
 	if (!by || by->monster.side)
@@ -1030,83 +1150,37 @@ void RoomEngine::updateStreams() {
 	for (size_t i = 0; i < _streams.size();) {
 		SpellStream &b = _streams[i];
 		const StreamKind &kind = *streamKind(b.spell);
-		double hero[3], pos[3] = {0, 0, 0}, yaw = 0;
-		heroPosition(hero);
+		double pos[3] = {0, 0, 0}, yaw = 0;
 		Foe *f = foeOf(b.caster);
 		const bool cast = b.caster ? f && !f->dead && _world->actorPlace(f->actor, pos, &yaw) : _world->actorPlace(_heroActor, pos, &yaw);
-		const double radius = f ? f->radius() : kHeroRadius;
-		for (; b.stepMs <= _clock && !heroDead(); b.stepMs += kStreamStepMs) {
-			std::vector<uint32_t> burning;
-			for (size_t k = 0; k < b.embers.size();) {
-				SpellStream::Ember &e = b.embers[k];
-				for (int a = 0; a < 2; a++)
-					e.pos[a] += e.vel[a] * kStreamStepMs;
-				const auto reaches = [&e](const double at[3]) {
-					const double dx = e.pos[0] - at[0], dy = e.pos[1] - at[1];
-					return hypot(dx, dy) < kEmberReach && dx * e.vel[0] + dy * e.vel[1] < kEmberClosing;
-				};
-				if (reaches(hero))
-					_heroBurn += b.value * kStreamStepMs;
-				for (Foe &o : _foes) {
-					double at[3], unused;
-					if (o.obj == b.caster || o.dead || !_world->actors()[o.actor - 1].present || (o.monster.side && !o.fighting) ||
-					        !_world->actorPlace(o.actor, at, &unused) || !reaches(at))
-						continue;
-					o.burn += b.value * kStreamStepMs;
-					if (o.burn >= 0x10000 && std::find(burning.begin(), burning.end(), o.obj) == burning.end())
-						burning.push_back(o.obj);
-				}
-				if (b.stepMs >= e.dieMs)
-					b.embers.erase(b.embers.begin() + k);
-				else {
-					const double at[3] = {e.pos[0], e.pos[1], pos[2] + std::max(kEmberHeight, radius / 2)};
-					const double vel[3] = {e.vel[0], e.vel[1], 0};
-					_world->spawnTrail(at, vel, 2, boltColour(b.spell));
-					k++;
-				}
-			}
-			if (cast && b.stepMs >= b.fromMs && b.stepMs < b.endMs) {
-				SpellStream::Ember e;
-				double way[2] = {b.way[0], b.way[1]};
-				if (kind.aim == kAlongFacing) {
-					way[0] = cos(yaw + b.turn);
-					way[1] = sin(yaw + b.turn);
-				}
-				// a cone: somewhere in a disk about its way, of which only the width shows on the ground
-				const double across = random(256) * kind.cone * cos(random(256) * (kPi / 128));
-				const double speed[2] = {way[0] - way[1] *across, way[1] + way[0] *across};
-				for (int a = 0; a < 2; a++) {
-					e.pos[a] = kind.aim == kFromAfar ? b.from[a] : pos[a] + way[a] * radius;
-					e.vel[a] = speed[a] * kEmberSpeed + ((int)random(256) - 128) * kind.scatter;
-				}
-				e.dieMs = b.stepMs + kEmberLifeMs + random(kEmberLifeSpread);
-				b.embers.push_back(e);
-			}
-			for (uint32_t obj : burning)
-				burnFoe(obj, b);
-			if (_heroBurn >= 0x10000) {
-				const int damage = wardOff(combat::spellBlow(b.spell, (int)(_heroBurn >> 16)));
-				_heroBurn &= 0xFFFF;
-				if (damage > 0) {
-					showHero();
-					heroHurtBy(damage, b.burnt.count(0) ? 0 : combat::spellBlow(b.spell, damage).kind);
-					b.burnt[0] += damage;
-				}
+		for (; b.stepMs <= _clock && !heroDead(); b.stepMs += kStreamStepMs)
+			if (cast && b.stepMs >= b.fromMs && b.stepMs < b.endMs)
+				pourStream(b, pos, yaw);
+		std::vector<uint32_t> burning;
+		for (const Foe &o : _foes)
+			if (o.burnBy == b.id && o.burn >= 0x10000 && !o.dead)
+				burning.push_back(o.obj);
+		for (uint32_t obj : burning)
+			burnFoe(obj, b);
+		if (_heroBurnBy == b.id && _heroBurn >= 0x10000 && !heroDead()) {
+			const int damage = wardOff(combat::spellBlow(b.burnsAs, (int)(_heroBurn >> 16)));
+			_heroBurn &= 0xFFFF;
+			if (damage > 0) {
+				showHero();
+				heroHurtBy(damage, b.burnt.count(0) ? 0 : combat::spellBlow(b.burnsAs, damage).kind);
+				b.burnt[0] += damage;
 			}
 		}
 		bool leaving = false;
-		if (kind.aim == kFromAfar && cast && !heroDead()) {   // the dragon rises, breathes and sinks again
-			const uint32_t frames = _world->animFrames ? _world->animFrames(kSummonedModel * 100) : 0;
-			const uint32_t last = frames > kSummonedBreathing ? kSummonedBreathing + (_clock - std::min(_clock, b.endMs)) / kSummonedFrameMs : 0;
-			leaving = _clock >= b.endMs && last < frames;
-			if (_clock < b.endMs || leaving) {
-				const uint32_t since = _clock - (b.fromMs - kind.delayMs);
-				GameFlyer d = {kSummonedModel, {b.from[0], b.from[1], pos[2]}, atan2(b.way[1], b.way[0]), 0, 0, 12.0};
-				d.frame = _clock < b.endMs ? std::min(since / kSummonedFrameMs, kSummonedBreathing) : last;
-				_world->flyers.push_back(d);
-			}
+		GameFlyer dragon;
+		if (kind.aim == kFromAfar && cast && !heroDead() && summonedDragon(b, _clock, dragon)) {
+			_world->flyers.push_back(dragon);
+			leaving = true;
 		}
-		if (heroDead() || (b.embers.empty() && !leaving && (!cast || _clock >= b.endMs))) {
+		bool spent = true;          // none of its particles is still in the air
+		for (const Particle &p : _world->particles())
+			spent = spent && p.owner != b.id;
+		if (heroDead() || (spent && !leaving && (!cast || _clock >= b.endMs))) {
 			for (const auto &hurt : b.burnt) {
 				const Foe *o = foeOf(hurt.first);
 				if (!hurt.first && f)

@@ -1360,6 +1360,17 @@ struct Viewer {
 			const MdlModel *m = actors->model(id);
 			return m ? (int)m->parts.size() : 0;
 		};
+		attachFlyerPoints(*game, *actors);
+		game->actorPoint = [this](int actor, int part, const double offset[3], double out[3]) {
+			for (const Person &p : people) {
+				uint32_t frame = 0;
+				const AnmAnim *a = p.actor == actor && p.model ? poseOf(p, frame) : 0;
+				double pos[3], yaw;
+				if (a && game->actorPlace(actor, pos, &yaw))
+					return modelPoint(*p.model, *a, frame, pos, yaw, p.unitsPerFoot, p.objId != 100, part, offset, out);
+			}
+			return false;
+		};
 		if (voices)
 			attachVoices(*game, *voices);
 		captionEnd = 0;

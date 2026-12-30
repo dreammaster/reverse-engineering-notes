@@ -225,29 +225,56 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 		}
 }
 
-void Renderer::drawParticle(const double pos[3], int type, const double rgb[3], double size) {
-	double sx, sy, depth;
-	if (!_cam.project(pos, sx, sy, depth))
+void Renderer::glow(int x, int y, float ow, const double colour[3], double weight) {
+	if (x < 0 || y < 0 || x >= _w || y >= _h || ow <= _invDepth[(size_t)y * _w + x])
 		return;
-	float ow = (float)(1.0 / depth);
-	uint8_t col[3];
+	uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
 	for (int k = 0; k < 3; k++)
-		col[k] = (uint8_t)(fmax(0.0, fmin(1.0, rgb[k])) * 255.0);
-	double rad = type == 2 ? size * _cam.focalX() / depth : 0.0;
-	int x0 = (int)floor(sx - rad), x1 = (int)floor(sx + rad), y0 = (int)floor(sy - rad), y1 = (int)floor(sy + rad);
-	for (int y = y0; y <= y1; y++)
-		for (int x = x0; x <= x1; x++) {
-			if (x < 0 || y < 0 || x >= _w || y >= _h)
-				continue;
-			double dx = x + 0.5 - sx, dy = y + 0.5 - sy;
-			if (type == 2 && dx * dx + dy * dy > rad * rad + 0.25)
-				continue;
-			float &zb = _invDepth[(size_t)y * _w + x];
-			if (ow <= zb)
-				continue;
-			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
-			memcpy(o, col, 3);
+		o[k] = (uint8_t)fmin(255.0, o[k] + colour[k] * 255.0 * weight);
+}
+
+void Renderer::drawParticle(const Particle &p) {
+	const double kNearest = 5.0;
+	double sx, sy, depth;
+	if (!_cam.project(p.pos, sx, sy, depth) || depth < kNearest)
+		return;
+	const float ow = (float)(1.0 / depth);
+	if (p.shape == Particle::kDot) {
+		const int x = (int)sx, y = (int)sy;
+		if (x < 0 || y < 0 || x >= _w || y >= _h || ow <= _invDepth[(size_t)y * _w + x])
+			return;
+		uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
+		for (int k = 0; k < 3; k++)
+			o[k] = (uint8_t)(fmax(0.0, fmin(1.0, p.colour[k])) * 255.0);
+	} else if (p.shape == Particle::kGlow) {
+		// brightest where the eye's ray goes through its middle, gone a radius from there
+		const double r = p.size * _cam.focalX() / depth;
+		if (r <= 0)
+			return;
+		for (int y = (int)floor(sy - r); y <= (int)ceil(sy + r); y++)
+			for (int x = (int)floor(sx - r); x <= (int)ceil(sx + r); x++) {
+				const double dx = x + 0.5 - sx, dy = y + 0.5 - sy, far = (dx * dx + dy * dy) / (r * r);
+				if (far < 1)
+					glow(x, y, ow, p.colour, 1 - far);
+			}
+	} else {
+		double lx, ly, before;
+		if (!p.moved || !_cam.project(p.last, lx, ly, before) || before < kNearest)
+			return;
+		// a pixel wide at full strength and a quarter more, fading out a pixel to either side
+		const bool across = fabs(sx - lx) >= fabs(sy - ly);
+		const double from = across ? lx : ly, to = across ? sx : sy, side = across ? ly : lx, sideTo = across ? sy : sx;
+		const double run = to - from, slope = run != 0 ? (sideTo - side) / run : 0, steep = sqrt(1 + slope * slope);
+		const int first = (int)floor(std::min(from, to)), last = (int)floor(std::max(from, to));
+		for (int u = std::max(first, -2); u <= std::min(last, std::max(_w, _h)); u++) {
+			const double mid = side + slope * (u + 0.5 - from);
+			for (int v = (int)floor(mid) - 2; v <= (int)floor(mid) + 3; v++) {
+				const double weight = 1.25 - fabs(v + 0.5 - mid) / steep;
+				if (weight > 0)
+					glow(across ? u : v, across ? v : u, ow, p.colour, weight);
+			}
 		}
+	}
 }
 
 size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble, bool standing,

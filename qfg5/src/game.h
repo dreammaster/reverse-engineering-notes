@@ -9,6 +9,7 @@
 #ifndef QFG5_GAME_H
 #define QFG5_GAME_H
 
+#include "particles.h"
 #include "nav.h"
 #include "npcseq.h"
 #include "qgm.h"
@@ -116,20 +117,8 @@ struct GameFlyer {
 	double yaw, tumble;   /* heading and how far it has turned over (radians) */
 	uint32_t frame;       /* of animation objId * 100; past the end, the last */
 	double unitsPerFoot;
-};
-
-/* One particle of the 2-D/3-D effects system (g_sys_5687A0, 0x400 slots of 0x108 bytes, built by sub_49FCF0): type 0 = a single z-tested pixel, type 2 = a round blob of radius `size` feet.
-   Per frame: vel += acc * dt; pos += vel * dt (sub_49FED0). */
-struct GameParticle {
-	double pos[3], vel[3], acc[3];
-	double color[3];      /* 0..1 */
-	double size;
-	int32_t lifeMs;
-	uint8_t type;
-	GameParticle() : size(1.0), lifeMs(0), type(0) {
-		for (int i = 0; i < 3; i++)
-			pos[i] = vel[i] = acc[i] = color[i] = 0;
-	}
+	double clear;         /* how far it shows through, 0 solid */
+	bool atOrigin;        /* placed by its model's origin, not by its lowest point */
 };
 
 /* Event types of a click message (+0x14, sub_4585F0). The special item cases (giving, fighting, key items: 10, 12, 15, 16) are not modelled. */
@@ -241,12 +230,25 @@ public:
 	const std::vector<GameFragment> &fragments() const {
 		return _fragments;
 	}
-	/* Particle effects (QGSys slots +0 / +4 'blood burst' and +0x4C / +0x50 'trail'): a pool of 1024. `rgb` = 0 uses the default red (0.8, 0, 0). */
+	/* The particles (particles.h): the bursts of blood and spell flashes, what trails behind flying things, and the spells that pour them. */
 	void spawnBurst(const double pos[3], const double *rgb, int count);                      /* effect 0xC8 uses count 200 */
 	void spawnTrail(const double pos[3], const double vel[3], uint32_t ms, const double *rgb);   /* ms = half the frame time, as the caller passes it */
-	const std::vector<GameParticle> &particles() const {
+	const particles::Pool &particles() const {
 		return _particles;
 	}
+	particles::Pool &particlePool() {
+		return _particles;
+	}
+	particles::Random particleRandom() {
+		return [this](uint32_t n) {
+			return rnd(n + 1);
+		};
+	}
+	/// Shown each burning particle every frame.
+	std::function<void(const Particle &, uint32_t dt)> burnHook;
+	/// Where a point of part `part` of a model is now, `offset` being in the model's own units (QGModel +0x1C): of a character, of a flyer.
+	std::function<bool(int actor, int part, const double offset[3], double out[3])> actorPoint;
+	std::function<bool(const GameFlyer &flyer, int part, const double offset[3], double out[3])> flyerPoint;
 	std::function<int(uint32_t objId)> partCount;
 	std::function<void(uint32_t id, const double pos[3])> effectHook, soundHook;
 
@@ -340,9 +342,7 @@ private:
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
 	std::vector<GameFragment> _fragments;
-	std::vector<GameParticle> _particles;
-	bool addParticle(const GameParticle &p);
-	void stepParticles(uint32_t dt);
+	particles::Pool _particles;
 	void stepIdle();
 	void stepWalk(uint32_t dt);
 	void stepSeq(uint32_t dt);

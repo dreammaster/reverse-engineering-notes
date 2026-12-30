@@ -100236,7 +100236,7 @@ arg_8           = dword ptr  0Ch
                 push    0               ; int
                 push    0
                 push    0               ; double
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     ecx, [esp+18h+arg_8]
                 xor     eax, eax
                 mov     [esi+88h], ecx
@@ -100551,7 +100551,7 @@ arg_4           = dword ptr  8
                 push    0               ; int
                 push    0
                 push    0               ; double
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     dword ptr [esi+30h], 0
                 mov     dword ptr [esi+34h], 3FF00000h
                 jmp     short loc_4408ED
@@ -100568,7 +100568,7 @@ loc_4408C9:                             ; CODE XREF: sub_440840+53↑j
                 push    0               ; int
                 push    0
                 push    0               ; double
-                call    sub_4CF8D0
+                call    QGRamp_Start
 
 loc_4408ED:                             ; CODE XREF: sub_440840+87↑j
                 mov     ecx, [esp+18h+var_C]
@@ -104434,7 +104434,7 @@ loc_4433A2:                             ; CODE XREF: sub_443110+28A↑j
                 push    0               ; double
                 mov     dword ptr [ecx+4], 0
                 mov     dword ptr [ecx+8], offset sub_443570
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     [esi+30h], ebp
                 mov     [esi+34h], ebx
                 jmp     short loc_443427
@@ -104460,7 +104460,7 @@ loc_4433F6:                             ; CODE XREF: sub_443110+2D8↑j
                 push    edi
                 push    edi             ; double
                 lea     ecx, [esi+20h]
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     [esi+30h], edi
                 mov     dword ptr [esi+34h], 3FE00000h
 
@@ -108436,7 +108436,7 @@ arg_0           = dword ptr  4
                 push    eax
                 push    ecx             ; double
                 mov     ecx, edi
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     edx, [esp+2Ch+var_1C]
                 mov     eax, [esp+2Ch+var_1C+4]
                 mov     [esi+30h], edx
@@ -110344,7 +110344,7 @@ loc_446D64:                             ; CODE XREF: QGDragonFire_ctor+80↑j
                 mov     [esi+94h], edi
                 mov     dword ptr [esi+9Ch], 0BFE00000h
                 mov     dword ptr [esi+0A4h], 0BFEB3333h
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     [esi+30h], edi
                 mov     dword ptr [esi+34h], 3FF00000h
                 mov     eax, [esi+6Ch]
@@ -110809,7 +110809,7 @@ loc_447224:                             ; CODE XREF: QGDragonFire2_ctor+80↑j
                 mov     [esi+94h], ebp
                 mov     dword ptr [esi+9Ch], 0BFE00000h
                 mov     dword ptr [esi+0A4h], 0BFEB3333h
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     [esi+30h], ebp
                 mov     dword ptr [esi+34h], 3FF00000h
                 mov     eax, [esi+6Ch]
@@ -111430,7 +111430,7 @@ arg_0           = dword ptr  4
                 mov     dword ptr [edi], offset off_509C88
                 mov     [esi+14h], ebp
                 mov     [esi+58h], ebx
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     [esi+30h], ebx
                 mov     dword ptr [esi+34h], 3FF00000h
                 mov     ecx, [ebp+270h]
@@ -111824,7 +111824,7 @@ arg_8           = dword ptr  0Ch
                 mov     ecx, edi
                 mov     byte ptr [esp+34h+var_4], 3
                 mov     [esi+8Ch], edx
-                call    sub_4CF8D0
+                call    QGRamp_Start
                 mov     ecx, [esp+18h+var_C]
                 mov     dword ptr [esi+30h], 0
                 mov     dword ptr [esi+34h], 0BFD00000h
@@ -204802,8 +204802,9 @@ sub_482670      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x1C (out, part, offset): where a point of a part is now; the model scale is the double at +0x170
 
-sub_482690      proc near               ; DATA XREF: .rdata:0050DAFC↓o
+QGModel_PartPoint proc near             ; DATA XREF: .rdata:0050DAFC↓o
                                         ; .rdata:0050DB54↓o
 
 var_148         = dword ptr -148h
@@ -204923,7 +204924,7 @@ arg_8           = dword ptr  0Ch
                 add     esp, 148h
                 retn    0Ch
 ; } // starts at 482690
-sub_482690      endp
+QGModel_PartPoint endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -326828,9 +326829,10 @@ sub_4CF8C0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (low, high, step a ms, flags: 8 downwards) a value that moves over time
 
-; int __stdcall sub_4CF8D0(double, int, int, int, int, int)
-sub_4CF8D0      proc near               ; CODE XREF: sub_4404C0+CF↑p
+; int __stdcall QGRamp_Start(double, int, int, int, int, int)
+QGRamp_Start    proc near               ; CODE XREF: sub_4404C0+CF↑p
                                         ; sub_440840+74↑p ...
 
 arg_0           = qword ptr  4
@@ -326854,13 +326856,14 @@ arg_18          = dword ptr  1Ch
                 mov     [ecx+2Ch], edx
                 mov     [ecx+30h], eax
                 retn    1Ch
-sub_4CF8D0      endp
+QGRamp_Start    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; per frame; 0 in +0x30 when done
 
-sub_4CF900      proc near               ; DATA XREF: .rdata:00509964↓o
+QGRamp_Update   proc near               ; DATA XREF: .rdata:00509964↓o
                                         ; .rdata:0050998C↓o ...
                 push    ebx
                 push    esi
@@ -326902,7 +326905,7 @@ sub_4CF900      proc near               ; DATA XREF: .rdata:00509964↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF975:                             ; CODE XREF: sub_4CF900+48↑j
+loc_4CF975:                             ; CODE XREF: QGRamp_Update+48↑j
                 mov     eax, [esi+20h]
                 mov     ecx, [esi+24h]
                 mov     [esi+10h], eax
@@ -326914,7 +326917,7 @@ loc_4CF975:                             ; CODE XREF: sub_4CF900+48↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF98B:                             ; CODE XREF: sub_4CF900+3D↑j
+loc_4CF98B:                             ; CODE XREF: QGRamp_Update+3D↑j
                 mov     edx, [esi+20h]
                 mov     eax, [esi+24h]
                 mov     [esi+10h], edx
@@ -326932,7 +326935,7 @@ loc_4CF98B:                             ; CODE XREF: sub_4CF900+3D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF9B2:                             ; CODE XREF: sub_4CF900+20↑j
+loc_4CF9B2:                             ; CODE XREF: QGRamp_Update+20↑j
                 fsubr   qword ptr [esi+10h]
                 fcom    qword ptr [esi+18h]
                 fstp    qword ptr [esi+10h]
@@ -326955,7 +326958,7 @@ loc_4CF9B2:                             ; CODE XREF: sub_4CF900+20↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF9E6:                             ; CODE XREF: sub_4CF900+D6↑j
+loc_4CF9E6:                             ; CODE XREF: QGRamp_Update+D6↑j
                 mov     edx, [esi+20h]
                 mov     eax, [esi+24h]
                 mov     [esi+10h], edx
@@ -326966,8 +326969,8 @@ loc_4CF9E6:                             ; CODE XREF: sub_4CF900+D6↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CF9FA:                             ; CODE XREF: sub_4CF900+9C↑j
-                                        ; sub_4CF900+D1↑j
+loc_4CF9FA:                             ; CODE XREF: QGRamp_Update+9C↑j
+                                        ; QGRamp_Update+D1↑j
                 mov     eax, [esi+8]
                 mov     dword ptr [esi+30h], 0
                 test    eax, eax
@@ -326978,7 +326981,7 @@ loc_4CF9FA:                             ; CODE XREF: sub_4CF900+9C↑j
                 call    eax
                 add     esp, 8
 
-loc_4CFA12:                             ; CODE XREF: sub_4CF900+106↑j
+loc_4CFA12:                             ; CODE XREF: QGRamp_Update+106↑j
                 test    bl, 10h
                 jz      short loc_4CFA2A
                 test    esi, esi
@@ -326988,23 +326991,23 @@ loc_4CFA12:                             ; CODE XREF: sub_4CF900+106↑j
                 mov     ecx, esi
                 call    dword ptr [edx]
 
-loc_4CFA23:                             ; CODE XREF: sub_4CF900+119↑j
+loc_4CFA23:                             ; CODE XREF: QGRamp_Update+119↑j
                 xor     eax, eax
                 pop     esi
                 pop     ebx
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4CFA28:                             ; CODE XREF: sub_4CF900+34↑j
+loc_4CFA28:                             ; CODE XREF: QGRamp_Update+34↑j
                 fstp    st
 
-loc_4CFA2A:                             ; CODE XREF: sub_4CF900+9↑j
-                                        ; sub_4CF900+5B↑j ...
+loc_4CFA2A:                             ; CODE XREF: QGRamp_Update+9↑j
+                                        ; QGRamp_Update+5B↑j ...
                 pop     esi
                 mov     eax, 1
                 pop     ebx
                 retn
-sub_4CF900      endp
+QGRamp_Update   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -413507,7 +413510,7 @@ SEH_4822C0:                             ; DATA XREF: Model_ByObjectId+2↑o
                 align 10h
 ; [0000009E BYTES: COLLAPSED CHUNK OF FUNCTION std::locale::_Locimp::~_Locimp(void). PRESS NUMPAD+ TO EXPAND]
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_482690
+; START OF FUNCTION CHUNK FOR QGModel_PartPoint
 
 loc_4FF790:                             ; DATA XREF: .rdata:stru_51B190↓o
 ; __unwind { // SEH_482690              ; void *
@@ -413555,11 +413558,11 @@ loc_4FF7E2:                             ; DATA XREF: .rdata:0051B1D0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_482690:                             ; DATA XREF: sub_482690+2↑o
+SEH_482690:                             ; DATA XREF: QGModel_PartPoint+2↑o
                 mov     eax, offset stru_51B170
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF790
-; END OF FUNCTION CHUNK FOR sub_482690
+; END OF FUNCTION CHUNK FOR QGModel_PartPoint
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_482830
@@ -431761,8 +431764,8 @@ dbl_509950      dq -3.0                 ; DATA XREF: sub_451200+42↑r
 off_509958      dd offset loc_451DC0    ; DATA XREF: sub_43FBD0+4E↑o
                                         ; sub_43FD40+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509968      dd offset loc_451DB0    ; DATA XREF: sub_43FBD0+47↑o
                                         ; sub_43FD40+21↑o
                 align 10h
@@ -431774,8 +431777,8 @@ off_509970      dd offset loc_43FD10    ; DATA XREF: sub_43FBD0+41↑o
 off_509980      dd offset loc_451E70    ; DATA XREF: sub_4404C0+4A↑o
                                         ; sub_440600+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509990      dd offset loc_451E60    ; DATA XREF: sub_4404C0+43↑o
                                         ; sub_440600+21↑o
                 align 8
@@ -431787,8 +431790,8 @@ off_509998      dd offset loc_4405D0    ; DATA XREF: sub_4404C0+39↑o
 off_5099A8      dd offset loc_451EF0    ; DATA XREF: sub_440840+4D↑o
                                         ; sub_440940+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_5099B8      dd offset loc_451EE0    ; DATA XREF: sub_440840+46↑o
                                         ; sub_440940+21↑o
                 align 10h
@@ -431800,8 +431803,8 @@ off_5099C0      dd offset loc_440910    ; DATA XREF: sub_440840+40↑o
 off_5099D0      dd offset loc_451FA0    ; DATA XREF: sub_440A70+46↑o
                                         ; sub_440B30+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_5099E0      dd offset loc_451F90    ; DATA XREF: sub_440A70+3F↑o
                                         ; sub_440B30+21↑o
                 align 8
@@ -431853,8 +431856,8 @@ off_509A60      dd offset loc_442C10    ; DATA XREF: sub_4426A0+55↑o
 off_509A70      dd offset loc_451DE0    ; DATA XREF: sub_443110+8C↑o
                                         ; sub_443470+30↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509A80      dd offset loc_451DD0    ; DATA XREF: sub_443110+85↑o
                                         ; sub_443470+29↑o
                 align 8
@@ -431866,8 +431869,8 @@ off_509A88      dd offset loc_443440    ; DATA XREF: sub_443110+7F↑o
 off_509A98      dd offset loc_451EB0    ; DATA XREF: sub_444870+6F↑o
                                         ; sub_444A70+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509AA8      dd offset loc_451EA0    ; DATA XREF: sub_444870+68↑o
                                         ; sub_444A70+21↑o
                 align 10h
@@ -431881,8 +431884,8 @@ off_509AB0      dd offset loc_444A40    ; DATA XREF: sub_444870+62↑o
 off_509AC8      dd offset loc_451DA0    ; DATA XREF: sub_444CB0+72↑o
                                         ; sub_444E70+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509AD8      dd offset loc_451D90    ; DATA XREF: sub_444CB0+6B↑o
                                         ; sub_444E70+21↑o
                 align 10h
@@ -431896,8 +431899,8 @@ off_509AE0      dd offset loc_444E40    ; DATA XREF: sub_444CB0+5E↑o
 off_509AF8      dd offset loc_451E10    ; DATA XREF: sub_445060+6B↑o
                                         ; sub_445210+67↑o ...
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509B08      dd offset loc_451E00    ; DATA XREF: sub_445060+64↑o
                                         ; sub_445210+60↑o ...
                 align 10h
@@ -431933,8 +431936,8 @@ off_509B58      dd offset loc_445940    ; DATA XREF: sub_4458E0+31↑o
 off_509B68      dd offset loc_451F70    ; DATA XREF: sub_445AC0+58↑o
                                         ; sub_445C60+30↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509B78      dd offset loc_451F60    ; DATA XREF: sub_445AC0+51↑o
                                         ; sub_445C60+29↑o
                 align 10h
@@ -431994,8 +431997,8 @@ off_509C10      dd offset loc_446BD0    ; DATA XREF: QGSpray4D_ctor+19↑o
 off_509C20      dd offset loc_451F50    ; DATA XREF: QGDragonFire_ctor+4F↑o
                                         ; sub_446EF0+30↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509C30      dd offset loc_451F40    ; DATA XREF: QGDragonFire_ctor+48↑o
                                         ; sub_446EF0+29↑o
                 align 8
@@ -432007,8 +432010,8 @@ off_509C38      dd offset loc_446EC0    ; DATA XREF: QGDragonFire_ctor+42↑o
 off_509C48      dd offset loc_452000    ; DATA XREF: QGDragonFire2_ctor+50↑o
                                         ; sub_4473C0+30↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509C58      dd offset loc_451FF0    ; DATA XREF: QGDragonFire2_ctor+49↑o
                                         ; sub_4473C0+29↑o
                 align 10h
@@ -432028,8 +432031,8 @@ off_509C78      dd offset loc_447760    ; DATA XREF: sub_447690+2F↑o
 off_509C88      dd offset loc_4520D0    ; DATA XREF: sub_447830+63↑o
                                         ; sub_447940+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509C98      dd offset loc_4520C0    ; DATA XREF: sub_447830+5C↑o
                                         ; sub_447940+21↑o
                 align 10h
@@ -432041,8 +432044,8 @@ off_509CA0      dd offset loc_447910    ; DATA XREF: sub_447830+56↑o
 off_509CB0      dd offset loc_451D70    ; DATA XREF: sub_447C10+4D↑o
                                         ; sub_447D40+28↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_509CC0      dd offset loc_451D60    ; DATA XREF: sub_447C10+46↑o
                                         ; sub_447D40+21↑o
                 align 8
@@ -433463,8 +433466,8 @@ off_50DA60      dd offset loc_481F80    ; DATA XREF: QGMessageBox_Ctor+49↑o
 off_50DA88      dd offset loc_483E40    ; DATA XREF: sub_482150+6C↑o
                                         ; sub_482230+22↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_50DA98      dd offset loc_482210    ; DATA XREF: sub_482150+66↑o
                                         ; sub_482230+1C↑o
                 dd offset G2Node_Unlink
@@ -433492,7 +433495,7 @@ off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                 dd offset QGModel_SetPose
                 dd offset sub_482650
                 dd offset sub_482670
-                dd offset sub_482690
+                dd offset QGModel_PartPoint
                 dd offset sub_482830
                 dd offset sub_482ED0
                 dd offset sub_482EE0
@@ -433516,7 +433519,7 @@ off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
                 dd offset QGModel_SetPose
                 dd offset sub_482650
                 dd offset sub_482670
-                dd offset sub_482690
+                dd offset QGModel_PartPoint
                 dd offset sub_483630
                 dd offset sub_482ED0
                 dd offset sub_482EE0
@@ -435346,8 +435349,8 @@ off_510A58      dd offset loc_4CEE30    ; DATA XREF: QGCredits_ctor+66↑o
 off_510A80      dd offset loc_4CF840    ; DATA XREF: sub_4CF820+7↑o
                                         ; sub_4CF860+42↑o
                 dd offset sub_407D10
-                dd offset sub_4CF8D0
-                dd offset sub_4CF900
+                dd offset QGRamp_Start
+                dd offset QGRamp_Update
 off_510A90      dd offset loc_4CFDB0    ; DATA XREF: QGTimer_ctor+34↑o
                                         ; sub_4CFAF0+1B↑o
                 align 8
@@ -441006,7 +441009,7 @@ stru_51B118     UnwindMapEntry <-1, offset loc_4FF6F0>
                 UnwindMapEntry <8, offset loc_4FF768>
                 UnwindMapEntry <9, offset loc_4FF776>
 stru_51B170     FuncInfoV1 <19930520h, 9, offset stru_51B190, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_482690:SEH_482690↑o
+                                        ; DATA XREF: QGModel_PartPoint:SEH_482690↑o
                 align 10h
 stru_51B190     UnwindMapEntry <-1, offset loc_4FF790>
                                         ; DATA XREF: .rdata:stru_51B170↑o

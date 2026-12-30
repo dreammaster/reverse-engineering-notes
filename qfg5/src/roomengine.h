@@ -97,6 +97,7 @@ struct Foe {
 	bool apart;            ///< it died by coming apart: there is no body left
 	bool searched;         ///< its body has been gone through
 	uint32_t burn;         ///< what particles have burnt and is not yet taken off, in 65536ths of a point
+	uint32_t burnBy;       ///< and the casting they were of (SpellStream::id)
 	/** The dragon (model 100): on the ground, taking off, in the air or coming down. */
 	enum Flight { kGrounded, kTakingOff, kFlying, kLanding };
 	Flight flight;
@@ -141,18 +142,16 @@ struct SpellBolt {
 
 /// A spell made of particles: it pours from its caster and burns whoever it flies close to (Particles_Update, 0x49FED0).
 struct SpellStream {
-	struct Ember {
-		double pos[2], vel[2];     ///< feet, and feet a millisecond
-		uint32_t dieMs;
-	};
 	uint32_t caster;               ///< the creature that casts it, 0 the hero
 	int spell;
 	int value;                     ///< what one particle burns, in 65536ths of a point a millisecond
+	uint32_t id;                   ///< what its particles are marked with
 	uint32_t stepMs, fromMs, endMs;
-	double way[2], from[2];        ///< where it is aimed, and where from, for those that do not follow their caster
-	double turn;                   ///< how far to a side of where its caster faces, for those that do
+	double aim[3];                 ///< a cone's direction, as its caster would see it: ahead, to the left, up
+	double way[2], from[3];        ///< the summoned dragon: which way it faces, and where it hangs
+	double turn;                   ///< how far to a side of where its caster faces a spray goes
+	int burnsAs;                   ///< the spell its particles burn as
 	std::map<uint32_t, int> burnt; ///< what it has taken off whom so far (0 the hero)
-	std::vector<Ember> embers;
 };
 
 struct RoomExitRequest {
@@ -814,6 +813,8 @@ private:
 	std::vector<ThrownThing> _thrown;           ///< thrown and shot things in the air
 	std::vector<SpellStream> _streams;
 	uint32_t _heroBurn;       ///< burning not yet taken off the hero, in 65536ths of a point
+	uint32_t _heroBurnBy;     ///< and the casting it was of
+	uint32_t _castings;       ///< how many spells have poured particles, to mark them by
 	std::vector<std::string> _combatLog;
 	int _heroActor, _heroAction, _heroStrike;    ///< _heroStrike: 1 or 2 while an attack waits to be made
 	uint32_t _heroUntilMs, _heroTarget, _heroLingerMs;
@@ -855,6 +856,12 @@ private:
 	bool dragonBreath(Foe &f, const double pos[3], double yaw);
 	void liftFoe(Foe &f, double by);
 	void burnFoe(uint32_t obj, SpellStream &stream);
+	/// A step's worth of a stream's particles, from a caster standing at `pos` facing `yaw`.
+	void pourStream(SpellStream &stream, const double pos[3], double yaw);
+	/// One frame of a burning particle: whoever it is near and coming closer to is burnt.
+	void burnNear(const Particle &p, uint32_t dt);
+	/// The dragon Dragon Fire calls up, as it is at time `at`; false when it has gone.
+	bool summonedDragon(const SpellStream &stream, uint32_t at, GameFlyer &dragon) const;
 	void watchMissiles(Foe &f);
 	int wardOff(const combat::Blow &blow);
 	void heroHurtBy(int damage, int kind, int verse = kGraveVerse);

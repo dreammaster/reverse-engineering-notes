@@ -88,6 +88,28 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 	}
 }
 
+/* The same placing as Renderer::drawModel: the part's frame of the animation, the model mirrored, its feet on the floor. */
+bool modelPoint(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, bool standing,
+                int part, const double offset[3], double out[3]) {
+	if (anim.numParts != model.parts.size() || part < 0 || part >= (int)model.parts.size() || frame >= anim.numFrames)
+		return false;
+	float minZ = standing ? 1e30f : 0;
+	for (size_t p = 0; standing && p < model.parts.size(); p++)
+		for (size_t i = 0; i + 2 < model.parts[p].verts.size(); i += 3) {
+			float q[3];
+			anmApply(anim.at(frame, (uint32_t)p), &model.parts[p].verts[i], q);
+			minZ = std::min(minZ, q[2]);
+		}
+	const float at[3] = {(float)offset[0], (float)offset[1], (float)offset[2]};
+	float q[3];
+	anmApply(anim.at(frame, (uint32_t)part), at, q);
+	const double lx = q[0] / upf, ly = -q[1] / upf;
+	out[0] = pos[0] + lx * cos(yaw) - ly * sin(yaw);
+	out[1] = pos[1] + lx * sin(yaw) + ly * cos(yaw);
+	out[2] = pos[2] + (q[2] - minZ) / upf;
+	return true;
+}
+
 void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 	const std::vector<GameFragment> &fs = game.fragments();   // and what is in the air
 	for (size_t i = 0; i < fs.size(); i++) {
@@ -105,14 +127,22 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 		const AnmAnim *an = cache.anim(f.objId * 100);
 		if (m && an && an->numFrames)
 			renderer.drawModel(*m, *an, f.frame < an->numFrames ? f.frame : an->numFrames - 1, f.pos, f.yaw, f.unitsPerFoot,
-			                   m->parts.size() == 1 && f.tumble ? 0 : -1, f.tumble);   // one part turns about its middle
+			                   m->parts.size() == 1 && f.tumble ? 0 : -1, f.tumble, !f.atOrigin, 1.0 - f.clear);   // one part turns about its middle
 	}
 }
 
 void drawParticles(const Game &game, Renderer &renderer) {
-	const std::vector<GameParticle> &ps = game.particles();
-	for (size_t i = 0; i < ps.size(); i++)
-		renderer.drawParticle(ps[i].pos, ps[i].type, ps[i].color, ps[i].size);
+	for (const Particle &p : game.particles())
+		renderer.drawParticle(p);
+}
+
+void attachFlyerPoints(Game &game, ActorCache &cache) {
+	game.flyerPoint = [&cache](const GameFlyer & f, int part, const double offset[3], double out[3]) {
+		const MdlModel *m = cache.model(f.objId);
+		const AnmAnim *an = cache.anim(f.objId * 100);
+		return m && an && an->numFrames && modelPoint(*m, *an, std::min(f.frame, an->numFrames - 1), f.pos, f.yaw, f.unitsPerFoot, !f.atOrigin,
+		        part, offset, out);
+	};
 }
 
 void attachActorModels(Game &game, ActorCache &cache) {
@@ -124,6 +154,23 @@ void attachActorModels(Game &game, ActorCache &cache) {
 		const AnmAnim *a = cache.anim(id);
 		return a ? a->numFrames * (a->frameMs ? a->frameMs : 66) : 0;
 	};
+	game.actorPoint = [&game, &cache](int actor, int part, const double offset[3], double out[3]) {
+		if (actor < 1 || (size_t)actor > game.actors().size())
+			return false;
+		const GameActor &a = game.actors()[actor - 1];
+		const MdlModel *m = cache.model(a.objId);
+		const AnmAnim *an = cache.anim(a.walking ? a.walkAnim : a.anim);
+		double pos[3], yaw;
+		if (!m || !an || !an->numFrames || !game.actorPlace(actor, pos, &yaw))
+			return false;
+		uint32_t frame = 0;
+		if (a.walking)
+			frame = (game.now() - a.walkStartMs) / (an->frameMs ? an->frameMs : 66) % an->numFrames;
+		else if (a.seqOn)
+			frame = std::min<uint32_t>(a.seq.frame, an->numFrames - 1);
+		return modelPoint(*m, *an, frame, pos, yaw, a.objId == 100 ? 1.0 : 12.0, true, part, offset, out);
+	};
+	attachFlyerPoints(game, cache);
 	game.partCount = [&cache](uint32_t id) {
 		const MdlModel *m = cache.model(id);
 		return m ? (int)m->parts.size() : 0;

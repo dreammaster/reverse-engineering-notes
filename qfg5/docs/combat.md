@@ -350,25 +350,43 @@ daggers in hand (items over 0x18AF9, the Magic Staff 0x18B75 apart), except for 
 
 **Spells made of particles.** The area spells 0x18C81 (Frost Bite), 0x18C96 (Dragon Fire), 0x18D44 to 0x18D48, 0x18D4C, 0x18D4D and 0x18D4E
 do nothing when cast: `QGSpell_Execute` makes an effect that pours out particles every frame (`Particles` slots +0x24 to +0x44), a few of which carry
-damage. `Particles_Update` adds each such particle's damage for every millisecond it is near a character and still coming closer (+0x350, in
-65536ths of a point), and the whole points are taken off as a blow (`sub_421A00`). So whoever is in the way burns, friend or foe.
+damage. `Particles_Update` adds each such particle's damage for every millisecond it is within 10 ft of a point 5 ft up a character and still
+coming closer (+0x350, in 65536ths of a point; the closing test is d·v < -0.05), and the whole points are taken off as a blow (`sub_421A00`). So
+whoever is in the way burns, friend or foe.
 
-| spell | begins | lasts | from and towards | spread |
+| spell | begins | lasts | emitter | from and towards |
 |---|---|---|---|---|
-| 18C81 Frost Bite | after 600 ms | the spell's time | the caster, at the target | a cone, up to 0.255 |
-| 18C96 Dragon Fire, 18D48 | after 176 ms | 3 s | a dragon called up 20 ft short of the target | a box, 3e-5 ft/ms |
-| 18D44, 18D45, 18D46 | at once | the spell's time | a part of the creature, the way it faces | a box, 4e-5 |
-| 18D47 (the dragon's breath), 18D4C, 18D4D | at once | the spell's time | the same | a box, 3e-5 |
-| 18D4E | at once | the spell's time | the caster, at the target | a cone, up to 0.255 |
+| 18C81 Frost Bite | after 600 ms | the spell's time | +0x24 (+0x28 the same) | 0.4 ft ahead and 6 up, at the target's aim point |
+| 18D4E | at once | the spell's time | +0x2C | the same from 5 up |
+| 18D44, 45, 46 | at once | the spell's time | +0x30 | part 20, 7, 33 of the caster: (1, -0.7, 0.35) to (0, -0.9, 0.35) |
+| 18D47 (the dragon's breath) | at once | the spell's time | +0x34 | part 10: (0, 0.5, -0.4) to (0, -0.5, -0.9) |
+| 18D4C | at once | the spell's time | +0x40 | part 3: (0, 0, -30) to (0, -1, -30) |
+| 18D4D | at once | the spell's time | +0x44 | part 10: (0, 0.5, -0.4) to (0, -0.5, -0.7) |
+| 18C96 Dragon Fire, 18D48 | after 426 ms | 3 s | +0x38, +0x3C | the summoned dragon: (0, 0.5, -0.4) to (0, -0.5, -0.85) |
 
-The dragon Dragon Fire calls up (`QGDragonFire_Tick`, 0x446F70) is model 694, the head and neck of one: it rises through its frames at one
-every 8 ms, holds frame 50 while it breathes and then plays the rest of them as it goes. The original also ramps a value over it as it comes and
-goes (+0x30, handed to the model's +0x40), which the port leaves out.
+The points are in the part's own units, placed by model slot +0x1C. The aim point is 4.5 ft above a creature's feet, 4 above the hero's. A cone
+keeps its direction as its caster sees it, and turns with it. Every frame a cone gets `dt >> 2` as its count and a spray `dt >> 1`.
 
-Particles fly 30 ft a second and live 1 to 1.5 s; one burns within 10 ft. The port does this in `startStream` / `updateStreams` (table `kStreams`).
-Its choices: one burning particle every 33 ms (the original sends one a frame, so what it does depends on the frame rate (?)); only the ground
-plane counts; particles start at the caster's radius rather than at a part of its model; the summoned dragon is never behind its caster; the hero
-with no target of their own aims at the nearest creature that is fighting. A creature is unharmed by the elemental spells of its own list.
+**The particle** (`g_sys_5687A0`, 1024 records of 0x108 bytes): shape at +4 (0 one pixel, written opaque; 1 a line from where it was to where it
+is; 2 a glow of the radius at +0xB8 feet, weight 1 - (d/r)²; 3 and 4 rings), motion at +5 (1 turning about an axis, 2 drag, 3 burning), fade at +6,
+life in ms at +8, colour +0x10, place +0x28, velocity +0x40, acceleration +0x58 (feet and ms). Lines and glows are added to the picture; all are
+tested against the depth map, and none is drawn within 5 ft of the eye.
+
+**The emitters** draw their numbers from `QGApp` slot +0x0C (0 to n inclusive). All the spells' start up to 1.275 of the direction ahead and live
+1 to 1.5 s; one particle in 32 rounds carries the damage. A cone is a white (+0x2C: yellow) dot and a glow a round, at 0.03 (dir + spread) ft/ms;
++0x34 to +0x44 a dot, a line and two glows at 30 ft/s the way of the direction, scattered by 3e-5 ft/ms a part; +0x30 a green dot and glow that
+also fall (5e-5 ft/ms²). `src/particles.cpp` has them, the bursts (+0x00, +0x04) and the trails (+0x4C, +0x50), and `tools/particles_check.py`
+compares them number for number with the original's, run under the unicorn emulator by `tools/particles_probe.py`. Not ported: rings, the turning
+and dragging motions, the fades, and the emitters of the spells' own flashes.
+
+The dragon Dragon Fire calls up (`QGDragonFire_Tick`, 0x446F70; `QGDragonFire2_Tick`) is model 694, the head and neck of one, at 0.03 ft a unit,
+20 ft short of the target's aim point on the caster's side and 8 ft above it. It appears over 250 ms, fading in to half see-through, draws back
+through its frames at one every 8 ms, breathes for 3 s from frame 22 on, holding frame 50, and fades again as it plays the rest.
+
+The port does this in `startStream` / `updateStreams` / `pourStream` (table `kStreams`) and `burnNear`. Its choices: it emits every 33 ms (the
+original once a frame, so how much a spell does depends on the frame rate (?)); only creatures of the other side, or fighting, burn; the hero with
+no target of their own aims at the nearest creature that is fighting; a breath swept to one side (below) is the spray turned about the dragon;
+without the models (the headless checks) a spray leaves from 5 ft up, level. A creature is unharmed by the elemental spells of its own list.
 
 ## Poison and the hero's tick
 

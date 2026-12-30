@@ -386,79 +386,12 @@ int Game::killActor(int h) {
 /* Fragment flight (sub_4B5A30 / sub_4B0B80): lifetime counts down; it is removed when it runs out, or when it has nearly stopped (|vz| < 0.005) within 0.05 ft of the floor. In the air the vertical speed gets the nav region's
    gravity (RGD region record +0x28, -3.2152e-05 ft/ms^2) times the frame time; touching the floor puts the physics step into its 'on the floor' state (it slides along the plane and stops), so the fragment is removed on landing
    (there is no bounce: the 0.8 stored at fragment +0xE8 is never read by the step). */
-bool Game::addParticle(const GameParticle &p) {
-	if (_particles.size() >= 0x400)
-		return false;
-	_particles.push_back(p);
-	return true;
-}
-
-/* sub_4A2360 / sub_4A26E0: count/2 rounds of three particles at the emitter: two single pixels of the colour (0.8, 0, 0 by default) and one dark blob (0.375 of it: 0.3, 0, 0) of radius 0.08 + 0.0005 * r(255) feet.
-   Each flies off in a random direction: horizontal speed r(255) * 4e-5 ft/ms (sin/cos of r(255) steps of a circle), vertical (r(511) - 256) * 4e-5, acceleration (0, 0, -2e-5) ft/ms^2, lifetime 500 + r(255) ms. */
 void Game::spawnBurst(const double pos[3], const double *rgb, int count) {
-	static const double kRed[3] = {0.8, 0.0, 0.0};
-	const double *c = rgb ? rgb : kRed;
-	const double kTwoPi = 6.283185307179586;
-	for (int i = 0; i < count / 2; i++) {
-		for (int k = 0; k < 3; k++) {
-			GameParticle p;
-			for (int j = 0; j < 3; j++)
-				p.pos[j] = pos[j];
-			double dir = kTwoPi * rnd(256) / 256.0, speed = rnd(256) * 4e-5;
-			p.vel[0] = sin(dir) * speed;
-			p.vel[1] = cos(dir) * speed;
-			p.vel[2] = ((int)rnd(512) - 256) * 4e-5;
-			p.acc[2] = -2e-5;
-			p.lifeMs = 500 + (int32_t)rnd(256);
-			p.type = k == 2 ? 2 : 0;
-			double scale = k == 2 ? 0.375 : 1.0;
-			for (int j = 0; j < 3; j++)
-				p.color[j] = c[j] * scale;
-			if (k == 2)
-				p.size = 0.08 + 0.0005 * rnd(256);
-			if (!addParticle(p))
-				return;
-		}
-	}
+	particles::burst(_particles, particleRandom(), pos, rgb, count);
 }
 
-/* sub_4A75A0 / sub_4A7970: ms/2 rounds of two particles (one pixel, one blob) per frame, placed behind the moving object (pos - vel * r(31) * dt * 0.03) with a +-0.15 ft jitter, drifting down at 1 ft/s, lifetime 160 + r(511) ms. */
 void Game::spawnTrail(const double pos[3], const double vel[3], uint32_t ms, const double *rgb) {
-	static const double kRed[3] = {0.8, 0.0, 0.0};
-	const double *c = rgb ? rgb : kRed;
-	for (uint32_t i = 0; i < ms / 2; i++) {
-		for (int k = 0; k < 2; k++) {
-			GameParticle p;
-			double back = rnd(32) * (double)(ms * 2) * 0.03;
-			for (int j = 0; j < 3; j++)
-				p.pos[j] = pos[j] - vel[j] * back + ((int)rnd(32) - 15) * 0.01;
-			p.vel[2] = -0.001;
-			p.lifeMs = 160 + (int32_t)rnd(512);
-			p.type = k ? 2 : 0;
-			for (int j = 0; j < 3; j++)
-				p.color[j] = c[j] * (k ? 0.375 : 1.0);
-			if (k)
-				p.size = 0.08 + 0.0005 * rnd(256);
-			if (!addParticle(p))
-				return;
-		}
-	}
-}
-
-void Game::stepParticles(uint32_t dt) {
-	for (size_t i = 0; i < _particles.size();) {
-		GameParticle &p = _particles[i];
-		p.lifeMs -= (int32_t)dt;
-		if (p.lifeMs < 0) {
-			_particles.erase(_particles.begin() + i);
-			continue;
-		}
-		for (int k = 0; k < 3; k++) {
-			p.vel[k] += p.acc[k] * dt;
-			p.pos[k] += p.vel[k] * dt;
-		}
-		i++;
-	}
+	particles::trail(_particles, particleRandom(), pos, vel, 2.0 * ms, rgb, (int)ms);
 }
 
 void Game::stepFragments(uint32_t dt) {
@@ -721,7 +654,7 @@ void Game::update(uint32_t dt) {
 	_clock += dt;
 	setTimeOfDay(_timeOfDay + dt * timeScale / 1000.0);
 	stepFragments(dt);
-	stepParticles(dt);
+	particles::update(_particles, dt, burnHook);
 	stepIdle();
 	stepSeq(dt);
 	stepWalk(dt);

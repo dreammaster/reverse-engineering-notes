@@ -522,8 +522,10 @@ void RoomEngine::leaveRoom() {
 	if (_room)
 		call(method(_room, 3), _room, 0);
 	_leaving = false;
-	if (_world)
+	if (_world) {
 		_cursors = _world->seqCursors();
+		_world->particlePool().clear();
+	}
 	_room = 0;
 	_world = 0;
 	_contextTree = 0;
@@ -535,6 +537,8 @@ void RoomEngine::leaveRoom() {
 	_thrown.clear();
 	_streams.clear();
 	_heroBurn = 0;
+	_heroBurnBy = 0;
+	_castings = 0;
 	_foes.reserve(256);       // the rooms' callbacks can add some while the fighting code holds on to others
 	_combatLog.clear();
 	_heroActor = _heroAction = _heroStrike = 0;

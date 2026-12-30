@@ -62,6 +62,11 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer);
 
 /* Draws the effects particles (blood bursts and trails). */
 void drawParticles(const Game &game, Renderer &renderer);
+/// Where the point `offset` (in the part's own units) of part `part` is on a model drawn so; false if it has no such part.
+bool modelPoint(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot,
+                bool standing, int part, const double offset[3], double out[3]);
+/// Game::flyerPoint over these models.
+void attachFlyerPoints(Game &game, ActorCache &cache);
 
 /* Lets Game::killActor ask how many parts a character model has. */
 void attachActorModels(Game &game, ActorCache &cache);
