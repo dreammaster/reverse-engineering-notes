@@ -81,7 +81,14 @@ add_library(dgate_engine STATIC
 	dgate/roomview.cpp
 	dgate/savescreen.cpp
 	dgate/screen.cpp
+	dgate/screens/board.cpp
+	dgate/screens/book.cpp
+	dgate/screens/clock.cpp
+	dgate/screens/focus.cpp
+	dgate/screens/flight.cpp
+	dgate/screens/landing.cpp
 	dgate/screens/magic.cpp
+	dgate/screens/pipe.cpp
 	dgate/screens/special.cpp
 	dgate/tables/initial_state.cpp
 	dgate/tables/screen.cpp

@@ -1,7 +1,7 @@
 # Plan for the C++ engine
 
 Written 2026-12-25 from the tables in `reversing/analysis` and from trying Shannara's file readers on Death Gate's files.
-Progress is in `../src/docs/milestones.md`; milestones 0 to 5 are done, and what 0 showed has been worked in here.
+Progress is in `../src/docs/milestones.md`; milestones 0 to 6 are done, and what 0 showed has been worked in here.
 The SVGA version comes first; the VGA version is the last milestone, but the layout is kept apart from the start so that it stays small.
 
 Addresses are of the SVGA `DGATE.EXE`. `?` after a name and "(unconfirmed)" mean the same as in the other documents.

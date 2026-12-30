@@ -26,11 +26,13 @@ the program to the first command takes about five seconds.
 
 - `rooms.py`: compares the engine's main screen with the original's, room by room; see the top of the file. `python oracle/rooms.py 44 --play 3 --set "carry 16"` makes ten random clicks in
   room 44. What the original did is kept in `temp/dgate/rooms`, so only the first run is slow.
-  `--talk` compares the conversations, `--menus` what `menus.txt` does with the dialogs.
+  `--talk` compares the conversations, `--menus FILE` runs a file of scripts, each for one savegame: `menus.txt`
+  (dialogs), `magic.txt`, `books.txt`, `puzzles.txt`, `places.txt` (map and ship).
 - `exchange.py`: savegames of the engine in the original and the other way round.
 
 ## Good to know
 
+- `move` also reports the movement to the game, as a mouse does; setting only the position isn't enough for what lights up under the pointer.
 - **Runs repeat exactly.** Everything goes by emulated time, the number of cycles is fixed and so is the clock, from which the game seeds its random numbers.
   Changing the DOSBox settings in `run.py` changes timing, so do it for all comparisons at once.
 - Gateway's way of feeding keys, when the program asks the BIOS for one, doesn't work here: the game asks DOS. The time-driven script puts keys into the BIOS buffer.

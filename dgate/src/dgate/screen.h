@@ -64,10 +64,12 @@ public:
 	byte *palette() { return _s.palette; }
 	/** The palette of a picture for all colors, then the interface's; it is seen with showPalette(). */
 	void applyPalette(const byte *palette);
-	/** Of a person in a conversation: only 16 colors are the interface's. */
+	/** Of a person in a conversation or a map: only 16 colors, 16-31, are the interface's. */
 	void applyPersonPalette(const byte *palette);
 	/** Of a small screen: 0-31 are the interface's, and the color for highlights is that of the backdrop. */
 	void applySmallPalette(const byte *palette);
+	/** Of a book: only the grays, 0-15, are the interface's. */
+	void applyPicturePalette(const byte *palette);
 	void keepInterfaceColors();
 	/** What a dog sees. */
 	void makeGray();

@@ -2276,7 +2276,7 @@ int Logic::object027(int phase) {
 	case Phase::Indirect:
 		switch (_verb) {
 		case Verb::Put:
-			return isPipe(_dobj) ? run(Verb::Fix, _dobj, _iobj) : 0;
+			return isPipe(_dobj) ? run(Verb::Fix, _iobj, _dobj) : 0;
 		default:
 			return 0;
 		}

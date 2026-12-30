@@ -10,6 +10,7 @@
 #include <cstring>
 #include <fstream>
 #include <sstream>
+#include <map>
 #include <vector>
 
 #include "dgate/game.h"
@@ -121,6 +122,8 @@ public:
 		}
 		if (s.what == "shot")
 			shot(_out + "/" + s.arg);
+		else if (s.what == "things" && game)
+			things();
 		else if (s.what == "talk" && game)
 			game->logic().setOnlyConversation((int)(strtoul(s.arg.c_str(), nullptr, 10) >> 16), (int)(strtoul(s.arg.c_str(), nullptr, 10) & 0xFFFF));
 		else if (s.what == "state" && game) {
@@ -143,6 +146,29 @@ private:
 	void trace(const char *what, int id, int n) {
 		if (_trace)
 			printf("%u %s %d %d\n", _now, what, id, n);
+	}
+	/** What can be clicked, with a place where it is that far from its edges. */
+	void things() {
+		std::map<int, std::pair<int, std::pair<int, int> > > best;
+		const RegionMap &r = game->screen().regions();
+		auto id = [&r](int x, int y) {
+			const RegionMap::Hit h = r.find(x, y);
+			return h.what ? h.what->id : 0;
+		};
+		for (int y = 0; y < Screen::kHeight; y += 4) {
+			for (int x = 0; x < Screen::kWidth; x += 4) {
+				const int thing = id(x, y);
+				int size = 0;
+				while (thing > 0 && size < 40 && id(x - size, y) == thing && id(x + size, y) == thing && id(x, y - size) == thing && id(x, y + size) == thing)
+					size += 2;
+				if (size > best[thing].first)
+					best[thing] = std::make_pair(size, std::make_pair(x, y));
+			}
+		}
+		for (const auto &b : best) {
+			if (b.second.first)
+				printf("%d at %d %d (%d)\n", b.first, b.second.second.first, b.second.second.second, b.second.first);
+		}
 	}
 	static int keyCode(const std::string &name) {
 		static const struct { const char *name; int key; } kNames[] = {{"ESC", kKeyEscape}, {"ENTER", kKeyEnter}, {"SPACE", ' '}, {"UP", kKeyUp}, {"DOWN", kKeyDown},
@@ -171,8 +197,8 @@ private:
 		// The pointer uses two colours that are always there
 		for (int y = 0; _pointer && y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
-				const int px = _x * s.width() / Screen::kWidth + x, py = _y * s.height() / Screen::kHeight + y;
-				if (px >= s.width() || py >= s.height())
+				const int px = _x * s.width() / Screen::kWidth + x - _pointer->x, py = _y * s.height() / Screen::kHeight + y - _pointer->y;
+				if (px < 0 || py < 0 || px >= s.width() || py >= s.height())
 					continue;
 				if (!(_pointer->mask[y] >> (15 - x) & 1))
 					pixels[(size_t)(py * s.width() + px)] = (byte)(_pointer->image[y] >> (15 - x) & 1 ? Screen::kLight : 0);

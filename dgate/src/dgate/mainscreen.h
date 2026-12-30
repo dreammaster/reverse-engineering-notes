@@ -38,6 +38,8 @@ struct Animation {
 
 class MainScreen : public Stage {
 	friend class SpecialScreen;
+	friend class BookScreen;
+	friend class LandingScreen;
 public:
 	enum Request { kNothing, kQuit, kRestart, kRestore, kUndo, kTutorial, kTutorialOver };
 
@@ -62,6 +64,8 @@ public:
 	/** The state for kRestore or kUndo. */
 	const GameState &wanted() const { return _wanted; }
 	/** It isn't a conversation or another special screen. */
+	/** What can be clicked. */
+	const RegionMap &regions() const { return _regions; }
 	bool isWhole() const { return _regions.hasWindow(Layout::kPictureWindow); }
 	/** After an undo: the screen stays, but nothing is going on any more. */
 	void resume();
@@ -83,6 +87,8 @@ public:
 	void turnStarts() override;
 	void print(const std::string &text) override;
 	void showWindow(const std::string &text) override;
+	/** The same in the middle of the screen. */
+	void showMapText(const std::string &text);
 	void showCommand(int offered, int verb, int obj, int obj2, int verb2, int obj3) override;
 	void speak(int voice) override;
 	void redraw(int what) override;
@@ -154,7 +160,7 @@ public:
 	int choose(const std::string &title, const std::vector<std::string> &buttons);
 
 private:
-	enum PointerKind { kNormalPointer, kBusyPointer, kWaitPointer };
+	enum PointerKind { kNormalPointer, kBusyPointer, kWaitPointer, kBackPointer, kForwardPointer /* the last two only on small screens */ };
 	enum { kMaxAnimations = 5, kNeverDue = 0x7FFFFFFF, kMaxOverlays = 128 };
 	/** The text covers the inventory if it is long; either of them can be seen. */
 	struct TextOverlay {
@@ -234,6 +240,8 @@ private:
 
 	// ---- talkscreen.cpp
 	/** Until the last picture. */
+	void showTextBox(const Box &box, const std::string &text);
+	void loadRegions(int picture, int window, RegionMap &out) const;
 	void playSequence(const Tables::Sequence &sequence);
 	void startSequence(const Tables::Sequence &sequence);
 	void drawPortrait();
@@ -314,7 +322,7 @@ private:
 	Screen *_front;                      // what is seen: _screen, or that of a special screen
 	RegionMap _regions;
 	Legend::Font _textFont, _menuFont, _listFont, _helpFont;
-	Pointer _pointers[6];                // of PointerKind; from 3 on for small screens
+	Pointer _pointers[8];                // of PointerKind; from 3 on for small screens
 	int _pointer, _pointerHidden;
 	Request _request;
 

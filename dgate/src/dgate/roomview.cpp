@@ -9,6 +9,13 @@ namespace DGate {
 
 // ---- the picture
 
+void MainScreen::loadRegions(int picture, int window, RegionMap &out) const {
+	Common::Bytes data;
+	Legend::RgnFile regions;
+	if (_files.load(dataFileName(picture >> 8, "RGN"), data) && regions.load(data) && (size_t)(picture & 255) < regions.size())
+		out.setPicture(window, regions.scene((size_t)(picture & 255)));
+}
+
 void MainScreen::drawRoom() {
 	if (scene().roomHidden || leaving() || !_regions.hasWindow(Layout::kPictureWindow))
 		return;
@@ -18,10 +25,7 @@ void MainScreen::drawRoom() {
 	_newRoomPicture = false;
 	if (picture != -1) {
 		_regions.addWindow(Layout::kPictureWindow, w);
-		Common::Bytes data;
-		Legend::RgnFile regions;
-		if (_files.load(dataFileName(picture >> 8, "RGN"), data) && regions.load(data) && (size_t)(picture & 255) < regions.size())
-			_regions.setPicture(Layout::kPictureWindow, regions.scene((size_t)(picture & 255)));
+		loadRegions(picture, Layout::kPictureWindow, _regions);
 	}
 	if (picture != _shownPicture || _room.empty()) {
 		_shownPicture = picture;
@@ -327,6 +331,37 @@ void MainScreen::drawWorker(int frame) {
 	moveRoomRegion(9, &Tables::kSnakeBoxes[frame]);
 }
 
+/** Valve Room: the valve is turned. If the pipe is broken, the steam stops for a while. */
+int MainScreen::valvePuzzle() {
+	enum { kTurning = 2510 };
+	SceneVars &x = scene();
+	_pointer = kBusyPointer;
+	if (!x.roomHidden)
+		animateUntil(x.pipeJustFixed);
+	else
+		x.pipeJustFixed = 1;
+	waitForRelease();
+	if (!vars().pipeFixed) {
+		removeAnimation(x.valveSlot);
+		x.valveSlot = -1;
+		if (!x.roomHidden && x.steamSlot == -1)
+			replaceAnimation(x.steamSlot, pic(50, 138), 37, 0, 0, 0x2946C);
+		else
+			x.valveTurned = 1;
+	}
+	playSound(kTurning, 3, 0);
+	showPictures(-1, pic(50, 92), 34);
+	if (!x.roomHidden)
+		animateUntil(x.valveTurned);
+	else {
+		removeAnimation(x.steamSlot);
+		x.steamSlot = -1;
+		x.valveTurned = 1;
+	}
+	_pointer = kNormalPointer;
+	return 0;
+}
+
 void MainScreen::nextFrame010() {
 	const Tables::StudyStep *steps = Tables::kStudySteps[_dwarfSet];
 	SceneVars &x = scene();
@@ -394,7 +429,7 @@ void MainScreen::figurineDone(int which, int frame) {
 
 /** The functions that the original calls after each frame, by their addresses there. */
 void MainScreen::animationCallback(uint32 function, int frame, int slot) {
-	enum { kSteam = 2547, kPlazaCrowd = 2512, kTavern = 2528, kGalleyPot = 2520, kDwarfHammer = 2521, kGate = 2549, kFountain = 2559 };
+	enum { kSteam = 2547, kPlazaCrowd = 2512, kTavern = 2528, kGalleyPot = 2520, kDwarfHammer = 2521, kGate = 2549, kFountain = 2559, kValve = 2511 };
 	SceneVars &x = scene();
 	switch (function) {
 	case 0x2A303:
@@ -419,6 +454,17 @@ void MainScreen::animationCallback(uint32 function, int frame, int slot) {
 		break;
 	case 0x29460:
 		x.pipeJustFixed = frame == 11;
+		break;
+	case 0x2946C:
+		if (frame == 10)
+			playSound(kValve, 1, 0);
+		x.valveTurned = frame == 36;
+		if (x.valveTurned) {
+			removeAnimation(x.steamSlot);
+			x.steamSlot = -1;
+			if (!vars().pipeFixed)
+				replaceAnimation(x.valveSlot, pic(50, 126), 12, 0, 0, 0x29460);
+		}
 		break;
 	case 0x510E7:
 		if ((frame == 2 && (vars().cityWardDispelled || World(_state).hasAttr(Obj::LabyrinthGate, kAttrOpen))) || (frame == 29 && !vars().cityWardDispelled))

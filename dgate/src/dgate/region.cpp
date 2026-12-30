@@ -4,6 +4,16 @@
 
 namespace DGate {
 
+void Region::addCorner(int x, int y) {
+	if (corners.empty())
+		box.x1 = box.x2 = x, box.y1 = box.y2 = y;
+	corners.push_back(Common::Point((int16)x, (int16)y));
+	box.x1 = std::min(box.x1, x);
+	box.y1 = std::min(box.y1, y);
+	box.x2 = std::max(box.x2, x);
+	box.y2 = std::max(box.y2, y);
+}
+
 bool Region::contains(int x, int y) const {
 	if (!box.contains(x, y))
 		return false;

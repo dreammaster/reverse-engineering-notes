@@ -166,15 +166,31 @@ but its part about magic needs the magic screen.
 Different on purpose: Cancel never saves (in the original it does when a title was typed), and undo stays possible after saving. When
 lines are longer than a row and the mouse jumps up by more than a line, the original leaves the old line selected, and a click takes that one; conversation 567 shows it.
 
-Placeholders until milestone 6: the magic screen with its list of spells and the other special screens.
-
 ## 6: Special screens
 
-Each is a class in `src/dgate/screens`, on top of `SpecialScreen`, with a `Screen` of 320 x 200 of its own. In progress:
+Each is a class in `src/dgate/screens`, on top of `SpecialScreen`, with a `Screen` of 320 x 200 of its own; the map uses the main one.
 
-- **Magic** (`magic.cpp`): runes that fly, the list of spells, identify, undo, reset, help, casting; the animation of each spell, also backwards. `rooms.py --menus magic.txt`: no difference
-  from the original. So the ten random clicks of milestone 4 now agree in all 85 rooms, but for the two with people who move, and the conversations that end in magic do as well.
+| Screen | File | Compared with |
+| --- | --- | --- |
+| Magic: runes that fly, the list of spells, identify, undo, reset, help, casting; the animation of each spell | `magic.cpp` | `magic.txt` |
+| Books and papers: turning pages, pictures, index, the film in the covers | `book.cpp`, `legend/textwindow.cpp` | `books.txt` |
+| The clock; the pipe to be put together; the board in the cave; the focus | `clock.cpp`, `pipe.cpp`, `board.cpp`, `focus.cpp` | `puzzles.txt`, `places.txt` |
+| The valve (in the room's picture) | `roomview.cpp` | `puzzles.txt` |
+| The map with the places to land, all flights between them, and what is found on it | `landing.cpp` | `places.txt` |
+| The ship leaves for another realm: a picture and a film | `flight.cpp` | `places.txt` |
 
-Different on purpose: the line of the spell list under the pointer is shown in red. The original has the code for it, but it never happens there.
+**Against the original**: `rooms.py --menus FILE` with these files of `oracle`. The puzzles are solved in both, and undone, reset, left and helped with.
+No difference in 5 scripts for magic, 10 for books, 11 for puzzles and 16 for the map and the ship, but for the frame of the ship's film. Once more, also without differences:
+the 14 dialogs, savegames exchanged with the original, and random clicks in ten rooms with special screens. All but the oldest are in the ctest test `screens`, too.
 
-Good to know: when a small screen opens, the original's pointer keeps the numbers it had on the large screen, so it jumps until the mouse is moved; the engine's doesn't.
+Not compared: which frame of a film or an animation is shown at a given moment, and the arrival in a new realm, which comes after a video (milestone 7).
+
+Found by this:
+
+- After Rune Transfer the player has to choose a second object. The engine ran the unfinished command at once.
+- Fixing with tools had its two objects the wrong way round in the pipe puzzle.
+- FLI files have colors of 0-63 in chunks of type 11 and 0-255 in type 4, not the other way round.
+- The pointer moves in steps of a small screen's pixels, and stays where that leaves it when the screen closes.
+
+Good to know: when a small screen opens, the original's pointer keeps the numbers it had on the large screen, so it jumps, also when the screen closes,
+unless the mouse was moved; the engine's doesn't. The scripts move it to be able to compare.

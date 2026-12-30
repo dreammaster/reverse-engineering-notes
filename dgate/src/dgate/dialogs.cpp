@@ -1,7 +1,14 @@
 /* Boxes over the main screen: options, help, the score, quitting, the end of the game, undo (original: 0x130B9, 0x199A0 - 0x1A1C0, 0x1B742 - 0x1C040,
  * 0x1E082); and for now what milestones 6 and 7 will show instead. */
 #include "dgate/mainscreen.h"
+#include "dgate/screens/board.h"
+#include "dgate/screens/book.h"
+#include "dgate/screens/clock.h"
+#include "dgate/screens/focus.h"
+#include "dgate/screens/flight.h"
+#include "dgate/screens/landing.h"
 #include "dgate/screens/magic.h"
+#include "dgate/screens/pipe.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -469,18 +476,18 @@ void MainScreen::gameOver() {
 }
 
 // Special screens
-int MainScreen::readBook(int, int page) { return page; }
+int MainScreen::readBook(int book, int page) { return BookScreen(*this).run(book, page); }
 int MainScreen::chooseSpell() { return MagicScreen(*this).run(); }
-int MainScreen::choosePlace(int, uint32, int) { return -1; }
+int MainScreen::choosePlace(int realm, uint32 how, int start) { return LandingScreen(*this).run(realm, (int)how, start); }
 void MainScreen::playCutscene(uint32, int, uint32) {}
-int MainScreen::pipePuzzle() { return 0; }
-int MainScreen::valvePuzzle() { return 0; }
-int MainScreen::clockPuzzle() { return 0; }
-int MainScreen::boardPuzzle() { return 0; }
-int MainScreen::focusPuzzle(int) { return 0; }
-void MainScreen::shipLeaves(int) {}
+int MainScreen::pipePuzzle() { return PipeScreen(*this).run(); }
+int MainScreen::clockPuzzle() { return ClockScreen(*this).run(); }
+int MainScreen::boardPuzzle() { return BoardScreen(*this).run(); }
+int MainScreen::focusPuzzle(int place) { return FocusScreen(*this).run(place); }
+void MainScreen::shipLeaves(int realm) { FlightScreen(*this).run(realm); }
 void MainScreen::nexusVideo() {}
-int MainScreen::gatewayVideo() { return 0; }
+/** Whether the gate to the Labyrinth is open. */
+int MainScreen::gatewayVideo() { return vars().cityWardDispelled || World(_state).hasAttr(Obj::LabyrinthGate, kAttrOpen); }
 void MainScreen::ending() { ask(kQuit); }
 
 } // namespace DGate

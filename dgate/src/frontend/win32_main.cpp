@@ -137,10 +137,10 @@ private:
 		PAINTSTRUCT p;
 		HDC dc = BeginPaint(_window, &p);
 		std::vector<byte> image = _pixels;
-		const int width = _info.head.biWidth, height = -_info.head.biHeight, left = _x * width / Screen::kWidth, top = _y * height / Screen::kHeight;
+		const int width = _info.head.biWidth, height = -_info.head.biHeight, left = _x * width / Screen::kWidth - (_pointer ? _pointer->x : 0), top = _y * height / Screen::kHeight - (_pointer ? _pointer->y : 0);
 		for (int y = 0; _pointer && y < 16 && top + y < height; y++) {
 			for (int x = 0; x < 16 && left + x < width; x++) {
-				if (!(_pointer->mask[y] >> (15 - x) & 1))
+				if (left + x >= 0 && top + y >= 0 && !(_pointer->mask[y] >> (15 - x) & 1))
 					image[(size_t)((top + y) * width + left + x)] = (byte)(_pointer->image[y] >> (15 - x) & 1 ? Screen::kPointer : 0);
 			}
 		}

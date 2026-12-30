@@ -11,10 +11,13 @@ namespace DGate {
 	V(0x83E28, int32, noAnimations, 0) /* a setting (unconfirmed) */ \
 	V(0x83E38, int32, roomHidden, 0) /* something else is where the room picture goes (unconfirmed) */ \
 	V(0x83E5C, int32, partyChanged, 0) \
+	V(0x84686, int32, boardHints, 0) /* of the puzzle in the cave */ \
+	V(0x8468A, int32, boardTries, 0) \
 	V(0x846C7, uint8, noRoomText, 0) /* the next room is entered without describing it */ \
 	V(0x91718, uint8, dialogRedrawRoom, 1) \
 	V(0x937DC, int32, steamLoaded, 0) /* Valve Room (unconfirmed) */ \
 	V(0x937E0, uint8, pipeJustFixed, 1) \
+	V(0x937E1, uint8, valveTurned, 1) /* set by the animation */ \
 	V(0x937E2, uint8, valveSteam, 0) /* (unconfirmed) */ \
 	V(0x93A04, uint8, dockAlarmLoaded, 0) \
 	V(0x93A12, int32, jarresRoomLoaded, 0) \

@@ -27,7 +27,9 @@ public:
 	void setOutline(int color) { _outline = color; }
 
 	/** Font_WriteLines: prints text with word wrap at the pen; returns the number of characters (like the original, used for the line count of text mode). */
-	int print(Surface &s, const std::string &text);
+	int print(Surface &s, const std::string &text, size_t *position = NULL);
+	/** A window as a page: prints from there on until it is full, without scrolling, and returns where the next page starts. */
+	size_t printPage(Surface &s, const std::string &text, size_t from);
 	/** write_window_cr: new line (scrolls the window up at the bottom). */
 	void newLine(Surface &s);
 	/** Clears the window to the background colour and puts the pen at the start. */
@@ -69,7 +71,7 @@ private:
 	int _x1, _y1, _x2, _y2, _left, _fg, _bg, _outline, _xpos, _ypos, _mx, _my;
 	int _pause;                 // Windows_v2: pixels of text left before "- MORE -", -1 = no paging
 	std::function<bool()> _more;
-	bool _scrolled, _stopped;
+	bool _scrolled, _stopped, _page;
 };
 
 } // namespace Legend

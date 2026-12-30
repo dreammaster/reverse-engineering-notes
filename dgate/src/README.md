@@ -44,7 +44,10 @@ tests/       ctest tests; compare_state.py and compare_rules.py compare with the
 docs/        milestones.md: what is done, and how it was checked
 ```
 
-The shared code is a copy because `shannara/` is worked on elsewhere. Changes to it are listed here, so that the copies can be merged later: none yet.
+The shared code is a copy because `shannara/` is worked on elsewhere. Changes to it are listed here, so that the copies can be merged later:
+
+- `flic.cpp`: colors of chunk type 4 are 0-255, those of type 11 are 0-63 (they were the other way round)
+- `textwindow`: `printPage`, for the pages of books
 
 ## Build and test
 

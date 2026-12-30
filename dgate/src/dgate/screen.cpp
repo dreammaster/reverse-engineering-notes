@@ -178,6 +178,11 @@ void Screen::applySmallPalette(const byte *palette) {
 	memcpy(_s.palette + 32 * 3, palette + 32 * 3, 224 * 3);
 }
 
+void Screen::applyPicturePalette(const byte *palette) {
+	keepInterfaceColors();
+	memcpy(_s.palette + 16 * 3, palette + 16 * 3, 240 * 3);
+}
+
 void Screen::keepInterfaceColors() {
 	byte *p = _s.palette;
 	for (int i = 0; i < 16 * 3; i++)

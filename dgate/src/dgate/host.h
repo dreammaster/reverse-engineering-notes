@@ -30,6 +30,7 @@ struct Event {
 /** A pointer of 16 x 16 pixels: where a bit of `mask` is 0 the pixel is black or, with a bit of `image`, white. */
 struct Pointer {
 	uint16 mask[16], image[16];
+	int x, y;                        // the pixel that points
 };
 
 class Host {

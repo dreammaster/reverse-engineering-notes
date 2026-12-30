@@ -5,6 +5,9 @@
 
 namespace DGate {
 
+/** What F7 says. */
+enum : uint32 { kAnimationSwitched = 0x80442, kDis = 0x8043B, kEn = 0x8043F };
+
 void MainScreen::handleEvent(const Event &event) {
 	switch (event.type) {
 	case Event::kMove:
@@ -258,6 +261,7 @@ void MainScreen::keyPressed(int key) {
 		break;
 	case kKeyF5 + 2:
 		scene().noAnimations = !scene().noAnimations;
+		print(_texts->fill(programText(kAnimationSwitched), {programText(scene().noAnimations ? kDis : kEn)}));
 		break;
 	default:
 		break;
@@ -477,7 +481,7 @@ void MainScreen::processCommand() {
 	if (leaving())
 		return;
 	if (input.verb == Verb::UseMagicOn && _input.verb == Verb::Transfer)
-		command(false, Verb::Transfer, 0, input.iobj, 0, 0);
+		command(false, Verb::Transfer, input.iobj, 0, 0, 0);
 	if (_overlay.state == TextOverlay::kTextShown) {
 		// the long text stays until the player wants something else
 		waitForRelease();

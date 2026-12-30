@@ -2,7 +2,7 @@
 
 namespace Legend {
 
-TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _outline(-1), _xpos(0), _ypos(0), _mx(0), _my(0), _pause(-1), _scrolled(false), _stopped(false) {
+TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _outline(-1), _xpos(0), _ypos(0), _mx(0), _my(0), _pause(-1), _scrolled(false), _stopped(false), _page(false) {
 }
 
 void TextWindow::setup(int x1, int y1, int x2, int y2, const Font *font, int foreground, int background) {
@@ -56,6 +56,11 @@ void TextWindow::newLine(Surface &s) {
 				s.put(x, y, (byte)fill);
 	}
 	_xpos = _mx;
+	if (_page) {
+		if (_y2 - _y1 - 2 * lineHeight < _ypos)
+			_stopped = true;
+		return;
+	}
 	// the pen is on the last line: a page of text has been written (write_window_cr?)
 	if (_y2 - _y1 - 2 * lineHeight < _ypos) {
 		if (_pause >= lineHeight) {
@@ -74,11 +79,19 @@ void TextWindow::newLine(Surface &s) {
 	}
 }
 
-int TextWindow::print(Surface &s, const std::string &t) {
+size_t TextWindow::printPage(Surface &s, const std::string &t, size_t from) {
+	_page = true;
+	size_t end = from;
+	print(s, t, &end);
+	_page = _stopped = false;
+	return end;
+}
+
+int TextWindow::print(Surface &s, const std::string &t, size_t *position) {
 	const int xCenter = _mx;
 	const int spaceWidth = _font->advance(' ');
 	int count = 0;
-	size_t msg = 0;
+	size_t msg = position ? *position : 0;
 	while (msg < t.size() && !_stopped) {
 		size_t end = msg;
 		while (end < t.size() && t[end] != ' ' && t[end] != '\t' && t[end] != '\n' && t[end] != '-')
@@ -98,8 +111,11 @@ int TextWindow::print(Surface &s, const std::string &t) {
 			}
 		} else {
 			avail -= _xpos;
-			if (avail < w)
+			if (avail < w) {
 				newLine(s);
+				if (_page && _stopped)
+					break;
+			}
 		}
 		if (end == msg && msg < t.size() && t[msg] != ' ' && t[msg] != '\t' && t[msg] != '\n') {
 			// not even one character fits on the rest of the line: continue on the next one (always taking a character, so that the loop ends)
@@ -132,6 +148,8 @@ int TextWindow::print(Surface &s, const std::string &t) {
 			msg = end;
 		}
 	}
+	if (position)
+		*position = msg;
 	return count;
 }
 

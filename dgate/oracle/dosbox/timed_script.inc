@@ -26,6 +26,8 @@ struct ts_line { double at; bool rel; std::string cmd, rest; };
 static std::vector<ts_line> ts_lines;
 static size_t ts_pos = 0;
 static double ts_now = 0, ts_prev = 0, ts_up = -1;
+static double ts_again = -1;                 // when the mouse moves once more, and where it is
+static float ts_x = 0, ts_y = 0;
 static double ts_waitstart = -1;
 static bool ts_fast = false;
 
@@ -72,7 +74,15 @@ static bool ts_do(const ts_line &l) {
 			else if (!script_special(w, k)) { ts_log(("unknown key " + w).c_str()); continue; }
 			BIOS_AddKeyToBuffer(k);
 		}
-	} else if (c == "move") { float x = 0, y = 0; sscanf(r.c_str(), "%f %f", &x, &y); Mouse_CursorMoved(0, 0, (x + 0.25f) / 639.0f, (y + 0.25f) / 479.0f, false); }
+	} else if (c == "move") {
+		// programs that ask for the movement (int 33h, 0Bh) must see some, and once more: they may have asked for the position before
+		float x = 0, y = 0;
+		sscanf(r.c_str(), "%f %f", &x, &y);
+		Mouse_CursorMoved(x - ts_x, y - ts_y, (x + 0.25f) / 639.0f, (y + 0.25f) / 479.0f, false);
+		ts_x = x;
+		ts_y = y;
+		ts_again = ts_now + 20;
+	}
 	else if (c == "down") Mouse_ButtonPressed(0);
 	else if (c == "up") Mouse_ButtonReleased(0);
 	else if (c == "rdown") Mouse_ButtonPressed(1);
@@ -102,6 +112,7 @@ static bool ts_do(const ts_line &l) {
 static void ts_tick(void) {
 	ts_now += 1;
 	if (ts_fast) ticksLocked = true;
+	if (ts_again >= 0 && ts_now >= ts_again) { ts_again = -1; Mouse_CursorMoved(2, 2, (ts_x + 0.25f) / 639.0f, (ts_y + 0.25f) / 479.0f, false); }
 	if (ts_up >= 0 && ts_now >= ts_up) { ts_up = -1; Mouse_ButtonReleased(0); }
 	while (ts_pos < ts_lines.size()) {
 		const ts_line &l = ts_lines[ts_pos];

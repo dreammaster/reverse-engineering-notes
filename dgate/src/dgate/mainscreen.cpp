@@ -7,7 +7,8 @@
 namespace DGate {
 
 /** Where the pointers are in the program: 16 words of the mask, then 16 of the image. */
-static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4, 0x9A034, 0x9A134, 0x9A0B4};
+static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4, 0x9A034, 0x9A134, 0x9A0B4, 0x98832, 0x98872};
+static const Common::Point kPointingAt[] = {Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(1, 4), Common::Point(11, 4)};
 
 MainScreen::MainScreen(Host &host, const Common::GameFiles &files, GameState &state, Random &random, const ProgramText &program, const Layout &layout)
 	: _host(host), _files(files), _state(state), _random(random), _program(program), _layout(layout), _logic(nullptr), _texts(nullptr), _pictures(files) {
@@ -88,10 +89,12 @@ bool MainScreen::load() {
 	if (!_pictures.load(_layout.backdropPicture, 0, backdrop) || !backdrop.hasPalette)
 		return false;
 	_screen.setBackdrop(backdrop);
-	for (int i = 0; i < 6; i++) {
-		const std::string bytes = _program.bytes(kPointerAddresses[i], sizeof(Pointer));
-		if (bytes.size() != sizeof(Pointer))
+	for (int i = 0; i < ARRAYSIZE(kPointerAddresses); i++) {
+		const std::string bytes = _program.bytes(kPointerAddresses[i], 64);
+		if (bytes.size() != 64)
 			return false;
+		_pointers[i].x = kPointingAt[i].x;
+		_pointers[i].y = kPointingAt[i].y;
 		for (int k = 0; k < 32; k++) {
 			const uint16 row = (uint16)((byte)bytes[(size_t)(2 * k)] | (byte)bytes[(size_t)(2 * k + 1)] << 8);
 			(k < 16 ? _pointers[i].mask[k] : _pointers[i].image[k - 16]) = row;
@@ -110,14 +113,13 @@ void MainScreen::play() {
 	_pointer = kNormalPointer;
 	while (!leaving()) {
 		if (!_logic->posted().empty()) {
-			// a rule has asked for a command, it replaces the player's
+			// a rule has begun a command that the player completes
 			const Command c = _logic->posted().front();
 			_logic->posted().pop_front();
 			command(false, c.verb, c.dobj, c.iobj, 0, 0);
 			_verb = c.verb;
 			_obj = c.dobj;
 			_obj2 = c.iobj;
-			command(true, _verb, _obj, _obj2, 0, 0);
 		}
 		if (_commandPosted) {
 			_commandPosted = false;
@@ -562,9 +564,19 @@ void MainScreen::setOverlay(int mode) {
 
 void MainScreen::showWindow(const std::string &text) {
 	const Box &d = _layout.dialog;
-	const int height = std::min(textHeight(_textFont, text, d.x2 - d.x1), d.y2);
-	const int top = (d.y1 - height) / 2 + 4, bottom = top + height;
-	const Box outer = {d.x1 - 10, top - 9, d.x2 + 10, bottom + 9}, inner = {d.x1 - 1, top - 1, d.x2 + 1, bottom + 1}, box = {d.x1, top, d.x2, bottom};
+	const int height = std::min(textHeight(_textFont, text, d.x2 - d.x1), d.y2), top = (d.y1 - height) / 2 + 4;
+	showTextBox({d.x1, top, d.x2, top + height}, text);
+}
+
+void MainScreen::showMapText(const std::string &text) {
+	const int width = _layout.dialog.x2 - _layout.dialog.x1, height = textHeight(_textFont, text, width);
+	const int left = (Screen::kWidth - 1 - width) / 2, top = (Screen::kHeight - 1 - height) / 2;
+	showTextBox({left, top, left + width, top + height}, text);
+}
+
+/** box: of the text; the frame is around it. */
+void MainScreen::showTextBox(const Box &box, const std::string &text) {
+	const Box outer = {box.x1 - 10, box.y1 - 9, box.x2 + 10, box.y2 + 9}, inner = {box.x1 - 1, box.y1 - 1, box.x2 + 1, box.y2 + 1};
 	const Picture under = _screen.grab(outer);
 	_screen.clear(outer);
 	_screen.bevel(outer, Screen::kRaised);

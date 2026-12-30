@@ -151,11 +151,11 @@ void FlicPlayer::deltaFlc(const byte *p, const byte *end) {
 
 void FlicPlayer::chunk(uint16 type, const byte *p, const byte *end) {
 	switch (type) {
-	case 4:
-		color(p, end, 1);
-		break;
-	case 11:
+	case 4:                          // 0-255
 		color(p, end, 4);
+		break;
+	case 11:                         // 0-63
+		color(p, end, 1);
 		break;
 	case 7:
 		deltaFlc(p, end);

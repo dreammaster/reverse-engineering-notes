@@ -18,6 +18,8 @@ struct Region {
 	Box box;
 	std::vector<Common::Point> corners;      // of a polygon; empty for a rectangle
 
+	/** Of a polygon; the box grows with it. */
+	void addCorner(int x, int y);
 	/** A point on the edge is inside. */
 	bool contains(int x, int y) const;
 };
