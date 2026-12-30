@@ -1,5 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
+#include "wasteland1/helpers.h"
+#include "wasteland1/interact.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/sound.h"
 #include "wasteland1/mapcells.h"
@@ -1240,6 +1242,22 @@ void reloadOrder(Machine &m, uint8_t member) {
 	legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
 }
 
+void useSkillOrder(Machine &m, uint8_t member) {
+	constexpr uint16_t memberVar = 0xA556, paramVar = 0xA557, params = 0xA9FD;
+	m.d8(memberVar) = member;
+	printMessage(m, 0x69);
+	m.d8(g::rosterLocOn) = 0;
+	m.d8(0x4661) = member;
+	const uint8_t roster = m.d8(uint16_t(m.d16(g::partyIndexesPtr) + member));
+	m.d8(paramVar) = m.d8(uint16_t(params + roster));
+	const uint8_t order = m.d8(uint16_t(m.d16(0x46DA) + m.d8(memberVar)));
+	uint8_t result = 0;
+	useSkillOnObject(m, uint8_t(order >> 4), uint8_t(order & 15), m.d8(paramVar), result);
+	partyMoveStep(m);
+	m.d8(g::rosterLocOn) = 1;
+	selectWriterForRoster(m);
+}
+
 void executeOrders(Machine &m, uint8_t partyGroup) {
 	selectPartyBlock(m, partyGroup);
 	const uint8_t members = m.d8(uint16_t(g::saved2 + g::s2::membersInGroup));
@@ -1254,7 +1272,7 @@ void executeOrders(Machine &m, uint8_t partyGroup) {
 		case 3: equipOrder(m, member); break;
 		case 5: printMessage(m, 0x52); break;
 		case 6: reloadOrder(m, member); break;
-		case 7: legacy::call(m, 0x3265, x); break;
+		case 7: useSkillOrder(m, member); break;
 		default: break;
 		}
 	}

@@ -17,6 +17,7 @@ bool decryptLocation(Machine &m);
 void saveGame(Machine &m);               // 18801: the savegame block of the current disk
 void loadSavegame(Machine &m);           // 18744: the newer of the two savegame blocks
 void saveLocation(Machine &m);           // 183B1: saves the game and writes the current location back
+void saveShopStock(Machine &m);          // 18654: writes back the stock of the shop
 void loadItemDetails(Machine &m);        // 185E6: the item table of the current map section
 void loadLocation(Machine &m);           // 1841F: the data of location ds:4655
 

@@ -813,7 +813,7 @@ void sellScreen(Machine &m) {
 		if (left + 1 == 1) break;
 		pagedListDraw(m);
 	}
-	if (D(shopDirty) != 0) call(m, 0x8654);   // loc_18654: writes the changed stock back
+	if (D(shopDirty) != 0) saveShopStock(m);
 }
 
 uint8_t countStock(Machine &m) {
@@ -904,7 +904,7 @@ void buyScreen(Machine &m) {
 		}
 	}
 leave:   // 1C119
-	if (D(shopDirty) != 0) call(m, 0x8654);
+	if (D(shopDirty) != 0) saveShopStock(m);
 }
 
 

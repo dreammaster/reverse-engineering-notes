@@ -171,6 +171,8 @@ void equipOrder(Machine &m, uint8_t member);
 void reloadOrder(Machine &m, uint8_t member);
 // 12CC3: carries out the order of every member of the party group `partyGroup` that is able to act
 void executeOrders(Machine &m, uint8_t partyGroup);
+// 13265: the "use a skill" order of party member `member`
+void useSkillOrder(Machine &m, uint8_t member);
 // 14AAA: forgets the tracked group standing on the pending cell (A60D, A60C) of the active party
 void forgetTrackedGroup(Machine &m);
 // 14A88: records the pending cell, the map id and ds:A60B as entry `entryOffset`

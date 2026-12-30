@@ -353,8 +353,16 @@ void drawStatusBar(Machine &m) {
 		put(0x0C);
 		number(m.d8(uint16_t(g::saved2 + 0x0B)));
 		put(0x0B);
-		m.d8(0x4707) = 0;
 	}
+	drawRadiationGauge(m);   // the original runs on into it
+}
+
+void drawRadiationGauge(Machine &m) {
+	auto put = [&](uint8_t ch) { X86Regs r; r.al = ch; legacy::call(m, 0x0039, r); };   // j_writeColorCharacter
+	auto X = [&]() -> uint8_t & { return m.d8(g::stringXPos); };
+	auto Y = [&]() -> uint8_t & { return m.d8(g::stringYPos); };
+	const bool plain = m.d8(0x8DD9) == 0;
+	if (plain) m.d8(0x4707) = 0;
 	uint8_t glyph = 0x7E;
 	for (uint8_t member = 1;; ++member) {
 		setCurrentCharacter(m, member);

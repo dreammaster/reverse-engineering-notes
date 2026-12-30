@@ -192,8 +192,7 @@ bool endingSequence(Machine &m) {
 
 	m.d8(0x46EE) = 0xFF;
 	drawStatusBar(m);
-	X86Regs x;
-	legacy::call(m, 0x7E42, x);
+	drawRadiationGauge(m);
 	auto page = [&](uint8_t p, uint16_t ticks) {
 		clearBottomArea(m, true);
 		endingText(m, p);

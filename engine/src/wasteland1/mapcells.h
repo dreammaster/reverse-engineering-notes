@@ -56,6 +56,8 @@ void drawPartyMarker(Machine &m);
 void redrawViewAll(Machine &m);
 // 17DF1: the clock, compass and light bar beside the view
 void drawStatusBar(Machine &m);
+// 17E42: the column at the right edge below the clock (needs a Geiger counter); part of the status bar
+void drawRadiationGauge(Machine &m);
 // 1675C: draws the cell of the party position
 void drawPartyCell(Machine &m);
 // 14330: line of sight from the party to cell (x, y): walks the line with an error term (the original patches its own opcodes for

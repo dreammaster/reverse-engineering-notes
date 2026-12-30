@@ -99,6 +99,22 @@ bool decryptLocation(Machine &m) {
 	return negatedSum(m, 0, end) == m.d16(checksum);
 }
 
+void saveShopStock(Machine &m) {
+	constexpr uint16_t map = 0x46C5, stock = 0x7A31, stockSize = 0x2F8;
+	for (bool retry = false;; retry = true) {
+		const bool second = m.d8(map) == 4;
+		m.d8(diskState) = second ? 0x40 : 0x80;
+		openGame(m, retry);
+		uint32_t at = savegamePosition(!second) + 0x1206;
+		if (!second) at += m.d16(uint16_t(0xBE20 + m.d8(map) * 2));
+		seek(m, at);
+		m.setD16(blockSize, 4);
+		if (readBlockHeader(m)) break;
+	}
+	writeEncrypted(m, stock, stockSize);
+	close(m);
+}
+
 void saveGame(Machine &m) {
 	for (uint16_t i = 0; i != 14; ++i) m.d8(uint16_t(g::saved + 0x78 + i)) = m.d8(uint16_t(g::saved2 + i));
 	for (bool retry = false;; retry = true) {

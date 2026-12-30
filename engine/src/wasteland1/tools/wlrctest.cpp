@@ -112,6 +112,8 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	if (bxMod) bx = uint16_t(bx % bxMod);
 	if (dxMod) dx = uint16_t(dx % dxMod);
 	if (const char *v = std::getenv("WLAX")) ax = uint16_t(std::strtoul(v, nullptr, 16));   // WLAX=<hex>: fixed AX input
+	if (const char *v = std::getenv("WLBX")) bx = uint16_t(std::strtoul(v, nullptr, 16));
+	if (const char *v = std::getenv("WLDX")) dx = uint16_t(std::strtoul(v, nullptr, 16));
 	const uint16_t si = uint16_t(rng(s) & 0xFFF), di = uint16_t(rng(s) & 0xFFF);
 	r.a.x = ax; r.b.x = bx; r.c.x = cx; r.d.x = dx; r.si = si; r.di = di;
 	r.bp = o.cpu.bp; r.sp = o.cpu.sp; r.es = o.cpu.es; r.cs = 0x1000; r.ss = 0x3900; r.ds = 0x1CE2;

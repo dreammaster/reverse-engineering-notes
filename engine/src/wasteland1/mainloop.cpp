@@ -9,6 +9,7 @@
 #include "wasteland1/globals.h"
 #include "wasteland1/files.h"
 #include "wasteland1/helpers.h"
+#include "wasteland1/mapcells.h"
 #include "wasteland1/legacy.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
@@ -182,7 +183,7 @@ void titleView(Machine &m) {   // 161C0: the title screen: the credit pages repe
 		legacy::call(m, 0x0045, x);   // displayTitlePic
 	}
 	D(0x46EE) = 0;
-	call(m, 0x7E42);
+	drawRadiationGauge(m);
 	call(m, 0x89B0);
 	auto frames = [&](uint8_t n) { X86Regs x; x.dl = n; legacy::call(m, 0x8DB4, x); };
 	auto page = [&](uint8_t p) { displayTitleText(m, p); };
