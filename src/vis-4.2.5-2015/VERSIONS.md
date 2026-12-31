@@ -24,3 +24,4 @@ executable `harvey` is engine 4.2.5 / 1185 (as Deponia 2); the password of `data
 minutes on the 38 MB executable). In the 5.0.1 player (`renderscene`, `GAME_PASSW=C88EuCDBXvEwKh`): the language select (`sys_language_select`), then `sys_main_menu` (78 objects), then New Game
 plays a movie and reaches `1015 - Schulteich` (Edna in the garden, the box "Do you want to play the tutorial?"; 1,500 frames with random clicks). One Lua error at start, not looked at:
 `[string "(30,129)"]:104: unexpected symbol near '<byte>'` (a script of the project that has a character the engine's text conversion does not give Lua as the original does).
+- Savegames (31 Dec 2026): the engine constructs its project with version **0xB2** (not the 0xBA of 5.0.1) and a lookup table of **0x31A** ids; a savegame has 174 fields in 14 tables. A savegame that names a higher id does not load. See [`SAVEGAMES.md`](../visionnaire/SAVEGAMES.md).

@@ -177,6 +177,12 @@ size. Where they differ most (functions of another size / functions in common): 
 65/93, `TConsole` 54/59, `TVisionaire` 48/85, `TGCharacter` 45/71, `TTable` 39/49, `TGraphicsOGL` 31/41.
 `tools/compare_binaries.py` prints this for any two builds.
 
+## Savegames across releases (31 Dec 2026)
+
+Each engine refuses a savegame that names a field id it does not know: ids from 794 (4.2.5), 840 (5.0.1, both builds),
+882 (5.0.3), 940 (5.3) and 952 (5.3.2, 5.3.5) on. It stamps its savegames 0xB2, 0xBA, 0xC0, 0xCD and 0xCF. Fields per
+release, how this is known and what the combined engine does: [`src/visionnaire/SAVEGAMES.md`](src/visionnaire/SAVEGAMES.md).
+
 ## How to look at a new build
 
 Quick look (minutes):

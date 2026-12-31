@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
 	g_pGameControl = control;
 	TVisionaire::SetVisPlayerMode(true);
 
-	wxString file(L"data.vis");
+	wxString file(getenv("RENDER_FILE") ? getenv("RENDER_FILE") : "data.vis");
 	wxString warning;
 
 	if (!control->PreLoad(file, warning, true)) {

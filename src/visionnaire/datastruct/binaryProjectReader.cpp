@@ -479,7 +479,9 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 	if (outVersion)
 		*outVersion = version;
 
-	if (version != currentProjectVersion()) {
+	// (a savegame of the game's own engine can have an older version than this engine brings the data to: its fields are all in the
+	// schema as it is, which must not be rebuilt under the loaded objects)
+	if (version != currentProjectVersion() && !(saveGame && version == savegameFormat().version)) {
 		InitWithVersion(version);
 		CreateTempData();
 	}
@@ -906,6 +908,11 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 
 	int recordCount = 0;
 
+	// A savegame holds only what the game's own engine knows (savegameFormat()); game data are written whole.
+	const SavegameFormat format = savegameFormat();
+	const int numIds = saveGame ? format.numFieldIds : kVisionaireAdventureMax;
+	const int version = saveGame ? format.version : _version;
+
 	x_assert(!_mainObject->IsEmpty(), "MainObject->IsEmpty() == false", kSourceFile, 0x26C);
 
 	bin_structure root = makeNode(kVisionaireAdventure);
@@ -933,8 +940,10 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 
 	bin_structure game = makeNode(kGame);
 
-	for (TTypeData *type : gameTypeGroup->GetNeededTypes())
-		game.children.push_back(makeNode(static_cast<unsigned short>(type->GetDescription())));
+	for (TTypeData *type : gameTypeGroup->GetNeededTypes()) {
+		if (type->GetDescription() < numIds)
+			game.children.push_back(makeNode(static_cast<unsigned short>(type->GetDescription())));
+	}
 
 	root.children.push_back(game);
 
@@ -948,7 +957,7 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 
 		typeGroup->SetupNeededTypes(saveGame, false, true);
 
-		if (!typeGroup->IsFittingSaveGameType(saveGame))
+		if (!typeGroup->IsFittingSaveGameType(saveGame) || table->GetDescription() >= numIds)
 			continue;
 
 		bin_structure type = makeNode(static_cast<unsigned short>(typeGroup->GetDescription()));
@@ -958,8 +967,10 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 		type.children.push_back(makeNode(kOrder));
 		type.children.push_back(makeNode(kLastModified));
 
-		for (TTypeData *field : typeGroup->GetNeededTypes())
-			type.children.push_back(makeNode(static_cast<unsigned short>(field->GetDescription())));
+		for (TTypeData *field : typeGroup->GetNeededTypes()) {
+			if (field->GetDescription() < numIds)
+				type.children.push_back(makeNode(static_cast<unsigned short>(field->GetDescription())));
+		}
 
 		bin_structure tableNode = makeNode(static_cast<unsigned short>(table->GetDescription()));
 
@@ -971,7 +982,7 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 
 	save(_projectType, nullptr);
 	save(_revision, nullptr);
-	save(_version, nullptr);
+	save(version, nullptr);
 
 	// the Game object
 	if (!_mainObject->IsEmpty()) {
@@ -980,8 +991,10 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 		if (typeGroup) {
 			typeGroup->SetupNeededTypes(saveGame, false, true);
 
-			for (TTypeData *field : typeGroup->GetNeededTypes())
-				saveObject(nullptr, _mainObject->GetData()->GetData(*field), static_cast<int>(field->GetType()));
+			for (TTypeData *field : typeGroup->GetNeededTypes()) {
+				if (field->GetDescription() < numIds)
+					saveObject(nullptr, _mainObject->GetData()->GetData(*field), static_cast<int>(field->GetType()));
+			}
 		}
 	}
 
@@ -999,7 +1012,7 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 
 		typeGroup->SetupNeededTypes(saveGame, false, true);
 
-		if (!typeGroup->IsFittingSaveGameType(saveGame))
+		if (!typeGroup->IsFittingSaveGameType(saveGame) || table->GetDescription() >= numIds)
 			continue;
 
 		save(0x06054AB5, nullptr);
@@ -1026,8 +1039,10 @@ bool TVisionaire::BinarySave(const wxFileName &file, EventHandler *handler, bool
 			save(signExtend24(object->GetOrder()), nullptr);
 			save(signExtend24(static_cast<int>(record->GetLastModified())), nullptr);
 
-			for (TTypeData *field : typeGroup->GetNeededTypes())
-				saveObject(nullptr, record->GetData(*field), static_cast<int>(field->GetType()));
+			for (TTypeData *field : typeGroup->GetNeededTypes()) {
+				if (field->GetDescription() < numIds)
+					saveObject(nullptr, record->GetData(*field), static_cast<int>(field->GetType()));
+			}
 		}
 
 		if (handler)

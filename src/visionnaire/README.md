@@ -75,6 +75,8 @@ Places where a release differs in data, not only behaviour:
 - **Record schema** (`vstables/records.cpp`). Links that 5.0.3 (`linkFrom503`) and 5.3 (`TTypeData`'s last argument) gave to
   existing fields are not set for older releases. 5.0.3 has its own fields 879-881 (`k...503` in `fieldIds.h`), whose
   numbers 5.3 gave to others.
+- **Savegames** are written with the field set and version of the game's own engine, so that the original loads them
+  ([`SAVEGAMES.md`](SAVEGAMES.md)). A field added to the schema needs nothing there: its id is above the older limits.
 - **XML names**: field 3 is `t` before 5.3 and `top` from 5.3; the 2009 build names fields `T<number>`, also as Lua globals.
 - **Lua**: 5.1 (ScummVM's `common/lua`) before 5.0.3, 5.4 from 5.0.3. The bindings are compiled once:
   `vscommon/scripting/luaApi.h` declares `lua_*` and `luaL_*` functions that go to the library of the running game through

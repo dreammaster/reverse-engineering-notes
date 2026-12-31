@@ -53,3 +53,4 @@ luasql-mysql 2.3.0, lrexlib-pcre, lua-utf8, luacurl, lfs, Box2D bindings, mobdeb
   `common/lua`; only the particle presets are lost), `graphics.createBuffer needs the video card backend`, `Reading of File ./IcarusConfig.ini failed` and `Failed to open soundfile ''`.
   `tests/vis/actiondump.cpp` has `script:<id>` (the Lua text of a script of table 30) and `scriptgrep:<text>` to read the game's Lua.
 - Lua 5.4 trees (5.0.3, 5.3): `luaSocket.cpp` is not copied there; LuaSocket 2.0.2's `module(...)` needs a replacement for `setfenv` on 5.4 first (none of the games run there needs socket so far).
+- Savegames (31 Dec 2026): Deponia 4's and Deponia 1's `InitType` functions register the same 583 fields, with the same types, versions and savegame flags; both have a lookup table of 0x348 ids and stamp 0xBA. See [`SAVEGAMES.md`](../visionnaire/SAVEGAMES.md).

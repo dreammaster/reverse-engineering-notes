@@ -250,7 +250,22 @@ bool TVisionaireGame::LoadSaveGame(const wxFileName &file, const wxString &extra
 
 	if (!Load(file, extra, eSaveGame::kValue1, TLoadingTypeEnum::kValue2, &version, nullptr, nullptr))
 		return false;
-	return UpdateVersionGame(version);
+	if (!UpdateVersionGame(version))
+		return false;
+
+	// Engine 4.2.5 knows one scale for an object: its savegames have no ObjectScaleX / ObjectScaleY, which are what the
+	// objects are drawn with here.
+	if (savegameFormat().numFieldIds <= kObjectScaleX) {
+		TVList objects;
+		GetList(6, objects, false);
+		for (TVisionaireObject *object : objects) {
+			TVisObjRef ref(object);
+			const float scale = ref.GetFloat(kObjectScale);
+			ref.SetValue(kObjectScaleX, scale, TSendEventEnum::kNoEvent);
+			ref.SetValue(kObjectScaleY, scale, TSendEventEnum::kNoEvent);
+		}
+	}
+	return true;
 }
 
 // Confirmed (asm lines 1504534-1504934): the fixes savegames of older versions
