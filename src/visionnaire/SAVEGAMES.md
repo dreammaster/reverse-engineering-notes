@@ -50,6 +50,20 @@ saved action value and audio bus fields.
 - Other fields that are left out are not in the data of those games, and keep the value they have when the save is loaded.
 - A save written before this change still loads here. Load it and save again to get one that the original loads.
 
+## Script variables piled up across load and save (an original bug)
+
+The script variables are records of table 34, made anew by `SaveGlobalScriptVariables` for each save. `SaveGame` empties
+the table after writing; a load empties it before reading, and nothing does after `LoadGlobalScriptVariables` has put the
+values back. So the first save after a load holds the loaded records and a new set, and a chain of loads and saves grows
+(Deponia 1: about 1,550 records and 83 KB each time). The originals do the same: in the executables of 4.2.5, both builds
+of 5.0.1, 5.0.3, 5.3 and 5.3.2, `SaveGame` and the start of a load are the only places that empty the table, and
+`TraverseTable` makes new records without looking for old ones. A save that is not the first after a load is clean again,
+which is why it shows little in play.
+
+`WORKAROUND` in `TGameControl::Load`: the table is emptied once the variables are restored. A save that has grown loses the
+extra records when it is loaded and saved again. (The numbered saves in the Windows Deponia 1's folder are no evidence about
+the original: most are saves of the reconstructed player, copied there on 27 Nov 2026.)
+
 ## For the ScummVM engine
 
 1. `vstables/field_ids.h`: add `SavegameFormat` and `savegameFormat()`.
@@ -59,6 +73,8 @@ saved action value and audio bus fields.
 3. The same file, `BinaryLoad`: do not call `InitWithVersion` / `CreateTempData` for a savegame whose version is
    `savegameFormat().version`.
 4. `vstables/visionaire_game.cpp`, `LoadSaveGame`: the `ObjectScaleX` / `ObjectScaleY` refill.
+5. `vsplayer/control/game_control.cpp`, `Load`: `ResetActiveData(eVisionaireTable::kValue34)` after
+   `LoadGlobalScriptVariables` (the script variables above).
 
 To try a ScummVM save in an original, take the data without ScummVM's own block (the original ignores it) and name it
 `savegameNN.dat` with the same number: the entry names inside include it.

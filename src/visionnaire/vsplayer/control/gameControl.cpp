@@ -3121,6 +3121,10 @@ bool TGameControl::Load() {
 
 	LoadEventHandlers();
 	LoadGlobalScriptVariables(*_visionaireGame);
+	// WORKAROUND: the originals leave the loaded records in the table (only SaveGame() empties it, after writing), so the
+	// first savegame after a load holds them and a new set, and a chain of loads and saves grows without end. They have no
+	// use once the variables are restored. (A savegame that has grown loses the extra records when saved again.)
+	_visionaire->ResetActiveData(eVisionaireTable::kValue34);
 
 	_isClearingAnimations = false;
 	// Confirmed a further qword field reset to 0 here (asm line 477018) -
