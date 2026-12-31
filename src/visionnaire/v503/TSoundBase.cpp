@@ -79,6 +79,8 @@ void TSoundBase::Pause(TSoundTypeEnum type) {
 
 // Confirmed (asm lines 1101428-1101490)
 void TSoundBase::ContinueAll() {
+	_busses.continueAll();
+
 	wxCriticalSectionLocker locker(_lock);
 
 	for (TSoundItem *item : _items) {
@@ -99,6 +101,8 @@ void TSoundBase::ContinueAll() {
 
 // Confirmed (asm lines 1101498-1101555)
 void TSoundBase::PauseAll() {
+	_busses.pauseAll();
+
 	wxCriticalSectionLocker locker(_lock);
 
 	for (TSoundItem *item : _items) {
@@ -112,6 +116,7 @@ void TSoundBase::PauseAll() {
 
 // Confirmed (asm lines 1102440-1102520): all the sounds are stopped and let go.
 void TSoundBase::CleanUp() {
+	// (the busses that are active stay: the original drops them only when it reads the mixers, LoadMixers())
 	wxCriticalSectionLocker locker(_lock);
 
 	for (auto it = _items.begin(); it != _items.end();) {
@@ -307,13 +312,41 @@ bool TSoundBase::IsLoop(int id) const {
 	return item && item->IsLoop();
 }
 
-void TSoundBase::BusActivate(TVList */*busses*/) {
-	// TODO (asm lines 1059271-1059700): the audio busses of the engine (soundengine::AudioBus, AudioBusBridge) are
-	// not reconstructed.
+void TSoundBase::updateBusVolumes() {
+	_busses.setVolumes(_musicVolume, _soundVolume, _speechVolume, _movieVolume, _globalVolume, _muted);
 }
 
+// (engine 5.3, TSoundBase::BusActivate(TVList *)) The busses of a new scene.
+void TSoundBase::BusActivate(TVList *busses) {
+	if (_disabled)
+		return;
+
+	updateBusVolumes();
+	_busses.activate(busses);
+}
+
+// (engine 5.3, TSoundBase::BusValuesUpdate()) Once a frame.
 void TSoundBase::BusValuesUpdate() {
-	// TODO (asm lines 1050713-1050790): see BusActivate().
+	updateBusVolumes();
+	_busses.update();
+}
+
+// (engine 5.3, TSoundFFMPEG::LoadMixers(TVisionaire *))
+void TSoundBase::LoadMixers(const TVisObjRef &game) {
+	updateBusVolumes();
+	_busses.loadMixers(game);
+}
+
+void TSoundBase::FadeInBus(const TVisObjRef &bus, int curve, int milliseconds) {
+	if (_disabled)
+		return;
+
+	updateBusVolumes();
+	_busses.fadeIn(bus, curve, milliseconds);
+}
+
+void TSoundBase::FadeOutBus(const TVisObjRef &bus, int curve, int milliseconds) {
+	_busses.fadeOut(bus, curve, milliseconds);
 }
 
 // Confirmed (Night of the Rabbit, TSoundBase::FadeAll(int, int), asm lines 1215917-1215970): every sound that is not fading and

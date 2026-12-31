@@ -14,6 +14,7 @@
 #include <list>
 
 #include "TSoundInterface.h"
+#include "soundengine/audioBusManager.h"
 #include "TSoundItem.h"
 #include "stubs/WxStub.h"
 
@@ -50,9 +51,11 @@ public:
 	int GetDuration(int id) const override;
 	float GetSampleAvg(int id) const override;
 	bool IsLoop(int id) const override;
-	/** TODO: the audio busses (soundengine::AudioBus) are not reconstructed. */
 	void BusActivate(TVList *busses) override;
 	void BusValuesUpdate() override;
+	void LoadMixers(const TVisObjRef &game) override;
+	void FadeInBus(const TVisObjRef &bus, int curve, int milliseconds) override;
+	void FadeOutBus(const TVisObjRef &bus, int curve, int milliseconds) override;
 	/** Slot 0xE8 (Night of the Rabbit): every sound that is not fading and is not the music fades from its volume to `percent` of it. */
 	void FadeAll(int milliseconds, int percent) override;
 	void PrintSounds(std::list<wxString> &lines) const override;
@@ -75,6 +78,10 @@ protected:
 	/** Stops the sound and lets it go. */
 	void DeleteSoundItem(TSoundItem *item);
 
+	/** Gives the busses the general volumes of now. */
+	void updateBusVolumes();
+
+	soundengine::AudioBusManager _busses;
 	std::list<TSoundItem *> _items;  // +0x48
 	mutable wxCriticalSection _lock;  // +0x58
 };

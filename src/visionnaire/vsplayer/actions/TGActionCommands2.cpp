@@ -1197,12 +1197,18 @@ void TGActionPartExecutor::cmdWaitAction() {
 	waitWhile(TGAction::GetRunningAction(link()) != nullptr);
 }
 
-// (5.3, asm 60792-60840) fades the audio bus of the link: the sound manager's function at +0xE8 (the first integer 0, in) or +0xF0 (out) is
-// called with the bus, the second integer (0x123) and the third (0x24F). Weekend uses it for its `muffle_mix` bus (the music is muffled while a
-// movie or a menu is shown). TODO: the audio busses (soundengine::AudioBus) are not reconstructed, so the part does nothing.
+// (5.3, asm 60792-60840) fades the audio bus of the link: the sound manager's FadeInBus (the first integer 0) or FadeOutBus is
+// called with the bus, the curve (the third integer, 0x24F) and the milliseconds (the second, 0x123). Weekend uses it for its
+// `muffle_mix` bus (the music is muffled while a movie or a menu is shown).
 void TGActionPartExecutor::cmdFadeBus() {
-	if (wxLog::loglevel > 2)
-		wxLog::logexpanded(L"Fading the audio bus '%s' is not reconstructed.", link().GetName().c_str().wc_str());
+	TSoundManager *sounds = gameControl()->GetSoundManager();
+	const int curve = _part.GetInt(kActionPartAltInt2);
+	const int milliseconds = _part.GetInt(kActionPartAltInt);
+
+	if (_part.GetInt(kActionPartInt) == 0)
+		sounds->FadeInBus(link(), curve, milliseconds);
+	else
+		sounds->FadeOutBus(link(), curve, milliseconds);
 }
 
 // Confirmed (case 166, asm lines 115107-115170 and 121481-121558 of rabbit.asm): the sound of the part's path fades (the volume it has then is

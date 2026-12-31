@@ -2,8 +2,9 @@
 // 1053880-1053920 and 1053920-1054049): what feeds a stream of the sound engine with PCM. The source is made from the bytes of
 // a sound file by AudioDataSource::TestOpen(), which looks at the first bytes: "OggS" with an Opus header is an Ogg Opus,
 // other "OggS" an Ogg Vorbis, "RIFF" a wave, anything else FFmpeg's. Only the Ogg Opus source (all the sounds of Deponia 1 are
-// Opus: THIRD_PARTY.md; libopusfile, third_party/opusfile, decodes) and, in engine 5.3 (the sounds of Not Another Weekend are Vorbis),
-// the Ogg Vorbis source (libvorbisfile, third_party/vorbis) are here.
+// Opus: THIRD_PARTY.md; libopusfile, third_party/opusfile, decodes), in engine 5.3 (the sounds of Not Another Weekend are Vorbis)
+// the Ogg Vorbis source (libvorbisfile, third_party/vorbis) and the wave source (some busses of Dude, Where Is My Beer? play
+// waves) are here.
 #pragma once
 
 #include <cstddef>
@@ -92,6 +93,23 @@ public:
 
 private:
 	OggVorbis_File *_file = nullptr; // +0x38
+};
+
+/** A wave file of 8 or 16 bit PCM. (The original has a wave source too; this one is not a reconstruction of it. In ScummVM it
+ *  is Audio::makeWAVStream().) */
+class AudioDataSourceWave : public AudioDataSource {
+public:
+	bool Open(char *data, size_t size) override;
+	int FillBuffer(char *buffer, size_t size) override;
+	int GetDuration() override;
+	int GetOffset() override;
+	int Seek(int milliseconds) override;
+
+private:
+	const unsigned char *_samples = nullptr;
+	size_t _length = 0;    ///< the bytes of the samples in the file
+	size_t _position = 0;  ///< the bytes of the file's samples that have been read
+	int _bits = 16;
 };
 
 } // End of namespace soundengine

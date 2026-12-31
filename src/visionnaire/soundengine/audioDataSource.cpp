@@ -3,6 +3,8 @@
 #include <opusfile.h>
 #include <vorbis/vorbisfile.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <cstring>
 
 #include "stubs/WxStub.h"
@@ -22,7 +24,7 @@ static const int kFormat71Chn16 = 0x1211;
 
 // Confirmed (asm lines 1053920-1054049; 5.3: AudioDataSource::TestOpen(char *, ulong), asm 1788240-1788560): the kind of sound file is told
 // from its first bytes: "OggS" (whose first packet starts with 'O' at 0x1C: "OpusHead") is an Opus, other "OggS" a Vorbis, "RIFF" a
-// wave, the rest is left to FFmpeg. The Opus and the Vorbis are reconstructed.
+// wave, the rest is left to FFmpeg. The Opus and the Vorbis are reconstructed, the wave is read by a reader of our own.
 AudioDataSource *AudioDataSource::TestOpen(char *data, size_t size) {
 	if (size > 0x1C && data[0] == 'O' && data[1] == 'g' && data[2] == 'g' && data[3] == 'S' && data[0x1C] == 'O') {
 		AudioDataSourceOggOpus *source = new AudioDataSourceOggOpus();
@@ -42,7 +44,97 @@ AudioDataSource *AudioDataSource::TestOpen(char *data, size_t size) {
 		}
 		return source;
 	}
+	if (size > 12 && std::memcmp(data, "RIFF", 4) == 0 && std::memcmp(data + 8, "WAVE", 4) == 0) {
+		AudioDataSourceWave *source = new AudioDataSourceWave();
+
+		if (!source->Open(data, size)) {
+			delete source;
+			return nullptr;
+		}
+		return source;
+	}
 	return nullptr;
+}
+
+/** A little-endian number of a wave file. */
+static uint32_t readWaveNumber(const unsigned char *data, int bytes) {
+	uint32_t value = 0;
+
+	for (int i = 0; i < bytes; i++)
+		value |= static_cast<uint32_t>(data[i]) << (i * 8);
+
+	return value;
+}
+
+bool AudioDataSourceWave::Open(char *data, size_t size) {
+	const unsigned char *bytes = reinterpret_cast<const unsigned char *>(data);
+	bool formatKnown = false;
+
+	// the chunks after "RIFF" <size> "WAVE": "fmt " says what the samples of "data" are
+	for (size_t at = 12; at + 8 <= size;) {
+		const uint32_t length = readWaveNumber(bytes + at + 4, 4);
+		const unsigned char *chunk = bytes + at + 8;
+		const size_t left = size - at - 8;
+
+		if (std::memcmp(bytes + at, "fmt ", 4) == 0 && length >= 16 && left >= 16) {
+			const uint32_t encoding = readWaveNumber(chunk, 2);
+
+			_channels = static_cast<int>(readWaveNumber(chunk + 2, 2));
+			_sampleRate = static_cast<int>(readWaveNumber(chunk + 4, 4));
+			_bits = static_cast<int>(readWaveNumber(chunk + 14, 2));
+			// (1 is PCM, 0xFFFE the extensible form of it)
+			formatKnown = (encoding == 1 || encoding == 0xFFFE) && (_bits == 8 || _bits == 16);
+		} else if (std::memcmp(bytes + at, "data", 4) == 0) {
+			_samples = chunk;
+			_length = std::min<size_t>(length, left);
+		}
+
+		if (length > left)
+			break;
+
+		// (a chunk of an odd length has a byte after it)
+		at += 8 + length + (length & 1);
+	}
+
+	if (!formatKnown || !_samples || _sampleRate <= 0 || (_channels != 1 && _channels != 2))
+		return false;
+
+	_format = _channels == 1 ? 0x1101 : 0x1103;
+	_bytesPerSample = 2;
+	return true;
+}
+
+int AudioDataSourceWave::FillBuffer(char *buffer, size_t size) {
+	const size_t width = _bits / 8;
+	const size_t frame = width * _channels;
+	const size_t frames = std::min(size / (sizeof(int16_t) * _channels), (_length - _position) / frame);
+	int16_t *out = reinterpret_cast<int16_t *>(buffer);
+
+	for (size_t i = 0; i < frames * _channels; i++) {
+		const unsigned char *sample = _samples + _position + i * width;
+
+		// (8 bit samples are unsigned)
+		out[i] = _bits == 8 ? static_cast<int16_t>((*sample - 128) * 256) : static_cast<int16_t>(readWaveNumber(sample, 2));
+	}
+
+	_position += frames * frame;
+	return static_cast<int>(frames * _channels * sizeof(int16_t));
+}
+
+int AudioDataSourceWave::GetDuration() {
+	return static_cast<int>(_length / (_bits / 8 * _channels) * 1000 / _sampleRate);
+}
+
+int AudioDataSourceWave::GetOffset() {
+	return static_cast<int>(_position / (_bits / 8 * _channels) * 1000 / _sampleRate);
+}
+
+int AudioDataSourceWave::Seek(int milliseconds) {
+	const size_t frame = _bits / 8 * _channels;
+	const size_t wanted = static_cast<size_t>(std::max(milliseconds, 0)) * _sampleRate / 1000;
+
+	_position = std::min(wanted, _length / frame) * frame;
+	return 0;
 }
 
 // Confirmed (asm lines 1053880-1053888 and 1051234-1051259)

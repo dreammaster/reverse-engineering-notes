@@ -45,7 +45,7 @@ the main archive, the MD5 is `head -c 5000 <file> | md5sum`, and the password co
 | `mmedialib/` | movies | `Visionnaire::Shared` |
 | `p2t/` | the triangulation library of the way system | `Visionnaire::Shared` |
 | `v501/` | the sound system of the releases before 5.0.3 (volumes in percent) | `Visionnaire::V501` |
-| `v503/` | the sound system of 5.0.3 and 5.3 (decibels, audio busses) | `Visionnaire::V503` |
+| `v503/` | the sound system of 5.0.3 and 5.3 (decibels, audio busses: `soundengine/BUSSES.md`) | `Visionnaire::V503` |
 | `thirdparty/lua51.cpp`, `thirdparty/lua54.cpp` | the two Lua libraries, built as C++ | `...::Lua51`, `...::Lua54` |
 | `stubs/` | stand-ins with the names of the real libraries (SDL, wxWidgets, glm) | as the originals (global; glm's in `Shared`) |
 

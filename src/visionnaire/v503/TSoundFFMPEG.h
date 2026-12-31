@@ -47,7 +47,8 @@ public:
 	float _percent = 100.0f;          // +0x40, that volume as a percent (100 * 10^(dB / 20))
 	float _pan = 0.0f;                // +0x44, the balance / 100
 	float _scale = 1.0f;              // +0x48, the factor of its fade now
-	float _busFactor = 1.0f;          // +0x4C, the factor of its bus (its kind's general volume / 100)
+	float _busFactor = 1.0f;          // +0x4C, the factor of its bus (its kind's general volume / 100, times _mixerGain)
+	float _mixerGain = 1.0f;          // what the settings of its mixer busses add
 	int _offset = 0;                  // +0x58, where the sound begins (the milliseconds Play() was given)
 };
 

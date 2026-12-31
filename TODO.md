@@ -177,11 +177,9 @@ dissolve (effects 4, 5, 6 and 11) are the backend's: it reads `GetFadeEffect()`/
 
 Found by looking for methods of the manifest that no C++ source defines. None of it is on the way of playing Deponia 1.
 
-- The audio busses (`soundengine::AudioBus`, `MixBus`, `AudioSourceBus`, `RandomBus`, `SyncBus`, `AudioBusBridge`, `Automation`,
-  `BlendTrack`; asm 1078446-1089418, about 100 methods, with rapidjson for the `Settings` of a bus). `TSceneControl` calls
-  `TSoundBase::BusActivate()` with the busses of the scene and the main loop calls `BusValuesUpdate()`; both do nothing here. A
-  game whose data has audio busses (data version 184 and later may; whether Deponia 1 does is not known) needs them, and the
-  streams (`soundengine::Stream`, the `AudioDataSource` family) under them, which are the sound backend's.
+- The audio busses are done in the combined tree (`src/visionnaire/soundengine/BUSSES.md`, with what is left out: the
+  generator bus, effects, bus events, beat markers), not in the per-release trees, where `BusActivate()` and
+  `BusValuesUpdate()` still do nothing. Deponia 1 has none.
 - The editor's version control and merge of projects: `TTable::ImportNewObjects()`, `MergeObjects()` and
   `FixOrderOfImportedObject()` (empty, asm 663941-664216), and the "approximate" ones (`GetNewObjects()`, `GetDeletedObjects()`,
   `GetChangedObjects()`, `GetConflictedObjectsCount()`, `TVisionaire::EndMerge()`, the merge of two projects at asm 614496-614807),

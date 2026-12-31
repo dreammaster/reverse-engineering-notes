@@ -154,9 +154,9 @@ bool TSoundFFMPEG::IsSoundSystemReady() const {
 void TSoundFFMPEG::ApplyListenerVolume(float /*volume*/) {
 }
 
-// The factor of the bus of a kind of sound: the general volume of the kind / 100. (The original gives each default mixer
-// `logf(volume / 100) * 10` and the sounds read the factor of their mixer; the mixers are not reconstructed, and the data of the
-// games has no audio bus of its own, so the bus of a sound is the one of its kind.)
+// The factor of a kind of sound: the general volume of the kind / 100. (The original gives each of the four mixers at the top
+// `logf(volume / 100) * 10` decibels and a sound reads the gain of its mixer. Here the general volume of an ordinary sound is this
+// factor and what the mixer busses of the game add is `_mixerGain`.)
 float TSoundFFMPEG::busFactorOf(TSoundTypeEnum type) const {
 	switch (type) {
 	case TSoundTypeEnum::kMusic:
@@ -177,7 +177,7 @@ float TSoundFFMPEG::busFactorOf(TSoundTypeEnum type) const {
 // its gain that with the factor of its bus. `fadeInMs` above 0 starts it silent and fades it in over that time; else it plays at its
 // volume (a new sound begins by itself, one that is used again is told to play). The answer is the id of the sound, -1 when the
 // file cannot be played.
-int TSoundFFMPEG::PlaySound(const wxFileName &file, const TVisObjRef &/*bus*/, int volume, int balance, bool loop, bool streamed,
+int TSoundFFMPEG::PlaySound(const wxFileName &file, const TVisObjRef &bus, int volume, int balance, bool loop, bool streamed,
                             int fadeInMs, TSoundTypeEnum type, int offset) {
 	wxString name = file.GetFullPath();
 	int mark = name.Find(wxString(L"#"));
@@ -207,7 +207,8 @@ int TSoundFFMPEG::PlaySound(const wxFileName &file, const TVisObjRef &/*bus*/, i
 	item->_name = name;
 	item->_decibels = static_cast<float>(volume);
 	item->_percent = percentOf(static_cast<float>(volume));
-	item->_busFactor = busFactorOf(type);
+	item->_mixerGain = _busses.mixerGain(bus, type);
+	item->_busFactor = busFactorOf(type) * item->_mixerGain;
 	item->_offset = offset;
 	item->_type = type;
 	item->_pan = static_cast<float>(balance) / 100.0f;
@@ -398,7 +399,7 @@ void TSoundFFMPEG::Update() {
 	for (auto it = _items.begin(); it != _items.end();) {
 		TFFMPEGSoundItem *item = static_cast<TFFMPEGSoundItem *>(*it);
 
-		item->_busFactor = busFactorOf(item->_type);
+		item->_busFactor = busFactorOf(item->_type) * item->_mixerGain;
 
 		if (!item->_fading) {
 			if (!_muted)

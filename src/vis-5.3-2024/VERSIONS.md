@@ -75,9 +75,9 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
   - command 155 (`Display object text`): the font is the one the **part's string** names (`"(3,19)"`, table and id, as `FindObjectByNameOrId` reads it; the game's
     `ObjectFont` when none is found; asm 60270-60340). `StartObjectText` has one more `bool` (pushed as 0).
   - `TGObject` no longer reads `ObjectParticleSystem` (the field ends in project version 198; only `UpdateVersion` looks at it): the particles of an object are a component.
-  - new commands: **170** is a comment of the editor (does nothing), **169** fades an audio bus in (0) or out (1) (the link is the bus, `AltInt` and `AltInt2` the time and the
-    volume; sound manager functions +0xE8 / +0xF0): the tree has a stub that does nothing (the audio busses, `soundengine::AudioBus`, are not reconstructed; Weekend uses
-    it 49 times for its `muffle_mix` bus). 168 (two links) and 172 are in the jump table and not used by Weekend.
+  - new commands: **170** is a comment of the editor (does nothing), **169** fades an audio bus in (0) or out (1) (the link is the bus, `AltInt` the milliseconds and `AltInt2` the
+    curve of the fade; sound manager functions +0xE8 / +0xF0): the tree has a stub that does nothing (Weekend uses it 49 times for its `muffle_mix` bus). The audio
+    busses are reconstructed in the combined tree only: `src/visionnaire/soundengine/BUSSES.md`. 168 (two links) and 172 are in the jump table and not used by Weekend.
   `tests/vis/if53test.cpp` covers the ifs.
 - **The first scene of the game** (New Game on the Title Screen goes to `F_Ground Floor_Cutscene`: the delivery boy at the reception says "Special delivery for Mr
   Prince!", with the interface drawn: the menu icon, the day box, the beeper, the 12 slots). What it needed:
