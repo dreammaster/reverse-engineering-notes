@@ -70,7 +70,7 @@ needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
 [wl-remaining.md](wl-remaining.md) (what is still generated).
 
 - [x] Playable front-end (`wlplay`), headless runner and oracle test tools.
-- [x] 535 of 817 functions hand-ported (41,115 of 50,603 code bytes), including
+- [x] 539 of 817 functions hand-ported (41,115 of 50,603 code bytes), including
       the exploration loop, title screen, combat, mouse and headquarters promotions.
 - [x] Stack resets replaced by `RestartExploration`.
 - [x] Video modes: this copy of `WL.EXE` has EGA only (see [wl-engine.md](wl-engine.md#video-modes)).
