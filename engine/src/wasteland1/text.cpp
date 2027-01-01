@@ -11,6 +11,8 @@
 
 namespace wl {
 
+void printCharacter(Machine &m, uint8_t ch);   // print.h
+
 void scrollLine(Machine &m);
 void eraseToRight(Machine &m);
 void writeMemberName(Machine &m);
@@ -446,9 +448,11 @@ void setWriteCharacterFn2(Machine &m) { m.setD16(g::writeCharacterFn, 0x9DC3); }
 
 namespace {
 
-// j_writeCharacter: the original jumps through a near pointer; only the two text writers exist outside of printing
+// j_writeCharacter: the original jumps through a near pointer
 void jWriteCharacter(Machine &m, uint8_t ch) {
-	if (m.d16(g::writeCharacterFn) == 0x9DC3) writeCharacter2(m, ch);
+	const uint16_t writer = m.d16(g::writeCharacterFn);
+	if (writer == 0x9DC3) writeCharacter2(m, ch);
+	else if (writer == 0xB43C) printCharacter(m, ch);
 	else writeCharacter(m, ch);
 }
 
@@ -820,7 +824,9 @@ void morePrompt(Machine &m) {   // 1A1EF: the "MORE" button of the paged text (n
 namespace {
 
 void jWriteChar(Machine &m, uint8_t ch) {
-	if (m.d16(g::writeCharacterFn) == 0x9DC3) writeCharacter2(m, ch);
+	const uint16_t writer = m.d16(g::writeCharacterFn);
+	if (writer == 0x9DC3) writeCharacter2(m, ch);
+	else if (writer == 0xB43C) printCharacter(m, ch);
 	else writeCharacter(m, ch);
 }
 
@@ -952,5 +958,37 @@ uint8_t textFilterQuantity(Machine &m, uint8_t al) { return filterQuantity(m, al
 uint8_t textFilterSex(Machine &m, uint8_t al) { return filterSex(m, al); }
 uint8_t textFilterE(Machine &m, uint8_t al) { return filterE(m, al); }
 void textClearLineBuffer(Machine &m) { clearLineBufferColumn(m); }
+
+namespace {
+// the printer writer: characters left of the current field, whether one is being written, lines left of the page
+constexpr uint16_t printColumn = 0xCF9B, fieldLeft = 0xCF9C, fieldOpen = 0xCF9D, linesLeft = 0xCF9E, printFailed = 0xCF9F;
+void send(Machine &m, uint8_t ch) {
+	if (!m.onPrint || !m.onPrint(ch)) m.d8(printFailed) = 1;
+}
+
+} // namespace
+
+void printCharacter(Machine &m, uint8_t ch) {
+	if (m.d8(fieldOpen) == 0) return;
+	ch &= 0x7F;
+	if (ch == 10) {   // a line feed ends the field
+		ch = 0;
+		m.d8(fieldOpen) = 0;
+		return;
+	}
+	if (ch != 13 && ch != 9 && ch < 16) return;
+	if (ch == 13) {
+		--m.d8(linesLeft);
+		m.d8(printColumn) = 0;
+	}
+	++m.d8(printColumn);
+	if (m.d8(fieldLeft) != 0 && --m.d8(fieldLeft) == 0) m.d8(fieldOpen) = 0;   // a field is cut at its width
+	if (m.d8(printFailed) != 0) {
+		m.d8(printFailed) = 1;
+		return;
+	}
+	send(m, ch);
+	if (m.d8(printFailed) == 0 && ch == 13) send(m, 10);
+}
 
 } // namespace wl

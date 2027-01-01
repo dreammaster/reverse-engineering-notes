@@ -13,6 +13,7 @@
 #include "wasteland1/legacy.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
+#include "wasteland1/print.h"
 #include "wasteland1/recomp_rt.h"
 #include "wasteland1/text.h"
 #include "wasteland1/ui.h"
@@ -369,7 +370,7 @@ void explorationLoop(Machine &m) {
 			D(quickTimer) = key;
 		}
 		if (key == 'P' && D(inCombatHint) != 0) {
-			call(m, 0xB170);   // print
+			printRoster(m);
 		} else if (key == 0xC9) {
 			scrollMessagesUp(m);
 		} else if (key == 0xD1) {
@@ -406,13 +407,21 @@ void explorationLoop(Machine &m) {
 }
 
 
-void gameOver(Machine &m) {   // 1C570 (+ 1C590): the Grim Reaper screen; any key restarts the program
+void farewell(Machine &m) {   // 1C590: the last message; any key ends the program (1133E)
+	m.setD16(g::textString, 0xDE6D);
+	writeString(m);
+	m.setD16(g::buttonMask1, 0);
+	m.setD16(g::buttonMask2, 1);
+	waitForKeypress(m);
+	throw rc::ExitProgram{0};
+}
+
+void gameOver(Machine &m) {   // 1C570: the Grim Reaper screen
 	for (uint8_t i = 0; i != 13; ++i) m.d8(uint16_t(0x7201 + i)) = m.d8(uint16_t(0xDE60 + i));
 	drawRosterLocation(m, 59 | 0x80);
 	call(m, 0x728C);
 	call(m, 0x9727);
-	m.setD16(g::textString, 0xDE6D);
-	call(m, 0xC590);
+	farewell(m);
 }
 
 void beginExploration(Machine &m, uint16_t sp) {   // 16B31: enters the exploration loop; a RestartExploration thrown by a menu starts it again

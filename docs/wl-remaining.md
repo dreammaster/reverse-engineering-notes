@@ -1,6 +1,6 @@
 # What is still generated code in the Wasteland 1 engine
 
-Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (535 of 817 functions of
+Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (539 of 817 functions of
 WL.EXE are hand written; see `wl-port-status.md`). The native code still reaches the recompiled original through
 `legacy::call(m, 0x....)` (code offset = IDA address - 0x10000) for the routines below. Everything not listed here is either reached
 only from those routines or is not used at run time of a normal game.
@@ -14,12 +14,10 @@ only from those routines or is not used at run time of a normal game.
 | 003F, 0042, 8860 | mouse cursor hide / draw (`10E02`, `10E45`), the mouse driver poll (replaced by `input.h` / `mouse.cpp`) |
 | CBD3 | monster sprite slots in another segment (animation) |
 | 8DB4, 8DBE | busy-wait delays (`delayFrames`): use the backend's delay |
-| 1142B, B170 | screen refresh helper, the printer routine (`print`, 677 bytes) |
+| 1142B | screen refresh helper |
 
 ## Still generated
 
-* `1B170`: the PRINT command (a physical printer through `int 17h`), with its helpers `1B415`-`1B4DC` and `16C6F`.
-* `1C590`: the last message before the program ends after game over.
 * The DOS file calls (`11384`-`118C3`): open, seek, read, write and the disk prompts. What is read and written, the
   checksums, the encryption, saving and loading are in `files.cpp`.
 * The buffered reads of the picture loader (`118D2`, `119A8`); the loading and Huffman decoding are in `pictures.cpp`.

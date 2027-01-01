@@ -572,3 +572,7 @@ CC76 soundTick
 7E42 drawRadiationGauge junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
 3265 useSkillOrder junk=al,bl,cl,di,dl,es,si,bp,zf,pf scratch=4661-4662,AA30-AA50,BA00-BA11
 8654 saveShopStock junk=ah,al,bl,bp,cl,dl,es,si
+B170 printRoster scratch=4661-4662,AA30-AA50,BA00-BA11
+B43C printCharacter junk=bl,dl,pf
+B4B4 printSpaces junk=bl,dl,zf,pf
+C590 farewell

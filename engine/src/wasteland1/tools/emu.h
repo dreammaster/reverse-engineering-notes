@@ -162,7 +162,9 @@ struct Machine {
 			}
 			c.ax = 0;
 			return true;
-		case 0x17: c.ax = 0x9000; return true;
+		case 0x17:
+			if ((c.ax >> 8) == 0) { writeLog += 'P'; writeLog += char(c.ax & 0xFF); }   // printed bytes
+			c.ax = uint16_t(0x9000 | (c.ax & 0xFF)); return true;
 		case 0x33: if (c.ax == 0) c.ax = 0; return true;   // no mouse
 		case 0x25: case 0x26: c.ax = 0x0101; setCarry(true); return true;
 		case 3: std::fprintf(stderr, "int3 at %04X:%04X\n", c.cs, c.ip); c.fault = "int3"; return true;

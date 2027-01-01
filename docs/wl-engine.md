@@ -180,3 +180,15 @@ A picture and the tile set share the work buffer at `2AE2:`, so tiles are conver
 small program of notes, jumps and envelope changes. `soundTick` runs once per timer interrupt (divisor `24E3h`, about
 126 Hz) and returns the PC speaker divisor and gate. `build/.../soundcheck image gamedir state` plays every effect on the
 original and on the port and compares them after every interrupt. For ScummVM: call `soundTick` from a 126 Hz timer.
+
+## Printing and the end of the program
+
+PRINT (`P` on the map, `1B170`, `print.cpp`) prints one 33 line page for each member of the roster: attributes, condition,
+money, equipment, items and skills. While it runs, the text writer (`ds:B265`) points at `printCharacter` (`1B43C`,
+`text.cpp`), so the usual string and number routines print. It hands each byte to `Machine::onPrint`, which the front end
+appends to `printout.txt` in the current directory; returning false is a printer fault. ESC stops it.
+
+After game over, `farewell` (`1C590`) writes the last message, waits for a key and ends the program (`rc::ExitProgram`).
+
+`wlrctest` compares the printed bytes (`WLLOG=prefix` saves both sides). The printer fault path is not tested: the
+oracle's printer is always ready.

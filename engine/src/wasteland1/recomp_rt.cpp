@@ -2,6 +2,7 @@
 #include "wasteland1/exe.h"
 #include "wasteland1/x86.h"
 #include "shared/bytes.h"
+#include <fstream>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -257,7 +258,7 @@ void intr(Machine &m, Regs &r, int n) {
 		}
 		r.a.x = 0;
 		return;
-	case 0x17: r.a.x = 0x9000; return;
+	case 0x17: r.a.x = uint16_t(0x9000 | r.a.b.l); return;   // printer ready; al is preserved
 	case 0x33: {   // mouse driver, fed by Input (see input.h)
 		Input &in = m.input;
 		if (std::getenv("MOUSEDBG")) std::fprintf(stderr, "int33 ax=%04X en=%d\n", r.a.x, int(in.mouseEnabled));
@@ -429,6 +430,17 @@ void installCallbacks(Machine &m) {
 		callGenerated(m, t, address);
 		x.al = t.a.b.l; x.ah = t.a.b.h; x.bl = t.b.b.l; x.bh = t.b.b.h; x.cl = t.c.b.l; x.ch = t.c.b.h; x.dl = t.d.b.l; x.dh = t.d.b.h;
 		x.si = t.si; x.di = t.di; x.bp = t.bp; x.cf = t.cf; x.zf = t.zf; x.sf = t.sf;
+	};
+	m.onPrint = [&m](uint8_t byte) {
+		Sys &sy = *m.sys;
+		if (sy.readOnly) {   // tests: compared with what the oracle prints
+			sy.writeLog += 'P';
+			sy.writeLog += char(byte);
+			return true;
+		}
+		std::ofstream out("printout.txt", std::ios::binary | std::ios::app);   // in the current directory
+		out.put(char(byte));
+		return bool(out);
 	};
 	m.onPortraitTick = [&m]() {   // WL.EXE 190F8: the animated location portrait, called from the text engine's wait loops
 		Sys &sy = *m.sys;

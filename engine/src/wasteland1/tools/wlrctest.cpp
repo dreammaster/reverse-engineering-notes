@@ -148,6 +148,8 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 			n.sys->current = &r;
 			wl::beginExploration(n, n.d16(0xCE10));
 		}
+	} catch (const rc::ExitProgram &) {
+		res.kind = Result::Skip; res.note = "native: exits the program"; return res;
 	} catch (const rc::WaitForInput &) {
 		if (!pollMode) { res.kind = Result::Skip; res.note = "native: waits for input"; return res; }
 	} catch (const rc::Fault &f) {
@@ -192,6 +194,10 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 		for (size_t i = 0; i < 65536; ++i)
 			if (o.ega.planes[p][i] != n.ega.planes[p][i]) { if (vbad++ < (std::getenv("VDUMP") ? 200u : 3u)) md << " pl" << p << "[" << std::hex << i << "]=" << unsigned(o.ega.planes[p][i]) << "/" << unsigned(n.ega.planes[p][i]); }
 	const bool wrote = o.writeLog != n.sys->writeLog;   // what each side would have put into the game files
+	if (const char *path = std::getenv("WLLOG")) {   // both sides' write logs, for comparing
+		std::ofstream(std::string(path) + ".oracle", std::ios::binary) << o.writeLog;
+		std::ofstream(std::string(path) + ".native", std::ios::binary) << n.sys->writeLog;
+	}
 	if (!d.str().empty() || bad || vbad || wrote) {
 		res.kind = Result::Diff;
 		res.note = d.str() + (wrote ? " filediff " + std::to_string(o.writeLog.size()) + "/" + std::to_string(n.sys->writeLog.size()) : "") + (bad ? " memdiff " + std::to_string(bad) : "") + (vbad ? " vramdiff " + std::to_string(vbad) : "") + md.str();
