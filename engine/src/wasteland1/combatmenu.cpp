@@ -1,10 +1,14 @@
+#include "wasteland1/mainloop.h"
+#include "wasteland1/ui.h"
+#include "wasteland1/shop.h"
+#include "wasteland1/files.h"
+#include "wasteland1/handlers.h"
 #include "wasteland1/combatmenu.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/interact.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/listmenu.h"
@@ -23,12 +27,6 @@ namespace g2 { constexpr uint16_t skillsCount = 0x469D; }   // number of target 
 
 uint16_t cur(Machine &m) { return m.d16(g::currentCharacter); }
 uint8_t &field(Machine &m, uint8_t offset) { return m.d8(uint16_t(cur(m) + offset)); }
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0, uint8_t dl = 0, uint8_t bl = 0) {
-	X86Regs x;
-	x.al = al; x.dl = dl; x.bl = bl;
-	legacy::call(m, offset, x);
-	return x;
-}
 // 12734 / 12738: shifts left by 6 / 4
 uint8_t shiftLeft6(uint8_t v) { return uint8_t(v << 6); }
 // 172BE: true when the current character has no hit points left
@@ -41,7 +39,7 @@ uint8_t itemDetail(Machine &m, uint8_t offset) { return m.d8(uint16_t(m.d16(g::i
 
 // 123D1: asks for a direction and redraws the roster; CF / AL are those of the direction prompt
 CommandResult directionPrompt(Machine &m) {
-	call(m, 0x63C4);   // sub_163C4
+	refreshMessagesAndMap(m);
 	const int d = askDirection(m);
 	drawRosterHeadersAndMembers(m);
 	drawRosterLocationFrame(m);   // sub_190B8: clears the bottom lines
@@ -70,7 +68,7 @@ uint8_t walkTargets(Machine &m, uint8_t kind, uint8_t skip) {
 CommandResult commandPause(Machine &m, uint8_t) {
 	const uint8_t saved = m.d8(g::rosterLocOn);
 	m.d8(g::rosterLocOn) = 0;
-	call(m, 0x63C4);
+	refreshMessagesAndMap(m);
 	m.setD16(g::buttonMask1, 0x1000);
 	m.setD16(g::buttonMask2, 0);
 	waitForKeypress(m);
@@ -111,8 +109,7 @@ CommandResult commandReload(Machine &m, uint8_t) {
 	const uint8_t ammo = itemDetail(m, 7);
 	uint8_t message = 66;
 	if (ammo != 0) {
-		const X86Regs found = call(m, 0x968C, ammo);   // findItemById
-		if (!found.cf) return {false, found.al};
+		if (findItemById(m, ammo) >= 0) return {false, ammo};
 		message = 65;
 	}
 	writeCharacterVia(m, 4);
@@ -144,8 +141,8 @@ CommandResult pickFirstTarget(Machine &m) {
 CommandResult commandAttack(Machine &m, uint8_t member) {
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	D(0xA42F) = member;
-	const X86Regs weapon = call(m, 0x96C9);   // getMemberWeaponIdPtr: al = offset of the weapon's id
-	if (field(m, uint8_t(weapon.al + 1)) & 0x80) {
+	const uint8_t weapon = equippedItemOffset(m, pm::weapon);   // the offset of the weapon's id
+	if (field(m, uint8_t(weapon + 1)) & 0x80) {
 		printMessage(m, 0x38);
 		return {true, 0};
 	}
@@ -234,10 +231,8 @@ CommandResult runCommand(Machine &m, uint8_t command, uint8_t member) {
 	case 7: return commandUseSkill(m, member);
 	default: break;
 	}
-	X86Regs x;
-	x.al = member;
-	legacy::call(m, m.d16(0x4661), x);
-	return {x.cf, x.al};
+	if (m.d16(0x4661) != 0x2078) throw std::runtime_error("unknown combat command");
+	return {false, member};
 }
 }
 
@@ -262,7 +257,7 @@ bool collectOrders(Machine &m) {
 		D(g::rosterLocOn) = 1;
 		if (!yes) return false;
 	}
-	call(m, 0x2636);   // sub_12636
+	listEncounterTargets(m);
 	D(memberVar) = 1;
 	for (;;) {
 		if (!isMemberUnconscious(m, D(memberVar))) {
@@ -314,24 +309,20 @@ bool collectOrders(Machine &m) {
 
 bool drawTargetRow(Machine &m, uint8_t al) {   // 12284: the row of a target list for the combatant `al` (1 based); true (CF) when there is nothing to show
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
-	X86Regs x;
-	x.al = uint8_t(al - 1);
-	legacy::call(m, 0x3A56, x);   // splitCombatantIndex
-	D(0xA42C) = x.al;
-	D(0xA42A) = x.bl;
-	legacy::call(m, 0x37F4, x);   // selectGroup
-	legacy::call(m, 0x22E9, x);   // slotTargetable
-	if (x.cf) return true;
-	D(0xA42B) = x.al;
+	const CombatantId id = splitCombatantIndex(uint8_t(al - 1));
+	D(0xA42C) = id.group;
+	D(0xA42A) = id.member;
+	selectSlot(m, id.group, id.slot);
+	uint8_t distance = 0;
+	if (!slotTargetable(m, distance)) return true;
+	D(0xA42B) = distance;
 	const uint8_t entry = D(uint16_t(0xA5AE + D(0xA42A)));
 	if (D(uint16_t(m.d16(g::savedLocationDetailsPtr) + entry)) == 0) return true;
-	X86Regs y;
-	legacy::call(m, 0x9E30, y);   // clearInverseText
-	if (D(0x4654) == D(0xA42C)) legacy::call(m, 0x9E2A, y);   // setInverseText
+	D(g::inverseText) = 0;
+	if (D(0x4654) == D(0xA42C)) D(g::inverseText) = 0xFF;
 	writeRowMarker(m);
-	legacy::call(m, 0x9E30, y);
-	y.al = D(0xA42A);
-	legacy::call(m, 0x3697, y);   // writeEncounterGroup
+	D(g::inverseText) = 0;
+	writeEncounterGroup(m, D(0xA42A));
 	D(g::rectTextX) = uint8_t(D(g::rectRightCol) - 3);
 	writeSpace(m);
 	D(g::tempTextX) = 2;
@@ -366,12 +357,7 @@ void listEncounterTargets(Machine &m) {   // 12636: shows the target list of the
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	D(0x46CC) = 0xFF;
 	D(0x46F0) = 1;
-	X86Regs x;
-	x.al = D(0x4654);
-	x.dl = 0;
-	x.bl = 0;
-	legacy::call(m, 0x3A37, x);   // combatantIndex
-	const uint8_t index = x.al;
+	const uint8_t index = combatantIndex(D(0x4654), 0, 0);
 	uint8_t keepAl;
 	bool skipPrompt = false;
 	if (pickNearestTarget(m, 0x0C, index)) {
@@ -385,18 +371,11 @@ void listEncounterTargets(Machine &m) {   // 12636: shows the target list of the
 	if (!skipPrompt) {
 		--D(0x46F0);
 		setWriteCharacterFn(m);
-		X86Regs y;
-		y.bl = uint8_t(D(0xA420) - 1);
-		y.al = y.bl;
-		legacy::call(m, 0x3A56, y);
-		D(0xA420) = y.bl;
-		y.al = y.bl;
-		y.dl = y.al;
-		legacy::call(m, 0x29E9, y);   // writeMonsterName
-		y.dl = D(0xA420);
-		legacy::call(m, 0x2A40, y);   // selectMonsterDetails
-		legacy::call(m, 0x2A9D, y);   // itemAmmunitionType
-		keepAl = y.al;
+		const CombatantId id = splitCombatantIndex(uint8_t(D(0xA420) - 1));
+		D(0xA420) = id.member;
+		writeMonsterName(m, id.member);
+		getMonsterDetails(m, encounterMemberId(m, D(0xA420)));   // 12A40
+		keepAl = itemAmmunitionType(m);
 	}
 	for (int i = 11; i >= 0; --i) D(uint16_t(0x7201 + i)) = ' ';
 	D(0x720D) = 0;
@@ -404,17 +383,14 @@ void listEncounterTargets(Machine &m) {   // 12636: shows the target list of the
 	const uint8_t before = uint8_t(D(g::rectTextX) - 1);
 	if (before < 12) at = uint8_t(6 - (before >> 1));
 	for (uint8_t dl = 1; at != 12; ++dl, ++at) D(uint16_t(0x7201 + at)) = uint8_t(D(uint16_t(0x71CD + dl)) + 0x20);
-	X86Regs z;
-	z.al = keepAl;
-	drawRosterLocation(m, z.al);
+	drawRosterLocation(m, keepAl);
 }
 
 void drawMemberNumbers(Machine &m) {   // 17357: the numbers "1>" .. "n>" in front of the roster rows (combat order mode)
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	if (D(0x46B9) == 0) return;
-	X86Regs x;
-	legacy::call(m, 0x9E30, x);   // clearInverseText
-	D(0x471F) = x.al;
+	D(g::inverseText) = 0;
+	D(0x471F) = 0;
 	saveRectBounds(m);
 	uint8_t n = 1;
 	for (;;) {
@@ -441,8 +417,7 @@ uint8_t forEachFightGroup(Machine &m) {   // 12CFE: runs the handler in ds:46DD 
 		setPartyIndexesPtr(m, D(group));
 		if (D(uint16_t(m.d16(g::partyIndexesPtr) + 10)) == D(0x46DC)) {
 			setActivePartyGroup(m, D(group));
-			X86Regs x;
-			legacy::call(m, m.d16(0x46DD), x);
+			runFightGroupHandler(m, m.d16(0x46DD));
 			++D(counted);
 		}
 		++D(group);
@@ -508,7 +483,7 @@ nextGroup:   // 11D56
 			if (!askYesNo(m)) goto leaveFight;
 		}
 	}
-	call(m, 0x8350);   // sub_18350: loads the map of the fight
+	loadLocationMap(m);   // the map of the fight
 	scanForMonsters(m, false);
 	placeTrackedMonsters(m);
 	updateSlotDistances(m);
@@ -541,7 +516,7 @@ orderRound:   // 11DBB
 	{
 		const uint8_t keep = D(0x4655);
 		D(0x4655) = D(0x46DC);
-		call(m, 0x8350);
+		loadLocationMap(m);
 		D(0x4655) = keep;
 	}
 	setActivePartyGroup(m, D(groupVar));
@@ -601,8 +576,8 @@ endOfFight:   // 11EC6
 	writeCharacter(m, 6);
 	D(g::rosterLocOn) = 0;
 	D(0x4724) = 0;
-	call(m, 0x8350);
-	call(m, 0x63C4);
+	loadLocationMap(m);
+	refreshMessagesAndMap(m);
 	return;
 
 afterGroup:   // 11F47
@@ -635,7 +610,7 @@ void regroupParty(Machine &m) {
 	auto syncFight = [&]() {   // 1354F: 8350 with the fight's map in ds:4655
 		const uint8_t keep = D(0x4655);
 		D(0x4655) = D(0x46DC);
-		call(m, 0x8350);
+		loadLocationMap(m);
 		D(0x4655) = keep;
 	};
 	for (uint8_t group = 0;;) {   // 130D6: collect the movement orders of the members

@@ -576,3 +576,35 @@ B170 printRoster scratch=4661-4662,AA30-AA50,BA00-BA11
 B43C printCharacter junk=bl,dl,pf
 B4B4 printSpaces junk=bl,dl,zf,pf
 C590 farewell
+# routines reached through data tables, the mouse cursor and the file layer (ports/ports_native.cpp)
+6CD0 matchCell junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si scratch=4661-4662,AA30-AA50,BA00-BA11
+2750 recordThenChange junk=ah,al,bl,bp,cf,ch,cl,di,dl,es,pf,sf,si scratch=4661-4662,AA30-AA50,BA00-BA11
+5280 lootList junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059
+549C lootRow junk=al,bl,ch,cl,di,dl,es,pf,si,zf
+2C70 viewThenChange junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf scratch=4661-4662,AA30-AA50,BA00-BA11
+4410 hazardCell junk=ah,al,bl,bp,cf,cl,di,dl,es,pf,sf,si scratch=4661-4662,AA30-AA50,BA00-BA11,A686-A687,A698-A69D,CD3F-CD4A
+1CE7 startFight junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,A619
+5E77 splitButton junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11
+A290 saveButton junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,B265-B266
+5260 centerButton junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,D448
+C6C0 createButton junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11
+A427 deleteButton junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11
+0D4D drawMouseCursor junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,si,zf
+0E02 eraseMouseCursor junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
+0E45 moveMouseCursor junk=ah,al,bl,bp,cl,di,dl,es,pf,si,zf
+0EBE hideMouseCursor junk=al,bl,dl,pf,zf
+0EFA showMouseCursor junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,si,zf
+06CE xorToRight junk=al,bl,ch,cl,di,dl,es,pf,zf
+004E setVideoMode junk=ah,al,bl,cl,di,dl,es,pf,si,zf
+1445 openGameFile
+1534 seekGameFile
+15E5 readGameFile
+1730 writeGameFile
+18C3 closeGameFile junk=ah,bl
+18D2 refillReadBuffer junk=ah,al,bl,cl,dl,pf,zf
+6565 stepNorth junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A
+65F0 stepSouth junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A
+65A4 stepWest junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A
+65CA stepEast junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A
+A3F7 memberKey junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A
+6C6F leaveSheet junk=ah,al,bl,bp,ch,cl,di,dl,es,pf,sf,si,zf,cf scratch=4661-4662,AA30-AA50,BA00-BA11,C059-C059,CD3F-CD4A

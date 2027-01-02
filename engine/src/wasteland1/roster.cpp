@@ -1,7 +1,11 @@
+#include "wasteland1/mainloop.h"
+#include "wasteland1/buttons.h"
+#include "wasteland1/interact.h"
+#include "wasteland1/helpers.h"
+#include "wasteland1/ui.h"
 #include "wasteland1/roster.h"
 #include "wasteland1/character.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/party.h"
 #include "wasteland1/text.h"
 
@@ -12,12 +16,6 @@ constexpr uint16_t rosterPosition = 0xB242, rosterGroup = 0xB1E0, rosterInverse 
 
 uint16_t cur(Machine &m) { return m.d16(g::currentCharacter); }
 uint8_t &field(Machine &m, uint8_t offset) { return m.d8(uint16_t(cur(m) + offset)); }
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0, uint8_t dl = 0, uint8_t bl = 0) {
-	X86Regs x;
-	x.al = al; x.dl = dl; x.bl = bl;
-	legacy::call(m, offset, x);
-	return x;
-}
 }
 
 void drawRosterRow(Machine &m) {
@@ -57,11 +55,11 @@ void drawRosterRow(Machine &m) {
 		writeSpaceNumber(m, uint16_t(field(m, 29) | (high << 8)));   // hit points while down
 	}
 	m.d8(0x4672) = 32;
-	const X86Regs w = call(m, 0x96C9);   // getMemberWeaponIdPtr: al = offset of the weapon's id, zf: none
+	const uint8_t w = equippedItemOffset(m, pm::weapon);   // the offset of the weapon's id, 0: none
 	uint8_t item = 0;
-	if (!w.zf) {
-		item = field(m, w.al);
-		if (field(m, uint8_t(w.al + 1)) & 0x80) m.d8(g::inverseText) = 0xFF;
+	if (w != 0) {
+		item = field(m, w);
+		if (field(m, uint8_t(w + 1)) & 0x80) m.d8(g::inverseText) = 0xFF;
 	}
 	m.d8(0x4687) = 1;
 	writeItemName(m, item);
@@ -74,7 +72,7 @@ void redrawRosterRow(Machine &m, uint8_t position, uint8_t inverse) {
 	setCurrentCharacter(m, position);
 	if (m.d8(0x46B9) == 0) return;
 	if (m.d8(0x4654) != m.d8(rosterGroup)) {
-		call(m, 0x728C);   // writeRosterHeadersAndMembers
+		drawRosterHeadersAndMembers(m);
 		return;
 	}
 	saveRectBounds(m);
@@ -102,7 +100,7 @@ void drawRosterFrame(Machine &m) {
 		for (;;) {
 			const uint8_t c = m.d8(m.d16(g::textString));
 			if (c == 0) break;
-			call(m, 0x0039, c);   // draws one frame character
+			writeColorCharacter(m, c);   // draws one frame character
 			m.setD16(g::textString, uint16_t(m.d16(g::textString) + 1));
 			if (m.d16(g::textString) == 0) break;
 		}
@@ -111,14 +109,14 @@ void drawRosterFrame(Machine &m) {
 	frameString(0xB20A, 15);
 	while (++m.d8(0x8DD1) != 23) {
 		m.d8(0x8DD0) = 0;
-		call(m, 0x0039, 13);
+		writeColorCharacter(m, 13);
 		m.d8(0x8DD0) = 39;
-		call(m, 0x0039, 19);
+		writeColorCharacter(m, 19);
 	}
 	m.d8(0x8DD0) = 0;
-	call(m, 0x0039, 16);
-	do call(m, 0x0039, 18); while (m.d8(0x8DD0) != 39);
-	call(m, 0x0039, 17);
+	writeColorCharacter(m, 16);
+	do writeColorCharacter(m, 18); while (m.d8(0x8DD0) != 39);
+	writeColorCharacter(m, 17);
 	for (uint8_t position = 1; position != 8; ++position) redrawRosterRow(m, position, 0);
 	m.d8(0xB243) = 7;   // (the loop counter of the original)
 }
@@ -128,7 +126,7 @@ void drawRosterHeadersAndMembers(Machine &m) {
 	m.setD16(0x8DD2, uint16_t(m.d16(0x8DD2) & 0xAF3F));
 	m.d8(0x46B9) = 1;
 	m.d8(0x4719) = 0;
-	if (m.d8(0x46FE) != 0) call(m, 0xA1EF);   // sub_1A1EF
+	if (m.d8(0x46FE) != 0) moreButton(m);
 	drawRosterFrame(m);
 }
 
@@ -140,10 +138,10 @@ void showTitleText(Machine &m, uint8_t page) {
 	m.d8(0x46FF) = 1;
 	if (m.d8(0x46B9) != 0 && m.d8(0x4719) == 0) {
 		m.d8(0x8DD9) = 1;
-		call(m, 0x63C4);   // sub_163C4
+		refreshMessagesAndMap(m);
 		m.d8(0x8DD9) = 0;
 	}
-	if (m.d8(0x8DF6) != m.d8(0x8DF7)) call(m, 0x79B7, m.d8(0x8DF6));   // sub_179B7: the background picture
+	if (m.d8(0x8DF6) != m.d8(0x8DF7)) showMessageLines(m, m.d8(0x8DF6));   // the background picture
 	m.d8(0x4672) = m.d8(0xB261);
 	m.d8(0x4673) = m.d8(0xB260);
 	m.d8(0x4676) = 144;

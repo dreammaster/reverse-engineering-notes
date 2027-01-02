@@ -1,10 +1,12 @@
 #include <cstdlib>
 #include <cstdio>
+#include "wasteland1/buttons.h"
+#include "wasteland1/helpers.h"
+#include "wasteland1/cursor.h"
+#include "wasteland1/host.h"
 #include "wasteland1/text.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mouse.h"
-#include "wasteland1/recomp_rt.h"
 #include "wasteland1/rules.h"
 #include "wasteland1/ui.h"
 #include <algorithm>
@@ -36,7 +38,7 @@ void setLine(Machine &m, int x, uint8_t v) { m.d8(uint16_t(g::lineBuffer + x)) =
 
 bool biosKeyPending(Machine &m, uint16_t &key) {
 	if (m.tickOnPoll) { m.setD16(0xD150, uint16_t(m.d16(0xD150) + 1)); (m.mem[0x46C] = uint8_t(m.mem[0x46C] + 1), m.mem[0x46D] = uint8_t(m.mem[0x46D] + (m.mem[0x46C] == 0))); }
-	if (m.pollLimit && ++m.polls >= m.pollLimit) throw rc::WaitForInput{};
+	if (m.pollLimit && ++m.polls >= m.pollLimit) throw WaitForInput{};
 	if (std::getenv("KEYDBG")) std::fprintf(stderr, "port poll keys=%zu\n", m.keys.size());
 	if (m.keys.empty()) {
 		if (m.onIdle) m.onIdle();   // like int 16h AH=1 in the recompiled runtime: an empty poll lets the host run
@@ -72,7 +74,7 @@ void pollSpeedKeys(Machine &m) {   // 19004
 
 uint8_t checkKeypress(Machine &m, uint8_t caseDelta) {   // 18EFE
 	m.d8(g::keyCaseDelta) = caseDelta;
-	if (m.onPortraitTick) m.onPortraitTick();   // 190F8
+	refreshRosterLocation(m);   // 190F8
 	hintOverlay(m);
 	Rules(m).rngByte(uint8_t(m.d16(g::buttonMask2)));   // 18E6B: the generator is stirred on every poll with the al that 189B1 leaves: the low byte of ds:7DF5
 	uint8_t al = 0;
@@ -165,8 +167,7 @@ namespace {
 
 void hideMouseCursor(Machine &m) {   // 1003F (j_start_9): takes the cursor off the screen before the window is drawn on
 	if (m.d8(g::mousePresent) == 0) return;
-	X86Regs x;
-	legacy::call(m, 0x003F, x);
+	eraseMouseCursor(m);
 }
 
 void eraseSpeedSlider(Machine &m) {   // 18B1B
@@ -718,7 +719,9 @@ void clearScrollRow(Machine &m, uint8_t line) {   // 10879
 
 } // namespace
 
-void eraseToRight(Machine &m) {   // 106C9 with the AND opcode: monochrome copy of plane 0 ANDed with inverseText
+static void combineToRight(Machine &m, bool exclusiveOr) {
+	const uint8_t top = uint8_t(m.d8(g::rectTextY) * 8);   // 106D4
+	hideMouseCursor(m, m.d8(g::rectTextX), top, m.d8(g::rectRightCol), uint8_t(top + 7));
 	selectPlaneForRead(m);
 	const int x0 = m.d8(g::rectTextX), right = m.d8(g::rectRightCol);
 	if (x0 >= 0x28 || x0 > right) return;
@@ -726,15 +729,21 @@ void eraseToRight(Machine &m) {   // 106C9 with the AND opcode: monochrome copy 
 	for (int line = 0; line < 8; ++line) {
 		for (int x = x0; x <= right; ++x) {
 			const uint32_t a = 0xA0000u + uint16_t(row + x);
-			const uint8_t v = uint8_t(m.ega.read(a) & m.d8(g::inverseText));
+			const uint8_t old = m.ega.read(a), mask = m.d8(g::inverseText);
+			const uint8_t v = uint8_t(exclusiveOr ? old ^ mask : old & mask);
 			m.ega.write(a, v);
 		}
 		row = uint16_t(row + 0x28);
 	}
 }
 
+// monochrome copy of plane 0 to the end of the text row, ANDed (106C9) or XORed (106CE) with inverseText
+void eraseToRight(Machine &m) { combineToRight(m, false); }
+void xorToRight(Machine &m) { combineToRight(m, true); }
+
 // 107D8: scrolls the rectangle up by `step` pixel lines and blanks the bottom lines
 void scrollWindowUp(Machine &m) {
+	hideMouseCursor(m, m.d8(g::rectLeftCol), m.d8(g::rectTopLine), m.d8(g::rectRightCol), m.d8(g::rectBottomLine));
 	uint8_t dst = m.d8(g::rectTopLine);
 	uint8_t step = m.d8(uint16_t(0xCD9B + m.d8(uint16_t(g::saved2 + 0x0D))));
 	uint8_t src = uint8_t(dst + step);
@@ -774,7 +783,7 @@ void scrollLine(Machine &m) {   // 1A0C5: moves to the next text row, scrolling 
 	const uint8_t lastRow = uint8_t((m.d8(g::rectBottomLine) >> 3) - 1);
 	auto waitTicks = [&]() {
 		for (;;) {
-			if (m.onPortraitTick) m.onPortraitTick();
+			refreshRosterLocation(m);
 			pollSpeedKeys(m);
 			if (uint8_t(biosTick(m) - m.d8(g::scrollSaveTick)) >= m.d8(g::scrollDelay)) break;
 			if (m.onIdle) m.onIdle(); else if (!m.tickOnPoll) break;   // replays: every poll advances the BIOS tick
@@ -816,9 +825,8 @@ void scrollLine(Machine &m) {   // 1A0C5: moves to the next text row, scrolling 
 
 namespace wl {
 
-void morePrompt(Machine &m) {   // 1A1EF: the "MORE" button of the paged text (not ported yet)
-	X86Regs x;
-	legacy::call(m, 0xA1EF, x);
+void morePrompt(Machine &m) {   // 1A1EF: the "MORE" button of the paged text
+	moreButton(m);
 }
 
 namespace {

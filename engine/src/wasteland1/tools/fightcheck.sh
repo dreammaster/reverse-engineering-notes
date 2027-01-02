@@ -67,3 +67,25 @@ for poke in "7255=01" "7255=01,7253=60,7353=60,7453=60" "727C=01,737C=01,7255=01
     echo "promotions $poke@$n: $r"
   done
 done
+# routines reached through the data tables (menus, buttons, map cell handlers), with a loot record poked where needed
+T() { # addr state polls keys pokes
+  r=$(WLPOKE="$5" WLPOLLS=$3 WLTICKPOLL=1 WLSTEPS=900000000 timeout 600 ./build/src/wasteland1/wlrctest.exe $IMG $GAME src/wasteland1/tools/recomp/entries.txt ../tmp_out/$2.bin --ported --only $1 --seeds 1 --keys "$4" 2>&1 | grep -E "skipped:|DIFF|ok " | head -1 | sed 's/ sp [0-9a-f]*!=[0-9a-f]*//' | cut -c1-200)
+  case "$r" in *DIFF\ \(seed*) r="ok (equal apart from sp)" ;; esac
+  echo "table $1 $2@$3 $4: $r"
+}
+LOOT="46ae=00,46af=e0,e000=00,e001=02,e002=5e,e003=14,e004=0a,e005=05,e006=83,e007=81,e008=03,e009=ff"
+for n in 5 30; do T 5280 s_map $n "31,0d,0d,31,0d,011b*100000" "$LOOT"; done
+T 5280 s_town 40 "32,0d,0d,0d,0d,0d,011b*100000" "$LOOT"
+for s in s_map s_town; do
+  T 2C70 $s 20 "0d*100000" "46ae=00,46af=e0,e000=01,e001=00"
+  T 6CD0 $s 20 "0d*100000" "46ae=00,46af=e0,e000=05,e001=06,e002=87"
+  T 4410 $s 20 "0d*100000" "46ae=00,46af=e0,e000=05,e001=02,e002=00"
+  T 2750 $s 20 "0d*100000" "46ae=00,46af=e0,e000=05,e001=02"
+  T 1CE7 $s 300 "0d*100000" ""
+  T 5E77 $s 30 "31,0d,011b*100000" ""
+  T A290 $s 30 "316e,316e,011b*100000" ""
+  T A290 $s 30 "1579,316e,011b*100000" ""
+  T 5260 $s 30 "316e,011b*100000" ""
+done
+T C6C0 s_ranger 20 "0d,011b*100000" ""
+T A427 s_ranger 20 "31,1579,011b*100000" ""

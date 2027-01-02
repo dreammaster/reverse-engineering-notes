@@ -1,3 +1,4 @@
+#include "wasteland1/host.h"
 #include "wasteland1/shop.h"
 #include "wasteland1/sound.h"
 #include "wasteland1/character.h"
@@ -5,7 +6,6 @@
 #include "wasteland1/globals.h"
 #include "wasteland1/files.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/listmenu.h"
 #include "wasteland1/mainloop.h"
 #include "wasteland1/menu.h"
@@ -26,12 +26,6 @@ constexpr uint16_t serviceFlag = 0xDCE0, memberVar = 0xDCE1, cureFlag = 0xDCE2, 
 uint16_t cur(Machine &m) { return m.d16(g::currentCharacter); }
 uint8_t &field(Machine &m, uint8_t offset) { return m.d8(uint16_t(cur(m) + offset)); }
 uint8_t &rec(Machine &m, uint8_t i) { return m.d8(uint16_t(m.d16(g::locationDetailsPtr) + i)); }
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0, uint8_t dl = 0, uint8_t bl = 0) {
-	X86Regs x;
-	x.al = al; x.dl = dl; x.bl = bl;
-	legacy::call(m, offset, x);
-	return x;
-}
 void shopMessage(Machine &m, uint8_t id) {   // 1C561
 	setWriteCharacterFn(m);
 	m.setD16(g::textPointer1, 0xDCED);
@@ -100,7 +94,7 @@ void poolMoney(Machine &m, uint8_t member) {
 		if (n != member) {
 			setCurrentCharacter(m, n);
 			getMemberMoney(m);
-			call(m, 0x98BC, 0);   // resetMoney: the money of `n` becomes 0
+			setMember24(m, pm::money, 0);   // the money of `n` becomes 0
 			setCurrentCharacter(m, member);
 			addMoneyToMember(m);
 		}
@@ -129,7 +123,7 @@ bool generalStore(Machine &m) {   // 1BE50: the shop where the party buys, sells
 	D(0x46C2) = rec(m, 4);
 	D(mode) = rec(m, 5);
 screen:   // 1BEBA
-	call(m, 0x728C);
+	drawRosterHeadersAndMembers(m);
 	D(flag) = 0;
 	D(0x4699) = 1;
 	printMapMessage(m, D(mode));
@@ -186,7 +180,7 @@ bool doctorShop(Machine &m) {
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(7 + i));   // the location's name
 	drawRosterLocation(m, 0 | 0x80);
 screen:   // 1C286
-	call(m, 0x728C);
+	drawRosterHeadersAndMembers(m);
 	D(serviceFlag) = 1;
 	D(cureFlag) = 0;
 	D(healFlag) = 0;
@@ -580,7 +574,7 @@ bool skillSchool(Machine &m) {
 	for (uint8_t i = 0; i != 13; ++i) D(uint16_t(0x7201 + i)) = rec(m, uint8_t(4 + i));
 	drawRosterLocation(m, 2 | 0x80);
 screen:   // 1BBC6
-	call(m, 0x728C);
+	drawRosterHeadersAndMembers(m);
 	printMapMessage(m, rec(m, 3));
 	schoolMessage(m, 5, false);
 	{
@@ -635,7 +629,7 @@ train:   // 1BC0C
 		if (base > field(m, pm::skillPoints)) {   // 1BC74: not enough points
 			cursorHome(m);
 			schoolMessage(m, 7, true);
-			call(m, 0x8DB4, 0, 7);   // delayFrames
+			delayFrames(m, 7);
 			goto train;
 		}
 		uint8_t slot;
@@ -649,7 +643,7 @@ train:   // 1BC0C
 			if (message) {
 				cursorHome(m);
 				schoolMessage(m, message, true);
-				call(m, 0x8DB4, 0, 7);
+				delayFrames(m, 7);
 				goto train;
 			}
 			skillRecord(m, id);
@@ -659,7 +653,7 @@ train:   // 1BC0C
 			if (uint8_t(left) & 0x80) {
 				cursorHome(m);
 				schoolMessage(m, 7, true);
-				call(m, 0x8DB4, 0, 7);
+				delayFrames(m, 7);
 				goto train;
 			}
 			field(m, pm::skillPoints) = uint8_t(left);
@@ -882,7 +876,7 @@ void buyScreen(Machine &m) {
 			if (!canAffordNumber(m)) {
 				showCursorHome(m);
 				goodsMessage(m, 9, true);
-				call(m, 0x8DB4, 0, 7);   // delayFrames
+				delayFrames(m, 7);
 				break;
 			}
 			{
@@ -1108,7 +1102,7 @@ roll:   // 1C75F
 		}
 		D(g::rectTextX) = 0x0F;
 		D(g::rectTextY) = 2;
-		call(m, 0x9506, D(memberVar));   // writeMemberStats
+		writeMemberStats(m);
 		al = 0;   // (the text writer leaves al = 0, which is the carry of the next roll)
 	} while (--D(counter) != 0);
 	m.setD16(g::textString, 0xDEEA);
@@ -1169,7 +1163,7 @@ skills:   // 1C8B1
 		const ListResult r = pagedListKeys(m);
 		if (r.al == 0xFD) goto confirm;
 		if (r.al == 0xFF) {
-			call(m, 0x9362);   // summary_write
+			writeSummary(m);
 			writeCharacter(m, 6);
 			goto skills;
 		}
@@ -1223,7 +1217,7 @@ skills:   // 1C8B1
 			}
 		}
 		if (refused) {
-			call(m, 0x8DB4, 0, 7);   // delayFrames
+			delayFrames(m, 7);
 			continue;
 		}
 		if (field(m, pm::skillPoints) == 0) goto confirm;

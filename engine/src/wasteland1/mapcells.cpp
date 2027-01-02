@@ -1,6 +1,8 @@
+#include "wasteland1/ui.h"
+#include "wasteland1/text.h"
+#include "wasteland1/draw.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/party.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/character.h"
@@ -160,17 +162,13 @@ void drawMapCell(Machine &m, uint8_t x, uint8_t y) {
 		if (cellToScreen(m, sx, sy)) return;
 		m.d8(0x4685) = sx;
 		m.d8(0x4686) = sy;
-		X86Regs r;
-		r.al = al; r.ah = ah; r.dl = sx; r.bl = sy;
-		legacy::call(m, 0x000C, r);   // j_start_2
+		drawSprite(m, al, ah);
 	} else {
 		uint8_t sx = x, sy = y;
 		if (cellToScreen(m, sx, sy)) return;
 		m.d8(0x4685) = sx;
 		m.d8(0x4686) = sy;
-		X86Regs r;
-		r.al = al; r.dl = sx; r.bl = sy;
-		legacy::call(m, 0x0009, r);   // j_start_1
+		drawTile(m, al);
 	}
 }
 
@@ -203,8 +201,7 @@ void redrawViewRow(Machine &m) {
 void scrollViewUp(Machine &m) {
 	--m.d8(uint16_t(g::saved2 + 1));
 	if (m.d8(0x4724) != 0) return;
-	X86Regs r;
-	legacy::call(m, 0x002A, r);   // j_start_15
+	scrollMapDown(m);
 	m.d8(0x4686) = 0x10;
 	redrawViewRow(m);
 	m.d8(0x4686) = 0;
@@ -214,8 +211,7 @@ void scrollViewUp(Machine &m) {
 void scrollViewLeft(Machine &m) {
 	--m.d8(g::saved2);
 	if (m.d8(0x4724) != 0) return;
-	X86Regs r;
-	legacy::call(m, 0x0024, r);   // j_start_16
+	scrollMapRight(m);
 	m.d8(0x4685) = 2;
 	redrawViewColumn(m);
 	m.d8(0x4685) = 0;
@@ -225,8 +221,7 @@ void scrollViewLeft(Machine &m) {
 void scrollViewRight(Machine &m) {
 	++m.d8(g::saved2);
 	if (m.d8(0x4724) != 0) return;
-	X86Regs r;
-	legacy::call(m, 0x0021, r);   // j_start_17
+	scrollMapLeft(m);
 	m.d8(0x4685) = 0x22;
 	redrawViewColumn(m);
 	m.d8(0x4685) = 0x24;
@@ -236,8 +231,7 @@ void scrollViewRight(Machine &m) {
 void scrollViewDown(Machine &m) {
 	++m.d8(uint16_t(g::saved2 + 1));
 	if (m.d8(0x4724) != 0) return;
-	X86Regs r;
-	legacy::call(m, 0x0027, r);   // j_start_18
+	scrollMapUp(m);
 	m.d8(0x4686) = 0x70;
 	redrawViewRow(m);
 	m.d8(0x4686) = 0x80;
@@ -294,10 +288,8 @@ void drawOtherParties(Machine &m) {
 		if (m.d8(0x46B9) != 0 && sy >= 0x0D) continue;
 		m.d8(0x4685) = sx;
 		m.d8(0x4686) = sy;
-		X86Regs r;
-		r.al = 9; r.ah = tile; r.dl = sx; r.bl = sy;
-		legacy::call(m, 0x000C, r);   // j_start_2
-		legacy::call(m, 0x9E30, r);   // clearInverseText
+		drawSprite(m, 9, tile);
+		m.d8(g::inverseText) = 0;
 	}
 	setPartyIndexesPtr(m, active);
 }
@@ -320,9 +312,7 @@ void drawPartyMarker(Machine &m) {
 	cellToScreen(m, sx, sy);
 	m.d8(0x4685) = sx;
 	m.d8(0x4686) = sy;
-	X86Regs r;
-	r.al = 7; r.ah = tile; r.dl = sx; r.bl = sy;
-	legacy::call(m, 0x000C, r);   // j_start_2
+	drawSprite(m, 7, tile);
 }
 
 void redrawViewAll(Machine &m) {
@@ -336,9 +326,10 @@ void redrawViewAll(Machine &m) {
 }
 
 void drawStatusBar(Machine &m) {
-	auto put = [&](uint8_t ch) { X86Regs r; r.al = ch; legacy::call(m, 0x0039, r); };   // j_writeColorCharacter
+	auto put = [&](uint8_t ch) { writeColorCharacter(m, ch); };
 	auto number = [&](uint8_t value) {
-		X86Regs r; r.al = value; legacy::call(m, 0x76A8, r);   // setNumberValueShort
+		setNumberValue(m, value);
+		convertNumberToBcd(m);
 		const uint8_t bcd = m.d8(0x466E);
 		put(uint8_t(bcd >> 4));
 		put(bcd & 0x0F);
@@ -358,7 +349,7 @@ void drawStatusBar(Machine &m) {
 }
 
 void drawRadiationGauge(Machine &m) {
-	auto put = [&](uint8_t ch) { X86Regs r; r.al = ch; legacy::call(m, 0x0039, r); };   // j_writeColorCharacter
+	auto put = [&](uint8_t ch) { writeColorCharacter(m, ch); };
 	auto X = [&]() -> uint8_t & { return m.d8(g::stringXPos); };
 	auto Y = [&]() -> uint8_t & { return m.d8(g::stringYPos); };
 	const bool plain = m.d8(0x8DD9) == 0;
@@ -415,8 +406,7 @@ void drawRadiationGauge(Machine &m) {
 }
 
 void drawPartyCell(Machine &m) {
-	X86Regs r;
-	legacy::call(m, 0x9E30, r);   // clearInverseText
+	m.d8(g::inverseText) = 0;
 	drawMapCell(m, m.d8(0x46A6), m.d8(0x46A7));
 }
 

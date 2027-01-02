@@ -38,12 +38,12 @@ void titleDelay(Machine &m, uint8_t seconds);
 
 // 1C570: the game over screen; ends with farewell
 void gameOver(Machine &m);
-// 1C590: the last message; the program ends after a key (throws rc::ExitProgram)
+// 1C590: the last message; the program ends after a key (throws ExitProgram)
 void farewell(Machine &m);
-// 16B31: enters the exploration loop; `sp` is remembered for the routines that restart it
-void beginExploration(Machine &m, uint16_t sp);
+// 16B31: enters the exploration loop
+void beginExploration(Machine &m);
 // 16330: START on the title screen: loads the game and begins the exploration
-void loadGameData(Machine &m, uint16_t sp);
+void loadGameData(Machine &m);
 
 // 197BB / 166D3 / 16675: the game window border, the compass letters and the whole map window
 void drawGameFrame(Machine &m, uint8_t right, uint8_t bottom);

@@ -1,10 +1,11 @@
+#include "wasteland1/handlers.h"
+#include "wasteland1/draw.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/buttons.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/combatmenu.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
 #include "wasteland1/pictures.h"
@@ -18,7 +19,10 @@ void startFightIfMonsters(Machine &m) {
 	m.d8(0x46DC) = m.d8(0x4655);
 	const bool seen = scanForMonsters(m);
 	if (m.d8(0x46DF) != 0 || seen) return;
+	startFight(m);
+}
 
+void startFight(Machine &m) {   // 11CE7: also the FIGHT button
 	m.d8(0xA436) = 0;
 	m.d8(0xCA64) = 0;
 	m.d8(0x71B7) = m.d8(0x4656);
@@ -42,12 +46,7 @@ bool runCellClassHandler(Machine &m) {
 	const uint16_t handler = m.d16(uint16_t(0xAA87 + uint8_t(cls << 1)));
 	m.setD16(0x4661, handler);
 	at = partyMapPosition(m);
-	X86Regs r;
-	r.setAx(handler);
-	r.dl = at.x;
-	r.bl = at.y;
-	legacy::call(m, handler, r);
-	return r.cf;
+	return runClassHandler(m, handler, at.x, at.y);
 }
 
 void partyMoveStep(Machine &m) {
@@ -194,25 +193,20 @@ void drawRosterLocationFrame(Machine &m) {
 		m.setD16(g::textString, text);
 		restoreRectBounds(m);
 		do {
-			X86Regs r;
-			r.si = m.d16(0x472D);
-			legacy::call(m, 0x002D, r);   // drawRosterLocationImage
+			drawLocationPicture(m, m.d16(0x472D));
 			m.d8(0x4727) = 1;
 			if (m.d8(0x46FB) == 0) return;
 		} while (loadPicture(m, m.d8(0x46FA)));
 		if ((m.d8(0x4708) & m.d8(0x4727)) != 0) break;
 	}
-	X86Regs r;
-	legacy::call(m, 0x0033, r);   // drawRosterLocationAnim
+	animateLocation(m);
 }
 
 void refreshRosterLocation(Machine &m) {
 	if (m.d8(0x46FB) == 0) return;
 	if (loadPicture(m, m.d8(0x46FA))) {
 		do {
-			X86Regs r;
-			r.si = m.d16(0x472D);
-			legacy::call(m, 0x002D, r);
+			drawLocationPicture(m, m.d16(0x472D));
 			m.d8(0x4727) = 1;
 			if (m.d8(0x46FB) == 0) return;
 		} while (loadPicture(m, m.d8(0x46FA)));
@@ -221,19 +215,16 @@ void refreshRosterLocation(Machine &m) {
 		drawRosterLocationFrame(m);
 		return;
 	}
-	X86Regs r;
-	legacy::call(m, 0x0033, r);
+	animateLocation(m);
 }
 bool runPartyCellHandler(Machine &m, uint8_t al) {
-	X86Regs x;
-	x.dl = uint8_t(m.d8(0x464E) + m.d8(0x46A8));
-	x.bl = uint8_t(m.d8(0x464F) + m.d8(0x46A9));
-	m.d8(0xAA49) = x.bl;
+	uint8_t x = uint8_t(m.d8(0x464E) + m.d8(0x46A8));
+	uint8_t y = uint8_t(m.d8(0x464F) + m.d8(0x46A9));
+	m.d8(0xAA49) = y;
 	const uint16_t handler = m.d16(uint16_t(0xAAB1 + uint8_t(al << 1)));
 	m.setD16(0x4661, handler);
-	x.setAx(handler);
-	legacy::call(m, handler, x);
-	return outsideMap(m, x.dl, m.d8(0xAA49));
+	runStepHandler(m, handler, x, y);
+	return outsideMap(m, x, m.d8(0xAA49));
 }
 
 

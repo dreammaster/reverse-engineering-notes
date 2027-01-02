@@ -1,11 +1,14 @@
+#include "wasteland1/host.h"
+#include "wasteland1/handlers.h"
 #include "wasteland1/listmenu.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/shop.h"
 #include "wasteland1/party.h"
 #include "wasteland1/text.h"
+
+#include <stdexcept>
 
 namespace wl {
 
@@ -17,12 +20,6 @@ constexpr uint16_t listCallback = 0x4696, listPicked = 0x4698, listFirst = 0x469
                    listBackup0 = 0xB1DA, listBackup1 = 0xB1DB, listMarked = 0xB1DC, listFirstSeen = 0xB1DD, listFirstFlag = 0xB1DE;
 
 uint16_t cur(Machine &m) { return m.d16(g::currentCharacter); }
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0, uint8_t dl = 0, uint8_t bl = 0) {
-    X86Regs x;
-    x.al = al; x.dl = dl; x.bl = bl;
-    legacy::call(m, offset, x);
-    return x;
-}
 
 // 16D30: the row callback; the two known ones are ported
 bool callRow(Machine &m, uint8_t index) {
@@ -34,7 +31,8 @@ bool callRow(Machine &m, uint8_t index) {
     if (callback == 0xC01B) return sellRow(m, index);
     if (callback == 0xC188) return buyRow(m, index);
     if (callback == 0xC61F) return creationRow(m, index);
-    return call(m, callback, index).cf;
+    if (callback == 0x549C) return lootRow(m, index);
+    throw std::runtime_error("unknown list row routine");
 }
 
 // 16EBD: the line below the rows: "more" when items remain, otherwise a blank
@@ -159,8 +157,8 @@ void markPickedRow(Machine &m) {
     for (int i = 0; i < 3; ++i) {   // 16F35: three inverse blanks in the picked row's marker column
         m.d8(0x4673) = uint8_t(m.d8(listPickedRow) + m.d8(listTopLine));
         m.d8(0x4672) = 15;
-        call(m, 0x0015);
-        call(m, 0x8DBE, 0xA0);
+        xorToRight(m);
+        delayLoop(m, 0xA0);
     }
     m.d8(g::inverseText) = 0;
 }

@@ -1,7 +1,9 @@
+#include "wasteland1/roster.h"
+#include "wasteland1/interact.h"
+#include "wasteland1/helpers.h"
 #include "wasteland1/print.h"
 #include "wasteland1/character.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mainloop.h"
 #include "wasteland1/party.h"
 #include "wasteland1/text.h"
@@ -173,8 +175,7 @@ void printRoster(Machine &m) {
 	for (int i = 0; i < 2; ++i) {
 		if (m.d8(0x46B9) != 0) refreshMessagesAndMap(m);
 		else {
-			X86Regs x;
-			legacy::call(m, 0x728C, x);   // writeRosterHeadersAndMembers
+			drawRosterHeadersAndMembers(m);
 		}
 	}
 }

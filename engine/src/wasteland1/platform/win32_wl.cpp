@@ -1,6 +1,7 @@
 #include <algorithm>
-// Win32 front-end for the recompiled Wasteland 1 (wlplay <WL.EXE or image.bin> <gamedir>): 320x200 EGA window scaled 3x.
-#include "wasteland1/recomp_rt.h"
+// Win32 front-end for Wasteland 1 (wlplay <WL.EXE or image.bin> <gamedir>): 320x200 EGA window scaled 3x.
+#include "wasteland1/host.h"
+#include "wasteland1/system.h"
 #include "shared/bytes.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -8,6 +9,7 @@
 #include <thread>
 #include <chrono>
 #include <cstdio>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -119,7 +121,7 @@ struct Window {
 			DispatchMessageA(&msg);
 		}
 		machine->input.pump(*machine);
-		if (closed || machine->input.quit) throw rc::ExitProgram{0};
+		if (closed || machine->input.quit) throw ExitProgram{0};
 	}
 
 	void paint() {
@@ -208,14 +210,12 @@ int main(int argc, char **argv) {
 	Window win;
 	win.machine = &m;
 	try {
-		rc::Regs r;
-		rc::boot(m, shared::readFile(image), dir, r);
-		m.sys->realtime = true;
+		loadProgram(m, shared::readFile(image));
+		openHost(m, dir);
+		m.host->realtime = true;
 		m.input.mouseEnabled = true;
-		const uint8_t ivt[4] = {0x10, 0x00, 0x10, 0xF0};   // a non-zero int 33h vector tells the game a mouse driver is installed
-		for (int i = 0; i < 4; ++i) m.mem[0xCC + i] = ivt[i];
 		Speaker speaker;
-		m.sys->onSpeaker = [&speaker](int hz) { speaker.set(hz); };
+		m.host->onSpeaker = [&speaker](int hz) { speaker.set(hz); };
 		win.create();
 		auto last = std::chrono::steady_clock::now();
 		auto refresh = [&]() {
@@ -223,10 +223,15 @@ int main(int argc, char **argv) {
 			const auto now = std::chrono::steady_clock::now();
 			if (now - last >= std::chrono::milliseconds(16)) { last = now; win.paint(); }
 		};
-		m.sys->onTick = refresh;
-		m.onIdle = [&]() { refresh(); };
-		rc::run(m, r);
-	} catch (const rc::ExitProgram &) {
+		m.host->onTick = refresh;
+		m.onIdle = [&]() { idle(m); };
+		m.onPrint = [](uint8_t byte) {   // the printer is a file in the current directory
+			std::ofstream out("printout.txt", std::ios::binary | std::ios::app);
+			out.put(char(byte));
+			return bool(out);
+		};
+		startGame(m);
+	} catch (const ExitProgram &) {
 		return 0;
 	} catch (const std::exception &e) {
 		MessageBoxA(nullptr, e.what(), "Wasteland", MB_OK | MB_ICONERROR);

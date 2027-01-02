@@ -1,5 +1,8 @@
 #include <cstdio>
 #include <cstdlib>
+#include "wasteland1/combatmenu.h"
+#include "wasteland1/roster.h"
+#include "wasteland1/draw.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/interact.h"
 #include "wasteland1/combat.h"
@@ -11,7 +14,6 @@
 #include "wasteland1/party.h"
 #include "wasteland1/rules.h"
 #include "wasteland1/text.h"
-#include "wasteland1/legacy.h"
 
 namespace wl {
 
@@ -411,9 +413,7 @@ bool damagePartyMember(Machine &m, uint16_t damage, uint8_t member) {
 		printMessage(m, m.d8(uint16_t(g::conditionMessages + getMemberConditionIndex(m))));
 	}
 	printMessage(m, 0x5A);
-	X86Regs x;
-	x.al = member;
-	legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
+	redrawRosterRow(m, member, m.d8(0x471F));
 	return false;
 }
 
@@ -456,12 +456,11 @@ bool writeEncounterGroup(Machine &m, uint8_t index) {
 
 void describeEncounter(Machine &m, uint8_t distance) {
 	m.d8(0xA5A7) = distance;
-	X86Regs x;
-	legacy::call(m, 0x9EFC, x);   // sub_19EFC
+	newline(m);
 	for (uint8_t i = 0; i != 3; ++i) {
 		m.d8(0xA5A6) = i;
 		if (!writeEncounterGroup(m, i)) continue;
-		legacy::call(m, 0x9EFC, x);
+		newline(m);
 	}
 	++m.d8(g::tempTextX);
 	printMessage(m, 0x2E);
@@ -528,8 +527,7 @@ void adjustMemberField(Machine &m, uint8_t member, uint8_t offset, uint8_t flags
 	if (flags & 0x80) {
 		if (offset == pm::con) {
 			m.d8(g::quietCombat) = 1;
-			X86Regs x;
-			legacy::call(m, 0x9EFC, x);   // sub_19EFC
+			newline(m);
 			m.d8(g::armorBypass) = actionByte0(m) & 1;
 			damagePartyMember(m, amount, member);
 			m.d8(g::quietCombat) = 0;
@@ -599,8 +597,7 @@ bool attackMonster(Machine &m, uint8_t index, uint8_t monster, bool &killed) {
 		}
 	}
 	printMessage(m, 0x5A);
-	X86Regs x;
-	legacy::call(m, 0x9EFC, x);   // sub_19EFC
+	newline(m);
 	return true;
 }
 
@@ -669,9 +666,7 @@ bool rollToFire(Machine &m, uint8_t member) {
 		if (isTypeGroupC(type) || type == 0x0D) { printMessage(m, 0x29); return true; }
 		printMessage(m, 0x2A);
 		m.d8(uint16_t(cur(m) + equippedItemOffset(m, pm::weapon) + 1)) = 0x80;
-		X86Regs x;
-		x.al = member;
-		legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
+		redrawRosterRow(m, member, m.d8(0x471F));
 		return true;
 	}
 	rules.addRoll(roll);
@@ -771,10 +766,7 @@ void partyMemberAttack(Machine &m, uint8_t member) {
 		rules.addRoll(8);
 		dl = uint8_t(rules.seed2() >> 8);
 	}
-	X86Regs x;
-	x.dl = dl;
-	legacy::call(m, 0x9EFC, x);   // sub_19EFC
-	dl = x.dl;
+	newline(m);
 
 	if (!rules.rollBeatsTarget()) {   // the attack misses
 		printMessage(m, 0x1C);
@@ -919,8 +911,7 @@ void partyMemberAttack(Machine &m, uint8_t member) {
 		}
 		printMessage(m, 0x5A);
 		weaponSkillRoll(m, m.d8(0xA55B));
-		X86Regs fx;
-		legacy::call(m, 0x9EFC, fx);   // sub_19EFC
+		newline(m);
 	}
 	useAmmunition(m, m.d8(0xA561));
 	finishTurn(m, member);
@@ -936,7 +927,6 @@ void ambush(Machine &m, uint8_t partyGroup) {
 	if (!anyMemberAlive(m)) return;
 	Rules rules(m);
 	const uint8_t activeGroup = m.d8(uint16_t(g::saved2 + g::s2::activePartyGroup));
-	X86Regs flush;
 	for (int slot = 3; slot >= 0; --slot) {
 		m.d8(0xA4AA) = uint8_t(slot);
 		selectSlot(m, activeGroup, uint8_t(slot));
@@ -981,7 +971,7 @@ void ambush(Machine &m, uint8_t partyGroup) {
 						const uint16_t margin = uint16_t(rules.seed2() - rules.seed1());
 						m.d8(0xA4AF) = uint8_t(margin);
 						m.d8(0xA4AE) = uint8_t(margin >> 8);
-						legacy::call(m, 0x9EFC, flush);
+						newline(m);
 						setItemQuantityOne(m);
 						printMonsterMessage(m, 0x1A, uint8_t(group));
 						const uint8_t a = uint8_t(margin), b = uint8_t(margin >> 8);
@@ -1000,7 +990,7 @@ void ambush(Machine &m, uint8_t partyGroup) {
 							printWeaponNote(m);
 							printLocationMessageVariant(m, message);
 							monsterHitsParty(m, a, b, uint8_t(group));
-							legacy::call(m, 0x9EFC, flush);
+							newline(m);
 							++m.d8(g::weaponNoteShown);
 							if (!anyMemberAlive(m)) return;
 							m.d8(0xA4B4) = --shots;
@@ -1011,7 +1001,7 @@ void ambush(Machine &m, uint8_t partyGroup) {
 				const uint8_t missed = m.d8(0xA4B0);
 				if (missed != 0) {
 					m.d8(g::itemQuantity) = missed;
-					legacy::call(m, 0x9EFC, flush);
+					newline(m);
 					writeNumberLeft(m, m.d8(g::itemQuantity));
 					writeCharacter(m, 0x20);
 					writeMonsterName(m, uint8_t(group));
@@ -1108,7 +1098,7 @@ void placeTrackedMonsters(Machine &m) {
 	Rules rules(m);
 	const uint8_t savedGroup = m.d8(uint16_t(g::saved2 + g::s2::activePartyGroup));
 	auto entryX = [&](uint8_t off) { return m.d8(uint16_t(0xA96F + off)); };
-	auto selectGroup = [&](uint8_t group) { X86Regs x; x.al = group; legacy::call(m, 0x6149, x); };
+	auto selectGroup = [&](uint8_t group) { setActivePartyGroup(m, group); };
 	// first pass: move records that sit in the wrong slot
 	for (uint8_t off = 0; off != 0x40; off = uint8_t(off + 4)) {
 		m.d8(0xA619) = off;
@@ -1147,8 +1137,7 @@ void placeTrackedMonsters(Machine &m) {
 				if (v & 0x80) m.d8(uint16_t(location + offset)) = rules.random(v & 0x7F);
 			}
 		}
-		X86Regs flush;
-		legacy::call(m, 0x9727, flush);   // sub_19727
+		drawInfoWindow(m);
 		printMapMessage(m, m.d8(uint16_t(location + 2)));
 		describeEncounter(m, m.d8(uint16_t(m.d16(g::monsterPtr) + 3)));
 		for (uint8_t group = 0; group != 3; ++group) {
@@ -1203,9 +1192,7 @@ void unjam(Machine &m, uint8_t member, uint8_t weaponOffset) {
 	if (success) {
 		writeItemTextNormal(m, 160);
 		m.d8(uint16_t(cur(m) + qtyOffset)) = 0;
-		X86Regs x;
-		x.al = member;
-		legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
+		redrawRosterRow(m, member, m.d8(0x471F));
 		return;
 	}
 	writeItemTextNormal(m, 161);
@@ -1216,9 +1203,7 @@ void unjam(Machine &m, uint8_t member, uint8_t weaponOffset) {
 void equipOrder(Machine &m, uint8_t member) {
 	printMessage(m, 0x66);
 	equip(m, m.d8(uint16_t(m.d16(g::partyOrdersPtr) + member)));
-	X86Regs x;
-	x.al = member;
-	legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
+	redrawRosterRow(m, member, m.d8(0x471F));
 }
 
 void reloadOrder(Machine &m, uint8_t member) {
@@ -1237,9 +1222,7 @@ void reloadOrder(Machine &m, uint8_t member) {
 	if (found < 0) { printMessage(m, 0x41); return; }
 	reload(m, uint8_t(found));
 	printMessage(m, 0x68);
-	X86Regs x;
-	x.al = member;
-	legacy::call(m, 0x7033, x);   // writePartyMemberCustomHilite
+	redrawRosterRow(m, member, m.d8(0x471F));
 }
 
 void useSkillOrder(Machine &m, uint8_t member) {
@@ -1265,10 +1248,8 @@ void executeOrders(Machine &m, uint8_t partyGroup) {
 		m.d8(0xA567) = member;
 		if (isMemberUnconscious(m, member)) continue;
 		const uint8_t order = m.d8(uint16_t(m.d16(g::partyStatusPtr) + member));
-		X86Regs x;
-		x.al = member;
 		switch (order) {
-		case 1: legacy::call(m, 0x32AC, x); break;
+		case 1: recruitMonster(m, member); break;
 		case 3: equipOrder(m, member); break;
 		case 5: printMessage(m, 0x52); break;
 		case 6: reloadOrder(m, member); break;
@@ -1298,9 +1279,9 @@ void recordTrackedGroup(Machine &m, uint8_t entryOffset) {
 bool continuePendingMove(Machine &m) {
 	if (m.d8(0xA608) == 0) return true;
 	if (m.d8(uint16_t(g::saved2 + g::s2::activePartyGroup)) != m.d8(0xA607)) return false;
-	X86Regs x;
-	pendingCell(m, x.dl, x.bl);
-	legacy::call(m, 0x8024, x);   // sub_18024
+	uint8_t x, y;
+	pendingCell(m, x, y);
+	drawMapCell(m, x, y);
 	return true;
 }
 
@@ -1339,10 +1320,8 @@ void updateGroupDistances(Machine &m) {
 				uint8_t x, y;
 				pendingCell(m, x, y);
 				if (!outsideView(m, x, y)) {
-					X86Regs r;
-					r.dl = x; r.bl = y;
-					legacy::call(m, 0x4330, r);   // sub_14330
-					if (!r.cf) {
+					
+					if (!lineBlocked(m, x, y)) {
 						const uint8_t distance = cellDistance(m, x, y);
 						const uint8_t activeNow = m.d8(uint16_t(g::saved2 + g::s2::activePartyGroup));
 						if (distance <= m.d8(uint16_t(m.d16(g::savedLocationDetailsPtr) + 1)) || distance <= m.d8(uint16_t(0x7212 + activeNow)))
@@ -1364,7 +1343,6 @@ bool scanForMonsters(Machine &m, bool draw) {
 	auto S = [&](uint8_t o) -> uint8_t & { return m.d8(uint16_t(g::saved2 + o)); };
 	auto rec0 = [&](uint8_t i) -> uint8_t & { return m.d8(uint16_t(m.d16(g::savedLocationDetailsPtr) + i)); };
 	uint8_t al = 0, bl = 0, dl = 0;
-	X86Regs r;
 
 	D(0xA608) = draw ? 1 : 0;
 	for (int i = 0x3F; i >= 0; --i) D(uint16_t(0xA96F + i)) = 0;
@@ -1417,10 +1395,8 @@ restart:   // 146DB
 								{
 									uint8_t x, y;
 									pendingCell(m, x, y);
-									r = X86Regs();
-									r.dl = x; r.bl = y;
-									legacy::call(m, 0x4330, r);   // sub_14330
-									if (r.cf) {
+									
+									if (lineBlocked(m, x, y)) {
 										continuePendingMove(m);
 										goto nextColumn;
 									}
@@ -1452,9 +1428,7 @@ restart:   // 146DB
 												if (!cellToScreen(m, sx, sy)) {
 													D(0x4685) = sx;
 													D(0x4686) = sy;
-													r = X86Regs();
-													r.al = al; r.ah = ah; r.dl = sx; r.bl = sy;
-													legacy::call(m, 0x000C, r);   // j_start_2
+													drawSprite(m, al, ah);
 												}
 											}
 										}
@@ -1745,12 +1719,11 @@ void combatRound(Machine &m, uint8_t partyGroup) {
 							printMessage(m, 0x23);
 						} else {
 							setItemQuantityOne(m);
-							X86Regs flush;
-							flush.dl = m.d8(m.d16(g::monsterPtr));
-							legacy::call(m, 0x9EFC, flush);   // sub_19EFC
+							const uint8_t monsterByte = m.d8(m.d16(g::monsterPtr));
+							newline(m);
 							writeCharacter(m, 0x0B);
 							rules.setSeed1(0);
-							rules.addTarget(int16_t(defenseRoll(m, D(0xCF84), flush.dl)));
+							rules.addTarget(int16_t(defenseRoll(m, D(0xCF84), monsterByte)));
 							rules.addTarget(int16_t(weaponSkillBonus(m)));
 							rules.addTarget(int16_t(attributeBonus(m, pm::dexterity)));
 							rules.addTarget(int16_t(attributeBonus(m, pm::strength)));
@@ -1804,13 +1777,12 @@ void combatRound(Machine &m, uint8_t partyGroup) {
 						const uint8_t status = m.d8(uint16_t(m.d16(g::partyStatusPtr) + pick));
 						evasionChance(m, status == 5 ? 0x3C : status == 2 ? 0x32 : 0x28);
 						setItemQuantityOne(m);
-						X86Regs flush;
 						if (rules.random(100) < uint8_t(rules.seed1())) {
-							legacy::call(m, 0x9EFC, flush);
+							newline(m);
 							printMonsterMessage(m, 0x1A, D(0xCF80));
 							printMessage(m, 0x1F);
 						} else {
-							legacy::call(m, 0x9EFC, flush);
+							newline(m);
 							printMonsterMessage(m, 0x1A, D(0xCF80));
 							printLocationMessageVariant(m, 0x55);
 							rules.setSeed1(0);
@@ -1982,8 +1954,7 @@ void moveMonsters(Machine &m) {
 			D(0x46B4) = oldAction;
 			D(0x46B3) = oldClass;
 			applyCellChange(m, x, y);
-			X86Regs flush;
-			legacy::call(m, 0x9EFC, flush);   // sub_19EFC
+			newline(m);
 			selectSlotCellRecord(m);
 			const uint16_t location = m.d16(g::savedLocationDetailsPtr);
 			uint8_t groupIndex = 0, count = 0;
@@ -2133,12 +2104,7 @@ void planMonsterMoves(Machine &m) {   // 14BF0
 bool restoreLocationAtSlot(Machine &m, uint8_t offset) {   // 13762
 	m.setD16(g::locationDetailsPtr, m.d16(g::savedLocationDetailsPtr));
 	const uint16_t record = m.d16(g::monsterPtr);
-	X86Regs x;
-	x.al = offset;
-	x.dl = m.d8(record);
-	x.bl = m.d8(uint16_t(record + 1));
-	legacy::call(m, 0x7CFF, x);   // sub_17CFF
-	return x.cf;
+	return changeCellFromLocation(m, offset, m.d8(record), m.d8(uint16_t(record + 1)));
 }
 
 bool updateSlotSurvivors(Machine &m, uint8_t group, uint8_t slot) {

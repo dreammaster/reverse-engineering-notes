@@ -1,8 +1,9 @@
+#include "wasteland1/cursor.h"
 #include "wasteland1/buttons.h"
 #include "wasteland1/mouse.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/text.h"
+#include <stdexcept>
 #include <algorithm>
 #include <cstdlib>
 
@@ -17,8 +18,7 @@ bool bitSet(Machine &m, uint8_t bit) {   // bit of the mask pair (ds:7DF3 / 7DF5
 	return bit < 16 ? (m.d16(buttonMask1) >> bit) & 1 : (m.d16(buttonMask2) >> (bit - 16)) & 1;
 }
 void drawCursor(Machine &m) {   // 10042 (j_start_10): redraws the mouse cursor
-	X86Regs x;
-	legacy::call(m, 0x0042, x);
+	moveMouseCursor(m);
 }
 void releaseSelected(Machine &m) { releaseHotspot(m); }   // 18B60: un-highlights the selected button
 }
@@ -45,13 +45,20 @@ bool mouseChanged(Machine &m) {
 	return true;
 }
 
-bool pollMouse(Machine &m, uint8_t &al) {
-	if (std::getenv("WL_MOUSE_LEGACY")) {   // reference run: the recompiled original
-		X86Regs x;
-		legacy::call(m, 0x8860, x);
-		al = x.al;
-		return x.cf;
+namespace {
+HotspotResult runHotspot(Machine &m, uint16_t address, uint8_t index) {   // the routines of the table at ds:CAEB
+	switch (address) {
+	case 0x8BFF: return hotspotButton(m, index);
+	case 0x8C2E: return hotspotRoster(m);
+	case 0x8C62: return hotspotMap(m);
+	case 0x8CE7: return hotspotList(m);
+	case 0x8D16: return hotspotInfo(m);
+	default: throw std::runtime_error("unknown hot spot routine");
 	}
+}
+} // namespace
+
+bool pollMouse(Machine &m, uint8_t &al) {
 	if (!mouseChanged(m)) return false;
 	const uint16_t cx = m.d16(mouseXVar), dx = m.d16(mouseYVar);
 	m.setD16(scanMask, m.d16(buttonMask1));
@@ -62,15 +69,10 @@ bool pollMouse(Machine &m, uint8_t &al) {
 		if (active && cx >= m.d16(row) && dx >= m.d16(uint16_t(row + 2)) && cx <= m.d16(uint16_t(row + 4)) && dx <= m.d16(uint16_t(row + 6))) {
 			const uint8_t sel = m.d8(selected);
 			if (sel != 0 && index != sel && bitSet(m, sel)) releaseSelected(m);
-			X86Regs x;
-			x.bl = index;
-			x.setCx(cx);
-			x.setDx(dx);
-			legacy::call(m, m.d16(uint16_t(row + 8)), x);
-			X86Regs draw;
+			const HotspotResult h = runHotspot(m, m.d16(uint16_t(row + 8)), index);
 			drawCursor(m);
-			al = x.al;
-			return x.cf;
+			al = h.cf ? h.al : 0;
+			return h.cf;
 		}
 		bit = uint16_t(bit << 1);
 		if (++index == 16) {
@@ -165,8 +167,7 @@ void hoverInfoButtons(Machine &m) {
 	}
 	if (word != m.d8(0x4688)) {
 		m.setD16(g::mouseCursorOn, 0);
-		X86Regs x;
-		legacy::call(m, 0x003F, x);
+		if (m.d8(g::mousePresent) != 0) eraseMouseCursor(m);
 		drawButton(m, false);
 		m.d8(0x4688) = word;
 		drawButton(m, true);

@@ -67,6 +67,7 @@ void clearTextArea(Machine &m);                   // 197AE
 void scrollLine(Machine &m);                      // 1A0C5
 void scrollWindowUp(Machine &m);                  // 107D8
 void eraseToRight(Machine &m);                    // 106C9
+void xorToRight(Machine &m);                      // 106CE
 void newline(Machine &m);                         // 19EFC
 void flushLine(Machine &m);                       // 19F12
 

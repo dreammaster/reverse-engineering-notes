@@ -64,22 +64,16 @@ in the C++ port.
 
 ## 4. Wasteland 1 stand-alone C++ engine
 
-`engine/src/wasteland1`. `WL.EXE` is statically recompiled, and the generated
-code is being replaced by hand-written ports, so the original `WL.EXE` is still
-needed to play. See [wl-port-status.md](wl-port-status.md) (per function) and
-[wl-remaining.md](wl-remaining.md) (what is still generated).
+`engine/src/wasteland1`. The game is hand-written C++ and builds without generated
+code; the original `WL.EXE` is still needed to play, for its text and tables. See
+[wl-remaining.md](wl-remaining.md) and [wl-port-status.md](wl-port-status.md).
 
 - [x] Playable front-end (`wlplay`), headless runner and oracle test tools.
-- [x] 539 of 817 functions hand-ported (41,115 of 50,603 code bytes), including
-      the exploration loop, title screen, combat, mouse and headquarters promotions.
-- [x] Stack resets replaced by `RestartExploration`.
+- [x] All game logic, the file layer, timer, sound and start-up in C++.
 - [x] Video modes: this copy of `WL.EXE` has EGA only (see [wl-engine.md](wl-engine.md#video-modes)).
-- [x] HQ level-up (`1B8D4`) and the small game helpers (`helpers.cpp`).
-- [x] Game logic ported, including the PRINT command and the end of the
-      program; see [wl-remaining.md](wl-remaining.md).
-- [ ] Platform code (graphics driver, files, picture loading, timers) still
-      generated; to be replaced by the ScummVM backend.
-- [x] `scramblecheck.sh` shows no differences.
+- [ ] A hand playthrough.
+- [ ] Platform code for ScummVM (window, input, timer, speaker) replaces `host.cpp`
+      and the Win32 front end.
 
 ## 5. Combined engine
 
@@ -89,7 +83,5 @@ platform/helper layer, not game state or logic.
 
 ## 6. ScummVM
 
-ScummVM cannot ship code machine-translated from the original executable, so the
-Wasteland recompiler is a development scaffold: the game logic has to be
-hand-ported first. A prior abandoned attempt lives in `scummvm/`, a useful
+Both games are hand-written C++, which is what ScummVM needs. A prior abandoned attempt lives in `scummvm/`, a useful
 reference for data loaders (`fod/data/*`), image decoder and view structure.

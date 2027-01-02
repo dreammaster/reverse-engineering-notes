@@ -1,6 +1,6 @@
 #pragma once
 // The game's use of GAME1 / GAME2: which block is read or written, its checksum and encryption, saving and loading.
-// The DOS file calls underneath (open, seek, read, write, the disk prompts) are still the original routines.
+// The file calls underneath (open, seek, read, write) are in diskio.cpp.
 #include "wasteland1/machine.h"
 
 namespace wl {

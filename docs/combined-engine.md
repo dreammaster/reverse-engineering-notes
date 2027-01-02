@@ -1,15 +1,15 @@
 # One engine for Fountain of Dreams and Wasteland 1? — assessment
 
-State of the two code bases (October 2026 snapshot of this repository):
+State of the two code bases (October 2026 snapshot of this repository; the Wasteland rows updated January 2027):
 
 | | Fountain of Dreams (`engine/src/fod`, library `fod`) | Wasteland 1 (`engine/src/wasteland1`) |
 |---|---|---|
 | Original program | KEH.EXE, compiled C, data driven | WL.EXE, hand written 8086 assembly, register calling convention |
-| Game logic | bytecode script VM (76 opcodes), combat, shops, party: ported to readable C++ | 843 routines (map actions, combat, UI): machine translated, verified, not yet ported by hand |
+| Game logic | bytecode script VM (76 opcodes), combat, shops, party: ported to readable C++ | map actions, combat, UI: ported by hand to C++ working on the original data segment, verified against the original |
 | Data formats | LZSS archives (table of contents), TILES, `?MAP` chunks, PICT/ANI pictures | MSQ blocks, rotating XOR + Huffman, vertical XOR pictures, 5 bit text, `GAME1/2` map blocks |
 | Video | 320x200, EGA 16 colours, back buffer | EGA mode 0Dh planar, write mode/latch pipeline, `ALLHTDS` tiles, mono + colour fonts |
 | Sound / input | PC speaker effects, keyboard | PC speaker (timer 2), BIOS keyboard, F-key macros |
-| Size | ~5100 lines, complete game loop | ~2700 lines of hand written ports + 30k lines of generated code |
+| Size | ~5100 lines, complete game loop | hand written C++, complete game loop |
 
 ## What is really shared
 
@@ -36,22 +36,16 @@ framework, which would change behaviour.
    * `engine/src/fod`: the current `fod` library (already free of platform code behind the `Platform` interface).
    * `engine/src/wasteland1`: the Wasteland back-end.
    * detection entries for both games (file sets: FoD `KEH.EXE`/`FOD.EXE` + data; WL `WL.EXE`, `GAME1`, `GAME2`, ...).
-2. **Wasteland back-end strategy**: ScummVM cannot ship code machine-translated from the original executable, so the
-   recompiler is a *development scaffold*, not the product:
-   * keep `wlplay` (generated code) as the always-correct reference build and test oracle;
-   * replace generated functions by hand written ports one group at a time, exactly as the `wl` library already does for
-     the renderers, text engine, rules and party accessors; `wltest` (per routine) and `wlrctest` (whole program) prove
-     each replacement against the original;
-   * the remaining coverage is tracked by the list of `f_XXXX` still used at run time (see `src/wasteland1/tools/recomp/entries.txt`).
-   What is left is most of the 843 routines: movement and the map action classes, combat, the shop/party/roster screens
-   and the disk/menu code (the latter partly obsolete on a modern system).
+2. **Wasteland back-end**: the port in `engine/src/wasteland1` is complete and hand written. The ScummVM back end
+   replaces `platform/win32_wl.cpp` and the timer, file and speaker parts of `host.cpp`; `wlemu` and `wlrctest` remain the
+   reference for behaviour.
 3. **Do not merge the two games' state and logic layers.** Share only the platform/helper layer; give each game its own
    `Engine::run` loop. This keeps the verified FoD engine untouched.
 
 ## Risks
 
-* Legal: generated code and the committed IDA exports are derived from copyrighted programs; they must stay out of any
-  upstream submission (the repository keeps them out of git: `wl_image.bin`, `wl_gen.cpp`).
+* Legal: the committed IDA exports are derived from copyrighted programs and must stay out of any upstream submission, as
+  must the program image (`wl_image.bin`, not in git).
 * Wasteland 1 behaviour depends on timer ticks and on the number of keyboard polls (the RNG is stirred on each poll); a
   hand written port has to reproduce the poll structure or accept non-identical random sequences.
 * The `wl` hand written code relies on byte-exact data segment offsets (`globals.h`); a clean rewrite will replace those

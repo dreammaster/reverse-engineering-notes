@@ -3,7 +3,6 @@
 #include "wasteland1/charscreen.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
 #include "wasteland1/text.h"

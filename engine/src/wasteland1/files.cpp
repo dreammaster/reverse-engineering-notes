@@ -1,7 +1,7 @@
+#include "wasteland1/diskio.h"
 #include "wasteland1/files.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/pictures.h"
 
 namespace wl {
@@ -16,24 +16,14 @@ constexpr uint16_t otherImage = 0x2700;   // the savegame of GAME2 while the two
 
 // 11445: dl = file number; CF set after a failed attempt, so that the disk is asked for
 void openGame(Machine &m, bool retry) {
-	X86Regs x;
-	x.dl = 1;
-	x.cf = retry;
-	legacy::call(m, 0x1445, x);
+	openGameFile(m, 1, retry);
 }
 
-void fileCall(Machine &m, uint16_t address, uint16_t dx, uint16_t cx) {
-	X86Regs x;
-	x.setDx(dx);
-	x.setCx(cx);
-	legacy::call(m, address, x);
-}
-void seek(Machine &m, uint32_t position) { fileCall(m, 0x1534, uint16_t(position), uint16_t(position >> 16)); }
-void read(Machine &m, uint16_t buffer, uint16_t count) { fileCall(m, 0x15E5, buffer, count); }
-void write(Machine &m, uint16_t buffer, uint16_t count) { fileCall(m, 0x1730, buffer, count); }
+void seek(Machine &m, uint32_t position) { seekGameFile(m, position); }
+void read(Machine &m, uint16_t buffer, uint16_t count) { readGameFile(m, buffer, count); }
+void write(Machine &m, uint16_t buffer, uint16_t count) { writeGameFile(m, buffer, count); }
 void close(Machine &m) {
-	X86Regs x;
-	legacy::call(m, 0x18C3, x);
+	closeGameFile(m);
 }
 
 uint32_t savegamePosition(bool disk1) { return disk1 ? 0x253C5 : 0x28BC7; }

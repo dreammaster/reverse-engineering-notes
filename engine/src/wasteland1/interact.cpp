@@ -1,10 +1,13 @@
+#include "wasteland1/mainloop.h"
+#include "wasteland1/roster.h"
+#include "wasteland1/listmenu.h"
+#include "wasteland1/host.h"
 #include "wasteland1/interact.h"
 #include "wasteland1/sound.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
@@ -131,9 +134,7 @@ void showActionMessage(Machine &m) {
 	selectWriterForRoster(m);
 	setPacing(m, m.d8(0xA5C5));
 	printMapMessage(m, rec(m, 3));
-	X86Regs x;
-	x.dl = 4;
-	legacy::call(m, 0x8DB4, x);   // delayFrames
+	delayFrames(m, 4);
 	restorePacing(m);
 }
 
@@ -302,25 +303,19 @@ okExit:   // 1406A
 	al = 4;
 finish:   // 1406F
 	{
-		X86Regs r;
-		r.al = al;
-		r.dl = m.d8(0xA5D6);
-		r.bl = m.d8(0xA5D5);
-		legacy::call(m, 0x7CFF, r);   // sub_17CFF
+		const bool carry = changeCellFromLocation(m, al, m.d8(0xA5D6), m.d8(0xA5D5));
 		result = m.d8(0xA5D1);
-		return r.cf;
+		return carry;
 	}
 }
 
 namespace {
 void pageText(Machine &m, uint8_t page) {   // 13E64: title page `page` after preparing the message pointer
 	m.setD16(g::textPointer1, 0xAB3E);   // 16CBD
-	X86Regs x;
-	x.al = page;
-	legacy::call(m, 0x7923, x);   // displayTitleText2
+	showTitleText(m, page);
 }
 void refreshLayoutIfShown(Machine &m) {   // 13E85
-	if (m.d8(0x4724) == 0) { X86Regs x; legacy::call(m, 0x63C4, x); }
+	if (m.d8(0x4724) == 0) refreshMessagesAndMap(m);
 }
 void newlineIfShown(Machine &m) {   // 13E8F
 	if (m.d8(0x4724) == 0) writeCharacter(m, 6);
@@ -374,10 +369,7 @@ bool useSkillOnObject(Machine &m, uint8_t mode, uint8_t dir, uint8_t param, uint
 		uint8_t x, y;
 		partyCell(m, x, y);
 		stepTarget(m.d8(0xA5D9), x, y);
-		X86Regs r;
-		r.al = offset; r.dl = x; r.bl = y;
-		legacy::call(m, 0x7CFF, r);   // sub_17CFF
-		return r.cf;
+		return changeCellFromLocation(m, offset, x, y);
 	};
 	auto npcZero = [&]() { return m.d8(uint16_t(cur(m) + pm::npc)) == 0; };
 	uint8_t at = 0, none = 0;   // none: the al the failed attempt carries (FFh when the record has no such condition)
@@ -479,9 +471,7 @@ failed:   // 13D3F
 	m.d8(0xA5DF) = none;
 	m.d8(0x470D) = m.d8(0xA5DC);
 	if (actionByte8(m) == 0) {
-		X86Regs x;
-		x.al = m.d8(0x8DF7);
-		legacy::call(m, 0x79B7, x);   // sub_179B7
+		showMessageLines(m, m.d8(0x8DF7));
 		if ((actionByte0(m) & 2) || !(none & 0x80)) showRecordString(m, 3);   // 13E6E
 		else pageText(m, 0x3D);
 	} else {
@@ -529,10 +519,8 @@ void applyCellChangeList(Machine &m, uint8_t at) {
 	m.d8(0x46FC) = keep1;
 	m.d8(0x46FD) = keep2;
 	const uint8_t al = uint8_t(bl + 5);
-	if (!(last & 0x40)) { X86Regs r; legacy::call(m, 0x63CA, r); }
-	X86Regs r;
-	r.al = al;
-	legacy::call(m, 0x69B1, r);
+	if (!(last & 0x40)) refreshMapAndStatus(m);
+	changeCellFromLocation(m, al, m.d8(0x46A6), m.d8(0x46A7));
 }
 
 
@@ -550,9 +538,7 @@ bool askYesNo(Machine &m) {
 
 // 12614: shows message 0x46 and asks
 bool askYesNoAfterMessage(Machine &m) {
-	X86Regs x;
-	x.al = 0x46;
-	legacy::call(m, 0x6CB2, x);   // sub_16CB2
+	printMessage(m, 0x46);
 	return askYesNo(m);
 }
 

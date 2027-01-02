@@ -1,6 +1,6 @@
 #pragma once
 // Pictures and tile sets: the "msq" blocks of ALLPICS / ALLHTDS, Huffman decoding and the XOR filters.
-// The buffered DOS reads underneath (118D2) are still the original routine.
+// The buffered reads underneath (118D2) are in diskio.cpp.
 #include "wasteland1/machine.h"
 
 namespace wl {

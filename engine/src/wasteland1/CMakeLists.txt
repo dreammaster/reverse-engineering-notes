@@ -1,4 +1,4 @@
-add_library(wl STATIC print.cpp sound.cpp draw.cpp ending.cpp showview.cpp pictures.cpp files.cpp helpers.cpp movement.cpp interact.cpp menu.cpp listmenu.cpp roster.cpp combatmenu.cpp buttons.cpp shop.cpp charscreen.cpp actions.cpp character.cpp combat.cpp mapcells.cpp codec.cpp gamefile.cpp graphics.cpp exe.cpp machine.cpp input.cpp mouse.cpp mainloop.cpp ui.cpp video.cpp assets.cpp mapview.cpp rules.cpp party.cpp text.cpp x86.cpp)
+add_library(wl STATIC print.cpp sound.cpp draw.cpp ending.cpp showview.cpp pictures.cpp files.cpp helpers.cpp movement.cpp interact.cpp menu.cpp listmenu.cpp roster.cpp combatmenu.cpp buttons.cpp shop.cpp charscreen.cpp actions.cpp character.cpp combat.cpp mapcells.cpp codec.cpp gamefile.cpp graphics.cpp exe.cpp machine.cpp input.cpp mouse.cpp mainloop.cpp ui.cpp video.cpp assets.cpp mapview.cpp rules.cpp party.cpp text.cpp x86.cpp cursor.cpp diskio.cpp handlers.cpp host.cpp system.cpp)
 target_link_libraries(wl PUBLIC shared)
 target_compile_options(wl PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra>)
 
@@ -21,60 +21,50 @@ if(MINGW)
     target_link_options(wltest PRIVATE -static)
 endif()
 
-# Statically recompiled WL.EXE. The image comes from WL.EXE (set -DWL_EXE=path/to/WL.EXE; unpacked and combined with
-# WLA.BIN by wlimage) or from an image exported by ida_scripts/export_image.py. Nothing derived from the original program
-# is committed: the generated C++ is a build artifact.
-set(WL_EXE "" CACHE FILEPATH "path of the original WL.EXE")
-set(WL_GAME_DIR ${PROJECT_SOURCE_DIR}/../wasteland1/game CACHE PATH "directory with WLA.BIN and the data files")
 add_executable(soundcheck tools/soundcheck.cpp)
 target_link_libraries(soundcheck wl)
 if(MINGW)
     target_link_options(soundcheck PRIVATE -static)
 endif()
 
+# the program image the tools read: WL.EXE unpacked and combined with WLA.BIN (set -DWL_EXE=path/to/WL.EXE), or one exported by
+# ida_scripts/export_image.py. Nothing derived from the original program is committed.
+set(WL_EXE "" CACHE FILEPATH "path of the original WL.EXE")
+set(WL_GAME_DIR ${PROJECT_SOURCE_DIR}/../wasteland1/game CACHE PATH "directory with WLA.BIN and the data files")
 add_executable(wlimage tools/wlimage.cpp)
 target_link_libraries(wlimage wl)
 if(MINGW)
     target_link_options(wlimage PRIVATE -static)
 endif()
-set(WL_IMAGE ${PROJECT_SOURCE_DIR}/../ida_scripts/wl_image.bin)
 if(WL_EXE AND EXISTS ${WL_EXE})
-    set(WL_IMAGE ${PROJECT_BINARY_DIR}/wl_image.bin)
-    add_custom_command(OUTPUT ${WL_IMAGE}
-        COMMAND wlimage ${WL_EXE} ${WL_GAME_DIR}/WLA.BIN ${WL_IMAGE}
+    add_custom_command(OUTPUT ${PROJECT_BINARY_DIR}/wl_image.bin
+        COMMAND wlimage ${WL_EXE} ${WL_GAME_DIR}/WLA.BIN ${PROJECT_BINARY_DIR}/wl_image.bin
         DEPENDS wlimage ${WL_EXE} ${WL_GAME_DIR}/WLA.BIN)
-    set(WL_HAVE_IMAGE TRUE)
-elseif(EXISTS ${WL_IMAGE})
-    set(WL_HAVE_IMAGE TRUE)
+    add_custom_target(wlimage_bin ALL DEPENDS ${PROJECT_BINARY_DIR}/wl_image.bin)
 endif()
-if(WL_HAVE_IMAGE)
-    option(WL_RECOMP_CHECK "wrap recompiled functions with a stack balance check" OFF)
-    set(WL_CHECK_ARG "")
-    if(WL_RECOMP_CHECK)
-        set(WL_CHECK_ARG --check)
-    endif()
-    set(WL_GEN ${PROJECT_BINARY_DIR}/wl_gen.cpp)
-    add_custom_command(OUTPUT ${WL_GEN}
-        COMMAND python ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/recomp.py ${WL_IMAGE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/entries.txt ${WL_GEN} --interp 6C9,6CE,4330,4388,43A8,43D0 --ports ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/ports.txt ${WL_CHECK_ARG}
-        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/ports.txt ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/recomp.py ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/entries.txt ${WL_IMAGE})
-    file(GLOB WL_PORTS ports/*.cpp)
-    add_library(wlgen STATIC ${WL_GEN} recomp_rt.cpp ${WL_PORTS})
-    target_include_directories(wlgen PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(wlgen wl)
-    add_executable(wlrc tools/wlrc.cpp)
-    target_link_libraries(wlrc wlgen wl)
-    if(MINGW)
-        target_link_options(wlrc PRIVATE -static)
-    endif()
-    add_executable(wlrctest tools/wlrctest.cpp)
-    target_link_libraries(wlrctest wlgen wl)
-    if(MINGW)
-        target_link_options(wlrctest PRIVATE -static)
-    endif()
-    if(WIN32)
-        add_executable(wlplay platform/win32_wl.cpp)
-        target_link_libraries(wlplay wlgen wl)
-        target_link_options(wlplay PRIVATE -static -mwindows)
-        target_link_libraries(wlplay winmm)
-    endif()
+
+# the game without a window (scripted keys, screenshots)
+add_executable(wlrc tools/wlrc.cpp)
+target_link_libraries(wlrc wl)
+if(MINGW)
+    target_link_options(wlrc PRIVATE -static)
+endif()
+
+# function by function comparison with the emulator: register adapters for the C++ functions (ports/, tools/recomp/ports.txt)
+set(WL_PORT_TABLE ${PROJECT_BINARY_DIR}/wl_port_table.cpp)
+add_custom_command(OUTPUT ${WL_PORT_TABLE}
+    COMMAND python ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_ports.py ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/ports.txt ${WL_PORT_TABLE}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_ports.py ${CMAKE_CURRENT_SOURCE_DIR}/tools/recomp/ports.txt)
+file(GLOB WL_PORTS ports/*.cpp)
+add_executable(wlrctest tools/wlrctest.cpp ${WL_PORT_TABLE} ${WL_PORTS})
+target_link_libraries(wlrctest wl)
+if(MINGW)
+    target_link_options(wlrctest PRIVATE -static)
+endif()
+
+if(WIN32)
+    add_executable(wlplay platform/win32_wl.cpp)
+    target_link_libraries(wlplay wl)
+    target_link_options(wlplay PRIVATE -static -mwindows)
+    target_link_libraries(wlplay winmm)
 endif()

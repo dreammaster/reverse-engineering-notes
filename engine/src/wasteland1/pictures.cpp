@@ -1,5 +1,6 @@
+#include "wasteland1/draw.h"
+#include "wasteland1/diskio.h"
 #include "wasteland1/pictures.h"
-#include "wasteland1/legacy.h"
 
 namespace wl {
 namespace {
@@ -12,10 +13,7 @@ struct Stream {
 	Machine &m;
 	uint16_t at;
 	void refill() {   // 118D2: does nothing until the buffer is used up
-		X86Regs x;
-		x.si = at;
-		legacy::call(m, 0x18D2, x);
-		at = x.si;
+		at = refillReadBuffer(m, at);
 	}
 	uint8_t next() {
 		if (at == m.d16(bufferEnd)) refill();
@@ -66,20 +64,13 @@ void readTree(Machine &m, uint16_t node, int depth) {
 
 // opens ALLPICS (0) or ALLHTDS (2) of the current disk
 void openFileNumber(Machine &m, uint8_t file, bool retry) {
-	X86Regs x;
-	x.dl = file;
-	x.cf = retry;
-	legacy::call(m, 0x1445, x);
+	openGameFile(m, file, retry);
 }
 void seek(Machine &m, uint32_t position) {
-	X86Regs x;
-	x.setDx(uint16_t(position));
-	x.setCx(uint16_t(position >> 16));
-	legacy::call(m, 0x1534, x);
+	seekGameFile(m, position);
 }
 void close(Machine &m) {
-	X86Regs x;
-	legacy::call(m, 0x18C3, x);
+	closeGameFile(m);
 }
 uint32_t dword(Machine &m, uint16_t at) { return uint32_t(m.d16(at)) | (uint32_t(m.d16(uint16_t(at + 2))) << 16); }
 
@@ -192,9 +183,7 @@ bool loadPicture(Machine &m, uint8_t picture) {
 	}
 	close(m);
 	xorDecodePicture(m);
-	X86Regs x;
-	x.al = m.d8(wanted);
-	legacy::call(m, 0x0030, x);
+	setupAnimation(m, m.d8(wanted));
 	return true;
 }
 

@@ -1,3 +1,4 @@
+#include "wasteland1/mainloop.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/draw.h"
 #include "wasteland1/character.h"
@@ -6,7 +7,6 @@
 #include "wasteland1/interact.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/files.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/pictures.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/party.h"
@@ -57,11 +57,8 @@ bool confirmGate(Machine &m, uint8_t x, uint8_t y) {
 		showBankTitleText(m, rec(m, 0) & 0x3F);   // through sub_16B17
 		selectWriterForRoster(m);
 		printMessage(m, 0x67);
-		X86Regs yn;
-		legacy::call(m, 0x2619, yn);   // sub_12619: yes / no
-		if (yn.cf) {
-			X86Regs layout;
-			legacy::call(m, 0x63C4, layout);   // sub_163C4
+		if (!askYesNo(m)) {
+			refreshMessagesAndMap(m);
 			m.d8(0xAAD3) = 0;
 			m.d8(0xAAD4) = 1;
 			return true;
@@ -83,11 +80,7 @@ bool applyStepOnChange(Machine &m, uint8_t x, uint8_t y) {
 	m.d8(0xA6B2) = type;
 	showRecordString(m, 0);
 	if (!(rec(m, type) & 0x80)) {
-		X86Regs r;
-		r.al = type;
-		r.dl = x;
-		r.bl = y;
-		legacy::call(m, 0x7CFF, r);   // sub_17CFF
+		changeCellFromLocation(m, type, x, y);
 	}
 	return true;
 }
@@ -123,8 +116,7 @@ bool stepBlocked(Machine &m, uint8_t dir) {
 void refreshViewLayout(Machine &m) {
 	if (m.d8(0x4724) != 0) return;
 	if ((m.d8(0x4707) | m.d8(0x46B9)) == 0) return;
-	X86Regs r;
-	legacy::call(m, 0x63C4, r);   // sub_163C4
+	refreshMessagesAndMap(m);
 }
 
 bool moveParty(Machine &m, uint8_t dir) {
@@ -220,9 +212,8 @@ bool enterLocationMove(Machine &m, uint8_t al) {   // 16A13 (returns cf through 
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	auto finishLoad = [&](uint8_t locationId) {   // 16AC7
 		D(0x4655) = locationId;
-		X86Regs x;
-		legacy::call(m, 0x8350, x);
-		legacy::call(m, 0x63CA, x);
+		loadLocationMap(m);
+		refreshMapAndStatus(m);
 		mergeGroupsAtSamePosition(m);   // 16AD0
 	};
 	if (al != 0) return false;
@@ -241,12 +232,9 @@ bool enterLocationMove(Machine &m, uint8_t al) {   // 16A13 (returns cf through 
 	const uint16_t loc = m.d16(g::locationDetailsPtr);
 	uint8_t dx, dy;
 	if (D(uint16_t(loc + 3)) == 0xFF) {   // 16A75: come back from where the party was
-		X86Regs x;
-		x.dl = D(0xAAD1);
-		x.bl = D(0xAAD0);
-		legacy::call(m, 0x7DE0, x);
-		D(0x464E) = x.dl;
-		D(0x464F) = x.bl;
+		const XY p = toViewPosition(m, D(0xAAD1), D(0xAAD0));
+		D(0x464E) = p.x;
+		D(0x464F) = p.y;
 		finishLoad(D(0xAAD2));
 		return false;
 	}
@@ -259,12 +247,10 @@ bool enterLocationMove(Machine &m, uint8_t al) {   // 16A13 (returns cf through 
 	}
 	D(0xAAD1) = dx;
 	D(0xAAD0) = dy;
-	X86Regs x;
-	x.dl = uint8_t(D(uint16_t(m.d16(g::locationDetailsPtr) + 1)) + D(0xAAD1));
-	x.bl = uint8_t(D(uint16_t(m.d16(g::locationDetailsPtr) + 2)) + D(0xAAD0));
-	legacy::call(m, 0x7DE0, x);
-	D(0x464E) = x.dl;
-	D(0x464F) = x.bl;
+	const XY at = toViewPosition(m, uint8_t(D(uint16_t(m.d16(g::locationDetailsPtr) + 1)) + D(0xAAD1)),
+	                           uint8_t(D(uint16_t(m.d16(g::locationDetailsPtr) + 2)) + D(0xAAD0)));
+	D(0x464E) = at.x;
+	D(0x464F) = at.y;
 	finishLoad(D(uint16_t(m.d16(g::locationDetailsPtr) + 3)));
 	return true;
 }

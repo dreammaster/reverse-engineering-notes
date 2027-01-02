@@ -26,3 +26,10 @@ C6C9 725A=01
 2CFE 46DD=3C,46DE=2D
 7357 46B9=01
 3265 46da=7a,46db=a5,a57b=01,a57c=12,a57d=03,a57e=20
+# the mouse cursor: a driver present, the pointer somewhere on the screen, something saved to put back
+0D4D 8ddb=01,7df9=65,7dfa=00,7dfb=31,7dfc=00,8dcd=02
+0E02 8ddb=01,7d31=44,7d32=0b
+0E45 8ddb=01,7df9=a3,7dfb=50,7d31=44,7d32=0b,8dcd=01
+0EBE 8ddb=01,8dcb=01,7df9=28,7dfb=22,7d31=44,7d32=0b
+0EFA 8ddb=01,8dcb=00,7df9=28,7dfb=22,8dcd=03
+06CE 4678=ff,4672=03,4673=05,4675=14

@@ -1,5 +1,5 @@
 // wlimage <WL.EXE> <WLA.BIN> <out.bin>: unpacks the EXEPACKed WL.EXE load module (segment 1000h) and overlays WLA.BIN at
-// offset 0, which is what the program does itself at start-up. The result is the image tools/recomp/recomp.py translates.
+// offset 0, which is what the program does itself at start-up. The result is the memory image the test tools and analysis scripts read.
 #include "wasteland1/exe.h"
 #include "shared/bytes.h"
 #include <cstdio>

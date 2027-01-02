@@ -1,9 +1,9 @@
+#include "wasteland1/rules.h"
 #include "wasteland1/charscreen.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/interact.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/listmenu.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/party.h"
@@ -174,9 +174,7 @@ void characterInfo(Machine &m, uint8_t member) {
 				D(g::numberValue) = low;
 				D(uint16_t(g::numberValue + 1)) = mid;
 				D(uint16_t(g::numberValue + 2)) = D(0xBA86);
-				X86Regs x;
-				x.al = 0;
-				legacy::call(m, 0x98BC, x);   // resetMoney of the current character
+				setMember24(m, pm::money, 0);
 				for (uint8_t n = 1; n <= D(uint16_t(g::saved2 + g::s2::membersInGroup)); ++n) {
 					setCurrentCharacter(m, n);
 					addMoneyToMember(m);

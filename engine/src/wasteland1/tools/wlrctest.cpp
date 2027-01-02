@@ -1,12 +1,13 @@
 #include <array>
-// wlrctest <image.bin> <gamedir> <entries.txt> <state.bin>... : checks every recompiled function against the 8086 oracle.
+// wlrctest <image.bin> <gamedir> <entries.txt> <state.bin>... : checks the C++ functions against the 8086 emulator running the
+// original program. Only entries that have a register adapter (tools/recomp/ports.txt) can be run.
 //
 // For each function entry the state file is loaded into the oracle and into a native Machine, the registers are set to
 // the same (pseudo random) inputs, the function is run to its return on both sides and registers, flags, memory and EGA
 // planes are compared. Functions that wait for input, run away, or touch the timer are skipped.
 #include "emu.h"
-#include "wasteland1/recomp_rt.h"
 #include "wasteland1/mainloop.h"
+#include "wasteland1/ports/harness.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -65,19 +66,13 @@ std::vector<uint16_t> parseKeys(const std::string &specIn) {   // "<hex key>[*co
 Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const std::string &gameDir, uint16_t entry, uint32_t seed) {
 	Result res;
 	if (!o.loadState(state) || !n.loadState(state)) { res.kind = Result::Skip; res.note = "state"; return res; }
-	n.sys.reset();
-	{   // native runtime without loading an image (the state file already holds it)
-		n.sys = std::make_shared<rc::Sys>();
-		n.sys->gameDir = gameDir;
-		n.sys->readOnly = true;
-		n.sys->writeLog.clear();
+	{   // the state file already holds the program and its data: only the files are needed
+		openHost(n, gameDir);
+		n.host->readOnly = true;
 		o.writeLog.clear();
-		n.sys->indexGameDir();
-		n.sys->edgesPerTick = ~0ull / 2;
-		n.sys->nextTick = ~0ull / 2;
-		n.sys->maxEdges = 4000000;
-		n.sys->nextHandle = o.nextHandle;
-		rc::installCallbacks(n);
+		n.host->maxIdles = 4000000;
+		n.host->nextHandle = o.nextHandle;
+		n.onPrint = [&n](uint8_t byte) { n.host->writeLog += 'P'; n.host->writeLog += char(byte); return true; };
 	}
 	std::string pokeText;
 	if (const char *poke = std::getenv("WLPOKE")) pokeText = poke;   // WLPOKE=<ds offset hex>=<byte hex>,... applied to both machines after loading the state
@@ -134,7 +129,7 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	}
 	const uint16_t sp0 = o.cpu.sp;
 	const uint64_t stepLimit = std::getenv("WLSTEPS") ? std::strtoull(std::getenv("WLSTEPS"), nullptr, 10) : 3000000;   // WLSTEPS=<n>: oracle step limit (picture loads need 30M)
-	n.sys->maxEdges = std::max<uint64_t>(n.sys->maxEdges, stepLimit);
+	n.host->maxIdles = std::max<uint64_t>(n.host->maxIdles, stepLimit);
 	const std::string why = o.callNear(entry, stepLimit);
 	if (why != "bp" && !(pollMode && why == "key")) { res.kind = Result::Skip; res.note = why; return res; }
 
@@ -142,20 +137,19 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	try {
 		rc::push(n, r, 0x0000);
 		try {
-			rc::dispatch(n, r, entry);
+			if (!rc::runPort(n, r, entry)) { res.kind = Result::Skip; res.note = "no adapter"; return res; }
+			r.sp = uint16_t(r.sp + 2);   // the original's near return
 		} catch (const wl::RestartExploration &) {   // a menu left through the old `mov sp, ds:CE10; jmp 16B31`: the loop starts again on the saved stack
 			restarted = true;
-			n.sys->current = &r;
-			wl::beginExploration(n, n.d16(0xCE10));
+			wl::beginExploration(n);
 		}
-	} catch (const rc::ExitProgram &) {
+	} catch (const wl::ExitProgram &) {
 		res.kind = Result::Skip; res.note = "native: exits the program"; return res;
-	} catch (const rc::WaitForInput &) {
+	} catch (const wl::WaitForInput &) {
 		if (!pollMode) { res.kind = Result::Skip; res.note = "native: waits for input"; return res; }
-	} catch (const rc::Fault &f) {
+	} catch (const std::exception &f) {
 		res.kind = Result::Skip; res.note = std::string("native fault: ") + f.what(); return res;
 	}
-	if (!n.sys->unknownTargets.empty()) { { std::string t = "native: indirect jump to an unknown target"; for (uint16_t u : n.sys->unknownTargets) { char buf[16]; std::snprintf(buf, sizeof buf, " %04X", u); t += buf; } res.kind = Result::Skip; res.note = t; } return res; }
 	uint32_t junk = 0;
 	const uint16_t *scratch = nullptr;
 	for (const rc::PortInfo *p = rc::kPortInfo; p->name; ++p)
@@ -193,14 +187,14 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	for (int p = 0; p < 4; ++p)
 		for (size_t i = 0; i < 65536; ++i)
 			if (o.ega.planes[p][i] != n.ega.planes[p][i]) { if (vbad++ < (std::getenv("VDUMP") ? 200u : 3u)) md << " pl" << p << "[" << std::hex << i << "]=" << unsigned(o.ega.planes[p][i]) << "/" << unsigned(n.ega.planes[p][i]); }
-	const bool wrote = o.writeLog != n.sys->writeLog;   // what each side would have put into the game files
+	const bool wrote = o.writeLog != n.host->writeLog;   // what each side would have put into the game files
 	if (const char *path = std::getenv("WLLOG")) {   // both sides' write logs, for comparing
 		std::ofstream(std::string(path) + ".oracle", std::ios::binary) << o.writeLog;
-		std::ofstream(std::string(path) + ".native", std::ios::binary) << n.sys->writeLog;
+		std::ofstream(std::string(path) + ".native", std::ios::binary) << n.host->writeLog;
 	}
 	if (!d.str().empty() || bad || vbad || wrote) {
 		res.kind = Result::Diff;
-		res.note = d.str() + (wrote ? " filediff " + std::to_string(o.writeLog.size()) + "/" + std::to_string(n.sys->writeLog.size()) : "") + (bad ? " memdiff " + std::to_string(bad) : "") + (vbad ? " vramdiff " + std::to_string(vbad) : "") + md.str();
+		res.note = d.str() + (wrote ? " filediff " + std::to_string(o.writeLog.size()) + "/" + std::to_string(n.host->writeLog.size()) : "") + (bad ? " memdiff " + std::to_string(bad) : "") + (vbad ? " vramdiff " + std::to_string(vbad) : "") + md.str();
 	}
 	return res;
 }

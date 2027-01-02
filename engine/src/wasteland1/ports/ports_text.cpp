@@ -1,7 +1,6 @@
 // Register adapters: the text engine and keyboard layer (text.cpp).
 #include "wasteland1/ports/port.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/text.h"
 
 namespace wl {

@@ -1,6 +1,6 @@
+#include "wasteland1/cursor.h"
 #include "wasteland1/draw.h"
 #include "wasteland1/ending.h"
-#include "wasteland1/legacy.h"
 #include <array>
 #include <utility>
 
@@ -11,15 +11,9 @@ constexpr uint16_t tileSegment = 0x9165;   // ds: the segment with the tiles and
 constexpr uint16_t lineStarts = 0x8DF9;    // ds: screen offset of every line
 
 void hideCursor(Machine &m, uint16_t bx, uint16_t cx) {   // 10EBE: if it is over the rectangle
-	X86Regs x;
-	x.setBx(bx);
-	x.setCx(cx);
-	legacy::call(m, 0x0EBE, x);
+	hideMouseCursor(m, uint8_t(bx >> 8), uint8_t(bx), uint8_t(cx >> 8), uint8_t(cx));
 }
-void showCursor(Machine &m) {
-	X86Regs x;
-	legacy::call(m, 0x0EFA, x);
-}
+void showCursor(Machine &m) { showMouseCursor(m); }
 
 // selects a plane for writing (sequencer map mask) and reading (graphics controller)
 void setPlane(Machine &m, int p) {

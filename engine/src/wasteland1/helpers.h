@@ -7,6 +7,7 @@ namespace wl {
 // 11CD0 / 11CE7: a fight starts when monsters are in sight and no fight is running: the members' experience is
 // remembered for the summary and combat is run
 void startFightIfMonsters(Machine &m);
+void startFight(Machine &m);   // 11CE7
 // 163F6: the party moves: unless the cell ahead takes the move itself, the handler of the cell class is run until it is done
 void partyMoveStep(Machine &m);
 // 16410: runs the handler of the cell class once; returns its carry flag

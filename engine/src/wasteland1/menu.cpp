@@ -1,7 +1,12 @@
+#include "wasteland1/mainloop.h"
+#include "wasteland1/roster.h"
+#include "wasteland1/shop.h"
+#include "wasteland1/charscreen.h"
+#include "wasteland1/files.h"
+#include "wasteland1/interact.h"
 #include "wasteland1/menu.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/character.h"
 #include "wasteland1/combat.h"
 #include "wasteland1/listmenu.h"
@@ -13,12 +18,6 @@
 namespace wl {
 
 namespace {
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0, uint8_t dl = 0, uint8_t bl = 0) {
-	X86Regs x;
-	x.al = al; x.dl = dl; x.bl = bl;
-	legacy::call(m, offset, x);
-	return x;
-}
 }
 
 uint8_t chooseByKey(Machine &m) {
@@ -52,11 +51,11 @@ int askDirection(Machine &m) {
 	const uint8_t shown = m.d8(g::rosterLocOn);
 	m.d8(g::rosterLocOn) = 0;   // 125B7
 	clearBottomArea(m, false);
-	call(m, 0x9083);   // saveRectBounds
+	saveRectBounds(m);
 	m.d8(g::rectLeftCol) = 0x0F;
 	m.setD16(g::textString, 0xA469);   // "Which way?"
 	writeStringAt(m, 0x0F, 0x12);   // "Which way?"
-	call(m, 0x9060);   // restoreRectBounds
+	restoreRectBounds(m);
 	m.setD16(g::textString, 0xA45C);   // "IKJL "
 	m.setD16(g::buttonMask1, 0x1002);
 	m.setD16(g::buttonMask2, 0);
@@ -77,7 +76,7 @@ bool chooseUseAction(Machine &m, uint8_t member, uint8_t &mode, uint8_t &target,
 	uint8_t al;
 	D(Member) = member;
 restart:   // 3AE7
-	call(m, 0x3C52, D(Member));   // sub_13C52: highlight the member
+	redrawRosterRow(m, m.d8(0xA5E1), 0xFF);   // highlight the member
 	if (D(Fixed)) { al = 0; goto haveMode; }
 	printMessage(m, 4);
 	m.setD16(g::textString, 0xA5E8);   // "SIA"
@@ -100,19 +99,19 @@ skill:   // 3B29
 	} else {
 		m.setD16(g::buttonMask1, 0x0434);
 		m.setD16(g::buttonMask2, 0);
-		al = call(m, 0x98F0).al;   // sub_198F0: pick a skill
+		al = skillScreen(m).al;
 		if (al == 0xFF) goto restart;
 		if (al >= 0xFD) goto skill;
 	}
-selected:   // 3B5E
+	// // 3B5E
 	al = uint8_t(al * 2 + 0x7E);
 	al = m.d8(uint16_t(m.d16(g::currentCharacter) + al));
 	D(What) = al;
-	if (!D(Fixed)) call(m, 0x6F20);   // sub_16F20
+	if (!D(Fixed)) markPickedRow(m);
 	D(Fixed) = 0;
 	D(Mode) = 0;
 	if (al == 0x19 || al == 0x20) {
-		call(m, 0x728C);   // writeRosterHeadersAndMembers
+		drawRosterHeadersAndMembers(m);
 		for (;;) {   // 3B91: whom to help
 			printMessage(m, 5);
 			al = pickGroupMember(m, false);
@@ -150,7 +149,7 @@ itemMenu:   // 3C0B
 	m.setD16(g::buttonMask1, 0x0434);
 	m.setD16(g::buttonMask2, 0);
 	{
-		const X86Regs x = call(m, 0x9394, D(Member));   // sub_19394: pick an item
+		const ListResult x = itemScreen(m, D(Member));
 		if (x.cf) goto restart;
 		al = uint8_t(x.al * 2 + 0xBB);
 	}
@@ -161,12 +160,12 @@ chosen:   // 3C25 with dl = 0 (3B7B cleared it)
 	D(Mode) = 0;
 chosen2:
 	D(What) = al;
-	call(m, 0x63C4);   // sub_163C4
+	refreshMessagesAndMap(m);
 	for (;;) {   // 3C2F: which way
 		const int d = askDirection(m);
 		if (d < 0) {
-			call(m, 0x728C);
-			call(m, 0x3C52, D(Member));
+			drawRosterHeadersAndMembers(m);
+			redrawRosterRow(m, m.d8(0xA5E1), 0xFF);
 			goto again;
 		}
 		D(Target) = uint8_t(d);
@@ -211,7 +210,7 @@ void rearrangeParty(Machine &m) {
     const uint8_t count = D(members);
     D(0xA4C0) = 0;
     D(members) = 0;
-    call(m, 0x728C);   // writeRosterHeadersAndMembers
+    drawRosterHeadersAndMembers(m);
     D(members) = count;
     for (;;) {
         printMessage(m, 15);
@@ -222,7 +221,7 @@ void rearrangeParty(Machine &m) {
                 if (D(0xA4C0) != 0) continue;   // ESC after the first placement is ignored
                 indexes = m.d16(g::partyIndexesPtr);
                 for (int bl = 7; bl >= 0; --bl) D(uint16_t(indexes + bl)) = D(uint16_t(0x46CF + bl));
-                call(m, 0x63C4);   // sub_163C4
+                refreshMessagesAndMap(m);
                 return;
             }
             const uint8_t id = D(uint16_t(0x46CF + pick));
@@ -231,7 +230,7 @@ void rearrangeParty(Machine &m) {
             ++D(0xA4C0);
             indexes = m.d16(g::partyIndexesPtr);
             D(uint16_t(indexes + D(0xA4C0))) = id;
-            call(m, 0x7033, D(0xA4C0));   // writePartyMemberCustomHilite
+            redrawRosterRow(m, D(0xA4C0), m.d8(0x471F));
             break;
         }
         if (uint8_t(D(0xA4C0) + 1) != D(members)) continue;
@@ -239,8 +238,8 @@ void rearrangeParty(Machine &m) {
         do { rest = D(uint16_t(0x46CF + bl)); if (rest) break; ++bl; } while (bl != 0);
         indexes = m.d16(g::partyIndexesPtr);
         D(uint16_t(indexes + D(members))) = rest;
-        call(m, 0x63C4);
-        call(m, 0x728C);
+        refreshMessagesAndMap(m);
+        drawRosterHeadersAndMembers(m);
         return;
     }
 }
@@ -431,7 +430,7 @@ bool askKeyword(Machine &m) {
         index = uint8_t(D(tried) * 2 + D(answers));
     }
     const bool cf = changeCellFromLocation(m, index, D(0x46A6), D(0x46A7));
-    call(m, 0x63C4);   // sub_163C4
+    refreshMessagesAndMap(m);
     return cf;
 }
 
@@ -452,10 +451,10 @@ void splitParty(Machine &m) {
     }
     if (D(groups) == 3) {
         printMessage(m, 0x15);
-        call(m, 0x63C4);
+        refreshMessagesAndMap(m);
         return;
     }
-    call(m, 0x728C);
+    drawRosterHeadersAndMembers(m);
     D(moved) = 0;
 restart:   // 15EBC
     D(newGroup) = uint8_t(D(groups) + 1);
@@ -528,10 +527,10 @@ keyLoop:   // 15ECC
     }
 cancel:   // 15F7D
     clearPartyGroup(m, D(newGroup));
-    call(m, 0x63C4);
+    refreshMessagesAndMap(m);
     return;
 finish:   // 15F99
-    call(m, 0x63C4);
+    refreshMessagesAndMap(m);
     if (D(moved) == 0) return;
     {
         const int dir = askDirection(m);
@@ -544,9 +543,9 @@ finish:   // 15F99
             if (id == 0) break;
             removeFromActiveGroup(m, id);
         }
-        call(m, 0x60E1, D(newGroup));   // sub_160E1: the new group's position
+        switchToGroup(m, D(newGroup));
         tryStep(m, uint8_t(dir));
-        call(m, 0x63A0);   // sub_163A0
+        refreshAfterMove(m);
     }
 }
 
@@ -574,7 +573,7 @@ bool switchToGroup(Machine &m, uint8_t group) {
                 const uint8_t high = D(uint16_t(c + pm::con + 1));
                 const bool down = (high & 0x80) || (high | D(uint16_t(c + pm::con))) == 0;
                 if (!down) {
-                    call(m, 0x728C);
+                    drawRosterHeadersAndMembers(m);
                     printMessage(m, 0x0E);
                     break;
                 }
@@ -584,15 +583,15 @@ bool switchToGroup(Machine &m, uint8_t group) {
         return true;
     }
     if (oldMap != D(field7)) {   // the group stands on another map: really go there?
-        call(m, 0x728C);
+        drawRosterHeadersAndMembers(m);
         printMessage(m, 0x1B);
         if (askYesLoose(m)) {
             setActivePartyGroup(m, D(0xA6C1));
             return true;
         }
-        call(m, 0x8350);   // sub_18350: loads the other map
+        loadLocationMap(m);   // the other map
     }
-    call(m, 0x63C4);
+    refreshMessagesAndMap(m);
     return false;
 }
 

@@ -3,7 +3,6 @@
 #include "wasteland1/actions.h"
 #include "wasteland1/draw.h"
 #include "wasteland1/ending.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mainloop.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/shop.h"

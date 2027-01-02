@@ -1,5 +1,8 @@
-"""Differential test: plays the same key script on the 8086 oracle (wlemu) and on the recompiled game (wlrc) and
+"""Differential test: plays the same key script on the 8086 oracle (wlemu) and on the C++ game (wlrc) and
 compares a screenshot after every key.
+
+Screens can differ in animation phase and in random events, which depend on timing (the emulator stops while the
+game waits for a key).
 
 usage: difftest.py <build dir> <image.bin> <gamedir> <key> [<key> ...]
   key: 4 hex digits (BIOS scan code << 8 | ascii), or text:<chars> to type characters
@@ -19,21 +22,20 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     oracle = [os.path.join(build, "src", "wasteland1", "wlemu.exe"), image, game, "idle", "on", "run", "60"]
-    recomp = [os.path.join(build, "src", "wasteland1", "wlrc.exe"), image, game, "wait", "300"]
+    native = [os.path.join(build, "src", "wasteland1", "wlrc.exe"), image, game, "wait", "300"]
     for i, k in enumerate(keys):
         if k.startswith("text:"):
             oracle += ["type", k[5:]]
-            recomp += ["keys", k[5:]]
+            native += ["keys", k[5:]]
         else:
             oracle += ["key", k]
-            recomp += ["key", k]
+            native += ["key", k]
         oracle += ["run", "60", "shot", os.path.join(out, "d_o%02d.png" % i)]
-        recomp += ["wait", "300", "shot", os.path.join(out, "d_r%02d.png" % i)]
-    env = dict(os.environ, WL_MAXEDGES="2000000000")
+        native += ["wait", "300", "shot", os.path.join(out, "d_r%02d.png" % i)]
     subprocess.run(oracle, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-    r = subprocess.run(recomp, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, check=False)
+    r = subprocess.run(native, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, check=False)
     if r.returncode:
-        print("recomp run failed:", r.stderr.strip()[-300:])
+        print("wlrc run failed:", r.stderr.strip()[-300:])
     bad = 0
     for i, k in enumerate(keys):
         a = os.path.join(out, "d_o%02d.png" % i)

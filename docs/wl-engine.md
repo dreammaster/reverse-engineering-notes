@@ -65,66 +65,39 @@ Tandy or VGA path to re-implement.
 * 0x11C00–0x16000 game logic (party handling, combat round at 0x12D84, action interpreter, ...).
 * 0x161C0–0x1C000 title/roster/character screens, text output, input, mouse, timers.
 
-## Static recompilation of WL.EXE
+## Verification against the original
 
-The whole game logic is hand written 8086 assembly with register arguments, so instead of re-deriving every routine by
-hand the engine translates it mechanically and verifies the result against the oracle:
+The whole game is hand written 8086 assembly with register arguments. The C++ port was first built on top of a mechanical
+translation of the executable and replaced it one routine at a time; the translation is gone now. The reference is the
+original code running in the `wlemu` interpreter (`tools/emu.h`).
 
-* `engine/src/wasteland1/tools/wlimage.cpp` unpacks WL.EXE (EXEPACK) and overlays WLA.BIN at 1000:0 (the program does the same when it
-  starts). `-DWL_EXE=<path to WL.EXE>` makes CMake do this; alternatively `ida_scripts/export_image.py` exports the image.
-* `engine/src/wasteland1/tools/recomp/recomp.py <image> entries.txt out.cpp [--interp ...] [--check]` decodes the 8086 instructions
-  from every function start in `entries.txt` (817 IDA functions plus indirect targets such as 9E24/9EAE) and emits one C++
-  function `f_XXXX(Machine&, Regs&)` per entry: registers are variables, flags are booleans, `call` pushes the return
-  address on the emulated stack, local jumps are `goto`. Indirect calls/jumps go through the generated `dispatch` switch;
-  an indirect target that is not a function start falls back to the 8086 interpreter (`x86::Cpu`) and is reported.
-  The routines that rewrite their own code (06C9, 4330, 4388, 43A8, 43D0) are never translated; they always run on the
-  interpreter, which calls back into the generated functions for everything else.
-* `engine/src/wasteland1/recomp_rt.cpp` is the machine around it: DOS file calls (`open/read/write/create/seek` on the game
-  directory, case insensitive), BIOS keyboard and video calls, the EGA ports, the PIT counter used for speed measurement,
-  and the timer interrupt (delivered at backward branches, either every N branches for deterministic tests or at 18.2 Hz
-  of wall clock time for play).
-* `wlrc <image> <gamedir> key/keys/wait/shot/save/diff ...` runs the recompiled game headless; `wlplay <image|WL.EXE>
-  <gamedir>` is the Win32 front-end (3x window, BIOS key codes).
-* Verification: `wlrctest` runs every function on both the interpreter and the generated code from the same saved states
-  (random register inputs) and compares registers, flags, 1 MB of memory and the EGA planes: about 690 of 817 functions
-  per state compare equal; the rest wait for keys, loop forever on random input, or call through null function pointers
-  (artefacts of the random inputs, explained one by one). `src/wasteland1/tools/recomp/difftest.py` plays a key script on both and
-  compares screenshots. The title screen and the map are pixel identical; only timer driven sprite animation differs.
-* `--check` wraps every function with a stack balance check (`stackCheck`), which found the one emitter bug that matters
-  here: a function whose entry is not its lowest instruction must start with `goto entry`.
-
-Known gaps: PC speaker sound (ports 42h/43h/61h are ignored), mouse (int 33h reports no driver), absolute disk calls
-(int 25h/26h fail, the game then uses its file based path).
-
-## Hand-ported functions
-
-Generated functions are replaced one by one with hand written C++ (`engine/src/wasteland1/*.cpp`) through
-`engine/src/wasteland1/tools/recomp/ports.txt`; the recompiler then calls the `PORT(...)` adapters in
-`engine/src/wasteland1/ports/` instead of emitting the function. Ported code reaches routines that are not ported yet
-through `legacy::call` (`legacy.h`). `tools/portstatus.py` prints the progress (about 320 of 817 functions: combat, party and movement logic, map actions, text decoding; see docs/wl-port-status.md) and the
-next candidates whose callees are all ported.
-
-A ported function is accepted when every check below passes:
-
-* `tools/portcheck.sh [--seeds N]` runs `wlrctest --ported`: the original 8086 code (oracle) and the port start from the
-  captured states in `tmp_out` with random register inputs and must agree on the registers and flags the callers use,
-  on the data segment and on the EGA planes. Registers and flags the original leaves undefined are the `junk=` list of
-  its `ports.txt` line, scratch variables of the original are `scratch=` ds ranges; `UPDATE=1` refreshes the junk lists.
+* `engine/src/wasteland1/tools/wlimage.cpp` unpacks WL.EXE (EXEPACK) and overlays WLA.BIN at 1000:0 (the program does the
+  same when it starts). `-DWL_EXE=<path to WL.EXE>` makes CMake write the image the tools use;
+  `ida_scripts/export_image.py` exports it from IDA.
+* `wlrc <image> <gamedir> key/keys/wait/shot/save/diff ...` runs the C++ game headless; `wlplay <image|WL.EXE> <gamedir>`
+  is the Win32 front end (3x window, BIOS key codes). Both write the game files, so point them at a copy.
+* `ports/` holds register adapters: each line of `tools/recomp/ports.txt` pairs an address of the original with an adapter
+  that moves registers into a C++ call. They exist only for testing.
+* `tools/portcheck.sh [--seeds N]` runs `wlrctest --ported`: the original code and the C++ start from the captured states
+  in `tmp_out` with random register inputs and must agree on the registers and flags the original's callers use, on the
+  data segment and on the EGA planes. Registers and flags the original leaves undefined are the `junk=` list of a line,
+  scratch variables of the original are `scratch=` ds ranges; `UPDATE=1` refreshes the junk lists.
   `tools/recomp/domains.txt` limits the random inputs of a function to valid values (`addr ax-mod bx-mod dx-mod`).
-  `WATCH=<ds offset>` reports which oracle instruction writes a byte, `VDUMP=1` lists differing video bytes, and
-  `WLPOKE=<ds offset>=<byte>,...` patches both machines after loading the state so that rare paths (dying characters,
-  party orders, ...) can be exercised.
+  `WATCH=<ds offset>` reports which original instruction writes a byte, `VDUMP=1` lists differing video bytes, and
+  `WLPOKE=<ds offset>=<byte>,...` patches both machines after loading the state so that rare paths can be exercised.
   Routines that wait for keys need `--keys "0d*100000"` (hex key `*` count): the text printer polls the keyboard for
   speed keys and throws the queued keys away, so only an enormous queue is still there when the wait starts.
-* `wlrctest` never writes to the game files: both sides record their `int 21h` writes, and the two records have to be
-  equal (`filediff`).
-* `tools/decomp/flagcheck.py` finds callers that read a flag right after a call to a ported function.
-* `tools/scramblecheck.sh` plays the game with `WL_SCRAMBLE` set, which overwrites the junk registers of every port with
-  garbage, and compares the result with a normal run; a difference means some caller depends on a "junk" register.
+* `wlrctest` never writes to the game files: both sides record their writes, and the two records have to be equal
+  (`filediff`).
+* `tools/recomp/difftest.py` plays a key script on `wlemu` and `wlrc` and compares screenshots. A screen can differ in
+  animation phase, and random events can differ: the game stirs its random numbers while it waits for a key, and the
+  emulator stops there instead.
 
 Pitfalls found so far: IDA function boundaries hide fall-through chains (for example 129D5 -> 129DC -> 129E9 and
 15C19 -> 15C27), so a port has to continue into the code that follows; waiting for a key in the oracle and the port
 consumes a different number of random numbers, so tests that wait diverge in later random draws (declared as scratch).
+Routines reached only through data tables (map action classes, button and key handlers) do not show up as callers; they
+are listed in `handlers.cpp`.
 
 ## Input events and the mouse
 
@@ -132,20 +105,13 @@ consumes a different number of random numbers, so tests that wait diverge in lat
 SDL's queue): a front end posts `Event`s (`KeyDown`, `MouseMove`, `MouseDown/Up`, `Tick`, `Quit`; keys carry a ScummVM-style
 keycode, ascii and modifiers; mouse positions are game pixels 0..319 x 0..199) and `Input::pump()` dispatches them:
 key presses become BIOS key words in `Machine::keys` (read by int 16h and `checkKeypress`), mouse events update the state
-that the int 33h emulation (`recomp_rt.cpp`) returns, `Quit` sets a flag the front end turns into an exit. The Win32 front end
+that the mouse poll reads, `Quit` sets a flag the front end turns into an exit. The Win32 front end
 (`platform/win32_wl.cpp`) is the reference producer; an SDL or ScummVM `OSystem` front end only has to translate its events.
 
-The mouse is off unless `Input::mouseEnabled` is set (the oracle has none, so tests are unaffected); the front end also has to
-make the int 33h vector non-zero (both low bytes) so the start-up code finds a driver. `mouse.cpp` ports the original poll
-(`18860`/`18928`): the position and buttons come from `Input`, the hot spot table at ds:CAEB maps a click to a handler of the
-original code (cursor shape, button rows, roster rows, map movement), and that handler's key code is returned from `checkKeypress`.
-`WL_MOUSE_LEGACY=1` runs the recompiled original poll instead, for comparisons. Headless: `WL_MOUSE=1 wlrc ... move X Y | click X Y`.
-Status: clicks on the title button, bottom buttons and the map were identical to the original poll in 7 screenshots; the main loop
-(`16B3C`) is now native: `mainloop.cpp` (`explorationLoop`, with the USE command 13A80/13AAF, digit keys 12760, and the message scroll-back 179B7/17A35/17A4D). The loop drives the timer itself through `rc::backedge` (it has no generated back edges), calls the not yet ported helpers (63C4, 63CA, 656D, CBD3, CB30, C570 game over, B170 print) through `legacy::call`, and was checked by whole-game `difftest.py` runs against the oracle.
-
-Debugging aid: `WL_SCRAMBLE_RANGE=lo-hi` (hex code offsets) restricts the junk scrambling of `scramblecheck.sh` to ports in a range.
-An earlier difference from scrambling the ports in 6000-7FFF together (junk lists wider than the original's behaviour,
-callers passing dx through) no longer reproduces: all three scripts were clean on 2026-12-26.
+The mouse is off unless `Input::mouseEnabled` is set (the oracle has none, so tests are unaffected). `mouse.cpp` ports the
+original poll (`18860`/`18928`): the position and buttons come from `Input`, the hot spot table at ds:CAEB maps a click to
+a handler (cursor shape, button rows, roster rows, map movement), and that handler's key code is returned from
+`checkKeypress`. Headless: `WL_MOUSE=1 wlrc ... move X Y | click X Y`.
 
 ## Fight replay harness
 
@@ -188,7 +154,7 @@ money, equipment, items and skills. While it runs, the text writer (`ds:B265`) p
 `text.cpp`), so the usual string and number routines print. It hands each byte to `Machine::onPrint`, which the front end
 appends to `printout.txt` in the current directory; returning false is a printer fault. ESC stops it.
 
-After game over, `farewell` (`1C590`) writes the last message, waits for a key and ends the program (`rc::ExitProgram`).
+After game over, `farewell` (`1C590`) writes the last message, waits for a key and ends the program (`ExitProgram`).
 
 `wlrctest` compares the printed bytes (`WLLOG=prefix` saves both sides). The printer fault path is not tested: the
 oracle's printer is always ready.

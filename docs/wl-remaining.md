@@ -1,42 +1,28 @@
-# What is still generated code in the Wasteland 1 engine
+# What is left in the Wasteland 1 engine
 
-Status after the exploration loop, title screen, combat (fight replay verified) and the mouse were ported (539 of 817 functions of
-WL.EXE are hand written; see `wl-port-status.md`). The native code still reaches the recompiled original through
-`legacy::call(m, 0x....)` (code offset = IDA address - 0x10000) for the routines below. Everything not listed here is either reached
-only from those routines or is not used at run time of a normal game.
+Nothing of the game is machine translated any more: the engine in `engine/src/wasteland1` is hand written C++ and builds
+without any generated code. The original `WL.EXE` is still needed to play, for its text and tables (the C++ code works on the
+original data segment).
 
-## Platform (to be replaced by the ScummVM backend, no game logic)
+## The layers
 
-| call | what it is |
-|---|---|
-| 0003, 0045 (`processTitlePic`, `displayTitlePic`), 8744/86B6/841F/83B1/85E6 (`loadSavegame`, map / picture / item data loads) | file access and picture decoding: open GAME1/GAME2/ALLPICS*/ALLHTDS*, seek, decrypt, huffman (`11B83`, `11C28`..`11CA4`), then the picture is blitted |
-| 0009, 000C, 0015, 0021..002A, 0039, 001B (`j_start_*`, `j_writeColorCharacter`, `j_clearRect`) | jump stubs to the EGA drawing driver (`10000`..`11000`: glyphs, rectangles, cursor, pixels); `writeColorCharacter`, `clearRect` and the text glyph writers already have native versions in `ui.cpp` / `video.cpp` |
-| 003F, 0042, 8860 | mouse cursor hide / draw (`10E02`, `10E45`), the mouse driver poll (replaced by `input.h` / `mouse.cpp`) |
-| CBD3 | monster sprite slots in another segment (animation) |
-| 8DB4, 8DBE | busy-wait delays (`delayFrames`): use the backend's delay |
-| 1142B | screen refresh helper |
+* Game logic: party, combat, map actions, exploration, screens and menus. `mainloop.cpp` holds the exploration loop and the
+  title screen, `combat.cpp` / `combatmenu.cpp` the fights.
+* `handlers.cpp`: the routines the original reaches through tables in its data (map action classes, button and key
+  handlers, list rows). An address that is not in the table throws.
+* `system.cpp`: start-up (load the program image and the data files). `host.cpp`: game files, the 126 Hz timer interrupt,
+  sound, delays; waits call `idle(m)`. `diskio.cpp`, `cursor.cpp`: the file layer and the mouse cursor.
+* `platform/win32_wl.cpp`: the reference front end. A ScummVM back end replaces it and most of `host.cpp`.
 
-## Still generated
+## Not done or not verified
 
-* The DOS file calls (`11384`-`118C3`): open, seek, read, write and the disk prompts. What is read and written, the
-  checksums, the encryption, saving and loading are in `files.cpp`.
-* The buffered reads of the picture loader (`118D2`, `119A8`); the loading and Huffman decoding are in `pictures.cpp`.
-* The mouse cursor (`10D4D`-`10E45`, `10EBE`, `10EFA`) and the mouse driver (`18860`-`18B60`). The picture, tile and
-  scroll routines are in `draw.cpp`.
-* The timer interrupt (`1CC29`) and the vector set-up around it; the sound player it calls is in `sound.cpp`.
-* `18DB4` / `18DBE`: busy-wait delays.
+* Nobody has played the game through by hand.
+* The end of the game was only tested by forcing its conditions.
+* Playing from floppy disks (the original's raw sector reads) was dropped; the game runs from its files.
+* Per function comparisons skip routines that wait for keys; `tools/fightcheck.sh` drives many of them with key scripts,
+  not all paths.
 
-## Stack resets (done)
+## Verification
 
-The three places that did `mov sp, ds:CE10; jmp 16B31` (the title's START, `1A32C`, `1BB45`) no longer reset the stack: the exploration
-is entered by `beginExploration` (mainloop.cpp), and a menu that leaves to the loop throws `RestartExploration` (`leaveRoster`,
-`leaveHeadquarters`) which `beginExploration` catches to start the loop again. No generated code jumps to 16B31 any more. The return address that `1A5C3` pops is
-reproduced in `showview.cpp`.
-
-## How the pieces fit
-
-* `mainloop.cpp`: `explorationLoop` (16B3C), title screen, game over, USE / digit / scroll-back commands, map redraw sequences.
-* `combatmenu.cpp` / `combat.cpp`: orders, rounds, `runCombat` (11D39) and its phases; replayed whole against the oracle.
-* `input.h`, `mouse.cpp`: SDL / ScummVM shaped events, the mouse hot spots; `platform/win32_wl.cpp` is the reference front end.
-* Verification: `tools/portcheck.sh` (per function), `tools/fightcheck.sh` (whole fights, walking, commands, title), `difftest.py`
-  (whole game screenshots), `tools/scramblecheck.sh` (junk register audit).
+`tools/portcheck.sh` (per function), `tools/fightcheck.sh` (fights, walking, commands, screens), `tools/recomp/difftest.py`
+(whole game screenshots), `soundcheck`. See [wl-engine.md](wl-engine.md).

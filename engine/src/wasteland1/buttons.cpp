@@ -1,6 +1,7 @@
+#include "wasteland1/ui.h"
+#include "wasteland1/handlers.h"
 #include "wasteland1/buttons.h"
 #include "wasteland1/globals.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/text.h"
 
 namespace wl {
@@ -10,9 +11,7 @@ constexpr uint16_t buttonSelected = 0x4688, buttonLast = 0x4689, buttonRow = 0x4
                    buttonHandlers = 0x468F, colorX = 0x8DD0, colorY = 0x8DD1, rowStart = 0x8DD7, highlightFlag = 0x722F;
 
 void putc(Machine &m, uint8_t glyph) {   // j_writeColorCharacter (10039)
-	X86Regs x;
-	x.al = glyph;
-	legacy::call(m, 0x0039, x);
+	writeColorCharacter(m, glyph);
 }
 uint16_t textLength(Machine &m) {
 	const uint16_t text = m.d16(g::textString);
@@ -156,8 +155,7 @@ void buttonKey(Machine &m) {
 	m.setD16(0x4661, table);
 	const uint16_t handler = m.d16(uint16_t(table + D(buttonSelected) * 2));
 	m.setD16(0xB250, handler);
-	X86Regs x;
-	legacy::call(m, handler, x);
+	runButtonHandler(m, handler);
 	drawButtonsRow(m);
 }
 

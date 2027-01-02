@@ -1,3 +1,9 @@
+#include "wasteland1/shop.h"
+#include "wasteland1/showview.h"
+#include "wasteland1/rules.h"
+#include "wasteland1/combat.h"
+#include "wasteland1/draw.h"
+#include "wasteland1/host.h"
 #include "wasteland1/mainloop.h"
 #include "wasteland1/sound.h"
 #include "wasteland1/character.h"
@@ -10,11 +16,9 @@
 #include "wasteland1/files.h"
 #include "wasteland1/helpers.h"
 #include "wasteland1/mapcells.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
 #include "wasteland1/print.h"
-#include "wasteland1/recomp_rt.h"
 #include "wasteland1/text.h"
 #include "wasteland1/ui.h"
 #include "wasteland1/mapview.h"
@@ -27,12 +31,6 @@ namespace {
 constexpr uint16_t quickTimer = 0xAAE5, lastTimer = 0xAAE1, lastEncounterTimer = 0xAAE3, encounterCounter = 0x4704, timerWord = 0xD150,
                    viewActive = 0x46E1, idleLimit = 0x46EE, inCombatHint = 0x46B9, memberCounter = 0xAAE0, arrayKeys = 0xA9C4;
 
-X86Regs call(Machine &m, uint16_t offset, uint8_t al = 0) {
-	X86Regs x;
-	x.al = al;
-	legacy::call(m, offset, x);
-	return x;
-}
 
 bool currentDown(Machine &m) {   // 172BE: the current character is dead or unconscious
 	const uint16_t c = m.d16(g::currentCharacter);
@@ -79,16 +77,16 @@ void scrollMessagesDown(Machine &m) {   // 17A4D: PgDn
 
 void refreshMapAndStatus(Machine &m) {   // 163CA: redraws the map view, the monsters and the party markers
 	const uint16_t keepDetails = m.d16(g::locationDetailsPtr);
-	call(m, 0x7DBB);
-	call(m, 0x6675);
-	call(m, 0x67CE);
+	storeViewPosition(m);
+	redrawMapView(m);
+	redrawViewObjects(m);
 	const uint8_t keepFlag = m.d8(0x46DC);
 	m.d8(0x46DC) = m.d8(0x4655);
-	call(m, 0x4664);   // scanForMonsters
+	scanForMonsters(m);   // scanForMonsters
 	m.d8(0x46DC) = keepFlag;
-	call(m, 0x6428);
-	call(m, 0x6716);
-	call(m, 0x7DF1);
+	drawOtherParties(m);
+	drawPartyMarker(m);
+	drawStatusBar(m);
 	m.setD16(g::locationDetailsPtr, keepDetails);
 }
 
@@ -98,16 +96,16 @@ void refreshMessagesAndMap(Machine &m) {   // 163C4: redraws the message window,
 }
 
 void refreshAfterMove(Machine &m) {   // 163A0
-	call(m, 0x7DBB);
-	call(m, 0x67CE);
-	call(m, 0x6428);
-	call(m, 0x6716);
-	call(m, 0x7DF1);
-	call(m, 0x5DAF);   // mergeGroupsAtSamePosition
+	storeViewPosition(m);
+	redrawViewObjects(m);
+	drawOtherParties(m);
+	drawPartyMarker(m);
+	drawStatusBar(m);
+	mergeGroupsAtSamePosition(m);   // mergeGroupsAtSamePosition
 	if (countConsciousMembers(m) == 0) return;
 	partyMoveStep(m);
-	call(m, 0x69BC);
-	call(m, 0x6716);
+	refreshViewLayout(m);
+	drawPartyMarker(m);
 	startFightIfMonsters(m);
 }
 
@@ -118,14 +116,14 @@ void checkEnteredTime(Machine &m) {   // 1CB30: after 4 minutes of game time on 
 	const uint32_t then = uint32_t(m.d8(uint16_t(g::saved + 0xFA))) | (uint32_t(m.d8(uint16_t(g::saved + 0xFB))) << 8) | (uint32_t(m.d8(uint16_t(g::saved + 0xFC))) << 16);
 	if (((now - then) & 0xFFFFFF) < 0xF0) return;
 	saveLocation(m);
-	call(m, 0x2C80, 0x84);   // showView
+	showView(m, 0x84);   // showView
 }
 
 void startIdleEvent(Machine &m) {   // 1656D
-	call(m, 0x651A, 4);
+	tryStep(m, 4);
 	queueSound(m, 1);
-	call(m, 0x6890);   // randomEncounter
-	call(m, 0x63A0);
+	randomEncounter(m);   // randomEncounter
+	refreshAfterMove(m);
 }
 
 void titleButtons(Machine &m) {   // 1630C: the START button row of the title screen
@@ -135,7 +133,7 @@ void titleButtons(Machine &m) {   // 1630C: the START button row of the title sc
 	m.d8(0x4688) = 0;
 	m.d8(0x468C) = 24;
 	m.d8(0x4689) = 1;
-	call(m, 0x73D2);   // drawButtonsRow
+	drawButtonsRow(m);
 }
 
 void titleWait(Machine &m, uint8_t ticks) {   // 162E1: waits `ticks` timer ticks while the START button can be pressed
@@ -144,9 +142,9 @@ void titleWait(Machine &m, uint8_t ticks) {   // 162E1: waits `ticks` timer tick
 		m.setD16(g::buttonMask1, 8);
 		m.setD16(g::buttonMask2, 0);
 		checkKeypress(m);
-		call(m, 0x7574);   // buttonKey: START starts the game and does not come back
+		buttonKey(m);   // buttonKey: START starts the game and does not come back
 		while (m.d16(0xD150) == m.d16(0xA6E6))
-			if (rc::Regs *r = m.sys ? m.sys->current : nullptr) rc::backedge(m, *r, 0x62FE);
+			idle(m);
 		m.setD16(0xA6E6, m.d16(0xD150));
 		ticks = uint8_t(m.d8(0xA6E2) - 1);
 	} while (ticks != 0);
@@ -164,29 +162,20 @@ void titleView(Machine &m) {   // 161C0: the title screen: the credit pages repe
 	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
 	for (uint8_t i = 0; i != 8; ++i) D(uint16_t(0xA9C4 + i)) = D(uint16_t(0xA9B4 + i));
 	D(0x4674) = 0; D(0x4676) = 0; D(0x4675) = 39; D(0x4677) = 199;
-	call(m, 0x001B);   // clearRect
+	clearRect(m);   // clearRect
 	D(0x4674) = 1; D(0x4675) = 39; D(0x4676) = 8; D(0x4677) = 112;
 	D(0x46B9) = 1;
 	titleButtons(m);
-	call(m, 0x73D2);
-	call(m, 0x66D3);
+	drawButtonsRow(m);
+	drawCompass(m);
 	D(0x4675) = 38;
 	D(0x8DD0) = 0; D(0x4674) = 0; D(0x8DD1) = 0;
-	{
-		X86Regs x;
-		x.dl = 37; x.bl = 17;
-		legacy::call(m, 0x97BB, x);
-	}
-	call(m, 0x73D2, 0xFF);
-	{
-		X86Regs x;
-		x.bp = 0;
-		legacy::call(m, 0x0045, x);   // displayTitlePic
-	}
+	drawGameFrame(m, 37, 17);
+	drawButtonsRow(m);
+	drawTitlePicture(m);
 	D(0x46EE) = 0;
 	drawRadiationGauge(m);
-	call(m, 0x89B0);
-	auto frames = [&](uint8_t n) { X86Regs x; x.dl = n; legacy::call(m, 0x8DB4, x); };
+	auto frames = [&](uint8_t n) { delayFrames(m, n); };
 	auto page = [&](uint8_t p) { displayTitleText(m, p); };
 	auto clear = [&]() { clearBottomArea(m, true); };
 	for (;;) {   // 1623F
@@ -261,7 +250,7 @@ void redrawMapView(Machine &m) {   // 16675: draws the whole map window
 	D(0xAA40) = 0;
 	for (;;) {
 		D(0x4685) = D(0xAA40);
-		call(m, 0x6619);   // redrawViewColumn
+		redrawViewColumn(m);   // redrawViewColumn
 		D(0xAA40) = uint8_t(D(0xAA40) + 2);
 		if (uint8_t(D(0x46A3) << 1) == D(0xAA40)) break;
 	}
@@ -319,7 +308,7 @@ void useMember(Machine &m, uint8_t member) {   // 13AAF: asks what member `membe
 }
 
 void useButton(Machine &m) {   // 13A80: the USE button
-	call(m, 0x9727);
+	drawInfoWindow(m);
 	drawRosterHeadersAndMembers(m);
 	uint8_t member = m.d8(uint16_t(g::saved2 + g::s2::membersInGroup));
 	if (member != 1) {
@@ -339,9 +328,9 @@ void explorationLoop(Machine &m) {
 	refreshMessagesAndMap(m);
 	if (D(viewActive) != 0) startIdleEvent(m);
 	for (;;) {   // 16B49
-		if (rc::Regs *r = m.sys ? m.sys->current : nullptr) rc::backedge(m, *r, 0x6C6C);   // the timer interrupt is driven by the loops
+		idle(m);   // the timer interrupt is driven by the loops
 		if (D(idleLimit) != 0xFF) {   // the party stands still: count down to the idle event
-			if (D(quickTimer) == 0) D(quickTimer) = uint8_t(call(m, 0x8E41, uint8_t(D(idleLimit) + 1)).al + 3);
+			if (D(quickTimer) == 0) D(quickTimer) = uint8_t(Rules(m).random(uint8_t(D(idleLimit) + 1)) + 3);
 			const uint16_t now = m.d16(timerWord);
 			if (now != m.d16(lastTimer)) {
 				m.setD16(lastTimer, now);
@@ -355,8 +344,8 @@ void explorationLoop(Machine &m) {
 			m.setD16(lastEncounterTimer, now);
 			m.setD16(encounterCounter, uint16_t(m.d16(encounterCounter) + 1));
 			if ((m.d16(encounterCounter) & 0x3FF) == 0) {
-				call(m, 0x651A, 4);
-				call(m, 0x6890);
+				tryStep(m, 4);
+				randomEncounter(m);
 				refreshMapAndStatus(m);
 				startFightIfMonsters(m);
 			}
@@ -383,7 +372,7 @@ void explorationLoop(Machine &m) {
 			for (; member != 0; --member)
 				if (pressed == D(uint16_t(arrayKeys + member))) break;
 			if (member != 0) useMember(m, member);   // a party member's hot key
-			else call(m, 0x7574);                         // the buttons row
+			else buttonKey(m);                         // the buttons row
 		}
 		checkEnteredTime(m);
 		const uint8_t total = D(uint16_t(g::saved2 + g::s2::field8));
@@ -399,10 +388,10 @@ void explorationLoop(Machine &m) {
 			}
 		}
 		if (!alive) {
-			call(m, 0xC570);   // game over
+			gameOver(m);   // game over
 			return;
 		}
-		if (countConsciousMembers(m) == 0) call(m, 0x60A8);   // 160A8: the active group is out: another group takes over
+		if (countConsciousMembers(m) == 0) cycleGroups(m, false);   // 160A8: the active group is out: another group takes over
 	}
 }
 
@@ -413,28 +402,25 @@ void farewell(Machine &m) {   // 1C590: the last message; any key ends the progr
 	m.setD16(g::buttonMask1, 0);
 	m.setD16(g::buttonMask2, 1);
 	waitForKeypress(m);
-	throw rc::ExitProgram{0};
+	throw ExitProgram{0};
 }
 
 void gameOver(Machine &m) {   // 1C570: the Grim Reaper screen
 	for (uint8_t i = 0; i != 13; ++i) m.d8(uint16_t(0x7201 + i)) = m.d8(uint16_t(0xDE60 + i));
 	drawRosterLocation(m, 59 | 0x80);
-	call(m, 0x728C);
-	call(m, 0x9727);
+	drawRosterHeadersAndMembers(m);
+	drawInfoWindow(m);
 	farewell(m);
 }
 
-void beginExploration(Machine &m, uint16_t sp) {   // 16B31: enters the exploration loop; a RestartExploration thrown by a menu starts it again
-	rc::Regs *home = m.sys ? m.sys->current : nullptr;
+void beginExploration(Machine &m) {   // 16B31: enters the exploration loop; a RestartExploration thrown by a menu starts it again
 	for (;;) {
 		try {
-			m.setD16(0xCE10, sp);   // the original keeps the stack pointer here for `mov sp, ds:CE10; jmp 16B31`
 			gameButtons(m);
 			loadLocationMap(m);
 			explorationLoop(m);
 			return;
 		} catch (const RestartExploration &) {
-			if (m.sys) m.sys->current = home;   // the generated frames in between were left without restoring it
 		}
 	}
 }
@@ -478,9 +464,9 @@ void leaveHeadquarters(Machine &m) {   // 1BB45: the end of the level-up at the 
 	throw RestartExploration{};
 }
 
-void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the saved game is loaded and the exploration begins
+void loadGameData(Machine &m) {   // 16330: START pressed: the saved game is loaded and the exploration begins
 	m.d8(0xA6E1) = m.d8(0x46FB);
-	call(m, 0x73D2);
+	drawButtonsRow(m);
 	clearBottomArea(m, true);   // 16356
 	m.d8(0x46E1) = 1;
 	m.d8(0xAA1D) = 1;
@@ -491,7 +477,7 @@ void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the save
 	loadItemDetails(m);
 	loadSavegame(m);
 	m.d8(0x46E0) = 0xFF;
-	beginExploration(m, sp);
+	beginExploration(m);
 }
 
 
@@ -504,13 +490,13 @@ void rosterView(Machine &m) {   // 1A2C0: the roster screen of the Ranger Center
 	m.d8(0xCE4A) = m.d8(0x46FB);
 	drawRosterLocation(m, 3 | 0x80);
 	drawRosterHeadersAndMembers(m);
-	call(m, 0x9727);
+	drawInfoWindow(m);
 	for (;;) {   // 1A2F4
-		if (rc::Regs *r = m.sys ? m.sys->current : nullptr) rc::backedge(m, *r, 0xA306);
+		idle(m);
 		m.setD16(g::buttonMask1, 9);
 		m.setD16(g::buttonMask2, 0);
 		waitForKeypress(m);
-		call(m, 0x7574);   // buttonKey
+		buttonKey(m);   // buttonKey
 	}
 }
 

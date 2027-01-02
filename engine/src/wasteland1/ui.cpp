@@ -1,5 +1,6 @@
 #include "wasteland1/ui.h"
 #include "wasteland1/globals.h"
+#include "wasteland1/cursor.h"
 
 namespace wl {
 
@@ -11,9 +12,16 @@ void writeVideo(Machine &m, uint16_t off, uint8_t v) { m.ega.write(0xA0000u + of
 
 void setMapMask(Machine &m, uint8_t mask) { m.ega.seqIdx = 2; m.ega.mapMask = mask; }
 
+// the mouse pointer is taken off the screen before an 8x8 cell under it is written; the mouse poll draws it again
+void hideOverCell(Machine &m, uint8_t col, uint8_t row) {
+	const uint8_t top = uint8_t(row * 8);
+	hideMouseCursor(m, col, top, col, uint8_t(top + 7));
+}
+
 } // namespace
 
 void writeCharacterAt(Machine &m, uint8_t ch) {
+	hideOverCell(m, m.d8(g::rectTextX), m.d8(g::rectTextY));   // 1060C
 	const int x = m.d8(g::rectTextX), y = m.d8(g::rectTextY);
 	if (x > m.d8(g::rectRightCol)) return;
 	uint16_t di = uint16_t(lineOffset(m, y * 8) + x);
@@ -29,6 +37,7 @@ void writeCharacterAt(Machine &m, uint8_t ch) {
 }
 
 void writeColorCharacter(Machine &m, uint8_t ch) {
+	hideOverCell(m, m.d8(g::stringXPos), m.d8(g::stringYPos));   // 10CB6
 	const int y = m.d8(g::stringYPos), x = m.d8(g::stringXPos);
 	if (ch >= 24 && ch <= 51 && m.d8(0x722F) == 0) ch = uint8_t(ch + 28);   // _saved+0FEh: letters are shifted to the other colour set
 	m.d8(g::stringXPos) = uint8_t(x + 1);
@@ -45,6 +54,7 @@ void writeColorCharacter(Machine &m, uint8_t ch) {
 }
 
 void clearRect(Machine &m) {
+	hideMouseCursor(m, m.d8(g::rectLeftCol), m.d8(g::rectTopLine), m.d8(g::rectRightCol), m.d8(g::rectBottomLine));   // 10762
 	setMapMask(m, 0x0F);
 	const int left = m.d8(g::rectLeftCol), right = m.d8(g::rectRightCol), top = m.d8(g::rectTopLine), bottom = m.d8(g::rectBottomLine);
 	int line = top;

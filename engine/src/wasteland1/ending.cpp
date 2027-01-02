@@ -1,3 +1,5 @@
+#include "wasteland1/host.h"
+#include "wasteland1/diskio.h"
 #include "wasteland1/ending.h"
 #include "wasteland1/sound.h"
 #include "wasteland1/character.h"
@@ -5,13 +7,11 @@
 #include "wasteland1/files.h"
 #include "wasteland1/globals.h"
 #include "wasteland1/helpers.h"
-#include "wasteland1/legacy.h"
 #include "wasteland1/mainloop.h"
 #include "wasteland1/mapcells.h"
 #include "wasteland1/movement.h"
 #include "wasteland1/party.h"
 #include "wasteland1/pictures.h"
-#include "wasteland1/recomp_rt.h"
 #include "wasteland1/text.h"
 
 namespace wl {
@@ -108,18 +108,14 @@ void removeRangers(Machine &m) {
 
 void loadEndingPicture(Machine &m) {
 	for (bool retry = false;; retry = true) {
-		X86Regs x;
-		x.dl = 6;   // END.CPA
-		x.cf = retry;
-		legacy::call(m, 0x1445, x);
+		openGameFile(m, 6, retry);   // END.CPA
 		m.setD16(0x92EA, 0x5223);   // the size of the packed block
 		if (openPackedBlock(m, true)) break;
 	}
 	unpack(m, gfxSegment, 0x920, 0x4800);
 	openPackedBlock(m, false);
 	unpack(m, gfxSegment, 0x5120, 0x3A98);
-	X86Regs x;
-	legacy::call(m, 0x18C3, x);
+	closeGameFile(m);
 	m.setD16(scriptAt, 0x5122);
 	m.setD16(waited, 0);
 	m.setD16(repeatAt, 0);
@@ -141,7 +137,7 @@ void endingWait(Machine &m, uint16_t ticks) {
 			const uint8_t key = checkKeypress(m);
 			if (m.d8(keysEnd) != 0 && key != 0) return;
 			if (m.mem[0x46C] != m.d8(lastTick)) break;
-			if (rc::Regs *r = m.sys ? m.sys->current : nullptr) rc::backedge(m, *r, 0xB753);
+			idle(m);
 		}
 		m.d8(lastTick) = m.mem[0x46C];
 		stepAnimation(m);

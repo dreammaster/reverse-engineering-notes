@@ -1,6 +1,6 @@
 #pragma once
 // The game's drawing into EGA planes: tiles, the title and location pictures and their animation, the map scrolls.
-// The mouse cursor routines these call (10EBE / 10EFA) are still the original ones.
+// The mouse cursor routines these call (10EBE / 10EFA) are in cursor.cpp.
 #include "wasteland1/machine.h"
 
 namespace wl {
