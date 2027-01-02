@@ -342,6 +342,11 @@ int main(int argc, char **argv) {
 		const int argc = 11;
 		GW::g_cpu.ax = 0x0012;
 		GW::hwInterrupt(GW::g_cpu, 0x10);
+		for (int i = 0; i < 16; i++) {          // it also makes colour n use DAC entry n (the BIOS default of mode 12h does not)
+			GW::g_cpu.ax = 0x1000;
+			GW::g_cpu.bx = (uint16_t)((i << 8) | i);
+			GW::hwInterrupt(GW::g_cpu, 0x10);
+		}
 #else
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
 		const int argc = 9;
