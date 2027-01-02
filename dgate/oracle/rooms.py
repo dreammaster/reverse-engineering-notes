@@ -115,10 +115,8 @@ def person(entry):
         subprocess.run([program("export"), GAME, "pic"] + entry.split(",") + [name], check=True, stdout=subprocess.DEVNULL)
         with open(name, "rb") as f:
             w, h = struct.unpack("<ii", f.read(26)[18:])
-        if VERSION == "DgateVGA":        # at 4, 4, and half as large (the export enlarges)
-            PERSONS[entry] = (4, 4, 4 + w // 2, 4 + abs(h) * 5 // 12 + 1)
-        else:
-            PERSONS[entry] = (8, 8, 8 + w, 8 + abs(h))
+        at = 4 if VERSION == "DgateVGA" else 8
+        PERSONS[entry] = (at, at, at + w, at + abs(h))
     return PERSONS[entry]
 
 

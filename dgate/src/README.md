@@ -78,4 +78,18 @@ python src/tests/compare_rules.py ../temp/dgate/build/rules_ops.exe talk [seed] 
 
 `compare_video.py` in the same folder does it for the SVGA videos: `python src/tests/compare_video.py ../temp/dgate/build/export.exe game`.
 
+`walk.py` plays the whole game in the engine's rules and in the original side by side, `explore.py` helps to write such walks:
+
+```
+python src/tests/walk.py ../temp/dgate/build/rules_ops.exe -q
+```
+
+Screens are compared with the original in DOSBox (`oracle/README.md`), see the top of `oracle/rooms.py`; `--vga` for the VGA version:
+
+```
+python oracle/rooms.py [ROOM...] [--vga] [--jobs 10]       # rooms; --play, --hover, --shuffle
+python oracle/rooms.py --menus [FILE] [--vga]              # dialogs, and with magic.txt, books.txt, puzzles.txt, places.txt, films.txt the other screens
+python oracle/rooms.py --talk [--vga]                      # all conversations
+```
+
 After a change in `dgate/logic`, run `aimed` with a few seeds: it reads the conditions of each function and sets up the situations they ask about.

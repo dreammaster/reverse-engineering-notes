@@ -9,11 +9,11 @@ The list with the conditions for "done" is in `../../docs/engine_plan.md`. This 
 | 2 | Rules without a screen | **done** 2026-12-25 |
 | 3 | Conversations without a screen | **done** 2026-12-25 |
 | 4 | Main screen | **done** 2026-12-30 |
-| 5 | Conversations and dialogs on screen | |
-| 6 | Special screens | |
-| 7 | Videos, sound, music, voices | |
-| 8 | The whole game | |
-| 9 | VGA version | |
+| 5 | Conversations and dialogs on screen | **done** 2026-12-30 |
+| 6 | Special screens | **done** 2026-12-30 |
+| 7 | Videos, sound, music, voices | **done** 2026-12-30 |
+| 8 | The whole game | **done** 2027-01-02 |
+| 9 | VGA version | **done** 2027-01-02 |
 
 ## 0: Set up
 
@@ -224,3 +224,35 @@ Found by this:
 
 Not compared: the sound itself, the volume of the fades, and the music's instruments. In DOSBox single lines of the credits fade about 14 % faster than here,
 because its screen runs at 70 Hz there; the engine counts 60 a second.
+
+## 8: The whole game
+
+`tests/walk.py` plays `tests/walk.txt`, 528 commands from the start to the end with the full score of 1,500, in the engine's rules and in the original's program side by side.
+After every command the texts, everything asked of screen and sound, and the state are the same; unlike the comparisons of milestone 2 the state goes on from command to
+command. `tests/explore.py` helps to write such walks. The ctest tests `walk` and `walk_vga` run it; the second with the engine on the VGA version's files.
+
+Found by this: the place in the party list behind a full party.
+
+The walk is of the rules: what a puzzle screen does to the state is put in from outside, and the screens themselves are checked in milestones 6 and 9.
+
+## 9: VGA version
+
+The same code with another `Layout`. The program's texts and tables lie at other addresses, which `programtext.cpp` translates: the data has two gaps, four tables
+among the code are listed one by one. Screens of their own are 320 x 200 in both versions, but in the VGA version the pointer isn't halved on them. The videos are FLI
+files that fill the screen, 100 ms a frame, or 71 ms; there are no voices.
+
+**Against the original** (`oracle/rooms.py ... --vga`), pixel by pixel:
+
+- all 85 rooms, at the start of the game, once at random, with the names under the pointer and random clicks
+- the dialogs (`menus.txt`), magic, books, puzzles, places and films
+- all 113 conversations, each for ten clicks
+- the intro, looked at in screenshots of both programs
+
+No difference, except: conversations 38 and 567 (the mouse jumps up by more than a line, as in milestone 5), 851 (the reply is picked at random), 1103 and 1115 (16
+pixels where the original's pointer had been), and one shot of the films in the middle of an animation, the fight at the storeroom.
+
+Found by this: where two of the clock's signs touch, the one added last is hit (the SVGA version's coordinates are doubled, so its scripts never clicked there).
+
+Not compared: the sound, and the same things as in the SVGA version. In DOSBox the parts of the intro with 100 ms a frame run about a tenth slower than the program's
+own numbers say, which the engine follows.
+
