@@ -37,7 +37,7 @@ def names():
 
 class Engine:
     def __init__(self, tool):
-        self.p = subprocess.Popen([tool, GAME], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([tool, os.environ.get("DGATE_ENGINE_GAME", GAME)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def send(self, line, answered=True):
         self.p.stdin.write(line + "\n")

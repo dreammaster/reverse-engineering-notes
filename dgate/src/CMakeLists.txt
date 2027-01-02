@@ -147,9 +147,12 @@ if(PYTHON)
 	add_test(NAME compare_rules_talk COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> talk 0 12)
 	# the game played through from the beginning, compared after every command
 	add_test(NAME walk COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/walk.py $<TARGET_FILE:rules_ops> -q)
+	# the rules read texts from the program by address, which the VGA version has elsewhere: the same walk with the engine on its files
+	add_test(NAME walk_vga COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/walk.py $<TARGET_FILE:rules_ops> -q)
+	set_tests_properties(walk_vga PROPERTIES ENVIRONMENT DGATE_ENGINE_GAME=${DGATE_GAME}/DGATEVGA)
 	# each of them keeps several processors busy
 	add_test(NAME compare_video COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_video.py $<TARGET_FILE:export> ${DGATE_GAME} --frames 8)
-	set_tests_properties(compare_state compare_rules_random compare_rules_aimed compare_rules_talk compare_video walk PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+	set_tests_properties(compare_state compare_rules_random compare_rules_aimed compare_rules_talk compare_video walk walk_vga PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
 endif()
 
 set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)

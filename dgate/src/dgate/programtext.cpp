@@ -46,7 +46,23 @@ bool ProgramText::load(const Common::Bytes &exe) {
 	return true;
 }
 
+// The VGA version's data is the SVGA version's with two pieces left out, of 4 and of 272 bytes
+enum : uint32 { kFirstGap = 0x83818, kSecondGap = 0x83C08, kFirstShift = 4, kSecondShift = 276 };
+
+uint32 ProgramText::local(uint32 address) const {
+	if (!_vga || address < kFirstGap)
+		return address;
+	return address - (address < kSecondGap ? kFirstShift : kSecondShift);
+}
+
+uint32 ProgramText::fromProgram(uint32 address) const {
+	if (!_vga || address < kFirstGap - kFirstShift)
+		return address;
+	return address + (address < kSecondGap - kSecondShift ? kFirstShift : kSecondShift);
+}
+
 std::string ProgramText::string(uint32 address) const {
+	address = local(address);
 	std::string out;
 	for (size_t i = 0; i < _segments.size(); i++) {
 		const Segment &s = _segments[i];
@@ -60,6 +76,7 @@ std::string ProgramText::string(uint32 address) const {
 }
 
 std::string ProgramText::bytes(uint32 address, uint32 size) const {
+	address = local(address);
 	for (size_t i = 0; i < _segments.size(); i++) {
 		const Segment &s = _segments[i];
 		const size_t from = s.offset + (address - s.address);

@@ -26,8 +26,8 @@ int BookScreen::run(int book, int page) {
 	if (data.size() < kBookSize)
 		return page;
 	const int cover = (int)number(data, 16), open = (int)number(data, 20);
-	const std::string film = programText(kData + number(data, 24));
-	makePages(kData + number(data, 0));
+	const std::string film = programText(_main._program.fromProgram(kData + number(data, 24)));
+	makePages(_main._program.fromProgram(kData + number(data, 0)));
 	this->open();
 	pageRead();
 	for (int i = 0; i < kLeaves; i++)
@@ -79,7 +79,7 @@ int BookScreen::run(int book, int page) {
 }
 
 std::string BookScreen::entry(uint32 id) const {
-	return id >> 28 == 0xF ? texts().message(id) : programText(kData + id);
+	return id >> 28 == 0xF ? texts().message(id) : programText(_main._program.fromProgram(kData + id));
 }
 
 void BookScreen::makePages(uint32 list) {
