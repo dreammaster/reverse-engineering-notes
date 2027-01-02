@@ -32,3 +32,7 @@ address	name
 0x52d7a	go_to_room
 0x138e4	random_party_member
 0x1395c	random_other_party_member
+0x10874	object_has_attr
+0x108ae	object_set_attr
+0x108e2	object_clear_attr
+0x127bc	object_move
