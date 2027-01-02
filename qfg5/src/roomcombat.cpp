@@ -602,7 +602,8 @@ void RoomEngine::releaseSpell() {
 	if (!spell)
 		return;
 	if (_spellNoun || _spellPerson) {
-		spellArrives(spell);
+		if (!sendSpell(spell))
+			spellArrives(spell);
 		return;
 	}
 	const combat::Random rnd = [this](uint32_t n) {
@@ -653,6 +654,8 @@ void RoomEngine::releaseSpell() {
 	case combat::kLevitate:
 	case combat::kJugglingLights:
 		_effects[spell] = _clock + s.durationMs;
+		if (spell == combat::kJugglingLights)
+			juggle(s.durationMs);
 		_combatLog.push_back(spell == combat::kLevitate ? "you rise from the ground" : "lights dance about you");
 		return;
 	default:
@@ -699,7 +702,32 @@ void RoomEngine::releaseSpell() {
 		if (spell != combat::kWhirlwind)
 			return;
 	}
-	// everyone it reaches: the creatures, and whoever else has joined the fight
+	if (spell == combat::kThermonuclear) {     // it goes off where it gets to, a few seconds on
+		double from[3], to[3], unused;
+		beforeHero(1.5, 4.5, 0, from);
+		beforeHero(30.0, 4.0, 0, to);
+		double hero[3], best = 0;
+		heroPosition(hero);
+		for (const Foe &f : _foes) {
+			double at[3];
+			if (f.dead || f.monster.side || !_world->actors()[f.actor - 1].present || !_world->actorPlace(f.actor, at, &unused))
+				continue;
+			if (!best || along(at, hero) < best) {
+				best = along(at, hero);
+				memcpy(to, at, sizeof to);
+				to[2] += 4.0;
+			}
+		}
+		_world->addEffect(effects::blast(from, to, [this, spell, s]() {
+			areaSpell(spell, s, 0);
+		}));
+		return;
+	}
+	areaSpell(spell, s, aimed);
+}
+
+/// A spell on everyone it reaches: the creatures, and whoever else has joined the fight. `aimed` is whom a whirlwind is sent at.
+void RoomEngine::areaSpell(int spell, const combat::SpellStrength &s, const Foe *aimed) {
 	double hero[3], at[3], centre[3], yaw;
 	heroPosition(hero);
 	if (spell == combat::kWhirlwind && !_world->actorPlace(aimed->actor, centre, &yaw))
@@ -824,6 +852,7 @@ void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
 	case combat::kFascination:
 		f.effects[spell] = _clock + 6000;
 		_world->stopActor(f.actor);
+		fascinate(f, 6000);
 		combatMessage(f, "%s is spellbound", 0, 0);
 		return;
 	case combat::kShrink:
@@ -982,7 +1011,8 @@ void RoomEngine::releaseFoeSpell(Foe &f) {
 }
 
 void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target) {
-	SpellBolt b = {spell, s, caster, target, {0, 0, 0}, {0, 0, 0}, _clock, _clock, _clock};
+	SpellBolt b = {spell, s, caster, target, {0, 0, 0}, {0, 0, 0}, _clock, _clock, _clock, 0};
+	b.id = ++_boltIds;
 	Foe *from = caster ? foeOf(caster) : 0, *to = target ? foeOf(target) : 0;
 	double hero[3], yaw;
 	heroPosition(hero);
@@ -999,6 +1029,7 @@ void RoomEngine::launchBolt(int spell, const combat::SpellStrength &s, uint32_t 
 	const double gap = hypot(along(b.from, b.to), b.to[2] - b.from[2]);
 	b.hitMs = _clock + std::max(1u, (uint32_t)(gap / kBoltSpeed));
 	_bolts.push_back(b);
+	boltEffects(b);
 }
 
 void RoomEngine::startStream(int spell, const combat::SpellStrength &s, uint32_t caster, uint32_t target) {
@@ -1386,8 +1417,13 @@ void RoomEngine::updateBolts() {
 			vel[k] = (b.to[k] - b.from[k]) / (b.hitMs - b.startMs);
 		if (b.target) {
 			Foe *f = foeOf(b.target);
-			if (!f || f->dead || f->action == kStateStepLeft || f->action == kStateStepRight)
+			if (!f || f->dead)
 				continue;
+			if (f->action == kStateStepLeft || f->action == kStateStepRight) {
+				if (b.spell == combat::kForceBolt)
+					particles::fizzle(_world->particlePool(), _world->particleRandom(), b.to);
+				continue;
+			}
 			boltBursts(b.spell, b.to, vel);
 			if (const Foe *from = b.caster ? foeOf(b.caster) : 0) {     // one creature's at another
 				engage(*f);

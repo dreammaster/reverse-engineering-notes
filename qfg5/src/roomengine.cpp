@@ -542,6 +542,7 @@ void RoomEngine::leaveRoom() {
 	if (_world) {
 		_cursors = _world->seqCursors();
 		_world->particlePool().clear();
+		_world->clearEffects();
 	}
 	write32(_player + 0x33C, 0);   // the room's say in the hero's death goes with its code
 	_room = 0;
@@ -600,6 +601,7 @@ void RoomEngine::leaveRoom() {
 	for (const auto &s : _scripts)
 		engineFree(s.second.atoms);
 	_regions.clear();
+	_effectSteps.clear();
 	_pageTrees.clear();
 	_later.clear();
 	_sequences.clear();
@@ -1305,6 +1307,9 @@ uint32_t RoomEngine::helperAtom(uint32_t script, int offset, const uint32_t *a, 
 	if (offset >= 0x21C && isSubScript(script))
 		return subHelperAtom(script, offset, a, n, known);
 	*known = true;
+	uint32_t made = 0;
+	if (effectStep(script, offset, a, made))
+		return made;
 	const uint32_t time = n > 0 ? a[0] : 0, delay = n > 1 ? a[1] : 0;
 	switch (offset) {
 	case 0xB4:      // a close-up page(number, picture, gesture)
@@ -1627,6 +1632,15 @@ uint32_t RoomEngine::execute(uint32_t script, uint32_t atom) {
 		return kDone;
 	};
 	switch (type) {
+	case 0x18:     // the steps that make particles (roomfx.cpp)
+	case 0x23:
+	case 0x24:
+	case 0x42: {
+		const auto it = _effectSteps.find(atom);
+		if (it != _effectSteps.end())
+			it->second(p48);
+		return kDone;
+	}
 	case 0x00:     // play a sequence
 		return play(p50, (int32_t)p58);
 	case 0x10:     // stand
@@ -2161,6 +2175,24 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		return shopCall(offset, self, a);
 	case kVmSound:
 		return soundCall(offset, self, a, n);
+	case kVmEffect:
+		if (offset == 0x00) {   // deleted
+			_world->removeEffects(self);
+			return 0;
+		}
+		break;
+	case kVmEmitter:   // the value an effect swings by: self is its second base
+		if (offset == 0x00) {
+			_world->removeEffects(self - 0x20);
+			return 0;
+		}
+		if (offset == 0x08 && n >= 7) {   // Start(value, high, rate, flags)
+			double d[3];
+			memcpy(d, a, sizeof d);
+			_world->restartEffects(self - 0x20, d[0], d[1], d[2], (int)a[6]);
+			return 0;
+		}
+		break;
 	case kVmNodeSub:
 		if (offset == 0x04) {   // SetCallback(function, argument)
 			const uint32_t object = self - kObjSecondary;
@@ -2949,6 +2981,7 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 		const uint32_t o = makeActorLike(kVmEffect, 0x400);
 		write32(o + kObjSecondary, vtable(kVmNodeSub));
 		write32(o + 0x20, vtable(kVmEmitter));
+		roomEffect(o, offset, a);
 		return o;
 	}
 	case 0x22C:  // world objects: rooms hold the address of their second base class

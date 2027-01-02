@@ -10,8 +10,8 @@ What is known to be missing from the port. The documents named hold the details.
   Erana and Katrina's part (with no story flags only Toro and Gort stand with the hero in room 735, and none of their menus offers one; room 735
   sets flag 428 for a sacrifice in four places, one of them a choice offered with flag 286); and what room 240 does after it with the story
   flags of a real game (with none set it holds the audience from the start of the Rites; with flag 142, the crowning).
-* Particle effects: every emitter is ported, but the effect objects that call some over time are not (Fascination, Juggling Lights, Fetch's
-  line, Lightning Ball's arcs and others; the list is under **Spells made of particles** in docs/combat.md). The new ones have been looked at
+* Particle effects: the emitters and most effect objects that call them over time are ported; what is left (splashes, missile wakes and a
+  few more) is listed under **Spells made of particles** in docs/combat.md. The new ones have been looked at
   from a test command, not each in the scene that calls it.
 
 ## Rooms

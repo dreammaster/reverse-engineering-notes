@@ -820,7 +820,7 @@ static const StubInfo tbl_EFFECT[] = {
 	{"loc_444A40", 1, 1, (void *)s_EFFECT_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_EFFECT_1},
 	{"nullsub_1", 1, 0, (void *)s_EFFECT_2},
-	{"sub_444B10", 1, 0, (void *)s_EFFECT_3},
+	{"QGShellEffect_Tick", 1, 0, (void *)s_EFFECT_3},
 	{"QGEffect_SetLife", 1, 0, (void *)s_EFFECT_4},
 };
 static uint32_t __attribute__((thiscall)) s_APP_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; gFrame = __builtin_frame_address(0); return onCall(CLS_APP, 0, self, v, 1); }

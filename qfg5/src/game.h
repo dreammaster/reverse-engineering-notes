@@ -9,6 +9,7 @@
 #ifndef QFG5_GAME_H
 #define QFG5_GAME_H
 
+#include "effects.h"
 #include "particles.h"
 #include "nav.h"
 #include "npcseq.h"
@@ -238,6 +239,17 @@ public:
 	const particles::Pool &particles() const {
 		return _particles;
 	}
+	/// Things that go on making particles (effects.h), stepped each frame. `tag` is the room's object for one it put up, 0 for the rest.
+	void addEffect(effects::Ptr effect, uint32_t tag = 0) {
+		_running.push_back(std::make_pair(tag, std::move(effect)));
+	}
+	void removeEffects(uint32_t tag);
+	void restartEffects(uint32_t tag, double from, double high, double rate, int flags);
+	void clearEffects();
+	/// What those hold in place for this frame.
+	const particles::Pool &heldParticles() const {
+		return _held;
+	}
 	particles::Pool &particlePool() {
 		return _particles;
 	}
@@ -344,7 +356,10 @@ private:
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
 	std::vector<GameFragment> _fragments;
-	particles::Pool _particles;
+	particles::Pool _particles, _held;
+	std::vector<std::pair<uint32_t, effects::Ptr> > _running;
+	uint32_t _effectsCleared = 0;
+	void stepEffects(uint32_t dt);
 	void stepIdle();
 	void stepWalk(uint32_t dt);
 	void stepSeq(uint32_t dt);

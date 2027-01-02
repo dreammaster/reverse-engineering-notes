@@ -655,11 +655,45 @@ int Game::execute(ScriptAtom &a) {
 	}
 }
 
+void Game::removeEffects(uint32_t tag) {
+	for (size_t i = 0; i < _running.size();)
+		if (_running[i].first == tag)
+			_running.erase(_running.begin() + i);
+		else
+			i++;
+}
+
+void Game::restartEffects(uint32_t tag, double from, double high, double rate, int flags) {
+	for (std::pair<uint32_t, effects::Ptr> &e : _running)
+		if (e.first == tag)
+			e.second->restart(from, high, rate, flags);
+}
+
+void Game::clearEffects() {
+	_running.clear();
+	_held.clear();
+	_effectsCleared++;
+}
+
+void Game::stepEffects(uint32_t dt) {
+	_held.clear();
+	// what one does as it goes off may add others, or leave the room and take all of them with it
+	std::vector<std::pair<uint32_t, effects::Ptr> > now;
+	now.swap(_running);
+	const uint32_t cleared = _effectsCleared;
+	const particles::Random random = particleRandom();
+	effects::Context context = {_particles, _held, random, dt};
+	for (size_t i = 0; i < now.size() && cleared == _effectsCleared; i++)
+		if (now[i].second->step(context) && cleared == _effectsCleared)
+			_running.push_back(std::move(now[i]));
+}
+
 void Game::update(uint32_t dt) {
 	_clock += dt;
 	setTimeOfDay(_timeOfDay + dt * timeScale / 1000.0);
 	stepFragments(dt);
 	particles::update(_particles, dt, burnHook);
+	stepEffects(dt);
 	stepIdle();
 	stepSeq(dt);
 	stepWalk(dt);

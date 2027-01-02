@@ -744,6 +744,22 @@ bool emit(Pool &pool, const Random &random, int slot, const Emit &e) {
 	return true;
 }
 
+void fizzle(Pool &pool, const Random &random, const double pos[3]) {
+	for (int i = 0; i < 16; i++) {
+		Particle *p = alloc(pool, Particle::kGlow);
+		if (!p)
+			return;
+		copy(p->pos, pos);
+		const uint32_t turn = random(255), tilt = random(127);
+		const double level = cosine(tilt) * 0.01;
+		set(p->vel, sine(turn) * level, cosine(turn) * level, sine(tilt) * 0.01);
+		p->lifeMs = 600 + random(255);
+		p->fade = Particle::kGoOut;
+		p->size = 0.15;
+		colour(*p, 0.3, 0.8, 1.0);
+	}
+}
+
 void burst(Pool &pool, const Random &random, const double pos[3], const double *rgb, int count) {
 	static const double kRed[3] = {0.8, 0.0, 0.0};
 	const double *c = rgb ? rgb : kRed;

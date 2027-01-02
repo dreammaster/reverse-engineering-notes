@@ -134,6 +134,8 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 void drawParticles(const Game &game, Renderer &renderer) {
 	for (const Particle &p : game.particles())
 		renderer.drawParticle(p);
+	for (const Particle &p : game.heldParticles())
+		renderer.drawParticle(p);
 }
 
 void attachFlyerPoints(Game &game, ActorCache &cache) {

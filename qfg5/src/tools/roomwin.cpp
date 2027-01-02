@@ -669,6 +669,8 @@ struct Viewer {
 		if (recordSound)
 			record(ms);
 		clock += ms;
+		if (assets)
+			engine->setLook(assets->nod.camera, heading);
 		if (engine->inRoom())
 			engine->update(ms);
 		else
@@ -1331,6 +1333,8 @@ struct Viewer {
 			heading = middle + (off > limit ? limit : off < -limit ? -limit : off);
 		}
 		renderer->setHeading(heading);
+		if (engine)
+			engine->setLook(assets->nod.camera, heading);
 		mask.clear();
 	}
 

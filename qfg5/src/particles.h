@@ -70,6 +70,9 @@ bool emit(Pool &pool, const Random &random, int slot, const Emit &args);
 void flash(Pool &pool, Particle::Shape shape, const double pos[3], double r, double g, double b, double size, double phase, int lifeMs,
            int delayMs = -1);
 
+/// A Force Bolt that found nothing going out (sub_4B1670): 16 blue glows that scatter and fade.
+void fizzle(Pool &pool, const Random &random, const double pos[3]);
+
 /// What fade kFlash multiplies the strength by, at `phase`: 1, up to 11 around 128.
 double flashLevel(double phase);
 /// The radius of a shell, in units of its size: beyond it nothing is added.

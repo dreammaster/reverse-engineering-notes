@@ -430,9 +430,26 @@ sight passes its middle; shape 4 is the same half as wide.
 `src/particles.cpp` has every emitter, and `tools/particles_check.py` compares them, as made and after some frames, number for number with the
 original's, run under the unicorn emulator by `tools/particles_probe.py`. Rooms call them through `QGGame` +0x6C (`particleCall`).
 
-Not wired into the port (the emitters are there; the effect objects that call them over time were not worked out): the sparks of Fascination,
-Juggling Lights and 0x18D49, Fetch's line, the splash of a thrown thing in water or lava, the fizzle of a Force Bolt that hits nothing, and
-whatever else calls them from the spells' and monsters' own effect objects.
+**Effects over time** (`src/effects.cpp`, stepped once a frame from `Game::update`; what spells and rooms ask for is in `src/roomfx.cpp`). The
+particles they shed live on their own; those they hold in place are made anew every frame.
+
+| what | original | in the port |
+|---|---|---|
+| Fascination, Juggling Lights: three lights circling with a trail each, bursting at the end | `sub_441CA0`, `sub_4426A0` | over the creature 6 s; over the hero |
+| Lightning Ball: eight short arcs about the ball; a flash at the staff | `sub_4B2530`, `sub_443110` | the flash needs item 0x151 carried |
+| Fetch: a line out to the thing in a second and back | `sub_447C10` | the thing is taken as it turns |
+| Open: a green ring where it lands, after 750 ms | `sub_448AE0` | |
+| Thermonuclear Blast: a ball of sparks flies out, draws lightning and goes off | `sub_44AA20` | its damage comes with the blast |
+| a dodged Force Bolt: 16 blue glows | `ForceBolt_Fizzle` | only when a creature dodges |
+| rooms: glows, shells, arcs, drops (`QGGame` +0x204..+0x228; script slots 0x168, 0x1B4, 0x1B8, 0x1EC) | `sub_444870`, `sub_445060`, `sub_441B20` | |
+
+The port's choices: the arcs and trails are drawn as streak particles; the circling lights are glows (the original draws small models, object
+800, with ribbons); the shake of an arc is simpler; `QGGame` +0x21C always puts up the wide shell (the original picks the tall one by a
+condition).
+
+Not ported: the splash of a thrown thing in water or lava (the port's thrown things never land on the ground); the wake of bubbles or sand
+behind monsters' missiles; 0x18D49's sparks (the port never casts it); the shells about a hero under a lasting spell (not seen in first
+person); Lightning Ball's ribbon; the sparks of Levitate and Hide.
 
 The dragon Dragon Fire calls up (`QGDragonFire_Tick`, 0x446F70; `QGDragonFire2_Tick`) is model 694, the head and neck of one, at 0.03 ft a unit,
 20 ft short of the target's aim point on the caster's side and 8 ft above it. It appears over 250 ms, fading in to half see-through, draws back

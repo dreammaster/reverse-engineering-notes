@@ -1,0 +1,29 @@
+# addr	name	decl	comment
+# the effect objects that live over time and make particles (src/effects.cpp, src/roomfx.cpp)
+44D240	QGEffects_Tick	-	steps every live effect once a frame, from QGApp_Run (effects::Effect::step)
+441B20	QGDripEffect_ctor	-	drops falling from a place for a time (effects::drip); QGGame +0x218
+441BC0	QGDripEffect_Tick	-	a frame of the falling drops
+441CA0	QGFascinateEffect_ctor	-	Fascination's three circling lights (effects::lights)
+4422F0	QGFascinateEffect_Tick	-	a frame of them
+4426A0	QGJuggleEffect_ctor	-	Juggling Lights (effects::lights)
+442CE0	QGJuggleEffect_Tick	-	a frame of them
+443110	QGArcEffect_ctor	-	a jagged line of lightning between two places (effects::arc); mode 1 a flash with sparks
+4435D0	QGArcEffect_Shape	-	lays out the arc's points anew
+444870	QGShellEffect_ctor	-	a shell about someone (effects::shell); QGGame +0x21C
+444B10	QGShellEffect_Tick	-	a frame of it
+444CB0	QGTallShellEffect_ctor	-	the shell half as wide as high; QGGame +0x220
+444F10	QGTallShellEffect_Tick	-	a frame of it
+445060	QGGlowFollowEffect_ctor	-	a swinging glow that follows something (effects::glow); QGGame +0x228
+445210	QGGlowEffect_ctor	-	a swinging glow at a point (effects::glow); QGGame +0x224
+445430	QGGlowEffect_Tick	-	a frame of the glow
+447C10	QGFetchEffect_ctor	-	Fetch's line, out and back (effects::line)
+447DA0	QGFetchEffect_Tick	-	a frame of it; takes the thing as it turns
+448AE0	QGOpenEffect_ctor	-	Open: a green ring where it lands, 750 ms after the cast
+448B80	QGOpenEffect_Tick	-	a frame of the wait
+44AA20	QGNukeEffect_ctor	-	Thermonuclear Blast's flying ball of sparks (effects::blast)
+44ABA0	QGNukeEffect_Sparks	-	streaks shed every way
+44AD20	QGNukeEffect_Arc	-	lightning drawn to the ball from about it
+44AF20	QGNukeEffect_Tick	-	a frame of the flight and the blast
+4B2530	QGBallArcs_ctor	-	the eight short arcs about a Lightning Ball (effects::ball)
+4B29D0	QGBallArcs_Shape	-	places them about the ball
+4B2B60	QGBallArcs_Tick	-	a frame of the ball and its arcs

@@ -12,6 +12,7 @@
 #ifndef QFG5_ROOMENGINE_H
 #define QFG5_ROOMENGINE_H
 
+#include "effects.h"
 #include "combat.h"
 #include "game.h"
 #include "hero.h"
@@ -140,6 +141,7 @@ struct SpellBolt {
 	uint32_t target;       ///< the creature it is sent at, 0 the hero
 	double from[3], to[3];
 	uint32_t startMs, hitMs, trailMs;
+	uint32_t id;           ///< the port's, for what plays about it
 };
 
 /// A spell made of particles: it pours from its caster and burns whoever it flies close to (Particles_Update, 0x49FED0).
@@ -271,6 +273,14 @@ public:
 	}
 	/// The panorama view shown, as the bytes of its NOD resource (rooms read the view number there). The room is told when it changes.
 	void setView(const uint8_t *nod, size_t size);
+	/// Where the hero looks from and which way (an azimuth of the room's world): what is seen in first person, such as what is cast at
+	/// nothing in particular, starts there.
+	void setLook(const double eye[3], double heading) {
+		for (int i = 0; i < 3; i++)
+			_eye[i] = eye[i];
+		_heading = heading;
+		_looking = true;
+	}
 	/// Advance scripts, speech and everything waiting on them. The world's update() is run too.
 	void update(uint32_t ms);
 
@@ -844,6 +854,21 @@ private:
 	int _spellNoun = 0;                          ///< the thing of the room the spell is aimed at
 	uint32_t _spellPerson = 0;                   ///< or the person or lying item, by its object
 	void spellArrives(int spell);
+	/* roomfx.cpp: the effect objects */
+	effects::Place hostPlace(uint32_t host);
+	void beforeHero(double ahead, double up, double turn, double out[3]) const;
+	void roomEffect(uint32_t object, int offset, const uint32_t *a);
+	bool effectStep(uint32_t script, int offset, const uint32_t *a, uint32_t &atom);
+	void boltEffects(const SpellBolt &b);
+	void staffFlash(const double *to);
+	void juggle(int durationMs);
+	void fascinate(const Foe &f, int durationMs);
+	bool sendSpell(int spell);
+	void areaSpell(int spell, const combat::SpellStrength &s, const Foe *aimed);
+	std::map<uint32_t, std::function<void(uint32_t host)> > _effectSteps;   ///< by atom
+	uint32_t _boltIds = 0;
+	double _eye[3] = {0, 0, 0}, _heading = 0;
+	bool _looking = false;
 	int _heroThrown;                             ///< the item in the air
 	int _poison, _poisonDose;                    ///< what is still to come out of the poison, and how much at a time
 	uint32_t _heroTickMs;

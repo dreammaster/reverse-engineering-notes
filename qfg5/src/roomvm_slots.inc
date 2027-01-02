@@ -415,7 +415,7 @@ static const VmSlot kSlots_EFFECT[] = {
 	{"loc_444A40", 1},
 	{"G2Node_Unlink", 0},
 	{"nullsub_1", 1},
-	{"sub_444B10", 1},
+	{"QGShellEffect_Tick", 1},
 	{"QGEffect_SetLife", 1},
 };
 static const VmSlot kSlots_APP[] = {
