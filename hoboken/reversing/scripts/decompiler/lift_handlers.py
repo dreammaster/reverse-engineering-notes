@@ -178,7 +178,7 @@ def load_asm():
     for x in insns:
         if (x.mn == "jmp" or x.mn in COND) and x.ops:
             op = re.sub(r"^((short|near ptr|far ptr|near|far)\s+)+", "", x.ops[0].strip())
-            if op in labels and op not in procs and op not in LOCAL_NAMES and not op.startswith(("loc", "byte_", "word_", "dword_", "off_")) and not x.proc == op:
+            if op in labels and op not in procs and op not in LOCAL_NAMES and not op.startswith(("loc", "def_", "byte_", "word_", "dword_", "off_")) and not x.proc == op:
                 procs[op] = labels[op]
     # IDA lost the label of a two-instruction node ("; Node #2": jmp loc_29CDE) in Image_Create; the conditional jump to it is a jump to loc_29CDE
     if "loc_29CDE" in labels:
@@ -214,7 +214,7 @@ def is_num(tok):
 
 def is_local_label(op, labels, entry):
     """loc_xxx / locret_xxx / patched byte_ and word_ labels belong to the function (or chunk) being walked; other named labels are functions (tail calls)"""
-    return labels.get(op) == entry or op.startswith(("loc", "byte_", "word_")) or op in LOCAL_NAMES
+    return labels.get(op) == entry or op.startswith(("loc", "def_", "byte_", "word_")) or op in LOCAL_NAMES
 
 
 def reachable(insns, labels, tables, entry):

@@ -6,6 +6,7 @@
 //   poke ADDRESS VALUE       sets a word of memory
 //   handler OBJECT PHASE     runs the object's handler
 //   exit NUMBER PHASE        runs an exit function
+//   call NAME A B            runs one of the routines listed in callRoutine below
 //   move OBJECT PLACE        puts an object somewhere (before a run)
 //   turn VERB DIRECT INDIRECT    a whole turn of the game, the handlers calling on the turn code
 //
@@ -37,6 +38,26 @@ static void printHex(const char *tag, const std::string &s) {
 	for (size_t i = 0; i < s.size(); i++)
 		printf("%02x", (byte)s[i]);
 	printf("\n");
+}
+
+// the routines test_logic.py calls by name
+static int32 callRoutine(Hoboken::Logic &g, const char *name, uint16 a, uint16 b, uint16 c) {
+	using namespace Hoboken;
+	if (!strcmp(name, "verb_buy"))
+		return verb_buy(g);
+	if (!strcmp(name, "verb_sell"))
+		return verb_sell(g);
+	if (!strcmp(name, "sub_5283E"))
+		return sub_5283E(g, a);
+	if (!strcmp(name, "sub_5C3A2"))
+		return sub_5C3A2(g);
+	if (!strcmp(name, "sub_6E09E"))
+		return sub_6E09E(g);
+	if (!strcmp(name, "cmdAttach"))
+		return cmdAttach(g, a);
+	if (!strcmp(name, "sub_537EC"))          // what lights a room, found by walking everything in it
+		return sub_537EC(g, a, b, c);
+	return g.untranslated(name);
 }
 
 static bool readFile(const char *path, Common::Bytes &out) {
@@ -80,6 +101,22 @@ int main(int argc, char **argv) {
 			state.setWord((uint32)a, (uint16)b);
 		} else if (!strcmp(command, "move")) {
 			objects.move((int)a, (int)b, 0);
+		} else if (!strcmp(command, "call")) {
+			char name[64] = "";
+			long x = 0, y = 0, z = 0;
+			sscanf(line, "%*s %63s %li %li %li", name, &x, &y, &z);
+			host.text.clear();
+			int result = (int)callRoutine(logic, name, (uint16)x, (uint16)y, (uint16)z);
+			printHex("t", host.text);
+			printHex("m", logic.text(((uint32)(uint16)logic.w(0xA6142) << 16) | 0x391A));
+			Common::Bytes after;
+			state.save(after);
+			printf("d");
+			for (size_t i = 0; i < after.size(); i++)
+				if (after[i] != before[i])
+					printf(" %u:%u", (unsigned)i, after[i]);
+			printf("\n= %d\n", result & 0xFFFF);
+			fflush(stdout);
 		} else if (!strcmp(command, "handler") || !strcmp(command, "exit") || !strcmp(command, "turn")) {
 			host.text.clear();
 			int result = 0;

@@ -184,6 +184,8 @@ class Renderer:
             return "(%s & 0xFF)" % self.R(e[1], False)
         if op == "sx8":
             return "(int8)" + self.par(self.R(e[1], False))
+        if op in ("mulhi", "imulhi"):
+            return "%s(%s, %s)" % (op, self.R(e[1]), self.R(e[2]))
         if op == "sx16":
             return "sext(%s)" % self.R(e[1])
         if op == "lo8":

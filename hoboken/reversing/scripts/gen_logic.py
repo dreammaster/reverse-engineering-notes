@@ -14,6 +14,7 @@ original pushes them.
 import os
 import re
 import sys
+import traceback
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,10 +52,11 @@ WRITTEN = {
     '_strupr', 'object_record', 'object_has_attr', 'object_set_attr', 'object_clear_attr', 'object_get_location', 'object_get_slot',
     'object_get_list_head', 'object_get_next', 'object_parent_is', 'object_move', 'object_get_default_verb', 'object_set_default_verb',
     'object_is_in_list', 'object_is_within', 'object_get_name', 'print_obj', 'call_object_handler', 'call_exit_function',
-    'call_name_override',
+    'call_name_override', '__aFlmul', '__aFldiv', 'memsetw',
 }
 
 
+CALLBACKS = ('update_room_light?',)
 SPECIAL_VERBS = ('sub_591E4', 'sub_59952', 'sub_5A21C')
 
 
@@ -267,6 +269,14 @@ def main():
             t = G.STRIP.sub('', x.ops[0].strip())
             if t in stubs:
                 x.ops = [stubs[t]]
+    # a constant written as the distance between two symbols
+    for x in ctx.insns:
+        for i, o in enumerate(x.ops):
+            m = re.match(r'^\(offset (\S+) - offset (\S+)\)', o.strip())
+            if m:
+                ends = [n for n in m.groups() if n in symbols.address or symbols.add_dummy(n)]
+                if len(ends) == 2:
+                    x.ops[i] = '%d' % ((symbols.address[ends[0]] - symbols.address[ends[1]]) & 0xFFFF)
     NOARGS.update(n for n in ctx.procs
                   if not any(v[1] > 0 for v in ctx.locs.get(n, {}).values()) and not CALLSIG.get(n))
     for stub, target in stubs.items():
@@ -276,6 +286,8 @@ def main():
     todo = sorted(n for n in ctx.procs if FAMILY.match(n) and n not in stubs)
     # the verbs with a step of their own before the objects are asked
     todo += [n for n in SPECIAL_VERBS if n in ctx.procs]
+    # routines that are only ever passed by address
+    todo += [n for n in CALLBACKS if n in ctx.procs and n not in todo]
     seen = {cpp(n) for n in todo}
     queue = list(todo)
     while queue:
@@ -294,11 +306,14 @@ def main():
 
     texts, failed = {}, {}
     for n in ([x for x in todo if x in show or cpp(x) in show] if show else todo):
-        names.frame = any(x.mn == 'lea' for x in reachable(ctx, n))
+        # locals reached by address: `lea`, or an index added to the frame pointer
+        names.frame = any(x.mn == 'lea' or any(re.search(r'\[bp\+(si|di|bx)\b', o) for o in x.ops) for x in reachable(ctx, n))
         names.sizes = {}
         try:
             text = function_text(ctx, n, names)
         except Exception as e:
+            if show:
+                traceback.print_exc()
             failed[n] = '%s: %s' % (type(e).__name__, str(e)[:90])
             continue
         head, rest = text.split('{\n', 1)

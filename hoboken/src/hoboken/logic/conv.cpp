@@ -862,4 +862,30 @@ int32 conversation_set_enabled(Logic &g, uint16 arg0, uint16 arg1, uint16 arg2) 
 	return 0;
 }
 
+// conversation_flag_ptr
+int32 conversation_flag_ptr(Logic &g, uint16 arg0, uint16 arg1) {
+	uint16 di = 0;
+	if (arg0 >= 0x8000) {
+		if ((M16(p_dseg, o_word_A053E)) <= (uint16)((arg0 & 0xFF) | ((((arg0 >> 8) + 0x80) & 0xFF) << 8))) {
+			return MKL(0, 0);
+		}
+		di = (((arg0 & 0xFF) | ((((arg0 >> 8) + 0x80) & 0xFF) << 8)) * 6) + 0x958;
+		if ((int16)arg1 < 0) {
+			return MKL(((arg0 & 0xFF) | ((((arg0 >> 8) + 0x80) & 0xFF) << 8)) + 0x92A, p_seg071);
+		}
+		if ((int16)(M8(p_seg071, di)) > arg1) {
+			return MKL(((M16(p_seg071, di + 2)) + arg1) + 0x418, p_seg071);
+		} else {
+			return MKL(((arg0 & 0xFF) | ((((arg0 >> 8) + 0x80) & 0xFF) << 8)) + 0x92A, p_seg071);
+		}
+	} else {
+		if ((M16(p_dseg, o_word_A0538)) > arg0) {
+			return MKL(arg0 + 0x84, p_seg071);
+		} else {
+			return MKL(0, 0);
+		}
+	}
+	return 0;
+}
+
 } // namespace Hoboken

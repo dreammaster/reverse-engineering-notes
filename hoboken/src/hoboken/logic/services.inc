@@ -13,6 +13,12 @@ template<class... A> int32 RoomItem_Draw(const A &... a) { Words w; w.add(a...);
 int32 x_RoomItem_Draw(const Words &args) { return _host.service("RoomItem_Draw", args); }
 template<class... A> int32 Windows_ReserveRegions(const A &... a) { Words w; w.add(a...); return x_Windows_ReserveRegions(w); }
 int32 x_Windows_ReserveRegions(const Words &args) { return _host.service("Windows_ReserveRegions", args); }
+template<class... A> int32 __aFNalmul(const A &... a) { Words w; w.add(a...); return x___aFNalmul(w); }
+int32 x___aFNalmul(const Words &args) { return _host.service("__aFNalmul", args); }
+template<class... A> int32 __aFldiv(const A &... a) { Words w; w.add(a...); return x___aFldiv(w); }
+int32 x___aFldiv(const Words &args);
+template<class... A> int32 __aFlmul(const A &... a) { Words w; w.add(a...); return x___aFlmul(w); }
+int32 x___aFlmul(const Words &args);
 template<class... A> int32 _rand(const A &... a) { Words w; w.add(a...); return x__rand(w); }
 int32 x__rand(const Words &args);
 template<class... A> int32 _sprintf(const A &... a) { Words w; w.add(a...); return x__sprintf(w); }
@@ -47,6 +53,8 @@ template<class... A> int32 memcpy(const A &... a) { Words w; w.add(a...); return
 int32 x_memcpy(const Words &args);
 template<class... A> int32 memset(const A &... a) { Words w; w.add(a...); return x_memset(w); }
 int32 x_memset(const Words &args);
+template<class... A> int32 memsetw(const A &... a) { Words w; w.add(a...); return x_memsetw(w); }
+int32 x_memsetw(const Words &args);
 template<class... A> int32 move_direction(const A &... a) { Words w; w.add(a...); return x_move_direction(w); }
 int32 x_move_direction(const Words &args) { return _host.service("move_direction", args); }
 template<class... A> int32 msg_show_buffer(const A &... a) { Words w; w.add(a...); return x_msg_show_buffer(w); }
@@ -139,6 +147,10 @@ template<class... A> int32 sub_584CA(const A &... a) { Words w; w.add(a...); ret
 int32 x_sub_584CA(const Words &args) { return _host.service("sub_584CA", args); }
 template<class... A> int32 sub_5B92E(const A &... a) { Words w; w.add(a...); return x_sub_5B92E(w); }
 int32 x_sub_5B92E(const Words &args) { return _host.service("sub_5B92E", args); }
+template<class... A> int32 sub_60C56(const A &... a) { Words w; w.add(a...); return x_sub_60C56(w); }
+int32 x_sub_60C56(const Words &args) { return _host.service("sub_60C56", args); }
+template<class... A> int32 sub_65136(const A &... a) { Words w; w.add(a...); return x_sub_65136(w); }
+int32 x_sub_65136(const Words &args) { return _host.service("sub_65136", args); }
 template<class... A> int32 sub_711AE(const A &... a) { Words w; w.add(a...); return x_sub_711AE(w); }
 int32 x_sub_711AE(const Words &args) { return _host.service("sub_711AE", args); }
 template<class... A> int32 sub_712B2(const A &... a) { Words w; w.add(a...); return x_sub_712B2(w); }

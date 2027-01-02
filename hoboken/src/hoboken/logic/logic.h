@@ -211,12 +211,20 @@ extern const unsigned kVerbHandlersCount;
 #define lo(x) ((uint16)(int32)(x))
 #define hi(x) ((uint16)((uint32)(int32)(x) >> 16))
 #define FARPTR(x) Far(x)
+/** The high word that `cwd` gives a word. */
+inline uint16 sext(uint16 x) { return (int16)x < 0 ? 0xFFFF : 0; }
+/** The high word of a product, unsigned (`mul`) and signed (`imul`). */
+inline uint16 mulhi(uint16 a, uint16 b) { return (uint16)(((uint32)a * b) >> 16); }
+inline uint16 imulhi(uint16 a, uint16 b) { return (uint16)((uint32)((int32)(int16)a * (int16)b) >> 16); }
 #define FAR(segment, offset) Far(MKL(offset, segment))
-// a routine passed by address (only by helpers that walk the objects): not translated
-#define callIndirect(...) (g.untranslated("callIndirect"))
+// a routine passed by address, by offset in its segment (only by the helper that walks the objects)
+#define callIndirect(offset, ...) objectCallback(g, offset, __VA_ARGS__)
 
 #include "hoboken/logic/functions.inc"
 #include "hoboken/logic/symbols.inc"
+
+/** What the walk through the objects calls for each one. */
+int32 objectCallback(Logic &g, uint16 offset, uint16 object, uint16 depth, uint16 relation);
 
 } // namespace Hoboken
 

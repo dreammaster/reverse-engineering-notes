@@ -557,6 +557,60 @@ int32 verb_break(Logic &g) {
 	return 1;
 }
 
+// verb_buy
+int32 verb_buy(Logic &g) {
+	uint16 v14 = 0, v14_2 = 0, v2 = 0, v4 = 0, vC = 0, vC_2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, p16_s0 = 0, p16_s1 = 0;
+	int32 r0_2 = 0, r0_4 = 0;
+	vC = o_word_489BA;
+	vC_2 = W(seg_A5E7A);
+	v4 = item_weapon_get_18_12(g, M16(W(seg_A5E7A), o_word_489BA));
+	v2 = sext(v4);
+	r0_2 = room_get_8(g, M16(W(seg_A5E7C), o_word_A0610));
+	r0_4 = g.__aFldiv(FARPTR(g.__aFlmul(r0_2, sext(r0_2), v4, v2)), 0x64, 0);
+	if ((int16)(hi(r0_4)) >= 0 && ((int16)(hi(r0_4)) > 0 || r0_4)) {
+		v4 = r0_4;
+		v2 = hi(r0_4);
+	} else {
+		v4 = 1;
+		v2 = 0;
+	}
+	if (!(g.object_has_attr(M16(vC_2, vC), 0x13))) {
+		g.Font_WriteMessage(o_text_A1033, DS, FARPTR(g.print_obj(0x52, M16(vC_2, vC), o_text_A101E, DS)));
+		return 1;
+	}
+	v14 = o_word_9E5B4;
+	v14_2 = W(seg_A5E7E);
+	if ((int16)(sext(M16(W(seg_A5E7E), o_word_9E5B4))) <= v2 && ((int16)(sext(M16(W(seg_A5E7E), o_word_9E5B4))) < v2 || (M16(W(seg_A5E7E), o_word_9E5B4)) < v4)) {
+		g.Font_WriteMessage(MSG(27, 1), FARPTR(g.print_obj(2, M16(vC_2, vC))));
+		return 1;
+	} else {
+		if ((M16(W(seg_A5E7C), o_word_A0610)) == 0x38 && (M8(W(seg_A5E80), o_byte_9E5B1)) == 5 && (int16)(M16(W(seg_A5E82), o_word_A2438)) < 9) {
+			M16(v14_2, v14) = (M16(v14_2, v14)) - (v4 * 0xA);
+			t3 = v4;
+			t4 = t3 + v4;
+			t5 = t4;
+			t6 = t5 + t4;
+			t7 = t6;
+			t8 = t7 + v4;
+			t9 = t8;
+			t10 = t9 + t8;
+			p16_s1 = t10;
+			p16_s0 = ((((v2 * 0xA) + ((t4 < t3 ? 1 : 0) * 4)) + ((t6 < t5 ? 1 : 0) * 2)) + ((t8 < t7 ? 1 : 0) * 2)) + (t10 < t9 ? 1 : 0);
+		} else {
+			M16(v14_2, v14) = (M16(v14_2, v14)) - v4;
+			p16_s1 = v4;
+			p16_s0 = v2;
+		}
+		g.Font_WriteMessage(MSG(27, 2), FARPTR(g.print_obj(2, M16(vC_2, vC))), p16_s1, p16_s0);
+		g.object_move(M16(vC_2, vC), 0x164, 0);
+		g.object_clear_attr(M16(vC_2, vC), 7);
+		g.object_clear_attr(M16(vC_2, vC), 0x13);
+		g.object_clear_attr(M16(vC_2, vC), 8);
+		return 1;
+	}
+	return 0;
+}
+
 // verb_clean
 int32 verb_clean(Logic &g) {
 	g.Font_WriteMessage(MSG(29, 1));
@@ -1697,6 +1751,117 @@ int32 verb_rest(Logic &g) {
 int32 verb_ride(Logic &g) {
 	g.Font_WriteMessage(MSG(29, 19), FARPTR(g.print_obj(3, M16(W(seg_A5EC6), o_word_489BA))));
 	return 1;
+}
+
+// verb_sell
+int32 verb_sell(Logic &g) {
+	uint16 v2 = 0, v4 = 0, v8 = 0, v8_2 = 0, vC = 0, vC_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	int32 r22_9 = 0, r44_31 = 0, r44_33 = 0, r44_34 = 0;
+	v8 = o_word_A0610;
+	v8_2 = W(seg_A5E7C);
+	if (!(g.object_has_attr(M16(W(seg_A5E7C), o_word_A0610), 0x2A))) {
+	L14:;
+		if (!(g.object_has_attr(M16(v8_2, v8), 0x2B))) {
+	L31:;
+			if (!(g.object_has_attr(M16(v8_2, v8), 0x29))) {
+				goto L39;
+			}
+			vC = o_word_489BA;
+			vC_2 = W(seg_A5E7A);
+			if (!(g.object_has_attr(M16(W(seg_A5E7A), o_word_489BA), 0x13)) && (int16)(item_weapon_get_18_12(g, M16(vC_2, vC))) > 0) {
+				if (g.object_has_attr(M16(vC_2, vC), 0x26)) {
+					g.Font_WriteMessage(MSG(27, 80));
+					return 1;
+				}
+				if (g.object_has_attr(M16(vC_2, vC), 0x27)) {
+					g.Font_WriteMessage(MSG(27, 80));
+					return 1;
+				}
+				if (!(g.object_has_attr(M16(vC_2, vC), 0x28))) {
+	L7:;
+					g.object_move(M16(vC_2, vC), M16(v8_2, v8), 0);
+	L44:;
+					g.object_set_attr(M16(vC_2, vC), 0x13);
+					g.object_set_attr(M16(vC_2, vC), 8);
+					g.object_set_attr(M16(vC_2, vC), 7);
+					v4 = item_weapon_get_18_12(g, M16(vC_2, vC));
+					v2 = sext(v4);
+					r44_31 = room_get_8(g, M16(v8_2, v8));
+					r44_33 = g.__aFldiv(FARPTR(g.__aFlmul(r44_31, sext(r44_31), v4, v2)), 0x64, 0);
+					v4 = r44_33;
+					v2 = hi(r44_33);
+					t1 = v4;
+					t2 = t1 + v4;
+					t3 = t2;
+					t4 = t3 + v4;
+					r44_34 = g.__aFldiv(t4, (((hi(r44_33)) * 3) + (t2 < t1 ? 1 : 0)) + (t4 < t3 ? 1 : 0), 4, 0);
+					if ((int16)(hi(r44_34)) < 0) {
+	L28:;
+						v4 = 1;
+						v2 = 0;
+					} else {
+						if ((int16)(hi(r44_34)) <= 0 && !r44_34) {
+							goto L28;
+						}
+						v4 = r44_34;
+						v2 = hi(r44_34);
+					}
+					M16(W(seg_A5E7E), o_word_9E5B4) = (M16(W(seg_A5E7E), o_word_9E5B4)) + v4;
+					g.Font_WriteMessage(MSG(27, 79), FARPTR(g.print_obj(2, M16(vC_2, vC))), v4, v2);
+					return 1;
+				} else {
+					g.Font_WriteMessage(MSG(27, 82));
+					return 1;
+				}
+			} else {
+	L39:;
+				if ((M16(W(seg_A5E84), o_word_489B8)) != 0) {
+					g.Font_WriteMessage(MSG(27, 83), FARPTR(g.print_obj(0x52, M16(W(seg_A5E84), o_word_489B8), o_text_A11E8, DS)));
+					return 1;
+				} else {
+					g.Font_WriteMessage(MSG(27, 84));
+					return 1;
+				}
+			}
+		} else {
+			vC = o_word_489BA;
+			vC_2 = W(seg_A5E7A);
+			if (g.object_has_attr(M16(W(seg_A5E7A), o_word_489BA), 0x13)) {
+				goto L31;
+			}
+			if ((int16)(item_weapon_get_18_12(g, M16(vC_2, vC))) <= 0) {
+				goto L31;
+			}
+			if (g.object_has_attr(M16(vC_2, vC), 0x26)) {
+				g.Font_WriteMessage(MSG(27, 80));
+				return 1;
+			}
+			r22_9 = g.object_has_attr(M16(vC_2, vC), 0x27);
+			if (r22_9) {
+				g.Font_WriteMessage(MSG(27, 80));
+				return 1;
+			}
+			if ((M16(v8_2, v8)) == 0x38 && (M8(W(seg_A5E80), o_byte_9E5B1)) == 5 && (int16)(M16(W(seg_A5E82), o_word_A2438)) < 9) {
+				g.Font_WriteMessage(MSG(27, 81));
+				return 1;
+			} else {
+				g.object_move(M16(vC_2, vC), M16(v8_2, v8), r22_9);
+				goto L44;
+			}
+		}
+	} else {
+		vC = o_word_489BA;
+		vC_2 = W(seg_A5E7A);
+		if (g.object_has_attr(M16(W(seg_A5E7A), o_word_489BA), 0x13)) {
+			goto L14;
+		}
+		if (!(g.object_has_attr(M16(vC_2, vC), 0x26)) && !(g.object_has_attr(M16(vC_2, vC), 0x27))) {
+			goto L14;
+		} else {
+			goto L7;
+		}
+	}
+	return 0;
 }
 
 // verb_shake

@@ -3,6 +3,90 @@
 
 namespace Hoboken {
 
+// objh_401
+int32 objh_401(Logic &g, uint16 arg0) {
+	if (arg0 != 6) {
+		return 0;
+	}
+	if ((M16(p_seg120, o_word_489BC)) == 0x13) {
+		g.Font_WriteMessage(MSG(14, 46));
+		return 1;
+	}
+	if ((M16(p_seg120, o_word_489BC)) == 0x12) {
+		sub_530D2(g, 1);
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// objh_402
+int32 objh_402(Logic &g, uint16 arg0) {
+	if (arg0 != 6) {
+		return 0;
+	}
+	if ((M16(W(seg_A5F92), o_word_489BC)) == 0x13) {
+		g.Font_WriteMessage(MSG(14, 45));
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// objh_403
+int32 objh_403(Logic &g, uint16 arg0) {
+	if (arg0 != 4) {
+		if (arg0 != 6) {
+			return 0;
+		}
+		if ((M16(p_seg120, o_word_489BC)) == 0x13) {
+			g.Font_WriteMessage(MSG(14, 42));
+			return 1;
+		}
+		if ((M16(p_seg120, o_word_489BC)) == 0x24) {
+			g.Font_WriteMessage(MSG(14, 43));
+			return 1;
+		} else {
+			return 0;
+		}
+	} else {
+		if ((M16(p_seg120, o_word_489BC)) != 0x2F) {
+			return 0;
+		}
+		if ((M16(p_seg120, o_word_489BA)) == 0xB0) {
+			g.Font_WriteMessage(MSG(14, 44));
+			return 1;
+		}
+		if ((M16(p_seg120, o_word_489BA)) == 0xAE) {
+			g.Font_WriteMessage(MSG(14, 44));
+			return 1;
+		} else {
+			return 0;
+		}
+	}
+	return 0;
+}
+
+// objh_404
+int32 objh_404(Logic &g, uint16 arg0) {
+	if (arg0 != 6) {
+		return 0;
+	}
+	if ((M16(p_seg120, o_word_489BC)) == 0x13) {
+		g.Font_WriteMessage(MSG(14, 40));
+		return 1;
+	}
+	if ((M16(p_seg120, o_word_489BC)) == 0x12) {
+		sub_530D2(g, 7);
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
 // objh_405
 int32 objh_405(Logic &g, uint16 arg0) {
 	if (arg0 != 6) {
@@ -907,6 +991,83 @@ int32 objh_436(Logic &g, uint16 arg0) {
 			return g.run_command(0x2F, M16(W(seg_A5FFE), o_word_489BA), 0x2AE);
 		} else {
 			return 0;
+		}
+	}
+	return 0;
+}
+
+// objh_437
+int32 objh_437(Logic &g, uint16 arg0) {
+	Frame fr(g, 0xA);
+	uint16 t4 = 0, p22_di = 0, p22_si = 0;
+	int32 r22_20 = 0;
+	if (arg0 != 4) {
+		if (arg0 != 6) {
+			return 0;
+		}
+		if ((M16(W(seg_A5FFC), o_word_489BC)) == 0x13) {
+			g.Font_WriteMessage(MSG(9, 217));
+			return 1;
+		} else {
+			return 0;
+		}
+	} else {
+		if ((M16(W(seg_A5FFC), o_word_489BC)) != 0x2F) {
+			return 0;
+		}
+		if ((M16(W(seg_A5FFE), o_word_489BA)) != 0x117) {
+			g.Font_WriteMessage(MSG(9, 222), FARPTR(g.print_obj(0x52, M16(W(seg_A5FFE), o_word_43BEA), o_text_A21AF, DS)));
+			return 1;
+		}
+		M8(W(seg_A600C), o_byte_A1D27) = (M8(W(seg_A600C), o_byte_A1D27)) + 1;
+		M8(W(seg_A600E), o_byte_A1D26) = (M8(W(seg_A600E), o_byte_A1D26)) - 1;
+		if ((M8(W(seg_A600E), o_byte_A1D26)) == 1) {
+			g.object_move(0x117, 0, 0);
+		}
+		g.Font_WriteMessage(MSG(9, 218));
+		LW(-0xA) = o_word_A45AC;
+		LW(-0x8) = W(seg_A6010);
+		if (((M8(W(seg_A6010), o_word_A45AC)) & 8) != 0) {
+			g.wputchar(0xB);
+			g.voc_play_track(0x671, 0, 0);
+		} else {
+			g.wputchar(0x20);
+		}
+		if ((M8(W(seg_A600C), o_byte_A1D27)) != 4) {
+			p22_si = 0;
+			p22_di = 0;
+			do {
+				r22_20 = g._rand();
+				M16(DS, (OFF(LW(-0x6))) + p22_si) = (int16)r22_20 % (int16)3;
+				M16(DS, p22_si + 0x3D28) = M16(DS, ((((int16)r22_20 % (int16)3) * 2) + (p22_di * 2)) + 0x3D6E);
+				g.Font_WriteMessage(o_text_A21A0, DS, M16(W(seg_A6012), ((((int16)r22_20 % (int16)3) * 4) + (p22_di * 4)) + 0x3F0), M16(W(seg_A6012), ((((int16)r22_20 % (int16)3) * 4) + (p22_di * 4)) + 0x3F2));
+				t4 = (int16)(p22_si + 2) < 6;
+				p22_si = p22_si + 2;
+				p22_di = p22_di + 3;
+			} while (t4);
+			g.Font_WriteMessage(o_text_A21A5, DS);
+			return 1;
+		} else {
+			g.memsetw(0x3D28, DS, 1, 3);
+			g.Font_WriteMessage(MSG(9, 219));
+			g.RoomItem_Draw(0x40);
+			if (((M8(LW(-0x8), LW(-0xA))) & 8) != 0) {
+				g.voc_play_track(0x672, 0, 0);
+			}
+			g.wait_ticks_or_click(0);
+			g.Font_WriteMessage(MSG(9, 220));
+			if (((M8(LW(-0x8), LW(-0xA))) & 8) != 0) {
+				g.wputchar(0xB);
+				g.voc_play_track(0x66A, 0, 0);
+				g.wait_ticks_or_click(0);
+			} else {
+				g.wputchar(0x20);
+			}
+			g.Font_WriteMessage(MSG(9, 221));
+			g.memset(0x3D28, DS, 0, 6);
+			g.object_move(0x2AD, 0, 0);
+			g.object_move(0x2AE, 0, 0);
+			return 1;
 		}
 	}
 	return 0;

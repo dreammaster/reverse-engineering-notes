@@ -232,7 +232,7 @@ def resolve_phis(f):
                             pb = f.blocks[p]
                             if pb.retonly:
                                 continue
-                            if reg.startswith("s"):
+                            if reg[:1] == "s" and reg[1:].isdigit():      # a stack slot (not si)
                                 v = pb.exit.stack[int(reg[1:])]
                             else:
                                 v = pb.exit.shadow.get(reg) if reg in ("si", "di") else pb.exit.regs.get(reg)

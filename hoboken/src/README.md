@@ -68,23 +68,23 @@ The recursion guard (a handler repeating a command more than four times) is tran
 ### The translated logic
 
 `test_logic.py` runs every object handler and exit function in 30 situations each (command, phase, room, random seed), in the original and in
-the engine: 19,155 runs compared, with the same result, text, message buffer, changes to the saved state, and calls to the screen, sound and
+the engine: 21,633 runs compared, with the same result, text, message buffer, changes to the saved state, and calls to the screen, sound and
 input routines with their arguments. It does not choose the situations to cover every branch, so a routine that passes can still differ on a
 path no run took. Conversations, command and rule routines and default verbs are translated but not compared.
 
-The translator gave up on 14 routines (`hoboken/logic/failed.txt`), and the helpers that are handed a routine to call for each object are not
-translated either (`callIndirect`).
+Every routine the logic reaches is translated (`hoboken/logic/failed.txt` is empty). The routines no handler is sure to reach (buying, selling
+and a few others) are also called directly, in situations of their own.
 
 ### Whole turns
 
 `test_play.py` moves the player to a random room and gives a command about things at hand, to both. Only the original's screen, sound and input
-routines are stubbed: handlers, default verbs, movement and the end of the turn all run. In 1,896 turns the text, message buffer, saved state
-and routines reached were the same. Turns that reach an untranslated routine (mostly buying and selling) or that the original does not finish
+routines are stubbed: handlers, default verbs, movement and the end of the turn all run. In 1,972 turns the text, message buffer, saved state
+and routines reached were the same. Turns the original does not finish
 (it waits for the player) are left out, and passing time (`advance_time`) is stubbed on both sides. The commands are random, one turn each from
 the start of the game: this is not a playthrough.
 
 ## Not done
 
-The routines listed above, conversations, events, time, the role-playing layer (combat, equipment), the
+Conversations, events, time, the role-playing layer (combat, equipment), the
 screen layout and input, and sound. One of the run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is
 missing.

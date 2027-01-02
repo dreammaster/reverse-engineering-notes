@@ -782,6 +782,7 @@ int32 sub_83B46(Logic &g, uint16);
 int32 sub_83D6E(Logic &g, uint16);
 int32 sub_8D8C0(Logic &g, uint16, uint16);
 int32 toupper(Logic &g, uint16);
+int32 update_room_light(Logic &g, uint16);
 int32 verb_50(Logic &g);
 int32 verb_51(Logic &g);
 int32 verb_52(Logic &g);

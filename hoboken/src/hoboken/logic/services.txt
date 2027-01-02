@@ -5,6 +5,9 @@ Picture_free	2
 ResourceText_GetStr	1 2
 RoomItem_Draw	1
 Windows_ReserveRegions	2
+__aFNalmul	3
+__aFldiv	3 4
+__aFlmul	4
 _rand	0
 _sprintf	4 18
 _strupr	2
@@ -22,6 +25,7 @@ go_to_room	1
 memAlloc2	2
 memcpy	3
 memset	3
+memsetw	3
 move_direction	2
 msg_show_buffer	1
 msg_sprintf	1 2 3 4 5 6 7 8
@@ -64,10 +68,12 @@ sub_50842	0
 sub_527C6	0
 sub_55CD6	0
 sub_55EE0	2
-sub_563D0	4
+sub_563D0	3 4
 sub_5781C	0
 sub_584CA	1 2
 sub_5B92E	0
+sub_60C56	5
+sub_65136	0
 sub_711AE	0
 sub_712B2	0
 sub_80D40	2

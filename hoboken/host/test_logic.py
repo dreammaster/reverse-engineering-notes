@@ -32,8 +32,27 @@ ROOM, SELECTED, ACTING, SEED = 0xA0610, 0xA0618, 0xA0612, 0xA5AA0
 RUNTIME = (0xA0626,)                                        # sound is on
 PHASES = (1, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 13, 14, 15)
 PLAYER = 356
+# routines no handler or exit function run is sure to reach, called directly: how often, and their arguments
+ROUTINES = {'verb_buy': 600, 'verb_sell': 600, 'sub_5283E': 200, 'sub_5C3A2': 200, 'sub_6E09E': 200, 'cmdAttach': 200,
+            'sub_537EC': 300}
+# what these leave in AX means nothing: their callers drop it
+NO_RESULT = ('sub_5C3A2',)
 # also used by the original's own text decoding, so left in place
 INTERNAL = ('memAlloc2', 'Picture_free', 'call_name_override')
+
+
+def arguments(log, events):
+    """the arguments the two routine lists can be compared by: as many as the engine passed, without the addresses of locals (the stacks are in
+    different places)"""
+    ours, theirs = [], []
+    for (name, words), (other, w) in zip(log, events):
+        words, w = words[:len(w)], list(w)
+        for i in range(len(w) - 1):
+            if w[i + 1] == 0x9E42 and w[i] >= 0xF000:
+                words[i:i + 2] = w[i:i + 2]
+        ours.append((name, words))
+        theirs.append((other, w))
+    return ours, theirs
 
 
 def engine(program, state, commands):
@@ -99,7 +118,7 @@ class Original:
         self.objects, self.regions = layout(game)
         self.printed = game.capture()
         self.log, self.unstubbed = [], []
-        names = symbols()
+        names = self.names = symbols()
         with open(os.path.join(ROOT, 'src', 'hoboken', 'logic', 'services.inc'), encoding='utf-8') as f:
             services = re.findall(r'_host\.service\("(\w+)"', f.read())
         for name in services + list(extra):
@@ -107,6 +126,13 @@ class Original:
                 self.stub(name, names)
         self.start = game.snapshot()
         self.state = state_of(game, self.objects, self.regions)
+
+    def entry(self, name):
+        """where to call a routine: its resident stub if it has one"""
+        for label in ('thunk_' + name, 'j_' + name, name):
+            if label in self.names:
+                return self.names[label]
+        return int(name[4:], 16)
 
     def stub(self, name, names):
         game, m = self.game, self.game.m
@@ -173,18 +199,36 @@ def main():
             poke.update((a, m.word(game.data(a))) for a in RUNTIME)
             cases.append(('exit', number, 15 if n % 2 else rng.choice(PHASES), poke))
 
+    things = [i for i, (kind, _, _) in enumerate(objects, 1) if kind not in (1, 6)]
+    heroes = [i for i, (kind, _, _) in enumerate(objects, 1) if kind == 6]
+    for name, count in ([] if only else sorted(ROUTINES.items())):
+        for n in range(count):
+            room, item = rng.choice(rooms), rng.choice(things)
+            poke = dict(zip(COMMAND, (rng.choice(verbs), item, rng.choice([0, rng.choice(things)]), 7, 0)))
+            poke.update({ROOM: room, SELECTED: PLAYER, ACTING: rng.choice([PLAYER] + heroes), SEED: rng.randrange(0x10000), SEED + 2: 0})
+            poke.update((a, m.word(game.data(a))) for a in RUNTIME)
+            args = (0, 0, 0)
+            if name in ('sub_5283E', 'cmdAttach'):
+                args = (rng.choice(things), 0, 0)
+            elif name == 'sub_537EC':
+                args = (rng.choice(rooms), rng.randrange(1, 55), rng.choice([0, 0, 2, 3]))
+            cases.append(('call', name, args, poke))
+
     commands = []
     for kind, number, phase, poke in cases:
         commands.append('reset')
         commands += ['poke %d %d' % kv for kv in poke.items()]
-        commands.append('%s %d %d' % (kind, number, phase))
+        if kind == 'call':
+            commands.append('call %s %d %d %d' % ((number,) + phase))
+        else:
+            commands.append('%s %d %d' % (kind, number, phase))
     records, run = engine(program, state, commands)
 
     differ, missing, skipped, compared = [], collections.Counter(), [], 0
     if len(records) != len(cases):
         differ.append(('the engine stopped', cases[len(records)], run.returncode))
     for (kind, number, phase, poke), want in zip(cases, records):
-        obj = number if kind == 'handler' else 'exit %d' % number
+        obj = number if kind == 'handler' else 'exit %d' % number if kind == 'exit' else number
         if want['missing']:
             missing.update(want['missing'])
             continue
@@ -198,8 +242,12 @@ def main():
         del original.log[:]
         del original.printed[:]
         try:
-            result = game.call('call_%s' % ('object_handler' if kind == 'handler' else 'exit_function'), number, phase,
-                               limit=300)[0]
+            if kind == 'call':
+                args = phase[:{'sub_537EC': 3, 'sub_5283E': 1, 'cmdAttach': 1}.get(number, 0)]
+                result = game.call(hex(original.entry(number)), *args, limit=300)[0]
+            else:
+                result = game.call('call_%s' % ('object_handler' if kind == 'handler' else 'exit_function'), number, phase,
+                                   limit=300)[0]
         except Exception as e:          # it waits for the player, or crashes
             skipped.append((obj, phase, type(e).__name__))
             if not isinstance(e, RuntimeError):          # a crash leaves the emulator unusable
@@ -215,13 +263,13 @@ def main():
         compared += 1
         after = state_of(game, objects, regions)
         changes = {n: after[n] for n in range(len(after)) if after[n] != state[n]}
-        events = [(name, words[:len(w)]) for (name, words), (_, w) in zip(original.log, want['events'])]
+        events, wanted = arguments(original.log, want['events'])
         buffer_at = m.word(game.data(0xA6142)) * 16 + 0x391A
         buffer = m.read(buffer_at, 2000).split(b'\0')[0]
         what = []
-        if result != want['result']:
+        if result != want['result'] and number not in NO_RESULT:
             what.append(('result', result, want['result']))
-        if len(original.log) != len(want['events']) or events != want['events']:
+        if len(original.log) != len(want['events']) or events != wanted:
             what.append(('calls', [(n, w[:4]) for n, w in original.log][:6], want['events'][:6]))
         if b''.join(original.printed) != want['text']:
             what.append(('text', b''.join(original.printed)[:160], want['text'][:160]))
@@ -234,7 +282,7 @@ def main():
             differ.append((obj, phase, poke[COMMAND[0]], what))
 
     objects_differing = {d[0] for d in differ}
-    print('%-4s %d handler and exit function runs compared, %d differ (%d routines)' %
+    print('%-4s %d runs compared, %d differ (%d routines)' %
           ('ok' if compared and not differ else 'FAIL', compared, len(differ), len(objects_differing)))
     for d in differ[:int(os.environ.get('SHOW', 6))]:
         print('    ', d)

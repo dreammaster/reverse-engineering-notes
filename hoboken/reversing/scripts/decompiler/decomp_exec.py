@@ -63,6 +63,13 @@ class Evaluator:
         stmts.append(("set", t, e))
         return t
 
+    def carry_wanted(self, x):
+        """whether an `adc` takes the carry of instruction x"""
+        for y in self.insns[x.idx + 1:x.idx + 8]:
+            if y.mn not in ("mov", "push", "les", "lds", "lea", "pop", "xchg"):
+                return y.mn == "adc"
+        return False
+
     def materialize(self, st, stmts, pred):
         """replace register / stack expressions for which pred(expr) is true by temporaries"""
         for r, e in list(st.regs.items()):
@@ -153,7 +160,11 @@ class Evaluator:
             if cur is not None and cur[0] == "k" and e[0] == "k":
                 st.regs[base] = K((cur[1] & 0xFF) | ((e[1] & 0xFF) << 8))
                 return
-            raise Unsupported("write to %s" % r)
+            # any other high byte: keep the low half and put the new value above it
+            low = cur if cur is not None else ("in", base, blk)
+            if low[0] == "lo8set":
+                low = ("zx8", low[2])
+            st.regs[base] = simp(("or", ("and", low, K(0x00FF)), ("shl", ("and", e, K(0x00FF)), K(8))))
 
     # ---- operand access
     def mem_expr(self, st, op, blk, size):
@@ -393,7 +404,13 @@ class Evaluator:
                     st.regs[base] = r16
                     st.flags = ("res", ("lo8", r16))
                     return
-            if mn in ("add", "and", "or"):
+            if mn == "add" and self.carry_wanted(x):
+                # the low half of a 32 bit sum: the carry is "the result is below an operand", from values kept aside, as the
+                # destination is about to change
+                first = self.tmp(stmts, a)
+                r = self.tmp(stmts, simp(("add", first, bb)))
+                st.flags = ("cmp", r, first)
+            elif mn in ("add", "and", "or"):
                 r = simp((mn, a, bb))
                 st.flags = ("res", r)
             elif mn in ("xor", "sub"):
@@ -467,16 +484,28 @@ class Evaluator:
             # rep stosw with ax = 0: a block cleared (memset)
             unit = 2 if mn == "stosw" else 1
             value = self.reg_get16(st, "ax", blk) if unit == 2 else self.reg_get8(st, "al", blk)
-            if value != K(0):
+            if value != K(0) and unit == 1:
                 raise Unsupported("rep %s of something other than zero" % mn)
             count = self.reg_get16(st, "cx", blk)
             es = st.regs.get("es", ("in", "es", blk))
-            dst = self.ptr(es, self.reg_get16(st, "di", blk))
+            di = self.reg_get16(st, "di", blk)
+            dst = self.ptr(es, di)
             self.ncall += 1
             nbytes = simp(("mul", count, K(unit))) if unit != 1 else count
-            stmts.append(("call", (blk, 1000 + self.ncall), "memset", [dst, K(0), nbytes]))
+            if value != K(0):
+                stmts.append(("call", (blk, 1000 + self.ncall), "memsetw", [dst, value, count]))
+            else:
+                stmts.append(("call", (blk, 1000 + self.ncall), "memset", [dst, K(0), nbytes]))
             st.regs["cx"] = K(0)
-            st.shadow.pop("di", None)
+            st.shadow["di"] = simp(("add", di, nbytes))
+        elif mn in ("stosw", "stosb"):
+            # one unit stored at es:di
+            es = st.regs.get("es", ("in", "es", blk))
+            di = self.reg_get16(st, "di", blk)
+            value = self.reg_get16(st, "ax", blk) if mn == "stosw" else self.reg_get8(st, "al", blk)
+            self.ncall += 1
+            stmts.append(("call", (blk, 1000 + self.ncall), "memset" if mn == "stosb" else "memsetw", [self.ptr(es, di), value, K(1)]))
+            st.shadow["di"] = simp(("add", di, K(2 if mn == "stosw" else 1)))
         elif mn == "scasb":
             self.scasb(st, x, blk)
         elif mn in ("shl", "sal", "shr", "sar"):
@@ -529,7 +558,7 @@ class Evaluator:
                     st.regs["ax"] = simp(("mul", self.reg_get8(st, "al", blk), den))
                 else:
                     a = self.reg_get16(st, "ax", blk)
-                    st.regs["dx"] = ("mulhi", a, den)
+                    st.regs["dx"] = ("mulhi" if mn == "mul" else "imulhi", a, den)
                     st.regs["ax"] = simp(("mul", a, den))
                 st.flags = None
             else:
@@ -613,6 +642,8 @@ class Evaluator:
         elif nx is not None and nx2 is not None and nx.mn == "mov" and L.is_num(nx.ops[1]) and nx2.mn == "add" and nx2.ops[0].strip() == "sp" and nx2.ops[1].strip() == nx.ops[0].strip():
             nwords = L.num(nx.ops[1]) // 2        # `mov ax, 6 / add sp, ax`
             self.skip.add(nx2.idx)
+        if tgt in ("__aFlmul", "__aFldiv"):
+            nwords = 4                 # the compiler's 32 bit arithmetic: two longs, which the routine takes off the stack itself
         if nwords is None:
             # no cleanup after the call: either `mov sp, bp` follows (every pending word is an argument) or the callee's usual argument count applies
             if nx is not None and nx.mn == "mov" and nx.ops[0].strip() == "sp":

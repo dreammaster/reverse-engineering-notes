@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 from game import ROOT
 from test_host import table
 from test_engine import state_of
-from test_logic import Original, engine, PLAYER, SEED, RUNTIME
+from test_logic import Original, arguments, engine, PLAYER, SEED, RUNTIME
 
 COMMAND_GIVEN = (0x48970, 0x489C0, 0x489BE)          # verb, direct and indirect object, as execute_command finds them
 ROOM, WALK = 0xA0610, 0x4E
@@ -109,13 +109,13 @@ def main():
             log = log[len(PRELUDE):]
         ends = [i for i, (name, _) in enumerate(log) if name == 'advance_time']
         log = log[:ends[-1] + 1] if ends else log
-        events = [(name, words[:len(w)]) for (name, words), (_, w) in zip(log, want['events'])]
+        events, wanted = arguments(log, want['events'])
         buffer = m.read(m.word(game.data(0xA6142)) * 16 + 0x391A, 2000).split(b'\0')[0]
         what = []
-        if len(log) != len(want['events']) or events != want['events']:
+        if len(log) != len(want['events']) or events != wanted:
             ours, theirs = [n for n, _ in want['events']], [n for n, _ in log]
             what.append(('calls', theirs, ours) if theirs != ours else
-                        ('arguments', [x for x in zip(events, want['events']) if x[0] != x[1]][:3]))
+                        ('arguments', [x for x in zip(events, wanted) if x[0] != x[1]][:3]))
         if b''.join(original.printed) != want['text']:
             what.append(('text', b''.join(original.printed)[:200], want['text'][:200]))
         if buffer != want['buffer']:

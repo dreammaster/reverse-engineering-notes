@@ -6,6 +6,8 @@
 
 namespace Hoboken {
 
+// update_room_light, within its segment
+static const uint16 kRoomLightCallback = 0xD2C;
 static const uint32 kRandomSeed = 0xA5AA0;
 static const uint32 kMessageBufferSegment = 0xA6142;         // the buffer msg_sprintf appends to is at 0x391A of it
 static const uint16 kMessageBuffer = 0x391A;
@@ -146,6 +148,16 @@ int32 Logic::x_ResourceText_GetStr(const Words &args) {
 	return keep(_text.get(ref), ((uint32)kTextSegment << 16) | (uint32)(_textBuffer * kTextBufferSize));
 }
 
+// ---- the compiler's 32 bit arithmetic ----
+int32 Logic::x___aFlmul(const Words &args) {
+	return (int32)(args.far(0) * args.far(2));
+}
+
+int32 Logic::x___aFldiv(const Words &args) {
+	int32 a = (int32)args.far(0), b = (int32)args.far(2);
+	return !b || (b == -1 && a == (int32)0x80000000) ? 0 : a / b;
+}
+
 // ---- C library ----
 int32 Logic::x_strcpy(const Words &args) {
 	keep(text(args.far(2)), args.far(0));
@@ -168,6 +180,14 @@ int32 Logic::x_memset(const Words &args) {
 	uint32 to = linear(args[1], args[0]);
 	for (uint32 i = 0; i < args[3]; i++)
 		_state.at(to + i) = (byte)args[2];
+	return (int32)args.far(0);
+}
+
+// `rep stosw`: a run of words
+int32 Logic::x_memsetw(const Words &args) {
+	uint32 to = linear(args[1], args[0]);
+	for (uint32 i = 0; i < args[3]; i++)
+		w(to + 2 * i) = args[2];
 	return (int32)args.far(0);
 }
 
@@ -301,6 +321,14 @@ int32 Logic::x_call_object_handler(const Words &args) {
 int32 Logic::x_call_exit_function(const Words &args) {
 	unsigned n = args[0];
 	return n < kExitFunctionsCount && kExitFunctions[n] ? kExitFunctions[n](*this, args[1]) : 0;
+}
+
+int32 objectCallback(Logic &g, uint16 offset, uint16 object, uint16 depth, uint16 relation) {
+	(void)depth;
+	(void)relation;
+	if (offset == kRoomLightCallback)
+		return update_room_light(g, object);
+	return g.untranslated("callIndirect");
 }
 
 } // namespace Hoboken

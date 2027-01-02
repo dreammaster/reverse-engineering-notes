@@ -9,6 +9,21 @@ int32 cmdAnswer(Logic &g) {
 	return g.Windows_ReserveRegions(0, 7);
 }
 
+// cmdAttach?
+int32 cmdAttach(Logic &g, uint16 arg0) {
+	uint16 si = 0, t1 = 0, t2 = 0, t3 = 0;
+	int32 r0_2 = 0;
+	si = arg0;
+	sub_5F40A(g, si);
+	r0_2 = enemy_get_24(g, si);
+	t1 = M16(W(seg_A62DE), o_word_A161E);
+	t2 = t1 + (lo(r0_2));
+	t3 = W(seg_A62DE);
+	M16(W(seg_A62DE), o_word_A161E) = t2;
+	M16(t3, o_word_A1620) = ((M16(t3, o_word_A1620)) + (hi(r0_2))) + (t2 < t1 ? 1 : 0);
+	return lo(r0_2);
+}
+
 // cmdLookAt?
 int32 cmdLookAt(Logic &g) {
 	uint16 v4 = 0, v4_2 = 0;
