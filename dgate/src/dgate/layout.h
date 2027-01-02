@@ -45,6 +45,13 @@ struct Layout {
 	int portraitX, portraitY;            // of the person in a conversation; the windows next to it and below keep the same distances from it and the edges
 	int portraitGapX, portraitGapY, answerGapY;
 	int buttonHeight, buttonStep;        // of all boxes with buttons
+	int buttonTextDrop;                  // of a button's label below the middle
+	struct ChoiceBox {
+		int minWidth, labelPad, boxPad;  // of the buttons, around a label, around the buttons
+		int centerHeight;                // the box is in the middle of this many rows
+		int height, titleHeight;         // without the buttons; with a title
+		int top, titleTop;               // of the first button
+	} choice;
 	int listFont, helpFont;
 	struct SaveWindow {
 		Box window, input, list;

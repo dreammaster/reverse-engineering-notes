@@ -49,7 +49,7 @@ void MainScreen::drawButton(const Box &box, const std::string &label) {
 	const std::string text = left ? label.substr(1) : label;
 	_screen.bevel(box, Screen::kButton);
 	const int x = left ? box.x1 + _menuFont.advance('M') : box.x1 + (box.width() - Screen::textWidth(_menuFont, text, false)) / 2;
-	_screen.drawText(_menuFont, x, box.y1 + (box.height() - _menuFont.lineHeight()) / 2, text, 0);
+	_screen.drawText(_menuFont, x, box.y1 + (box.height() - _menuFont.lineHeight()) / 2 + _layout.buttonTextDrop, text, 0);
 	_screen.touch();
 }
 
@@ -58,6 +58,11 @@ void MainScreen::pressButton(const Box &box) {
 	const Picture before = _screen.grab(box);
 	_screen.draw(before, 1, 1, box);
 	_screen.frame(box, kDownColor);
+	if (_layout.width == 320) {
+		// the light edge, which has moved inwards, is gone
+		_screen.fill({box.x1 + 1, box.y1 + 1, box.x2 - 1, box.y1 + 1}, Screen::kPlain);
+		_screen.fill({box.x1 + 1, box.y1 + 1, box.x1 + 1, box.y2 - 1}, Screen::kPlain);
+	}
 	_screen.touch();
 	const uint32 end = _host.time() + 50;
 	while ((_buttons || (int32)(_host.time() - end) < 0) && !leaving())
@@ -71,22 +76,23 @@ void MainScreen::pressButton(const Box &box) {
 
 int MainScreen::choose(const std::string &title, const std::vector<std::string> &labels) {
 	std::vector<std::string> buttons(labels);
-	int width = 120;
+	const Layout::ChoiceBox &c = _layout.choice;
+	int width = c.minWidth;
 	for (size_t i = 0; i < buttons.size(); i++) {
 		if (!buttons[i].empty() && buttons[i][0] >= 'a' && buttons[i][0] <= 'z')
 			buttons[i][0] -= 32;
-		width = std::max(width, Screen::textWidth(_menuFont, buttons[i], false) + 16);
+		width = std::max(width, Screen::textWidth(_menuFont, buttons[i], false) + c.labelPad);
 	}
 	const int titleWidth = title.empty() ? 0 : Screen::textWidth(_menuFont, title, true), count = (int)buttons.size(), step = _layout.buttonStep;
-	const int boxWidth = std::max(width, titleWidth) + 20, boxHeight = (titleWidth ? 43 : 9) + step * count;
-	const int x = (Screen::kWidth - boxWidth) / 2, y = (468 - boxHeight) / 2;
+	const int boxWidth = std::max(width, titleWidth) + c.boxPad, boxHeight = (titleWidth ? c.titleHeight : c.height) + step * count;
+	const int x = (_layout.width - boxWidth) / 2, y = (c.centerHeight - boxHeight) / 2;
 	const Box box = {x, y, x + boxWidth, y + boxHeight};
 	const Picture under = openBox(box);
 	if (titleWidth)
 		_screen.drawText(_menuFont, x + (boxWidth - titleWidth) / 2, y + 4, title, Screen::kLight, 0);
 	std::vector<Box> places;
 	for (int i = 0; i < count; i++) {
-		const int left = x + (boxWidth - width) / 2, top = y + (titleWidth ? 36 : 8) + step * i;
+		const int left = x + (boxWidth - width) / 2, top = y + (titleWidth ? c.titleTop : c.top) + step * i;
 		const Box place = {left, top, left + width - 1, top + _layout.buttonHeight - 1};
 		places.push_back(place);
 		drawButton(place, buttons[(size_t)i]);
@@ -175,7 +181,7 @@ static int volumeSteps(int volume) {
 void MainScreen::drawVolume() {
 	const Layout::OptionsWindow &o = _layout.options;
 	const int steps = volumeSteps(_sound.volume), middle = o.volume.x1 + 1 + steps * o.volumeStep;
-	const Box on = {o.volume.x1 + 1, o.volume.y1 + 2, middle, o.volume.y2 - 2}, off = {middle, on.y1, o.volume.x2 - 1, on.y2};
+	const Box on = {o.volume.x1 + 1, o.volume.y1 + 2, middle, o.volume.y2 - 2}, off = {middle + (_layout.width == 320 ? 1 : 0), on.y1, o.volume.x2 - 1, on.y2};
 	_screen.fill(on, _sound.music && steps > 1 ? 0x42 : 0x2D);
 	_screen.fill(off, 0);
 	_screen.touch();
