@@ -1,0 +1,7 @@
+game/
+game_out*
+/*.asm
+/*.exe
+/*.exe.*
+reversing/backups/
+__pycache__/
