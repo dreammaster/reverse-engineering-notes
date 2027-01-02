@@ -78,7 +78,7 @@ class Evaluator:
                 if blk is None:
                     raise Unsupported("%s read before it is set (string function)" % r)
                 return ("in", r, blk)         # (the value of a join: a phi variable, assigned at the end of every predecessor)
-            return st.shadow.get(r, ("loc", r, 0, 2))
+            return st.shadow.get(r, ("loc", r, 0, 2)) if self.strfn else ("loc", r, 0, 2)
         if r in ("bp", "sp"):
             raise Unsupported("use of " + r)
         if r == "ds":

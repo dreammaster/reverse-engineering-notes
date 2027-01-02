@@ -2399,7 +2399,7 @@ int objh_277(Game &g, Word arg0) {
 int objh_278(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, v4, v6;
+	intptr_t si, v2, v4, v6;
 	if (arg0 != 6) {
 		return 0;
 	}
@@ -2459,9 +2459,10 @@ int objh_278(Game &g, Word arg0) {
 		}
 		break;
 	} while (v6 < 0x3448);
+	si = v2 * 2;
 	g.Font_WriteMessage(MSG(38, 77), g.print_obj(2, rt.dobj), g.print_obj(2, mem16(DS, (v2 * 2) + 0x3442)));
 	g.object_set_attr(rt.dobj, 0xA);
-	g.object_clear_attr(mem16(DS, (v2 * 2) + 0x3442), 0xA);
+	g.object_clear_attr(mem16(DS, si + 0x3442), 0xA);
 	g.setup_pic_regions(0x6F330, 0xB);
 	if (rt.dobj != 0x130) {
 		return 1;

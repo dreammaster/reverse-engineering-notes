@@ -242,6 +242,19 @@ def resolve_phis(f):
                                 if v is None:
                                     v = ("in", reg, p)
                             pb.stmts.append(("set", ("phi", reg, J), v))
+    # a condition is worked out from the values the block was entered with, but the assignments above come before it: where it reads
+    # a variable they change (a loop stepping a register), keep its value first
+    for b in f.blocks.values():
+        if not b.term or b.term[0] != "if":
+            continue
+        assigned = {s[1][1:]: n for n, s in reversed(list(enumerate(b.stmts))) if s[0] == "set" and s[1][0] == "phi"}
+        read = [x[1:] for x in walk(b.term[1]) if x[0] in ("in", "phi")]
+        changed = [assigned[v] for v in read if v in assigned]
+        if changed:
+            f.ntemp += 1
+            t = ("tmp", f.ntemp)
+            b.stmts.insert(min(assigned.values()), ("set", t, b.term[1]))
+            b.term = ("if", t) + tuple(b.term[2:])
 
 
 def count_uses(f):

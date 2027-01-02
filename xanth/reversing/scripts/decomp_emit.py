@@ -587,6 +587,24 @@ class Emitter:
         if exits:
             ip = self.ipdom.get(h)
             E = ip if ip in exits else exits[0]
+        # `break` goes where the loop's own test leads: any other way out is written in place inside the loop. (With `break` standing
+        # for another way out, a search that finds and one that runs off the end would go on at the same place.)
+        tests = [h] if not f.blocks[h].stmts else []
+        if len(info["latches"]) == 1:
+            tests.append(info["latches"][0])
+        for t in tests:
+            term = f.blocks[t].term
+            if term[0] != "if":
+                continue
+            ways = (term[2], term[3])
+            if t == h and (ways[0] in members) != (ways[1] in members):
+                E = ways[1] if ways[0] in members else ways[0]
+                break
+            if t != h and h in ways:
+                other = ways[1] if ways[0] == h else ways[0]
+                if other in exits:
+                    E = other
+                    break
         self.active.append(h)
         self.loop_exit[h] = E
         inner = set(stop) | {h} | ({E} if E is not None else set())
@@ -809,7 +827,7 @@ def render_function(ctx, name, names=None, void=None):
                 p2 = pack_args([b.term[1], b.term[2]])
                 if len(p2) == 1 and p2[0][0] in ("str", "kstr", "far", "textvar", "null", "memptr"):
                     far0 = True
-    defined0 = any(r is not None and r[0] not in ("res", "in", "undef") for r in rets0)
+    defined0 = any(r is not None and r[0] not in ("in", "undef") for r in rets0)
     void0 = void if void is not None else (not defined0 and not far0 and not re.match(r"^(objh_|exit_fn_|event_fn_|conv_cb_|conv_text_|cmd[A-Z])", name) and ctx.ret_used.get(name, 0) == 0)
     for b in f.blocks.values():
         b.void_ret = void0
@@ -879,7 +897,7 @@ def render_function(ctx, name, names=None, void=None):
                     em.far_return = True
                     names.farfns.add(re.sub(r"[^A-Za-z0-9_]", "_", re.sub(r"^j_", "", name.rstrip("?"))))
                     break
-    defined = any(r is not None and r[0] not in ("res", "in", "undef") for r in rets)
+    defined = any(r is not None and r[0] not in ("in", "undef") for r in rets)
     em.rets_void = void if void is not None else (not defined and not em.far_return and not re.match(r"^(objh_|exit_fn_|event_fn_|conv_cb_|conv_text_|cmd[A-Z])", name) and ctx.ret_used.get(name, 0) == 0)
     body = em.emit(f.entry, set())
     return f, em, rn, body, temps

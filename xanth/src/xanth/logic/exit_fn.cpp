@@ -243,7 +243,7 @@ int exit_fn_11(Game &g, Word arg0) {
 int exit_fn_12(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, v4, v6;
+	intptr_t si, v2, v4, v6, t4;
 	if (sub_5F1A7(g, 0) && rt.byte_8BE1C == 1 && v.flag_852D1_agony_moss != 0) {
 		if (arg0 != 0xF) {
 			return 0xF4;
@@ -282,54 +282,64 @@ int exit_fn_12(Game &g, Word arg0) {
 						continue;
 					}
 				}
-				return (((mem8(DS, (v2 * 6) + 0x2D5B)) & (mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90))) != 0 ? 0xCD : 0);
-			} else {
-				v6 = 0x2D5A;
-				while ((mem8(DS, v6)) != rt.byte_8BE1C || ((mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90)) & (mem8(DS, v6 + 1))) != 0) {
+				si = v2;
+				t4 = si;
+				si = si * 2;
+				si = si + t4;
+				si = si * 2;
+				return (((mem8(DS, si + 0x2D5B)) & (mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90))) != 0 ? 0xCD : 0);
+			}
+			v6 = 0x2D5A;
+			do {
+				if ((mem8(DS, v6)) != rt.byte_8BE1C) {
+					goto L26;
+				}
+				si = v6;
+				if (((mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90)) & (mem8(DS, si + 1))) != 0) {
+	L26:;
 					v6 += 6;
-					if (v6 < 0x2D72) {
-						continue;
-					}
-					if (rt.byte_8BE1C != 1) {
-						if (rt.byte_8BE1C != 3) {
-							if (rt.byte_8BE1C != 5) {
-								if (rt.byte_8BE1C == 7) {
-									v.flag_852AC_exit_fn_12--;
-								}
-							} else {
-								v.flag_852AA_exit_fn_12--;
-							}
-						} else {
-							v.flag_852AC_exit_fn_12++;
+					continue;
+				} else {
+					g.Font_WriteMessage(MSG(29, 27));
+					return 0;
+				}
+			} while (v6 < 0x2D72);
+			if (rt.byte_8BE1C != 1) {
+				if (rt.byte_8BE1C != 3) {
+					if (rt.byte_8BE1C != 5) {
+						if (rt.byte_8BE1C == 7) {
+							v.flag_852AC_exit_fn_12--;
 						}
 					} else {
-						v.flag_852AA_exit_fn_12++;
+						v.flag_852AA_exit_fn_12--;
 					}
-					mem16(DS, (v.flag_852AA_exit_fn_12 * 2) + 0x2C7E) = (mem16(DS, (v.flag_852AA_exit_fn_12 * 2) + 0x2C7E)) | (1 << (v.flag_852AC_exit_fn_12 & 0xFF));
-					g.call_object_handler(v.current_room, 0xF);
-					g.object_move(1, v.current_room, 0);
-					v.previous_room = v.current_room;
-					g.call_object_handler(v.current_room, 0xD);
-					g.call_object_handler(v.current_room, 0xA);
-					g.call_object_handler(v.current_room, 0xE);
-					if (!(g.object_is_at(0xF2, 1, 0))) {
-						g.object_set_prop_a(0xF2, 0x16E);
-						return 0xCD;
-					}
-					if (!(g.object_has_attr(0xF2, 0xA))) {
-						g.object_set_prop_a(0xF2, 0x16E);
-						return 0xCD;
-					}
-					if (v.companion_obj != 5) {
-						g.object_set_prop_a(0xF2, (sub_1EF11(g, v.flag_852AA_exit_fn_12, v.flag_852AC_exit_fn_12)) + 0x16E);
-						return 0xCD;
-					} else {
-						g.object_set_prop_a(0xF2, 0x16E);
-						return 0xCD;
-					}
+				} else {
+					v.flag_852AC_exit_fn_12++;
 				}
-				g.Font_WriteMessage(MSG(29, 27));
-				return 0;
+			} else {
+				v.flag_852AA_exit_fn_12++;
+			}
+			mem16(DS, (v.flag_852AA_exit_fn_12 * 2) + 0x2C7E) = (mem16(DS, (v.flag_852AA_exit_fn_12 * 2) + 0x2C7E)) | (1 << (v.flag_852AC_exit_fn_12 & 0xFF));
+			g.call_object_handler(v.current_room, 0xF);
+			g.object_move(1, v.current_room, 0);
+			v.previous_room = v.current_room;
+			g.call_object_handler(v.current_room, 0xD);
+			g.call_object_handler(v.current_room, 0xA);
+			g.call_object_handler(v.current_room, 0xE);
+			if (!(g.object_is_at(0xF2, 1, 0))) {
+				g.object_set_prop_a(0xF2, 0x16E);
+				return 0xCD;
+			}
+			if (!(g.object_has_attr(0xF2, 0xA))) {
+				g.object_set_prop_a(0xF2, 0x16E);
+				return 0xCD;
+			}
+			if (v.companion_obj != 5) {
+				g.object_set_prop_a(0xF2, (sub_1EF11(g, v.flag_852AA_exit_fn_12, v.flag_852AC_exit_fn_12)) + 0x16E);
+				return 0xCD;
+			} else {
+				g.object_set_prop_a(0xF2, 0x16E);
+				return 0xCD;
 			}
 		}
 	}

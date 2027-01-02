@@ -1266,8 +1266,7 @@ int sub_76DBE(Game &g, Word arg0) {
 int sub_772AF(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x190, 0xE);
-	return 0;
+	return g.object_has_attr(0x190, 0xE);
 }
 
 // sub_772C0
@@ -1281,8 +1280,7 @@ int sub_772C0(Game &g) {
 int sub_77A60(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x195, 0xA);
-	return 0;
+	return g.object_has_attr(0x195, 0xA);
 }
 
 // sub_77A71
@@ -1371,25 +1369,20 @@ int describe_room(Game &g, Word arg0, Word arg1) {
 	Runtime &rt = g.rt;
 	g.object_get_location(1);
 	if (rt.byte_85744 == 0) {
-		g.call_object_handler(arg0, arg1);
-		return 0;
+		return g.call_object_handler(arg0, arg1);
 	}
 	if ((sub_1DB4E(g, arg0)) == rt.picNum) {
-		g.call_object_handler(arg0, arg1);
-		return 0;
+		return g.call_object_handler(arg0, arg1);
 	}
 	if (rt.word_85016 == 0) {
 		g.RoomItem_Draw(0x20);
-		g.call_object_handler(arg0, arg1);
-		return 0;
+		return g.call_object_handler(arg0, arg1);
 	}
 	if (rt.word_85016 == 1) {
 		g.RoomItem_Draw(0x20);
-		g.call_object_handler(arg0, arg1);
-		return 0;
+		return g.call_object_handler(arg0, arg1);
 	} else {
-		g.call_object_handler(arg0, arg1);
-		return 0;
+		return g.call_object_handler(arg0, arg1);
 	}
 	return 0;
 }
@@ -1470,7 +1463,7 @@ int move_to_current_room(Game &g, Word arg0) {
 int sub_1B5CB(Game &g, Word arg0, Word arg1) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v4, v4_hi;
+	intptr_t si, v4, v4_hi;
 	if ((int16)arg0 <= 0) {
 		return 0;
 	}
@@ -1485,7 +1478,9 @@ int sub_1B5CB(Game &g, Word arg0, Word arg1) {
 	if ((objectType(arg0)) != 5) {
 		return 0;
 	} else {
-		return mem16(v4_hi, ((arg1 * 2) + v4) + 0x14);
+		si = arg1;
+		si = si * 2;
+		return mem16(v4_hi, (si + v4) + 0x14);
 	}
 	return 0;
 }
@@ -1704,16 +1699,14 @@ int sub_1EB3A(Game &g, Word arg0) {
 int sub_1F006(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.Font_WriteMessage(MSG(7, 5), g.print_obj(0x21, arg0));
-	return 0;
+	return g.Font_WriteMessage(MSG(7, 5), g.print_obj(0x21, arg0));
 }
 
 // sub_73F97
 int sub_73F97(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.Font_WriteMessage(MSG(62, 10), g.print_obj(2, arg0));
-	return 0;
+	return g.Font_WriteMessage(MSG(62, 10), g.print_obj(2, arg0));
 }
 
 // verbdef_Put_out?
@@ -1723,11 +1716,9 @@ int verbdef_Put_out(Game &g, Word arg0) {
 	char *r0_1;
 	r0_1 = g.print_obj(3, arg0);
 	if (g.object_has_attr(arg0, 3)) {
-		g.Font_WriteMessage(MSG(73, 4), ES(393), r0_1);
-		return 0;
+		return g.Font_WriteMessage(MSG(73, 4), ES(393), r0_1);
 	} else {
-		g.Font_WriteMessage(MSG(73, 4), ES(394), r0_1);
-		return 0;
+		return g.Font_WriteMessage(MSG(73, 4), ES(394), r0_1);
 	}
 	return 0;
 }
@@ -1821,15 +1812,16 @@ int sub_1EF11(Game &g, Word arg0, Word arg1) {
 int sub_5D340(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	if (!(g.object_parent_is(0x93, 1))) {
-		return 0;
+	intptr_t r0_1;
+	r0_1 = g.object_parent_is(0x93, 1);
+	if (!r0_1) {
+		return r0_1;
 	}
 	if (v.byte_852F8 == 0) {
 		v.byte_852F8 = 1;
-		g.add_score(5, 0, 0);
-		return 0;
+		return g.add_score(5, 0, 0);
 	} else {
-		return 0;
+		return r0_1;
 	}
 	return 0;
 }
@@ -1842,10 +1834,9 @@ int sub_659D9(Game &g) {
 	r0_1 = g.object_parent_is(0x124, 1);
 	if (!r0_1) {
 		g.object_move(0x124, 1, r0_1);
-		g.object_set_attr(0x124, 0xA);
-		return 0;
+		return g.object_set_attr(0x124, 0xA);
 	} else {
-		return 0;
+		return r0_1;
 	}
 	return 0;
 }
@@ -1854,23 +1845,23 @@ int sub_659D9(Game &g) {
 int sub_7027F(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, v4;
+	intptr_t v2, v4, r1_2;
 	v2 = 0;
 	v4 = 0x3498;
 	do {
 		g.object_set_prop_a(mem16(DS, v4), mem16(rt.seg_8AAE6, ((v.word_85290 * 0x50) + (v2 * 0x10)) + 0x5C2));
-		g.object_move(mem16(DS, v4), 0x143, 1);
+		r1_2 = g.object_move(mem16(DS, v4), 0x143, 1);
 		v2++;
 		v4 += 2;
 	} while (v4 < 0x34A2);
-	return 0;
+	return r1_2;
 }
 
 // sub_1C2EA
 int sub_1C2EA(Game &g, Word arg0, Word arg1, Word arg2) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, v4, v6, r5_6, r5_7, p4_ax;
+	intptr_t si, v2, v4, v6, p4_ax;
 	v6 = g.object_get_location(arg1);
 	if (v6 != 0) {
 		while (v6 != arg0) {
@@ -1889,9 +1880,8 @@ int sub_1C2EA(Game &g, Word arg0, Word arg1, Word arg2) {
 					p4_ax = v4;
 				} while (v4 != 0);
 			}
-			r5_6 = object_get_prop_dword(g, arg0);
-			r5_7 = sub_1B5CB(g, arg1, arg2);
-			if ((int16)(r5_6 + v2) > r5_7) {
+			si = (object_get_prop_dword(g, arg0)) + v2;
+			if ((int16)si > (sub_1B5CB(g, arg1, arg2))) {
 				return 1;
 			} else {
 				return 0;
@@ -2479,11 +2469,9 @@ int init_random(Game &g) {
 	v6 = v4;
 	if (v4 == 1) {
 		v6++;
-		g._srand(v6);
-		return 0;
+		return g._srand(v6);
 	} else {
-		g._srand(v6);
-		return 0;
+		return g._srand(v6);
 	}
 	return 0;
 }
@@ -2508,16 +2496,14 @@ int sub_3F97D(Game &g) {
 	g.sub_3F6D0();
 	do {
 	} while (g.sub_3F731());
-	g.sub_3F96D();
-	return 0;
+	return g.sub_3F96D();
 }
 
 // sub_40B67
 int sub_40B67(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	sub_40A4B(g, arg0, 1);
-	return 0;
+	return sub_40A4B(g, arg0, 1);
 }
 
 // sub_40B7A
@@ -2547,7 +2533,7 @@ int sub_40B7A(Game &g, Word arg0, Word arg1) {
 int sub_44233(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v4, v8, vA, v4_hi, r0_2, t1, p3_ax;
+	intptr_t si, v4, v8, vA, v4_hi, r0_2, t1, p3_ax;
 	char *r3_3, *r3_4;
 	g._time((intptr_t)&v8);
 	r0_2 = g._localtime((intptr_t)&v8);
@@ -2557,12 +2543,13 @@ int sub_44233(Game &g) {
 	t1 = (mem16(hi(r0_2), v4 + 0xA)) + 0x76C;
 	r3_3 = sub_1DA04(g, mem16(hi(r0_2), v4 + 8));
 	r3_4 = get_number_suffix(g, mem16(v4_hi, v4 + 6));
+	si = mem16(v4_hi, v4 + 0xC);
+	si = si * 2;
+	si = si * 2;
 	if ((int16)(mem16(v4_hi, v4 + 4)) > 0xC) {
-		g.Font_WriteMessage(ES(440), vA, mem16(v4_hi, v4 + 2), 0x70, g.exeText(rt.word_8AA44, (mem16(v4_hi, v4 + 0xC)) * 4), mem16(v4_hi, v4 + 6), r3_4, r3_3, t1);
-		return 0;
+		return g.Font_WriteMessage(ES(440), vA, mem16(v4_hi, v4 + 2), 0x70, g.exeText(rt.word_8AA44, si), mem16(v4_hi, v4 + 6), r3_4, r3_3, t1);
 	} else {
-		g.Font_WriteMessage(ES(440), vA, mem16(v4_hi, v4 + 2), 0x61, g.exeText(rt.word_8AA44, (mem16(v4_hi, v4 + 0xC)) * 4), mem16(v4_hi, v4 + 6), r3_4, r3_3, t1);
-		return 0;
+		return g.Font_WriteMessage(ES(440), vA, mem16(v4_hi, v4 + 2), 0x61, g.exeText(rt.word_8AA44, si), mem16(v4_hi, v4 + 6), r3_4, r3_3, t1);
 	}
 	return 0;
 }
@@ -2713,8 +2700,7 @@ int sub_5745A(Game &g) {
 int sub_7A860(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x1BE, 0xE);
-	return 0;
+	return g.object_has_attr(0x1BE, 0xE);
 }
 
 // sub_7D0DF
@@ -3026,8 +3012,7 @@ TextRef sub_60460(Game &g) {
 int sub_1EF00(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.Font_WriteMessage(MSG(7, 4));
-	return 0;
+	return g.Font_WriteMessage(MSG(7, 4));
 }
 
 // sub_58210

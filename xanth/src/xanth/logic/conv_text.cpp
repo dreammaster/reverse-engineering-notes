@@ -336,7 +336,7 @@ TextRef conv_text_28(Game &g) {
 TextRef conv_text_29(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, r4_3, p6_ax;
+	intptr_t si, v2, r4_3, p6_ax;
 	if (!(g.object_has_attr(v.current_room, 0x13)) && !(g.object_is_at(0x54, 1, 1))) {
 		v2 = 0x37;
 	} else {
@@ -703,9 +703,10 @@ TextRef conv_text_29(Game &g) {
 			}
 		}
 	}
+	si = v2 * 6;
 	g.conversation_set_enabled(0x803F, mem16(rt.word_8AA64, v2 * 6), 1);
 	rt.voice_track = v2 + 0x4C7;
-	return g.exeText(rt.word_8AA64, (v2 * 6) + 2);
+	return g.exeText(rt.word_8AA64, si + 2);
 }
 
 // conv_text_30
@@ -1129,7 +1130,7 @@ TextRef conv_text_65(Game &g) {
 TextRef conv_text_66(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v2, r4_3, p5_ax;
+	intptr_t si, v2, r4_3, p5_ax;
 	if (g.event_pending(0x26)) {
 	L60:;
 		v2 = 2;
@@ -1244,9 +1245,10 @@ TextRef conv_text_66(Game &g) {
 			}
 		}
 	}
+	si = v2 * 6;
 	g.conversation_set_enabled(0x8108, mem16(rt.word_8AA66, (v2 * 6) + 0x234), 1);
 	rt.voice_track = v2 + 0x4A3;
-	return g.exeText(rt.word_8AA66, (v2 * 6) + 0x236);
+	return g.exeText(rt.word_8AA66, si + 0x236);
 }
 
 // conv_text_68

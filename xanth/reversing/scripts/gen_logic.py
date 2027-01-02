@@ -89,35 +89,6 @@ PATCHES["objh_085"] = PATCHES["objh_085"] + [(
 PATCHES["event_fn_33"] = [(
     "g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), mem16(rt.word_8AAEA, v4 - 6), t1);",
     "g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), g.exeText(rt.word_8AAEA, v4 - 6));      // (the far pointer to what the creature does as it leaves: the decompiler made an offset and a segment of it)")]
-PATCHES["objh_379"] = [(
-"""			v6 = 0;
-			do {
-				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) == (mem16(DS, v6 + 0x3988))) {
-					v6 += 2;
-					continue;
-				} else {
-					break;
-				}
-			} while ((int16)v6 < 0xA);
-			g.Font_WriteMessage(MSG(71, 54));
-			return 1;
-""",
-"""			for (v6 = 0; v6 < 0xA; v6 += 2)                 // (the decompiler lost what happens when all of the switches are where they have to be)
-				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) != (mem16(DS, v6 + 0x3988)))
-					break;
-			if (v6 < 0xA) {
-				g.Font_WriteMessage(MSG(71, 54));
-				return 1;
-			}
-			g.Font_WriteMessage(MSG(71, 52));
-			g.add_score(0xF, 1, 1);
-			g.popup_window_event();
-			g.wait_ticks_or_click(0xFA0);
-			g.realsound_play(ES(77));
-			g.show_text_box(MSG(71, 53));
-			go_to_room(g, 0x1A8);
-			return 1;
-""")]
 # sub_40B7A reads the byte at offset 0x66 of the record of an object in the table of the code segment 051 (the listing shows the address as the label byte_33A76)
 # the tile that is ejected back goes down the tube: the record {first picture, count} of the tile (the decompiler made one far pointer of the two words that are the arguments)
 PATCHES["objh_291"] = [("g.sub_29F77(g.exeText(rt.word_8AAE8, v2 * 4), 0);", "g.sub_29F77(mem16(rt.word_8AAE8, v2 * 4), mem16(rt.word_8AAE8, (v2 * 4) + 2), 0);")]

@@ -1877,7 +1877,7 @@ int objh_196(Game &g, Word arg0) {
 int objh_197(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	intptr_t v10, v12, v14, v2, v4;
+	intptr_t si, v10, v12, v14, v2, v4;
 	char *p19_ax;
 	TextRef p10_ax;
 	v2 = 0;
@@ -1905,8 +1905,9 @@ int objh_197(Game &g, Word arg0) {
 		v4 = v2;
 		v12 = 0x2D5B;
 		do {
-			if (((mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90)) & (mem8(DS, v12))) != 0) {
-				g.Font_WriteMessage(ES(262), g.exeText(DS, v12 + 1));
+			si = v12;
+			if (((mem16(DS, ((v.flag_852AA_exit_fn_12 * 0x14) + (v.flag_852AC_exit_fn_12 * 2)) + 0x2C90)) & (mem8(DS, si))) != 0) {
+				g.Font_WriteMessage(ES(262), g.exeText(DS, si + 1));
 				v4--;
 				if (v4 != 0) {
 					p19_ax = ((int16)v4 <= 1 ? ES(207) : ES(208));
