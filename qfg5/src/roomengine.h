@@ -434,6 +434,7 @@ public:
 
 private:
 	void initColours(uint32_t model);
+	bool animCommand(int offset, uint32_t self, int32_t datum);   ///< false when the slot is no animation command
 	void copyVector(uint32_t to, uint32_t from);   ///< three doubles in the rooms' memory
 	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.
 	struct Later {

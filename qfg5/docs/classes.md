@@ -324,7 +324,9 @@ make them.
 (animation 52), controls back, the line said, then the room's function. Rooms use it for what people say when spoken to.
 
 The `Set_cmd` slots of characters (+0x2C to +0x60, and +0xEC to +0xF4 on their second base) post a message (`QGNet_Post`) that comes back to the
-character itself in a game of one (above), so they set what their command number says.
+character itself in a game of one (above), so they set what their command number says. The commands
+below 0x1F go to the animation controller (`QGCharacter_ForwardCommand`), as those of script step 0x11 do (docs/world.md): of the slots on
+the second base the port plays 0 (stand), 1, 2 and 6 (sequence 23, the datum its block).
 
 ## Props
 

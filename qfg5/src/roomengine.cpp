@@ -2098,7 +2098,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 	case kVmScript3:
 		return scriptCall(offset, self, a, n);
 	case kVmChar:
+		return charCall(cls, offset, self, a, n);
 	case kVmCharSub:
+		if (animCommand(offset, self, n > 0 ? (int32_t)a[0] : 0))
+			return 0;
 		return charCall(cls, offset, self, a, n);
 	case kVmFreeModel:
 		if (RoomPerson *p = personAt(self)) {
@@ -2334,13 +2337,50 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 			moveTo(self, (int)a[0]);
 			return 0;
 		}
-		if (offset == 0xE4 || offset == 0xEC || offset == 0xF0 || offset == 0xF4)
-			return ignore(cls, slot, 0);
+		if (animCommand(offset, self, n > 0 ? (int32_t)a[0] : 0))
+			return 0;
 		break;
 	default:
 		break;
 	}
 	return ignore(cls, slot, 0);
+}
+
+/* The Set_cmd slots of a character's second base post an animation command to it, as script step 0x11 does. Those with a sequence in the table
+ * at 0x556D80 play it: from its first block, or for command 6 from the block the datum names (0x556E00 says which). */
+bool RoomEngine::animCommand(int offset, uint32_t self, int32_t datum) {
+	uint32_t sequence = 0;
+	int32_t block = 0;
+	switch (offset) {
+	case 0xE4:   // command 6
+		sequence = 0x17;
+		block = datum;
+		break;
+	case 0xEC:   // command 2
+		sequence = 2;
+		break;
+	case 0xF0:   // command 0: stand
+		sequence = 0;
+		break;
+	case 0xF4:   // command 1
+		sequence = 1;
+		break;
+	default:
+		return false;
+	}
+	RoomPerson *p = personAt(self);
+	if (!p && !isHero(self))
+		return false;
+	const uint32_t obj = p ? p->obj : self - kObjSecondary;
+	write32(read32(obj + kCharStruct) + kCharSequence, sequence ? sequence : 1);
+	const Foe *f = p ? foeOf(p->obj) : 0;
+	if (!p || (f && f->dead))
+		return true;
+	if (sequence)
+		_world->postSeqActor(p->actor, (int)sequence, block < 0 ? 0 : block, 0);
+	else
+		_world->standActor(p->actor);
+	return true;
 }
 
 void RoomEngine::initColours(uint32_t model) {
