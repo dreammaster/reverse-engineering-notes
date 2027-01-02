@@ -1179,7 +1179,7 @@ int32 objh_229(Logic &g, uint16 arg0) {
 	}
 	if ((M16(p_seg120, o_word_489BC)) == 0x13) {
 	L13:;
-		g.sub_139DA(OFF(LW(-0x8)), DS, 4);
+		sub_139DA(g, OFF(LW(-0x8)), DS, 4);
 		if ((M16(W(seg_A5FE6), o_word_A061E)) != 0) {
 			g.msg_sprintf(W(word_A1EEC), W(word_A1EEE));
 			return 1;

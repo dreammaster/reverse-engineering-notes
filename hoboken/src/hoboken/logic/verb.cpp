@@ -2129,7 +2129,7 @@ int32 verb_use(Logic &g) {
 // verb_wait
 int32 verb_wait(Logic &g) {
 	g.Font_WriteMessage(o_text_A1267, DS);
-	g.advance_time(1, 6);
+	advance_time(g, 1, 6);
 	M8(W(seg_A5E8A), o_byte_A0600) = 1;
 	return 1;
 }

@@ -148,6 +148,13 @@ int32 Logic::x_ResourceText_GetStr(const Words &args) {
 	return keep(_text.get(ref), ((uint32)kTextSegment << 16) | (uint32)(_textBuffer * kTextBufferSize));
 }
 
+// memory for the moment: the strings conversations put together are the only use
+int32 Logic::x_memAlloc2(const Words &args) {
+	(void)args;                       // never more than a text buffer
+	_textBuffer = (_textBuffer + 1) % kTextBufferCount;
+	return (int32)(((uint32)kTextSegment << 16) | (uint32)(_textBuffer * kTextBufferSize));
+}
+
 // ---- the compiler's 32 bit arithmetic ----
 int32 Logic::x___aFlmul(const Words &args) {
 	return (int32)(args.far(0) * args.far(2));
@@ -156,6 +163,13 @@ int32 Logic::x___aFlmul(const Words &args) {
 int32 Logic::x___aFldiv(const Words &args) {
 	int32 a = (int32)args.far(0), b = (int32)args.far(2);
 	return !b || (b == -1 && a == (int32)0x80000000) ? 0 : a / b;
+}
+
+// (event): runs the routine of a timed event; non-zero if it had something to say
+int32 Logic::x_sub_29432(const Words &args) {
+	static int32 (*const kEvents[])(Logic &) = {sub_791D6, sub_6ED88, sub_829B8, sub_6E09E, sub_686C8, sub_6FAB0, sub_68E0C, sub_83380};
+	int event = (int16)args[0];
+	return event > 0 && event <= 8 ? kEvents[event - 1](*this) : 0;
 }
 
 // ---- C library ----
@@ -173,6 +187,15 @@ int32 Logic::x_memcpy(const Words &args) {
 	uint32 to = linear(args[1], args[0]), from = linear(args[3], args[2]);
 	for (uint32 i = 0; i < args[4]; i++)
 		_state.at(to + i) = _state.at(from + i);
+	return (int32)args.far(0);
+}
+
+int32 Logic::x__memmove(const Words &args) {
+	uint32 to = linear(args[1], args[0]), from = linear(args[3], args[2]), n = args[4];
+	for (uint32 i = 0; i < n; i++) {
+		uint32 k = to > from ? n - 1 - i : i;
+		_state.at(to + k) = _state.at(from + k);
+	}
 	return (int32)args.far(0);
 }
 

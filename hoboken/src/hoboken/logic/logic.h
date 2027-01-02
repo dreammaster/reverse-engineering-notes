@@ -106,6 +106,20 @@ public:
 	virtual ~LogicHost() {}
 	/** Text for the text window. */
 	virtual void print(const std::string &text) { (void)text; }
+	/** A conversation opens against a picture, and closes. */
+	virtual void conversationBegins(int picture) { (void)picture; }
+	virtual void conversationEnds() {}
+	/** Somebody says a line; voice is its track, 0xFFFF if it has none. */
+	virtual void conversationLine(const std::string &text, int voice) {
+		(void)voice;
+		print(text);
+	}
+	/** The player picks something to say; negative leaves the conversation. */
+	virtual int conversationChoice(const std::vector<std::string> &options, int highlighted) {
+		(void)options;
+		(void)highlighted;
+		return -1;
+	}
 	/** A screen, sound or input routine of the original; what it returns. */
 	virtual int32 service(const char *name, const Words &args) {
 		(void)name;
@@ -145,6 +159,14 @@ public:
 	int handler(int object, int phase);
 
 	GameState &state() { return _state; }
+	LogicHost &host() { return _host; }
+
+	/** Collects what is printed in a string instead of showing it (0 to show it again); what it was before. */
+	std::string *capture(std::string *into) {
+		std::string *previous = _capture;
+		_capture = into;
+		return previous;
+	}
 
 	int32 untranslated(const char *name) {
 		_host.untranslated(name);
@@ -154,7 +176,12 @@ public:
 #include "hoboken/logic/services.inc"
 
 private:
-	void print(const std::string &s) { _host.print(s); }
+	void print(const std::string &s) {
+		if (_capture)
+			*_capture += s;
+		else
+			_host.print(s);
+	}
 	std::string format(const Words &args, size_t first);
 	int32 keep(const std::string &s, uint32 buffer);
 
@@ -165,6 +192,7 @@ private:
 	Describer _describer;
 	SceneHost _noScenes;
 	int _nameBuffer, _textBuffer;
+	std::string *_capture = nullptr;
 };
 
 /** The locals of a routine whose addresses are taken: LB(-6) and so on are at that distance below the frame pointer. */
@@ -188,7 +216,12 @@ typedef int32 (*LogicFn)(Logic &g, uint16 arg);
 
 typedef int32 (*VerbFn)(Logic &g);
 
-extern const LogicFn kObjectHandlers[], kExitFunctions[];
+/** A menu's routine: the menu and the option chosen. */
+typedef int32 (*CallbackFn)(Logic &g, uint16 menu, uint16 option);
+
+extern const LogicFn kObjectHandlers[], kExitFunctions[], kConversationTexts[];
+extern const CallbackFn kConversationCallbacks[];
+extern const unsigned kConversationCallbacksCount, kConversationTextsCount;
 extern const unsigned kObjectHandlersCount, kExitFunctionsCount;
 /** The default handler of each verb. */
 extern const VerbFn kVerbHandlers[];

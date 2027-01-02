@@ -6,6 +6,7 @@
 //   poke ADDRESS VALUE       sets a word of memory
 //   handler OBJECT PHASE     runs the object's handler
 //   exit NUMBER PHASE        runs an exit function
+//   talk START CHOICE...     holds a conversation, choosing these options in turn, then leaving
 //   call NAME A B            runs one of the routines listed in callRoutine below
 //   move OBJECT PLACE        puts an object somewhere (before a run)
 //   turn VERB DIRECT INDIRECT    a whole turn of the game, the handlers calling on the turn code
@@ -17,12 +18,25 @@
 
 #include "common/files.h"
 
+#include "hoboken/conversation.h"
 #include "hoboken/game.h"
 
 class Recorder : public Hoboken::LogicHost {
 public:
-	std::string text;
+	std::string text, said;
+	std::vector<int> choices;
+	size_t chosen = 0;
 	void print(const std::string &s) { text += s; }
+	void conversationBegins(int) { chosen = 0; }
+	void conversationLine(const std::string &line, int) { said += line; }
+	int conversationChoice(const std::vector<std::string> &options, int) {
+		for (size_t i = 0; i < options.size(); i++)
+			said += options[i];
+		if (chosen >= choices.size())
+			return -1;
+		int n = choices[chosen++];
+		return n < (int)options.size() ? n : (int)options.size() - 1;
+	}
 	int32 service(const char *name, const Hoboken::Words &args) {
 		printf("e %s", name);
 		for (size_t i = 0; i < args.size(); i++)
@@ -55,6 +69,8 @@ static int32 callRoutine(Hoboken::Logic &g, const char *name, uint16 a, uint16 b
 		return sub_6E09E(g);
 	if (!strcmp(name, "cmdAttach"))
 		return cmdAttach(g, a);
+	if (!strcmp(name, "advance_time"))
+		return advance_time(g, a, b);
 	if (!strcmp(name, "sub_537EC"))          // what lights a room, found by walking everything in it
 		return sub_537EC(g, a, b, c);
 	return g.untranslated(name);
@@ -101,6 +117,24 @@ int main(int argc, char **argv) {
 			state.setWord((uint32)a, (uint16)b);
 		} else if (!strcmp(command, "move")) {
 			objects.move((int)a, (int)b, 0);
+		} else if (!strcmp(command, "talk")) {
+			std::vector<int> numbers;
+			const char *at = strchr(line, ' ');
+			for (int n = 0, used = 0; at && sscanf(at, "%i%n", &n, &used) == 1; at += used)
+				numbers.push_back(n);
+			host.choices.assign(numbers.size() > 1 ? numbers.begin() + 1 : numbers.end(), numbers.end());
+			host.said.clear();
+			if (!numbers.empty())
+				Hoboken::runConversation(logic, numbers[0], 0);
+			printHex("t", host.said);
+			Common::Bytes after;
+			state.save(after);
+			printf("d");
+			for (size_t i = 0; i < after.size(); i++)
+				if (after[i] != before[i])
+					printf(" %u:%u", (unsigned)i, after[i]);
+			printf("\n= 0\n");
+			fflush(stdout);
 		} else if (!strcmp(command, "call")) {
 			char name[64] = "";
 			long x = 0, y = 0, z = 0;

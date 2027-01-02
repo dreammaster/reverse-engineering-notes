@@ -1546,7 +1546,7 @@ int32 objh_332(Logic &g, uint16 arg0) {
 				g.object_set_attr(0x10B, 0x25);
 				g.object_set_attr(0x109, 0x25);
 				g.object_set_attr(0xC8, 0x25);
-				g.cancel_event(6);
+				cancel_event(g, 6);
 				g.schedule_event();
 				return 1;
 			}
@@ -4357,7 +4357,7 @@ int32 objh_399(Logic &g, uint16 arg0) {
 						M16(DS, t4 + 2) = DS;
 						LW(-0x10) += 4;
 						LW(-0x8)++;
-						g.strcpy(FAR(DS, (OFF(LB(-0x31A))) + (LW(-0x14))), lo(g.ResourceText_GetStr(M16(W(seg_A6082), ((LW(-0x4)) * 8) + 4), M16(W(seg_A6082), ((LW(-0x4)) * 8) + 6))));
+						g.strcpy(FAR(DS, (OFF(LB(-0x31A))) + (LW(-0x14))), FARPTR(g.ResourceText_GetStr(M16(W(seg_A6082), ((LW(-0x4)) * 8) + 4), M16(W(seg_A6082), ((LW(-0x4)) * 8) + 6))));
 						do {
 							LW(-0x14)++;
 						} while ((M16(DS, (OFF(LB(-0x31A))) + (LW(-0x14)))) != 0);

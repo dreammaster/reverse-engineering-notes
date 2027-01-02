@@ -32,14 +32,14 @@ HAND = {
     'object_record', 'object_get_name', 'object_has_attr', 'object_set_attr', 'object_clear_attr', 'object_parent_is', 'object_move',
     'object_get_location', 'object_get_slot', 'object_get_list_head', 'object_get_next_sibling', 'object_get_default_verb',
     'object_set_default_verb', 'object_is_in_list', 'object_is_within', 'print_obj', 'ResourceText_GetStr', 'Font_WriteMessage', 'wputchar',
-    'msg_sprintf', '_sprintf', '_rand', 'run_command', 'call_object_handler', 'exec_word_handler', 'advance_time', 'go_to_room',
+    'msg_sprintf', '_sprintf', '_rand', 'run_command', 'call_object_handler', 'exec_word_handler', 'go_to_room',
     'move_direction', 'room_exit_mask', 'call_name_override', 'object_get_next', 'call_exit_function',
 }
-CLIB = {'strcpy', 'strcat', 'memcpy', 'strlen', '_strlwr', '_strupr', 'strchr', 'strcmp', 'memset', 'memmove', '__aFldiv', '__aFlmul', '__aFNalmul'}
+CLIB = {'_memmove', 'strcpy', 'strcat', 'memcpy', 'strlen', '_strlwr', '_strupr', 'strchr', 'strcmp', 'memset', 'memmove', '__aFldiv', '__aFlmul', '__aFNalmul'}
 # Drawing, input and devices. A routine that calls one of DRAW is not generated; SERVICES may be called by generated code but are written by hand.
 DRAW = re.compile(r'^(Image_|Screen_|Windows_|Gfx_|Font_(?!WriteMessage)|Mouse_|Palette_|Events_|DialogBtn_|Picture|PicFile|Memory_|Regions_|'
                   r'pic_|vga_|load_pic|memAlloc|new_handle|rtlink_|show_background|font_|lines_|Timer|DosFile|File_|sub_1E0FE|sub_1E132|'
-                  r'sub_2[0-9A-F]{4}$|_(?!rand|sprintf|itoa|strupr|strlwr|strcmp|strchr))')
+                  r'sub_2[0-9A-F]{4}$|_(?!rand|sprintf|itoa|strupr|strlwr|strcmp|strchr|memmove))')
 SERVICES = {'wait_ticks_or_click', 'show_text_box', 'show_yes_no_dialog', 'show_dialog', 'RoomItem_Draw', 'setup_pic_regions',
             'disable_pic_regions', 'disable_pic_region_', 'disable_pic_object_', 'overlay_visible', 'play_music_entry', 'set_room_music',
             'voc_play_track', 'msg_show_buffer', 'conversation_show', 'msleep', 'set_mouse_cursor', 'MouseCursor_SetSmallArrow',
@@ -52,11 +52,13 @@ WRITTEN = {
     '_strupr', 'object_record', 'object_has_attr', 'object_set_attr', 'object_clear_attr', 'object_get_location', 'object_get_slot',
     'object_get_list_head', 'object_get_next', 'object_parent_is', 'object_move', 'object_get_default_verb', 'object_set_default_verb',
     'object_is_in_list', 'object_is_within', 'object_get_name', 'print_obj', 'call_object_handler', 'call_exit_function',
-    'call_name_override', '__aFlmul', '__aFldiv', 'memsetw',
+    'call_name_override', '__aFlmul', '__aFldiv', 'memsetw', '_memmove', 'sub_29432', 'memAlloc2',
 }
 
 
 CALLBACKS = ('update_room_light?',)
+# what a timed event runs, by event number from 1: the table sub_29432 goes through
+EVENTS = ('sub_791D6', 'sub_6ED88', 'sub_829B8', 'sub_6E09E', 'sub_686C8', 'sub_6FAB0', 'sub_68E0C', 'sub_83380')
 SPECIAL_VERBS = ('sub_591E4', 'sub_59952', 'sub_5A21C')
 
 
@@ -287,7 +289,7 @@ def main():
     # the verbs with a step of their own before the objects are asked
     todo += [n for n in SPECIAL_VERBS if n in ctx.procs]
     # routines that are only ever passed by address
-    todo += [n for n in CALLBACKS if n in ctx.procs and n not in todo]
+    todo += [n for n in CALLBACKS + EVENTS + ('advance_time?',) if n in ctx.procs and n not in todo]
     seen = {cpp(n) for n in todo}
     queue = list(todo)
     while queue:
@@ -385,18 +387,27 @@ def write(names, generated, texts, failed):
 
     # tables of the families, by number
     table = [HEADER + '#include "hoboken/logic/logic.h"\n\nnamespace Hoboken {\n\n']
-    for prefix, label in (('objh_', 'kObjectHandlers'), ('exit_fn_', 'kExitFunctions'), ('conv_cb_', 'kConversationCallbacks'),
-                          ('conv_text_', 'kConversationTexts')):
+    by_address = {names.symbols.address.get(original): c for c, (original, _, _) in generated.items()}
+    # several numbers of conversation functions share one routine
+    aliases = {'conv_cb_': {}, 'conv_text_': {}}
+    with open(os.path.join(ROOT, 'reversing', 'analysis', 'conversation_functions.tsv'), encoding='utf-8') as f:
+        for line in list(f)[1:]:
+            kind, number, _, address = line.rstrip('\n').split('\t')[:4]
+            aliases['conv_cb_' if kind == 'callback' else 'conv_text_'][int(number)] = by_address.get(int(address, 16))
+    for prefix, label, kind, given in (('objh_', 'kObjectHandlers', 'LogicFn', 'a'), ('exit_fn_', 'kExitFunctions', 'LogicFn', 'a'),
+                                       ('conv_cb_', 'kConversationCallbacks', 'CallbackFn', 'ab'),
+                                       ('conv_text_', 'kConversationTexts', 'LogicFn', 'a')):
         numbers = {int(c[len(prefix):]): c for c in generated if c.startswith(prefix)}
+        numbers.update((i, c) for i, c in aliases.get(prefix, {}).items() if c)
         top = max(numbers) + 1
-        for i, c in sorted(numbers.items()):
-            args = ''.join(', a' if k == 0 else ', 0' for k in range(generated[c][1]))
-            table.append('static int32 t_%s(Logic &g, uint16 a) { (void)a; return %s(g%s); }\n' % (c, c, args))
-        table.append('\nextern const LogicFn %s[] = {\n' % label)
+        for c in sorted(set(numbers.values())):
+            args = ''.join(', %s' % (given[k] if k < len(given) else '0') for k in range(generated[c][1]))
+            head = ', '.join(['Logic &g'] + ['uint16 %s' % x for x in given])
+            table.append('static int32 t_%s(%s) { %s return %s(g%s); }\n' % (c, head, ' '.join('(void)%s;' % x for x in given), c, args))
+        table.append('\nextern const %s %s[] = {\n' % (kind, label))
         table.append(''.join('\t%s,\n' % ('t_' + numbers[i] if i in numbers else 'nullptr') for i in range(top)))
         table.append('};\nextern const unsigned %sCount = %d;\n\n' % (label, top))
     # the default handler of each verb
-    by_address = {names.symbols.address.get(original): c for c, (original, _, _) in generated.items()}
     verbs = {}
     with open(os.path.join(ROOT, 'reversing', 'analysis', 'verb_handlers.tsv'), encoding='utf-8') as f:
         for line in list(f)[1:]:

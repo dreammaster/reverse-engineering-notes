@@ -83,6 +83,837 @@ int32 update_room_light(Logic &g, uint16 arg0) {
 	return 0;
 }
 
+// sub_791D6
+int32 sub_791D6(Logic &g) {
+	uint16 si = 0, v4 = 0, v4_2 = 0, p9_ax = 0;
+	si = sub_79194(g);
+	g.Font_WriteMessage(MSG(15, 0));
+	si = si;
+	if (si == 0) {
+		v4 = o_word_A0610;
+		v4_2 = W(seg_A6046);
+		if (g.object_has_attr(M16(W(seg_A6046), o_word_A0610), 0x2B)) {
+			si = 0x12F;
+		} else {
+			si = -((g.object_has_attr(M16(v4_2, v4), 0x2A)) == 0);
+			si = si & 0xFF9A;
+			si += 0x1E0;
+		}
+		p9_ax = 1;
+	} else {
+		v4 = o_word_A0610;
+		v4_2 = W(seg_A6046);
+		if (g.object_has_attr(M16(W(seg_A6046), o_word_A0610), 0x2B)) {
+			si = 0x130;
+		} else {
+			si = -((g.object_has_attr(M16(v4_2, v4), 0x2A)) == 0);
+			si = si & 0xFF9A;
+			si += 0x1E1;
+		}
+		p9_ax = 2;
+	}
+	g.Font_WriteMessage(p9_ax, 0xF00F);
+	object_parent_is_2(g, 0x400, si);
+	if (g.sub_527C6()) {
+		M16(W(seg_A604A), o_word_A0620) = 2;
+		cancel_event(g, 1);
+		return 1;
+	} else {
+		if (g.object_has_attr(M16(v4_2, v4), 0x2B)) {
+			si = 0x131;
+		} else {
+			si = -((g.object_has_attr(M16(v4_2, v4), 0x2A)) == 0);
+			si = si & 0xFF9A;
+			si += 0x1E2;
+		}
+		object_parent_is_2(g, 0x400, si);
+		g.Font_WriteMessage(MSG(15, 3));
+		cancel_event(g, 1);
+		return 1;
+	}
+	return 0;
+}
+
+// sub_6ED88
+int32 sub_6ED88(Logic &g) {
+	uint16 v2 = 0, p15_ax = 0, p26_ax = 0;
+	sub_4F8C4(g, 2, 0xFFFF);
+	B(byte_A1E37)++;
+	if ((B(byte_A1E37)) < 8) {
+		if ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2D) {
+			return 0;
+		}
+		if ((B(byte_A1E37)) == 7) {
+			object_parent_is_2(g, 0x400, 0x1B2);
+			g.Font_WriteMessage(MSG(30, 227));
+			return 1;
+		} else {
+			g.Font_WriteMessage(MSG(30, 228));
+			return 1;
+		}
+	} else {
+		cancel_event(g, 2);
+		v2 = M16(W(seg_A5FD2), o_word_A0610);
+		if ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2D) {
+			if (v2 == 0x2C) {
+				g.Font_WriteMessage(MSG(30, 235));
+				if (g.object_parent_is(0xA6, 0x9A)) {
+					B(byte_A1E38) = 1;
+					g.object_move(0xBB, 0x2C, 0);
+					g.object_set_attr(0xBB, 0x12);
+					g.object_clear_attr(0xBB, 8);
+					object_parent_is_2(g, 0x400, 0x1CA);
+					object_parent_is_2(g, 0x400, 0x1B5);
+					g.Font_WriteMessage(MSG(30, 236));
+				} else {
+					g.Font_WriteMessage(0x3B32, DS);
+				}
+				g.Font_WriteMessage(MSG(30, 237));
+				p26_ax = (g.object_parent_is(0xA6, 0x9A) ? 0xEE : 0xEF);
+				g.Font_WriteMessage(p26_ax, 0xF01E);
+				g.Font_WriteMessage(MSG(30, 240));
+				return 1;
+			}
+			if (g.object_parent_is(0xA6, 0x9A)) {
+				object_parent_is_2(g, 0x400, 0x1D2);
+				g.Font_WriteMessage(MSG(30, 241));
+				g.object_move(0xBB, 0x2C, 0);
+				g.object_set_attr(0xBB, 0x12);
+				g.object_clear_attr(0xBB, 8);
+				B(byte_A1E38) = 1;
+				return 1;
+			} else {
+				return 0;
+			}
+		} else {
+			object_parent_is_2(g, 0x400, 0x1B3);
+			g.Font_WriteMessage(MSG(30, 229));
+			g.object_move(0xBB, 0x19D, 0);
+			g.object_move(0x19D, 0x2C, 0);
+			if (g.object_parent_is(0xA6, 0x9A)) {
+				B(byte_A1E38) = 1;
+				g.Font_WriteMessage(MSG(30, 230));
+			}
+			g.wputchar(0xB);
+			g.RoomItem_Draw(0x40);
+			g.wait_ticks_or_click(0);
+			g.object_move(0x19D, 0x2D, 0);
+			g.object_move(0xBB, 0x2D, 0);
+			g.Font_WriteMessage(MSG(30, 231));
+			if (g.object_parent_is(0xA6, 0x9A)) {
+				g.object_move(0xBB, 0x2C, 0);
+				g.object_set_attr(0xBB, 0x12);
+				g.object_clear_attr(0xBB, 8);
+				p15_ax = 0xE8;
+			} else {
+				object_parent_is_2(g, 0x400, 0x1B4);
+				p15_ax = 0xE9;
+			}
+			g.Font_WriteMessage(p15_ax, 0xF01E);
+			g.wputchar(0xB);
+			g.RoomItem_Draw(0x40);
+			g.wait_ticks_or_click(0);
+			g.Font_WriteMessage(MSG(30, 234));
+			g.go_to_room(0x2C);
+			if (!(g.object_parent_is(0xA6, 0x9A))) {
+				return 1;
+			} else {
+				g.schedule_event();
+				return 1;
+			}
+		}
+	}
+	return 0;
+}
+
+// sub_829B8
+int32 sub_829B8(Logic &g) {
+	g.object_move(0x16B, 2, 0);
+	object_parent_is_2(g, 0x400, 0x227);
+	g.Font_WriteMessage(MSG(13, 38));
+	if ((M16(W(seg_A608E), o_word_A0610)) == 2) {
+		g.Font_WriteMessage(MSG(13, 39));
+		return 1;
+	} else {
+		object_parent_is_2(g, 0x400, 0x228);
+		g.Font_WriteMessage(MSG(13, 40));
+		return 1;
+	}
+	return 0;
+}
+
+// sub_6E09E
+int32 sub_6E09E(Logic &g) {
+	uint16 p18_ax = 0, p21_ax = 0, p27_ax = 0, p35_ax = 0;
+	if ((M16(p_dseg, o_word_A0610)) != 0x2B && (M16(p_dseg, o_word_A0610)) != 0x2A) {
+		cancel_event(g, 4);
+		B(byte_A1E3B) = 0;
+		g.object_move(0x1A1, 0, 0);
+		g.object_move(0x1B7, 0, 0);
+		g.object_move(0x2CC, 0, 0);
+		return 0;
+	}
+	B(byte_A1E3B)++;
+	g.Font_WriteMessage(o_asc_A1EF4, DS);
+	if ((uint16)((B(byte_A1E3B)) - 1) > 6) {
+		g.Font_WriteMessage(0x3B14, DS);
+		return 1;
+	}
+	switch (B(byte_A1E3B)) {
+	case 1:
+		sub_4F8C4(g, 4, 0xFFFF);
+		g.object_move(0x1A1, 0x2A, 0);
+		g.object_move(0x1B7, 0x2A, 0);
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
+			g.Font_WriteMessage(MSG(30, 168));
+		} else {
+			g.Font_WriteMessage(o_text_A1EF7, DS);
+		}
+		object_parent_is_2(g, 0x400, 0x1E5);
+		g.Font_WriteMessage(MSG(30, 169));
+		return 1;
+	case 2:
+		object_parent_is_2(g, 0x400, 0x1E6);
+		object_parent_is_2(g, 0x400, 0xE2);
+		object_parent_is_2(g, 0x400, 0x1E7);
+		object_parent_is_2(g, 0x400, 0xE3);
+		object_parent_is_2(g, 0x400, 0x1E8);
+		g.Font_WriteMessage(MSG(30, 170));
+		return 1;
+	case 3:
+		object_parent_is_2(g, 0x400, 0x1E9);
+		g.Font_WriteMessage(MSG(30, 171));
+		return 1;
+	case 4:
+		g.object_move(0x2CC, 0x2A, 0);
+		object_parent_is_2(g, 0x400, 0x1EA);
+		g.Font_WriteMessage(MSG(30, 172));
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
+			g.Font_WriteMessage(MSG(30, 173));
+		}
+		object_parent_is_2(g, 0x400, 0x1EB);
+		g.Font_WriteMessage(MSG(30, 174));
+		return 1;
+	case 5:
+		object_parent_is_2(g, 0x400, 0x1EC);
+		g.Font_WriteMessage(MSG(30, 175));
+		p18_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB1 : 0xB0);
+		g.Font_WriteMessage(p18_ax, 0xF01E);
+		object_parent_is_2(g, 0x400, 0x1F6);
+		object_parent_is_2(g, 0x400, 0x1ED);
+		object_parent_is_2(g, 0x400, 0x1F7);
+		object_parent_is_2(g, 0x400, 0x1EE);
+		g.Font_WriteMessage(MSG(30, 178));
+		W(word_A1EF0) = 1;
+		g.RoomItem_Draw(0x40);
+		g.wait_ticks_or_click(0);
+		W(word_A1EF0) = 0;
+		p21_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB4 : 0xB3);
+		g.Font_WriteMessage(p21_ax, 0xF01E);
+		g.Font_WriteMessage(MSG(30, 181));
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
+			g.Font_WriteMessage(o_text_A1F06, DS);
+		}
+		object_parent_is_2(g, 0x400, 0x67A);
+		object_parent_is_2(g, 0x400, 0x1EF);
+		g.Font_WriteMessage(MSG(30, 182));
+		return 1;
+	case 6:
+		g.RoomItem_Draw(0x40);
+		object_parent_is_2(g, 0x400, 0x1F0);
+		g.Font_WriteMessage(MSG(30, 183));
+		p27_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB9 : 0xB8);
+		g.Font_WriteMessage(p27_ax, 0xF01E);
+		object_parent_is_2(g, 0x400, 0x1F1);
+		g.Font_WriteMessage(MSG(30, 186));
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x1F8);
+		object_parent_is_2(g, 0x400, 0x1F2);
+		g.Font_WriteMessage(MSG(30, 187));
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
+			g.Font_WriteMessage(MSG(30, 188));
+		}
+		g.wputchar(0xB);
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x1F3);
+		object_parent_is_2(g, 0x400, 0x67A);
+		g.Font_WriteMessage(MSG(30, 189));
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
+			g.Font_WriteMessage(MSG(30, 190));
+			W(word_A1EF2) = 1;
+			g.RoomItem_Draw(0x40);
+			if (g.object_parent_is(0xD9, M16(W(seg_A5FD2), o_word_A0610))) {
+				g.Font_WriteMessage(0x3AF5, DS);
+			} else {
+				g.object_move(0xD9, M16(W(seg_A5FD2), o_word_A0610), 0);
+				g.Font_WriteMessage(MSG(30, 191));
+			}
+			W(word_A1EF2) = 0;
+			p35_ax = 0xC0;
+		} else {
+			p35_ax = 0xC1;
+		}
+		g.Font_WriteMessage(p35_ax, 0xF01E);
+		g.Font_WriteMessage(0x3AFE, DS);
+		g.wait_ticks_or_click(0);
+		if ((B(byte_A1E3D)) == 0) {
+			object_parent_is_2(g, 0x400, 0x1F5);
+			object_parent_is_2(g, 0x400, 0xE4);
+			object_parent_is_2(g, 0x400, 0xE5);
+			object_parent_is_2(g, 0x400, 0xE6);
+			object_parent_is_2(g, 0x400, 0xE7);
+			g.Font_WriteMessage(MSG(30, 196));
+			return 1;
+		} else {
+			object_parent_is_2(g, 0x400, 0x1F4);
+			object_parent_is_2(g, 0x400, 0x1F9);
+			g.Font_WriteMessage(MSG(30, 194));
+			g.wait_ticks_or_click(0);
+			g.Font_WriteMessage(MSG(30, 195));
+			g.object_move(0x1A1, 0, 0);
+			g.object_move(0x1B7, 0, 0);
+			g.object_move(0x2CC, 0, 0);
+			B(byte_A1E3B) = 0;
+			cancel_event(g, 4);
+			g.object_set_attr(0xDD, 0x25);
+			g.schedule_event();
+			return 1;
+		}
+		break;
+	case 7:
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
+			g.Font_WriteMessage(o_text_A1F29, DS);
+		} else {
+			g.wputchar(0x54);
+		}
+		g.Font_WriteMessage(MSG(30, 197));
+		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
+			object_parent_is_2(g, 0x400, 0xC8);
+			g.Font_WriteMessage(MSG(30, 198));
+		}
+		g.object_move(0x1A1, 0, 0);
+		g.object_move(0x1B7, 0, 0);
+		g.object_move(0x2CC, 0, 0);
+		B(byte_A1E3B) = 0;
+		cancel_event(g, 4);
+		sub_4F8C4(g, 4, 4);
+		return 1;
+	}
+	return 0;
+}
+
+// sub_686C8
+int32 sub_686C8(Logic &g) {
+	uint16 v4 = 0, v4_2 = 0;
+	sub_4F8C4(g, 5, 0x1E);
+	v4 = o_word_A0610;
+	v4_2 = W(seg_A5FA8);
+	if ((M16(W(seg_A5FA8), o_word_A0610)) != 0x53 && (M16(W(seg_A5FA8), o_word_A0610)) != 0x52) {
+		return 0;
+	}
+	if (g.object_parent_is(0xFF, 0x164)) {
+		g.Font_WriteMessage(MSG(1, 12));
+		return 1;
+	}
+	if ((M16(v4_2, v4)) == 0x53) {
+		object_parent_is_2(g, 0x400, 0x20D);
+		g.Font_WriteMessage(MSG(1, 13));
+		return 1;
+	}
+	if (g.object_parent_is(0xFF, 0xF9) && g.object_parent_is(0x164, 0xF9)) {
+		g.Font_WriteMessage(MSG(1, 14));
+		return 1;
+	}
+	if (g.object_parent_is(0xFF, 0xFB) && g.object_parent_is(0x164, 0xFB)) {
+		g.Font_WriteMessage(MSG(1, 14));
+		return 1;
+	}
+	if (!(sub_12926(g, 0xFF, M16(v4_2, v4)))) {
+		object_parent_is_2(g, 0x400, 0x20D);
+		g.Font_WriteMessage(MSG(1, 15));
+		return 1;
+	}
+	if (g.sub_282B2()) {
+		g.wputchar(0xB);
+		g.wait_ticks_or_click(0);
+	}
+	g.Font_WriteMessage(MSG(1, 16));
+	W(word_A1D2A) = 1;
+	g.RoomItem_Draw(0x40);
+	if (g.object_parent_is(0xFF, 0xF9) && g.object_parent_is(0x164, 0xFB)) {
+	L22:;
+		B(byte_A1D24) = 1;
+		cancel_event(g, 5);
+		g.Font_WriteMessage(MSG(1, 17));
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x20E);
+		object_parent_is_2(g, 0x400, 0x20F);
+		object_parent_is_2(g, 0x400, 0x210);
+		g.sub_584CA(MSG(1, 18));
+		g.Font_WriteMessage(MSG(1, 20));
+		W(word_A1D2A) = 0;
+		return 1;
+	}
+	if (!(g.object_parent_is(0xFF, 0xFB))) {
+	L23:;
+		object_parent_is_2(g, 0x400, 0x20D);
+		g.Font_WriteMessage(MSG(1, 19));
+		g.wait_ticks_or_click(0);
+		g.Font_WriteMessage(MSG(1, 20));
+		W(word_A1D2A) = 0;
+		return 1;
+	}
+	if (g.object_parent_is(0x164, 0xF9)) {
+		goto L22;
+	} else {
+		goto L23;
+	}
+	return 0;
+}
+
+// sub_6FAB0
+int32 sub_6FAB0(Logic &g) {
+	if ((M16(W(seg_A5FD2), o_word_A0610)) != 0x63) {
+		cancel_event(g, 6);
+		return 0;
+	}
+	B(byte_A1E34)++;
+	g.Font_WriteMessage(o_asc_A1F68, DS);
+	if ((uint16)((B(byte_A1E34)) - 1) > 7) {
+		g.Font_WriteMessage(o_text_A1F6B, DS);
+		return 1;
+	}
+	switch (B(byte_A1E34)) {
+	case 1:
+		object_parent_is_2(g, 0x400, 0x1BC);
+		g.Font_WriteMessage(MSG(30, 284));
+		return 1;
+	case 2:
+		W(word_A1F66) = 1;
+		g.RoomItem_Draw(0x40);
+		object_parent_is_2(g, 0x400, 0x1CF);
+		object_parent_is_2(g, 0x400, 0x1BD);
+		g.Font_WriteMessage(MSG(30, 285));
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x1C3);
+		object_parent_is_2(g, 0x400, 0x1BE);
+		g.Font_WriteMessage(MSG(30, 286));
+		W(word_A1F66) = 0;
+		return 1;
+	case 3:
+		object_parent_is_2(g, 0x400, 0x1BF);
+		g.Font_WriteMessage(MSG(30, 287));
+		return 1;
+	case 4:
+		W(word_A1F66) = 2;
+		g.RoomItem_Draw(0x40);
+		object_parent_is_2(g, 0x400, 0x1D0);
+		g.Font_WriteMessage(MSG(30, 288));
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x1C5);
+		object_parent_is_2(g, 0x400, 0x1C0);
+		g.Font_WriteMessage(MSG(30, 289));
+		W(word_A1F66) = 0;
+		return 1;
+	case 5:
+		g.Font_WriteMessage(MSG(30, 290));
+		return 1;
+	case 6:
+		g.Font_WriteMessage(MSG(30, 291));
+		return 1;
+	case 7:
+		W(word_A1F66) = 3;
+		g.RoomItem_Draw(0x40);
+		object_parent_is_2(g, 0x400, 0x1D1);
+		g.Font_WriteMessage(MSG(30, 292));
+		g.wait_ticks_or_click(0);
+		object_parent_is_2(g, 0x400, 0x1C4);
+		object_parent_is_2(g, 0x400, 0x1C1);
+		g.Font_WriteMessage(MSG(30, 293));
+		W(word_A1F66) = 0;
+		return 1;
+	case 8:
+		object_parent_is_2(g, 0x400, 0x1C2);
+		g.Font_WriteMessage(MSG(30, 294));
+		B(byte_A1E34) = 0;
+		return 1;
+	}
+	return 0;
+}
+
+// sub_68E0C
+int32 sub_68E0C(Logic &g) {
+	uint16 p13_ax = 0, p20_ax = 0, p31_ax = 0, p38_ax = 0, p47_ax = 0, p60_ax = 0;
+	if ((M16(W(seg_A5FA8), o_word_A0610)) != 0x54) {
+		cancel_event(g, 7);
+		return 0;
+	}
+	B(byte_A1D23)++;
+	if (g.sub_282B2()) {
+		g.wputchar(0xA);
+	}
+	g.wputchar(9);
+	if (random_percent(g, 0x14)) {
+		p13_ax = 0x2D;
+	} else {
+		if (random_percent(g, 0x19)) {
+			p13_ax = 0x2E;
+		} else {
+			if (random_percent(g, 0x21)) {
+				p13_ax = 0x2F;
+			} else {
+				p13_ax = (random_percent(g, 0x32) ? 0x30 : 0x31);
+			}
+		}
+	}
+	g.Font_WriteMessage(p13_ax, 0xF001);
+	g.Font_WriteMessage(o_text_A1D48, DS);
+	if (random_percent(g, 0x19)) {
+		p20_ax = 0x32;
+	L20:;
+		p60_ax = p20_ax;
+		g.Font_WriteMessage(p60_ax, 0xF001);
+	} else {
+		if (!(random_percent(g, 0x21))) {
+			p20_ax = (random_percent(g, 0x32) ? 0x33 : 0x34);
+			goto L20;
+		}
+		g.Font_WriteMessage(0x392F, DS);
+	}
+	g.Font_WriteMessage(o_asc_A1D55, DS);
+	object_parent_is_2(g, 0x400, (B(byte_A1D23)) + 0x202);
+	if ((uint16)((B(byte_A1D23)) - 1) <= 6) {
+		switch (B(byte_A1D23)) {
+		case 1:
+			p31_ax = 0x35;
+			break;
+		case 2:
+			p31_ax = 0x36;
+			break;
+		case 3:
+			p31_ax = 0x37;
+			break;
+		case 4:
+			p31_ax = 0x38;
+			break;
+		case 5:
+			p31_ax = 0x39;
+			break;
+		case 6:
+			p31_ax = 0x3A;
+			break;
+		case 7:
+			p31_ax = 0x3B;
+			break;
+		}
+	} else {
+		p31_ax = 0x3C;
+	}
+	g.Font_WriteMessage(p31_ax, 0xF001);
+	g.Font_WriteMessage(o_text_A1D58, DS);
+	if (random_percent(g, 0x19)) {
+		p38_ax = 0x3940;
+	} else {
+		if (random_percent(g, 0x21)) {
+			p38_ax = 0x3945;
+		} else {
+			p38_ax = (random_percent(g, 0x32) ? 0x3953 : o_text_A1D7F);
+		}
+	}
+	g.Font_WriteMessage(p38_ax, DS);
+	if (random_percent(g, 0x14)) {
+		p47_ax = 0x3D;
+	} else {
+		if (random_percent(g, 0x19)) {
+			p47_ax = 0x3E;
+		} else {
+			if (random_percent(g, 0x21)) {
+				p47_ax = 0x3F;
+			} else {
+				p47_ax = (random_percent(g, 0x32) ? 0x40 : 0x41);
+			}
+		}
+	}
+	g.Font_WriteMessage(p47_ax, 0xF001);
+	g.Font_WriteMessage(o_text_A1D86, DS);
+	object_parent_is_2(g, 0x400, (B(byte_A1D23)) + 0x1FA);
+	if ((uint16)((B(byte_A1D23)) - 1) > 6) {
+		B(byte_A1D23) = 0;
+		g.Font_WriteMessage(MSG(1, 73));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	}
+	switch (B(byte_A1D23)) {
+	case 1:
+		g.Font_WriteMessage(MSG(1, 66));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 2:
+		g.Font_WriteMessage(MSG(1, 67));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 3:
+		g.Font_WriteMessage(MSG(1, 68));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 4:
+		g.Font_WriteMessage(MSG(1, 69));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 5:
+		g.Font_WriteMessage(MSG(1, 70));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 6:
+		g.Font_WriteMessage(MSG(1, 71));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	case 7:
+		g.Font_WriteMessage(MSG(1, 72));
+		g.Font_WriteMessage(MSG(1, 74));
+		return 1;
+	}
+	return 0;
+}
+
+// sub_83380
+int32 sub_83380(Logic &g) {
+	g.object_move(0x115, 1, 0);
+	if (g.sub_282B2()) {
+		g.wputchar(0xA);
+	}
+	g.Font_WriteMessage(MSG(13, 57));
+	if ((M16(W(seg_A608E), o_word_A0610)) == 1) {
+		g.Font_WriteMessage(MSG(13, 58));
+		return 1;
+	} else {
+		g.Font_WriteMessage(MSG(13, 59));
+		return 1;
+	}
+	return 0;
+}
+
+// advance_time?
+int32 advance_time(Logic &g, uint16 arg0, uint16 arg1) {
+	Frame fr(g, 0x12);
+	uint16 di = 0, si = 0;
+	if ((B(byte_A0600)) != 0) {
+		B(byte_A0600) = 0;
+		return 0;
+	}
+	LW(-0x8) = W(word_A0604);
+	si = 0;
+	di = arg1;
+	di = di;
+	if ((int16)di <= 0) {
+		W(word_A0604) = LW(-0x8);
+		return LW(-0x8);
+	} else {
+		for (;;) {
+			LW(-0x4) = 0;
+			W(word_A0604) = 0;
+			if ((int16)(W(word_A0602)) > 0) {
+				LW(-0x6) = si;
+				for (;;) {
+					LW(-0xE) = (W(word_A0604)) * 4;
+					LW(-0xC) = ((W(word_A0604)) * 4) + 0x3C46;
+					LW(-0xA) = W(seg_A5D40);
+					if ((int16)(M16(W(seg_A5D40), ((W(word_A0604)) * 4) + 0x3C46)) > 0) {
+						M16(LW(-0xA), ((W(word_A0604)) * 4) + 0x3C46) = (M16(LW(-0xA), ((W(word_A0604)) * 4) + 0x3C46)) - 1;
+					} else {
+						si = M16(W(seg_A5D40), (LW(-0xE)) + 0x3C44);
+						di = M16(W(seg_A5D40), LW(-0xC));
+						if (g.sub_29432(si)) {
+							LW(-0x4)++;
+						}
+						LW(-0x12) = o_word_A0616;
+						LW(-0x10) = W(seg_A5D42);
+						if ((int16)(M16(W(seg_A5D42), o_word_A0616)) > 1) {
+							if ((int16)(M16(W(seg_A5D42), o_word_A0616)) > arg1) {
+								arg1 = M16(W(seg_A5D42), o_word_A0616);
+							}
+							M16(LW(-0x10), LW(-0x12)) = 1;
+							arg0 = 0;
+						}
+						if ((int16)(W(word_A0604)) >= 0) {
+							LW(-0xE) = (W(word_A0604)) * 4;
+							if ((M16(W(seg_A5D40), ((W(word_A0604)) * 4) + 0x3C44)) == si) {
+								LW(-0xC) = ((W(word_A0604)) * 4) + 0x3C46;
+								LW(-0xA) = W(seg_A5D40);
+								if ((M16(W(seg_A5D40), ((W(word_A0604)) * 4) + 0x3C46)) != 0) {
+									goto L23;
+								}
+								di = di;
+								if (di == 0) {
+									if (((W(word_A0602)) - (W(word_A0604))) != 1) {
+										g._memmove((LW(-0xE)) + 0x3C44, p_seg120, (LW(-0xE)) + 0x3C48, p_seg120, (((W(word_A0602)) * 4) - ((W(word_A0604)) * 4)) - 4);
+									}
+									W(word_A0602)--;
+	L22:;
+									W(word_A0604)--;
+								} else {
+	L23:;
+									if ((M16(LW(-0xA), ((W(word_A0604)) * 4) + 0x3C46)) != 0xFFFF) {
+										di = di;
+										if ((int16)di <= 0) {
+											goto L22;
+										}
+									}
+								}
+							}
+						}
+					}
+					W(word_A0604)++;
+					if ((int16)(W(word_A0604)) < (W(word_A0602))) {
+						continue;
+					}
+					break;
+				}
+				si = LW(-0x6);
+				di = arg1;
+			}
+			nullsub_7(g, 1);
+			if (arg0 == 0 || (int16)(si + 1) >= di || (LW(-0x4)) == 0) {
+				goto L35;
+			}
+			if ((W(word_A05FE)) == 0) {
+				break;
+			}
+			g.RoomItem_Draw(0x20);
+			if (!(g.show_yes_no_dialog(0x18, p_seg073))) {
+				W(word_A0604) = LW(-0x8);
+				return LW(-0x8);
+			}
+	L35:;
+			si++;
+			if ((int16)si < di) {
+				continue;
+			} else {
+				W(word_A0604) = LW(-0x8);
+				return LW(-0x8);
+			}
+		}
+		W(word_A0604) = LW(-0x8);
+		return LW(-0x8);
+	}
+	return 0;
+}
+
+// nullsub_7
+int32 nullsub_7(Logic &g, uint16 arg0) {
+	return 0;
+}
+
+// cancel_event
+int32 cancel_event(Logic &g, uint16 arg0) {
+	uint16 di = 0, si = 0, p2_bx = 0, p2_cx = 0, p2_es = 0, p3_bx = 0, p3_cx = 0, p3_es = 0;
+	di = 0;
+	if ((W(word_A0602)) != di) {
+		p2_es = p_seg120;
+		p2_bx = 0x3C44;
+		p2_cx = arg0;
+		do {
+			p3_es = p2_es;
+			p3_bx = p2_bx;
+			p3_cx = p2_cx;
+			if ((M16(p2_es, p2_bx)) != p2_cx) {
+				di++;
+				p2_es = p3_es;
+				p2_bx = p3_bx + 4;
+				p2_cx = p3_cx;
+				continue;
+			}
+			si = W(word_A0602);
+			si = si - di;
+			si--;
+			if (si != 0) {
+				si = si * 2;
+				si = si * 2;
+				g._memmove((di * 4) + 0x3C44, p_seg120, (di * 4) + 0x3C48, p_seg120, si);
+			}
+			if ((int16)(W(word_A0604)) >= di) {
+				W(word_A0604)--;
+				W(word_A0602)--;
+				return 0;
+			} else {
+				W(word_A0602)--;
+				return 0;
+			}
+		} while (di < (W(word_A0602)));
+		return 0;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// random_percent
+int32 random_percent(Logic &g, uint16 arg0) {
+	if (((int16)(g._rand()) % (int16)0x64) < arg0) {
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// object_parent_is_2?
+int32 object_parent_is_2(Logic &g, uint16 arg0, uint16 arg1) {
+	Frame fr(g, 0x8);
+	LW(-0x8) = arg0;
+	return sub_4E810(g, OFF(LW(-0x8)), DS);
+}
+
+// sub_4E810
+int32 sub_4E810(Logic &g, uint16 arg0, uint16 arg1) {
+	Frame fr(g, 0x0);
+	g.memcpy(FAR(W(seg_A5D36), (W(word_A058C)) * 8), FAR(arg1, arg0), 8);
+	W(word_A058C)++;
+	if ((W(word_A058C)) >= 0x40) {
+		W(word_A058C) = 0;
+		return arg0;
+	} else {
+		return arg0;
+	}
+	return 0;
+}
+
+// sub_4F8C4
+int32 sub_4F8C4(Logic &g, uint16 arg0, uint16 arg1) {
+	uint16 di = 0, p2_bx = 0, p2_cx = 0, p2_es = 0, p3_bx = 0, p3_cx = 0, p3_es = 0;
+	di = 0;
+	if ((W(word_A0602)) != di) {
+		p2_es = p_seg120;
+		p2_bx = 0x3C44;
+		p2_cx = arg0;
+		do {
+			p3_es = p2_es;
+			p3_bx = p2_bx;
+			p3_cx = p2_cx;
+			if ((M16(p2_es, p2_bx)) != p2_cx) {
+				di++;
+				p2_es = p3_es;
+				p2_bx = p3_bx + 4;
+				p2_cx = p3_cx;
+				continue;
+			}
+			break;
+		} while (di < (W(word_A0602)));
+	}
+	if (di >= 0x10) {
+		return g.Font_WriteMessage(0, p_seg073);
+	}
+	M16(p_seg120, (di * 4) + 0x3C44) = arg0;
+	M16(p_seg120, (di * 4) + 0x3C46) = arg1;
+	if ((W(word_A0602)) <= di) {
+		W(word_A0602)++;
+		return arg1;
+	} else {
+		return arg1;
+	}
+	return 0;
+}
+
 // sub_12926
 int32 sub_12926(Logic &g, uint16 arg0, uint16 arg1) {
 	uint16 di = 0, si = 0;
@@ -102,6 +933,27 @@ int32 sub_12926(Logic &g, uint16 arg0, uint16 arg1) {
 		return 1;
 	} else {
 		return 0;
+	}
+	return 0;
+}
+
+// sub_79194
+int32 sub_79194(Logic &g) {
+	uint16 di = 0, si = 0;
+	di = 0;
+	si = g.object_get_list_head(M16(W(seg_A6046), o_word_A0610), di);
+	si = si | si;
+	if (si != 0) {
+		do {
+			if (g.object_has_attr(si, 0x13)) {
+				di++;
+			}
+			si = g.object_get_next(si);
+			si = si | si;
+		} while (si != 0);
+		return di;
+	} else {
+		return di;
 	}
 	return 0;
 }
@@ -165,23 +1017,6 @@ int32 room_get_8(Logic &g, uint16 arg0) {
 	}
 	if ((M8(W(seg_A5CC6), (di * 6) + 0xEE)) == 1) {
 		return M16(v2, si + 8);
-	} else {
-		return 0;
-	}
-	return 0;
-}
-
-// object_parent_is_2?
-int32 object_parent_is_2(Logic &g, uint16 arg0, uint16 arg1) {
-	Frame fr(g, 0x8);
-	LW(-0x8) = arg0;
-	return sub_4E810(g, OFF(LW(-0x8)), DS);
-}
-
-// random_percent
-int32 random_percent(Logic &g, uint16 arg0) {
-	if (((int16)(g._rand()) % (int16)0x64) < arg0) {
-		return 1;
 	} else {
 		return 0;
 	}
@@ -352,20 +1187,6 @@ int32 hero_set_28(Logic &g, uint16 arg0, uint16 arg1) {
 		return arg1;
 	} else {
 		return r0_1;
-	}
-	return 0;
-}
-
-// sub_4E810
-int32 sub_4E810(Logic &g, uint16 arg0, uint16 arg1) {
-	Frame fr(g, 0x0);
-	g.memcpy(FAR(W(seg_A5D36), (W(word_A058C)) * 8), FAR(arg1, arg0), 8);
-	W(word_A058C)++;
-	if ((W(word_A058C)) >= 0x40) {
-		W(word_A058C) = 0;
-		return arg0;
-	} else {
-		return arg0;
 	}
 	return 0;
 }
@@ -2203,7 +3024,7 @@ int32 sub_54290(Logic &g) {
 		}
 	}
 	if ((M8(W(seg_A5E12), o_byte_A1FAA)) != 0) {
-		g.strcat(OFF(LB(-0x2C)), lo(g.ResourceText_GetStr(o_text_A0B0E, DS)));
+		g.strcat(OFF(LB(-0x2C)), FARPTR(g.ResourceText_GetStr(o_text_A0B0E, DS)));
 	}
 	p26_ax = ((M16(W(seg_A5E16), o_word_A1616)) != 1 ? o_unk_A0B1A : 0x26F9);
 	p29_ax = ((M16(W(seg_A5E18), o_word_A1618)) != 1 ? o_unk_A0B1D : 0x26FC);
@@ -2238,7 +3059,7 @@ int32 sub_54290(Logic &g) {
 		}
 		LW(-0xC) = p37_ax;
 	}
-	g.strcpy(OFF(LB(-0x32C)), lo(g.ResourceText_GetStr(MSG(35, 3))));
+	g.strcpy(OFF(LB(-0x32C)), FARPTR(g.ResourceText_GetStr(MSG(35, 3))));
 	LW(-0x8) = OFF(LB(-0x32C));
 	LW(-0x6) = DS;
 	if ((M8(DS, OFF(LB(-0x32C)))) != 0) {
@@ -2332,27 +3153,6 @@ int32 hero_get_24(Logic &g, uint16 arg0) {
 		return M16(v2, si + 0x18);
 	} else {
 		return 0;
-	}
-	return 0;
-}
-
-// sub_79194
-int32 sub_79194(Logic &g) {
-	uint16 di = 0, si = 0;
-	di = 0;
-	si = g.object_get_list_head(M16(W(seg_A6046), o_word_A0610), di);
-	si = si | si;
-	if (si != 0) {
-		do {
-			if (g.object_has_attr(si, 0x13)) {
-				di++;
-			}
-			si = g.object_get_next(si);
-			si = si | si;
-		} while (si != 0);
-		return di;
-	} else {
-		return di;
 	}
 	return 0;
 }
@@ -3049,6 +3849,138 @@ int32 sub_6ACAA(Logic &g, uint16 arg0) {
 	return g.Font_WriteMessage(MSG(1, 188), FARPTR(g.print_obj(2, arg0)));
 }
 
+// sub_139DA
+int32 sub_139DA(Logic &g, uint16 arg0, uint16 arg1, uint16 arg2) {
+	Frame fr(g, 0x2A);
+	uint16 t1 = 0, t3 = 0, t4 = 0, t5 = 0, t7 = 0, t9 = 0, t10 = 0, t11 = 0, p11_si = 0, p14_si = 0, p19_di = 0, p19_si = 0, p20_di = 0, p20_si = 0, p21_di = 0, p21_si = 0, p22_di = 0, p22_si = 0, p24_si = 0, p25_si = 0, p6_di = 0, p6_si = 0, p7_di = 0, p7_si = 0, p8_di = 0, p8_si = 0, p9_di = 0, p9_si = 0;
+	int32 r12_3 = 0, r20_5 = 0, r26_6 = 0, r7_2 = 0;
+	LW(-0x8) = 0;
+	if (arg2 != 0) {
+		g.memset(arg0, 0, arg2 * 2);
+	}
+	if ((B(word_9E5AF + 1)) == 1) {
+		M16(arg1, arg0) = 0x164;
+		return 0;
+	}
+	LW(-0x6) = 0;
+	if ((B(word_9E5AF + 1)) != 0) {
+		LW(-0x2) = OFF(LB(-0x28));
+		p6_si = 0x1A4;
+		p6_di = 0;
+		do {
+			p7_si = p6_si;
+			p9_si = p6_si;
+			p9_di = p6_di;
+			p7_di = p6_di;
+			if ((M16(DS, p6_si)) != 0x164) {
+				r7_2 = object_get_prop_a(g, M16(DS, p7_si));
+				p8_si = p7_si;
+				p9_si = p7_si;
+				p9_di = p7_di;
+				p8_di = p7_di;
+				if ((int16)r7_2 > 0) {
+					t1 = LW(-0x2);
+					LW(-0x2) += 2;
+					M16(DS, t1) = M16(DS, p8_si);
+					LW(-0x6)++;
+					p9_si = p8_si;
+					p9_di = p8_di;
+				}
+			}
+			p6_si = p9_si + 2;
+			p6_di = p9_di + 1;
+		} while ((B(word_9E5AF + 1)) > (uint16)(p9_di + 1));
+	}
+	LW(-0x4) = arg0;
+	LW(-0x2) = arg1;
+	p14_si = LW(-0x6);
+	for (;;) {
+		t3 = arg2;
+		arg2--;
+		p11_si = p14_si;
+		if (t3 != 0 && p11_si != 0) {
+			r12_3 = g._rand();
+			LW(-0x2A) = ((uint16)r12_3 % (uint16)p11_si) * 2;
+			t4 = LW(-0x4);
+			t5 = LW(-0x2);
+			LW(-0x4) += 2;
+			M16(t5, t4) = M16(DS, (((uint16)r12_3 % (uint16)p11_si) * 2) + (OFF(LB(-0x28))));
+			LW(-0x8)++;
+			p14_si = p11_si - 1;
+			if (((uint16)r12_3 % (uint16)p11_si) < (uint16)(p11_si - 1)) {
+				g._memmove((LW(-0x2A)) + (OFF(LB(-0x28))), DS, (LW(-0x2A)) + (OFF(LB(-0x26))), DS, ((p11_si * 2) - (((uint16)r12_3 % (uint16)p11_si) * 2)) - 2);
+				p14_si = p11_si - 1;
+			}
+			continue;
+		}
+		break;
+	}
+	if (arg2 == 0) {
+		return t3;
+	} else {
+		LW(-0x6) = 0;
+		if ((B(word_9E5AF + 1)) != 0) {
+			LW(-0x2) = OFF(LB(-0x28));
+			p19_di = 0x1A4;
+			p19_si = 0;
+			do {
+				p20_di = p19_di;
+				p21_di = p19_di;
+				p20_si = p19_si;
+				p21_si = p19_si;
+				if ((M16(DS, p19_di)) == 0x164) {
+					goto L21;
+				}
+				r20_5 = object_get_prop_a(g, M16(DS, p20_di));
+				p21_di = p20_di;
+				p22_di = p20_di;
+				p22_si = p20_si;
+				p21_si = p20_si;
+				if ((int16)r20_5 <= 0) {
+	L21:;
+					t7 = LW(-0x2);
+					LW(-0x2) += 2;
+					M16(DS, t7) = M16(DS, p21_di);
+					LW(-0x6)++;
+					p22_di = p21_di;
+					p22_si = p21_si;
+				}
+				p19_di = p22_di + 2;
+				p19_si = p22_si + 1;
+			} while ((B(word_9E5AF + 1)) > (uint16)(p22_si + 1));
+		}
+		LW(-0x4) = ((LW(-0x8)) * 2) + arg0;
+		LW(-0x2) = arg1;
+		p24_si = LW(-0x6);
+		for (;;) {
+			t9 = arg2;
+			arg2--;
+			p25_si = p24_si;
+			if (t9 == 0) {
+				break;
+			}
+			if (p25_si != 0) {
+				r26_6 = g._rand();
+				LW(-0x2A) = ((uint16)r26_6 % (uint16)p25_si) * 2;
+				t10 = LW(-0x4);
+				t11 = LW(-0x2);
+				LW(-0x4) += 2;
+				M16(t11, t10) = M16(DS, (((uint16)r26_6 % (uint16)p25_si) * 2) + (OFF(LB(-0x28))));
+				p24_si = p25_si - 1;
+				if (((uint16)r26_6 % (uint16)p25_si) < (uint16)(p25_si - 1)) {
+					g._memmove((LW(-0x2A)) + (OFF(LB(-0x28))), DS, (LW(-0x2A)) + (OFF(LB(-0x26))), DS, ((p25_si * 2) - (((uint16)r26_6 % (uint16)p25_si) * 2)) - 2);
+					p24_si = p25_si - 1;
+				}
+				continue;
+			} else {
+				return t9;
+			}
+		}
+		return t9;
+	}
+	return 0;
+}
+
 // sub_775EC
 int32 sub_775EC(Logic &g, uint16 arg0) {
 	uint16 si = 0, p8_ax = 0;
@@ -3258,42 +4190,6 @@ int32 sub_79072(Logic &g) {
 	return g.disable_pic_regions(0x4B0, p_seg100, 2);
 }
 
-// sub_4F8C4
-int32 sub_4F8C4(Logic &g, uint16 arg0, uint16 arg1) {
-	uint16 di = 0, p2_bx = 0, p2_cx = 0, p2_es = 0, p3_bx = 0, p3_cx = 0, p3_es = 0;
-	di = 0;
-	if ((W(word_A0602)) != di) {
-		p2_es = p_seg120;
-		p2_bx = 0x3C44;
-		p2_cx = arg0;
-		do {
-			p3_es = p2_es;
-			p3_bx = p2_bx;
-			p3_cx = p2_cx;
-			if ((M16(p2_es, p2_bx)) != p2_cx) {
-				di++;
-				p2_es = p3_es;
-				p2_bx = p3_bx + 4;
-				p2_cx = p3_cx;
-				continue;
-			}
-			break;
-		} while (di < (W(word_A0602)));
-	}
-	if (di >= 0x10) {
-		return g.Font_WriteMessage(0, p_seg073);
-	}
-	M16(p_seg120, (di * 4) + 0x3C44) = arg0;
-	M16(p_seg120, (di * 4) + 0x3C46) = arg1;
-	if ((W(word_A0602)) <= di) {
-		W(word_A0602)++;
-		return arg1;
-	} else {
-		return arg1;
-	}
-	return 0;
-}
-
 // sub_78FB0
 int32 sub_78FB0(Logic &g) {
 	return 0;
@@ -3439,166 +4335,6 @@ int32 sub_78FEE(Logic &g) {
 
 // nullsub_8
 int32 nullsub_8(Logic &g) {
-	return 0;
-}
-
-// sub_6E09E
-int32 sub_6E09E(Logic &g) {
-	uint16 p18_ax = 0, p21_ax = 0, p27_ax = 0, p35_ax = 0;
-	if ((M16(p_dseg, o_word_A0610)) != 0x2B && (M16(p_dseg, o_word_A0610)) != 0x2A) {
-		g.cancel_event(4);
-		B(byte_A1E3B) = 0;
-		g.object_move(0x1A1, 0, 0);
-		g.object_move(0x1B7, 0, 0);
-		g.object_move(0x2CC, 0, 0);
-		return 0;
-	}
-	B(byte_A1E3B)++;
-	g.Font_WriteMessage(o_asc_A1EF4, DS);
-	if ((uint16)((B(byte_A1E3B)) - 1) > 6) {
-		g.Font_WriteMessage(0x3B14, DS);
-		return 1;
-	}
-	switch (B(byte_A1E3B)) {
-	case 1:
-		sub_4F8C4(g, 4, 0xFFFF);
-		g.object_move(0x1A1, 0x2A, 0);
-		g.object_move(0x1B7, 0x2A, 0);
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
-			g.Font_WriteMessage(MSG(30, 168));
-		} else {
-			g.Font_WriteMessage(o_text_A1EF7, DS);
-		}
-		object_parent_is_2(g, 0x400, 0x1E5);
-		g.Font_WriteMessage(MSG(30, 169));
-		return 1;
-	case 2:
-		object_parent_is_2(g, 0x400, 0x1E6);
-		object_parent_is_2(g, 0x400, 0xE2);
-		object_parent_is_2(g, 0x400, 0x1E7);
-		object_parent_is_2(g, 0x400, 0xE3);
-		object_parent_is_2(g, 0x400, 0x1E8);
-		g.Font_WriteMessage(MSG(30, 170));
-		return 1;
-	case 3:
-		object_parent_is_2(g, 0x400, 0x1E9);
-		g.Font_WriteMessage(MSG(30, 171));
-		return 1;
-	case 4:
-		g.object_move(0x2CC, 0x2A, 0);
-		object_parent_is_2(g, 0x400, 0x1EA);
-		g.Font_WriteMessage(MSG(30, 172));
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
-			g.Font_WriteMessage(MSG(30, 173));
-		}
-		object_parent_is_2(g, 0x400, 0x1EB);
-		g.Font_WriteMessage(MSG(30, 174));
-		return 1;
-	case 5:
-		object_parent_is_2(g, 0x400, 0x1EC);
-		g.Font_WriteMessage(MSG(30, 175));
-		p18_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB1 : 0xB0);
-		g.Font_WriteMessage(p18_ax, 0xF01E);
-		object_parent_is_2(g, 0x400, 0x1F6);
-		object_parent_is_2(g, 0x400, 0x1ED);
-		object_parent_is_2(g, 0x400, 0x1F7);
-		object_parent_is_2(g, 0x400, 0x1EE);
-		g.Font_WriteMessage(MSG(30, 178));
-		W(word_A1EF0) = 1;
-		g.RoomItem_Draw(0x40);
-		g.wait_ticks_or_click(0);
-		W(word_A1EF0) = 0;
-		p21_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB4 : 0xB3);
-		g.Font_WriteMessage(p21_ax, 0xF01E);
-		g.Font_WriteMessage(MSG(30, 181));
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
-			g.Font_WriteMessage(o_text_A1F06, DS);
-		}
-		object_parent_is_2(g, 0x400, 0x67A);
-		object_parent_is_2(g, 0x400, 0x1EF);
-		g.Font_WriteMessage(MSG(30, 182));
-		return 1;
-	case 6:
-		g.RoomItem_Draw(0x40);
-		object_parent_is_2(g, 0x400, 0x1F0);
-		g.Font_WriteMessage(MSG(30, 183));
-		p27_ax = ((M16(W(seg_A5FD2), o_word_A0610)) != 0x2B ? 0xB9 : 0xB8);
-		g.Font_WriteMessage(p27_ax, 0xF01E);
-		object_parent_is_2(g, 0x400, 0x1F1);
-		g.Font_WriteMessage(MSG(30, 186));
-		g.wait_ticks_or_click(0);
-		object_parent_is_2(g, 0x400, 0x1F8);
-		object_parent_is_2(g, 0x400, 0x1F2);
-		g.Font_WriteMessage(MSG(30, 187));
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
-			g.Font_WriteMessage(MSG(30, 188));
-		}
-		g.wputchar(0xB);
-		g.wait_ticks_or_click(0);
-		object_parent_is_2(g, 0x400, 0x1F3);
-		object_parent_is_2(g, 0x400, 0x67A);
-		g.Font_WriteMessage(MSG(30, 189));
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
-			g.Font_WriteMessage(MSG(30, 190));
-			W(word_A1EF2) = 1;
-			g.RoomItem_Draw(0x40);
-			if (g.object_parent_is(0xD9, M16(W(seg_A5FD2), o_word_A0610))) {
-				g.Font_WriteMessage(0x3AF5, DS);
-			} else {
-				g.object_move(0xD9, M16(W(seg_A5FD2), o_word_A0610), 0);
-				g.Font_WriteMessage(MSG(30, 191));
-			}
-			W(word_A1EF2) = 0;
-			p35_ax = 0xC0;
-		} else {
-			p35_ax = 0xC1;
-		}
-		g.Font_WriteMessage(p35_ax, 0xF01E);
-		g.Font_WriteMessage(0x3AFE, DS);
-		g.wait_ticks_or_click(0);
-		if ((B(byte_A1E3D)) == 0) {
-			object_parent_is_2(g, 0x400, 0x1F5);
-			object_parent_is_2(g, 0x400, 0xE4);
-			object_parent_is_2(g, 0x400, 0xE5);
-			object_parent_is_2(g, 0x400, 0xE6);
-			object_parent_is_2(g, 0x400, 0xE7);
-			g.Font_WriteMessage(MSG(30, 196));
-			return 1;
-		} else {
-			object_parent_is_2(g, 0x400, 0x1F4);
-			object_parent_is_2(g, 0x400, 0x1F9);
-			g.Font_WriteMessage(MSG(30, 194));
-			g.wait_ticks_or_click(0);
-			g.Font_WriteMessage(MSG(30, 195));
-			g.object_move(0x1A1, 0, 0);
-			g.object_move(0x1B7, 0, 0);
-			g.object_move(0x2CC, 0, 0);
-			B(byte_A1E3B) = 0;
-			g.cancel_event(4);
-			g.object_set_attr(0xDD, 0x25);
-			g.schedule_event();
-			return 1;
-		}
-		break;
-	case 7:
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2B) {
-			g.Font_WriteMessage(o_text_A1F29, DS);
-		} else {
-			g.wputchar(0x54);
-		}
-		g.Font_WriteMessage(MSG(30, 197));
-		if ((M16(W(seg_A5FD2), o_word_A0610)) == 0x2A) {
-			object_parent_is_2(g, 0x400, 0xC8);
-			g.Font_WriteMessage(MSG(30, 198));
-		}
-		g.object_move(0x1A1, 0, 0);
-		g.object_move(0x1B7, 0, 0);
-		g.object_move(0x2CC, 0, 0);
-		B(byte_A1E3B) = 0;
-		g.cancel_event(4);
-		sub_4F8C4(g, 4, 4);
-		return 1;
-	}
 	return 0;
 }
 

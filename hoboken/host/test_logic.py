@@ -34,19 +34,22 @@ PHASES = (1, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 13, 14, 15)
 PLAYER = 356
 # routines no handler or exit function run is sure to reach, called directly: how often, and their arguments
 ROUTINES = {'verb_buy': 600, 'verb_sell': 600, 'sub_5283E': 200, 'sub_5C3A2': 200, 'sub_6E09E': 200, 'cmdAttach': 200,
-            'sub_537EC': 300}
+            'sub_537EC': 300, 'advance_time': 600}
+# the queue of timed events: how many, where the walk through it is, and the (event, turns to go) pairs
+EVENTS, EVENT_AT, QUEUE, SKIP_TIME, ASK, STEP = 0xA0602, 0xA0604, 0x44D30 + 0x3C44, 0xA0600, 0xA05FE, 0xA0616
 # what these leave in AX means nothing: their callers drop it
-NO_RESULT = ('sub_5C3A2',)
+NO_RESULT = ('sub_5C3A2', 'advance_time')
 # also used by the original's own text decoding, so left in place
 INTERNAL = ('memAlloc2', 'Picture_free', 'call_name_override')
 
 
-def arguments(log, events):
+def arguments(log, events, moved):
     """the arguments the two routine lists can be compared by: as many as the engine passed, without the addresses of locals (the stacks are in
-    different places)"""
+    different places), and with segment values written as the analysis database has them: the program is loaded 'moved' paragraphs higher"""
     ours, theirs = [], []
     for (name, words), (other, w) in zip(log, events):
         words, w = words[:len(w)], list(w)
+        w = [words[i] if (words[i] - v) & 0xFFFF == moved & 0xFFFF and v >= 0x1000 else v for i, v in enumerate(w)]
         for i in range(len(w) - 1):
             if w[i + 1] == 0x9E42 and w[i] >= 0xF000:
                 words[i:i + 2] = w[i:i + 2]
@@ -124,6 +127,7 @@ class Original:
         for name in services + list(extra):
             if name not in INTERNAL and name not in kept:
                 self.stub(name, names)
+        self.moved = (m.ea(0x10000) >> 4) - 0x1000
         self.start = game.snapshot()
         self.state = state_of(game, self.objects, self.regions)
 
@@ -212,6 +216,13 @@ def main():
                 args = (rng.choice(things), 0, 0)
             elif name == 'sub_537EC':
                 args = (rng.choice(rooms), rng.randrange(1, 55), rng.choice([0, 0, 2, 3]))
+            elif name == 'advance_time':
+                args = (rng.randrange(2), rng.choice([0, 1, 1, 2, 5, 12, 40]), 0)
+                queued = rng.sample(range(1, 9), rng.randrange(0, 6))
+                poke.update({EVENTS: len(queued), EVENT_AT: 0, SKIP_TIME: 0, ASK: rng.randrange(2), STEP: rng.choice([1, 1, 1, 3, 8])})
+                for i, event in enumerate(queued):
+                    poke[QUEUE + 4 * i] = event
+                    poke[QUEUE + 4 * i + 2] = rng.choice([0, 1, 2, 3, 6, 30, 0xFFFF])
             cases.append(('call', name, args, poke))
 
     commands = []
@@ -243,7 +254,7 @@ def main():
         del original.printed[:]
         try:
             if kind == 'call':
-                args = phase[:{'sub_537EC': 3, 'sub_5283E': 1, 'cmdAttach': 1}.get(number, 0)]
+                args = phase[:{'sub_537EC': 3, 'advance_time': 2, 'sub_5283E': 1, 'cmdAttach': 1}.get(number, 0)]
                 result = game.call(hex(original.entry(number)), *args, limit=300)[0]
             else:
                 result = game.call('call_%s' % ('object_handler' if kind == 'handler' else 'exit_function'), number, phase,
@@ -263,7 +274,7 @@ def main():
         compared += 1
         after = state_of(game, objects, regions)
         changes = {n: after[n] for n in range(len(after)) if after[n] != state[n]}
-        events, wanted = arguments(original.log, want['events'])
+        events, wanted = arguments(original.log, want['events'], original.moved)
         buffer_at = m.word(game.data(0xA6142)) * 16 + 0x391A
         buffer = m.read(buffer_at, 2000).split(b'\0')[0]
         what = []

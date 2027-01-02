@@ -68,7 +68,7 @@ The recursion guard (a handler repeating a command more than four times) is tran
 ### The translated logic
 
 `test_logic.py` runs every object handler and exit function in 30 situations each (command, phase, room, random seed), in the original and in
-the engine: 21,633 runs compared, with the same result, text, message buffer, changes to the saved state, and calls to the screen, sound and
+the engine: 21,634 runs compared, with the same result, text, message buffer, changes to the saved state, and calls to the screen, sound and
 input routines with their arguments. It does not choose the situations to cover every branch, so a routine that passes can still differ on a
 path no run took. Conversations, command and rule routines and default verbs are translated but not compared.
 
@@ -83,8 +83,18 @@ and routines reached were the same. Turns the original does not finish
 (it waits for the player) are left out, and passing time (`advance_time`) is stubbed on both sides. The commands are random, one turn each from
 the start of the game: this is not a playthrough.
 
+### Passing time and conversations
+
+`advance_time` and the eight routines a timed event runs are translated like the rest; `test_logic.py` fills the event queue and calls it directly.
+
+`hoboken/conversation.cpp` is the dialogue half of `conversation_show`, written by hand: lines and menus, their enabled flags, the text
+functions and the menus' routines. The front end shows the lines and asks for choices (`LogicHost::conversationLine` and `conversationChoice`).
+`test_conversation.py` starts every line and menu with random choices in both, typing them to the original as cursor keys: 1,374 conversations
+showed the same options and lines and left the same saved state. Where a text function writes its line itself, the original then writes the end
+of it a second time from a stale pointer; the engine does not.
+
 ## Not done
 
-Conversations, events, time, the role-playing layer (combat, equipment), the
+The rest of the screen, the role-playing layer (combat, equipment), the
 screen layout and input, and sound. One of the run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is
 missing.

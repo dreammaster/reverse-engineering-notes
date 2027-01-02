@@ -1172,27 +1172,27 @@ extern const LogicFn kExitFunctions[] = {
 };
 extern const unsigned kExitFunctionsCount = 84;
 
-static int32 t_conv_cb_01(Logic &g, uint16 a) { (void)a; return conv_cb_01(g, a, 0); }
-static int32 t_conv_cb_04(Logic &g, uint16 a) { (void)a; return conv_cb_04(g, a, 0); }
-static int32 t_conv_cb_05(Logic &g, uint16 a) { (void)a; return conv_cb_05(g, a, 0); }
-static int32 t_conv_cb_06(Logic &g, uint16 a) { (void)a; return conv_cb_06(g, a, 0); }
-static int32 t_conv_cb_07(Logic &g, uint16 a) { (void)a; return conv_cb_07(g, a, 0); }
-static int32 t_conv_cb_08(Logic &g, uint16 a) { (void)a; return conv_cb_08(g, a, 0); }
-static int32 t_conv_cb_09(Logic &g, uint16 a) { (void)a; return conv_cb_09(g, a, 0); }
-static int32 t_conv_cb_10(Logic &g, uint16 a) { (void)a; return conv_cb_10(g, a, 0); }
-static int32 t_conv_cb_11(Logic &g, uint16 a) { (void)a; return conv_cb_11(g, a, 0); }
-static int32 t_conv_cb_12(Logic &g, uint16 a) { (void)a; return conv_cb_12(g, a, 0); }
-static int32 t_conv_cb_13(Logic &g, uint16 a) { (void)a; return conv_cb_13(g, a, 0); }
-static int32 t_conv_cb_14(Logic &g, uint16 a) { (void)a; return conv_cb_14(g, a, 0); }
-static int32 t_conv_cb_15(Logic &g, uint16 a) { (void)a; return conv_cb_15(g, a, 0); }
-static int32 t_conv_cb_16(Logic &g, uint16 a) { (void)a; return conv_cb_16(g, a, 0); }
-static int32 t_conv_cb_17(Logic &g, uint16 a) { (void)a; return conv_cb_17(g, a, 0); }
+static int32 t_conv_cb_01(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_01(g, a, b); }
+static int32 t_conv_cb_04(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_04(g, a, b); }
+static int32 t_conv_cb_05(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_05(g, a, b); }
+static int32 t_conv_cb_06(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_06(g, a, b); }
+static int32 t_conv_cb_07(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_07(g, a, b); }
+static int32 t_conv_cb_08(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_08(g, a, b); }
+static int32 t_conv_cb_09(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_09(g, a, b); }
+static int32 t_conv_cb_10(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_10(g, a, b); }
+static int32 t_conv_cb_11(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_11(g, a, b); }
+static int32 t_conv_cb_12(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_12(g, a, b); }
+static int32 t_conv_cb_13(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_13(g, a, b); }
+static int32 t_conv_cb_14(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_14(g, a, b); }
+static int32 t_conv_cb_15(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_15(g, a, b); }
+static int32 t_conv_cb_16(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_16(g, a, b); }
+static int32 t_conv_cb_17(Logic &g, uint16 a, uint16 b) { (void)a; (void)b; return conv_cb_17(g, a, b); }
 
-extern const LogicFn kConversationCallbacks[] = {
+extern const CallbackFn kConversationCallbacks[] = {
 	nullptr,
 	t_conv_cb_01,
-	nullptr,
-	nullptr,
+	t_conv_cb_01,
+	t_conv_cb_01,
 	t_conv_cb_04,
 	t_conv_cb_05,
 	t_conv_cb_06,
@@ -1244,14 +1244,14 @@ extern const LogicFn kConversationTexts[] = {
 	t_conv_text_04,
 	t_conv_text_05,
 	t_conv_text_06,
-	nullptr,
-	nullptr,
-	nullptr,
-	nullptr,
-	nullptr,
-	nullptr,
-	nullptr,
-	nullptr,
+	t_conv_text_02,
+	t_conv_text_03,
+	t_conv_text_04,
+	t_conv_text_05,
+	t_conv_text_02,
+	t_conv_text_03,
+	t_conv_text_04,
+	t_conv_text_05,
 	t_conv_text_15,
 	t_conv_text_16,
 	t_conv_text_17,

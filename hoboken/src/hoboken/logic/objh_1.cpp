@@ -3797,7 +3797,7 @@ int32 objh_189(Logic &g, uint16 arg0) {
 				g.schedule_event();
 				return 1;
 			} else {
-				g.sub_139DA(OFF(LW(-0x8)), DS, 3);
+				sub_139DA(g, OFF(LW(-0x8)), DS, 3);
 				object_parent_is_2(g, 0x400, sub_13B84(g, LW(-0x8), 0x1B));
 				object_parent_is_2(g, 0x400, sub_13B84(g, LW(-0x6), 0x1C));
 				object_parent_is_2(g, 0x400, sub_13B84(g, LW(-0x4), 0x1D));

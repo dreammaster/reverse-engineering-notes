@@ -28,7 +28,23 @@ ROOM, WALK = 0xA0610, 0x4E
 # what execute_command does to the screen before the command
 PRELUDE = ['sub_50842', 'show_background'] + ['Windows_ReserveRegions'] * 3
 EXTRA = ('set_room_music',)      # asked of the front end when a room is entered
-KEPT = ('run_command', 'go_to_room', 'move_direction', 'room_exit_mask', 'exec_word_handler')
+KEPT = ('run_command', 'advance_time', 'go_to_room', 'move_direction', 'room_exit_mask', 'exec_word_handler')
+
+
+def watch_time(original, ended):
+    """notes in ended how much had been asked of the screen when execute_command was done with passing time"""
+    game, m, returns = original.game, original.game.m, set()
+
+    def passing_time(machine):
+        stack = machine.get('ss') * 16 + machine.get('sp')
+        back = machine.word(stack + 2) * 16 + machine.word(stack)
+        if back not in returns:
+            returns.add(back)
+            machine.hook(back, lambda _: ended.append(len(original.log)))
+            machine.uc.ctl_flush_tb()       # or code already run would not see the new hook
+
+    address = original.names['thunk_advance_time']
+    m.hook(m.ea(game.stubs.get(address, address)), passing_time)
 
 
 def main():
@@ -54,6 +70,9 @@ def main():
                 found.append(inner)
                 queue.append(inner)
         return found or [room]
+
+    ended = []
+    watch_time(original, ended)
 
     cases = []
     for _ in range(count):
@@ -92,6 +111,7 @@ def main():
             for address, value in list(poke.items()) + list(zip(COMMAND_GIVEN, command)):
                 m.put_word(game.data(address), value)
             del original.log[:]
+            del ended[:]
             del original.printed[:]
             game.call('execute_command', limit=1000)
         except Exception as e:          # it waits for the player, or crashes
@@ -99,6 +119,7 @@ def main():
             if not isinstance(e, RuntimeError):
                 original = Original(KEPT, EXTRA)
                 game, m = original.game, original.game.m
+                watch_time(original, ended)
             continue
         compared += 1
         after = state_of(game, objects, regions)
@@ -107,9 +128,9 @@ def main():
         log = original.log
         if [name for name, _ in log[:len(PRELUDE)]] == PRELUDE:
             log = log[len(PRELUDE):]
-        ends = [i for i, (name, _) in enumerate(log) if name == 'advance_time']
-        log = log[:ends[-1] + 1] if ends else log
-        events, wanted = arguments(log, want['events'])
+        # ... and after time has passed
+        log = log[:ended[-1] - len(original.log)] if ended and ended[-1] < len(original.log) else log
+        events, wanted = arguments(log, want['events'], original.moved)
         buffer = m.read(m.word(game.data(0xA6142)) * 16 + 0x391A, 2000).split(b'\0')[0]
         what = []
         if len(log) != len(want['events']) or events != wanted:

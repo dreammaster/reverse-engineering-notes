@@ -269,7 +269,7 @@ int32 objh_001(Logic &g, uint16 arg0) {
 					B(byte_A1BDA) = 1;
 				}
 				W(word_A1BE0)++;
-				g.strcpy(OFF(LB(-0x92)), lo(g.ResourceText_GetStr(LW(-0x8), LW(-0x6))));
+				g.strcpy(OFF(LB(-0x92)), FARPTR(g.ResourceText_GetStr(LW(-0x8), LW(-0x6))));
 				g.Font_WriteMessage(FARPTR(g._strupr(OFF(LB(-0x92)), DS)));
 				LW(-0x4)--;
 				if ((LW(-0x4)) != 0) {
@@ -3840,7 +3840,7 @@ int32 objh_083(Logic &g, uint16 arg0) {
 	case 15:
 		M8(W(seg_A5FA4), o_byte_A1CFA) = 6;
 		M8(W(seg_A5FA6), o_byte_A1CFB) = 0xB;
-		g.cancel_event(7);
+		cancel_event(g, 7);
 		return 0;
 	case 22:
 		return g.setup_pic_regions(0x391C, DS, o_word_9E420 + 1);

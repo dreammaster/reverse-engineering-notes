@@ -544,15 +544,15 @@ int32 conv_text_06(Logic &g) {
 	W(word_A2440) = r0_1;
 	W(word_A2442) = hi(r0_1);
 	if ((W(word_A2438)) != 1) {
-		g.strcpy(FAR(W(word_A2442), W(word_A2440)), lo(g.ResourceText_GetStr(FARPTR(g.object_get_name(random_party_member(g))))));
+		g.strcpy(FAR(W(word_A2442), W(word_A2440)), FARPTR(g.ResourceText_GetStr(FARPTR(g.object_get_name(random_party_member(g))))));
 		p4_ax = 0x4E;
 	} else {
 		W(word_A2438) = 2;
-		g.strcpy(FAR(W(word_A2442), W(word_A2440)), lo(g.ResourceText_GetStr(MSG(15, 76))));
-		g.strcat(FAR(W(word_A2442), W(word_A2440)), lo(g.ResourceText_GetStr(FARPTR(g.object_get_name(random_party_member(g))))));
+		g.strcpy(FAR(W(word_A2442), W(word_A2440)), FARPTR(g.ResourceText_GetStr(MSG(15, 76))));
+		g.strcat(FAR(W(word_A2442), W(word_A2440)), FARPTR(g.ResourceText_GetStr(FARPTR(g.object_get_name(random_party_member(g))))));
 		p4_ax = 0x4D;
 	}
-	g.strcat(FAR(W(word_A2442), W(word_A2440)), lo(g.ResourceText_GetStr(p4_ax, 0xF00F)));
+	g.strcat(FAR(W(word_A2442), W(word_A2440)), FARPTR(g.ResourceText_GetStr(p4_ax, 0xF00F)));
 	return MKL(W(word_A2440), W(word_A2442));
 }
 

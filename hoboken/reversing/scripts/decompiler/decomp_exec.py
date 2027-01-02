@@ -676,7 +676,7 @@ class Evaluator:
     def ptr(self, seg, off):
         """a far pointer from its two halves"""
         if seg[0] == "res" and off[0] == "res" and seg[1] == off[1] and off[2] == "ax" and seg[2] == "dx":
-            return ("res", off[1], "ax")
+            return ("res", off[1], "far")
         if seg[0] == "loc" and off[0] == "loc" and seg[1] == off[1] and seg[2] == off[2] + 2:
             return ("loc", off[1], off[2], 4)
         if off[0] == "addr" and seg[0] in ("dseg", "segof"):

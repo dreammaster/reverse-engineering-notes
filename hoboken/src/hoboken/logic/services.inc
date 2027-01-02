@@ -19,22 +19,20 @@ template<class... A> int32 __aFldiv(const A &... a) { Words w; w.add(a...); retu
 int32 x___aFldiv(const Words &args);
 template<class... A> int32 __aFlmul(const A &... a) { Words w; w.add(a...); return x___aFlmul(w); }
 int32 x___aFlmul(const Words &args);
+template<class... A> int32 _memmove(const A &... a) { Words w; w.add(a...); return x__memmove(w); }
+int32 x__memmove(const Words &args);
 template<class... A> int32 _rand(const A &... a) { Words w; w.add(a...); return x__rand(w); }
 int32 x__rand(const Words &args);
 template<class... A> int32 _sprintf(const A &... a) { Words w; w.add(a...); return x__sprintf(w); }
 int32 x__sprintf(const Words &args);
 template<class... A> int32 _strupr(const A &... a) { Words w; w.add(a...); return x__strupr(w); }
 int32 x__strupr(const Words &args);
-template<class... A> int32 advance_time(const A &... a) { Words w; w.add(a...); return x_advance_time(w); }
-int32 x_advance_time(const Words &args) { return _host.service("advance_time", args); }
 template<class... A> int32 call_exit_function(const A &... a) { Words w; w.add(a...); return x_call_exit_function(w); }
 int32 x_call_exit_function(const Words &args);
 template<class... A> int32 call_name_override(const A &... a) { Words w; w.add(a...); return x_call_name_override(w); }
 int32 x_call_name_override(const Words &args);
 template<class... A> int32 call_object_handler(const A &... a) { Words w; w.add(a...); return x_call_object_handler(w); }
 int32 x_call_object_handler(const Words &args);
-template<class... A> int32 cancel_event(const A &... a) { Words w; w.add(a...); return x_cancel_event(w); }
-int32 x_cancel_event(const Words &args) { return _host.service("cancel_event", args); }
 template<class... A> int32 conversation_show(const A &... a) { Words w; w.add(a...); return x_conversation_show(w); }
 int32 x_conversation_show(const Words &args) { return _host.service("conversation_show", args); }
 template<class... A> int32 disable_pic_object_(const A &... a) { Words w; w.add(a...); return x_disable_pic_object_(w); }
@@ -48,7 +46,7 @@ int32 x_event_fn_23(const Words &args) { return _host.service("event_fn_23", arg
 template<class... A> int32 go_to_room(const A &... a) { Words w; w.add(a...); return x_go_to_room(w); }
 int32 x_go_to_room(const Words &args) { return _host.service("go_to_room", args); }
 template<class... A> int32 memAlloc2(const A &... a) { Words w; w.add(a...); return x_memAlloc2(w); }
-int32 x_memAlloc2(const Words &args) { return _host.service("memAlloc2", args); }
+int32 x_memAlloc2(const Words &args);
 template<class... A> int32 memcpy(const A &... a) { Words w; w.add(a...); return x_memcpy(w); }
 int32 x_memcpy(const Words &args);
 template<class... A> int32 memset(const A &... a) { Words w; w.add(a...); return x_memset(w); }
@@ -117,8 +115,6 @@ template<class... A> int32 strcat(const A &... a) { Words w; w.add(a...); return
 int32 x_strcat(const Words &args);
 template<class... A> int32 strcpy(const A &... a) { Words w; w.add(a...); return x_strcpy(w); }
 int32 x_strcpy(const Words &args);
-template<class... A> int32 sub_139DA(const A &... a) { Words w; w.add(a...); return x_sub_139DA(w); }
-int32 x_sub_139DA(const Words &args) { return _host.service("sub_139DA", args); }
 template<class... A> int32 sub_141F2(const A &... a) { Words w; w.add(a...); return x_sub_141F2(w); }
 int32 x_sub_141F2(const Words &args) { return _host.service("sub_141F2", args); }
 template<class... A> int32 sub_14376(const A &... a) { Words w; w.add(a...); return x_sub_14376(w); }
@@ -131,6 +127,8 @@ template<class... A> int32 sub_25A9E(const A &... a) { Words w; w.add(a...); ret
 int32 x_sub_25A9E(const Words &args) { return _host.service("sub_25A9E", args); }
 template<class... A> int32 sub_282B2(const A &... a) { Words w; w.add(a...); return x_sub_282B2(w); }
 int32 x_sub_282B2(const Words &args) { return _host.service("sub_282B2", args); }
+template<class... A> int32 sub_29432(const A &... a) { Words w; w.add(a...); return x_sub_29432(w); }
+int32 x_sub_29432(const Words &args);
 template<class... A> int32 sub_50842(const A &... a) { Words w; w.add(a...); return x_sub_50842(w); }
 int32 x_sub_50842(const Words &args) { return _host.service("sub_50842", args); }
 template<class... A> int32 sub_527C6(const A &... a) { Words w; w.add(a...); return x_sub_527C6(w); }
