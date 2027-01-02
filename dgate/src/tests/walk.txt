@@ -1,0 +1,307 @@
+# The Nexus
+talk Xar | 7
+go w
+go w
+Transfer SteeringStone Marker475
+Use SteeringStone | 0 1
+
+# Arianus: Drevlin
+go ne
+go ne
+talk Jarre
+Take WhiteShirt
+Take JarOfMarmalade
+Take BreadSlice
+Put JarOfMarmalade BreadSlice
+Put JarOfMarmalade BreadSlice
+Put JarOfMarmalade BreadSlice
+
+go e
+Give BreadSlice Limbeck
+Take Parchment15
+go n
+go n
+CastHeat Sensor
+go n
+
+# The elven ship
+go up
+Take WineJug
+go down
+go down
+talk Duke | 1 0 0 0 0 0
+go up
+go s
+go s
+go s
+go w
+go sw
+go sw
+Use SteeringWheel | 2
+go ne
+go n
+Give Ring Guards
+go w
+Take Shear104
+Lift Bar103 Shear104
+Open Shutter102
+go n
+Take CandleHolder
+LookAt Tapestry
+CastCreateRealityPocket Tapestry
+go w
+Give WineJug Wizard
+talk Wizard | 1 0 0 0 0
+go s
+go e
+go s
+go sw
+Use SteeringWheel | 1
+go ne
+go ne
+go e
+Give CandleHolder Limbeck
+Take InkJug
+Take Cork
+Put WhiteShirt InkJug
+go n
+go n
+CastHeat Sensor
+go n
+go up
+CastCreateShroudOfDarkness BlackShirt
+Put BlackShirt Figurines
+go down
+go w
+Open Box82
+Take Zinger
+Activate Zinger
+
+# Skurvash
+go n
+go w
+go e
+Take Doll | 0
+go w
+CastSwap StreetRat
+Open Net
+go nw
+Take Prybar
+go se
+go e
+go s
+go down
+go w
+Break Lock81 Prybar
+Open Strongbox
+Take JewelSack
+go e
+go up
+go n
+go e
+Give JewelSack Bartender
+talk Hugh | 0 0 0 0 0
+go w
+go w
+go nw
+Give Money StreetRat
+Wait
+LookAt Doll
+go se
+go e
+go se
+go e
+Put Lockpick Lock160
+Push Lockpick
+Jiggle Lockpick
+Turn Lockpick
+Take PoetryBook
+Read PoetryBook
+LookAt Clock | 0 1
+Read Journal169
+CastCreateRealityPocket Portrait
+Take Journal169
+Read Journal169
+go n
+CastCreateRealityPocket Portrait
+go n | 0 0 4 0 1 2 1 4
+go w
+go nw
+go e
+Give Amulet Hugh
+Push Table141
+Climb Table141
+LookAt Window139
+Open Shutter140
+LookAt Window139
+go se
+Put Lockpick Lock132
+Shake Lockpick
+Pull Lockpick
+Tilt Lockpick
+go ne
+CastMotion Statue134
+Take Necklace
+go sw
+go n
+Read Paper
+Push TopazHand
+Push OpalHand
+GoThru Object117
+Put Necklace Pedestal
+Take CrystalGlobe
+Take BookOfPryan
+Take Handbook147
+Take Necklace
+go s
+go s
+
+# Drevlin again
+go s
+go s
+go w
+Take ElbowPipe55
+go e
+go n
+go nw
+Take ElbowPipe34
+talk OldDwarf | 3 2 2 1 1 1
+Fix BrokenPipe LongPipe | 1
+Put Cork BrokenPipe
+Turn Valve
+Show Parchment15 OldDwarf
+go se
+go e
+Open Compartment
+Put IronOre Compartment
+go e
+Put CrystalGlobe Statue59
+Take AirSealPiece
+go w
+go w
+go w
+go s
+go w
+go sw
+go sw
+Transfer SteeringStone BookOfPryan
+Use SteeringStone
+
+# The Nexus
+go e
+go e
+talk Xar
+go w
+go w
+Use SteeringStone
+
+# Pryan
+go n
+Take PinkPlant
+go w
+go w
+Take Nut260
+Take Object259
+go e
+go e
+go s
+Use SteeringWheel | 3
+go ne
+go ne
+Take ClothesLine
+go w
+talk Cook
+Give Doll ElfChild
+go e
+go e
+Give ClothesLine ElfPrince | 5 0 1
+go se
+Wait
+Wait
+Wait
+Wait
+Wait
+TakeWith Ember Object259
+Wait
+Wait
+Wait
+Wait
+CastTransportation WhiteDisk
+Take BlackDisk
+go down
+Take BlueFlowers192
+Take YellowFlowers195
+Crush YellowFlowers195
+go up
+Tie ClothesLine Branch207
+go down
+go s
+go e
+Throw BlackDisk Maw220
+go se
+CastTransportation WhiteDisk
+Put Object259 Hive231
+ThrowAt JarOfMarmalade Spider
+Cut Pod230 Shear104
+Push Corpse
+Take Toadstools224
+CastTransportation BlackDisk
+Give PoetryBook ElfPrince
+Give BlueFlowers192 ElfPrince
+Give GoldStaff ElfPrince
+talk HumanPrincess | 0 0 0 0
+go nw
+go w
+go sw
+go sw
+Use SteeringWheel | 4
+go n
+go w
+go n
+go n
+Give BookOfPryan HumanPrincess
+talk HumanPrincess | 0 0
+Cut Vines Shear104 | 5 0 0 0 0 4 3
+go s
+go s
+go w
+Put YellowPetals Nut260
+Give Nut260 Animal
+Take NutMeat
+Give NutMeat HumanPrincess
+Give Toadstools224 HumanPrincess
+Give PinkPlant HumanPrincess
+Give Herbs HumanPrincess
+go e
+go n
+go n
+talk HumanPrincess | 0 0
+go n
+go n
+go n
+talk ElfPrince | 2
+go s
+go s
+go s
+go s
+Pull Branch264
+Put CrystalFragment278 Stump
+go s
+Use Shear104
+Use Shear104
+Take FireSealPiece
+go n
+go e
+go s
+Transfer SteeringStone CrystalFragment278
+Use SteeringStone
+
+# The Nexus
+go e
+go e
+talk Xar
+go w
+go w
+Use SteeringStone
+
+# Abarrach

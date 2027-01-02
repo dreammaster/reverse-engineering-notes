@@ -100,6 +100,7 @@ class Rules:
                 self.messages[int(i)] = bytes.fromhex(t)
         self.turn, self.out, self.text = 0, [], []
         self.talking, self.stuck = False, set()
+        self.answers, self.scripted = [], False                     # walk.py: what the next questions are answered with
         self.saved, self.scene = fields()
         self.objects = [struct.unpack("<BI", o.read(o.names["object_table"] + 5 * i, 5)) for i in range(COUNT)]
         o.write(0x99F18, struct.pack("<I", 0))                      # there is a current window
@@ -174,6 +175,11 @@ class Rules:
     def ask(self, name, choices, *args):
         self.log(name, *args)
         self.asked += 1
+        if self.answers:
+            answer = self.answers.pop(0)
+            return min(answer, choices - 1) if name == "choose" else answer
+        if self.scripted:
+            return choices - 1 if name == "choose" else 0
         return (((self.seed + self.asked) * 2654435761 & 0xFFFFFFFF) >> 16) % choices
 
     def message(self, o):

@@ -3,7 +3,7 @@
  *
  *     rules_ops <game folder>
  *
- *     load <savegame>, scene <address> <value>, shown <picture>             the state that "fresh" goes back to
+ *     load <savegame>, scene <address> <value>, shown <picture>, keep       the state that "fresh" goes back to; keep: the present one
  *     fresh                                                                 go back to it; then changes of it:
  *     var <name> <index> <value>;  sceneset <address> <value>;  move <object> <place> <slot>;  attr <object> <attribute> <on>;
  *     lines b<0 or 1 for each line of the conversations>
@@ -12,12 +12,16 @@
  *     exit <seed> <number> <going> <direction>;  event <seed> <id>
  *     talk <seed> <text or menu> <picture>
  *     time <seed> <until something> <turns>;  room <seed> <room>;  go <seed> <direction>;  dirs <seed>;  light <seed> <tell>
+ *     answers <n> ...                                                       what the next questions of a command are answered with
+ *     look;  see <object> ...                                               where the player is and what is to be seen, for walk.py
  *     state                                                                 the state after the last command, in hexadecimal
  *     texts                                                                 all messages
  *
  * The answer: result, checksum of the state, then the texts and the calls to the stage in their order. */
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <deque>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -69,6 +73,10 @@ public:
 		_text.clear();
 		_out.str("");
 	}
+	/** Answers that come before the made up ones. */
+	std::deque<int> answers;
+	/** walk.py: nothing is made up. Without an answer the last line is chosen, everything else gives 0. */
+	bool scripted = false;
 	std::string log() {
 		flush();
 		return _out.str();
@@ -187,6 +195,13 @@ private:
 	int ask(const char *name, std::initializer_list<int> args, int choices) {
 		log(name, args);
 		const uint32 x = (_seed + ++_count) * 2654435761u;
+		if (!answers.empty()) {
+			const int answer = answers.front();
+			answers.pop_front();
+			return !strcmp(name, "choose") && answer >= choices ? choices - 1 : answer;
+		}
+		if (scripted)
+			return !strcmp(name, "choose") ? choices - 1 : 0;
 		return (x >> 16) % choices;
 	}
 
@@ -274,6 +289,10 @@ int main(int argc, char **argv) {
 					std::cout << msg((int)b, (int)i) << ' ' << hex(messages.string(b, i)) << '\n';
 			}
 			continue;
+		} else if (op == "keep") {
+			keptState = state;
+			keptScene = scene;
+			continue;
 		} else if (op == "fresh") {
 			state = keptState;
 			scene = keptScene;
@@ -310,7 +329,40 @@ int main(int argc, char **argv) {
 			}
 			continue;
 		} else if (op == "state") {
-			std::cout << hex(stateBytes(state, scene)) << '\n';
+			std::cout << hex(stateBytes(state, scene)) << std::endl;
+			continue;
+		} else if (op == "answers") {
+			stage.answers.clear();
+			stage.scripted = true;
+			for (int n; in >> n;)
+				stage.answers.push_back(n);
+			continue;
+		} else if (op == "see") {
+			// can the player see these objects? 1 or 0 for each
+			Logic logic(world, text, program, random, stage);
+			logic.sceneVars() = scene;
+			stage.begin(1);
+			for (int n; in >> n;)
+				std::cout << logic.canSee(n);
+			std::cout << std::endl;
+			continue;
+		} else if (op == "members") {
+			// the objects travelling with the player, who are nowhere while they do
+			for (int i = 0; i < state.vars.partyCount; i++)
+				std::cout << state.vars.partyList[i].object << ' ';
+			std::cout << std::endl;
+			continue;
+		} else if (op == "look") {
+			// room, score, exits; then every object somewhere: id:location:slot
+			Logic logic(world, text, program, random, stage);
+			logic.sceneVars() = scene;
+			stage.begin(1);
+			std::cout << state.vars.currentRoom << ' ' << (int)state.vars.score << ' ' << logic.exitDirections();
+			for (int i = 1; i <= Tables::kObjectCount; i++) {
+				if (world.location(i))
+					std::cout << ' ' << i << ':' << world.location(i) << ':' << world.slot(i);
+			}
+			std::cout << std::endl;
 			continue;
 		}
 
