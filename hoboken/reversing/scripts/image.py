@@ -20,6 +20,7 @@ class Image:
         table = struct.unpack_from('<H', d, 24)[0]
         self.mem = bytearray(0x100000)
         body = d[header * 16:]
+        self.delta = BASE - header * 16   # file offset in the decoded exe -> address
         self.mem[BASE:BASE + len(body)] = body
         self.code_segments = set()
         for i in range(count):

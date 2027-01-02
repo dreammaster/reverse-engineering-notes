@@ -14,6 +14,7 @@ The copy used is the CD version 1.1 as sold by GOG.
 | `reversing/analysis/overlays.tsv`, `stubs.tsv` | where each overlay and overlay call stub is in the flat image |
 | `reversing/analysis/names_slh.tsv` | function names carried over from Xanth, with how each was found |
 | `reversing/analysis/tables.md` | objects, attributes, handlers, verbs, exits, conversations and saved state: layouts, and the dumps that go with them |
+| `host/` | runs the original game on an emulated PC, to compare a rewrite against; see `host/README.md` |
 | `game/` | the game's files; git-ignored |
 
 ## Rebuilding the database
@@ -75,6 +76,7 @@ Following the order that worked for Xanth:
 
 1. ~~Find the object table, attribute descriptors, handler table, verbs and exits.~~ Done.
 2. ~~Digest the handlers and conversations, and list the saved variables.~~ Done.
-3. Decide how the engine is built: Hoboken is close enough to Xanth that extending `../xanth/src` (its shared `legend/` layer) is the
-   likely route, with a copy of the original running on an emulated PC as the oracle, as in `../xanth/engine/host`.
-4. The parts Xanth does not have: the role-playing layer (party, combat, equipment), including the meaning of the hero and enemy fields.
+3. ~~An oracle: the original running on an emulated PC.~~ Done, in `host/`.
+4. Decide how the engine is built: Hoboken is close enough to Xanth that reusing `../xanth/src` (its shared `legend/` layer) is the
+   likely route, copying what is needed into `hoboken/`.
+5. The parts Xanth does not have: the role-playing layer (party, combat, equipment), including the meaning of the hero and enemy fields.
