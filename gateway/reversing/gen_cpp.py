@@ -177,6 +177,8 @@ MANUAL_FIXES = {
                   (r"(L12:;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x3CC, SEG(seg038), 0x106, SEG(seg038));"),
                   (r"(L18:;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x124, SEG(seg038), 0x106, SEG(seg038));"),
                   (r"(word_ACC66 = word_AE14C \+ 1;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x162, SEG(seg038), 0x106, SEG(seg038));")],
+    # Gateway II: the description routine of a room: the far pointer from its table is stored in a local one word at a time, which the decompiler loses
+    "sub_1533E": [(r"callIndirect\(var_C, ", "callIndirect(mem32(seg_AC2D0, (((uint16)(r2_1) - 1) * 4) & 0xFFFF), ")],
     "sub_909A6": [(r"\bword_4851A\b", "0x12A"), (r"\bword_4851C\b", "0x12C")],
     "sub_76850": [(r"\bloc_4C1F0\b", "0")],
     "sub_64DA4": [(r"\bbyte_449FA\b", "0xA")],
@@ -347,6 +349,49 @@ def fix_wrapped_compare(body):
     return "".join(out)
 
 
+def fix_wrapped_equal(body):
+    """`sub cx, x / cmp cx, 0FFFFh`: a difference or sum compared for equality with 0xFFFF is the 16-bit value (-1 is not 65535 in the int that the C++ arithmetic produces)"""
+    pos = 0
+    out = []
+    for m in re.finditer(r"\) (==|!=) 0xFFFF\b", body):
+        i = _match_open(body, m.start())
+        if i > 0 and body[i - 1] in " (" and _has_arith(body[i:m.start() + 1]) and not re.search(r"\(u?int16\)$", body[:i]):
+            out.append(body[pos:i] + "(uint16)")
+            pos = i
+    out.append(body[pos:])
+    return "".join(out)
+
+
+def fix_far_strings(fname, pre, body):
+    """the inlined strlen / strcpy / strcat of Gateway II's compiler on a far pointer held in an argument or local (`les di, [bp+arg_0] / repne scasb`): the decompiler
+    passes the offset word alone, which the runtime would take for an offset in the data segment"""
+    text = asm_text(fname)
+    def far(name):
+        if not re.match(r"^(?:arg|var)_[0-9A-F]+$", name) or not re.search(r"\b%s\s*=\s*dword ptr" % name, text):
+            return name
+        if re.search(r"\b%s_hi\b" % name, pre + body):
+            return "FAR(%s_hi, %s)" % (name, name)
+        k = re.search(r"\b%s = p(\d+);" % name, pre)
+        return "FAR(p%d, %s)" % (int(k.group(1)) + 1, name) if k else name
+    pos = 0
+    out = []
+    for m in re.finditer(r"\b(?:strlen|strcpy|strcat)\(", body):
+        e = _match_close(body, m.end() - 1)
+        if m.start() < pos or e < 0:
+            continue
+        args, depth, last = [], 0, m.end()
+        for k in range(m.end(), e):
+            depth += {"(": 1, ")": -1}.get(body[k], 0)
+            if depth == 0 and body[k] == ",":
+                args.append(body[last:k])
+                last = k + 1
+        args.append(body[last:e])
+        out.append(body[pos:m.end()] + ", ".join(far(a.strip()) if "(" not in a else a.strip() for a in args))
+        pos = e
+    out.append(body[pos:])
+    return "".join(out)
+
+
 def fix_abs_idiom(body):
     """`cwd / xor ax, dx / sub ax, dx` (absolute value) and the signed division by a power of two built on it: the decompiler writes ((E ^ sext(E)) - sext(E)) with E as an
     unsigned 16-bit word expression (0xFFFC + 4 stays 0x10000, and a word above 0x7FFF is not negative); E has to be a signed 16-bit value there"""
@@ -473,6 +518,7 @@ def convert(fname, text):
     body = fix_dec_condition(body)
     body = fix_signed_byte_compare(body)
     body = fix_wrapped_compare(body)
+    body = fix_wrapped_equal(body)
     body = fix_abs_idiom(body)
     # the first byte of the commset text line buffer (seg_D13A0:0): IDA took the displacement 0 of `cmp byte ptr es:[0], 0` for a label of the code segment (loc_4830D+3)
     body = body.replace("(&loc_4830D + 3)", "0")
@@ -511,6 +557,15 @@ def convert(fname, text):
         k = int(k.group(1))
         return "callIndirect(((uint32_t)(p%d & 0xFFFF) << 16) | ((uint32_t)p%d & 0xFFFF))" % (k + 1, k)
     body = re.sub(r"\bcallIndirect\((arg_[0-9A-F]+)\)", far_arg, body)
+    # the same with arguments for the routine: only when the disassembly declares the argument as a dword (a far pointer)
+    def far_callee(m):
+        k = re.search(r"\barg_%s = p(\d+);" % m.group(1)[4:], NL.join(pre))
+        if not k or not re.search(r"\b%s\s*=\s*dword ptr" % m.group(1), asm_text(fname)):
+            return m.group(0)
+        k = int(k.group(1))
+        return "callIndirect(((uint32_t)(p%d & 0xFFFF) << 16) | ((uint32_t)p%d & 0xFFFF), " % (k + 1, k)
+    body = re.sub(r"\bcallIndirect\((arg_[0-9A-F]+), ", far_callee, body)
+    body = fix_far_strings(fname, NL.join(pre), body)
     return head + sig + NL.join([""] + pre) + body
 
 

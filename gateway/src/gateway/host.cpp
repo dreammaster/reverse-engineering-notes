@@ -419,6 +419,11 @@ intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs) {
 		uint32_t tOff = g_mem[ea + 4] | (g_mem[ea + 5] << 8), tSeg = g_mem[ea + 6] | (g_mem[ea + 7] << 8);
 		return callIndirectImpl((intptr_t)((tSeg << 16) | tOff), args, nargs);
 	}
+#ifdef GW_GAME2
+	// code the disassembly has no function for (reached through tables only, e.g. the description routines of rooms): interpreted
+	if (ea >= 0x10000 && ea < 0xA5100)
+		return emuCall((uint16_t)(fp >> 16), (uint16_t)fp, true, false, args, nargs > 20 ? 20 : nargs);
+#endif
 	char name[32];
 	snprintf(name, sizeof name, "indirect@%05X", ea);
 	if (getenv("GW_INDIRECTDBG"))

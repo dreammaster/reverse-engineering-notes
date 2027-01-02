@@ -197,6 +197,12 @@ Differences from Gateway that mattered:
 * The flattening left the words that hold the overlays' data segments pointing at resident code or at empty segments (`kDataSegments` in `image.cpp`). The data of a module is
   often at the end of its code segment.
 * Files are opened as `C:\NAME`; the host drops the folder.
+* `HOME.EXE` also loads the 16 attribute registers with 0..15 (colour n is DAC entry n) before it runs the game; the BIOS default of mode 12h does not.
+* The `fseek` that BinDiff named is the DOS seek wrapper (handle, origin, offset).
+* Room descriptions and other handlers are reached only through tables and have no function in the disassembly: an indirect call to such an address runs in the interpreter.
+* Decompiler faults that the older compiler's code brought out, fixed in `gw_decomp_setup.py` / `gen_cpp.py`: a zero test after an 8-bit `inc` compared with 0xFFFF (ROM font text
+  was never drawn); a far pointer stored in a local one word at a time was lost; a far callback passed as an argument was called with its offset alone; the inlined `strlen` /
+  `strcpy` / `strcat` on a far pointer argument read from the data segment; `x - y == 0xFFFF` was not a 16-bit comparison (the noun list came out empty).
 
 ## Extracting the data of the executable (2026-12-05)
 

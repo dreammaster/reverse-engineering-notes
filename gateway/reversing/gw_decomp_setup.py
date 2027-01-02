@@ -149,7 +149,19 @@ def _step(self, st, stmts, x, i, blk, term, b):
     if mn in ("shl", "sal", "shr") and len(x.ops) == 2 and x.ops[1].strip() == "1" and x.ops[0].strip() in decomp_exec.REG16:
         sv = self.read(st, x.ops[0], blk, 2)
         shift = (sv if sv[0] in ("k", "tmp") else self.tmp(stmts, sv), "msb" if mn != "shr" else "lsb")
+    # an 8-bit `inc` reaches zero from 0xFF, not from 0xFFFF (`inc al / jnz`: is the byte -1?)
+    wraps = None
+    if mn == "inc" and len(x.ops) == 1 and (x.ops[0].strip() in decomp_exec.REG8 or x.ops[0].strip().startswith("byte ptr")):
+        try:
+            v = self.read(st, x.ops[0], blk, 1)
+            wraps = v if v[0] in ("k", "tmp") else self.tmp(stmts, v)
+        except decomp_exec.Unsupported:
+            wraps = None
     _orig_step(self, st, stmts, x, i, blk, term, b)
+    if wraps is not None:
+        nxt = self.insns[x.idx + 1] if x.idx + 1 < len(self.insns) else None
+        if nxt is not None and nxt.mn in ("jz", "jnz", "je", "jne"):
+            st.flags = ("cmp", wraps, K(0xFF))
     if pre is not None and st.flags is not None and st.flags[0] == "res" and len(st.flags) == 2:
         st.flags = ("res", st.flags[1], pre[0], pre[1])
     if shift is not None:
