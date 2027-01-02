@@ -25,8 +25,18 @@ VERB = {2: 22, 4: 6, 5: 18, 8: 12}  # rooms always answer 0x12
 ATTRIBUTES = 0xA5CC8  # segment variable; 4 byte descriptors from +0x14, by id
 
 
+def dump_overrides(im):
+    """the objects whose name or description a function chooses (call_name_override)"""
+    ids = im.seg(0xA5D1A)
+    with open(os.path.join(OUT, 'name_overrides.tsv'), 'w', newline='\n') as f:
+        f.write('object\taddress\n')
+        for i in range(26):
+            f.write('%d\t0x%x\n' % (im.word(ids + 6 * i), im.thunk_target(im.far(0x37162 + 6 * i))))
+
+
 def main():
     im = Image()
+    dump_overrides(im)
     with open(os.path.join(ROOT, 'game', 'OBJECT.DAT'), 'rb') as f:
         pool = f.read()[2:]
 

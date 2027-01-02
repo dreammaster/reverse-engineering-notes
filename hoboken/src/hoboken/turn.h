@@ -6,7 +6,7 @@
 #ifndef HOBOKEN_TURN_H
 #define HOBOKEN_TURN_H
 
-#include "hoboken/objects.h"
+#include "hoboken/describe.h"
 
 namespace Hoboken {
 
@@ -16,7 +16,7 @@ enum {
 	kMoveNow = 15         // the phase of a real move, as opposed to asking where an exit leads
 };
 
-class TurnHost {
+class TurnHost : public SceneHost {
 public:
 	virtual ~TurnHost() {}
 	/** An object's handler for a phase (0 if it has none): non-zero ends the command. */
@@ -28,18 +28,16 @@ public:
 	virtual int defaultVerb(int verb) = 0;
 	virtual void cannotGo() = 0;
 	virtual void repeatedCommand() = 0;
-	/** The party leaves a place that is not the current room (the original says so, naming it). */
-	virtual void leaving(int place) { (void)place; }
-	/** The current room has changed and been asked to describe itself: draw it, and list its contents if it left that to the caller. Listing also marks
-	 *  what it names as seen (attribute 1), which is not translated yet. */
-	virtual void roomEntered(int room, bool listContents) { (void)room; (void)listContents; }
-	virtual void message(uint32 id) { (void)id; }
+	/** Text for the text window. */
+	virtual void print(const std::string &text) { (void)text; }
+	/** The current room has changed: draw it. */
+	virtual void roomEntered(int room) { (void)room; }
 	virtual void advanceTime(int hours, int amount) { (void)hours; (void)amount; }
 };
 
 class Turn {
 public:
-	Turn(GameState &state, TurnHost &host);
+	Turn(GameState &state, const GameText &text, TurnHost &host);
 
 	int room() const;
 	/** The selected hero. */
@@ -71,10 +69,13 @@ public:
 private:
 	int askCommand();
 	void bringParty();
+	void sayVehicle();
 
 	GameState &_state;
 	ObjectModel _objects;
+	const GameText &_text;
 	TurnHost &_host;
+	Describer _describer;
 	int _actor, _actingAs, _verb, _direct, _indirect, _direction, _previousRoom, _timeStep, _depth, _repeats;
 };
 

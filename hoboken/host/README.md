@@ -13,6 +13,7 @@ mistranslate, and the scripted tests take seconds; what it does not give is code
 | `machine.py` | the PC. Files are read from `game/` and never written there |
 | `game.py` | runs the game: clicks, keys, screenshots, the printed text, calls into the code, snapshots; also a script runner |
 | `test_host.py` | boots to the first room and checks the reverse engineering against the running game |
+| `test_engine.py`, `test_turn.py`, `test_names.py`, `test_graphics.py` | compare `../src` with the running game; see `../src/README.md` |
 
 ```
 python host/test_host.py                 # from hoboken/
@@ -60,4 +61,5 @@ shot screen.png
   let through with `clicks=`.
 - `snapshot()` and `restore()` cover memory, the screen, the palette and the emulated DOS files. CPU registers are not part of it: take
   and restore snapshots between calls.
+- `Game.capture()` is `mute()` that also collects the text, as formatted, before it is broken into lines.
 - `Game.mute()` makes the text routine return at once. Use it for long runs of calls, so a full text window never waits for a key.

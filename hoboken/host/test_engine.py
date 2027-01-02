@@ -53,12 +53,12 @@ def state_of(game, objects, regions):
     return bytes(32) + records + saved + bytes(8)
 
 
-def run_engine(program, state, commands):
+def run_engine(program, state, commands, options=()):
     with tempfile.TemporaryDirectory() as folder:
         source, result = os.path.join(folder, 'in.sav'), os.path.join(folder, 'out.sav')
         with open(source, 'wb') as f:
             f.write(state)
-        out = subprocess.run([program, source], input='\n'.join(commands + ['save ' + result]) + '\n',
+        out = subprocess.run([program] + list(options) + [source], input='\n'.join(commands + ['save ' + result]) + '\n',
                              capture_output=True, text=True, check=True).stdout
         with open(result, 'rb') as f:
             return out, f.read()

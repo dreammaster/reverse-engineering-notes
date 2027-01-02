@@ -14,6 +14,11 @@ static const uint32 kParty = 0x9E5C4;         // the heroes of the party, ids en
 static const uint32 kPartyMoves = 0x9E5BC;    // how often the party has followed, counted up to 21
 static const int kPartySize = 9;
 static const uint32 kFollowMessage = 0xF0110000, kFollowMessageLast = 0xF0110001;
+static const uint32 kInVehicle = 0xF0110027, kLeaving = 0xF0110028;
+static const int kVehiclePlace = 0x10D;
+// words in the executable's data segment
+static const TextRef kOff = 0x2596, kOutOf = 0x2598, kWhereIn = 0x258E;
+static const int kOnAttribute = 0x2F;
 
 // attributes
 static const int kVisited = 1;
@@ -26,8 +31,8 @@ enum {
 	kPhaseEntering = 13, kPhaseEntered = 14, kPhaseLeave = 15
 };
 
-Turn::Turn(GameState &state, TurnHost &host)
-	: _state(state), _objects(state), _host(host), _actor(kPlayer), _actingAs(0), _verb(0), _direct(0), _indirect(0), _direction(0),
+Turn::Turn(GameState &state, const GameText &text, TurnHost &host)
+	: _state(state), _objects(state), _text(text), _host(host), _describer(state, text, host), _actor(kPlayer), _actingAs(0), _verb(0), _direct(0), _indirect(0), _direction(0),
 	  _previousRoom(0), _timeStep(1), _depth(0), _repeats(0) {
 }
 
@@ -110,6 +115,23 @@ int Turn::askCommand() {
 	return _host.defaultVerb(_verb);
 }
 
+// replaces "%c" and "%s" in turn with the arguments
+static std::string format(const std::string &form, char c, const std::string &first, const std::string &second) {
+	std::string out;
+	int strings = 0;
+	for (size_t i = 0; i < form.size(); i++) {
+		if (form[i] == '%' && i + 1 < form.size()) {
+			if (form[++i] == 'c')
+				out += c;
+			else
+				out += strings++ ? second : first;
+		} else {
+			out += form[i];
+		}
+	}
+	return out;
+}
+
 // a room record: +12 number of exits, +14 the first one (1-based)
 static const unsigned short *exitsOf(const byte *record, int &count) {
 	int first = record[14] | (record[15] << 8);
@@ -170,9 +192,13 @@ bool Turn::goToRoom(int target) {
 		return false;
 	if (_host.objectHandler(room(), kPhaseLeave))
 		return false;
+	_describer.setActor(_actor);
 	int place = _objects.location(kPlayer);
-	if (!_state.getByte(kSilentLeave) && place != room())
-		_host.leaving(place);
+	if (!_state.getByte(kSilentLeave) && place != room()) {
+		std::string name = _describer.describe(kTheName, place);
+		std::string off = _text.get(_objects.hasAttribute(place, kOnAttribute) ? kOff : kOutOf);
+		_host.print(format(_text.get(kLeaving), 0, off, name));
+	}
 	_previousRoom = room();
 	_state.setWord(kRoomVar, (uint16)target);
 	if (_previousRoom == place || !_state.getByte(kTakeAlong))
@@ -182,16 +208,35 @@ bool Turn::goToRoom(int target) {
 	_state.setByte(kSilentLeave, 0);
 	_state.setByte(kTakeAlong, 0);
 	_host.objectHandler(room(), kPhaseEntering);
+	_host.print(_describer.describe(0x80 | kCapital | kNameOnly, room()) + ".");
+	sayVehicle();
+	_host.roomEntered(room());
 	int phase = _state.getByte(kShortEntry) ? kPhaseDescribeShort
 	            : _objects.hasAttribute(room(), kAttribute6) ? kPhaseDescribeAgain : kPhaseDescribeFirst;
-	bool list = !_host.objectHandler(room(), phase);
-	_host.roomEntered(room(), list);
+	if (phase != kPhaseDescribeAgain)
+		_host.print(" ");
+	if (!_host.objectHandler(room(), phase)) {
+		std::string contents;
+		_describer.list(room(), true, true, contents);
+		if (!contents.empty())
+			_host.print(contents);
+	}
 	bringParty();
 	_host.objectHandler(room(), kPhaseEntered);
 	if (!_objects.hasAttribute(room(), kAttribute6) && _objects.hasAttribute(room(), kAttribute12))
 		_objects.setAttribute(room(), kAttribute6);
 	_objects.setAttribute(room(), kVisited);
 	return true;
+}
+
+void Turn::sayVehicle() {
+	int place = _objects.location(kPlayer);
+	if (place == kVehiclePlace)
+		_host.print(_text.get(kInVehicle));
+	else if (place != room()) {
+		std::string name = _describer.describe(kTheName, place);
+		_host.print(format(_text.get(kWhereIn), _objects.hasAttribute(place, kOnAttribute) ? 'o' : 'i', name, name));
+	}
 }
 
 void Turn::bringParty() {
@@ -207,9 +252,9 @@ void Turn::bringParty() {
 	int moves = _state.getWord(kPartyMoves);
 	if (moves < 21) {
 		_state.setWord(kPartyMoves, (uint16)++moves);
-		_host.message(kFollowMessage);
+		_host.print(_text.get(kFollowMessage));
 		if (moves == 20)
-			_host.message(kFollowMessageLast);
+			_host.print(_text.get(kFollowMessageLast));
 	}
 }
 

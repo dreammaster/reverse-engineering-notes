@@ -19,6 +19,7 @@ ATTRIBUTES = 0xA5CC8    # segment variable; {u8 bit, u8, u16 type mask} from +0x
 TYPE_SIZES = 0xA5CCA    # segment variable; {u8, u8 child lists, u8 record size} by type
 EXITS = 0xA5DC8         # segment variable; {u8 direction, u8 kind, u16 argument} from +0x1744
 EXIT_FUNCTIONS = 0x54
+DATA_SEGMENT = 0x3DA7   # of the load module, in paragraphs
 
 
 def rows(values, per_line=16):
@@ -97,6 +98,18 @@ def main():
     with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'turn.inc'), 'w', newline='\n') as f:
         f.write(''.join(out))
     print('%d exits, %d plain verbs' % (len(ways), len(plain)))
+
+    # where the formatter's own strings are in the user's SLH.EXE (the strings are not copied)
+    with open(os.path.join(ROOT, 'game', 'SLH.EXE'), 'rb') as f:
+        exe = f.read()
+    data = struct.unpack_from('<H', exe, 8)[0] * 16 + DATA_SEGMENT * 16
+    irregular = exe.find(b'are\0\0\0is\0')
+    assert exe[data + 0xB2:data + 0xB6] == b'the\0' and irregular > 0
+    out = [out[0]]
+    out.append('static const unsigned long kExeData = 0x%x;\t// file offset of the data segment\n' % data)
+    out.append('static const unsigned long kExeVerbForms = 0x%x;\t// {char plain[6]; char third[6]} x 5\n' % irregular)
+    with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'text.inc'), 'w', newline='\n') as f:
+        f.write(''.join(out))
     print('%d objects, %d attributes, %d regions' % (im.object_count, len(attributes) - 1, len(regions)))
 
 

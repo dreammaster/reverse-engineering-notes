@@ -42,6 +42,8 @@ for index, stub, address, rooms in rows('exit_functions'):
     n = 'exit_fn_%02d' % int(index)
     name_function(int(address, 16), n, 'computed exit: %s' % rooms, force=True)
     idc.set_name(int(stub, 16), n + '_stub', idc.SN_NOCHECK | idc.SN_NOWARN)
+for obj, address in rows('name_overrides'):
+    name_function(int(address, 16), 'objname_%03d' % int(obj), 'name and description of object %s' % obj, force=True)
 for verb, word, address in rows('verb_handlers'):
     suffix = re.sub(r'\W+', '_', word.lower()) if word else '%02x' % int(verb)
     name_function(int(address, 16), 'verb_' + suffix, 'default handler of verb %s %s' % (verb, word))

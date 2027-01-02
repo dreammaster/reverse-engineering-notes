@@ -1,6 +1,6 @@
 // The turn code driven by text commands, for host/test_turn.py to compare with the original. What it asks of its host is printed.
 //
-//     hoboken_turn <state file>        commands on stdin, one per line
+//     hoboken_turn <game folder> <state file>        commands on stdin, one per line
 //
 //   room N / actor N / as N          the current room, the selected hero, who carries out the command
 //   message VERB                     the message of a default verb that only prints one
@@ -9,9 +9,11 @@
 //   walk DIRECTION PHASE             mask            go ROOM
 //   save FILE                        writes the state
 //
-// Output: "h object phase", "x function phase", "s verb", "d verb", "cannot", "repeated", "left", "entered room list", "message id", "time h n", and "= result" after each command.
+// Output: "h object phase", "x function phase", "s verb", "d verb", "cannot", "repeated", "entered room", "t hex" (the text printed), "time h n", and "= result" after each command.
 #include <cstdio>
 #include <cstring>
+
+#include "common/files.h"
 
 #include "hoboken/turn.h"
 
@@ -27,11 +29,19 @@ public:
 	int defaultVerb(int verb) { printf("d %d\n", verb); return reply(); }
 	void cannotGo() { printf("cannot\n"); }
 	void repeatedCommand() { printf("repeated\n"); }
-	void leaving(int) { printf("left\n"); }
-	void roomEntered(int room, bool list) { printf("entered %d %d\n", room, list ? 1 : 0); }
-	void message(uint32 id) { printf("message %u\n", (unsigned)id); }
+	std::string text;                    // everything printed since the last command
+	void print(const std::string &s) { text += s; }
+	void roomEntered(int room) { printf("entered %d\n", room); }
+	Hoboken::TextRef sceneDescription(int object, int) { printf("scene %d\n", object); return 0; }
 	void advanceTime(int hours, int amount) { printf("time %d %d\n", hours, amount); }
 };
+
+static void printText(const std::string &s) {
+	printf("t ");
+	for (size_t i = 0; i < s.size(); i++)
+		printf("%02x", (byte)s[i]);
+	printf("\n");
+}
 
 static bool readFile(const char *path, Common::Bytes &out) {
 	FILE *f = fopen(path, "rb");
@@ -48,12 +58,16 @@ static bool readFile(const char *path, Common::Bytes &out) {
 int main(int argc, char **argv) {
 	Common::Bytes data;
 	Hoboken::GameState state;
-	if (argc != 2 || !readFile(argv[1], data) || !state.load(data)) {
-		fprintf(stderr, "usage: hoboken_turn <state file>\n");
+	Common::GameFiles files;
+	Hoboken::GameText text;
+	if (argc != 3 || !files.setFolder(argv[1]) || !text.load(files) || !readFile(argv[2], data) || !state.load(data)) {
+		fprintf(stderr, "usage: hoboken_turn <game folder> <state file>\n");
 		return 1;
 	}
 	Printer host;
-	Hoboken::Turn turn(state, host);
+	Hoboken::Turn turn(state, text, host);
+	Hoboken::Describer describer(state, text, host);
+	int actor = Hoboken::kPlayer;
 	char line[512];
 	while (fgets(line, sizeof(line), stdin)) {
 		char command[16] = "", path[400] = "";
@@ -64,6 +78,7 @@ int main(int argc, char **argv) {
 			state.setWord(0xA0610, (uint16)a);
 		} else if (!strcmp(command, "actor")) {
 			turn.setActor(a);
+			actor = a;
 		} else if (!strcmp(command, "as")) {
 			turn.setActingAs(a);
 		} else if (!strcmp(command, "message")) {
@@ -81,7 +96,24 @@ int main(int argc, char **argv) {
 		} else if (!strcmp(command, "mask")) {
 			printf("= %d\n", turn.exitMask());
 		} else if (!strcmp(command, "go")) {
-			printf("= %d\n", turn.goToRoom(a) ? 1 : 0);
+			host.text.clear();
+			int r = turn.goToRoom(a) ? 1 : 0;
+			printText(host.text);
+			printf("= %d\n", r);
+		} else if (!strcmp(command, "name")) {
+			// name FLAGS OBJECT [verb]
+			char verb[64] = "";
+			sscanf(line, "%*s %*d %*d %63s", verb);
+			describer.setActor(actor);
+			printText(describer.describe(a, b, verb));
+			printf("= 0\n");
+		} else if (!strcmp(command, "list")) {
+			// list OBJECT WITHIN ALL
+			std::string out;
+			describer.setActor(actor);
+			int n = describer.list(a, b != 0, c != 0, out);
+			printText(out);
+			printf("= %d\n", n);
 		} else if (sscanf(line, "save %399s", path) == 1) {
 			Common::Bytes out;
 			state.save(out);

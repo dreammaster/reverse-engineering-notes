@@ -36,6 +36,7 @@ from machine import LOAD, Machine
 FLAT_DATA = 0x9E420    # DGROUP in slh.idb (overlays.tsv)
 KEYS = {'esc': 0x011B, 'enter': 0x1C0D, 'space': 0x3920, 'tab': 0x0F09}
 PRINT = 0x289AE        # Font_WriteMessage(far text or message id, ...): the text window
+DRAW_TEXT = 0x27D94    # Font_WriteLines2(window, far text): what is written, after formatting
 OVERLAYS = 0x4DA70     # slh.idb addresses from here to the data segment are in overlays
 DATA_SEGMENT = 0x3DA7  # DGROUP, paragraphs into the load module
 REST = 0x102C0         # main loop: call thunk_Events_GetMouseStateExtra
@@ -236,6 +237,25 @@ class Game:
         self.m.uc.ctl_remove_cache(0, len(state[0]))    # or code translated since then still runs
         self.m.palette[:] = state[1]
         self.m.set_dos_state(state[2])
+
+    def capture(self):
+        """stop text being drawn and collect it, formatted, in the returned list"""
+        pieces = []
+        ea = self.m.ea(DRAW_TEXT)
+        self.m.write(ea, b'\xCB')     # retf
+
+        def written(m):
+            stack = m.get('ss') * 16 + m.get('sp')
+            pieces.append(self.string_at(m.word(stack + 8), m.word(stack + 6)))
+
+        self.m.hook(ea, written)
+        self.m.uc.ctl_remove_cache(ea, ea + 16)
+        return pieces
+
+    def string_at(self, segment, offset):
+        """the C string at a far pointer, as bytes"""
+        at = segment * 16 + offset
+        return self.m.read(at, 512).split(b'\0')[0]
 
     def mute(self):
         """make the text routine return at once, so a long run of calls never

@@ -41,6 +41,9 @@ The remaining fields (mostly the combat statistics of heroes and enemies) have a
 not known yet. `dump_objects.py` checks that the child lists and the location fields agree: they do for every object.
 
 Names of 26 objects are chosen at run time by a function (table used by 0x14DB4) that overrides the record.
+The functions are listed in `name_overrides.tsv` and named `objname_NNN` in the database. Each is asked for a name (mode 0x10), a
+sentence of its own in a room listing (0x12), or one that applies until the object has been moved (0x13); `src/hoboken/describe.cpp`
+translates them.
 
 ## Attributes (`attributes.tsv`)
 

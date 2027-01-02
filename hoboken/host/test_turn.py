@@ -15,6 +15,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+from game import ROOT
 from test_host import boot, table
 from test_engine import layout, state_of, run_engine
 
@@ -62,7 +63,7 @@ class Stubs:
 
 def engine(program, state, commands):
     """the engine's output as one list of lines per "=" answer, and its state after"""
-    out, saved = run_engine(program, state, commands)
+    out, saved = run_engine(program, state, commands, [os.path.join(ROOT, 'game')])
     groups, current = [], []
     for line in out.splitlines():
         if line.startswith('= '):
@@ -93,7 +94,7 @@ def main():
     def put_byte(address, value):
         m.write(game.data(address), bytes([value]))
 
-    game.mute()
+    printed = game.capture()              # the text window's output, which is not drawn
     start = game.snapshot()
     state = state_of(game, objects, regions)
 
@@ -228,7 +229,7 @@ def main():
             differ.append((case, (stubs.log, result), want))
     check(differ, len(cases), 'exit masks')
 
-    # entering rooms: the requests, and the state afterwards
+    # entering rooms: the requests, the text, and the state afterwards
     differ = []
     cases = []
     home = game.call('object_get_location', PLAYER)[0]
@@ -242,7 +243,7 @@ def main():
                       (1, 1) if rng.random() < 0.1 else (0, 0),
                       rng.sample([h for h in heroes if h != PLAYER], rng.choice([0, 0, 1, 3, 8])),
                       rng.randrange(2), rng.choice([0, 19, 20, 21])))
-    unseen, scenes = 0, []
+    scenes = []
     for case in cases:
         here, there, silent, along, answer, party, short, moves = case
         game.restore(start)
@@ -256,33 +257,26 @@ def main():
         before = state_of(game, objects, regions)
         want, saved = engine(program, before, ['answer %d %d' % answer, 'go %d' % there])
         stubs.start(answer)
+        del printed[:]
         result = game.call('go_to_room', there, clicks=10)[0]
+        text = b''.join(printed)
+        wanted = bytes.fromhex([x for x in want[0][0] if x.startswith('t ')][-1][2:])
         after = state_of(game, objects, regions)
         # the original also asks while it describes and draws the room, which the engine
         # leaves to roomEntered: compare the movement's own phases
         moving_phases = lambda lines: [x for x in lines if x[0] == 'h' and x.split()[2] in ('8', '9', '10', '13', '14', '15')]
         requests, logged = moving_phases(want[0][0]), moving_phases(stubs.log)
         bytes_differ = [n for n in range(len(after)) if saved[n] != after[n]]
-        # listing the room's contents, not translated yet, marks what it names as seen
-        # (attribute 1: bit 0 of a record's byte 4): allow exactly that to be missing
-        seen, at = set(), 32
-        for _, _, size in objects:
-            seen.add(at + 4)
-            at += size
-        missing = [n for n in bytes_differ if n in seen and after[n] == saved[n] | 1]
-        unseen += bool(missing)
-        bytes_differ = [n for n in bytes_differ if n not in missing]
-        if game.waited:
-            # a scripted scene played and waited for the player; scenes are not
-            # translated, so what it changed cannot be compared
+        if game.waited or any(x.startswith('scene ') for x in want[0][0]):
+            # a scripted scene: not translated, so what it changed and printed
+            # cannot be compared
             scenes.append(there)
-            bytes_differ = []
-        if result != want[0][1] or requests != logged or bytes_differ:
-            differ.append((case, result, logged, requests, bytes_differ[:8]))
+            bytes_differ, text = [], wanted
+        if result != want[0][1] or requests != logged or bytes_differ or text != wanted:
+            differ.append((case, result, logged, requests, bytes_differ[:8], text, wanted))
     check(differ, len(cases), 'rooms entered')
-    print('     (in %d of them the original also marked listed things as seen)' % unseen)
     if scenes:
-        print('     (state not compared where a scene waited for the player: rooms %s)' % sorted(set(scenes)))
+        print('     (state and text not compared where a scripted scene played: rooms %s)' % sorted(set(scenes)))
     sys.exit(1 if failures else 0)
 
 

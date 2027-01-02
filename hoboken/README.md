@@ -78,6 +78,6 @@ Following the order that worked for Xanth:
 1. ~~Find the object table, attribute descriptors, handler table, verbs and exits.~~ Done.
 2. ~~Digest the handlers and conversations, and list the saved variables.~~ Done.
 3. ~~An oracle: the original running on an emulated PC.~~ Done, in `host/`.
-4. The engine, in `src/`: its own copy of Xanth's shared layer. State, object model, turn order, exits and movement, picture and text
-   drawing are in and checked; next are object names, the handlers and the remaining default verbs.
+4. The engine, in `src/`: its own copy of Xanth's shared layer. State, object model, turn order, exits and movement, object names, room
+   listings, picture and text drawing are in and checked; next are the handlers and the remaining default verbs.
 5. The parts Xanth does not have: the role-playing layer (party, combat, equipment), including the meaning of the hero and enemy fields.

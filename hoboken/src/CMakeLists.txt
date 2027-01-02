@@ -32,6 +32,8 @@ add_library(hoboken_engine STATIC
 	hoboken/gamestate.cpp
 	hoboken/objects.cpp
 	hoboken/turn.cpp
+	hoboken/text.cpp
+	hoboken/describe.cpp
 )
 target_link_libraries(hoboken_engine legend)
 
