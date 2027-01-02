@@ -2835,6 +2835,14 @@ uint32_t RoomEngine::gameCall(int offset, uint32_t self, const uint32_t *a, int 
 	case 0x12C:
 		speak(a[0], (int)(a[1] & 0xFFFF), (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), later(0));
 		return 0;
+	case 0x130: { // SayAs(speaker, tree, noun, verb, cond, seq, node, onDone, context)
+		Later l = later(0);
+		l.fn = a[7];
+		l.a = a[8];
+		l.b = a[8];
+		speak(a[1], (int)(a[2] & 0xFFFF), (int)(a[3] & 0xFFFF), (int)(a[4] & 0xFFFF), l);
+		return 0;
+	}
 	case 0x134: { // Say(tree, noun, verb, cond, onDone, context, text, ...)
 		Later l = later(0);
 		l.fn = a[4];
