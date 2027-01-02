@@ -192,6 +192,8 @@ class Walk:
             return True
         if str(thing) in self.engine.send("members").split():
             return True
+        if thing == self.obj["Xar"] and room == self.obj["Circle"]:       # dead, he is only part of the picture
+            return True
         return self.types[thing] in ("scenery", "container") and not any(x.startswith("%d:" % thing) for x in self.engine.send("look").split()[3:])
 
     def line(self, number, line):

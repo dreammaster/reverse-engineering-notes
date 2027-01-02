@@ -245,6 +245,7 @@ ThrowAt JarOfMarmalade Spider
 Cut Pod230 Shear104
 Push Corpse
 Take Toadstools224
+Take Arrow
 CastTransportation BlackDisk
 Give PoetryBook ElfPrince
 Give BlueFlowers192 ElfPrince
@@ -460,3 +461,96 @@ go w
 Use SteeringStone
 
 # Chelestra
+go ne
+Take Water
+Put Water Bottle388
+go w
+Transfer RuneBone348 Spell
+CastPossession Dog
+go w
+Transfer Pendant375 Globe
+Push Globe
+CastCreateRealityPocket Rug
+Take Rug
+go e
+go e
+go sw
+Put Rug Beam
+Enter Rug
+Push Globe
+go e
+go ne
+CastNullWater Bottle388
+Drink Bottle388
+go n
+Take Scales
+go s
+go w
+Put Scales RockPile
+Take Stone
+go e
+go sw
+Use Globe
+go e
+go e
+Take HistoryBook342
+go w
+go ne
+go n
+ThrowAt Zinger ChokeVines
+CastCold ChokeVines
+go n
+go s
+Take Zinger
+go n
+go ne
+go sw
+go s
+CastHeat ChokeVines
+CastCold ChokeVines
+go n
+go ne
+Take Skull453
+go e
+Take Bone
+Put Skull453 Zinger
+Put Robe Zinger
+go w
+go nw
+Activate Zinger
+Apply Salve Tracker
+talk Tracker | 0 0 0 0 0
+talk Headman
+Take Cord
+Put Cord Bone
+talk Tracker | 0 0
+go n
+Shoot Arrow Chaodin
+go n
+Drink Bottle388
+go n
+Crush Stone
+talk Zifnab
+go n
+# the mirrored rune of Self-Immolation, drawn on the magic screen
+UseMagicOn47 Double
+Search Double
+Put Shear104 Shear433
+go n
+go n
+Cut Tentacle Shears
+go n
+Cut Tentacle Shears
+Cut Tentacle Shears
+Cut Tentacle Shears
+Cut Tentacle Shears
+go n
+Put WaterSealPiece WaterSpire
+CastResurrection Xar
+talk Xar
+Put StoneSealPiece EarthSpire
+Read HistoryBook342
+# the focus is moved over the rune of the Interconnection on its screen
+Move Focus | 26
+Put AirSealPiece AirSpire
+Put NexusSealPiece Focus
