@@ -1,4 +1,4 @@
-/* Where everything is on the main screen of the SVGA version. The VGA version will get a table of its own (milestone 9). */
+/* Where everything is on the screens of the two versions (the numbers are those of the two programs). */
 #ifndef DGATE_LAYOUT_H
 #define DGATE_LAYOUT_H
 
@@ -12,6 +12,7 @@ struct Layout {
 	/** Buttons at the left, regions of the whole window. */
 	enum Button { kCompass = 1, kWaitButton, kOptionsButton, kMapButton, kUndoButton, kGlobalVerbs, kObjectVerbs };
 
+	int width, height;                   // of the screen
 	Box windows[kWindowCount];
 	/** The party's window grows with it: up to two people, or more. */
 	struct Party {
@@ -29,13 +30,16 @@ struct Layout {
 	int pressedPictures[4];              // + 1 for the map button while the map isn't shown
 	int pressedWidth, pressedHeight;     // what is put back afterwards
 	int verbsX, verbsY, verbsRight;
+	int verbOverlap;                     // verbs are this much closer than their font is high
 	int commandBottom, commandCenter2, commandWidth;     // text ends above; twice the center
+	int boxMarginX, boxMarginY, boxShift;                // the frame around a text in a window of its own, and how far below the middle it is
 	int iconWidth, iconHeight, iconStepX, iconStepY;
 	int slotsX, slotsY, slotsRight, slotsBottom;         // slotsX: from the left edge of the window's frame
 	int emptySlotPicture, magicPicture, magicPressedPicture;
 	Box magicBox;
 	int backdropPicture;
 	int textFont, menuFont;
+	int longTextTop;                     // of the box of a text that is longer than the window, below the window's top
 	int textBottom, textLimit;           // a text that is longer goes over the inventory, but not further than this
 	Box dialog;                          // of the texts in a window of their own: x1, x2 of the text, y2 = height, y1 = twice the center
 	int portraitX, portraitY;            // of the person in a conversation; the windows next to it and below keep the same distances from it and the edges
@@ -62,6 +66,7 @@ struct Layout {
 	int mapPalettePicture;
 
 	static const Layout &svga();
+	static const Layout &vga();
 };
 
 } // namespace DGate

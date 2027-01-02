@@ -56,9 +56,7 @@ const VerbEntry kVerbs[] = {"""]
     out.append("\nconst StudyStep kStudySteps[][3] = {")
     for i in range(10):
         out.append("\t{%s}," % ", ".join("{%d, %d}" % r for r in rows(0x938E3 + 24 * i, "<ii", 3)))
-    out.append("};\nconst SmallBox kStudyBoxes[] = {")
-    table(rows(0x939D3, "<4i", 3))
-    out.append("const StudyAnimation kStudyAnimations[] = {")
+    out.append("};\nconst StudyAnimation kStudyAnimations[] = {")
     table(("pic(%d, %d)" % (p >> 8, p & 255), n) for p, n in rows(0x25951, "<ii", 8))
     out.append("\n// picture, idle, talking (loop, before, after), at the start, at the end\nconst Portrait kPortraits[] = {")
     seq = lambda p, n: "{pic(%d, %d), %d}" % (p >> 8, p & 255, n & 255) if n & 255 else "{0, 0}"

@@ -5,7 +5,8 @@
 
 namespace DGate {
 
-const Box Screen::kWhole = {0, 0, kWidth - 1, kHeight - 1};
+// drawing is cut at the edges of the screen, whatever its size
+const Box Screen::kWhole = {0, 0, 0x7FFF, 0x7FFF};
 
 Screen::Screen(int width, int height) : _s(width, height), _large(width == kWidth), _black(true), _changed(true) {
 	memset(_shown, 0, sizeof(_shown));
@@ -29,8 +30,9 @@ void Screen::clear(const Box &box) {
 }
 
 void Screen::fill(const Box &box, byte color) {
-	for (int y = box.y1; y <= box.y2; y++) {
-		for (int x = box.x1; x <= box.x2; x++)
+	const int right = std::min(box.x2, width() - 1), bottom = std::min(box.y2, height() - 1);
+	for (int y = box.y1; y <= bottom; y++) {
+		for (int x = box.x1; x <= right; x++)
 			_s.put(x, y, color);
 	}
 	_changed = true;

@@ -316,10 +316,13 @@ void MainScreen::animateUntil(uint8 &flag) {
 
 // ---- what happens during animations
 
+/** Boxes of Limbeck in his study, four ints each. */
+static const uint32 kStudyBoxes = 0x939D3;
+
 void MainScreen::moveRoomRegion(int region, const Tables::SmallBox *box) {
 	const Box &w = window(Layout::kPictureWindow);
-	const Box to = {PictureStore::scaleX(box->x1) + w.x1, PictureStore::scaleY(box->y1) + w.y1, PictureStore::scaleX(box->x2) + w.x1,
-			PictureStore::scaleY(box->y2) + w.y1};
+	const Box to = {_pictures.toScreenX(box->x1) + w.x1, _pictures.toScreenY(box->y1) + w.y1, _pictures.toScreenX(box->x2) + w.x1,
+			_pictures.toScreenY(box->y2) + w.y1};
 	_regions.move(Layout::kPictureWindow, region, to);
 }
 
@@ -370,8 +373,12 @@ void MainScreen::nextFrame010() {
 		return;
 	}
 	const Box &w = window(Layout::kPictureWindow);
-	const Tables::SmallBox &b = Tables::kStudyBoxes[steps[x.limbeckFrame].box];
-	const Box to = {b.x1 + w.x1, b.y1 + w.y1, b.x2 + w.x1, b.y2 + w.y1};
+	// where he is, on the screen: the two programs have different numbers, so they are read from the one that is running
+	const std::string table = _program.bytes(kStudyBoxes + 16 * (uint32)steps[x.limbeckFrame].box, 16);
+	if (table.size() != 16)
+		return;
+	const auto at = [&table](size_t i) { return (int)((byte)table[i] | (byte)table[i + 1] << 8); };
+	const Box to = {at(0) + w.x1, at(4) + w.y1, at(8) + w.x1, at(12) + w.y1};
 	_regions.move(Layout::kPictureWindow, 6, to);
 	x.limbeckWait = steps[(x.limbeckFrame + 1) % 3].frame;
 }

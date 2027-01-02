@@ -30,9 +30,13 @@ struct Picture {
 
 class PictureStore {
 public:
-	explicit PictureStore(const Common::GameFiles &files) : _files(files) {}
+	/** small: for the VGA version, whose screen has 320 x 200: nothing is enlarged. */
+	PictureStore(const Common::GameFiles &files, bool small = false) : _files(files), _small(small) {}
+	/** A place in 320 x 200 on the screen of this version. */
+	int toScreenX(int x) const { return _small ? x : scaleX(x); }
+	int toScreenY(int y) const { return _small ? y : scaleY(y); }
 	/** frame: which of its positions the picture gets, from 1; 0 = none, it is drawn at the window's corner. False if there is no such picture. */
-	bool load(int picture, int frame, Picture &out) { return load(picture, frame, out, true); }
+	bool load(int picture, int frame, Picture &out) { return load(picture, frame, out, !_small); }
 	/** For a screen of 320 x 200: as it is in the file. */
 	bool loadSmall(int picture, int frame, Picture &out) { return load(picture, frame, out, false); }
 
@@ -46,6 +50,7 @@ private:
 	const Legend::PicFile *file(int number);
 
 	const Common::GameFiles &_files;
+	const bool _small;
 	std::list<std::pair<int, Legend::PicFile>> _open;      // the last one used is first
 };
 

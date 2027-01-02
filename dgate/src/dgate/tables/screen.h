@@ -64,7 +64,6 @@ extern const MazeIcon kMazeIcons[8];
 extern const SmallBox kWorkerBoxes[58], kSnakeBoxes[58];
 /** Limbeck's Study: for each animation of the dwarf, where he is and until when. */
 extern const StudyStep kStudySteps[10][3];
-extern const SmallBox kStudyBoxes[3];
 extern const StudyAnimation kStudyAnimations[8];
 extern const Portrait kPortraits[];
 extern const int kPortraitCount;

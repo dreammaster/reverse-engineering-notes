@@ -2,6 +2,7 @@
 Compares the engine's pictures of rooms with the original's: both restore a savegame with the player there (make_save of the engine), without animations.
 
     python oracle/rooms.py [ROOM ...]                      # all rooms by default
+        --vga                  the VGA version
         --set "attr 5 15"      more words for make_save
         --shuffle N            in the state that the seed N gives: whatever the overlays of the pictures depend on is there or not, on or off
         --visited              the player has been everywhere (for the map)
@@ -29,6 +30,8 @@ import shot
 
 BUILD = os.environ.get("DGATE_BUILD") or os.path.join(run.TEMP, "dgate", "build")
 OUT = os.path.join(run.TEMP, "dgate", "rooms")
+VERSION = "Dgate"          # "DgateVGA" with --vga
+GAME = os.path.join(run.ROOT, "game", "DGATE")
 
 
 def program(name):
@@ -147,7 +150,7 @@ def play(folder, save, more_saves, script):
     file = os.path.join(folder, "engine.ts")
     with open(file, "w", newline="\n") as f:
         f.write(script)
-    return subprocess.run([program("play"), os.path.join(run.ROOT, "game", "DGATE"), file, folder, "--save", save, "--saves", saves, "--still"],
+    return subprocess.run([program("play"), GAME, file, folder, "--save", save, "--saves", saves, "--still"],
                           stdout=subprocess.DEVNULL, timeout=60).returncode
 
 
@@ -177,6 +180,8 @@ def compare(room, a):
         name += "_hover"
     if a.do:
         name += "_do%08x" % zlib.crc32(a.do.encode())
+    if VERSION == "DgateVGA":
+        name += "_vga"
     folder = os.path.join(OUT, name)
     os.makedirs(folder, exist_ok=True)
     save = os.path.join(folder, "DGATE000.SAV")
@@ -195,10 +200,12 @@ def compare(room, a):
         script = os.path.join(folder, name + ".ts")
         with open(os.path.join(run.HERE, "scripts", "restore_still.ts")) as f:
             lines = f.read()
+        if VERSION == "DgateVGA":
+            lines = lines.replace("@0x83E28", "@0x83D14")        # the variable that stops the animations
         with open(script, "w") as f:
             f.write(re.sub(r"\S+ talk .*\n", "", lines.replace("+4000 shot", more + "shot")))
-        ok, text = run.run(script, "Dgate", False, 300, [save] + more_saves)
-        made = os.path.join(run.TEMP, "dgate", "oracle", name)
+        ok, text = run.run(script, VERSION, False, 300, [save] + more_saves)
+        made = os.path.join(run.TEMP, "dgate", "oracle", name + ("_vga" if VERSION == "DgateVGA" else ""))
         if not ok or not os.path.exists(os.path.join(made, "room.dgs")):
             return what, text
         for shots in re.findall(r"shot (\w+)\.dgs", more):
@@ -220,7 +227,7 @@ def compare(room, a):
             continue
         mine, theirs = shot.Shot(os.path.join(folder, s + ".dgs")), shot.Shot(original if s == "room" else os.path.join(folder, "original_%s.dgs" % s))
         skip = []
-        if mine.w == 320 and not a.menus_line:
+        if mine.w == 320 and VERSION == "Dgate" and not a.menus_line:
             # when a small screen opens, the original's pointer keeps the numbers it had on the large one until the mouse moves
             x, y = pointer[s]
             skip = [(px - 1, py - 1, px + 17, py + 17) for px, py in ((x // 2, y * 5 // 12), (min(x, 319), min(y, 199)))]
@@ -249,8 +256,12 @@ def main():
     p.add_argument("--menus", nargs="?", const="menus.txt", metavar="FILE", help="instead of rooms: what is in menus.txt, or in another list")
     p.add_argument("--hover", action="store_true")
     p.add_argument("--do", default="")
+    p.add_argument("--vga", action="store_true")
     a = p.parse_args()
     a.menus_line = False
+    if a.vga:
+        global VERSION, GAME
+        VERSION, GAME = "DgateVGA", GAME + "VGA"
     rooms = a.rooms or [int(r) for r in subprocess.run([program("make_save"), "rooms"], capture_output=True, text=True, check=True).stdout.split()]
     bad = 0
     if a.talk:

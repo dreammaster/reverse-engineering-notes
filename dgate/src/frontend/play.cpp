@@ -166,8 +166,10 @@ public:
 		if (_trace)
 			printf("%u %s %s\n", _now, s.what.c_str(), s.arg.c_str());
 		if (s.what == "move") {
-			_x = s.x;
-			_y = s.y;
+			// scripts give places on 640 x 480, as the oracle's do for both versions
+			_x = s.x * screenWidth() / Screen::kWidth;
+			// (rows as the DOSBox of the oracle gives them to a program with 200 of them)
+			_y = (4 * s.y + 1) * (screenHeight() - 1) / (4 * (Screen::kHeight - 1));
 			return Event(Event::kMove, _x, _y);
 		}
 		if (s.what == "click") {
@@ -213,6 +215,9 @@ private:
 		if (_trace)
 			printf("%u %s %d %d\n", _now, what, id, n);
 	}
+	/** Of the game's screen, which is what the places of events are on. */
+	int screenWidth() const { return game->screen().screen().width(); }
+	int screenHeight() const { return game->screen().screen().height(); }
 	/** What can be clicked, with a place where it is that far from its edges. */
 	void things() {
 		std::map<int, std::pair<int, std::pair<int, int> > > best;
@@ -221,8 +226,8 @@ private:
 			const RegionMap::Hit h = r.find(x, y);
 			return h.what ? h.what->id : 0;
 		};
-		for (int y = 0; y < Screen::kHeight; y += 4) {
-			for (int x = 0; x < Screen::kWidth; x += 4) {
+		for (int y = 0; y < screenHeight(); y += 4) {
+			for (int x = 0; x < screenWidth(); x += 4) {
 				const int thing = id(x, y);
 				int size = 0;
 				while (thing > 0 && size < 40 && id(x - size, y) == thing && id(x + size, y) == thing && id(x, y - size) == thing && id(x, y + size) == thing)
@@ -263,7 +268,7 @@ private:
 		// The pointer uses two colours that are always there
 		for (int y = 0; _pointer && y < 16; y++) {
 			for (int x = 0; x < 16; x++) {
-				const int px = _x * s.width() / Screen::kWidth + x - _pointer->x, py = _y * s.height() / Screen::kHeight + y - _pointer->y;
+				const int px = _x * s.width() / screenWidth() + x - _pointer->x, py = _y * s.height() / screenHeight() + y - _pointer->y;
 				if (px < 0 || py < 0 || px >= s.width() || py >= s.height())
 					continue;
 				if (!(_pointer->mask[y] >> (15 - x) & 1))

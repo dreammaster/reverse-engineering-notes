@@ -396,11 +396,6 @@ const StudyStep kStudySteps[][3] = {
 	{{0, 0}, {-1, -1}, {-1, -1}},
 	{{0, 0}, {6, 1}, {76, 0}},
 };
-const SmallBox kStudyBoxes[] = {
-	{166, 120, 217, 144},
-	{152, 136, 217, 151},
-	{164, 79, 215, 132},
-};
 const StudyAnimation kStudyAnimations[] = {
 	{pic(50, 37), 34},
 	{pic(53, 224), 27},

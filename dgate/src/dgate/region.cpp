@@ -84,7 +84,7 @@ void RegionMap::setPicture(int window, const Legend::RgnFile::Scene &scene) {
 		r.id = from.id;
 		std::vector<Common::Point> points;
 		for (size_t k = 0; k + 1 < from.pts.size(); k += 2)
-			points.push_back(Common::Point((int16)(PictureStore::scaleX(from.pts[k]) + left), (int16)(PictureStore::scaleY(from.pts[k + 1]) + top)));
+			points.push_back(Common::Point((int16)((_small ? from.pts[k] : PictureStore::scaleX(from.pts[k])) + left), (int16)((_small ? from.pts[k + 1] : PictureStore::scaleY(from.pts[k + 1])) + top)));
 		if (points.empty())
 			points.push_back(Common::Point((int16)left, (int16)top));
 		r.box.x1 = r.box.x2 = points[0].x;

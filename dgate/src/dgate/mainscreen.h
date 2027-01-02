@@ -208,7 +208,7 @@ private:
 	int textHeight(const Legend::Font &font, const std::string &text, int width) const;
 	void setOverlay(int mode);
 	void drawMapButton();
-	int verbLine() const { return _menuFont.lineHeight(); }
+	int verbLine() const { return _menuFont.lineHeight() - _layout.verbOverlap; }
 
 	// ---- roomview.cpp
 	bool updateAnimations(int loop);

@@ -139,7 +139,7 @@ public:
 	void setMusicVolume(int volume) override { Sound(sound)->setMusicVolume(volume); }
 	bool isMusicPlaying() override { return Sound(sound)->isMusicPlaying(); }
 
-	WindowHost() : _window(nullptr), _pixels(Screen::kWidth * Screen::kHeight), _pointer(nullptr), _x(320), _y(240) {
+	WindowHost() : _window(nullptr), _pixels(Screen::kWidth * Screen::kHeight), _pointer(nullptr), _x(320), _y(240), _screenWidth(Screen::kWidth), _screenHeight(Screen::kHeight) {
 		memset(&_info, 0, sizeof(_info));
 		_info.head.biSize = sizeof(_info.head);
 		_info.head.biWidth = Screen::kWidth;
@@ -159,6 +159,9 @@ public:
 		_y = y;
 		InvalidateRect(_window, nullptr, FALSE);
 	}
+
+	/** Where the pointer is before the mouse is moved. */
+	void start(int x, int y) { _x = x, _y = y; }
 
 	bool open() {
 		WNDCLASSA c;
@@ -238,7 +241,7 @@ private:
 		PAINTSTRUCT p;
 		HDC dc = BeginPaint(_window, &p);
 		std::vector<byte> image = _pixels;
-		const int width = _info.head.biWidth, height = -_info.head.biHeight, left = _x * width / Screen::kWidth - (_pointer ? _pointer->x : 0), top = _y * height / Screen::kHeight - (_pointer ? _pointer->y : 0);
+		const int width = _info.head.biWidth, height = -_info.head.biHeight, left = _x * width / _screenWidth - (_pointer ? _pointer->x : 0), top = _y * height / _screenHeight - (_pointer ? _pointer->y : 0);
 		for (int y = 0; _pointer && y < 16 && top + y < height; y++) {
 			for (int x = 0; x < 16 && left + x < width; x++) {
 				if (left + x >= 0 && top + y >= 0 && !(_pointer->mask[y] >> (15 - x) & 1))
@@ -256,8 +259,8 @@ private:
 
 	void mouse(Event::Type type, LPARAM where, int button) {
 		const RECT r = place();
-		_x = std::max(0, std::min<int>(Screen::kWidth - 1, (GET_X_LPARAM(where) - r.left) * Screen::kWidth / (r.right - r.left)));
-		_y = std::max(0, std::min<int>(Screen::kHeight - 1, (GET_Y_LPARAM(where) - r.top) * Screen::kHeight / (r.bottom - r.top)));
+		_x = std::max(0, std::min<int>(_screenWidth - 1, (GET_X_LPARAM(where) - r.left) * _screenWidth / (r.right - r.left)));
+		_y = std::max(0, std::min<int>(_screenHeight - 1, (GET_Y_LPARAM(where) - r.top) * _screenHeight / (r.bottom - r.top)));
 		_events.push_back(Event(type, _x, _y, button));
 		if (type == Event::kPress)
 			SetCapture(_window);
@@ -322,6 +325,9 @@ private:
 	std::vector<byte> _pixels;
 	const Pointer *_pointer;
 	int _x, _y;
+public:
+	int _screenWidth, _screenHeight;      // of the game's screen, which places of events are on
+private:
 	std::deque<Event> _events;
 };
 
@@ -356,6 +362,9 @@ int main(int argc, char **argv) {
 		MessageBoxA(nullptr, game.error().c_str(), "Death Gate", MB_ICONERROR);
 		return 1;
 	}
+	host._screenWidth = game.screen().screen().width();
+	host._screenHeight = game.screen().screen().height();
+	host.start(host._screenWidth / 2, host._screenHeight / 2);
 	timeBeginPeriod(1);
 	game.random().setSeed(GetTickCount());
 	if (!host.open())

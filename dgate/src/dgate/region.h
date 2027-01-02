@@ -42,6 +42,8 @@ public:
 	Region *get(int window, int region);
 	/** The regions of a picture; what is under none of them is `scene.baseId`. */
 	void setPicture(int window, const Legend::RgnFile::Scene &scene);
+	/** For a screen of 320 x 200, whose coordinates the regions of pictures have. */
+	void setSmall(bool small) { _small = small; }
 	void disableObject(int window, int id);
 	void disableRegion(int window, int region);
 	void move(int window, int region, const Box &box);
@@ -51,6 +53,7 @@ public:
 
 private:
 	std::vector<std::vector<Region> > _windows;
+	bool _small = false;
 };
 
 } // namespace DGate

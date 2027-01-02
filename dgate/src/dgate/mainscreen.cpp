@@ -11,7 +11,9 @@ static const uint32 kPointerAddresses[] = {0x9A074, 0x9A174, 0x9A0F4, 0x9A034, 0
 static const Common::Point kPointingAt[] = {Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(0, 0), Common::Point(1, 4), Common::Point(11, 4)};
 
 MainScreen::MainScreen(Host &host, const Common::GameFiles &files, GameState &state, Random &random, const ProgramText &program, const Layout &layout)
-	: _host(host), _files(files), _state(state), _random(random), _program(program), _layout(layout), _logic(nullptr), _texts(nullptr), _pictures(files) {
+	: _host(host), _files(files), _state(state), _random(random), _program(program), _layout(layout), _logic(nullptr), _texts(nullptr),
+	  _pictures(files, layout.width == 320), _screen(layout.width, layout.height) {
+	_regions.setSmall(layout.width == 320);
 	_front = &_screen;
 	_mouseX = _mouseY = _buttons = 0;
 	_unseenMove = _canUndo = false;
@@ -104,7 +106,7 @@ bool MainScreen::load() {
 }
 
 const Pointer *MainScreen::pointer() const {
-	return _pointerHidden > 0 ? nullptr : &_pointers[_pointer + (_front == &_screen ? 0 : 3)];
+	return _pointerHidden > 0 ? nullptr : &_pointers[_pointer + (_front == &_screen && _layout.width == 640 ? 0 : 3)];      // three of them are for 320 x 200
 }
 
 // ---- time and input
@@ -311,7 +313,7 @@ void MainScreen::redraw(int what) {
 
 		Picture compass;
 		if (_pictures.load(_layout.compassPicture, 0, compass)) {
-			_screen.draw(compass, _layout.compassX, _layout.compassY);
+			_screen.drawOver(compass, _layout.compassX, _layout.compassY);      // (the VGA one has transparent corners)
 			const Box box = {_layout.compassX, _layout.compassY, _layout.compassX + compass.width - 1, _layout.compassY + compass.height - 1};
 			_regions.add(Layout::kWholeWindow, Region(Region::kCompass, box));
 		}
@@ -531,10 +533,11 @@ void MainScreen::flushText() {
 			for (bottom = bottom + half; bottom > _layout.textLimit;)
 				bottom -= _textFont.lineHeight();
 		}
-		const Box under = {w.x1 - 2, w.y1, w.x2 + 2, Screen::kHeight - 1};
+		const Box under = {w.x1 - 2, w.y1, w.x2 + 2, _layout.height - 1};
 		_overlay.under = _screen.grab(under);
 		_screen.clear(under);
-		const Box box = {w.x1, w.y1 + 2, w.x2, bottom}, frame = {w.x1 - 1, w.y1 + 1, w.x2 + 1, bottom + 1};
+		const int t = _layout.longTextTop;
+		const Box box = {w.x1, w.y1 + t, w.x2, bottom}, frame = {w.x1 - 1, w.y1 + t - 1, w.x2 + 1, bottom + 1};
 		_screen.fill(box, Screen::kBoxColor);
 		_screen.bevel(frame, Screen::kSunken);
 		_textWindow.setBottom(tooLong ? bottom : bottom + _textFont.lineHeight());
@@ -571,19 +574,20 @@ void MainScreen::setOverlay(int mode) {
 
 void MainScreen::showWindow(const std::string &text) {
 	const Box &d = _layout.dialog;
-	const int height = std::min(textHeight(_textFont, text, d.x2 - d.x1), d.y2), top = (d.y1 - height) / 2 + 4;
+	const int height = std::min(textHeight(_textFont, text, d.x2 - d.x1), d.y2), top = (d.y1 - height) / 2 + _layout.boxShift;
 	showTextBox({d.x1, top, d.x2, top + height}, text);
 }
 
 void MainScreen::showMapText(const std::string &text) {
 	const int width = _layout.dialog.x2 - _layout.dialog.x1, height = textHeight(_textFont, text, width);
-	const int left = (Screen::kWidth - 1 - width) / 2, top = (Screen::kHeight - 1 - height) / 2;
+	const int left = (_layout.width - 1 - width) / 2, top = (_layout.height - 1 - height) / 2;
 	showTextBox({left, top, left + width, top + height}, text);
 }
 
 /** box: of the text; the frame is around it. */
 void MainScreen::showTextBox(const Box &box, const std::string &text) {
-	const Box outer = {box.x1 - 10, box.y1 - 9, box.x2 + 10, box.y2 + 9}, inner = {box.x1 - 1, box.y1 - 1, box.x2 + 1, box.y2 + 1};
+	const int mx = _layout.boxMarginX, my = _layout.boxMarginY;
+	const Box outer = {box.x1 - mx, box.y1 - my, box.x2 + mx, box.y2 + my}, inner = {box.x1 - 1, box.y1 - 1, box.x2 + 1, box.y2 + 1};
 	const Picture under = _screen.grab(outer);
 	_screen.clear(outer);
 	_screen.bevel(outer, Screen::kRaised);

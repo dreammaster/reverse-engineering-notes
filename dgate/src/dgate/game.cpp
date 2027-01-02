@@ -35,13 +35,11 @@ bool Game::load() {
 		return fail("no folder " + _folder);
 	if (!_files.load("DGATE.EXE", data) || !_program.load(data))
 		return fail("DGATE.EXE 1.2.0 is missing");
-	if (_program.isVga())
-		return fail("this is the VGA version, only the SVGA version runs yet");
 	if (!_files.load("DGATESTR.DAT", data) || !_messages.load(data))
 		return fail("DGATESTR.DAT is missing");
 	if (!_files.load("OBJECT.DAT", data) || !_names.load(data))
 		return fail("OBJECT.DAT is missing");
-	_screen.reset(new MainScreen(_host, _files, _state, _random, _program, Layout::svga()));
+	_screen.reset(new MainScreen(_host, _files, _state, _random, _program, _program.isVga() ? Layout::vga() : Layout::svga()));
 	if (!_screen->load())
 		return fail("pictures or fonts are missing");
 	return true;
