@@ -1,0 +1,56 @@
+id	bit	type_mask	set_on
+1	0	0xff	
+2	1	0xff	item 15, weapon 12, fixture 11, enemy 6, room 2, character 2
+3	2	0xff	weapon 44, scenery 10, fixture 9, item 8, character 8
+4	3	0xff	item 12, scenery 5, fixture 5, character 1
+5	4	0xff	hero 14, room 9, character 9, item 7, weapon 1, fixture 1
+6	5	0x77	
+7	6	0xf6	item 100, fixture 77, weapon 59, character 7, hero 1
+8	7	0x86	item 76, weapon 57, fixture 17
+9	7	0x70	
+10	8	0x70	enemy 3, hero 2
+11	9	0x70	character 31, hero 13
+12	8	0x03	room 138
+13	10	0x60	enemy 11, hero 1
+14	11	0x60	
+15	12	0x60	
+16	9	0x0a	item 22
+17	13	0x60	enemy 16
+18	10	0x06	item 175, weapon 137
+19	11	0x06	weapon 59, item 53
+20	12	0x06	weapon 80, item 8
+21	13	0x82	item 19, fixture 1
+22	14	0x02	item 2
+23	15	0x02	item 4
+24	16	0x02	
+25	17	0x02	item 18
+26	6	0x01	room 7
+27	18	0x02	item 2
+28	19	0x02	item 1
+29	20	0x02	item 4
+30	21	0x02	
+31	7	0x01	room 3
+32	22	0x02	item 8
+33	23	0x02	item 13
+34	24	0x02	item 13
+35	25	0x02	item 11
+36	26	0x02	item 30
+37	27	0x02	item 25
+38	8	0x04	weapon 31
+39	9	0x04	weapon 26
+40	13	0x04	weapon 80
+41	9	0x01	room 9
+42	10	0x01	room 9
+43	11	0x01	room 11
+44	14	0x20	hero 14
+45	15	0x20	hero 1
+46	28	0x02	
+47	29	0x02	item 7
+48	30	0x02	item 30
+49	12	0x01	room 32
+50	16	0x20	
+51	17	0x20	
+52	18	0x20	
+53	19	0x20	
+54	14	0x40	enemy 41
+55	15	0x40	enemy 4

@@ -1,0 +1,255 @@
+room	room_name	direction	direction_name	kind	arg	target_name
+1	Headquarters	1	north	1	2	Lunch Room
+1	Headquarters	7	west	4	0	
+1	Headquarters	9	up	1	3	Mission Room
+1	Headquarters	10	down	1	4	Museum of Hoboken History
+3	Mission Room	10	down	1	1	Headquarters
+4	Museum of Hoboken History	9	up	1	1	Headquarters
+5	Jersey City Marketplace	5	south	4	1	
+5	Jersey City Marketplace	2	northeast	1	6	Weapon Shop
+5	Jersey City Marketplace	8	northwest	1	7	Hardware Booth
+6	Weapon Shop	6	southwest	1	5	Jersey City Marketplace
+7	Hardware Booth	4	southeast	1	5	Jersey City Marketplace
+8	Morristown Marketplace	8	northwest	1	9	Brothel
+8	Morristown Marketplace	2	northeast	1	10	Weapon Shop
+8	Morristown Marketplace	5	south	4	2	
+9	Brothel	4	southeast	1	8	Morristown Marketplace
+10	Weapon Shop	6	southwest	1	8	Morristown Marketplace
+11	Paterson Marketplace	5	south	4	3	
+11	Paterson Marketplace	7	west	1	14	Pawnbroker's Tent
+11	Paterson Marketplace	3	east	1	13	Hardware Booth
+11	Paterson Marketplace	2	northeast	1	12	Weapon Shop
+12	Weapon Shop	6	southwest	1	11	Paterson Marketplace
+13	Hardware Booth	7	west	1	11	Paterson Marketplace
+14	Pawnbroker's Tent	3	east	1	11	Paterson Marketplace
+15	Temple	5	south	4	4	
+15	Temple	1	north	4	5	
+16	Shrine	5	south	1	15	Temple
+17	Paterson Warlord's Mansion	5	south	4	6	
+17	Paterson Warlord's Mansion	9	up	4	7	
+18	Hackensack Marketplace	5	south	4	8	
+18	Hackensack Marketplace	7	west	1	19	Weapon Shop
+18	Hackensack Marketplace	2	northeast	1	20	Shaman's Tent
+19	Weapon Shop	3	east	1	18	Hackensack Marketplace
+20	Shaman's Tent	6	southwest	1	18	Hackensack Marketplace
+21	Yonkers Marketplace	5	south	4	9	
+21	Yonkers Marketplace	7	west	1	23	Pawnbroker's Tent
+21	Yonkers Marketplace	2	northeast	1	22	Shaman's Tent
+22	Shaman's Tent	6	southwest	1	21	Yonkers Marketplace
+23	Pawnbroker's Tent	3	east	1	21	Yonkers Marketplace
+24	Yonkers Tube Station	9	up	4	10	
+24	Yonkers Tube Station	3	east	4	11	
+25	Bernardsville Marketplace	5	south	4	12	
+25	Bernardsville Marketplace	3	east	1	26	Shaman's Tent
+25	Bernardsville Marketplace	7	west	1	27	Hardware Booth
+26	Shaman's Tent	7	west	1	25	Bernardsville Marketplace
+27	Hardware Booth	3	east	1	25	Bernardsville Marketplace
+28	East Orange Marketplace	5	south	4	13	
+28	East Orange Marketplace	7	west	1	29	Hardware Booth
+29	Hardware Booth	3	east	1	28	East Orange Marketplace
+30	Mineola Marketplace	3	east	1	31	Weapon Shop
+30	Mineola Marketplace	5	south	4	14	
+30	Mineola Marketplace	7	west	1	32	Hostelry
+31	Weapon Shop	7	west	1	30	Mineola Marketplace
+32	Hostelry	3	east	1	30	Mineola Marketplace
+33	Huntington Marketplace	4	southeast	1	34	Brothel
+33	Huntington Marketplace	5	south	4	15	
+33	Huntington Marketplace	2	northeast	1	35	Hardware Booth
+33	Huntington Marketplace	8	northwest	1	36	Pawnbroker's Tent
+34	Brothel	8	northwest	1	33	Huntington Marketplace
+35	Hardware Booth	6	southwest	1	33	Huntington Marketplace
+36	Pawnbroker's Tent	4	southeast	1	33	Huntington Marketplace
+37	Huntington Warlord's Mansion	5	south	4	16	
+37	Huntington Warlord's Mansion	9	up	4	7	
+38	Piscataway Marketplace	5	south	4	17	
+38	Piscataway Marketplace	1	north	1	39	Hardware Booth
+38	Piscataway Marketplace	4	southeast	1	40	Pawnbroker's Tent
+39	Hardware Booth	5	south	1	38	Piscataway Marketplace
+40	Pawnbroker's Tent	8	northwest	1	38	Piscataway Marketplace
+41	Temple	5	south	4	18	
+41	Temple	7	west	4	19	
+42	Sanctuary	3	east	1	41	Temple
+43	Hiding Place	9	up	4	20	
+44	Piscataway Warlord's Mansion	1	north	4	21	
+44	Piscataway Warlord's Mansion	5	south	4	22	
+44	Piscataway Warlord's Mansion	9	up	4	7	
+45	Sanctum	5	south	1	44	Piscataway Warlord's Mansion
+46	Staten Island Marketplace	8	northwest	1	48	Hostelry
+46	Staten Island Marketplace	1	north	1	47	Weapon Shop
+46	Staten Island Marketplace	4	southeast	1	49	Pawnbroker's Tent
+46	Staten Island Marketplace	5	south	4	23	
+47	Weapon Shop	5	south	1	46	Staten Island Marketplace
+48	Hostelry	4	southeast	1	46	Staten Island Marketplace
+49	Pawnbroker's Tent	8	northwest	1	46	Staten Island Marketplace
+50	Princeton Marketplace	2	northeast	1	52	Pawnbroker's Tent
+50	Princeton Marketplace	5	south	4	24	
+50	Princeton Marketplace	6	southwest	1	51	Weapon Shop
+51	Weapon Shop	2	northeast	1	50	Princeton Marketplace
+52	Pawnbroker's Tent	6	southwest	1	50	Princeton Marketplace
+53	Freehold Marketplace	4	southeast	1	55	Shaman's Tent
+53	Freehold Marketplace	5	south	4	25	
+53	Freehold Marketplace	6	southwest	1	56	Hardware Booth
+53	Freehold Marketplace	8	northwest	1	54	Brothel
+53	Freehold Marketplace	2	northeast	1	57	Hostelry
+54	Brothel	4	southeast	1	53	Freehold Marketplace
+55	Shaman's Tent	8	northwest	1	53	Freehold Marketplace
+56	Hardware Booth	2	northeast	1	53	Freehold Marketplace
+57	Hostelry	6	southwest	1	53	Freehold Marketplace
+58	Princeton University Library	3	east	4	26	
+59	Yankee Stadium	6	southwest	4	27	
+60	Liberty's Pedestal	2	northeast	4	28	
+60	Liberty's Pedestal	9	up	4	29	
+61	Liberty's Crown	10	down	1	60	Liberty's Pedestal
+62	Flushing HQ	4	southeast	4	30	
+63	Newark Control Tower	1	north	4	31	
+63	Newark Control Tower	2	northeast	4	31	
+63	Newark Control Tower	3	east	4	31	
+63	Newark Control Tower	9	up	4	32	
+64	Newark Helipad	10	down	1	63	Newark Control Tower
+65	JFK Control Tower	1	north	4	33	
+65	JFK Control Tower	2	northeast	4	33	
+65	JFK Control Tower	3	east	4	33	
+65	JFK Control Tower	9	up	1	66	JFK Helipad
+66	JFK Helipad	10	down	1	65	JFK Control Tower
+67	Edison's Lab	1	north	4	34	
+67	Edison's Lab	5	south	4	35	
+68	Edison's Office	5	south	1	67	Edison's Lab
+69	Rockefeller Center Tube Station	3	east	4	11	
+69	Rockefeller Center Tube Station	9	up	4	36	
+70	Grand Central Station	1	north	1	71	Grand Central Tube Station
+70	Grand Central Station	5	south	4	37	
+70	Grand Central Station	10	down	4	37	
+71	Grand Central Tube Station	3	east	4	11	
+71	Grand Central Tube Station	5	south	1	70	Grand Central Station
+72	Huntington Tube Station	3	east	4	11	
+72	Huntington Tube Station	9	up	4	38	
+73	Times Square	2	northeast	4	39	
+73	Times Square	3	east	4	39	
+73	Times Square	4	southeast	4	39	
+73	Times Square	6	southwest	4	39	
+73	Times Square	10	down	4	40	
+74	Vault	9	up	4	41	
+75	Radio City Music Hall	7	west	4	42	
+76	United Nations Building	8	northwest	4	43	
+77	Carnegie Hall	9	up	4	44	
+78	Empire State Building	5	south	4	45	
+78	Empire State Building	3	east	4	46	
+78	Empire State Building	7	west	4	47	
+78	Empire State Building	10	down	1	80	Empire State Tube Station
+79	Observation Deck	5	south	4	48	
+80	Empire State Tube Station	3	east	4	11	
+80	Empire State Tube Station	9	up	1	78	Empire State Building
+81	New Haven Tube Station	3	east	4	11	
+81	New Haven Tube Station	9	up	4	49	
+82	Museum of Science & Industry	5	south	4	50	
+82	Museum of Science & Industry	3	east	1	83	Hall of Unnecessary Inventions
+83	Hall of Unnecessary Inventions	7	west	1	82	Museum of Science & Industry
+84	Cave	2	northeast	4	51	
+85	Scranton Upper Tube Station	9	up	4	52	
+85	Scranton Upper Tube Station	3	east	4	11	
+85	Scranton Upper Tube Station	10	down	1	86	Scranton Lower Tube Station
+86	Scranton Lower Tube Station	3	east	4	11	
+86	Scranton Lower Tube Station	9	up	1	85	Scranton Upper Tube Station
+87	Scranton HQ	5	south	4	53	
+88	Temple	3	east	4	54	
+89	Scranton Marketplace	5	south	4	55	
+89	Scranton Marketplace	8	northwest	1	92	Hostelry
+89	Scranton Marketplace	1	north	1	90	Shaman's Tent
+89	Scranton Marketplace	2	northeast	1	91	Hardware Booth
+90	Shaman's Tent	5	south	1	89	Scranton Marketplace
+91	Hardware Booth	6	southwest	1	89	Scranton Marketplace
+92	Hostelry	4	southeast	1	89	Scranton Marketplace
+93	Poughkeepsie Tube Station	3	east	4	11	
+93	Poughkeepsie Tube Station	9	up	4	56	
+94	Poughkeepsie Marketplace	3	east	1	96	Hostelry
+94	Poughkeepsie Marketplace	7	west	1	95	Hardware Booth
+94	Poughkeepsie Marketplace	1	north	1	97	Pawnbroker's Tent
+94	Poughkeepsie Marketplace	5	south	4	57	
+95	Hardware Booth	3	east	1	94	Poughkeepsie Marketplace
+96	Hostelry	7	west	1	94	Poughkeepsie Marketplace
+97	Pawnbroker's Tent	5	south	1	94	Poughkeepsie Marketplace
+98	Poughkeepsie Warlord's Mansion	5	south	4	58	
+98	Poughkeepsie Warlord's Mansion	1	north	4	59	
+98	Poughkeepsie Warlord's Mansion	9	up	4	7	
+99	War Room	5	south	1	98	Poughkeepsie Warlord's Mansion
+100	Warehouse	2	northeast	4	60	
+101	Newark Upper Tube Station	9	up	4	61	
+101	Newark Upper Tube Station	3	east	4	11	
+101	Newark Upper Tube Station	10	down	1	102	Newark Lower Tube Station
+102	Newark Lower Tube Station	3	east	4	11	
+102	Newark Lower Tube Station	9	up	1	101	Newark Upper Tube Station
+103	Philadelphia Upper Tube Station	3	east	4	11	
+103	Philadelphia Upper Tube Station	9	up	4	62	
+103	Philadelphia Upper Tube Station	10	down	1	104	Philadelphia Lower Tube Station
+104	Philadelphia Lower Tube Station	3	east	4	11	
+104	Philadelphia Lower Tube Station	9	up	1	103	Philadelphia Upper Tube Station
+105	8th & Market Upper Tube Station	3	east	4	11	
+105	8th & Market Upper Tube Station	9	up	4	63	
+105	8th & Market Upper Tube Station	10	down	1	106	8th & Market Lower Tube Station
+106	8th & Market Lower Tube Station	3	east	4	11	
+106	8th & Market Lower Tube Station	9	up	1	105	8th & Market Upper Tube Station
+107	New Brunswick Tube Station	3	east	4	11	
+107	New Brunswick Tube Station	9	up	4	64	
+108	Atlantic City Upper Tube Station	3	east	4	11	
+108	Atlantic City Upper Tube Station	9	up	4	65	
+108	Atlantic City Upper Tube Station	10	down	1	109	Atlantic City Lower Tube Station
+109	Atlantic City Lower Tube Station	3	east	4	11	
+109	Atlantic City Lower Tube Station	9	up	1	108	Atlantic City Upper Tube Station
+110	Trump Casino	7	west	4	66	
+110	Trump Casino	9	up	4	67	
+111	Trump Penthouse	10	down	1	110	Trump Casino
+112	Guacamole Factory	1	north	4	68	
+113	Belmont Park	3	east	4	69	
+114	Yonkers Raceway	6	southwest	4	70	
+115	Washington's Headquarters	8	northwest	4	71	
+116	Liberty Bell Pavilion	1	north	4	72	
+116	Liberty Bell Pavilion	3	east	4	72	
+116	Liberty Bell Pavilion	5	south	4	72	
+116	Liberty Bell Pavilion	7	west	4	72	
+117	Middleton-Harrisburg Tube Station	3	east	4	11	
+117	Middleton-Harrisburg Tube Station	9	up	4	73	
+118	Three Mile Island	4	southeast	4	74	
+119	Middleton Marketplace	2	northeast	1	121	Weapon Shop
+119	Middleton Marketplace	3	east	1	123	Hardware Booth
+119	Middleton Marketplace	7	west	1	122	Hostelry
+119	Middleton Marketplace	8	northwest	1	120	Shaman's Tent
+119	Middleton Marketplace	5	south	4	75	
+120	Shaman's Tent	4	southeast	1	119	Middleton Marketplace
+121	Weapon Shop	6	southwest	1	119	Middleton Marketplace
+122	Hostelry	3	east	1	119	Middleton Marketplace
+123	Hardware Booth	7	west	1	119	Middleton Marketplace
+124	Buffalo Tube Station	3	east	4	11	
+124	Buffalo Tube Station	9	up	4	76	
+125	Tonawanda Marketplace	8	northwest	1	127	Hardware Booth
+125	Tonawanda Marketplace	1	north	1	126	Hostelry
+125	Tonawanda Marketplace	2	northeast	1	128	Pawnbroker's Tent
+125	Tonawanda Marketplace	5	south	4	77	
+126	Hostelry	5	south	1	125	Tonawanda Marketplace
+127	Hardware Booth	4	southeast	1	125	Tonawanda Marketplace
+128	Pawnbroker's Tent	6	southwest	1	125	Tonawanda Marketplace
+129	Tonawanda Warlord's Mansion	5	south	4	78	
+129	Tonawanda Warlord's Mansion	9	up	1	130	Council Room
+130	Council Room	10	down	1	129	Tonawanda Warlord's Mansion
+131	Chippawa Marketplace	8	northwest	1	133	Weapon Shop
+131	Chippawa Marketplace	1	north	1	134	Shaman's Tent
+131	Chippawa Marketplace	2	northeast	1	132	Pawnbroker's Tent
+131	Chippawa Marketplace	5	south	4	79	
+132	Pawnbroker's Tent	6	southwest	1	131	Chippawa Marketplace
+133	Weapon Shop	4	southeast	1	131	Chippawa Marketplace
+134	Shaman's Tent	5	south	1	131	Chippawa Marketplace
+135	Chippawa Warlord's Mansion	3	east	4	80	
+135	Chippawa Warlord's Mansion	9	up	1	136	Council Room
+136	Council Room	10	down	1	135	Chippawa Warlord's Mansion
+137	Ben's Farm	3	east	4	81	
+137	Ben's Farm	4	southeast	4	81	
+137	Ben's Farm	7	west	4	81	
+138	Rest Station	3	east	4	82	
+139	Accident Site	7	west	4	83	
+139	Accident Site	3	east	4	83	
+139	Accident Site	1	north	4	83	
+139	Accident Site	5	south	4	83	
+139	Accident Site	4	southeast	4	83	
+139	Accident Site	2	northeast	4	83	
+139	Accident Site	8	northwest	4	83	
+139	Accident Site	6	southwest	4	83	
+139	Accident Site	9	up	4	83	

@@ -1,0 +1,496 @@
+index	stub	address	objects	names
+1	0x31588	0x66036	1	Headquarters
+2	0x3157c	0x66efc	3	Mission Room
+3	0x31570	0x673b2	4	Museum of Hoboken History
+4	0x31564	0x7962c	5	Jersey City Marketplace
+5	0x31558	0x79a22	6	Weapon Shop
+6	0x3154c	0x79aa4	7	Hardware Booth
+7	0x31540	0x79b4a	8	Morristown Marketplace
+8	0x31534	0x79bd4	9	Brothel
+9	0x31528	0x79c48	10	Weapon Shop
+10	0x3151c	0x79cee	11	Paterson Marketplace
+11	0x31510	0x79df8	12	Weapon Shop
+12	0x31504	0x79d76	13	Hardware Booth
+13	0x314f8	0x79e7a	14	Pawnbroker's Tent
+14	0x314ec	0x6be5e	15	Temple
+15	0x314e0	0x6c126	16	Shrine
+16	0x314d4	0x6c7fe	17	Paterson Warlord's Mansion
+17	0x314c8	0x79f20	18	Hackensack Marketplace
+18	0x314bc	0x79faa	19	Weapon Shop
+19	0x314b0	0x7a02c	20	Shaman's Tent
+20	0x314a4	0x7b89e	21	Yonkers Marketplace
+21	0x31498	0x7b928	22	Shaman's Tent
+22	0x3148c	0x7b9b0	23	Pawnbroker's Tent
+23	0x31480	0x76458	24	Yonkers Tube Station
+24	0x31474	0x7ba56	25	Bernardsville Marketplace
+25	0x31468	0x7bae0	26	Shaman's Tent
+26	0x3145c	0x7bb68	27	Hardware Booth
+27	0x31450	0x7bc0e	28	East Orange Marketplace
+28	0x31444	0x7bf9c	29	Hardware Booth
+29	0x31438	0x7c042	30	Mineola Marketplace
+30	0x3142c	0x7c1a2	31	Weapon Shop
+31	0x31420	0x7c224	32	Hostelry
+32	0x31414	0x7c2bc	33	Huntington Marketplace
+33	0x31408	0x7c39a	34	Brothel
+34	0x313fc	0x7c40e	35	Hardware Booth
+35	0x313f0	0x7c490	36	Pawnbroker's Tent
+36	0x313e4	0x6d800	37	Huntington Warlord's Mansion
+37	0x313d8	0x7c536	38	Piscataway Marketplace
+38	0x313cc	0x7c618	39	Hardware Booth
+39	0x313c0	0x7c69a	40	Pawnbroker's Tent
+40	0x313b4	0x6daf4	41	Temple
+41	0x313a8	0x6dc56	42	Sanctuary
+42	0x3139c	0x6dfda	43	Hiding Place
+43	0x31390	0x6eae2	44	Piscataway Warlord's Mansion
+44	0x31384	0x6ec56	45	Sanctum
+45	0x31378	0x7c740	46	Staten Island Marketplace
+46	0x3136c	0x7c8be	47	Weapon Shop
+47	0x31360	0x7c940	48	Hostelry
+48	0x31354	0x7c7ca	49	Pawnbroker's Tent
+49	0x31348	0x7cab0	50	Princeton Marketplace
+50	0x3133c	0x7cb3a	51	Weapon Shop
+51	0x31330	0x7cbbc	52	Pawnbroker's Tent
+52	0x31324	0x7cc62	53	Freehold Marketplace
+53	0x31318	0x7ccec	54	Brothel
+54	0x3130c	0x7cd60	55	Shaman's Tent
+55	0x31300	0x7cde8	56	Hardware Booth
+56	0x312f4	0x7ce6a	57	Hostelry
+57	0x312e8	0x679f4	58	Princeton University Library
+58	0x312dc	0x7362a	59	Yankee Stadium
+59	0x312d0	0x74cbe	60	Liberty's Pedestal
+60	0x312c4	0x74e26	61	Liberty's Crown
+61	0x312b8	0x67e24	62	Flushing HQ
+62	0x312ac	0x7250e	63	Newark Control Tower
+63	0x312a0	0x72aea	64	Newark Helipad
+64	0x31294	0x68096	65	JFK Control Tower
+65	0x31288	0x68104	66	JFK Helipad
+66	0x3127c	0x70b1a	67	Edison's Lab
+67	0x31270	0x70f54	68	Edison's Office
+68	0x31264	0x767c6	69	Rockefeller Center Tube Station
+69	0x31258	0x77f74	70	Grand Central Station
+70	0x3124c	0x76708	71	Grand Central Tube Station
+71	0x31240	0x76516	72	Huntington Tube Station
+72	0x31234	0x7710e	73	Times Square
+73	0x31228	0x7752a	74	Vault
+74	0x3121c	0x78120	75	Radio City Music Hall
+75	0x31210	0x78472	76	United Nations Building
+76	0x31204	0x787b8	77	Carnegie Hall
+77	0x311f8	0x77b7a	78	Empire State Building
+78	0x311ec	0x756f8	79	Observation Deck
+79	0x311e0	0x7666e	80	Empire State Tube Station
+80	0x311d4	0x7639a	81	New Haven Tube Station
+81	0x311c8	0x68356	82	Museum of Science & Industry
+82	0x311bc	0x6890e	83	Hall of Unnecessary Inventions
+83	0x311b0	0x68cb4	84	Cave
+84	0x311a4	0x76e08	85	Scranton Upper Tube Station
+85	0x31198	0x76ea2	86	Scranton Lower Tube Station
+86	0x3118c	0x6a18c	87	Scranton HQ
+87	0x31180	0x6f6e8	88	Temple
+88	0x31174	0x7cf02	89	Scranton Marketplace
+89	0x31168	0x7d406	90	Shaman's Tent
+90	0x3115c	0x7d48e	91	Hardware Booth
+91	0x31150	0x7d510	92	Hostelry
+92	0x31144	0x76d4a	93	Poughkeepsie Tube Station
+93	0x31138	0x7d5a8	94	Poughkeepsie Marketplace
+94	0x3112c	0x7d632	95	Hardware Booth
+95	0x31120	0x7d6b4	96	Hostelry
+96	0x31114	0x7d728	97	Pawnbroker's Tent
+97	0x31108	0x6f816	98	Poughkeepsie Warlord's Mansion
+98	0x310fc	0x6f980	99	War Room
+99	0x310f0	0x6918c	100	Warehouse
+100	0x310e4	0x76884	101	Newark Upper Tube Station
+101	0x310d8	0x7691e	102	Newark Lower Tube Station
+102	0x310cc	0x769b6	103	Philadelphia Upper Tube Station
+103	0x310c0	0x76a50	104	Philadelphia Lower Tube Station
+104	0x310b4	0x76ae8	105	8th & Market Upper Tube Station
+105	0x310a8	0x76b80	106	8th & Market Lower Tube Station
+106	0x3109c	0x765d4	107	New Brunswick Tube Station
+107	0x31090	0x76c18	108	Atlantic City Upper Tube Station
+108	0x31084	0x76cb2	109	Atlantic City Lower Tube Station
+109	0x31078	0x741d6	110	Trump Casino
+110	0x3106c	0x74678	111	Trump Penthouse
+111	0x31060	0x6d134	112	Guacamole Factory
+112	0x31054	0x730f4	113	Belmont Park
+113	0x31048	0x6d0a2	114	Yonkers Raceway
+114	0x3103c	0x6b9da	115	Washington's Headquarters
+115	0x31030	0x6966e	116	Liberty Bell Pavilion
+116	0x31024	0x76f3a	117	Middleton-Harrisburg Tube Station
+117	0x31018	0x6a9fc	118	Three Mile Island
+118	0x3100c	0x7d7ce	119	Middleton Marketplace
+119	0x31000	0x7d858	120	Shaman's Tent
+120	0x30ff4	0x7d8e0	121	Weapon Shop
+121	0x30fe8	0x7d9e4	122	Hostelry
+122	0x30fdc	0x7d962	123	Hardware Booth
+123	0x30fd0	0x76ff8	124	Buffalo Tube Station
+124	0x30fc4	0x7db02	125	Tonawanda Marketplace
+125	0x30fb8	0x7dc0e	126	Hostelry
+126	0x30fac	0x7db8c	127	Hardware Booth
+127	0x30fa0	0x7dc82	128	Pawnbroker's Tent
+128	0x30f94	0x6fe22	129	Tonawanda Warlord's Mansion
+129	0x30f88	0x70028	130	Council Room
+130	0x30f7c	0x7dd28	131	Chippawa Marketplace
+131	0x30f70	0x7ddb2	132	Pawnbroker's Tent
+132	0x30f64	0x7de34	133	Weapon Shop
+133	0x30f58	0x7deb6	134	Shaman's Tent
+134	0x30f4c	0x700c0	135	Chippawa Warlord's Mansion
+135	0x30f40	0x70132	136	Council Room
+136	0x30f34	0x702a4	137	Ben's Farm
+137	0x30f28	0x6b2c8	138	Rest Station
+138	0x30f1c	0x6a542	139	Accident Site
+139	0x30f10	0x66e64	142	storage cabinet
+140	0x30f04	0x6727a	143	Matilda
+141	0x30ef8	0x67040	144	chatterbox
+142	0x30eec	0x75df2	145	tubecar
+143	0x30ee0	0x7bce4	146	can of sheep spray
+144	0x30ed4	0x7bebe	147	flock of rabid sheep
+145	0x30ec8	0x796b6	148	Hyundai Snail
+146	0x30ebc	0x7976c	149	trunk
+147	0x31c68	0x7982c	150	Limburger Bomb
+148	0x31c5c	0x67800	151,152,153	vial of cheese-eating microbes, vial of oil-eating microbes, vial of aluminum-eating microbes
+149	0x31c50	0x6f0ec	154	shelf
+150	0x31c44	0x6f212	155	bust of Pat Buchanan
+151	0x31c38	0x6f2bc	156	toupee
+152	0x31c2c	0x7c84c	157	inflatable dinghy
+153	0x31c20	0x692c8	158	jalapeno peppers
+154	0x31c14	0x6c2ea	159	personal computer
+155	0x31c08	0x68146	160	helicopter
+156	0x31bfc	0x72c74	161	50-yowzerwatt transmitter
+157	0x31bf0	0x67612	162	compartment
+158	0x31be4	0x67680	163	96-track micro-miniature DAT cassette tape of Sinatra music
+159	0x31bd8	0x67426	164	painting
+160	0x31bcc	0x68234	165	orienteering guide
+161	0x31bc0	0x6c5dc	166	magnet
+162	0x31bb4	0x6c43c	167	uprooted plant
+163	0x31ba8	0x6c57a	168	greeting card
+164	0x31b9c	0x69324	169	rag
+165	0x31b90	0x70d20	170	warranty
+166	0x31b84	0x71e68	171	phonograph
+167	0x31b78	0x71ff0	172	cone
+168	0x31b6c	0x722c0	173	socket
+169	0x31b60	0x72422	174	100w light bulb
+170	0x31b54	0x6d38e	175	socket
+171	0x31b48	0x6d4ea	176	98w light bulb
+172	0x31b3c	0x6d5c8	177	translucent panel
+173	0x31b30	0x6d76a	178	guacamole
+174	0x31b24	0x725cc	179	locker
+175	0x31b18	0x7266c	180	pappy outfit
+176	0x31b0c	0x7b77a	181	Silly Putty formula
+177	0x31b00	0x69f9a	182	bowdlerizing ray
+178	0x31af4	0x6a428	183	wooden crate
+179	0x31ae8	0x6d6f8	184	avocado
+180	0x31adc	0x6a0ee	185	lump of coal
+181	0x31ad0	0x7b7dc	186	plastic egg
+182	0x31ac4	0x6f62e	187	paperweight
+183	0x31ab8	0x52906	188	power pills
+184	0x31aac	0x7c134	197	large stack of lead-lined longjohns
+185	0x31aa0	0x7328a	198	construction site placard
+186	0x31a94	0x73326	199	steel framework
+187	0x31a88	0x6b942	200	museum key
+188	0x31a7c	0x6bd84	201	unfaded spot
+189	0x31a70	0x6cd94	202	
+190	0x31a64	0x6d016	203	fur coat
+191	0x31a58	0x6dd52	204	pew
+192	0x31a4c	0x76266	205,206,207,208,209,210,211,212,213,214	red tubecar access pass, green tubecar access pass, purple tubecar access pass, gray tubecar access pass, orange tubecar access pass, blue tubecar access pass, yellow tubecar access pass, brown tubecar access pass, silver tubecar access pass, master tubecar access pass
+193	0x31a40	0x7303a	215	turnstile token
+194	0x31a34	0x69a04	216	The Liberty Bell
+195	0x31a28	0x6e722	217	knot
+196	0x31a1c	0x6e7f6	218	loose board
+197	0x31a10	0x6e8be	219	gap
+198	0x31a04	0x6e96c	220	
+199	0x319f8	0x6ea5c	221	wire cutters
+200	0x319ec	0x695b0	222	diet book
+201	0x319e0	0x69d82	223	whistle
+202	0x319d4	0x67f62	224	giant mice
+203	0x319c8	0x67fa2	225	giant mouse carcass
+204	0x319bc	0x738ca	226	revivification booth
+205	0x319b0	0x776dc	227,230,233,236,239,242	first cannister, second cannister, third cannister, fourth cannister, fifth cannister, sixth cannister
+206	0x319a4	0x7788e	228,231,234,237,240,243	first plaque, second plaque, third plaque, fourth plaque, fifth plaque, sixth plaque
+207	0x31998	0x778d8	229,232,235,238,241,244	first hole, second hole, third hole, fourth hole, fifth hole, sixth hole
+208	0x3198c	0x77a14	245	computer printout
+209	0x31980	0x77aaa	246	metal rod
+210	0x31974	0x77b08	247	frozen corpus
+211	0x31968	0x68478	248,250	left dish, right dish
+212	0x3195c	0x684b6	249,251	left spot, right spot
+213	0x31950	0x6866e	252	plaque
+214	0x31944	0x68a06	253	seedless banana
+215	0x31938	0x747bc	254	termite hatchery
+216	0x3192c	0x68af0	255	solar-powered washing machine
+217	0x31920	0x773f4	256	strange ball
+218	0x31914	0x73e10	257,258,259,260	mauve bedistor, ochre bedistor, maroon bedistor, ecru bedistor
+219	0x31908	0x73e8a	261,262,263,264	mauve socket, ochre socket, maroon socket, ecru socket
+220	0x318fc	0x6bbde	265	wooden teeth
+221	0x318f0	0x6bb34	266	Washington's uniform
+222	0x318e4	0x6bc88	267	Washington's wig
+223	0x318d8	0x78bc8	268	sheet of music
+224	0x318cc	0x789a6	269	grand piano
+225	0x318c0	0x78b58	270	sandbag
+226	0x318ac	0x78738	271	Yu Wen totem
+227	0x318a0	0x78400	272	Rah Kett totem
+228	0x31894	0x74c4c	273	termite eggs
+229	0x31888	0x6d93c	275	video tape
+230	0x3187c	0x6d872	276	
+231	0x31870	0x68292	278	bird call
+232	0x31864	0x745cc	279	casino chip
+233	0x31858	0x6ab62	280	deactivation unit
+234	0x3184c	0x6aac8	281	activation unit
+235	0x31840	0x6b0d2	282	wad of chewing gum
+236	0x31834	0x6acce	283	paper clip
+237	0x31828	0x7d128	284	newspaper box
+238	0x3181c	0x7d31a	285	pile of National Enquirers
+239	0x31810	0x7d38c	286	Pez dispenser
+240	0x31804	0x7d2a8	287	The Scranton Times
+241	0x317f8	0x7d220	288	basket
+242	0x317ec	0x754bc	289	bowl of mushroom soup
+243	0x317e0	0x751d0	290	can of Bud
+244	0x317d4	0x75606	291	alligator dropping
+245	0x317c8	0x755b8	292	enriched uranium pellet
+246	0x317bc	0x75110	293	android owner's manual
+247	0x317b0	0x6a61c	294	
+248	0x317a4	0x73766	295	strongbox
+249	0x31798	0x73876	296	dial
+250	0x3178c	0x82d40	297	car muffler
+251	0x31780	0x82d8e	298	scarf
+252	0x31774	0x82e18	299	card shuffler
+253	0x31768	0x82e66	300	fluffer
+254	0x3175c	0x82eb4	301	floor buffer
+255	0x31750	0x82f02	302	cufflink
+256	0x31744	0x82f50	303	muffin
+257	0x31738	0x83000	304	muff
+258	0x3172c	0x794a6	305	hardware merchant's rate sheet
+259	0x31720	0x79444	306	shaman's rate sheet
+260	0x31714	0x795a6	307	brothel rate sheet
+261	0x31708	0x79508	308	hostelry rate sheet
+262	0x316fc	0x6c8dc	309	heavy plastic case
+263	0x316f0	0x6c9e2	310	nitrous cylinder
+264	0x316e4	0x6cc1a	311	plastic tubing
+265	0x316d8	0x66eae	312	dangerometer
+266	0x316cc	0x7da58	313	box
+267	0x316c0	0x70958	314	wooden barrel
+268	0x316b4	0x70418	315	plowshare
+269	0x316a8	0x704ee	316	pruning hook
+270	0x3169c	0x70610	317	elevator key
+271	0x31690	0x77cb8	318	brochure
+272	0x31684	0x83aaa	319,320,321,322,323,324,325,326,327,328,329,330,331	beef sandwich, beef patty, beef burger, beef roll, beef goulash, beef crepe, beef gyro, beef scallopini, beef kabob, beef pierogi, beef teriyaki, beef borscht, moo shi beef
+273	0x31678	0x838ac	332,333,334,335,336,337,338,339,340,341,342,343,344	fish sandwich, fish cake, fish dumpling, fish stew, fish nuggets, fish taco, fish goulash, fish pop, fishstix, fish knish, fish tettrazini, fish tempura, fish felafel
+274	0x3166c	0x83cd2	345,346,347,348,349,350,351,352,353,354,355	vegetable sandwich, vegetable patty, vegetable burger, vegetable taco, vegetable crepe, vegetable calzone, vegetable pad thai, vegetable tempura, vegetable frappe, vegetable fondue, vegetable vindalu
+275	0x31660	0x52a98	356	The Crimson Tape
+276	0x31654	0x81cfc	357	Captain Excitement
+277	0x31648	0x81eb0	358	Mademoiselle Pepperoni
+278	0x3163c	0x82254	359	RoboMop
+279	0x31630	0x8243c	360	Tropical Oil Man
+280	0x31624	0x825f0	361	Treader Man
+281	0x31618	0x827a4	362	The Iron Tummy
+282	0x3160c	0x82a20	363	Oxide Man
+283	0x31600	0x82b9c	364	King Midas
+284	0x315f4	0x8306e	365	Princess Glovebox
+285	0x315e8	0x83204	366	The Caped Cod
+286	0x315dc	0x833de	367	The Mighty Magnitude
+287	0x315d0	0x8357e	368	Toastbuster
+288	0x315c4	0x83730	369	Zaniac
+289	0x315b8	0x7e26a	370	Terrible Two
+290	0x315ac	0x800d0	371	Screaming Meemie
+291	0x315a0	0x7e8ac	372	Transistor Jowl
+292	0x31594	0x7e782	373	Supermom
+293	0x32340	0x7ea14	374	Lawyer
+294	0x32334	0x7ec0c	375	Tupper
+295	0x32328	0x808ec	376	Chicken From Hell
+296	0x3231c	0x7f46c	377	Bureau-Crat
+297	0x32310	0x7fdec	378	Glowing Beaneater
+298	0x32304	0x7e386	379	Marketoon
+299	0x322f8	0x7eb52	380	McMutant
+300	0x322ec	0x80a34	381	Albino Wino
+301	0x322e0	0x7ecac	382	Junk Bond Amoeba
+302	0x322d4	0x7f928	383	Suggester
+303	0x322c8	0x807ce	384	Ant From Hell
+304	0x322bc	0x802ca	385	Espevangelist
+305	0x322b0	0x7eea6	386	Cy Young Cyborg
+306	0x322a4	0x7f220	387	One-Arm Bandit
+307	0x32298	0x7df40	388	Linebacker
+308	0x3228c	0x80438	389	Dandelion From Hell
+309	0x32280	0x7f984	390	Mega-Processor
+310	0x32274	0x7e130	391	Bag Lady
+311	0x32268	0x7fe12	392	Thrasher Thresher
+312	0x3225c	0x7f706	393	Mickey Monster
+313	0x32250	0x809e8	394	Lab Rat From Hell
+314	0x32244	0x80a5a	395	Albino Rhino
+315	0x32238	0x7fc30	396	King Kong Salmon
+316	0x3222c	0x7fff2	397	Aerobot
+317	0x32220	0x7f036	398	Cy Young Cyclops
+318	0x32214	0x7f61a	399	All-Mine Mine
+319	0x32208	0x7f640	400	Cruise Mistletoe
+320	0x321fc	0x7e4fe	401	Steroid Man
+321	0x321f0	0x7fdc6	402	Lava Lamprey
+322	0x321e4	0x7ee20	403	Armegeddon Armadillo
+323	0x321d8	0x7f090	404	Cy Young Cyclotron
+324	0x321cc	0x80616	405	Monster Tree
+325	0x321c0	0x7f0ea	406	Samurai Welder
+326	0x321b4	0x80a80	407	Albino Dino
+327	0x321a8	0x80a0e	408	Alligator From Hell
+328	0x3219c	0x80b52	409	Unrepeatable Bug
+329	0x32190	0x80d02	410	Ragweed
+330	0x32184	0x7189c	411	Doctor Entropy
+331	0x32178	0x7a430	412	merchant
+332	0x3216c	0x6f330	413	warlord
+333	0x32160	0x6ff0c	414	council
+334	0x32154	0x7a0b4	415	shaman
+335	0x32148	0x7b5d2	416	old man
+336	0x3213c	0x6c004	417	high priest
+337	0x32130	0x6d1c0	418	striking workers
+338	0x32124	0x6a348	419	SLS members
+339	0x32118	0x67eca	420	SLF members
+340	0x3210c	0x72836	421	The Collector
+341	0x32100	0x77258	422	revellers
+342	0x320f4	0x772c6	423	Dick Clark
+343	0x320e8	0x74060	424	George Steinbrenner
+344	0x320dc	0x67bc0	426	curator
+345	0x320d0	0x67cbe	427	coach
+346	0x320c4	0x690ea	428	The Wisest Man in the World
+347	0x320b8	0x7856a	429	Yu Wen tribal leader
+348	0x320ac	0x786ae	430	Yu Wen tribespeople
+349	0x320a0	0x78226	431	Rah Kett tribal leader
+350	0x32094	0x7836c	432	Rah Kett tribespeople
+351	0x32088	0x6aa88	433	cultists
+352	0x3207c	0x74f88	434	Andy Android
+353	0x32070	0x706a6	435	Farmer Ben
+354	0x32064	0x7c346	436	companions
+355	0x32058	0x7aa4c	437	innkeeper
+356	0x3204c	0x7ae98	438	madam
+357	0x32040	0x6b680	439	villager
+358	0x32034	0x6f7b2	440	crowd
+359	0x32028	0x75aa8	441	Kong
+360	0x3201c	0x77d6e	442	elevator doors
+361	0x32010	0x79324	443	weapons
+362	0x32004	0x7937c	444	hardware
+363	0x31ff8	0x793e0	445	pawned stuff
+364	0x31fec	0x641d0	446	rug
+365	0x31fe0	0x63e9a	447	stairs
+366	0x31fd4	0x63f7e	448	stairs
+367	0x31fc8	0x64008	449	door
+368	0x31fbc	0x63c80	450	window
+369	0x31fb0	0x64288	451	sign
+370	0x31fa4	0x646c0	452	billboards
+371	0x31f98	0x64190	453	sprinkler
+372	0x31f8c	0x647a6	454	furniture
+373	0x31f80	0x64994	455	flowers
+374	0x31f74	0x64918	456	pillows
+375	0x31f68	0x64a2a	457	map
+376	0x31f5c	0x64a6a	458	bell
+377	0x31f50	0x64ac6	459	registration desk
+378	0x31f44	0x64b20	460	medical supplies
+379	0x31f38	0x64bf8	461	staff
+380	0x31f2c	0x64b7c	462	bed
+381	0x31f20	0x64c38	463	columns
+382	0x31f14	0x64dc4	464	chandelier
+383	0x31f08	0x64e60	465	bric-a-brac
+384	0x31efc	0x64ecc	466	grandfather clock
+385	0x31ef0	0x64ce8	467	vaulted ceiling
+386	0x31ee4	0x64d18	468	garbage
+387	0x31ed8	0x64f0c	469	seats
+388	0x31ecc	0x7324a	470	clubhouse
+389	0x31ec0	0x64d94	471	control panel
+390	0x31eb4	0x7258c	472	broken cable
+391	0x31ea8	0x6fcc6	473	map
+392	0x31e9c	0x6fd30	474	desk
+393	0x31e90	0x6fcf6	475	bookcase
+394	0x31e84	0x6fdbe	476	globe
+395	0x31e78	0x64fca	477	flagpole
+396	0x31e6c	0x65018	478	road sign
+397	0x31e60	0x65058	479	dog
+398	0x31e54	0x8147a	480	party
+399	0x31e48	0x815cc	481	superpower
+400	0x31e3c	0x81898	482	Midas Touch
+401	0x31e30	0x66d52	650	Lunch Room
+402	0x31e24	0x66d22	651	neon sign
+403	0x31e18	0x66cac	652	light fixture
+404	0x31e0c	0x66c2e	653	exit tube
+405	0x31e00	0x67322	654	bubbledome
+406	0x31df4	0x6749c	655	waxwork Sinatra
+407	0x31de8	0x67526	656	button
+408	0x31ddc	0x676de	657	plaque
+409	0x31dd0	0x67732	658	keg
+410	0x31dc4	0x67772	659	peace pipe
+411	0x31db8	0x677b2	660	train
+412	0x31dac	0x71b46	661	force field
+413	0x31da0	0x71b86	662	ray machine
+414	0x31d94	0x71c28	663	mess
+415	0x31d88	0x71c68	664	power cord
+416	0x31d7c	0x72f62	665	20-yowzerwatt transmitter
+417	0x31d70	0x72fec	666	pigeons
+418	0x31d64	0x6c3b8	667	potted plant
+419	0x31d58	0x6c48e	668	flower pot
+420	0x31d4c	0x6c752	669	dirt
+421	0x31d40	0x70db6	670	plorpium plating
+422	0x31d34	0x70bd0	671	plaque
+423	0x31d28	0x7bf02	672	puddle of sheep drool
+424	0x31d1c	0x79998	673	puddle of transmission fluid
+425	0x31d10	0x66d98	674	chaos map
+426	0x31d04	0x66dfc	675	discovery map
+427	0x31cf8	0x6a3a6	676	Playboy magazines
+428	0x31cec	0x6a2ea	677	centerfold
+429	0x31ce0	0x67f22	678	Mets memorabilia
+430	0x31cd4	0x6bd32	679	musket
+431	0x31cc8	0x735c6	680	sewer rats
+432	0x31cbc	0x73586	681	race horses
+433	0x31cb0	0x73ca8	682	blue button
+434	0x31ca4	0x78932	683	circle of light
+435	0x31c98	0x7477c	684	leafy tree
+436	0x31c8c	0x7430e	685	slot machine
+437	0x31c80	0x74394	686	slot
+438	0x31c74	0x66c74	687	credo
+439	0x325ec	0x6ac52	688	pair of electrodes
+440	0x325e0	0x6aff4	689	hydraulic tubing
+441	0x325d4	0x6af88	690	pressure gauge
+442	0x325c8	0x6adf8	691	orange lever
+443	0x325bc	0x6b072	692	hole
+444	0x325b0	0x7ca3a	693	road maps
+445	0x325a4	0x69d52	694	crack
+446	0x32598	0x6a266	695	embroidered motto
+447	0x3258c	0x6b434	696	American Elm tree
+448	0x32580	0x6b560	697	vending machine
+449	0x32574	0x77d16	698	elevator call button
+450	0x32568	0x75870	699	giant projector
+451	0x3255c	0x6dec2	700	altar
+452	0x32550	0x6a5ce	701	wrecked truck
+453	0x32544	0x69218	702	door
+454	0x32538	0x70ce0	703	machinery
+455	0x3252c	0x70c8c	704	door
+456	0x32520	0x6d2b4	705	conveyor belt
+457	0x32514	0x6d31a	706	avocado crusher
+458	0x32508	0x6bac6	707	fireplace
+459	0x324fc	0x67b14	708	desk
+460	0x324f0	0x67b80	709	ladder
+461	0x324e4	0x67abc	710	bookshelves
+462	0x324d8	0x6f772	711	stain
+463	0x324cc	0x6c262	712	statuette
+464	0x324c0	0x6c2a2	713	candle
+465	0x324b4	0x6ddd2	714	curtain
+466	0x324a8	0x6de44	715	etching
+467	0x3249c	0x6de74	716	wheel of fortune
+468	0x32490	0x742b0	717	casino games
+469	0x32484	0x68dc6	718	cave mouth
+470	0x32478	0x74d4a	719	plaque remnant
+471	0x3246c	0x74f58	720	metal fatigue
+472	0x32460	0x7802c	721	information booth
+473	0x32454	0x7806c	722	ticket windows
+474	0x32448	0x780cc	723	clock
+475	0x3243c	0x7809c	724	departure board
+476	0x32430	0x77228	725	marquee
+477	0x32424	0x7850a	726	icon
+478	0x32418	0x7853a	727	lectern
+479	0x3240c	0x781b8	728	stage
+480	0x32400	0x78b18	729	book of music
+481	0x323f4	0x77c0a	730	flag
+482	0x323e8	0x77c3a	731	escalator
+483	0x323dc	0x77c88	732	picture
+484	0x323d0	0x70330	733	fence
+485	0x323c4	0x7038c	734	barn
+486	0x323b8	0x703cc	735	silo
+487	0x323ac	0x6b37e	736	picnic table
+488	0x323a0	0x6b3be	737	barbecue grill
+489	0x32394	0x6b3ee	738	Niagara River
+490	0x32388	0x6896a	739	combination electric chair/hair dryer
+491	0x3237c	0x689c6	740	disposable candlesticks
+492	0x32370	0x6ed3a	741	mirror
+493	0x32364	0x710e2	742	desk
+494	0x32358	0x71122	743	statue
+495	0x3234c	0x71162	744	bookshelf

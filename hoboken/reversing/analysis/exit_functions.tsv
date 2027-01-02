@@ -1,0 +1,85 @@
+index	stub	address	rooms
+0	0x30e80	0x66be6	Headquarters west
+1	0x30e74	0x79608	Jersey City Marketplace south
+2	0x30e68	0x79b26	Morristown Marketplace south
+3	0x30e5c	0x79cca	Paterson Marketplace south
+4	0x30e50	0x6be3a	Temple south
+5	0x30e44	0x6bfd4	Temple north
+6	0x30e38	0x6c7da	Paterson Warlord's Mansion south
+7	0x30e2c	0x6c86e	Paterson Warlord's Mansion up, Huntington Warlord's Mansion up, Piscataway Warlord's Mansion up, Poughkeepsie Warlord's Mansion up
+8	0x30e20	0x79efc	Hackensack Marketplace south
+9	0x30e14	0x7b87a	Yonkers Marketplace south
+10	0x30e08	0x76434	Yonkers Tube Station up
+11	0x30dfc	0x75dc8	Yonkers Tube Station east, Rockefeller Center Tube Station east, Grand Central Tube Station east, Huntington Tube Station east, Empire State Tube Station east, New Haven Tube Station east, Scranton Upper Tube Station east, Scranton Lower Tube Station east, Poughkeepsie Tube Station east, Newark Upper Tube Station east, Newark Lower Tube Station east, Philadelphia Upper Tube Station east, Philadelphia Lower Tube Station east, 8th & Market Upper Tube Station east, 8th & Market Lower Tube Station east, New Brunswick Tube Station east, Atlantic City Upper Tube Station east, Atlantic City Lower Tube Station east, Middleton-Harrisburg Tube Station east, Buffalo Tube Station east
+12	0x30df0	0x7ba32	Bernardsville Marketplace south
+13	0x30de4	0x7bbea	East Orange Marketplace south
+14	0x30dd8	0x7c01e	Mineola Marketplace south
+15	0x30dcc	0x7c298	Huntington Marketplace south
+16	0x30dc0	0x6d7dc	Huntington Warlord's Mansion south
+17	0x30db4	0x7c512	Piscataway Marketplace south
+18	0x30da8	0x6dad0	Temple south
+19	0x30d9c	0x6dbde	Temple west
+20	0x30d90	0x6e068	Hiding Place up
+21	0x30d84	0x6eb8c	Piscataway Warlord's Mansion north
+22	0x30d78	0x6eabe	Piscataway Warlord's Mansion south
+23	0x30d6c	0x7c71c	Staten Island Marketplace south
+24	0x30d60	0x7ca8c	Princeton Marketplace south
+25	0x30d54	0x7cc3e	Freehold Marketplace south
+26	0x30d48	0x679d0	Princeton University Library east
+27	0x30d3c	0x73606	Yankee Stadium southwest
+28	0x30d30	0x74c9a	Liberty's Pedestal northeast
+29	0x30d24	0x74d98	Liberty's Pedestal up
+30	0x30d18	0x67e00	Flushing HQ southeast
+31	0x30d0c	0x724ea	Newark Control Tower north, Newark Control Tower northeast, Newark Control Tower east
+32	0x30d00	0x72782	Newark Control Tower up
+33	0x30cf4	0x68072	JFK Control Tower north, JFK Control Tower northeast, JFK Control Tower east
+34	0x30ce8	0x70efc	Edison's Lab north
+35	0x30cdc	0x70af6	Edison's Lab south
+36	0x30cd0	0x767a2	Rockefeller Center Tube Station up
+37	0x30cc4	0x77f4c	Grand Central Station south, Grand Central Station down
+38	0x30cb8	0x764f2	Huntington Tube Station up
+39	0x30cac	0x770e0	Times Square northeast, Times Square east, Times Square southeast, Times Square southwest
+40	0x30ca0	0x770b2	Times Square down
+41	0x30c94	0x77506	Vault up
+42	0x30c88	0x780fc	Radio City Music Hall west
+43	0x30c7c	0x7844e	United Nations Building northwest
+44	0x30c70	0x788e4	Carnegie Hall up
+45	0x30c64	0x77b56	Empire State Building south
+46	0x30c58	0x77e6c	Empire State Building east
+47	0x30c4c	0x77e44	Empire State Building west
+48	0x30c40	0x77f2e	Observation Deck south
+49	0x30c34	0x76376	New Haven Tube Station up
+50	0x30c28	0x68430	Museum of Science & Industry south
+51	0x30c1c	0x68c90	Cave northeast
+52	0x30c10	0x76de4	Scranton Upper Tube Station up
+53	0x30c04	0x6a13c	Scranton HQ south
+54	0x30bf8	0x6f6c4	Temple east
+55	0x30bec	0x7cede	Scranton Marketplace south
+56	0x30be0	0x76d26	Poughkeepsie Tube Station up
+57	0x30bd4	0x7d584	Poughkeepsie Marketplace south
+58	0x30bc8	0x6f7f2	Poughkeepsie Warlord's Mansion south
+59	0x30bbc	0x6f8da	Poughkeepsie Warlord's Mansion north
+60	0x30bb0	0x69168	Warehouse northeast
+61	0x30ba4	0x76860	Newark Upper Tube Station up
+62	0x30b98	0x76992	Philadelphia Upper Tube Station up
+63	0x30b8c	0x76ac4	8th & Market Upper Tube Station up
+64	0x30b80	0x765b0	New Brunswick Tube Station up
+65	0x30b74	0x76bf4	Atlantic City Upper Tube Station up
+66	0x30b68	0x740aa	Trump Casino west
+67	0x30b5c	0x7465a	Trump Casino up
+68	0x30b50	0x6d0fe	Guacamole Factory north
+69	0x30b44	0x730ba	Belmont Park east
+70	0x30b38	0x6d068	Yonkers Raceway southwest
+71	0x30b2c	0x6b9a4	Washington's Headquarters northwest
+72	0x30b20	0x6961e	Liberty Bell Pavilion north, Liberty Bell Pavilion east, Liberty Bell Pavilion south, Liberty Bell Pavilion west
+73	0x30b14	0x76f16	Middleton-Harrisburg Tube Station up
+74	0x30b08	0x6a832	Three Mile Island southeast
+75	0x30afc	0x7d7aa	Middleton Marketplace south
+76	0x30af0	0x76fd4	Buffalo Tube Station up
+77	0x30ae4	0x7dade	Tonawanda Marketplace south
+78	0x30ad8	0x6fdfe	Tonawanda Warlord's Mansion south
+79	0x30acc	0x7dd04	Chippawa Marketplace south
+80	0x30ac0	0x7009c	Chippawa Warlord's Mansion east
+81	0x30ab4	0x701a6	Ben's Farm east, Ben's Farm southeast, Ben's Farm west
+82	0x30aa8	0x6b210	Rest Station east
+83	0x30a9c	0x6a4d8	Accident Site west, Accident Site east, Accident Site north, Accident Site south, Accident Site southeast, Accident Site northeast, Accident Site northwest, Accident Site southwest, Accident Site up

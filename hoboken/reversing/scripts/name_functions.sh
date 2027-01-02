@@ -15,3 +15,5 @@ bash reversing/scripts/bindiff.sh "$XANTH" slh.idb "$W/bindiff.BinDiff"
   python -I match_engines.py x.json slh.json matches.json | tail -1 )
 python reversing/scripts/make_names.py "$W/bindiff.BinDiff" "$W/matches.json" reversing/analysis/names_slh.tsv
 bash reversing/scripts/apply_to_idb.sh slh.idb reversing/scripts/apply_names.py --export slh.asm
+# names from the object, exit and verb tables (the committed TSVs in reversing/analysis)
+bash reversing/scripts/apply_to_idb.sh slh.idb reversing/scripts/apply_tables.py --export slh.asm

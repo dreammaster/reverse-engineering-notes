@@ -13,6 +13,7 @@ The copy used is the CD version 1.1 as sold by GOG.
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/overlays.tsv`, `stubs.tsv` | where each overlay and overlay call stub is in the flat image |
 | `reversing/analysis/names_slh.tsv` | function names carried over from Xanth, with how each was found |
+| `reversing/analysis/tables.md` | objects, attributes, handlers, verbs and exits: layouts, and the TSV dumps that go with them |
 | `game/` | the game's files; git-ignored |
 
 ## Rebuilding the database
@@ -45,7 +46,8 @@ This is Xanth's engine at about the same stage: the executable even keeps a "Com
 string/call-graph matcher from the Shannara work (`../shannara/reversing/scripts/match_engines.py`) together named 318 functions, on top
 of 133 library functions: object accessors, message decoding, files, windows, fonts, pictures, mouse, regions, lists, palette and saves.
 Of those names 196 were found by both matchers independently. A trailing `?` means the name has not been confirmed by reading the code.
-**None of the names has been checked by hand yet.** Many of Xanth's names are themselves transfers from Shannara.
+Few have been checked by hand, and some have turned out wrong (see `reversing/analysis/tables.md`). Many of Xanth's names are themselves
+transfers from Shannara.
 
 ## Data files
 
@@ -68,8 +70,8 @@ Xanth's `.RS` sound effect files and `.HLP` tutorial have no counterpart here.
 
 Following the order that worked for Xanth:
 
-1. Confirm the core names by reading the code, then find the object table, attribute descriptors, handler table, verbs and exits.
+1. ~~Find the object table, attribute descriptors, handler table, verbs and exits.~~ Done.
 2. Digest the handlers and conversations, and list the saved variables.
 3. Decide how the engine is built: Hoboken is close enough to Xanth that extending `../xanth/src` (its shared `legend/` layer) is the
    likely route, with a copy of the original running on an emulated PC as the oracle, as in `../xanth/engine/host`.
-4. The parts Xanth does not have: the role-playing layer (party, combat, equipment).
+4. The parts Xanth does not have: the role-playing layer (party, combat, equipment), including the meaning of the hero and enemy fields.
