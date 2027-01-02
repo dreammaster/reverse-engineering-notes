@@ -129,7 +129,12 @@ class Walk:
             self.fail(what, "result: original %d, engine %s" % (r, result))
         if zlib.crc32(self.ref.bytes()) != int(crc):
             mine, theirs = bytes.fromhex(self.engine.send("state")), self.ref.bytes()
-            where = [name for at, n, name in self.ref.names() if mine[at:at + n] != theirs[at:at + n]]
+            where = []
+            for at, n, name in self.ref.names():
+                if mine[at:at + n] != theirs[at:at + n]:
+                    where.append(name)
+                    if self.verbose > 1:
+                        print("%s\n  original %s\n  engine   %s" % (name, theirs[at:at + n].hex(" ", 4), mine[at:at + n].hex(" ", 4)))
             self.fail(what, "state differs: %s" % (where or "events or variables of rooms"))
         if self.verbose:
             shown = [x for x in log if self.verbose > 1 or x.startswith(("text:", "window:", "post,", "choose", "gameOver"))]

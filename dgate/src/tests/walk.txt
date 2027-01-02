@@ -305,3 +305,158 @@ go w
 Use SteeringStone
 
 # Abarrach
+go ne
+go ne
+talk DeadWorker | 0 0 0
+Take Bucket
+go n
+Take Rocks315
+Put Rocks315 Bucket
+go s
+go e
+go n
+go up
+Take TeaSet
+go down
+Give TeaSet DeadButler
+talk DeadButler | 0 0 0 0
+go s
+go e
+Put Bucket Hook
+go up
+Turn TimeDial
+Turn TimeDial
+Turn Crank
+Use Shear104
+Use Shear104
+Pull ReleaseLever
+go down
+go w
+go n
+go e
+Take Book335
+# the book screen marks the pages that teach something as read
+! var bookPagesRead 2 1
+! var bookPagesRead 5 1
+Read Book335
+go w
+go s
+go w
+go sw
+go sw
+Use SteeringWheel | 7
+go ne
+go ne | 0 0 0 0
+talk Edmund | 0
+CastHunger Dog
+Give Steak Dog
+CastPossession Dog
+Take KeyRing
+Give KeyRing Haplo
+go n
+go up
+Take Bottle388
+go down
+go s
+Give Bottle388 Haplo
+Touch Haplo
+Take Bottle388
+Drink Bottle388
+Give Bottle388 Edmund
+Take KeyRing
+Unlock Manacles383 KeyRing
+Unlock Manacles384 KeyRing
+Take Vise
+talk Edmund | 0
+look
+go n
+go w
+go sw
+go ne
+go e
+talk Gamblers | 0 0 0 0
+talk Balthazar
+talk Balthazar | 0 0 0 1
+CastPossession Dog
+go e
+Touch Haplo
+talk Balthazar | 5 0 0
+go e
+Take SpellBook355
+! var bookPagesRead 8 1
+Read SpellBook355
+Take Robe
+Wear Robe
+go w
+talk Balthazar
+go w
+go sw
+Use SteeringWheel | 5
+go ne
+go ne
+go e
+Tighten Vise
+Put Vise Scepter
+Loosen Vise
+Take Vise
+go e
+go up
+Take Headpiece
+go down
+go w
+go n
+go up
+Take ChildrensBook
+talk DeadNanny | 0 0 0 0
+go down
+go s
+go w
+Read ChildrensBook | 4
+talk DeadWorker | 0
+go n
+Give ChildrensBook DeadNanny
+# the arrow puzzle of the wall is answered as solved
+go n | 1
+talk DeadDwarf | 0 0 0 0 1
+go s
+go s
+go sw
+go sw
+Use SteeringWheel | 7
+go ne
+go e
+go n
+Take Cloth483
+Give Cloth483 Dog
+go n
+go n
+go n
+go n
+go w
+go s
+go w
+go n
+go n
+go n
+go w
+go n
+go n
+go n
+CastUnravelIllusion Rune364
+Put Headpiece Rune364
+Take StoneSealPiece
+go s
+go w
+go sw
+Transfer SteeringStone Pendant375
+Use SteeringStone
+
+# The Nexus
+go e
+go e
+talk Xar
+go w
+go w
+Use SteeringStone
+
+# Chelestra

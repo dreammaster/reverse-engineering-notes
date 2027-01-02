@@ -292,6 +292,7 @@ private:
 
 	int _verb, _dobj, _iobj;             // the command that is being carried out
 	int _direction;                      // for functions of exits
+	int _typedVerb;                      // of the command being carried out, before run() changes _verb
 	int _depth, _repeats;                // run() inside of run()
 	std::deque<Command> _posted;
 

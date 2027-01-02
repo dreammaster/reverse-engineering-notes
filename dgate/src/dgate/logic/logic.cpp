@@ -4,14 +4,14 @@ namespace DGate {
 
 Logic::Logic(World &world, Text &text, const ProgramText &program, Random &random, Stage &stage)
 	: _w(world), _s(world.state()), _v(world.state().vars), _text(text), _program(program), _random(random), _stage(stage), _verb(0), _dobj(0), _iobj(0),
-	  _direction(0), _depth(0), _repeats(0), _turnLength(1), _currentEvent(0), _shownPicture(0), _lastMenu(0), _nextLine(0) {
+	  _direction(0), _typedVerb(0), _depth(0), _repeats(0), _turnLength(1), _currentEvent(0), _shownPicture(0), _lastMenu(0), _nextLine(0) {
 }
 
 // ---- commands
 
 void Logic::command(int verb, int dobj, int iobj) {
 	_stage.turnStarts();
-	_verb = verb;
+	_verb = _typedVerb = verb;
 	_dobj = dobj;
 	_iobj = iobj;
 	if (_verb == Verb::Go) {
@@ -341,8 +341,16 @@ void Logic::leaveParty(int obj) {
 		i++;
 	if (i > _v.partyCount)
 		return;
-	for (; i <= _v.partyCount && i < 4; i++)
-		_v.partyList[i] = _v.partyList[i + 1];
+	// Leaving a full party, the original copies a sixth entry, past the end of the list, into the fifth: what is there in
+	// its memory is zero and the verb last typed, which a later removal moves to where inParty looks
+	for (; i <= _v.partyCount; i++) {
+		if (i < 4) {
+			_v.partyList[i] = _v.partyList[i + 1];
+		} else {
+			_v.partyList[i].picture = 0;
+			_v.partyList[i].object = _typedVerb;
+		}
+	}
 	const int n = _v.partyCount - 1;
 	_v.partyList[n].picture = 0;
 	_v.partyList[n].object = 0;
