@@ -66,7 +66,7 @@ int Logic::goToRoom(int room) {
 	else
 		describeRoom(_w.hasAttr(_v.currentRoom, kAttrDone) ? Phase::Visit : Phase::FirstVisit);
 	if (_w.isInside(Obj::DeadNanny, _v.currentRoom) && _v.nannyReading)
-		_stage.onSoundEnd(0x3E58F);
+		_stage.setRegular(0x3E58F);
 	callObject(_v.currentRoom, Phase::Described);
 	if (!_w.hasAttr(_v.currentRoom, kAttrDone)) {
 		if (_w.points(_v.currentRoom)) {

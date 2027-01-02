@@ -64,6 +64,7 @@ add_library(dgate_engine STATIC
 	dgate/logic/offer.cpp
 	dgate/logic/overlays.cpp
 	dgate/logic/player.cpp
+	dgate/logic/regular.cpp
 	dgate/logic/rooms.cpp
 	dgate/logic/secret_cave.cpp
 	dgate/logic/ship.cpp
@@ -85,10 +86,12 @@ add_library(dgate_engine STATIC
 	dgate/screens/book.cpp
 	dgate/screens/clock.cpp
 	dgate/screens/focus.cpp
+	dgate/screens/cutscene.cpp
 	dgate/screens/flight.cpp
 	dgate/screens/landing.cpp
 	dgate/screens/magic.cpp
 	dgate/screens/pipe.cpp
+	dgate/screens/video.cpp
 	dgate/screens/special.cpp
 	dgate/tables/initial_state.cpp
 	dgate/tables/screen.cpp
@@ -103,10 +106,10 @@ add_executable(state_ops tools/state_ops.cpp)
 target_link_libraries(state_ops dgate_engine)
 add_executable(make_save tools/make_save.cpp)
 target_link_libraries(make_save dgate_engine)
-add_executable(play frontend/play.cpp)
+add_executable(play frontend/play.cpp frontend/audio.cpp)
 target_link_libraries(play dgate_engine)
 if(WIN32)
-	add_executable(dgate_win frontend/win32_main.cpp)
+	add_executable(dgate_win frontend/win32_main.cpp frontend/audio.cpp)
 	target_link_libraries(dgate_win dgate_engine gdi32 user32 winmm)
 	if(MINGW)
 		target_link_libraries(dgate_win -mwindows)
@@ -124,6 +127,10 @@ foreach(test test_formats test_references test_state)
 	target_link_libraries(${test} dgate_engine)
 endforeach()
 add_test(NAME state COMMAND test_state)
+add_executable(test_audio tests/test_audio.cpp frontend/audio.cpp)
+target_link_libraries(test_audio dgate_engine)
+add_test(NAME audio COMMAND test_audio ${DGATE_GAME}/DGATE)
+set_tests_properties(audio PROPERTIES SKIP_RETURN_CODE 77)
 add_test(NAME formats_svga COMMAND test_formats ${DGATE_GAME}/DGATE svga)
 add_test(NAME formats_vga COMMAND test_formats ${DGATE_GAME}/DGATEVGA vga)
 add_test(NAME references_svga COMMAND test_references ${DGATE_GAME}/DGATE ${DGATE_ANALYSIS} svga)
@@ -139,7 +146,8 @@ if(PYTHON)
 	add_test(NAME compare_rules_aimed COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> aimed)
 	add_test(NAME compare_rules_talk COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_rules.py $<TARGET_FILE:rules_ops> talk 0 12)
 	# each of them keeps several processors busy
-	set_tests_properties(compare_state compare_rules_random compare_rules_aimed compare_rules_talk PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
+	add_test(NAME compare_video COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tests/compare_video.py $<TARGET_FILE:export> ${DGATE_GAME} --frames 8)
+	set_tests_properties(compare_state compare_rules_random compare_rules_aimed compare_rules_talk compare_video PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL TRUE)
 endif()
 
 set_tests_properties(formats_svga formats_vga references_svga references_vga PROPERTIES SKIP_RETURN_CODE 77)

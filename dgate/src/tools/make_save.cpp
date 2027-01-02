@@ -1,6 +1,6 @@
 // Writes a savegame with the player somewhere in the world, for comparisons of the engine with the original:
 //
-//     make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT ...
+//     make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT | event N TURNS ...
 //     make_save rooms            lists the numbers of all rooms
 #include <cstdio>
 #include <cstdlib>
@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (argc < 3) {
-		fprintf(stderr, "make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT ...\n");
+		fprintf(stderr, "make_save OUT.SAV [BASE.SAV] room N | var NAME INDEX VALUE | move OBJECT PLACE SLOT | attr OBJECT N | noattr OBJECT N | visited | carry N | party OBJECT | event N TURNS ...\n");
 		return 2;
 	}
 	prepareNewGame(world, state);
@@ -72,6 +72,10 @@ int main(int argc, char **argv) {
 			world.move(who, state.vars.currentRoom, 0);
 			state.vars.partyList[n - 1].picture = world.icon(who);
 			state.vars.partyList[n - 1].object = who;
+		} else if (op == "event" && left >= 2) {
+			state.events[state.eventCount].id = (uint8)atoi(argv[i]);
+			state.events[state.eventCount++].turns = (int16)atoi(argv[i + 1]);
+			i += 2;
 		} else if (op == "visited") {
 			for (int k = 1; k <= Tables::kObjectCount; k++) {
 				if (world.type(k) == kRoom)

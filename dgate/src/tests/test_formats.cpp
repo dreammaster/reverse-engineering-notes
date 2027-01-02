@@ -139,10 +139,15 @@ static void testVideos(const Common::GameFiles &files, bool svga) {
 		}
 		DGate::Q3File q;
 		CHECK(q.load(d) && q.width() == 640 && q.height() == 288 && (int)q.frameCount() == q.headerFrameCount(), "%s", names[i].c_str());
+		Common::Bytes picture((size_t)(q.width() * q.height()));
+		size_t good = 0;
+		while (good < q.frameCount() && q.decode(good, picture))
+			good++;
+		CHECK(good == q.frameCount(), "%s: frame %u isn't read to its end", names[i].c_str(), (unsigned)good);
 		frames += q.frameCount();
 	}
 	if (svga) {
-		printf("%u video frames (not decoded yet)\n", (unsigned)frames);
+		printf("%u video frames\n", (unsigned)frames);
 		CHECK(frames == 2404, "2,404 frames expected");
 	}
 }

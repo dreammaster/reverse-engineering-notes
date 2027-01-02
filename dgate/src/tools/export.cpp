@@ -2,6 +2,8 @@
 //     export <game folder> text OUT.txt                          every message as "block:index<TAB>text"
 //     export <game folder> pic FILE ENTRY OUT.bmp [PALETTE_ENTRY]    a picture, with the palette of another entry if it has none
 //     export <game folder> list FILE                             the pictures of a file
+//     export <game folder> video NUMBER FRAME OUT.bmp            a frame of a .Q video of the SVGA version
+//     export <game folder> videosums NUMBER                   a checksum of each of its frames (tests/compare_video.py)
 //     export <game folder> sound NUMBER OUT.wav
 //     export <game folder> tune NUMBER OUT.xmi
 #include <cstdio>
@@ -93,6 +95,34 @@ int main(int argc, char **argv) {
 		for (int i = 0; !other.hasPalette && i < 768; i++)
 			other.palette[i] = (byte)(i / 3 / 4);
 		return write(argv[5], bmp(im, other.palette)) ? 0 : fail("can't write");
+	}
+	if (!strcmp(what, "video") && argc >= 6) {
+		DGate::Q3File video;
+		Legend::PicImage im;
+		if (!files.load(DGate::dataFileName(number, "Q"), d) || !video.load(d))
+			return fail("no such video");
+		im.width = (uint16)video.width();
+		im.height = (uint16)video.height();
+		im.pixels.resize((size_t)im.width * im.height);
+		for (int i = 0; i <= atoi(argv[4]); i++)
+			if (!video.decode((size_t)i, im.pixels))
+				return fail("no such frame");
+		return write(argv[5], bmp(im, video.palette())) ? 0 : fail("can't write");
+	}
+	if (!strcmp(what, "videosums")) {
+		DGate::Q3File video;
+		if (!files.load(DGate::dataFileName(number, "Q"), d) || !video.load(d))
+			return fail("no such video");
+		Common::Bytes picture((size_t)video.width() * video.height());
+		for (size_t i = 0; i < video.frameCount(); i++) {
+			if (!video.decode(i, picture))
+				return fail("wrong frame");
+			uint32 a = 1, b = 0;                       // Adler-32
+			for (byte p : picture)
+				b = (b + (a = (a + p) % 65521)) % 65521;
+			printf("%08x\n", (unsigned)(b << 16 | a));
+		}
+		return 0;
 	}
 	if (!strcmp(what, "sound") && argc >= 5) {
 		DGate::VocFile voc;

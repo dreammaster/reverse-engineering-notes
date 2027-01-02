@@ -5,10 +5,12 @@
 #include "dgate/screens/book.h"
 #include "dgate/screens/clock.h"
 #include "dgate/screens/focus.h"
+#include "dgate/screens/cutscene.h"
 #include "dgate/screens/flight.h"
 #include "dgate/screens/landing.h"
 #include "dgate/screens/magic.h"
 #include "dgate/screens/pipe.h"
+#include "dgate/screens/video.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -190,7 +192,7 @@ void MainScreen::drawToggle(int which, bool on) {
 }
 
 void MainScreen::useSoundSettings() {
-	_host.setMusicVolume(_sound.volume, 0);
+	_host.setMusicVolume(_sound.volume);
 	_host.playMusic(_sound.music ? _tune : -1);
 	if (!_sound.sounds)
 		_host.stopSound(-1);
@@ -257,7 +259,7 @@ void MainScreen::soundOptions() {
 		}
 		if (steps != volumeSteps(_sound.volume)) {
 			_sound.volume = steps * 127 / 10;
-			_host.setMusicVolume(_sound.volume, 0);
+			_host.setMusicVolume(_sound.volume);
 			drawVolume();
 		}
 		if (button == kNoButton)
@@ -469,6 +471,7 @@ void MainScreen::gameOver() {
 			undo();
 			break;
 		default:
+			VideoScreen(*this).showCredits(true);
 			ask(kQuit);
 			break;
 		}
@@ -479,15 +482,16 @@ void MainScreen::gameOver() {
 int MainScreen::readBook(int book, int page) { return BookScreen(*this).run(book, page); }
 int MainScreen::chooseSpell() { return MagicScreen(*this).run(); }
 int MainScreen::choosePlace(int realm, uint32 how, int start) { return LandingScreen(*this).run(realm, (int)how, start); }
-void MainScreen::playCutscene(uint32, int, uint32) {}
+void MainScreen::playCutscene(uint32 parts, int count, uint32 sounds) { CutsceneScreen(*this).run(parts, count, sounds); }
 int MainScreen::pipePuzzle() { return PipeScreen(*this).run(); }
 int MainScreen::clockPuzzle() { return ClockScreen(*this).run(); }
 int MainScreen::boardPuzzle() { return BoardScreen(*this).run(); }
 int MainScreen::focusPuzzle(int place) { return FocusScreen(*this).run(place); }
 void MainScreen::shipLeaves(int realm) { FlightScreen(*this).run(realm); }
-void MainScreen::nexusVideo() {}
+void MainScreen::nexusVideo() { VideoScreen(*this).playFlight(); }
+void MainScreen::playIntro() { VideoScreen(*this).playIntro(); }
 /** Whether the gate to the Labyrinth is open. */
 int MainScreen::gatewayVideo() { return vars().cityWardDispelled || World(_state).hasAttr(Obj::LabyrinthGate, kAttrOpen); }
-void MainScreen::ending() { ask(kQuit); }
+void MainScreen::ending() { VideoScreen(*this).playEnding(); }
 
 } // namespace DGate

@@ -48,6 +48,8 @@ public:
 	Logic(World &world, Text &text, const ProgramText &program, Random &random, Stage &stage);
 
 	/** One turn: what the player told to do, and what happens then. For Verb::Go, dobj is the direction. */
+	/** What Stage::setRegular has been given. */
+	void goOn(uint32 function);
 	void command(int verb, int dobj, int iobj);
 	/** Commands that rules have asked for, to be done as if the player had given them. */
 	std::deque<Command> &posted() { return _posted; }
@@ -235,6 +237,8 @@ private:
 	// The people who come along, and the player as a dog
 	void leaveParty(int obj);
 	bool inParty(int obj) const;
+	void nannyReads();
+	void clockStrikes();
 	void showParty(int count, bool always);
 	void playAsDog(bool on);
 	void stashThings();
@@ -297,6 +301,10 @@ private:
 	int _shownPicture;
 	int _onlyTalk = -1, _onlyPicture = 0;
 	int _lastMenu, _nextLine;            // of this conversation: so that the line after the last one is offered first
+	struct Rhyme {
+		int voice = 0, page = 0;
+	} _rhyme;
+	bool _clockTicked = false;
 };
 
 } // namespace DGate

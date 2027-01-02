@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "dgate/game.h"
+#include "frontend/audio.h"
 #include "frontend/savefolder.h"
 
 using namespace DGate;
@@ -36,8 +37,108 @@ int keyCode(WPARAM key) {
 	}
 }
 
+/** Plays an Audio with the first sound card and MIDI synthesizer of the system, from a thread of its own. */
+class SoundDevice {
+public:
+	SoundDevice() : _wave(nullptr), _midi(nullptr), _thread(nullptr), _stop(false) { InitializeCriticalSection(&_lock); }
+	~SoundDevice() {
+		if (_thread) {
+			_stop = true;
+			WaitForSingleObject(_thread, INFINITE);
+			CloseHandle(_thread);
+		}
+		if (_wave) {
+			waveOutReset(_wave);
+			for (WAVEHDR &h : _heads)
+				waveOutUnprepareHeader(_wave, &h, sizeof(h));
+			waveOutClose(_wave);
+		}
+		if (_midi) {
+			midiOutReset(_midi);
+			midiOutClose(_midi);
+		}
+		DeleteCriticalSection(&_lock);
+	}
+	void open(const std::string &folder) {
+		if (!audio.open(folder))
+			return;
+		WAVEFORMATEX f = {WAVE_FORMAT_PCM, 1, Audio::kRate, Audio::kRate * 2, 2, 16, 0};
+		if (waveOutOpen(&_wave, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR)
+			_wave = nullptr;
+		for (int i = 0; _wave && i < kBuffers; i++) {
+			memset(&_heads[i], 0, sizeof(_heads[i]));
+			_heads[i].lpData = (LPSTR)_samples[i];
+			_heads[i].dwBufferLength = sizeof(_samples[i]);
+			waveOutPrepareHeader(_wave, &_heads[i], sizeof(_heads[i]));
+			_heads[i].dwFlags |= WHDR_DONE;
+		}
+		if (midiOutOpen(&_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR)
+			_midi = nullptr;
+		audio.setSink([this](uint32 m) {
+			if (_midi)
+				midiOutShortMsg(_midi, m);
+		});
+		_thread = CreateThread(nullptr, 0, run, this, 0, nullptr);
+	}
+	bool canPlay(Host::Output what) const { return what == Host::kMusic ? _midi != nullptr : _wave != nullptr; }
+
+	/** Audio, as long as the lock is held. */
+	class Use {
+	public:
+		explicit Use(SoundDevice &d) : _d(d) { EnterCriticalSection(&_d._lock); }
+		~Use() { LeaveCriticalSection(&_d._lock); }
+		Audio *operator->() { return &_d.audio; }
+	private:
+		SoundDevice &_d;
+	};
+
+private:
+	enum { kBuffers = 4, kSamples = Audio::kRate / 50 };
+	static DWORD WINAPI run(void *p) {
+		SoundDevice &d = *(SoundDevice *)p;
+		SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+		int next = 0;
+		for (DWORD last = timeGetTime(); !d._stop; Sleep(4)) {
+			Use audio(d);
+			const DWORD now = timeGetTime();
+			audio->advanceMusic((now - last) / 1000.0);
+			last = now;
+			for (; d._wave && (d._heads[next].dwFlags & WHDR_DONE); next = (next + 1) % kBuffers) {
+				audio->mix(d._samples[next], kSamples);
+				waveOutWrite(d._wave, &d._heads[next], sizeof(WAVEHDR));
+			}
+		}
+		return 0;
+	}
+
+	Audio audio;
+	HWAVEOUT _wave;
+	HMIDIOUT _midi;
+	WAVEHDR _heads[kBuffers];
+	int16 _samples[kBuffers][kSamples];
+	HANDLE _thread;
+	CRITICAL_SECTION _lock;
+	volatile bool _stop;
+};
+
 class WindowHost : public Host {
 public:
+	typedef SoundDevice::Use Sound;
+	SoundDevice sound;
+	bool canPlay(Output what) override { return sound.canPlay(what); }
+	void playSound(int id, bool loop) override { Sound(sound)->playSound(id, loop); }
+	void stopSound(int id) override { Sound(sound)->stopSound(id); }
+	bool isSoundPlaying(int id) override { return Sound(sound)->isSoundPlaying(id); }
+	void setSoundVolume(int id, int volume) override { Sound(sound)->setSoundVolume(id, volume); }
+	bool hasVoice(int id) override { return Sound(sound)->hasVoice(id); }
+	bool playVoice(int id) override { return Sound(sound)->playVoice(id); }
+	void stopVoice() override { Sound(sound)->stopVoice(); }
+	bool isVoicePlaying() override { return Sound(sound)->isVoicePlaying(); }
+	bool isVoiceSilent() override { return Sound(sound)->isVoiceSilent(); }
+	void playMusic(int tune) override { Sound(sound)->playMusic(tune); }
+	void setMusicVolume(int volume) override { Sound(sound)->setMusicVolume(volume); }
+	bool isMusicPlaying() override { return Sound(sound)->isMusicPlaying(); }
+
 	WindowHost() : _window(nullptr), _pixels(Screen::kWidth * Screen::kHeight), _pointer(nullptr), _x(320), _y(240) {
 		memset(&_info, 0, sizeof(_info));
 		_info.head.biSize = sizeof(_info.head);
@@ -249,6 +350,7 @@ int main(int argc, char **argv) {
 	WindowHost host;
 	const std::string folder = argc > 1 ? argv[1] : findGame();
 	host.folder.set(folder);
+	host.sound.open(folder);
 	Game game(host, folder);
 	if (!game.load()) {
 		MessageBoxA(nullptr, game.error().c_str(), "Death Gate", MB_ICONERROR);
@@ -263,7 +365,7 @@ int main(int argc, char **argv) {
 		std::ifstream in(argv[2], std::ios::binary);
 		save.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 	}
-	game.run(save.empty() ? nullptr : &save, true);
+	game.run(save.empty() ? nullptr : &save, true, save.empty());
 	timeEndPeriod(1);
 	return 0;
 }

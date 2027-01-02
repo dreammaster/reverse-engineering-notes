@@ -30,7 +30,7 @@ void SpecialScreen::open(bool leaveRoom) {
 	_open = true;
 }
 
-void SpecialScreen::close() {
+void SpecialScreen::close(bool redraw) {
 	if (!_open)
 		return;
 	_open = false;
@@ -40,7 +40,7 @@ void SpecialScreen::close() {
 	if (!_large)
 		_main._host.movePointer(_main._mouseX = mouseX() * 2, _main._mouseY = mouseY() * 12 / 5);
 	_main._unseenMove = true;
-	if (leaving())
+	if (leaving() || !redraw)
 		return;
 	_main.redraw(Stage::kEverything);
 }

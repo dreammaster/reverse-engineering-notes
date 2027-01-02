@@ -22,7 +22,7 @@ protected:
 	/** The main screen fades out, and what is drawn from now on on _screen is seen, black at first. */
 	void open(bool leaveRoom = true);
 	/** Back to the main screen, which is drawn anew. */
-	void close();
+	void close(bool redraw = true);
 
 	bool leaving() const { return _main.leaving(); }
 	/** Lets some time pass. */

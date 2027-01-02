@@ -147,7 +147,7 @@ class Rules:
             args = [signed(o.arg(i)) if i < 4 else signed(o.u32(stack + 4 * (i - 4))) for i in range(count)]
             if self.talking and name in TALK_STAGE:
                 return 0
-            if self.talking and name == "loadVoice":
+            if self.talking and name == "speakNow":
                 return self.log("say", args[0])
             if name == "drawParty":
                 o.write(o.names["party_count"], struct.pack("<I", args[0] & 0xFFFFFFFF))

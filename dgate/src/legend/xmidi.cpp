@@ -6,7 +6,7 @@ namespace Legend {
 
 static uint32 be32(const Common::Bytes &d, size_t o) { return ((uint32)d[o] << 24) | ((uint32)d[o + 1] << 16) | ((uint32)d[o + 2] << 8) | d[o + 3]; }
 
-XmidiPlayer::XmidiPlayer() : _pos(0), _playing(false), _now(0), _nextTime(0), _tempoUs(500000), _volume(127) {
+XmidiPlayer::XmidiPlayer() : _pos(0), _playing(false), _now(0), _nextTime(0), _volume(127) {
 	memset(_chanVol, 127, sizeof _chanVol);
 	memset(_chanUsed, 0, sizeof _chanUsed);
 }
@@ -51,7 +51,6 @@ void XmidiPlayer::readDelay() {
 void XmidiPlayer::start() {
 	_pos = 0;
 	_now = _nextTime = 0;
-	_tempoUs = 500000;
 	_loops.clear();
 	_offs.clear();
 	memset(_chanVol, 127, sizeof _chanVol);
@@ -155,8 +154,6 @@ void XmidiPlayer::step() {
 				if (!(b & 0x80))
 					break;
 			}
-			if (type == 0x51 && len == 3 && _pos + 3 <= _evnt.size())
-				_tempoUs = (_evnt[_pos] << 16) | (_evnt[_pos + 1] << 8) | _evnt[_pos + 2];
 			if (type == 0x2F) {
 				_pos = _evnt.size();
 				break;
@@ -184,7 +181,8 @@ void XmidiPlayer::step() {
 void XmidiPlayer::advance(double seconds) {
 	if (!_playing)
 		return;
-	_now += seconds * 1e6 / (_tempoUs / 60.0);     // intervals: 120 per second at the default tempo
+	// Always 120 intervals per second: the Miles Sound System uses the tempo in a tune only to count its beats
+	_now += seconds * 120;
 	step();
 }
 

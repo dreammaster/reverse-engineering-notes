@@ -1,7 +1,7 @@
 # Plan for the C++ engine
 
 Written 2026-12-25 from the tables in `reversing/analysis` and from trying Shannara's file readers on Death Gate's files.
-Progress is in `../src/docs/milestones.md`; milestones 0 to 6 are done, and what 0 showed has been worked in here.
+Progress is in `../src/docs/milestones.md`; milestones 0 to 7 are done, and what 0 showed has been worked in here.
 The SVGA version comes first; the VGA version is the last milestone, but the layout is kept apart from the start so that it stays small.
 
 Addresses are of the SVGA `DGATE.EXE`. `?` after a name and "(unconfirmed)" mean the same as in the other documents.
@@ -48,7 +48,7 @@ A throwaway program linked with `shannara/src/legend` and `shannara/datafiles` r
 - **VGA `.Q` files are ordinary FLIC animations** and play with the FLI reader.
 - **SVGA `.Q` files are version 3 of Shannara's video format** (that one has version 4). The header counts pixels instead of 4x4 blocks and has no audio
   field; the chunks follow at 0x16: one palette, then one full frame each. Shannara's block decoder runs on them but gives a wrong picture, so the
-  block codes differ. The VGA videos show what the pictures should look like (`100`-`106` and `113` have the same frame counts as `000`-`006` and `013`).
+  block codes differ (decoded in milestone 7: `datafiles`). The VGA videos show what the pictures should look like (`100`-`106` and `113` have the same frame counts as `000`-`006` and `013`).
 - The program names `NEXUS.FLI`, which isn't on the CD. The engine must accept a missing animation.
 
 ## Decisions

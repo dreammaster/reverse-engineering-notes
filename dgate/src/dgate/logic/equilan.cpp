@@ -2498,7 +2498,7 @@ int Logic::event13() {
 		showWindow(msg(18, 327));
 		_stage.playMusic(50, 0);
 		_stage.playCutscene(0x94B21, 10, 0x39D64);
-		_stage.setMusicVolume(2528, 100);
+		_stage.setSoundVolume(2528, 100);
 		startRoomMusic(_v.currentRoom);
 		learnSpell(Verb::CastTransportation);
 		print(msg(18, 328));

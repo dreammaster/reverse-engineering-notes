@@ -1,10 +1,10 @@
 // The game without a window and without waiting: a script moves the mouse and takes screenshots, so that they can be compared with the original's.
 //
-//     play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save DGATE000.SAV] [--saves FOLDER] [--seed N] [--ask] [--still] [--trace]
+//     play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save DGATE000.SAV] [--saves FOLDER] [--seed N] [--ask] [--still] [--intro] [--sound] [--trace]
 //
 // The scripts are those of the oracle (oracle/run.py): "+<ms> key NAME | type TEXT | move X Y | click | rdown | rup | shot FILE | state FILE | exit". The clock
 // only runs when the game waits. --saves: where the game saves and finds
-// its savegames, OUTFOLDER otherwise. --ask: "Restore?" is asked if there are any. --still: without animations, like F7. The introduction isn't there: "include first_room.ts" takes its screenshot and state when the first room is shown.
+// its savegames, OUTFOLDER otherwise. --ask: "Restore?" is asked if there are any. --still: without animations, like F7. --sound: with sounds, voices and music, which are written to OUTFOLDER/sound.wav and music.mid.txt (ms, message). --intro: with the introduction; without it "include first_room.ts" takes its screenshot and state when the first room is shown.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "dgate/game.h"
+#include "frontend/audio.h"
 #include "frontend/savefolder.h"
 
 using namespace DGate;
@@ -73,14 +74,79 @@ public:
 	bool writeSave(int number, const Common::Bytes &data) override { return folder.write(number, data); }
 	void deleteSave(int number) override { folder.remove(number); }
 	SaveFolder folder;
-	void sleep(uint32 ms) override { _now += ms ? ms : 1; }
+	void sleep(uint32 ms) override {
+		ms = ms ? ms : 1;
+		_now += ms;
+		if (!_wav)
+			return;
+		const uint64_t end = (uint64_t)(_now - 1000) * Audio::kRate / 1000;
+		std::vector<int16> samples((size_t)(end - _samples));
+		if (!samples.empty()) {
+			_audio.mix(&samples[0], samples.size());
+			fwrite(&samples[0], 2, samples.size(), _wav);
+		}
+		_samples = end;
+		_audio.advanceMusic(ms / 1000.0);
+	}
+	~ScriptHost() override {
+		if (_midi)
+			fclose(_midi);
+		if (!_wav)
+			return;
+		const uint32 size = (uint32)(_samples * 2), rate = Audio::kRate;
+		const uint32 head[11] = {0x46464952, size + 36, 0x45564157, 0x20746D66, 16, 0x00010001, rate, rate * 2, 0x00100002, 0x61746164, size};
+		fseek(_wav, 0, SEEK_SET);
+		fwrite(head, 4, 11, _wav);
+		fclose(_wav);
+	}
+	bool openSound(const std::string &folder) {
+		if (!_audio.open(folder))
+			return false;
+		_wav = fopen((_out + "/sound.wav").c_str(), "wb");
+		_midi = fopen((_out + "/music.mid.txt").c_str(), "w");
+		if (!_wav || !_midi)
+			return false;
+		const char zero[44] = {0};
+		fwrite(zero, 1, sizeof(zero), _wav);
+		_audio.setSink([this](uint32 m) { fprintf(_midi, "%u %06X\n", _now, (unsigned)m); });
+		return true;
+	}
 	void show(const Screen &screen, const Pointer *pointer) override {
 		_screen = &screen;
 		_pointer = pointer;
 	}
-	void playSound(int id, bool loop) override { trace("sound", id, loop); }
-	void stopSound(int id) override { trace("stop", id, 0); }
-	void playMusic(int tune) override { trace("music", tune, 0); }
+	bool canPlay(Output) override { return _wav != nullptr; }
+	void playSound(int id, bool loop) override {
+		trace("sound", id, loop);
+		_audio.playSound(id, loop);
+	}
+	void stopSound(int id) override {
+		trace("stop", id, 0);
+		_audio.stopSound(id);
+	}
+	bool isSoundPlaying(int id) override { return _audio.isSoundPlaying(id); }
+	void setSoundVolume(int id, int volume) override {
+		trace("volume", id, volume);
+		_audio.setSoundVolume(id, volume);
+	}
+	bool hasVoice(int id) override { return _audio.hasVoice(id); }
+	bool playVoice(int id) override {
+		trace("voice", id, 0);
+		return _audio.playVoice(id);
+	}
+	void stopVoice() override {
+		if (_audio.isVoicePlaying())
+			trace("voice interrupted", 0, 0);
+		_audio.stopVoice();
+	}
+	bool isVoicePlaying() override { return _audio.isVoicePlaying(); }
+	bool isVoiceSilent() override { return _audio.isVoiceSilent(); }
+	void playMusic(int tune) override {
+		trace("music", tune, 0);
+		_audio.playMusic(tune);
+	}
+	void setMusicVolume(int volume) override { _audio.setMusicVolume(volume); }
+	bool isMusicPlaying() override { return _audio.isMusicPlaying(); }
 
 	Event nextEvent() override {
 		if (!_queue.empty()) {
@@ -224,24 +290,31 @@ private:
 	std::vector<Event> _queue;
 	const Pointer *_pointer;
 	const Screen *_screen;
+	Audio _audio;
+	FILE *_wav = nullptr, *_midi = nullptr;
+	uint64_t _samples = 0;
 };
 
 } // namespace
 
 int main(int argc, char **argv) {
 	if (argc < 4) {
-		fprintf(stderr, "play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save FILE] [--saves FOLDER] [--seed N] [--ask] [--still] [--trace]\n");
+		fprintf(stderr, "play GAMEFOLDER SCRIPT.ts OUTFOLDER [--save FILE] [--saves FOLDER] [--seed N] [--ask] [--still] [--intro] [--sound] [--trace]\n");
 		return 2;
 	}
 	bool ask = false;
 	std::string save, saves = argv[3];
-	bool trace = false, still = false;
+	bool trace = false, still = false, intro = false, sound = false;
 	uint32 seed = 1;
 	for (int i = 4; i < argc; i++) {
 		if (!strcmp(argv[i], "--trace"))
 			trace = true;
 		else if (!strcmp(argv[i], "--still"))
 			still = true;
+		else if (!strcmp(argv[i], "--intro"))
+			intro = true;
+		else if (!strcmp(argv[i], "--sound"))
+			sound = true;
 		else if (!strcmp(argv[i], "--save") && i + 1 < argc)
 			save = argv[++i];
 		else if (!strcmp(argv[i], "--ask"))
@@ -257,6 +330,10 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "can't read %s\n", argv[2]);
 		return 2;
 	}
+	if (sound && !host.openSound(argv[1])) {
+		fprintf(stderr, "no sound\n");
+		return 2;
+	}
 	Game game(host, argv[1]);
 	if (!game.load()) {
 		fprintf(stderr, "%s\n", game.error().c_str());
@@ -270,6 +347,6 @@ int main(int argc, char **argv) {
 		std::ifstream in(save.c_str(), std::ios::binary);
 		data.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 	}
-	game.run(save.empty() ? nullptr : &data, ask);
+	game.run(save.empty() ? nullptr : &data, ask, intro);
 	return 0;
 }

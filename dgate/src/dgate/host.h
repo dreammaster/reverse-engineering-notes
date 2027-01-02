@@ -61,15 +61,18 @@ public:
 	/** -1: all */
 	virtual void stopSound(int id) { (void)id; }
 	virtual bool isSoundPlaying(int id) { (void)id; return false; }
-	/** 0 .. 127, reached after `time` ms */
-	virtual void setSoundVolume(int id, int volume, int time) { (void)id; (void)volume; (void)time; }
+	/** 0 .. 127; a sound starts with 100. */
+	virtual void setSoundVolume(int id, int volume) { (void)id; (void)volume; }
 	/** A line of speech; false if there won't be any. A new one ends the one before. */
 	virtual bool playVoice(int id) { (void)id; return false; }
 	virtual void stopVoice() {}
 	virtual bool isVoicePlaying() { return false; }
-	/** -1: silence */
+	/** The voice pauses. */
+	virtual bool isVoiceSilent() { return false; }
+	virtual bool hasVoice(int id) { (void)id; return false; }
+	/** The one that plays goes on, another one fades out. -1: silence */
 	virtual void playMusic(int tune) { (void)tune; }
-	virtual void setMusicVolume(int volume, int time) { (void)volume; (void)time; }
+	virtual void setMusicVolume(int volume) { (void)volume; }
 	enum Output { kMusic, kSounds, kVoices };
 	/** Whether there is a device for it. */
 	virtual bool canPlay(Output what) { (void)what; return false; }

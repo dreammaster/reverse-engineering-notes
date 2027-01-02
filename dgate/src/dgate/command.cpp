@@ -477,6 +477,7 @@ void MainScreen::processCommand() {
 	resetCommand();
 	clearText();
 	_logic->command(input.verb, input.dobj, input.iobj);
+	speakAll();
 	_pointer = kNormalPointer;
 	if (leaving())
 		return;
@@ -486,8 +487,10 @@ void MainScreen::processCommand() {
 		// the long text stays until the player wants something else
 		waitForRelease();
 		const Box &party = window(Layout::kPartyWindow);
-		while (!leaving() && !inputWaiting() && _mouseX >= party.x1 && _mouseY >= party.y1)
+		while (!leaving() && !inputWaiting() && _mouseX >= party.x1 && _mouseY >= party.y1) {
+			doRegular();
 			pass(animationsWanted());
+		}
 		waitForRelease();
 		// a click has done its work with that, a key hasn't
 		for (size_t i = _events.size(); i-- > 0;) {

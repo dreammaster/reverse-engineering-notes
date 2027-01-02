@@ -832,7 +832,7 @@ int Logic::event19() {
 			_x.clockTarget = 1;
 		}
 		_stage.setTimeout(0);
-		_stage.onSoundEnd(0x42CE8);
+		_stage.setRegular(0x42CE8);
 		if (_v.clockMark == 4 && _w.isIn(Obj::TeaSet, Obj::DeadButler)) {
 			_w.move(Obj::DeadButler, Obj::Study, 0);
 			setEvent(20, 7);

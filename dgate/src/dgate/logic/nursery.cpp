@@ -676,7 +676,7 @@ int Logic::object320(int phase) {
 				}
 				_w.move(Obj::ChildrensBook, Obj::DeadNanny, 0);
 				_v.nannyReading = 1;
-				_stage.onSoundEnd(0x3E58F);
+				_stage.setRegular(0x3E58F);
 				if (!_v.workerFollowing) {
 					if (_w.isIn(Obj::DeadWorker, _v.currentRoom) && _v.currentRoom == Obj::Cave312 && _v.rhymePage == 5) {
 						if (!_v.workerHoldsSnake) {

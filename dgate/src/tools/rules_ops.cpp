@@ -117,10 +117,12 @@ public:
 	void fadeInSound(int a) override { log("fadeInSound", {a}); }
 	void fadeOutSound(int a) override { log("fadeOutSound", {a}); }
 	bool isSoundPlaying(int a) override { return ask("isSoundPlaying", {a}, 2) != 0; }
-	void onSoundEnd(uint32 a) override { log("onSoundEnd", {(int)a}); }
+	void setRegular(uint32 a) override { log("setRegular", {(int)a}); }
 	void playMusic(int a, uint32 b) override { log("playMusic", {a, (int)b}); }
-	void setMusicVolume(int a, int b) override { log("setMusicVolume", {a, b}); }
-	void loadVoice(int a, int b) override { log("loadVoice", {a, b}); }
+	void setSoundVolume(int a, int b) override { log("setSoundVolume", {a, b}); }
+	void speakNow(int a, uint32 b) override { log("speakNow", {a, (int)b}); }
+	bool hasVoices() override { return false; }
+	bool isTimeout() override { return true; }
 	int waitForInput(int a) override { return ask("waitForInput", {a}, 2); }
 	void waitForRelease() override { log("waitForRelease", {}); }
 	void setTimeout(int a) override { log("setTimeout", {a}); }

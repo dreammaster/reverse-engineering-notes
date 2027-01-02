@@ -21,7 +21,7 @@ public:
 
 	/** Until the player quits. With a savegame, the game starts there. */
 	/** Without a savegame the player is asked, if `ask`, whether to restore one, otherwise a new game starts. */
-	void run(const Common::Bytes *savegame = nullptr, bool ask = false);
+	void run(const Common::Bytes *savegame = nullptr, bool ask = false, bool intro = false);
 
 	/** Starts with the animations switched off. */
 	void setStill(bool still) { _still = still; }

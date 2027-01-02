@@ -341,7 +341,7 @@ int Logic::object419(int phase) {
 		_stage.redraw(32);
 		_stage.waitForInput(1000);
 		showWindow(msg(26, 55));
-		_stage.loadVoice(2578, 0);
+		_stage.speakNow(2578, 0);
 		_v.xarKilled = 1;
 		_stage.redraw(32);
 		speak(1513);

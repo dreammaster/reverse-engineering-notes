@@ -56,8 +56,8 @@ void MainScreen::reset() {
 	_mapPlace = MapPlace{-1, 0, 0};
 	_exitUp = _exitDown = false;
 	_timeout = 0;
-	_soundFunction = 0;
-	_voice = -1;
+	_regular = 0;
+	_voices.clear();
 	_events.clear();
 }
 
@@ -124,6 +124,9 @@ void MainScreen::play() {
 		if (_commandPosted) {
 			_commandPosted = false;
 			processCommand();
+		} else if (!_voices.empty()) {
+			speakAll();
+			_pointer = kNormalPointer;
 		} else if (!_events.empty()) {
 			const Event e = _events.front();
 			_events.pop_front();
@@ -133,8 +136,10 @@ void MainScreen::play() {
 		} else if (_unseenMove) {
 			_unseenMove = false;
 			handleEvent(Event(Event::kMove, _mouseX, _mouseY));
-		} else
+		} else {
+			doRegular();
 			pass(animationsWanted());
+		}
 	}
 }
 
@@ -207,6 +212,8 @@ bool MainScreen::takeInput(Event &event) {
 }
 
 void MainScreen::forgetInput() {
+	for (const Event &e : _events)
+		_unseenMove = _unseenMove || e.type == Event::kMove;
 	_events.clear();
 }
 
@@ -587,7 +594,15 @@ void MainScreen::showTextBox(const Box &box, const std::string &text) {
 	w.setup(box.x1, box.y1, box.x2, box.y2, &_textFont, Screen::kLight, Screen::kBoxColor);
 	w.print(_screen.surface(), text);
 	_screen.touch();
+	const int hidden = _pointerHidden;
+	_pointerHidden = 0;
+	_pointer = kWaitPointer;
+	while (!inputWaiting() && !leaving()) {
+		doRegular();
+		pass(false);
+	}
 	waitForInput(0);
+	_pointerHidden = hidden;
 	_pointer = kBusyPointer;
 	_screen.draw(under, 0, 0);
 }
@@ -595,14 +610,59 @@ void MainScreen::showTextBox(const Box &box, const std::string &text) {
 // ---- sound
 
 void MainScreen::speak(int voice) {
-	_voice = voice;
+	_voices.push_back(voice);
 }
 
-void MainScreen::playSound(int id, int how, uint32 whenDone) {
+void MainScreen::speakUntilRead(int voice) {
+	if (!_sound.voices || inputWaiting() || !_host.playVoice(voice))
+		return;
+	while (_host.isVoicePlaying() && !inputWaiting() && !leaving())
+		pass(false);
+	_host.stopVoice();
+	_unseenMove = true;                  // the pointer changes back, which counts as a movement
+}
+
+void MainScreen::speakAll() {
+	while (!_voices.empty() && !leaving()) {
+		const int voice = _voices.front();
+		_voices.pop_front();
+		_pointer = kBusyPointer;
+		speakUntilRead(voice);
+		forgetInput();
+	}
+	_voices.clear();
+}
+
+void MainScreen::doRegular() {
+	if (_regular)
+		_logic->goOn(_regular);
+}
+
+void MainScreen::playSound(int id, int how, uint32) {
 	if (_sound.sounds)
 		_host.playSound(id, how == 0);
-	if (whenDone)
-		_soundFunction = whenDone;
+}
+
+enum { kFadedVolume = 63, kFadeStep = 2, kFadeStepTime = 25 };
+
+void MainScreen::fadeInSound(int id) {
+	playSound(id, 0, 0);
+	for (int volume = 3; volume <= kFadedVolume && !leaving(); volume += kFadeStep) {
+		setSoundVolume(id, volume);
+		for (setTimeout(kFadeStepTime); !isTimeout() && !leaving();)
+			pass(false);
+	}
+}
+
+void MainScreen::fadeOutSound(int id) {
+	if (!isSoundPlaying(id))
+		return;
+	for (int volume = kFadedVolume; volume > 0 && !leaving(); volume -= kFadeStep) {
+		setSoundVolume(id, volume);
+		for (setTimeout(kFadeStepTime); !isTimeout() && !leaving();)
+			pass(false);
+	}
+	stopSound(id);
 }
 
 void MainScreen::playMusic(int tune, uint32) {

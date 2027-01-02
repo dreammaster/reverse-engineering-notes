@@ -47,12 +47,14 @@ bool Game::load() {
 	return true;
 }
 
-void Game::run(const Common::Bytes *savegame, bool ask) {
+void Game::run(const Common::Bytes *savegame, bool ask, bool intro) {
 	_state.reset();
 	_logic.reset(new Logic(_world, _text, _program, _random, *_screen));
 	_screen->reset();
 	_screen->setLogic(*_logic, _text);
 	_logic->sceneVars().noAnimations = _still;
+	if (intro)
+		_screen->playIntro();
 	if (savegame && _state.load(*savegame))
 		show(true);
 	else if (ask && _screen->restoreFirst()) {

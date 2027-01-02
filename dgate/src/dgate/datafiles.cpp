@@ -137,4 +137,84 @@ bool Q3File::load(const Common::Bytes &data) {
 	return false;                                      // no end chunk
 }
 
+bool Q3File::decode(size_t frame, Common::Bytes &picture) const {
+	const int columns = _w / 4, rows = _h / 4, count = columns * rows;
+	if (frame >= _frames.size() || picture.size() != (size_t)(_w * _h))
+		return false;
+	const byte *start = &_d[_frames[frame].offset], *p = start, *end = p + _frames[frame].size;
+	// what lies behind the frame is another chunk or the end mark, so four bytes can always be read
+	const auto block = [&](int index) { return &picture[(size_t)(index / columns * 4 * _w + index % columns * 4)]; };
+	const auto copy = [&](int to, int from) {
+		if (from < 0 || from >= count)
+			return false;
+		for (int y = 0; y < 4; y++)
+			memmove(block(to) + y * _w, block(from) + y * _w, 4);
+		return true;
+	};
+	for (int index = 0; index < count;) {
+		if (p >= end)
+			return false;
+		int from = -1, size = 2;
+		switch (p[0]) {
+		case 0xF8:
+			index++;
+			p += 2;
+			continue;
+		case 0xF9: {
+			// again: a block that stays as it is, or the last one
+			const int again = p[1];
+			if (again > columns - index % columns || (index == 0 && again))
+				return false;
+			const bool stays = p > start && p[-1] == 0xFF;
+			for (int i = 0; i < again && !stays; i++)
+				copy(index + i, index - 1);
+			index += again;
+			p += 2;
+			continue;
+		}
+		case 0xFA:
+			from = index + (p[1] | p[2] << 8);
+			size = 3;
+			break;
+		case 0xFB:
+			from = index - (p[1] | p[2] << 8);
+			size = 3;
+			break;
+		case 0xFC: {
+			// 0-7 to the right or down, 9-15: 1-7 to the left or up, 8: 8 to the left or up
+			const int x = p[1] & 15, y = p[1] >> 4;
+			const auto distance = [](int n) { return n < 8 ? n : n == 8 ? -8 : 8 - n; };
+			from = index + distance(y) * columns + distance(x);
+			break;
+		}
+		case 0xFD:
+			from = index + 1 + p[1];
+			break;
+		case 0xFE:
+			from = index - 1 - p[1];
+			break;
+		case 0xFF:
+			index++;
+			p++;
+			continue;
+		default: {
+			byte *to = block(index);
+			const bool solid = p[0] == p[1];
+			// a bit for each pixel, the highest is the first
+			const int bits = solid ? 0 : p[3] << 8 | p[2];
+			for (int i = 0; i < 16; i++)
+				to[i / 4 * _w + i % 4] = p[bits >> (15 - i) & 1];
+			index++;
+			p += solid ? 2 : 4;
+			continue;
+		}
+		}
+		if (!copy(index, from))
+			return false;
+		index++;
+		p += size;
+	}
+	return p == end;
+}
+
 } // namespace DGate

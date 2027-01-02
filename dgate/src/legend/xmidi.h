@@ -1,7 +1,7 @@
 /* An XMIDI sequencer (the Miles Sound System's music files): turns one tune into timed short MIDI messages for a General MIDI synthesizer.
  *
  * An XMIDI file is an IFF: FORM XDIR (the directory), then CAT XMID holding one FORM XMID per tune; the EVNT chunk of a tune holds the events. Differences from a standard MIDI file:
- * delays are runs of bytes below 0x80 added up (in intervals of 1/120 s at the default tempo), a note on carries its length as a variable-length number after the velocity (there are
+ * delays are runs of bytes below 0x80 added up (in intervals of 1/120 s, whatever the tempo), a note on carries its length as a variable-length number after the velocity (there are
  * no note offs), and controllers 110..120 are XMIDI's own (116 = FOR loop with a count (0: forever), 117 = NEXT (from 64 on: the next round; below: break out), the rest are channel locks and the like, which a GM synthesizer does not get).
  */
 #ifndef LEGEND_XMIDI_H
@@ -51,7 +51,7 @@ private:
 	Common::Bytes _evnt;
 	size_t _pos;
 	bool _playing;
-	double _now, _nextTime, _tempoUs;
+	double _now, _nextTime;
 	int _volume;
 	std::vector<Loop> _loops;
 	std::vector<Off> _offs;

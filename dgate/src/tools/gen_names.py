@@ -47,8 +47,8 @@ FUNCTIONS = {
     "sub_615DC": ("_stage.showFrame", "pnn"), "sub_15775": ("_stage.clearHighlights", ""), "sub_156F8": ("_stage.highlight", "h"),
     "sound_is_playing": ("_stage.isSoundPlaying", "n"), "fade_in_sound": ("_stage.fadeInSound", "n"), "fade_out_palette?": ("_stage.fadeOutSound", "n"),
     "run_animation_or_wait?": ("_stage.animate", "n"), "run_animation_until_input": ("_stage.animateUntilInput", "n"), "sub_109CF": ("_stage.drawParty", "nn"),
-    "sub_68A64": ("_stage.busyPointer", ""), "sub_5FCB8": ("_stage.onSoundEnd", "h"), "update_music_volume": ("_stage.setMusicVolume", "nn"),
-    "make_voice?": ("_stage.loadVoice", "nn"), "mouse_wait": ("_stage.waitForRelease", ""), "sub_105CE": ("_stage.showCommand", "nvoooo"),
+    "sub_68A64": ("_stage.busyPointer", ""), "sub_5FCB8": ("_stage.setRegular", "h"), "update_music_volume": ("_stage.setSoundVolume", "nn"),
+    "make_voice?": ("_stage.speakNow", "nn"), "mouse_wait": ("_stage.waitForRelease", ""), "sub_105CE": ("_stage.showCommand", "nvoooo"),
     "sub_11109": ("_stage.drawRoom", ""), "sub_27F47": ("_stage.nextFrame010", ""), "sub_28080": ("_stage.animateDwarf", ""),
     "sub_3F71A": ("_stage.drawWorker", "n"), "sub_68B5C": ("_stage.quit", ""),
     # special screens

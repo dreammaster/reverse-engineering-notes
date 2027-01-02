@@ -40,6 +40,8 @@ class MainScreen : public Stage {
 	friend class SpecialScreen;
 	friend class BookScreen;
 	friend class LandingScreen;
+	friend class CutsceneScreen;
+	friend class VideoScreen;
 public:
 	enum Request { kNothing, kQuit, kRestart, kRestore, kUndo, kTutorial, kTutorialOver };
 
@@ -56,6 +58,12 @@ public:
 	Request request() const { return _request; }
 	/** Before a game starts, if there are savegames: "Restore?" True if one was chosen, it is wanted(). */
 	bool restoreFirst();
+	void playIntro();
+	/** Until the line is over or the player goes on. */
+	void speakUntilRead(int voice);
+	void speakAll();
+	/** The function that the rules have set. */
+	void doRegular();
 	/** The first request counts: the rules may go on for a while and ask for something else. */
 	void ask(Request request) {
 		if (!leaving())
@@ -122,16 +130,18 @@ public:
 	void drawWorker(int frame) override;
 	void playSound(int id, int how, uint32 whenDone) override;
 	void stopSound(int id) override { _host.stopSound(id); }
-	void fadeInSound(int id) override { _host.setSoundVolume(id, 127, 2000); }
-	void fadeOutSound(int id) override { _host.setSoundVolume(id, 0, 2000); }
+	void fadeInSound(int id) override;
+	void fadeOutSound(int id) override;
 	bool isSoundPlaying(int id) override { return _host.isSoundPlaying(id); }
-	void onSoundEnd(uint32 function) override { _soundFunction = function; }
+	void setRegular(uint32 function) override { _regular = function; }
 	void playMusic(int tune, uint32 chooser) override;
-	void setMusicVolume(int volume, int time) override { _host.setMusicVolume(volume, time); }
-	void loadVoice(int, int) override {}
+	void setSoundVolume(int id, int volume) override { _host.setSoundVolume(id, volume); }
+	void speakNow(int voice, uint32) override { speakUntilRead(voice); }
+	bool hasVoices() override { return _sound.voices; }
 	int waitForInput(int time) override;
 	void waitForRelease() override;
 	void setTimeout(int time) override { _timeout = _host.time() + (uint32)time; }
+	bool isTimeout() override { return (int32)(_host.time() - _timeout) >= 0; }
 	void conversationStarts(int picture) override;
 	void conversationEnds() override;
 	bool hasVoice(int voice) override;
@@ -403,8 +413,8 @@ private:
 	bool _exitUp, _exitDown;
 
 	uint32 _timeout;
-	uint32 _soundFunction;
-	int _voice;
+	uint32 _regular;
+	std::deque<int> _voices;         // to be spoken after the command
 };
 
 } // namespace DGate

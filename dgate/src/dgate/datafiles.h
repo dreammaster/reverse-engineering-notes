@@ -62,7 +62,7 @@ private:
 
 /** The container of the SVGA version's videos (.Q, version 3): a 22 byte header, then chunks {u16 type; u32 size; data}: 1 = palette (768 bytes, 6 bit),
  *  2 = a frame, 0xFFFF = the end. Shannara's version 4 (Legend::QVideo) counts its size in blocks and has a longer header with an audio rate.
- *  The frames aren't decoded yet, their block codes differ from version 4's (docs/milestones.md, milestone 7). */
+ *  The frames are made of blocks of 4 x 4 pixels, row by row; most codes say where to copy a block from. */
 class Q3File {
 public:
 	Q3File() : _w(0), _h(0), _headerFrames(0), _fps(0) {}
@@ -77,6 +77,8 @@ public:
 		size = _frames[i].size;
 		return &_d[_frames[i].offset];
 	}
+	/** Draws the changes of a frame into the picture of width() x height(), which has the one before. False if the data is wrong. */
+	bool decode(size_t frame, Common::Bytes &picture) const;
 
 private:
 	struct Chunk {

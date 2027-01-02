@@ -65,21 +65,27 @@ public:
 	virtual void drawWorker(int how) = 0;
 
 	// Sound
-	virtual void playSound(int id, int volume, uint32 whenDone) = 0;
+	/** times: 0 = until it is stopped. Nothing happens if it is playing. */
+	virtual void playSound(int id, int times, uint32 whenDone) = 0;
 	virtual void stopSound(int id) = 0;
 	virtual void fadeInSound(int id) = 0;
 	virtual void fadeOutSound(int id) = 0;
 	virtual bool isSoundPlaying(int id) = 0;
-	virtual void onSoundEnd(uint32 function) = 0;
-	/** chooser: the function that chose the tune; it is asked again when the tune ends. */
+	/** A function of the rules (Logic::goOn) that is called again and again while the player may do something; 0 = none. */
+	virtual void setRegular(uint32 function) = 0;
+	/** chooser: the function that chose the tune; the original gives it to its sound library, but it does nothing when called from there. */
 	virtual void playMusic(int tune, uint32 chooser) = 0;
-	virtual void setMusicVolume(int volume, int time) = 0;
-	virtual void loadVoice(int id, int how) = 0;
+	/** volume: 0 .. 127; a sound starts with 100. */
+	virtual void setSoundVolume(int id, int volume) = 0;
+	/** Speaks at once, not after the command as speak() does. */
+	virtual void speakNow(int voice, uint32 meanwhile) = 0;
+	virtual bool hasVoices() = 0;                     // and they are switched on
 
 	// Waiting
 	virtual int waitForInput(int ticks) = 0;
 	virtual void waitForRelease() = 0;
 	virtual void setTimeout(int ticks) = 0;
+	virtual bool isTimeout() = 0;
 
 	// Conversations. From conversationStarts to conversationEnds there is a picture of a person instead of the main screen
 	/** For conversationText: more text of the same person, or a menu, which appears while the text is still there. */

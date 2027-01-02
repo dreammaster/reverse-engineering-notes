@@ -27,7 +27,7 @@ the program to the first command takes about five seconds.
 - `rooms.py`: compares the engine's main screen with the original's, room by room; see the top of the file. `python oracle/rooms.py 44 --play 3 --set "carry 16"` makes ten random clicks in
   room 44. What the original did is kept in `temp/dgate/rooms`, so only the first run is slow.
   `--talk` compares the conversations, `--menus FILE` runs a file of scripts, each for one savegame: `menus.txt`
-  (dialogs), `magic.txt`, `books.txt`, `puzzles.txt`, `places.txt` (map and ship).
+  (dialogs), `magic.txt`, `books.txt`, `puzzles.txt`, `places.txt` (map and ship), `films.txt` (story films, arrivals, the end).
 - `exchange.py`: savegames of the engine in the original and the other way round.
 
 ## Good to know
@@ -43,4 +43,5 @@ the program to the first command takes about five seconds.
 - F2 opens the menu with Save (`s`) and Restore (`r`). With a savegame in its folder the game asks "Restore?" before the first room.
 - `state.py` also takes savegames: `diff A.state DGATE000.SAV`.
 - Esc in the first room asks whether to quit, so a script must not send one too many.
-- Not tried yet: sound and voices switched on (`MUSIC`, `SOUND` in `run.py`), which will change the timing of conversations.
+- `run.py --sound` gives the game a Sound Blaster 16, for sounds and voices. Nothing is heard, but the game waits for them, so conversations take their real time. Without it,
+  as in all of `rooms.py`, the game is silent. Music is always off.

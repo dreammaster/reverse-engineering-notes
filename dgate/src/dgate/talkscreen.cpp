@@ -137,7 +137,8 @@ void MainScreen::changePalette(int picture) {
 
 // ---- what is said
 
-bool MainScreen::hasVoice(int) { return false; }
+/** Also with the voices switched off. */
+bool MainScreen::hasVoice(int voice) { return _host.canPlay(Host::kVoices) && _host.hasVoice(voice); }
 
 /** The box around a text; the frame lies outside of it, but for its upper line. */
 void MainScreen::drawTalkBox(const Box &box) {
@@ -192,7 +193,8 @@ void MainScreen::conversationText(int number, const std::string &text, int voice
 	finishIdle();
 
 	const Talking *talking = nullptr;
-	if (voice >= 0 && _host.playVoice(voice)) {
+	if (voice >= 0 && _sound.voices && !inputWaiting() && _host.playVoice(voice)) {
+		_pointerHidden++;
 		if (_talk.moves && _talk.moves->talkCount) {
 			drawPortrait();
 			talking = &_talk.moves->talk[_random.next() % _talk.moves->talkCount];
@@ -208,8 +210,19 @@ void MainScreen::conversationText(int number, const std::string &text, int voice
 		}
 		if (talking && talking->loop.count)
 			startSequence(talking->loop);
-		while (_host.isVoicePlaying() && !inputWaiting() && !leaving())
-			pass(talking != nullptr);
+		bool closed = false;
+		while (_host.isVoicePlaying() && !inputWaiting() && !leaving()) {
+			// the mouth is closed during a pause
+			if (talking && closed != _host.isVoiceSilent()) {
+				closed = !closed;
+				if (closed) {
+					stopAnimations();
+					drawPortrait();
+				} else
+					startAnimations();
+			}
+			pass(talking != nullptr && !closed);
+		}
 		_host.stopVoice();
 		forgetInput();
 		waitForRelease();
@@ -220,6 +233,7 @@ void MainScreen::conversationText(int number, const std::string &text, int voice
 			_talk.portrait = before;
 			drawPortrait();
 		}
+		_pointerHidden--;
 	}
 	if (following == kMenu)
 		return;
@@ -230,7 +244,7 @@ void MainScreen::conversationText(int number, const std::string &text, int voice
 }
 
 void MainScreen::speakLine(int voice) {
-	if (!_host.playVoice(voice))
+	if (!_sound.voices || !_sound.haplo || inputWaiting() || !_host.playVoice(voice))
 		return;
 	while (_host.isVoicePlaying() && !inputWaiting() && !leaving()) {
 		idle();

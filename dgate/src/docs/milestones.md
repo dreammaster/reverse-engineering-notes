@@ -180,7 +180,8 @@ Each is a class in `src/dgate/screens`, on top of `SpecialScreen`, with a `Scree
 | The ship leaves for another realm: a picture and a film | `flight.cpp` | `places.txt` |
 
 **Against the original**: `rooms.py --menus FILE` with these files of `oracle`. The puzzles are solved in both, and undone, reset, left and helped with.
-No difference in 5 scripts for magic, 10 for books, 11 for puzzles and 16 for the map and the ship, but for the frame of the ship's film. Once more, also without differences:
+No difference in 5 scripts for magic, 10 for books, 11 for puzzles and 16 for the map and the ship, but for the picture before the ship's film
+(taken for another frame of the film at first; its first 16 colors were wrong, corrected in milestone 7). Once more, also without differences:
 the 14 dialogs, savegames exchanged with the original, and random clicks in ten rooms with special screens. All but the oldest are in the ctest test `screens`, too.
 
 Not compared: which frame of a film or an animation is shown at a given moment, and the arrival in a new realm, which comes after a video (milestone 7).
@@ -194,3 +195,32 @@ Found by this:
 
 Good to know: when a small screen opens, the original's pointer keeps the numbers it had on the large screen, so it jumps, also when the screen closes,
 unless the mouse was moved; the engine's doesn't. The scripts move it to be able to compare.
+
+## 7: Videos, sound, music, voices
+
+| What | File | Compared with the original |
+| --- | --- | --- |
+| Version 3 of the Q videos | `datafiles.cpp` | every frame of all 18 videos equals what the original's decoder makes of it in the emulator (`compare_video.py`) |
+| Intro, flights to other realms, ending, credits | `screens/video.cpp` | intro: 75 screenshots over 189 seconds; the others in `films.txt` |
+| Films of the story, with their sounds | `screens/cutscene.cpp` | `films.txt` |
+| What goes on while the player does nothing: the clock's strokes, reading in the nursery | `logic/regular.cpp` | clock in `films.txt` |
+| Mixer, XMIDI | `frontend/audio.cpp`, `legend/xmidi.cpp` | ctest `audio`; not compared by ear or by samples |
+| Voices: after commands, in texts, in conversations with moving mouths | `mainscreen.cpp`, `talkscreen.cpp` | four scripts with `run.py --sound` |
+
+**Against the original**, `rooms.py --menus films.txt`: arrival in the four realms, the ending, the clock and the films of the story. The same pictures wherever something is at rest.
+Also again: the 14 dialogs, magic, books, puzzles, places, savegames exchanged with the original, and random clicks in ten rooms, without differences.
+
+With a sound card in the original: a conversation begins, a line of the player and its answer, a spoken answer to a command. The voices
+end within the same quarter or half second, the time between two screenshots, and texts and pointer are the same then; mouths move by chance.
+
+The sounds and tunes of the intro start at the times in the program's lists.
+
+Found by this:
+
+- The picture before the ship's film has 16 colors of its own that were left out.
+- `clockStrikes` and the functions of the nursery that run by themselves had been missing, so the statue never went back after the clock had struck.
+- While somebody speaks in a conversation there is no pointer; while a line is spoken after a command it is the busy one.
+- A command that takes a while made the engine forget that the mouse had been moved meanwhile.
+
+Not compared: the sound itself, the volume of the fades, and the music's instruments. In DOSBox single lines of the credits fade about 14 % faster than here,
+because its screen runs at 70 Hz there; the engine counts 60 a second.
