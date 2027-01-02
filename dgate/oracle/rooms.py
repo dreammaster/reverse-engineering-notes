@@ -63,7 +63,7 @@ def shuffled(room, seed):
     return " ".join(out)
 
 
-UNUSED = 0x1E0C9        # a function of the original that nothing calls
+UNUSED = {"Dgate": 0x1E0C9, "DgateVGA": 0x1E006}        # a function of the original that nothing calls
 
 
 def clicks(room, seed):
@@ -88,10 +88,10 @@ def clicks(room, seed):
 def talk(what):
     """In room 198 two clicks make Zifnab talk; play_scene? is changed so that it is always the conversation we want."""
     number, file, entry = map(int, what.split(","))
-    start = run.symbols("Dgate")["play_scene?"]
+    start, unused = run.symbols(VERSION)["play_scene?"], UNUSED[VERSION]
     patch = b"\xb8" + struct.pack("<I", number) + b"\xba" + struct.pack("<I", file << 8 | entry) + b"\x53\x51\x56\x57\x55\xe9"
-    patch += struct.pack("<i", start + 5 - (UNUSED + len(patch) + 4))
-    out = ["+10 poke @0x%X %s" % (UNUSED, patch.hex()), "+10 poke @0x%X e9%s" % (start, struct.pack("<i", UNUSED - start - 5).hex()),
+    patch += struct.pack("<i", start + 5 - (unused + len(patch) + 4))
+    out = ["+10 poke @0x%X %s" % (unused, patch.hex()), "+10 poke @0x%X e9%s" % (start, struct.pack("<i", unused - start - 5).hex()),
            "+10 talk %d" % (number << 16 | file << 8 | entry), "+200 move 302 95", "+100 click", "+1800 move 320 103", "+100 click"]
     r = random.Random(number)
     for i in range(10):
@@ -112,10 +112,13 @@ def person(entry):
     """Where the person is on the screen."""
     if entry not in PERSONS:
         name = os.path.join(OUT, "person_%s.bmp" % entry.replace(",", "_"))
-        subprocess.run([program("export"), os.path.join(run.ROOT, "game", "DGATE"), "pic"] + entry.split(",") + [name], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([program("export"), GAME, "pic"] + entry.split(",") + [name], check=True, stdout=subprocess.DEVNULL)
         with open(name, "rb") as f:
             w, h = struct.unpack("<ii", f.read(26)[18:])
-        PERSONS[entry] = (8, 8, 8 + w, 8 + abs(h))
+        if VERSION == "DgateVGA":        # at 4, 4, and half as large (the export enlarges)
+            PERSONS[entry] = (4, 4, 4 + w // 2, 4 + abs(h) * 5 // 12 + 1)
+        else:
+            PERSONS[entry] = (8, 8, 8 + w, 8 + abs(h))
     return PERSONS[entry]
 
 
