@@ -15,7 +15,8 @@ void CutsceneScreen::run(uint32 address, int count, uint32 sounds) {
 	const auto string = [&](int value) { return (uint32)value >= 0xF0000000 ? texts().message((uint32)value) : programText(kProgramData + (uint32)value); };
 	open();
 	setBusy(true);
-	moveMouse(kWidth / 2, kHeight / 2);
+	if (!isVga())                        // there the pointer stays where it is
+		moveMouse(kWidth / 2, kHeight / 2);
 	Picture picture;
 	if (load(kFramePicture, picture))
 		_screen.draw(picture, 0, 0);
