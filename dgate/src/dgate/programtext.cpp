@@ -49,8 +49,18 @@ bool ProgramText::load(const Common::Bytes &exe) {
 // The VGA version's data is the SVGA version's with two pieces left out, of 4 and of 272 bytes
 enum : uint32 { kFirstGap = 0x83818, kSecondGap = 0x83C08, kFirstShift = 4, kSecondShift = 276 };
 
+// Tables that lie among the code, which is not the same: the corners of the clock's signs, the pieces of the pipes, the corners of the board's
+// places and of the lenses
+static const uint32 kCodeTables[][2] = {{0x55983, 0x557E0}, {0x566E5, 0x56524}, {0x5A9E1, 0x5A7E2}, {0x5B830, 0x5B613}};
+
 uint32 ProgramText::local(uint32 address) const {
-	if (!_vga || address < kFirstGap)
+	if (!_vga)
+		return address;
+	for (size_t i = 0; i < ARRAYSIZE(kCodeTables); i++) {
+		if (address == kCodeTables[i][0])
+			return kCodeTables[i][1];
+	}
+	if (address < kFirstGap)
 		return address;
 	return address - (address < kSecondGap ? kFirstShift : kSecondShift);
 }

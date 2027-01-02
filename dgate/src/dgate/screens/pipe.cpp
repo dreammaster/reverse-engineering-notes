@@ -186,7 +186,7 @@ void PipeScreen::placeAll() {
 		p = Piece();
 		p.position = number(at + 10);
 		p.side = number(at + 14);
-		p.shapes = programNumbers(kData + (uint32)(uint16)number(at + 18) + ((uint32)number(at + 20) << 16), 8);
+		p.shapes = programNumbers(fromProgram(kData + (uint32)(uint16)number(at + 18) + ((uint32)number(at + 20) << 16)), 8);
 		if (p.shapes.empty() || !logic()._w.isIn(number(at + 8), kPlayer))
 			continue;
 		_piece = i;

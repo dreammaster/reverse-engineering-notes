@@ -17,6 +17,8 @@ public:
 protected:
 	enum { kWidth = 320, kHeight = 200, kMaxX = kWidth - 1, kMaxY = kHeight - 1 };
 
+	bool isVga() const { return _vga; }
+
 	/** large: 640 x 480, drawn on the main screen itself (in the VGA version 320 x 200 as all others). */
 	explicit SpecialScreen(MainScreen &main, bool large = false);
 	/** The main screen fades out, and what is drawn from now on on _screen is seen, black at first. */
@@ -75,6 +77,8 @@ protected:
 	SavedVars &vars() { return _main.vars(); }
 	SceneVars &scene() { return _main.scene(); }
 	std::string programText(uint32 address) const { return _main.programText(address); }
+	/** A pointer read from the program, as the address that programText() and the others take. */
+	uint32 fromProgram(uint32 address) const { return _main._program.fromProgram(address); }
 
 	std::string programBytes(uint32 address, int size) const;
 	/** 32 bit numbers; empty if they aren't there. */

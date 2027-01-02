@@ -17,10 +17,17 @@ int ClockScreen::run() {
 	}
 	_screen.applyPicturePalette(picture.palette);
 	_screen.draw(picture, 0, 0);
-	addButton(268, 440, 104, programText(kExitLabel));
-	addButton(526, 440, 104, programText(kHelpLabel));
-	addButton(526, 364, 104, programText(kUndoLabel));
-	addButton(526, 402, 104, programText(kResetLabel));
+	if (isVga()) {
+		addButton(134, 184, 52, programText(kExitLabel));
+		addButton(263, 184, 52, programText(kHelpLabel));
+		addButton(263, 152, 52, programText(kUndoLabel));
+		addButton(263, 168, 52, programText(kResetLabel));
+	} else {
+		addButton(268, 440, 104, programText(kExitLabel));
+		addButton(526, 440, 104, programText(kHelpLabel));
+		addButton(526, 364, 104, programText(kUndoLabel));
+		addButton(526, 402, 104, programText(kResetLabel));
+	}
 	for (int i = 0; i < kPositions; i++) {
 		load(kFirstHand + i, _hands[0][i], 1);
 		load(kSecondHand + i, _hands[1][i], 1);
@@ -69,7 +76,8 @@ int ClockScreen::run() {
 			} else
 				enableButton(kUndo, true);
 		} else if (action == kHelp)
-			showText({56, 117, 541, 362}, {72, 133, 525, 346}, programText(kHelpText), 1);
+			showText(isVga() ? Box{28, 49, 270, 151} : Box{56, 117, 541, 362}, isVga() ? Box{36, 56, 262, 144} : Box{72, 133, 525, 346},
+				programText(kHelpText), 1);
 		else if (action == kReset) {
 			if (_turns.size() > 1)
 				reset();
