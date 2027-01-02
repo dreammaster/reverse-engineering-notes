@@ -71,6 +71,10 @@ static int32 callRoutine(Hoboken::Logic &g, const char *name, uint16 a, uint16 b
 		return verb_buy(g);
 	if (!strcmp(name, "verb_sell"))
 		return verb_sell(g);
+	if (!strcmp(name, "sub_50B06"))
+		return sub_50B06(g, a);
+	if (!strcmp(name, "sub_14E46"))
+		return sub_14E46(g, a);
 	if (!strcmp(name, "sub_5283E"))
 		return sub_5283E(g, a);
 	if (!strcmp(name, "sub_5C3A2"))

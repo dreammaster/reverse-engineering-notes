@@ -721,6 +721,7 @@ int32 sub_4FCD4(Logic &g, uint16, uint16);
 int32 sub_4FFCC(Logic &g, uint16, uint16, uint16, uint16);
 int32 sub_50890(Logic &g, uint16);
 int32 sub_508CE(Logic &g, uint16, uint16);
+int32 sub_50B06(Logic &g, uint16);
 int32 sub_521C2(Logic &g, uint16);
 int32 sub_52278(Logic &g, uint16);
 int32 sub_5232C(Logic &g, uint16);

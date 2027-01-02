@@ -4339,7 +4339,7 @@ int32 objh_399(Logic &g, uint16 arg0) {
 						p37_ax = p34_ax;
 						p35_di = p34_di;
 						p35_ax = p34_ax;
-						if ((M16(DS, p34_bx)) != p34_cx) {
+						if ((M16(p_seg101, p34_bx)) != p34_cx) {
 							p34_bx = p35_bx + 8;
 							p34_cx = p35_cx;
 							p34_di = p35_di + 1;

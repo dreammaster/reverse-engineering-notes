@@ -37,6 +37,7 @@ add_library(hoboken_engine STATIC
 	hoboken/conversation.cpp
 	hoboken/scene.cpp
 	hoboken/screen.cpp
+	hoboken/interface.cpp
 	hoboken/text.cpp
 	hoboken/describe.cpp
 	${HOBOKEN_LOGIC}
@@ -57,3 +58,12 @@ target_link_libraries(hoboken_logic hoboken_engine)
 
 add_executable(hoboken_screen tools/screen.cpp)
 target_link_libraries(hoboken_screen hoboken_engine)
+
+# plays from a script of clicks and writes screenshots (for trying the interface without a window)
+add_executable(hoboken_play tools/play.cpp)
+target_link_libraries(hoboken_play hoboken_engine)
+
+if(WIN32)
+	add_executable(hoboken frontend/win32main.cpp)
+	target_link_libraries(hoboken hoboken_engine gdi32 user32)
+endif()

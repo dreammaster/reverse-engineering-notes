@@ -1826,7 +1826,7 @@ int32 objh_245(Logic &g, uint16 arg0) {
 
 // objh_246
 int32 objh_246(Logic &g, uint16 arg0) {
-	uint16 di = 0, si = 0, p13_bx = 0, p14_bx = 0, p15_bx = 0;
+	uint16 di = 0, si = 0, v2 = 0, p13_bx = 0, p14_bx = 0, p15_bx = 0;
 	if (arg0 != 6) {
 		return 0;
 	}
@@ -1845,17 +1845,18 @@ int32 objh_246(Logic &g, uint16 arg0) {
 		do {
 			if (di > 0x3DEC) {
 				si = 0x391A;
+				v2 = W(seg_A5FFA);
 				if ((M8(W(seg_A5FFA), si)) != 0) {
 					p13_bx = si;
 					do {
 						p14_bx = p13_bx;
 						p15_bx = p13_bx;
-						if ((M8(DS, p13_bx)) == 9) {
-							M8(DS, p14_bx) = 0x14;
+						if ((M8(v2, p13_bx)) == 9) {
+							M8(v2, p14_bx) = 0x14;
 							p15_bx = p14_bx;
 						}
 						p13_bx = p15_bx + 1;
-					} while ((M8(DS, p15_bx + 1)) != 0);
+					} while ((M8(v2, p15_bx + 1)) != 0);
 				}
 				g.msg_show_buffer(0);
 				M8(W(seg_A5FFA), o_byte_4864A) = 0;

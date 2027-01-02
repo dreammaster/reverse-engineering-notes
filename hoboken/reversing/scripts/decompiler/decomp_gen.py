@@ -128,6 +128,14 @@ def join_state(f, b, exit_state):
     return st
 
 
+def loop_ds(f, b, exit_state):
+    """a routine that points ds elsewhere keeps it there round its loops: what the predecessors already seen agree on"""
+    vals = [exit_state[p].regs.get("ds") for p in b.pred if p in exit_state]
+    if vals and vals[0] is not None and all(v == vals[0] for v in vals):
+        return vals[0]
+    return None
+
+
 def eval_function(ctx, name, entry=None):
     entry = ctx.procs[name] if entry is None else entry
     f = build_cfg(ctx.insns, ctx.labels, ctx.tables, ctx.procs, name, entry)
@@ -149,6 +157,10 @@ def eval_function(ctx, name, entry=None):
             st = join_state(f, b, exit_state)
         else:
             st = State()
+        ds = loop_ds(f, b, exit_state)
+        if ds is not None and ds[0] != "dseg" and "ds" not in st.regs:
+            st = st.copy()
+            st.regs["ds"] = ds
         exit_state[bid] = ev.run(b, st)
         b.exit = exit_state[bid]
     f.exit_state = exit_state

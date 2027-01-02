@@ -108,8 +108,19 @@ panels below as the text needs), the compass with a part for each way out, and t
 shows: outside the animated picture and the mouse pointer no pixel or colour differs. The command list, text and compass mask are handed to it
 by the test; the engine does not yet gather them itself, and the panels' contents (the party and its equipment) are not drawn.
 
+### Playing
+
+`hoboken <game folder>` opens the game in a window (Windows). The mouse works the command list, the compass, the four
+buttons, what is carried and the hotspots of the room picture (regions from `HOBO_nn.RGN`, whose ids are object ids);
+Escape drops a half-given command, and R brings back the saved game (`HOBOKEN.SAV`). `interface.cpp` is platform
+independent (`platform.h`: show the screen, wait for a click or key). `hoboken_play <game folder> <output folder>` runs it
+from a script of clicks and writes screenshots, for trying it without a window.
+
+The front end is not compared with the original. Known to be simpler than it: the command list is fixed to Take, Put on,
+Look at, Rest, Wait and Look; what is carried is only listed by name; popup messages use the text window.
+
 ## Not done
 
-The screen's other states, the role-playing layer (combat, equipment), the
-input, and sound. One of the run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is
-missing.
+The screens the game switches to by request (`word_A0620`: choosing the party is the first, and without it the game cannot
+leave headquarters), the role-playing layer (combat, equipment), the screen's other states, and sound. One of the
+run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is missing.

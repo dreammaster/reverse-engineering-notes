@@ -35,4 +35,18 @@ std::vector<uint16> roomPictures(Logic &logic, uint16 offset, uint16 segment, in
 	return pictures;
 }
 
+void hiddenRegions(Logic &logic, uint16 offset, uint16 segment, int count, std::set<int> &objects, std::set<int> &numbers) {
+	for (int i = 0; i < count; i++) {
+		uint32 layer = Logic::linear(segment, (uint16)(offset + i * kLayerSize));
+		if (visible(logic, layer))
+			continue;
+		// the third word is a region's number here; without one it is the object's
+		int number = (uint16)logic.w(layer + 4);
+		if (number)
+			numbers.insert(number);
+		else
+			objects.insert((uint16)logic.w(layer));
+	}
+}
+
 } // namespace Hoboken

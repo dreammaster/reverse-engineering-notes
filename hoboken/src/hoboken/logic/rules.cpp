@@ -2120,6 +2120,83 @@ int32 sub_83380(Logic &g) {
 	return 0;
 }
 
+// sub_50B06
+int32 sub_50B06(Logic &g, uint16 arg0) {
+	uint16 di = 0, p20_bx = 0, p20_cx = 0, p21_bx = 0, p21_cx = 0;
+	if (arg0 == 0x71) {
+		return (g.object_parent_is(0x19B, 0x71) ? 0 : 0xFFFD) + 0x342;
+	}
+	if (arg0 > 0x71) {
+		goto L19;
+	}
+	if ((arg0 & 0xFF) == 0x4C) {
+		return (g.object_parent_is(0x1AD, 0x4C) ? 0x50C : 0x50B);
+	}
+	if ((arg0 & 0xFF) <= 0x4C) {
+		if ((arg0 & 0xFF) == 0x40) {
+			return (g.object_parent_is(0x19B, 0x40) ? 0 : 0xFFFE) + 0x274;
+		}
+		if ((arg0 & 0xFF) != 0x49) {
+			if ((arg0 & 0xFF) == 0x4B) {
+				return (g.object_parent_is(0x1AF, 0x4B) ? 0x50A : 0x509);
+			} else {
+	L19:;
+				di = 0;
+				p20_bx = 0x61E;
+				p20_cx = arg0;
+				do {
+					p21_bx = p20_bx;
+					p21_cx = p20_cx;
+					if ((M16(p_seg077, p20_bx)) != p20_cx) {
+						di++;
+						p20_bx = p21_bx + 4;
+						p20_cx = p21_cx;
+						continue;
+					} else {
+						di = di * 2;
+						di = di * 2;
+						return M16(p_seg077, di + 0x620);
+					}
+				} while ((uint16)(p21_bx + 4) < 0x82A);
+				return 0x200;
+			}
+		} else {
+			if (!(g.object_parent_is(0x1A7, 0x49))) {
+				return (g.object_parent_is(0x100, 0x1A7) ? 0 : 2) + 0x502;
+			}
+			if (!(g.object_has_attr(0x1A7, 7))) {
+				return 0x505;
+			} else {
+				return (g.object_parent_is(0x100, 0x1A7) ? 0 : 2) + 0x502;
+			}
+		}
+	} else {
+		if ((arg0 & 0xFF) == 0x4D) {
+			return (g.object_parent_is(0x164, 0x10D) ? 0 : 0xFFFB) + 0x512;
+		}
+		if ((arg0 & 0xFF) == 0x58) {
+			if ((M8(W(seg_A5D7A), o_byte_9E5B1)) != 6) {
+				return 0x400;
+			}
+			if ((M8(W(seg_A5D7C), o_byte_A1E33)) == 0) {
+				return 0x406;
+			} else {
+				return 0x400;
+			}
+		} else {
+			if ((arg0 & 0xFF) == 0x6E) {
+				return (g.object_parent_is(0x2AD, 0x6E) ? 0 : 1) + 0x374;
+			}
+			if ((arg0 & 0xFF) == 0x6F) {
+				return (g.object_parent_is(0x2AC, 0x6F) ? 0x386 : 0x385);
+			} else {
+				goto L19;
+			}
+		}
+	}
+	return 0;
+}
+
 // advance_time?
 int32 advance_time(Logic &g, uint16 arg0, uint16 arg1) {
 	Frame fr(g, 0x12);
@@ -3313,7 +3390,7 @@ int32 sub_14E46(Logic &g, uint16 arg0) {
 	do {
 		p2_bx = p1_bx;
 		p2_cx = p1_cx;
-		if ((M16(DS, p1_bx)) != p1_cx) {
+		if ((M16(p_seg067, p1_bx)) != p1_cx) {
 			di++;
 			p1_bx = p2_bx + 4;
 			p1_cx = p2_cx;
@@ -3321,7 +3398,7 @@ int32 sub_14E46(Logic &g, uint16 arg0) {
 		} else {
 			di = di * 2;
 			di = di * 2;
-			v4 = M16(DS, di);
+			v4 = M16(p_seg067, di);
 			return MKL(v4, v2);
 		}
 	} while ((uint16)(p2_bx + 4) < 0x78);

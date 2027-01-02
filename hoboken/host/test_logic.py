@@ -34,7 +34,8 @@ PHASES = (1, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 13, 14, 15)
 PLAYER = 356
 # routines no handler or exit function run is sure to reach, called directly: how often, and their arguments
 ROUTINES = {'verb_buy': 600, 'verb_sell': 600, 'sub_5283E': 200, 'sub_5C3A2': 200, 'sub_6E09E': 200, 'cmdAttach': 200,
-            'sub_537EC': 300, 'advance_time': 600}
+            'sub_537EC': 300, 'advance_time': 600,
+            'sub_50B06': 300, 'sub_14E46': 200}
 # the queue of timed events: how many, where the walk through it is, and the (event, turns to go) pairs
 EVENTS, EVENT_AT, QUEUE, SKIP_TIME, ASK, STEP = 0xA0602, 0xA0604, 0x44D30 + 0x3C44, 0xA0600, 0xA05FE, 0xA0616
 # what these leave in AX means nothing: their callers drop it
@@ -214,6 +215,8 @@ def main():
             args = (0, 0, 0)
             if name in ('sub_5283E', 'cmdAttach'):
                 args = (rng.choice(things), 0, 0)
+            elif name == 'sub_50B06':
+                args = (room if n % 2 else rng.choice([0x40, 0x49, 0x4B, 0x4C, 0x4D, 0x58, 0x6E, 0x6F, 0x71]), 0, 0)
             elif name == 'sub_537EC':
                 args = (rng.choice(rooms), rng.randrange(1, 55), rng.choice([0, 0, 2, 3]))
             elif name == 'advance_time':
@@ -254,7 +257,7 @@ def main():
         del original.printed[:]
         try:
             if kind == 'call':
-                args = phase[:{'sub_537EC': 3, 'advance_time': 2, 'sub_5283E': 1, 'cmdAttach': 1}.get(number, 0)]
+                args = phase[:{'sub_537EC': 3, 'advance_time': 2, 'sub_5283E': 1, 'cmdAttach': 1, 'sub_50B06': 1, 'sub_14E46': 1}.get(number, 0)]
                 result = game.call(hex(original.entry(number)), *args, limit=300)[0]
             else:
                 result = game.call('call_%s' % ('object_handler' if kind == 'handler' else 'exit_function'), number, phase,

@@ -18,7 +18,9 @@ const int kDirections = 10;
 const int kRoomX = 51, kRoomY = 4, kCompassX = 4, kCompassY = 129;
 const int kTextX1 = 51, kTextY1 = 128, kTextX2 = 314, kTextShort = 149, kTextTall = 196, kPanelTop = 151;
 const int kListX = 1, kListY = 4, kListWidth = 49;
-const byte kInk = 15, kShadow = 0, kTextFill = 23;
+const byte kInk = 15, kShadow = 0, kTextFill = 23, kChosen = 16;
+const int kItemsX = 91, kItemsY = 155, kItemWidth = 66, kItemColumns = 3, kItemRows = 5;
+const int kButtons[4][4] = {{4, 168, 24, 181}, {25, 168, 45, 181}, {4, 182, 24, 195}, {25, 182, 45, 195}};
 
 // the parts of the palette: greys for the interface, the background's, and the room picture's
 void setColours(Legend::Surface &screen, const Legend::PicImage &image, int first, int last) {
@@ -83,15 +85,19 @@ int Screen::textBottom(const std::string &text) {
 	return measure.scrolled() || bottom > kTextTall ? kTextTall : std::max(bottom, kTextShort);
 }
 
-void Screen::drawText(Legend::Surface &screen, const std::string &text, int bottom) {
+void Screen::drawText(Legend::Surface &screen, const std::string &text, int bottom, const std::function<bool()> &more) {
 	Legend::bevelFrame(screen, kTextX1 - 1, kTextY1, kTextX2 + 1, bottom);
 	Legend::fillArea(screen, kTextX1, kTextY1 + 1, kTextX2, bottom - 1, kTextFill);
 	Legend::TextWindow window;
 	window.setup(kTextX1, kTextY1, kTextX2, bottom - 1, &_textFont, kInk, -1);
+	if (more && bottom == kTextTall) {
+		window.setPause();
+		window.setMoreHandler(more);
+	}
 	window.print(screen, text);
 }
 
-void Screen::draw(Legend::Surface &screen, const ScreenState &state) {
+void Screen::draw(Legend::Surface &screen, const ScreenState &state, const std::function<bool()> &more) {
 	Legend::PicImage background;
 	if (picture(kBackground, background) && !background.pixels.empty()) {
 		setColours(screen, background, 16, 31);
@@ -117,7 +123,6 @@ void Screen::draw(Legend::Surface &screen, const ScreenState &state) {
 	for (int i = 0; i < kDirections; i++)
 		if (state.exits & (1 << i))
 			place(screen, (uint16)(kCompassParts + i), kCompassX, kCompassY);
-	static const int kButtons[4][4] = {{4, 168, 24, 181}, {25, 168, 45, 181}, {4, 182, 24, 195}, {25, 182, 45, 195}};
 	for (int i = 0; i < 4; i++) {
 		const int *b = kButtons[i];
 		Legend::buttonFrame(screen, b[0], b[1], b[2], b[3], true);
@@ -125,7 +130,14 @@ void Screen::draw(Legend::Surface &screen, const ScreenState &state) {
 	}
 
 	if (bottom)
-		drawText(screen, state.text, bottom);
+		drawText(screen, state.text, bottom, more);
+	if (bottom < kPanelTop)
+		for (size_t i = 0; i < state.items.size() && i < (size_t)(kItemColumns * kItemRows); i++) {
+			std::string name = state.items[i];
+			while (!name.empty() && _listFont.textWidth(name) > kItemWidth - 3)
+				name.erase(name.size() - 1);
+			_listFont.drawText(screen, kItemsX + (int)(i / kItemRows) * kItemWidth, kItemsY + (int)(i % kItemRows) * _listFont.lineHeight(), name, kInk);
+		}
 
 	int y = kListY;
 	for (size_t i = 0; i < state.commands.size(); i++) {
@@ -136,6 +148,59 @@ void Screen::draw(Legend::Surface &screen, const ScreenState &state) {
 		_listFont.drawText(screen, kListX, y, name, kInk);
 		y += _listFont.lineHeight();
 	}
+}
+
+void Screen::drawChoices(Legend::Surface &screen, const std::vector<std::string> &options, int highlighted, std::vector<int> &bottoms) {
+	Legend::bevelFrame(screen, kTextX1 - 1, kTextY1, kTextX2 + 1, kTextTall);
+	Legend::fillArea(screen, kTextX1, kTextY1 + 1, kTextX2, kTextTall - 1, kTextFill);
+	Legend::TextWindow window;
+	window.setup(kTextX1, kTextY1, kTextX2, kTextTall - 1, &_textFont, kInk, -1);
+	bottoms.clear();
+	for (size_t i = 0; i < options.size(); i++) {
+		window.setColors(kInk, (int)i == highlighted ? kChosen : -1);
+		window.print(screen, options[i]);
+		bottoms.push_back(window.penY() - _textFont.yCenter() + _textFont.lineHeight());
+		window.setColors(kInk, -1);
+		window.newLine(screen);
+	}
+}
+
+int Screen::commandAt(const ScreenState &state, int x, int y) const {
+	if (x > kListX + kListWidth || y < kListY)
+		return -1;
+	int line = (y - kListY) / _listFont.lineHeight();
+	return line < (int)state.commands.size() ? line : -1;
+}
+
+int Screen::directionAt(int x, int y) {
+	for (int i = 0; i < kDirections; i++) {
+		Legend::PicImage part;
+		if (picture((uint16)(kCompassParts + i), part) && x >= kCompassX + part.x && x < kCompassX + part.x + part.width &&
+		    y >= kCompassY + part.y && y < kCompassY + part.y + part.height)
+			return i + 1;
+	}
+	return 0;
+}
+
+int Screen::buttonAt(int x, int y) {
+	for (int i = 0; i < 4; i++)
+		if (x >= kButtons[i][0] && y >= kButtons[i][1] && x <= kButtons[i][2] && y <= kButtons[i][3])
+			return i;
+	return -1;
+}
+
+int Screen::itemAt(const ScreenState &state, int x, int y) {
+	if (x < kItemsX || y < kItemsY || x >= kItemsX + kItemColumns * kItemWidth || textCoversPanels(state.text))
+		return -1;
+	int row = (y - kItemsY) / _listFont.lineHeight();
+	int index = (x - kItemsX) / kItemWidth * kItemRows + row;
+	return row < kItemRows && index < (int)state.items.size() ? index : -1;
+}
+
+bool Screen::inPicture(int x, int y, int &pictureX, int &pictureY) {
+	pictureX = x - kRoomX;
+	pictureY = y - kRoomY;
+	return x >= kRoomX && y >= kRoomY && x <= kTextX2 && y <= 125;
 }
 
 } // namespace Hoboken

@@ -59,6 +59,8 @@ WRITTEN = {
 CALLBACKS = ('update_room_light?',)
 # what a timed event runs, by event number from 1: the table sub_29432 goes through
 EVENTS = ('sub_791D6', 'sub_6ED88', 'sub_829B8', 'sub_6E09E', 'sub_686C8', 'sub_6FAB0', 'sub_68E0C', 'sub_83380')
+# which picture a room has under its layers
+PICTURES = ('sub_50B06',)
 # the segments that hold the layer tables of room pictures; some layers name a routine that decides whether to show them
 LAYER_SEGMENTS = ('dseg',) + tuple('seg%03d' % n for n in range(93, 101))
 
@@ -310,7 +312,7 @@ def main():
     conditions = [n for n in layer_conditions() if n in ctx.procs]
     todo += [n for n in conditions if n not in todo]
     # routines that are only ever passed by address
-    todo += [n for n in CALLBACKS + EVENTS + ('advance_time?',) if n in ctx.procs and n not in todo]
+    todo += [n for n in CALLBACKS + EVENTS + PICTURES + ('advance_time?',) if n in ctx.procs and n not in todo]
     seen = {cpp(n) for n in todo}
     queue = list(todo)
     while queue:
