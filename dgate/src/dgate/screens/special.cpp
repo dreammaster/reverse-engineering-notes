@@ -7,7 +7,7 @@
 
 namespace DGate {
 
-SpecialScreen::SpecialScreen(MainScreen &main, bool large) : _main(main), _large(large), _small(kWidth, kHeight), _screen(large ? main._screen : _small), _open(false) {
+SpecialScreen::SpecialScreen(MainScreen &main, bool large) : _main(main), _large(large), _vga(main._layout.width == kWidth), _small(kWidth, kHeight), _screen(large ? main._screen : _small), _open(false) {
 }
 
 SpecialScreen::~SpecialScreen() {
@@ -37,7 +37,7 @@ void SpecialScreen::close(bool redraw) {
 	fadeOut();
 	_main._screen.showFade(0);
 	_main._front = &_main._screen;
-	if (!_large)
+	if (!_large && !_vga)
 		_main._host.movePointer(_main._mouseX = mouseX() * 2, _main._mouseY = mouseY() * 12 / 5);
 	_main._unseenMove = true;
 	if (leaving() || !redraw)
@@ -69,8 +69,8 @@ void SpecialScreen::waitForInput() {
 }
 
 void SpecialScreen::moveMouse(int x, int y) {
-	_main._mouseX = std::min(_large ? x : x * 2, Screen::kWidth - 1);
-	_main._mouseY = std::min(_large ? y : (y * 12 + 4) / 5, Screen::kHeight - 1);
+	_main._mouseX = std::min(_large || _vga ? x : x * 2, _main._layout.width - 1);
+	_main._mouseY = std::min(_large || _vga ? y : (y * 12 + 4) / 5, _main._layout.height - 1);
 	_main._host.movePointer(_main._mouseX, _main._mouseY);
 	_main._unseenMove = false;
 }
@@ -146,7 +146,7 @@ Legend::TextWindow &SpecialScreen::textWindow(const Box &box, int fontNumber, in
 enum { kButtonFont = 1, kPaper = 13, kDown = 4 };
 
 void SpecialScreen::addButton(int x, int y, int width, const std::string &label) {
-	const Button b = {{x, y, x + width - 1, y + (_large ? 26 : 11)}, label, true};
+	const Button b = {{x, y, x + width - 1, y + (doubled() ? 26 : 11)}, label, true};
 	_buttons.push_back(b);
 	_screen.bevel(b.box, Screen::kButton);
 	enableButton((int)_buttons.size(), true);
@@ -184,7 +184,7 @@ void SpecialScreen::pressButton(int number) {
 	// The original doesn't draw the edge anew completely
 	const Box corner = {box.x1, box.y2, box.x1, box.y2}, next = {box.x1 + 1, box.y2 - 1, box.x1 + 1, box.y2 - 1};
 	_screen.fill(corner, kDown);
-	if (_large)
+	if (doubled())
 		_screen.fill(next, Screen::kPlain);
 }
 

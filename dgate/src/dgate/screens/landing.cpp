@@ -8,13 +8,13 @@ enum { kMapPictures = 0x4B00 };
 enum : uint32 { kCastleName = 0xF02F0006, kSmugglersText = 0xF02F0007, kEmpty = 0x87128, kArrivalTexts = 0x99154 };
 
 const LandingScreen::Landing LandingScreen::kLandings[] = {
-	{kArianus, 1, 0, Obj::DrevlinLanding, 0x81BD9, 0, 404, 324},
-	{kArianus, 2, 1, Obj::CastleLanding, kCastleName, 0, 122, 117},
-	{kPryan, 1, 3, Obj::ElfLanding, 0x81BE1, 0, 370, 12},
-	{kPryan, 2, 4, Obj::CitadelLanding, 0x81BEB, 0, 132, 244},
-	{kAbarrach, 1, 5, Obj::CityLanding, 0x81BF3, 0, 46, 187},
-	{kAbarrach, 2, 6, Obj::PalaceLanding, 0x81C03, 0x81BFC, 544, 182},
-	{kAbarrach, 3, 7, Obj::CaveLanding, 0x81C0C, 0, 330, 213}
+	{kArianus, 1, 0, Obj::DrevlinLanding, 0x81BD9, 0, 404, 324, 202, 135},
+	{kArianus, 2, 1, Obj::CastleLanding, kCastleName, 0, 122, 117, 61, 49},
+	{kPryan, 1, 3, Obj::ElfLanding, 0x81BE1, 0, 370, 12, 185, 5},
+	{kPryan, 2, 4, Obj::CitadelLanding, 0x81BEB, 0, 132, 244, 66, 102},
+	{kAbarrach, 1, 5, Obj::CityLanding, 0x81BF3, 0, 46, 187, 23, 78},
+	{kAbarrach, 2, 6, Obj::PalaceLanding, 0x81C03, 0x81BFC, 544, 182, 268, 76},
+	{kAbarrach, 3, 7, Obj::CaveLanding, 0x81C0C, 0, 330, 213, 165, 89}
 };
 
 const LandingScreen::Flight LandingScreen::kFlights[] = {
@@ -83,6 +83,7 @@ void LandingScreen::drawMap(int how, int place) {
 	if (how == kChoose) {
 		const Box whole = {0, 0, _screen.width() - 1, _screen.height() - 1};
 		_regions.addWindow(0, whole);
+		_regions.setSmall(_main._layout.width == kWidth);
 		_main.loadRegions(kMapPictures + _realm - 1, 0, _regions);
 		for (const Landing &l : kLandings) {
 			if (l.realm == _realm && !known[l.known])
@@ -177,14 +178,16 @@ void LandingScreen::showName(const Landing *landing) {
 	_underName.clear();
 	if (!landing)
 		return;
+	const bool small = _main._layout.width == kWidth;
+	const int x = small ? landing->smallX : landing->x, y = small ? landing->smallY : landing->y;
 	const Legend::Font &f = font(1);
 	const std::string first = landing->name >= 0xF0000000 ? texts().message(landing->name) : programText(landing->name);
 	const std::string second = landing->secondName ? programText(landing->secondName) : "";
 	const int width = std::max(Screen::textWidth(f, first, true), Screen::textWidth(f, second, true)) + 2, height = f.lineHeight();
-	_underName = _screen.grab({landing->x, landing->y, landing->x + width, landing->y + height * (landing->secondName ? 3 : 2)});
-	_screen.drawText(f, landing->x, landing->y, first, Screen::kLight, 0);
+	_underName = _screen.grab({x, y, x + width, y + height * (landing->secondName ? 3 : 2)});
+	_screen.drawText(f, x, y, first, Screen::kLight, 0);
 	if (!second.empty())
-		_screen.drawText(f, landing->x, landing->y + height, second, Screen::kLight, 0);
+		_screen.drawText(f, x, y + height, second, Screen::kLight, 0);
 }
 
 void LandingScreen::fly() {

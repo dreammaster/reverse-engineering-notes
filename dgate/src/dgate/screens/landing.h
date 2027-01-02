@@ -23,7 +23,7 @@ private:
 		int realm, region, known;    // known: which of mapPlacesShown
 		int room;
 		uint32 name, secondName;
-		int x, y;
+		int x, y, smallX, smallY;     // of the name; small: in the VGA version
 	};
 	struct Flight {
 		int from, to, picture, count;

@@ -17,7 +17,7 @@ public:
 protected:
 	enum { kWidth = 320, kHeight = 200, kMaxX = kWidth - 1, kMaxY = kHeight - 1 };
 
-	/** large: 640 x 480, drawn on the main screen itself. */
+	/** large: 640 x 480, drawn on the main screen itself (in the VGA version 320 x 200 as all others). */
 	explicit SpecialScreen(MainScreen &main, bool large = false);
 	/** The main screen fades out, and what is drawn from now on on _screen is seen, black at first. */
 	void open(bool leaveRoom = true);
@@ -88,10 +88,13 @@ private:
 		std::string label;
 		bool enabled;
 	};
-	int placeX(int x) const { return _large ? x : x / 2; }
-	int placeY(int y) const { return _large ? y : y * 5 / 12; }
+	int placeX(int x) const { return _large || _vga ? x : x / 2; }
+	int placeY(int y) const { return _large || _vga ? y : y * 5 / 12; }
+	/** Drawn with the larger sizes of the 640 x 480 screen. */
+	bool doubled() const { return _large && !_vga; }
 
 	const bool _large;
+	const bool _vga;                     // all screens are 320 x 200
 	Screen _small;
 
 protected:

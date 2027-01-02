@@ -6,7 +6,7 @@
 
 namespace DGate {
 
-enum { kCell = 60, kHalf = 24, kMazeSize = 10 };
+enum { kMazeSize = 10 };
 
 /** By direction, from 1. */
 static const int8 kSteps[11][2] = {{0, 0}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, 0}, {0, 0}};
@@ -114,6 +114,7 @@ static bool roomDistance(int room, int other, int &x, int &y) {
 
 /** Follows each exit to rooms where the player has been, and back again. */
 void MainScreen::drawMapRooms() {
+	const Layout::MapSizes &m = _layout.map;
 	struct Step {
 		MapPlace place;
 		int x, y;
@@ -130,17 +131,18 @@ void MainScreen::drawMapRooms() {
 	while (!way.empty()) {
 		const MapPlace place = way.back().place;
 		const int x = way.back().x, y = way.back().y;
-		const bool fits = x - kHalf >= w.x1 && y - kHalf >= w.y1 && x + kHalf <= w.x2 && y + kHalf <= w.y2;
+		const int hx = m.halfX, hy = m.halfY;
+		const bool fits = x - hx >= w.x1 && y - hy >= w.y1 && x + hx <= w.x2 && y + hy <= w.y2;
 		if (arrived) {
 			arrived = false;
 			inMaze = place.room == Obj::Catacombs;
 			if (way.size() == 1) {
-				const Box around = {x - kHalf - 1, y - kHalf - 1, x + kHalf, y + kHalf};
+				const Box around = {x - hx - 1, y - hy - 1, x + hx, y + hy};
 				_screen.frame(around, Screen::kHighlight);
 			}
 			if (fits) {
 				const int icon = mapIcon(place);
-				const Box box = {x - kHalf, y - kHalf, x + kHalf - 1, y + kHalf - 1};
+				const Box box = {x - hx, y - hy, x + hx - 1, y + hy - 1};
 				if (icon > 0)
 					drawPart(icon, box.x1, box.y1);
 				else
@@ -167,10 +169,11 @@ void MainScreen::drawMapRooms() {
 			continue;
 		if (exit.direction == Logic::kUp || exit.direction == Logic::kDown) {
 			const bool up = exit.direction == Logic::kUp;
-			const int px = up ? x + 28 : x - 30, py = up ? y - 19 : y + 16, side = up ? 3 : -2;
-			mapLine(px, py, px + (up ? 2 : -2), py + side, Screen::kLight);
-			mapLine(px + (up ? 2 : -2), py + side, px + (up ? -2 : 2), py + side, Screen::kLight);
-			mapLine(px + (up ? -2 : 2), py + side, px, py, Screen::kLight);
+			const int px = up ? x + m.upX : x - m.downX, py = up ? y - m.upY : y + m.downY, side = up ? m.tipY : -m.tipX;
+			const int half = up ? m.tipX : -m.tipX;
+			mapLine(px, py, px + half, py + side, Screen::kLight);
+			mapLine(px + half, py + side, px - half, py + side, Screen::kLight);
+			mapLine(px - half, py + side, px, py, Screen::kLight);
 			continue;
 		}
 		const int dx = kSteps[exit.direction][0], dy = kSteps[exit.direction][1];
@@ -185,8 +188,8 @@ void MainScreen::drawMapRooms() {
 			mazeStart(vars(), place.room, to.row, to.column);
 		Step step;
 		step.place = to;
-		step.x = x + kCell * dx * lengthX;
-		step.y = y + kCell * dy * lengthY;
+		step.x = x + m.cellX * dx * lengthX;
+		step.y = y + m.cellY * dy * lengthY;
 		step.next = 0;
 		way.push_back(step);
 		arrived = true;
@@ -199,12 +202,14 @@ void MainScreen::mapLine(int x1, int y1, int x2, int y2, int color) {
 
 /** Six or seven lines next to each other from the edge of one room to the next. */
 void MainScreen::drawConnection(int x, int y, int dx, int dy, int lengthX, int lengthY) {
+	const Layout::MapSizes &m = _layout.map;
 	x -= dx < 0 ? 1 : 0;
 	y -= dy < 0 ? 1 : 0;
 	lengthX -= lengthX > 0 ? 1 : 0;
 	lengthY -= lengthY > 0 ? 1 : 0;
 	if (dx && dy) {
-		int x1 = x + 21 * dx, y1 = y + 24 * dy, x2 = x1 + 14 * dx + kCell * lengthX * dx, y2 = y1 + 14 * dy + kCell * lengthY * dy;
+		int x1 = x + m.diagonalX * dx, y1 = y + m.diagonalY * dy;
+		int x2 = x1 + m.diagonalLength * dx + m.cellX * lengthX * dx, y2 = y1 + m.diagonalLength * dy + m.cellY * lengthY * dy;
 		mapLine(x1, y1, x2, y2, dy < 0 ? Screen::kLight : Screen::kDark);
 		x1 += dx;
 		y2 -= dy;
@@ -222,21 +227,22 @@ void MainScreen::drawConnection(int x, int y, int dx, int dy, int lengthX, int l
 		x2 += dx;
 		mapLine(x1, y1, x2, y2, dy < 0 ? Screen::kDark : Screen::kLight);
 	} else {
-		const int last = dx ? 2 : 3;
+		const int last = dx ? m.lastX : m.lastY;
 		for (int i = -3; i <= last; i++) {
 			const int color = i == -3 ? Screen::kLight : i == last ? Screen::kDark : Screen::kPlain;
 			if (dx)
-				mapLine(x + 25 * dx, y + i, x + 35 * dx + kCell * lengthX * dx, y + i, color);
+				mapLine(x + m.startX * dx, y + i, x + m.endX * dx + m.cellX * lengthX * dx, y + i, color);
 			else
-				mapLine(x + i, y + 25 * dy, x + i, y + 34 * dy + kCell * lengthY * dy, color);
+				mapLine(x + i, y + m.startY * dy, x + i, y + m.endY * dy + m.cellY * lengthY * dy, color);
 		}
 	}
 }
 
 /** The direction from the middle of the map; near it up and down. */
 int MainScreen::clickMap(int px, int py) {
-	const int x = px - _layout.mapX, y = _layout.mapY - py;
-	if (std::abs(x) <= 32 && std::abs(y) <= kHalf) {
+	const Layout::MapSizes &m = _layout.map;
+	const int x = px - _layout.mapX, y = (_layout.mapY - py) * m.clickScale / 10;
+	if (std::abs(x) <= m.middleX && std::abs(y) <= m.middleY) {
 		if (x >= y)
 			return _exitUp ? Logic::kUp : 0;
 		return _exitDown ? Logic::kDown : 0;

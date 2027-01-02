@@ -177,12 +177,12 @@ void MainScreen::drawSpeech(const Box &box, const std::string &text) {
 void MainScreen::conversationText(int number, const std::string &text, int voice, Following following) {
 	if (leaving())
 		return;
-	const Box below = {0, _talk.listTop - 1, Screen::kWidth - 1, Screen::kHeight - 1};
-	const Box beside = {_talk.portrait.width + 10, _layout.portraitY, Screen::kWidth - 1, _talk.listTop};
+	const Box below = {0, _talk.listTop - 1, _layout.width - 1, _layout.height - 1};
+	const Box beside = {_talk.portrait.width + _layout.portraitX + 2, _layout.portraitY, _layout.width - 1, _talk.listTop};
 	_screen.clear(below);
 	_screen.clear(beside);
 
-	const int left = _talk.portrait.width + _layout.portraitGapX, right = Screen::kWidth - 1 - _layout.portraitX;
+	const int left = _talk.portrait.width + _layout.portraitGapX, right = _layout.width - 1 - _layout.portraitX;
 	const int height = textHeight(_textFont, text, right - left);
 	const int width = std::min(Screen::textWidth(_textFont, text, false) + _textFont.advance('M'), right - left);
 	const int top = _layout.portraitY + std::max(0, (_talk.portrait.height - height) / 2);
@@ -266,14 +266,14 @@ void MainScreen::drawLine(const std::string &line, const Box &box, int y, bool s
 int MainScreen::chooseLine(const std::vector<std::string> &lines, int selected) {
 	if (leaving())
 		return -1;
-	const int count = (int)lines.size(), left = _layout.portraitX, most = Screen::kWidth - 1 - 2 * _layout.portraitX, margin = _textFont.yCenter();
+	const int count = (int)lines.size(), left = _layout.portraitX, most = _layout.width - 1 - 2 * _layout.portraitX, margin = _textFont.yCenter();
 	std::vector<int> tops(1, _talk.listTop + margin);        // of each line, and the end of the last one
 	int width = 0;
 	for (int i = 0; i < count; i++) {
 		width = std::max(width, std::min(Screen::textWidth(_textFont, lines[(size_t)i], false) + _textFont.advance('M'), most));
 		tops.push_back(tops.back() + textHeight(_textFont, lines[(size_t)i], most) - margin);
 	}
-	const Box below = {0, _talk.listTop - 1, Screen::kWidth - 1, Screen::kHeight - 1};
+	const Box below = {0, _talk.listTop - 1, _layout.width - 1, _layout.height - 1};
 	const Box box = {left, _talk.listTop, left + width, tops.back()};
 	_screen.clear(below);
 	drawTalkBox(box);

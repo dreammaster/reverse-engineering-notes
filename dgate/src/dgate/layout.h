@@ -72,6 +72,15 @@ struct Layout {
 	Box scoreWindow;
 	int mapX, mapY;                      // middle of the room where the player is
 	int mapPalettePicture;
+	struct MapSizes {
+		int cellX, cellY;                // from the middle of a room to the next
+		int halfX, halfY;                // of a room
+		int upX, upY, downX, downY, tipX, tipY;      // the triangles for ways up and down: where they are, and their size
+		int diagonalX, diagonalY, diagonalLength;    // a connection: where it starts, and how long it is between rooms next to each other
+		int startX, endX, startY, endY, lastX, lastY;        // straight ones; last: of the lines next to each other, from -3
+		int middleX, middleY;            // a click this near the middle is up or down
+		int clickScale;                  // heights of clicks, in tenths: 320 x 200 has pixels that aren't square
+	} map;
 
 	static const Layout &svga();
 	static const Layout &vga();
