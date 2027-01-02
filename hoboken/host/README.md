@@ -54,7 +54,10 @@ shot screen.png
 - The program is loaded at segment `0x800`, not `0x1000` as in `slh.idb`, because it needs the memory. `Machine.ea()` and `Game.data()`
   translate addresses.
 - The game looks at the pointer only now and then, so a click takes a while (`Game.click` allows for it).
-- Calls are injected where the main loop polls for input (`0x102C0`), so they work only while the game is waiting there.
-- After a call that makes the overlay manager move code, playing on ends in its "Return address could not be found on the BP chain"
-  error. Take a snapshot before calling and restore it afterwards, as the tests do. The cause has not been tracked down.
+- Calls are injected where the main loop polls for input (`0x102C0`), so they work only while the game is waiting there. The injected
+  call is a real `call far`: the overlay manager reads the instruction before a return address when it moves code.
+- An overlay function with no call stub is reached through a neighbour's (`call(..., near=)`); a function that waits for the player is
+  let through with `clicks=`.
+- `snapshot()` and `restore()` cover memory, the screen, the palette and the emulated DOS files. CPU registers are not part of it: take
+  and restore snapshots between calls.
 - `Game.mute()` makes the text routine return at once. Use it for long runs of calls, so a full text window never waits for a key.

@@ -163,36 +163,64 @@ class Game:
             return self.m.ea(idb_address)                     # far data, loaded with the code
         return (LOAD + DATA_SEGMENT) * 16 + idb_address - FLAT_DATA
 
-    def call(self, name, *args, limit=2000):
+    def call(self, name, *args, limit=2000, near=None, clicks=0):
         """far call a function with word arguments while the game is waiting for
         input; returns (ax, dx). Overlay functions are reached through their call
         stubs, so the game's own overlay manager loads them. Registers are restored.
+        A function without a stub is reached through `near`, a function of the same
+        overlay that has one and has been called since the overlay was last loaded.
+        If the function waits for the player, up to `clicks` clicks let it go on.
 
         Wrap calls in snapshot() / restore() if the game is to go on afterwards:
         after a call that made the overlay manager move code, playing on ends in
         its "Return address could not be found on the BP chain" error."""
         m = self.m
         address = self.names[name] if name in self.names else int(name, 0)
-        if OVERLAYS <= address:
+        loaded = None
+        if OVERLAYS <= address and address in self.stubs:
             address = self.stubs[address]
+        elif OVERLAYS <= address:
+            neighbour = self.names[near]
+            stub = m.ea(self.stubs[neighbour])             # its jmp has the loaded address
+            loaded = m.word(stub + 8), (m.word(stub + 6) + address - neighbour) & 0xFFFF
+            if m.read(loaded[0] * 16 + loaded[1], 8) != bytes(self.image.mem[address:address + 8]):
+                raise RuntimeError('the overlay of %s is not loaded' % name)
         self.waiting_for_rest, self.at_rest = True, False
         if not self._run_until(lambda: self.at_rest, limit):
             raise RuntimeError('the game never waits for input')
         saved = {r: m.get(r) for r in 'ax bx cx dx si di bp sp ip cs ds es eflags'.split()}
         m.set(ds=m.get('ss'))
-        back = 0x600                   # a free spot in low memory: where the call returns
-        m.write(back, b'\xEB\xFE')     # jmp $
+        if loaded:
+            target = loaded
+        else:
+            segment = self.image.segment_of(address)
+            target = segment - (0x1000 - LOAD), address - segment * 16
+        # A real far call, in a free spot of low memory: the overlay manager looks
+        # at the instruction before a return address when it moves code.
+        back = 0x600
+        m.write(back - 5, struct.pack('<BHH', 0x9A, target[1], target[0]) + b'\xEB\xFE')   # call far; jmp $
+        m.uc.ctl_remove_cache(back - 5, back + 2)
         for value in reversed(args):
             m.push(value)
-        m.push(0)
-        m.push(back)
-        segment = self.image.segment_of(address)
-        m.set(cs=segment - (0x1000 - LOAD), ip=address - segment * 16)
+        m.set(cs=0, ip=back - 5)
         result = None
-        if self._run_until(lambda: m.linear() == back, limit):
-            result = m.get('ax'), m.get('dx')
-        for register, value in saved.items():
-            m.set(**{register: value})
+        try:
+            done = lambda: m.linear() == back
+            returned = self._run_until(done, limit)
+            self.waited = False              # did it take clicks to finish?
+            for _ in range(clicks):
+                if returned:
+                    break
+                self.waited = True
+                m.point(160, 60, 1)
+                self._run_until(done, 100)
+                m.point(160, 60)
+                returned = self._run_until(done, 300)
+            if returned:
+                result = m.get('ax'), m.get('dx')
+        finally:
+            for register, value in saved.items():
+                m.set(**{register: value})
         if result is None:
             raise RuntimeError('%s did not return' % name)
         return result
@@ -200,12 +228,14 @@ class Game:
     # testing ---------------------------------------------------------------
 
     def snapshot(self):
-        """the state of the PC: memory with the screen, and the palette"""
-        return self.m.read(0, 0xB0000), bytes(self.m.palette)
+        """the state of the PC: memory with the screen, the palette and DOS files"""
+        return self.m.read(0, 0xB0000), bytes(self.m.palette), self.m.dos_state()
 
     def restore(self, state):
         self.m.write(0, state[0])
+        self.m.uc.ctl_remove_cache(0, len(state[0]))    # or code translated since then still runs
         self.m.palette[:] = state[1]
+        self.m.set_dos_state(state[2])
 
     def mute(self):
         """make the text routine return at once, so a long run of calls never

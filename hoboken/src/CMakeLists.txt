@@ -31,6 +31,7 @@ add_library(legend STATIC
 add_library(hoboken_engine STATIC
 	hoboken/gamestate.cpp
 	hoboken/objects.cpp
+	hoboken/turn.cpp
 )
 target_link_libraries(hoboken_engine legend)
 
@@ -39,3 +40,6 @@ target_link_libraries(hoboken_model hoboken_engine)
 
 add_executable(hoboken_gfx tools/gfx.cpp)
 target_link_libraries(hoboken_gfx legend)
+
+add_executable(hoboken_turn tools/turn.cpp)
+target_link_libraries(hoboken_turn hoboken_engine)

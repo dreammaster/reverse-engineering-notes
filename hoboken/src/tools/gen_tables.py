@@ -6,6 +6,7 @@ itself comes from the user's RESTART.DAT, the names and text from the game files
     python src/tools/gen_tables.py        (from hoboken/)
 """
 import os
+import re
 import struct
 import sys
 
@@ -16,11 +17,46 @@ from image import Image
 
 ATTRIBUTES = 0xA5CC8    # segment variable; {u8 bit, u8, u16 type mask} from +0x14, by id
 TYPE_SIZES = 0xA5CCA    # segment variable; {u8, u8 child lists, u8 record size} by type
+EXITS = 0xA5DC8         # segment variable; {u8 direction, u8 kind, u16 argument} from +0x1744
+EXIT_FUNCTIONS = 0x54
 
 
 def rows(values, per_line=16):
     return ''.join('\t' + ' '.join('%s,' % v for v in values[i:i + per_line]) + '\n'
                    for i in range(0, len(values), per_line))
+
+
+def table_rows(name):
+    with open(os.path.join(ROOT, 'reversing', 'analysis', name), encoding='utf-8') as f:
+        return [line.split('\t') for line in f.read().splitlines()[1:]]
+
+
+def exits(im):
+    """every room's exits; a room record gives the count and the first (1-based)"""
+    last = 0
+    for row in table_rows('objects.tsv'):
+        record = bytes.fromhex(row[12])
+        if row[1] == '1' and record[14] | record[15] << 8:
+            last = max(last, (record[14] | record[15] << 8) + record[12] - 1)
+    at = im.seg(EXITS) + 0x1744
+    return [(im.byte(at + 4 * i), im.byte(at + 4 * i + 1), im.word(at + 4 * i + 2)) for i in range(last)]
+
+
+def plain_verbs():
+    """(verb id, message bank, index) of the default handlers that only print one message"""
+    with open(os.path.join(ROOT, 'reversing', 'analysis', 'handler_digest.txt'), encoding='utf-8') as f:
+        blocks = f.read().split('\n\n')
+    messages = {}
+    for block in blocks:
+        match = re.match(r'(verb_\w+)\n  Font_WriteMessage\(msg\((\d+):(\w+)\)\)\n  -> 1$', block.strip())
+        if match:
+            messages[match.group(1)] = int(match.group(2)), int(match.group(3), 0)
+    found = []
+    for verb, word, _ in table_rows('verb_handlers.tsv'):
+        name = 'verb_' + (re.sub(r'\W+', '_', word.lower()) if word else '%02x' % int(verb))
+        if name in messages and (int(verb),) + messages[name] not in found:
+            found.append((int(verb),) + messages[name])
+    return sorted(found)
 
 
 def main():
@@ -50,6 +86,17 @@ def main():
     out.append('static const unsigned long kSaveRegions[][2] = {\n%s};\n' % rows(['{%s, %s}' % (r[1], r[2]) for r in regions], 8))
     with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'layout.inc'), 'w', newline='\n') as f:
         f.write(''.join(out))
+
+    ways, plain = exits(im), plain_verbs()
+    out = [out[0]]
+    out.append('static const int kExitFunctionCount = %d;\n' % EXIT_FUNCTIONS)
+    out.append('// {direction, kind, argument}; a room record has the number of its exits and the first one, from 1\n')
+    out.append('static const unsigned short kExits[][3] = {\n%s};\n' % rows(['{%d, %d, %d}' % e for e in ways], 8))
+    out.append('// default verb handlers that only print a message: {verb, message block, index}\n')
+    out.append('static const unsigned short kPlainVerbs[][3] = {\n%s};\n' % rows(['{%d, %d, %d}' % v for v in plain], 8))
+    with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'turn.inc'), 'w', newline='\n') as f:
+        f.write(''.join(out))
+    print('%d exits, %d plain verbs' % (len(ways), len(plain)))
     print('%d objects, %d attributes, %d regions' % (im.object_count, len(attributes) - 1, len(regions)))
 
 

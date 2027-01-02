@@ -36,3 +36,6 @@ address	name
 0x108ae	object_set_attr
 0x108e2	object_clear_attr
 0x127bc	object_move
+0x4fd30	run_command
+0x50000	execute_command
+0x51310	special_verb

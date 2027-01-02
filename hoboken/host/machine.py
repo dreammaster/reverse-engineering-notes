@@ -11,6 +11,7 @@ resident code (below the first overlay) to where it is here.
 Files are read from the game folder and never written there: anything the game
 creates or changes lives in Machine.written.
 """
+import copy
 import collections
 import os
 import struct
@@ -77,6 +78,14 @@ class Machine:
         uc.hook_add(unicorn.UC_HOOK_INTR, self._interrupt)
         uc.hook_add(unicorn.UC_HOOK_INSN, self._in, None, 1, 0, x86.UC_X86_INS_IN)
         uc.hook_add(unicorn.UC_HOOK_INSN, self._out, None, 1, 0, x86.UC_X86_INS_OUT)
+
+    def dos_state(self):
+        """what DOS keeps outside the emulated memory: files, open handles, blocks"""
+        return copy.deepcopy((self.written, self.files, self.blocks, self.dta))
+
+    def set_dos_state(self, state):
+        # one deepcopy, so that a handle and its file keep sharing their data
+        self.written, self.files, self.blocks, self.dta = copy.deepcopy(state)
 
     # registers and memory -------------------------------------------------
 
