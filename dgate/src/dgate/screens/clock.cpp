@@ -53,7 +53,8 @@ int ClockScreen::run() {
 			action = keyAction(e.key);
 		else if (e.type == Event::kPress) {
 			action = buttonAt(e.x, e.y);
-			for (size_t i = 0; i < _signs.size() && !action; i++) {
+			// where two touch it is the one that was added last
+			for (size_t i = _signs.size(); i-- > 0 && !action;) {
 				if (_signs[i].contains(e.x, e.y))
 					action = kFirstSign + (int)i;
 			}
