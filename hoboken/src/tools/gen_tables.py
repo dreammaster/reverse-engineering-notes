@@ -13,7 +13,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, 'reversing', 'scripts'))
-from image import Image
+from image import Image, BASE
 
 ATTRIBUTES = 0xA5CC8    # segment variable; {u8 bit, u8, u16 type mask} from +0x14, by id
 TYPE_SIZES = 0xA5CCA    # segment variable; {u8, u8 child lists, u8 record size} by type
@@ -58,6 +58,33 @@ def plain_verbs():
         if name in messages and (int(verb),) + messages[name] not in found:
             found.append((int(verb),) + messages[name])
     return sorted(found)
+
+
+def image_layout(im, header):
+    """where the parts of SLH.EXE go to make the memory image the analysis database has, and the segment words to put into it"""
+    with open(os.path.join(ROOT, 'slh_decoded.exe'), 'rb') as f:
+        decoded = f.read()
+    with open(os.path.join(ROOT, 'game', 'SLH.EXE'), 'rb') as f:
+        original = f.read()
+    count, paragraphs = struct.unpack_from('<2H', decoded, 6)
+    code, original_code = paragraphs * 16, struct.unpack_from('<H', original, 8)[0] * 16
+    parts = [[int(x, 16) for x in row[1:]] for row in table_rows('overlays.tsv')]      # decoded offset, size, original offset
+    ranges = [(BASE, min(p[0] for p in parts) - code, original_code)] + [(BASE + pos - code, size, at) for pos, size, at in parts]
+    table = struct.unpack_from('<H', decoded, 24)[0]
+    fixups = []
+    for i in range(count):
+        offset, segment = struct.unpack_from('<2H', decoded, table + 4 * i)
+        at = BASE + segment * 16 + offset
+        if im.mem[at - 3] not in (0x9A, 0xEA):       # the segments of far calls and jumps are only code
+            fixups.append((at, im.word(at)))
+    out = [header]
+    out.append('// {address in the analysis database, length, offset in SLH.EXE}\n')
+    out.append('static const unsigned long kImageRanges[][3] = {\n%s};\n' % rows(['{0x%x, 0x%x, 0x%x}' % r for r in ranges], 4))
+    out.append('// segment words: {address, value}\n')
+    out.append('static const unsigned long kImageFixups[][2] = {\n%s};\n' % rows(['{0x%x, 0x%x}' % f for f in sorted(fixups)], 8))
+    with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'image.inc'), 'w', newline='\n') as f:
+        f.write(''.join(out))
+    print('%d image ranges, %d segment words' % (len(ranges), len(fixups)))
 
 
 def main():
@@ -111,6 +138,7 @@ def main():
     with open(os.path.join(ROOT, 'src', 'hoboken', 'tables', 'text.inc'), 'w', newline='\n') as f:
         f.write(''.join(out))
     print('%d objects, %d attributes, %d regions' % (im.object_count, len(attributes) - 1, len(regions)))
+    image_layout(im, out[0])
 
 
 if __name__ == '__main__':

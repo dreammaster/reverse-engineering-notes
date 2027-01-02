@@ -5,3 +5,4 @@ game_out*
 /*.exe.*
 reversing/backups/
 __pycache__/
+gen/

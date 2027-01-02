@@ -1,0 +1,253 @@
+"""
+Compares the translated handlers of src/hoboken/logic with the original's:
+
+    python host/test_logic.py <build> [count] [--object N]     # from hoboken/
+
+Every object with a handler is tried in several phases with several commands, the same
+in both. The original's screen and input routines, which the engine passes to its
+host, are replaced by stubs that note the call. The routines reached and their
+arguments, the text printed, the message buffer, the result and the changes to the
+saved state must all be the same.
+
+Needs gen/symbols.tsv (reversing/scripts/refresh_symbols.sh). Exits non-zero on any
+difference.
+"""
+import collections
+import os
+import random
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+from game import ROOT, OVERLAYS
+from test_host import boot, table
+from test_engine import layout, state_of
+
+COMMAND = (0x489BC, 0x489BA, 0x489B8, 0x489B4, 0x489B6)     # the command, as run_command leaves it
+ROOM, SELECTED, ACTING, SEED = 0xA0610, 0xA0618, 0xA0612, 0xA5AA0
+# set by the running game and not saved, so copied from it to the engine
+RUNTIME = (0xA0626,)                                        # sound is on
+PHASES = (1, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 13, 14, 15)
+PLAYER = 356
+# also used by the original's own text decoding, so left in place
+INTERNAL = ('memAlloc2', 'Picture_free', 'call_name_override')
+
+
+def engine(program, state, commands):
+    """one record per "=" the engine printed"""
+    with tempfile.TemporaryDirectory() as folder:
+        source = os.path.join(folder, 'in.sav')
+        with open(source, 'wb') as f:
+            f.write(state)
+        run = subprocess.run([program, os.path.join(ROOT, 'game'), source], input='\n'.join(commands) + '\n',
+                             capture_output=True, text=True, timeout=600)
+    records, current = [], {'events': [], 'missing': []}
+    for line in run.stdout.splitlines():
+        tag, _, rest = line.partition(' ')
+        if tag == 'e':
+            parts = rest.split()
+            current['events'].append((parts[0], [int(x) for x in parts[1:]]))
+        elif tag == 'u':
+            current['missing'].append(rest)
+        elif tag == 't':
+            current['text'] = bytes.fromhex(rest)
+        elif tag == 'm':
+            current['buffer'] = bytes.fromhex(rest)
+        elif tag == 'd' or line == 'd':
+            current['changes'] = {int(a): int(b) for a, b in (x.split(':') for x in rest.split())}
+        elif tag == '=':
+            current['result'] = int(rest)
+            records.append(current)
+            current = {'events': [], 'missing': []}
+    return records, run
+
+
+def verbs_in(game, address):
+    """the small numbers a function compares against: likely the verbs it answers"""
+    text = game.image.mem[address:address + 0x600]
+    found = set()
+    for i in range(len(text) - 3):
+        if text[i] == 0x3D and text[i + 2] == 0:                                   # cmp ax, n
+            found.add(text[i + 1])
+        elif text[i] == 0x2D and text[i + 2] == 0:                                 # sub ax, n
+            found.add(text[i + 1])
+        elif text[i:i + 2] == b'\x26\x83' and text[i + 2] == 0x3E:                 # cmp es:word, n
+            found.add(text[i + 5] if i + 5 < len(text) else 0)
+    return sorted(v for v in found if 0 < v < 0x60)
+
+
+def symbols():
+    out = {}
+    with open(os.path.join(ROOT, 'gen', 'symbols.tsv'), encoding='utf-8', errors='replace') as f:
+        for line in f:
+            ea, name, size, _ = line.split('\t')
+            if size != '-1':
+                out[re.sub(r'\?$', '', name)] = int(ea, 16)
+    return out
+
+
+class Original:
+    """the running game, with the routines the engine passes on to its host stubbed"""
+
+    def __init__(self):
+        game = self.game = boot()
+        m = game.m
+        self.objects, self.regions = layout(game)
+        self.printed = game.capture()
+        self.log, self.unstubbed = [], []
+        names = symbols()
+        with open(os.path.join(ROOT, 'src', 'hoboken', 'logic', 'services.inc'), encoding='utf-8') as f:
+            services = re.findall(r'_host\.service\("(\w+)"', f.read())
+        for name in services:
+            if name not in INTERNAL:
+                self.stub(name, names)
+        self.start = game.snapshot()
+        self.state = state_of(game, self.objects, self.regions)
+
+    def stub(self, name, names):
+        game, m = self.game, self.game.m
+        short = re.match(r'^sub_([0-9A-F]+)$', name)
+        address = int(short.group(1), 16) if short else names.get(name)
+        if address is None or (address >= OVERLAYS and address not in game.stubs):
+            self.unstubbed.append(name)
+            return
+        ea = m.ea(game.stubs[address] if address >= OVERLAYS else address)
+        m.write(ea, b'\xCB')                                      # retf
+
+        def hook(machine):
+            stack = machine.get('ss') * 16 + machine.get('sp')
+            self.log.append((name, [machine.word(stack + 4 + 2 * i) for i in range(12)]))
+            machine.set(ax=0, dx=0)
+
+        m.hook(ea, hook)
+        m.uc.ctl_remove_cache(ea, ea + 16)
+
+
+def main():
+    program = os.path.join(sys.argv[1], 'hoboken_logic')
+    only = None
+    args = sys.argv[2:]
+    if '--object' in args:
+        at = args.index('--object')
+        only = int(args[at + 1])
+        del args[at:at + 2]
+    per_object = int(args[0]) if args else 8
+    rng = random.Random(1)
+    original = Original()
+    game, m, objects, regions, state = original.game, original.game.m, original.objects, original.regions, original.state
+
+    rows = table('objects.tsv')
+    handlers = {}
+    for row in table('handlers.tsv'):
+        handlers[int(row[0])] = int(row[2], 0)
+    with_handler = [(int(r[0]), int(r[8])) for r in rows if r[8] and int(r[8])]
+    if only:
+        with_handler = [x for x in with_handler if x[0] == only]
+    verbs = [int(row[0]) for row in table('verb_handlers.tsv')]
+    rooms = [i for i, (kind, _, _) in enumerate(objects, 1) if kind == 1]
+    player_room = game.call('object_get_location', PLAYER)[0]
+
+    cases = []
+    for obj, index in with_handler:
+        likely = verbs_in(game, handlers[index]) or verbs
+        for n in range(per_object):
+            phase = rng.choice(PHASES)
+            verb = rng.choice(likely) if rng.random() < 0.8 else rng.choice(verbs)
+            other = rng.randrange(1, len(objects) + 1)
+            direct, indirect = (obj, other) if phase != 4 else (other, obj)
+            room = obj if obj in rooms else rng.choice([player_room, rng.choice(rooms)])
+            poke = dict(zip(COMMAND, (verb, direct, indirect, rng.choice([0, 0, 5]), 0)))
+            poke.update({ROOM: room, SELECTED: PLAYER, ACTING: PLAYER, SEED: rng.randrange(0x10000), SEED + 2: 0})
+            poke.update((a, m.word(game.data(a))) for a in RUNTIME)
+            cases.append(('handler', obj, phase, poke))
+    exits = [] if only else [int(row[0]) for row in table('exit_functions.tsv')]
+    for number in exits:
+        for n in range(per_object):
+            room = rng.choice(rooms)
+            poke = dict(zip(COMMAND, (rng.choice(verbs), 0, 0, 0, 0)))
+            poke.update({ROOM: room, SELECTED: PLAYER, ACTING: PLAYER, SEED: rng.randrange(0x10000), SEED + 2: 0})
+            poke.update((a, m.word(game.data(a))) for a in RUNTIME)
+            cases.append(('exit', number, 15 if n % 2 else rng.choice(PHASES), poke))
+
+    commands = []
+    for kind, number, phase, poke in cases:
+        commands.append('reset')
+        commands += ['poke %d %d' % kv for kv in poke.items()]
+        commands.append('%s %d %d' % (kind, number, phase))
+    records, run = engine(program, state, commands)
+
+    differ, missing, skipped, compared = [], collections.Counter(), [], 0
+    if len(records) != len(cases):
+        differ.append(('the engine stopped', cases[len(records)], run.returncode))
+    for (kind, number, phase, poke), want in zip(cases, records):
+        obj = number if kind == 'handler' else 'exit %d' % number
+        if want['missing']:
+            missing.update(want['missing'])
+            continue
+        unchecked = [name for name, _ in want['events'] if name in original.unstubbed]
+        if unchecked:
+            missing.update('(wants %s)' % name for name in unchecked)
+            continue
+        game.restore(original.start)
+        for address, value in poke.items():
+            m.put_word(game.data(address), value)
+        del original.log[:]
+        del original.printed[:]
+        try:
+            result = game.call('call_%s' % ('object_handler' if kind == 'handler' else 'exit_function'), number, phase,
+                               limit=300)[0]
+        except Exception as e:          # it waits for the player, or crashes
+            skipped.append((obj, phase, type(e).__name__))
+            if not isinstance(e, RuntimeError):          # a crash leaves the emulator unusable
+                original = Original()
+                game, m = original.game, original.game.m
+            continue
+        # a call that stays inside one overlay goes straight to the routine, past the stub on its entry point
+        called = {name for name, _ in original.log}
+        inside = [name for name, _ in want['events'] if name == 'run_command' and name not in called]
+        if inside:
+            missing.update(['(calls run_command within its overlay)'])
+            continue
+        compared += 1
+        after = state_of(game, objects, regions)
+        changes = {n: after[n] for n in range(len(after)) if after[n] != state[n]}
+        events = [(name, words[:len(w)]) for (name, words), (_, w) in zip(original.log, want['events'])]
+        buffer_at = m.word(game.data(0xA6142)) * 16 + 0x391A
+        buffer = m.read(buffer_at, 2000).split(b'\0')[0]
+        what = []
+        if result != want['result']:
+            what.append(('result', result, want['result']))
+        if len(original.log) != len(want['events']) or events != want['events']:
+            what.append(('calls', [(n, w[:4]) for n, w in original.log][:6], want['events'][:6]))
+        if b''.join(original.printed) != want['text']:
+            what.append(('text', b''.join(original.printed)[:160], want['text'][:160]))
+        if buffer != want['buffer']:
+            what.append(('buffer', buffer[:100], want['buffer'][:100]))
+        if changes != want['changes']:
+            d = sorted(k for k in set(changes) | set(want['changes']) if changes.get(k) != want['changes'].get(k))
+            what.append(('state', [(k, changes.get(k), want['changes'].get(k)) for k in d[:5]]))
+        if what:
+            differ.append((obj, phase, poke[COMMAND[0]], what))
+
+    objects_differing = {d[0] for d in differ}
+    print('%-4s %d handler and exit function runs compared, %d differ (%d routines)' %
+          ('ok' if compared and not differ else 'FAIL', compared, len(differ), len(objects_differing)))
+    for d in differ[:int(os.environ.get('SHOW', 6))]:
+        print('    ', d)
+    if skipped:
+        print('     %d not compared: the original did not return, e.g. %s' % (len(skipped), skipped[:4]))
+    if missing:
+        print('     not translated, so not compared:', dict(missing))
+    if original.unstubbed:
+        print('     services that could not be stubbed:', original.unstubbed)
+    with open(os.path.join(ROOT, 'gen', 'differences.txt'), 'w') as f:
+        for d in differ:
+            f.write('%r\n' % (d,))
+    sys.exit(1 if differ else 0)
+
+
+if __name__ == '__main__':
+    main()

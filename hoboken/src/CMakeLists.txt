@@ -28,12 +28,14 @@ add_library(legend STATIC
 )
 
 # hoboken/: Superhero League of Hoboken
+file(GLOB HOBOKEN_LOGIC CONFIGURE_DEPENDS hoboken/logic/*.cpp)
 add_library(hoboken_engine STATIC
 	hoboken/gamestate.cpp
 	hoboken/objects.cpp
 	hoboken/turn.cpp
 	hoboken/text.cpp
 	hoboken/describe.cpp
+	${HOBOKEN_LOGIC}
 )
 target_link_libraries(hoboken_engine legend)
 
@@ -45,3 +47,6 @@ target_link_libraries(hoboken_gfx legend)
 
 add_executable(hoboken_turn tools/turn.cpp)
 target_link_libraries(hoboken_turn hoboken_engine)
+
+add_executable(hoboken_logic tools/logic.cpp)
+target_link_libraries(hoboken_logic hoboken_engine)

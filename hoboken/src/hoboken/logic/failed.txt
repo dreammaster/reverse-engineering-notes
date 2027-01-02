@@ -1,0 +1,14 @@
+cmdAttach?	Unsupported: carry after res (adc     es:word_A1620, dx)
+conversation_flag_ptr	Unsupported: write to ch (add     ch, 80h)
+objh_001	Unsupported: instruction stosb (stosb)
+objh_328	Unsupported: operand (offset asc_41D04 - offset word_416B0) (mov     ax, (offset asc_41D04 - offset wor
+objh_369	Unsupported: carry after res (adc     dx, dx)
+objh_399	Unsupported: write to ah (mov     ah, byte ptr [bp+var_A])
+objh_437	Unsupported: rep stosw of something other than zero (stosw)
+sub_13B84	KeyError: None
+sub_5283E	KeyError: None
+sub_5C3A2	KeyError: None
+sub_6E09E	KeyError: None
+sub_7AC7C	Unsupported: carry after res (adc     dx, [bp+var_6])
+verb_buy	Unsupported: carry after res (adc     dx, dx)
+verb_sell	Unsupported: carry after res (adc     dx, dx)

@@ -1,0 +1,78 @@
+Font_WriteMessage	1 2 3 4 5 6 7 8
+MouseCursor_SetSmallArrow	0
+Palette_proc1	1
+Picture_free	2
+ResourceText_GetStr	1 2
+RoomItem_Draw	1
+Windows_ReserveRegions	2
+_rand	0
+_sprintf	4 18
+_strupr	2
+advance_time	2
+call_exit_function	2
+call_name_override	2
+call_object_handler	2
+cancel_event	1
+conversation_show	2
+disable_pic_object_	1
+disable_pic_region_	1
+disable_pic_regions	3
+event_fn_23	0
+go_to_room	1
+memAlloc2	2
+memcpy	3
+memset	3
+move_direction	2
+msg_show_buffer	1
+msg_sprintf	1 2 3 4 5 6 7 8
+msleep	1
+object_clear_attr	2
+object_get_default_verb	1
+object_get_list_head	2
+object_get_location	1
+object_get_name	1
+object_get_next	1
+object_get_slot	1
+object_has_attr	2
+object_is_in_list	3
+object_is_within	3
+object_move	3
+object_parent_is	2
+object_record	1
+object_set_attr	2
+object_set_default_verb	2
+play_music_entry	3
+print_obj	2 4
+run_command	3
+schedule_event	0
+setup_pic_regions	3
+show_background	4
+show_dialog	4
+show_status_dialog_2	0
+show_text_box	2 3
+show_yes_no_dialog	4
+strcat	2
+strcpy	2
+sub_139DA	3
+sub_141F2	0
+sub_14376	3
+sub_25668	4
+sub_25868	0
+sub_25A9E	0
+sub_282B2	0
+sub_50842	0
+sub_527C6	0
+sub_55CD6	0
+sub_55EE0	2
+sub_563D0	4
+sub_5781C	0
+sub_584CA	1 2
+sub_5B92E	0
+sub_711AE	0
+sub_712B2	0
+sub_80D40	2
+sub_84BD8	1
+thunk_sub_14470	0
+voc_play_track	3
+wait_ticks_or_click	1
+wputchar	1
