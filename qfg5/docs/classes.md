@@ -331,9 +331,12 @@ character itself in a game of one (above), so they set what their command number
 `QGGame` +0x10C `NewQGFreeModel(model, entry point, scale)` puts a 3-D model that is no character into the scene (a ferry, a lever): `scale` is a
 double, feet per model unit (characters are 1/12). It is animated like a character, from animation `model * 100`, and takes the same orders.
 
-A room may also rescale anything it has placed through its model object: `QGModel` +0x50 takes a vector of three equal factors (0.3 to 1 in the rooms
-vmcheck reaches), applied on top of the size the factory gave. The hero's scale is not applied: the rooms that change it have no fights, the only
-time the port draws the hero.
+A room may also colour anything it has placed through its model object. A model has two colours, each a vector of three doubles (red, green,
+blue): what it has unlit, at `QGModel` +0xA8 (0.6 each to start with), and what the light adds, at +0xC0 (1). `sub_4DFD40` builds from them 17
+shades of the model's palette, colour * (ambient + light * max(level/8 - 1, 0)). +0x4C (ambient, light, apply) sets the two; +0x50 sets a
+third vector that multiplies both. Rooms use them for the light a figure stands in (blue under water in the 790s, firelight in 250), and read
++0xA8 and +0xC0 back to multiply what is there. Neither changes the size: the port once took +0x50 for a scale and drew those figures small.
+The port keeps its own shading and applies each colour relative to the default (`RoomEngine::tint`).
 
 The model object also changes how a character or prop looks (`modelCall` in `src/roomengine.cpp`):
 

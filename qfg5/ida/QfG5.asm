@@ -29835,7 +29835,7 @@ loc_414993:                             ; CODE XREF: sub_4148A0+EF↑j
                 push    ecx
                 mov     ecx, [esi+50h]
                 push    edx
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     eax, [esi+50h]
                 mov     byte ptr [esp+7Ch+var_4], bl
                 add     eax, 0D8h
@@ -132481,7 +132481,7 @@ loc_4552E6:                             ; CODE XREF: sub_4551C0+122↑j
                 push    ebp
                 mov     ecx, [esi+54h]
                 push    edi
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     ecx, [esi+54h]
                 add     ecx, 0D8h
                 push    ecx
@@ -132707,7 +132707,7 @@ loc_4558D9:                             ; CODE XREF: sub_455870+65↑j
                 push    eax
                 push    ecx
                 mov     ecx, [esi+54h]
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     edx, [esi+54h]
                 add     edx, 0D8h
                 push    edx
@@ -132803,7 +132803,7 @@ loc_45598A:                             ; CODE XREF: sub_455940+46↑j
                 mov     ecx, [esi+58h]
                 push    edx
                 mov     [esp+38h+var_4], 0FFFFFFFFh
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     eax, [esi+58h]
                 add     eax, 0D8h
                 push    eax
@@ -132919,7 +132919,7 @@ loc_455ADA:                             ; CODE XREF: sub_455A90+46↑j
                 mov     ecx, [esi+5Ch]
                 push    edx
                 mov     [esp+38h+var_4], 0FFFFFFFFh
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     eax, [esi+5Ch]
                 add     eax, 0D8h
                 push    eax
@@ -133268,7 +133268,7 @@ loc_455E15:                             ; CODE XREF: sub_455DA0+101↓j
                 push    edx
                 push    eax
                 mov     byte ptr [esp+130h+var_4], 1
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 push    ebx
                 mov     [esp+128h+var_4], 0FFFFFFFFh
                 call    sub_4833B0
@@ -133316,7 +133316,7 @@ loc_455EA7:                             ; CODE XREF: sub_455DA0+6F↑j
                 mov     ecx, [ebp+58h]
                 push    eax
                 mov     byte ptr [esp+130h+var_4], 3
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 push    edi
                 mov     [esp+128h+var_4], 0FFFFFFFFh
                 call    sub_4833B0
@@ -133360,7 +133360,7 @@ loc_455F48:                             ; CODE XREF: sub_455DA0+10F↑j
                 mov     ecx, [ebp+5Ch]
                 push    eax
                 mov     byte ptr [esp+130h+var_4], 5
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 push    edi
                 mov     [esp+128h+var_4], 0FFFFFFFFh
                 call    sub_4833B0
@@ -200787,7 +200787,7 @@ loc_47FF88:                             ; CODE XREF: sub_47FE80+104↑j
                 push    ebp
                 push    edi
                 mov     byte ptr [esp+84h+var_4], 2
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     edx, [esi+20h]
                 add     edx, 0D8h
                 push    edx
@@ -201036,7 +201036,7 @@ loc_480312:                             ; CODE XREF: Object_IdLookup+9E↑j
                 lea     eax, [edi+28h]
                 push    edx
                 push    eax
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     ecx, [edi+20h]
                 add     ecx, 0D8h
                 push    ecx
@@ -205485,7 +205485,7 @@ loc_482DD7:                             ; CODE XREF: sub_482DA0+CF↓j
                 mov     ecx, [esi+10h]
                 push    eax
                 mov     byte ptr [esp+78h+var_4], 2
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 push    ebp
                 mov     [esp+70h+var_4], 0FFFFFFFFh
                 call    sub_4833B0
@@ -205968,8 +205968,9 @@ sub_483100      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGModel slot +0x4C (vec3 ambient, vec3 light, apply): kept at +0xA8 and +0xC0; Model_ByObjectId gives 0.6 and 1. Rooms read them back and multiply them
 
-sub_483160      proc near               ; DATA XREF: .rdata:0050DB2C↓o
+QGModel_SetColours proc near            ; DATA XREF: .rdata:0050DB2C↓o
                                         ; .rdata:0050DB84↓o
 
 var_18          = byte ptr -18h
@@ -206054,19 +206055,19 @@ arg_8           = dword ptr  0Ch
                 mov     [ecx+14h], eax
                 mov     ecx, [edi+10h]
                 push    esi
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     ecx, [edi+10h]
                 add     ecx, 0D8h
                 push    ecx
                 call    sub_4833B0
                 add     esp, 4
 
-loc_483271:                             ; CODE XREF: sub_483160+75↑j
+loc_483271:                             ; CODE XREF: QGModel_SetColours+75↑j
                 mov     esi, [edi+0A0h]
                 test    esi, esi
                 jz      short loc_483292
 
-loc_48327B:                             ; CODE XREF: sub_483160+130↓j
+loc_48327B:                             ; CODE XREF: QGModel_SetColours+130↓j
                 mov     eax, [esp+28h+arg_8]
                 mov     edx, [esi+10h]
                 lea     ecx, [esi+10h]
@@ -206078,23 +206079,23 @@ loc_48327B:                             ; CODE XREF: sub_483160+130↓j
                 test    esi, esi
                 jnz     short loc_48327B
 
-loc_483292:                             ; CODE XREF: sub_483160+119↑j
+loc_483292:                             ; CODE XREF: QGModel_SetColours+119↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 18h
                 retn    0Ch
-sub_483160      endp
+QGModel_SetColours endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGModel slot +0x50: the model's scale, a vec3 kept at +0x108 (1,1,1 while +0x120 is set) and combined with the vectors QGModel +0x4C puts at +0xA8. Rooms shrink props and characters with it
+; QGModel slot +0x50: a vec3 (r,g,b) at +0x108 that multiplies both colours of +0x4C (left at 1,1,1 while +0x120 is set); the products go to +0xD8/+0xF0 and the shade palettes are rebuilt. Rooms darken and tint figures with it. Not a size
 
-QGModel_SetScale proc near              ; DATA XREF: .rdata:0050DB30↓o
+QGModel_SetColourFactor proc near       ; DATA XREF: .rdata:0050DB30↓o
                                         ; .rdata:0050DB88↓o
 
 var_18          = byte ptr -18h
@@ -206127,7 +206128,7 @@ arg_0           = dword ptr  4
                 jmp     short loc_4832FA
 ; ---------------------------------------------------------------------------
 
-loc_4832E4:                             ; CODE XREF: QGModel_SetScale+1D↑j
+loc_4832E4:                             ; CODE XREF: QGModel_SetColourFactor+1D↑j
                 mov     eax, 3FF00000h
                 mov     [edi], ecx
                 mov     [edi+8], ecx
@@ -206136,7 +206137,7 @@ loc_4832E4:                             ; CODE XREF: QGModel_SetScale+1D↑j
                 mov     [edi+0Ch], eax
                 mov     [edi+14h], eax
 
-loc_4832FA:                             ; CODE XREF: QGModel_SetScale+42↑j
+loc_4832FA:                             ; CODE XREF: QGModel_SetColourFactor+42↑j
                 lea     eax, [esp+28h+var_18]
                 push    edi
                 push    eax
@@ -206177,7 +206178,7 @@ loc_4832FA:                             ; CODE XREF: QGModel_SetScale+42↑j
                 mov     [ecx+14h], eax
                 mov     ecx, [esi+10h]
                 push    ebx
-                call    sub_4DFD40
+                call    MdlShade_BuildPalette
                 mov     ecx, [esi+10h]
                 add     ecx, 0D8h
                 push    ecx
@@ -206187,7 +206188,7 @@ loc_4832FA:                             ; CODE XREF: QGModel_SetScale+42↑j
                 test    esi, esi
                 jz      short loc_4833A5
 
-loc_483394:                             ; CODE XREF: QGModel_SetScale+103↓j
+loc_483394:                             ; CODE XREF: QGModel_SetColourFactor+103↓j
                 mov     edx, [esi+10h]
                 lea     ecx, [esi+10h]
                 push    ebp
@@ -206196,14 +206197,14 @@ loc_483394:                             ; CODE XREF: QGModel_SetScale+103↓j
                 test    esi, esi
                 jnz     short loc_483394
 
-loc_4833A5:                             ; CODE XREF: QGModel_SetScale+F2↑j
+loc_4833A5:                             ; CODE XREF: QGModel_SetColourFactor+F2↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 18h
                 retn    4
-QGModel_SetScale endp
+QGModel_SetColourFactor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -354737,8 +354738,9 @@ sub_4DFBD0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (ambient, light, out): 17 levels of the 256 colours, colour * (ambient + light * max(level/8 - 1, 0))
 
-sub_4DFD40      proc near               ; CODE XREF: sub_4148A0+2C7↑p
+MdlShade_BuildPalette proc near         ; CODE XREF: sub_4148A0+2C7↑p
                                         ; sub_4551C0+539↑p ...
 
 var_14          = dword ptr -14h
@@ -354760,7 +354762,7 @@ arg_8           = dword ptr  0Ch
                 jnz     short loc_4DFD55
                 lea     ebp, [ecx+0D8h]
 
-loc_4DFD55:                             ; CODE XREF: sub_4DFD40+D↑j
+loc_4DFD55:                             ; CODE XREF: MdlShade_BuildPalette+D↑j
                 mov     eax, [ecx+8]
                 mov     [esp+24h+arg_8], 0
                 mov     ecx, [eax+60h]
@@ -354770,10 +354772,10 @@ loc_4DFD55:                             ; CODE XREF: sub_4DFD40+D↑j
                 jmp     short loc_4DFD73
 ; ---------------------------------------------------------------------------
 
-loc_4DFD6F:                             ; CODE XREF: sub_4DFD40+14A↓j
+loc_4DFD6F:                             ; CODE XREF: MdlShade_BuildPalette+14A↓j
                 mov     ebx, [esp+24h+var_10]
 
-loc_4DFD73:                             ; CODE XREF: sub_4DFD40+2D↑j
+loc_4DFD73:                             ; CODE XREF: MdlShade_BuildPalette+2D↑j
                 fild    [esp+24h+arg_8]
                 fmul    ds:dbl_510F58
                 fsub    ds:dbl_510F50
@@ -354784,7 +354786,7 @@ loc_4DFD73:                             ; CODE XREF: sub_4DFD40+2D↑j
                 fstp    st
                 fld     ds:dbl_510F60
 
-loc_4DFD98:                             ; CODE XREF: sub_4DFD40+4E↑j
+loc_4DFD98:                             ; CODE XREF: MdlShade_BuildPalette+4E↑j
                 mov     esi, [esp+24h+arg_4]
                 mov     edi, [esp+24h+arg_0]
                 fld     qword ptr [esi]
@@ -354807,7 +354809,7 @@ loc_4DFD98:                             ; CODE XREF: sub_4DFD40+4E↑j
                 mov     [esp+24h+var_4], eax
                 mov     [esp+24h+var_14], 100h
 
-loc_4DFDEC:                             ; CODE XREF: sub_4DFD40+138↓j
+loc_4DFDEC:                             ; CODE XREF: MdlShade_BuildPalette+138↓j
                 xor     edx, edx
                 mov     esi, [esp+24h+var_8]
                 mov     dl, [ebx-1]
@@ -354874,7 +354876,7 @@ loc_4DFDEC:                             ; CODE XREF: sub_4DFD40+138↓j
                 pop     ebx
                 add     esp, 14h
                 retn    0Ch
-sub_4DFD40      endp
+MdlShade_BuildPalette endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -433514,8 +433516,8 @@ off_50DAE0      dd offset ??_G_Locimp@locale@std@@UAEPAXI@Z
                 dd offset QGModel_SetOpacity
                 dd offset QGModel_Fade
                 dd offset sub_483030
-                dd offset sub_483160
-                dd offset QGModel_SetScale
+                dd offset QGModel_SetColours
+                dd offset QGModel_SetColourFactor
 off_50DB34      dd offset loc_483ED0    ; DATA XREF: Model_ByObjectId+48↑o
                                         ; std::locale::_Locimp::~_Locimp(void)+93↑o ...
 off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
@@ -433538,8 +433540,8 @@ off_50DB38      dd offset loc_483E50    ; DATA XREF: sub_4833F0+54↑o
                 dd offset QGModel_SetOpacity
                 dd offset QGModel_Fade
                 dd offset sub_483030
-                dd offset sub_483160
-                dd offset QGModel_SetScale
+                dd offset QGModel_SetColours
+                dd offset QGModel_SetColourFactor
                 align 10h
 off_50DB90      dd offset loc_483540    ; DATA XREF: sub_4833F0+4E↑o
                                         ; sub_483560+1C↑o
@@ -435636,13 +435638,13 @@ off_510F40      dd offset loc_4DF580    ; DATA XREF: sub_4DF490+53↑o
 off_510F48      dd offset loc_4E7BF0    ; DATA XREF: sub_4DF490+22↑o
                                         ; std::ios_base::~ios_base(void)+56↑o ...
                 dd offset G2Node_Unlink
-dbl_510F50      dq 1.0                  ; DATA XREF: sub_4DFD40+3D↑r
+dbl_510F50      dq 1.0                  ; DATA XREF: MdlShade_BuildPalette+3D↑r
                                         ; sub_4DFEA0+60↑r ...
-dbl_510F58      dq 0.125                ; DATA XREF: sub_4DFD40+37↑r
-dbl_510F60      dq 0.0                  ; DATA XREF: sub_4DFD40+43↑r
-                                        ; sub_4DFD40+52↑r ...
-dbl_510F68      dq 7936.0               ; DATA XREF: sub_4DFD40+66↑r
-                                        ; sub_4DFD40+7D↑r ...
+dbl_510F58      dq 0.125                ; DATA XREF: MdlShade_BuildPalette+37↑r
+dbl_510F60      dq 0.0                  ; DATA XREF: MdlShade_BuildPalette+43↑r
+                                        ; MdlShade_BuildPalette+52↑r ...
+dbl_510F68      dq 7936.0               ; DATA XREF: MdlShade_BuildPalette+66↑r
+                                        ; MdlShade_BuildPalette+7D↑r ...
 dbl_510F70      dq 64.0                 ; DATA XREF: sub_4E0090+23D↑r
                                         ; sub_4E0B10+AEF↑r
 dbl_510F78      dq -64.0                ; DATA XREF: sub_4E0B10+AD0↑r

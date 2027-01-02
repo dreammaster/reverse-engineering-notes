@@ -97,6 +97,7 @@ struct Person {
 	double unitsPerFoot = 12;
 	bool clickable = true;
 	double opacity = 1;
+	ModelTint tint;
 	uint64_t hidden = 0;
 	uint32_t posedAnim = 0, posedFrame = 0;   // the room has posed it, 0 it has not
 };
@@ -1144,6 +1145,7 @@ struct Viewer {
 			p.clickable = !r.scale || r.tree;   // a prop nothing is said about leaves the clicks to the scene
 			p.opacity = engine->opacity(r);
 			p.hidden = r.hiddenParts();
+			p.tint = engine->tint(r);
 			if (!engine->posed(r, p.posedAnim, p.posedFrame))
 				p.posedAnim = 0;
 			p.actor = r.actor;
@@ -1290,6 +1292,8 @@ struct Viewer {
 				const GameActor &a = game->actors()[people[i].actor - 1];
 				sum = sum * 31 + (uint32_t)(people[i].opacity * 255) + (uint32_t)(people[i].hidden ^ people[i].hidden >> 32) * 131;
 				sum = sum * 31 + people[i].posedAnim + people[i].posedFrame * 7;
+				for (int c = 0; c < 3; c++)
+					sum = sum * 31 + (uint32_t)(people[i].tint.ambient[c] * 256) + (uint32_t)(people[i].tint.light[c] * 256) * 65536;
 				if (a.walking || a.placed)   // it may walk into sight
 					sum = sum * 31 + (uint32_t)(int32_t)(people[i].pos[0] * 16) + (uint32_t)(int32_t)(people[i].pos[1] * 16) * 4096;
 				if (people[i].inSight) {
@@ -1750,7 +1754,7 @@ struct Viewer {
 			if (!anim)
 				continue;
 			// the dragon rises off the ground in its animations, so its lowest point is not held to the floor
-			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot, -1, 0, p.objId != 100, p.opacity, p.hidden);
+			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw, p.unitsPerFoot, -1, 0, p.objId != 100, p.opacity, p.hidden, p.tint);
 			const std::vector<uint8_t> &now = renderer->rgba();
 			for (size_t k = 0; k < mask.size(); k++)
 				if (memcmp(&now[4 * k], &px[4 * k], 4)) {

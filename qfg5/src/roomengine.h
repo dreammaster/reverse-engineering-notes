@@ -17,6 +17,7 @@
 #include "hero.h"
 #include "inventory.h"
 #include "mixer.h"
+#include "model.h"
 #include "music.h"
 #include "options.h"
 #include "roompanel.h"
@@ -427,10 +428,13 @@ public:
 	std::vector<uint32_t> playingSounds() const;
 	/// How solid a character or prop is drawn now, 1 as usual and 0 not at all.
 	double opacity(const RoomPerson &p) const;
+	ModelTint tint(const RoomPerson &p);
 	/// The animation and frame the room has posed a character or prop at, false if it goes by its own.
 	bool posed(const RoomPerson &p, uint32_t &anim, uint32_t &frame) const;
 
 private:
+	void initColours(uint32_t model);
+	void copyVector(uint32_t to, uint32_t from);   ///< three doubles in the rooms' memory
 	/// Something that happens later: a script step to finish, a room function to call, or a menu to open.
 	struct Later {
 		uint32_t dueMs;

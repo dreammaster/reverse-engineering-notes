@@ -10,6 +10,8 @@
 
 namespace {
 
+const double kDefaultAmbient = 0.6;   // what Model_ByObjectId gives a model; its light is 1
+
 const uint32_t kDone = 0x80000000u;
 const uint32_t kPending = 0xB0000000u;
 const uint32_t kEventTake = 5;           // the hand on an item lying in the room
@@ -39,7 +41,9 @@ enum {
 /* offsets in g_app, the player and characters */
 enum {
 	kAppRoom = 0xBC, kAppClockMs = 0xEC, kAppFrameMs = 0x118, kAppPlayer = 0x144, kPlayerHero = 0x588,
-	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280, kCharSequence = 0x50 /* in that */
+	kObjSecondary = 0x10, kObjNested = 0x20, kObjId = 0x24, kObjModel = 0x30, kCharPos = 0x40, kObjClickable = 0x78, kCharName = 0xC0, kCharOnClick = 0xE0, kCharStruct = 0x280, kCharSequence = 0x50 /* in that */,
+	/* three doubles each in a QGModel */
+	kModelAmbient = 0xA8, kModelLight = 0xC0, kModelFactor = 0x108
 };
 
 } // End of anonymous namespace
@@ -153,6 +157,7 @@ void RoomEngine::makePersistent() {
 	for (int i = 0; i < 2; i++) {
 		const uint32_t model = persist(0x400), extra = persist(0x1000);
 		write32(model, vtable(kVmModel));
+		initColours(model);
 		write32(extra, vtable(kVmNull));
 		write32(extra + 0x8C, persist(0x400));
 		write32(plain[i] + kObjModel, model);
@@ -630,6 +635,7 @@ uint32_t RoomEngine::makeActorLike(VmClassId cls, uint32_t size) {
 	const uint32_t o = make(cls, size), model = make(kVmModel, 0x400), extra = make(kVmNull, 0x1000);
 	write32(extra + 0x8C, make(kVmNull, 0x400));
 	write32(model + 0x100, 0);
+	initColours(model);
 	write32(o + kObjModel, model);
 	write32(o + kCharStruct, extra);
 	return o;
@@ -2250,13 +2256,14 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 					return 0;
 				}
 		}
-		if (offset == 0x50) {   // the model's scale, a vector of three doubles: rooms give all three alike
-			for (size_t i = 0; i < _people.size(); i++)
-				if (read32(_people[i].obj + kObjModel) == self) {
-					const uint64_t bits = read32(a[0]) | (uint64_t)read32(a[0] + 4) << 32;
-					memcpy(&_people[i].size, &bits, sizeof(double));
-					return 0;
-				}
+		if (offset == 0x4C) {   // its colours (ambient, light, at once); rooms read what is there and multiply it
+			copyVector(self + kModelAmbient, a[0]);
+			copyVector(self + kModelLight, a[1]);
+			return 0;
+		}
+		if (offset == 0x50) {   // and what both are multiplied by
+			copyVector(self + kModelFactor, a[0]);
+			return 0;
 		}
 		break;
 	case kVmVoice:
@@ -2334,6 +2341,32 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		break;
 	}
 	return ignore(cls, slot, 0);
+}
+
+void RoomEngine::initColours(uint32_t model) {
+	const double initial[3] = {kDefaultAmbient, 1.0, 1.0};
+	const uint32_t at[3] = {kModelAmbient, kModelLight, kModelFactor};
+	for (int v = 0; v < 3; v++)
+		for (int i = 0; i < 3; i++)
+			writeDouble(model + at[v] + 8 * i, initial[v]);
+}
+
+void RoomEngine::copyVector(uint32_t to, uint32_t from) {
+	for (int i = 0; i < 6; i++)
+		write32(to + 4 * i, read32(from + 4 * i));
+}
+
+ModelTint RoomEngine::tint(const RoomPerson &p) {
+	ModelTint t;
+	const uint32_t model = read32(p.obj + kObjModel);
+	if (!model)
+		return t;
+	for (int i = 0; i < 3; i++) {
+		const double factor = readDouble(model + kModelFactor + 8 * i);
+		t.ambient[i] = (float)(readDouble(model + kModelAmbient + 8 * i) * factor / kDefaultAmbient);
+		t.light[i] = (float)(readDouble(model + kModelLight + 8 * i) * factor);
+	}
+	return t;
 }
 
 uint64_t RoomPerson::hiddenParts() const {

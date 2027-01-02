@@ -177,7 +177,7 @@ void Renderer::beginFrame() {
 		}
 }
 
-void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTexture *tex, const uint8_t pal[256][3], float shade) {
+void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTexture *tex, const uint8_t pal[256][3], const float shade[3]) {
 	int x0 = (int)floorf(fminf(a.sx, fminf(b.sx, d.sx))), x1 = (int)ceilf(fmaxf(a.sx, fmaxf(b.sx, d.sx)));
 	int y0 = (int)floorf(fminf(a.sy, fminf(b.sy, d.sy))), y1 = (int)ceilf(fmaxf(a.sy, fmaxf(b.sy, d.sy)));
 	if (x0 < 0)
@@ -219,7 +219,7 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 			}
 			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
 			for (int k = 0; k < 3; k++) {
-				const float lit = fminf(255.0f, col[k] * shade);
+				const float lit = fminf(255.0f, col[k] * shade[k]);
 				o[k] = (uint8_t)(_pass == 2 ? o[k] + (lit - o[k]) * _opacity : lit);
 			}
 		}
@@ -278,7 +278,7 @@ void Renderer::drawParticle(const Particle &p) {
 }
 
 size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble, bool standing,
-                           double opacity, uint64_t hidden) {
+                           double opacity, uint64_t hidden, const ModelTint &tint) {
 	if (anim.numParts != model.parts.size() || frame >= anim.numFrames || opacity <= 0)
 		return 0;
 	// one part holds the model's textures, of which each face names one
@@ -370,7 +370,10 @@ size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t 
 				float len = sqrtf(nx * nx + ny * ny + nz * nz) + 1e-9f;
 				float wx = (float)(nx * cy - ny * sy), wy = (float)(nx * sy + ny * cy);
 				float tcx = (float)(_cam.cam[0] - pos[0]), tcy = (float)(_cam.cam[1] - pos[1]), tl = sqrtf(tcx * tcx + tcy * tcy) + 1e-9f;
-				float shade = 0.55f + 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);
+				const float lit = 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);
+				float shade[3];
+				for (int k = 0; k < 3; k++)
+					shade[k] = 0.55f * tint.ambient[k] + lit * tint.light[k];
 				const MdlTexture *tex = !textures ? 0 : &(*textures)[fc.material < textures->size() ? fc.material : 0];
 				triangle(v[0], v[1], v[2], tex, model.palette, shade);
 				drawn++;

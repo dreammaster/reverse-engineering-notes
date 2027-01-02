@@ -136,5 +136,7 @@
 416840	Vec3_Add	-	thiscall: out = this + arg
 416880	Vec3_Sub	-	thiscall: out = this - arg
 42EA10	Vec2_Distance	-	distance of two points over x and y
-4832A0	QGModel_SetScale	-	QGModel slot +0x50: the model's scale, a vec3 kept at +0x108 (1,1,1 while +0x120 is set) and combined with the vectors QGModel +0x4C puts at +0xA8. Rooms shrink props and characters with it
+4832A0	QGModel_SetColourFactor	-	QGModel slot +0x50: a vec3 (r,g,b) at +0x108 that multiplies both colours of +0x4C (left at 1,1,1 while +0x120 is set); the products go to +0xD8/+0xF0 and the shade palettes are rebuilt. Rooms darken and tint figures with it. Not a size
 4B7F00	QGScript_WalkToEntry	-	QGScript slot +0x064 (when, delay, who, entry): a step of type 0x07 (go to a position) with the entry point's position and region
+483160	QGModel_SetColours	-	QGModel slot +0x4C (vec3 ambient, vec3 light, apply): kept at +0xA8 and +0xC0; Model_ByObjectId gives 0.6 and 1. Rooms read them back and multiply them
+4DFD40	MdlShade_BuildPalette	-	(ambient, light, out): 17 levels of the 256 colours, colour * (ambient + light * max(level/8 - 1, 0))

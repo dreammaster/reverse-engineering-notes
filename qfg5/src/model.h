@@ -10,6 +10,12 @@
 #include <string>
 #include <vector>
 
+/// How a room colours a model, each channel relative to how it is drawn by default: what it has unlit, and what the light adds.
+struct ModelTint {
+	float ambient[3] = {1, 1, 1};
+	float light[3] = {1, 1, 1};
+};
+
 struct MdlFace {
 	uint32_t v[3];       /* vertex indices */
 	uint32_t uv[3];      /* uv indices (per face corner) */
