@@ -36,6 +36,7 @@ add_library(hoboken_engine STATIC
 	hoboken/game.cpp
 	hoboken/conversation.cpp
 	hoboken/scene.cpp
+	hoboken/screen.cpp
 	hoboken/text.cpp
 	hoboken/describe.cpp
 	${HOBOKEN_LOGIC}
@@ -53,3 +54,6 @@ target_link_libraries(hoboken_turn hoboken_engine)
 
 add_executable(hoboken_logic tools/logic.cpp)
 target_link_libraries(hoboken_logic hoboken_engine)
+
+add_executable(hoboken_screen tools/screen.cpp)
+target_link_libraries(hoboken_screen hoboken_engine)

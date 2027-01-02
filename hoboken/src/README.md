@@ -33,6 +33,7 @@ python host/test_logic.py <build> 30
 python host/test_play.py <build> 2000
 python host/test_conversation.py <build>
 python host/test_scene.py <build>
+python host/test_screen.py <build>
 ```
 
 `test_logic.py` needs the analysis database's symbols, and so does regenerating the logic:
@@ -99,10 +100,16 @@ of it a second time from a stale pointer; the engine does not.
 
 A room's picture is a table of layers, each with the conditions for showing it: the object's parent or attribute, or a small routine (these are
 translated with the rest). `hoboken/scene.cpp` picks the layers, and `test_scene.py` compares them with the ones the original loads: 846 room
-pictures in worlds with objects moved about, 91 of them of several layers. Drawing them, and the rest of the screen, is next.
+pictures in worlds with objects moved about, 91 of them of several layers. 
+### The screen
+
+`hoboken/screen.cpp` draws the game's screen: the background, the command list, the room's layers, the text window (two lines, growing over the
+panels below as the text needs), the compass with a part for each way out, and the buttons. `test_screen.py` gives it what the first room
+shows: outside the animated picture and the mouse pointer no pixel or colour differs. The command list, text and compass mask are handed to it
+by the test; the engine does not yet gather them itself, and the panels' contents (the party and its equipment) are not drawn.
 
 ## Not done
 
-The rest of the screen, the role-playing layer (combat, equipment), the
-screen layout and input, and sound. One of the run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is
+The screen's other states, the role-playing layer (combat, equipment), the
+input, and sound. One of the run-time descriptions (Doctor Entropy's, object 411) plays a scripted scene, which is
 missing.
