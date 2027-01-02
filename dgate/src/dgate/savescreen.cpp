@@ -85,6 +85,19 @@ void MainScreen::drawSaveInput(const SaveList &list) {
 
 /** The buttons at the end of the list. */
 static void drawListButton(Screen &screen, int x, int y, bool pressed) {
+	if (screen.width() == 320) {
+		// 17 x 15
+		screen.fill({x, y, x + 16, y + 14}, 0);
+		screen.fill({x + 1, y + 1, x + 15, y + 13}, pressed ? Screen::kDark : Screen::kLight);
+		if (pressed) {
+			screen.fill({x + 2, y + 2, x + 14, y + 12}, Screen::kPlain);
+			return;
+		}
+		screen.fill({x + 14, y + 2, x + 15, y + 13}, 5);
+		screen.fill({x + 2, y + 13, x + 15, y + 13}, 5);
+		screen.fill({x + 2, y + 2, x + 13, y + 12}, Screen::kPlain);
+		return;
+	}
 	const Box all = {x, y, x + 31, y + 35}, light = {x + 2, y + 2, x + 31, y + 32}, face = {x + 4, y + 4, x + 27, y + 30};
 	screen.fill(all, 0);
 	screen.fill(light, pressed ? Screen::kDark : Screen::kLight);
@@ -102,7 +115,7 @@ static void drawListButton(Screen &screen, int x, int y, bool pressed) {
 /** The top of the slider between the arrows. */
 int MainScreen::sliderY(const SaveList &list) const {
 	const Layout::SaveWindow &w = _layout.saves;
-	const int top = w.list.y1 + w.arrowHeight - 3, range = w.list.y2 - w.list.y1 - 3 * (w.arrowHeight - 3);
+	const int top = w.list.y1 + w.arrowHeight - w.arrowOverlap, range = w.list.y2 - w.list.y1 - 3 * (w.arrowHeight - w.arrowOverlap);
 	return list.count() < 2 ? top : top + (list.current * range + list.count() - 2) / (list.count() - 1);
 }
 
@@ -119,7 +132,7 @@ void MainScreen::drawSaveList(const SaveList &list) {
 			_screen.drawText(_listFont, w.list.x1 + _listFont.xCenter(), y, list.entries[(size_t)row].title.substr(0, letters), current ? kPaper : 0);
 	}
 	if (list.count() > w.rows) {
-		const Box track = {w.arrowsX + 1, w.list.y1 + w.arrowHeight - 2, w.list.x2 - 1, w.list.y2 - w.arrowHeight + 2};
+		const Box track = {w.arrowsX + 1, w.list.y1 + w.arrowHeight - w.arrowOverlap + 1, w.list.x2 - 1, w.list.y2 - w.arrowHeight + w.arrowOverlap - 1};
 		_screen.fill(track, kPaper);
 		drawListButton(_screen, w.arrowsX, sliderY(list), false);
 	}
@@ -133,6 +146,16 @@ static void drawListArrow(Screen &screen, int x, int y, bool up, bool pressed = 
 		{{10, 8}, {2, 20}, {3, 16}, {2, 12}, {2, 8}, {3, 4}}, {{3, 4}, {2, 8}, {2, 12}, {3, 16}, {2, 20}, {10, 8}}
 	};
 	drawListButton(screen, x, y, pressed);
+	if (screen.width() == 320) {
+		static const struct { int rows, width; } kSmall[2][6] = {{{4, 4}, {1, 10}, {1, 8}, {1, 6}, {1, 4}, {1, 2}}, {{1, 2}, {1, 4}, {1, 6}, {1, 8}, {1, 10}, {4, 4}}};
+		int top = y + (pressed ? 4 : 3);
+		const int middle = x + (pressed ? 9 : 8);
+		for (const auto &part : kSmall[up ? 1 : 0]) {
+			screen.fill({middle - part.width / 2, top, middle + part.width / 2 - 1, top + part.rows - 1}, 0);
+			top += part.rows;
+		}
+		return;
+	}
 	int top = y + (pressed ? 9 : 7);
 	const int middle = x + (pressed ? 18 : 16);
 	for (int i = 0; i < 6; i++) {
@@ -148,7 +171,7 @@ void MainScreen::drawSaveWindow(const SaveList &list, bool restoring) {
 	_screen.clear(w.window);
 	_screen.bevel(w.window, Screen::kRaised);
 	const std::string title = programText(restoring ? kRestoreTitle : kSaveTitle);
-	_screen.drawText(_menuFont, (Screen::kWidth - 1 - Screen::textWidth(_menuFont, title, true)) / 2, w.titleY, title, Screen::kLight, 0);
+	_screen.drawText(_menuFont, (_layout.width - 1 - Screen::textWidth(_menuFont, title, true)) / 2, w.titleY, title, Screen::kLight, 0);
 	const Box *boxes[] = {&w.input, &w.list};
 	for (int i = 0; i < 2; i++) {
 		const Box &b = *boxes[i];
@@ -161,7 +184,7 @@ void MainScreen::drawSaveWindow(const SaveList &list, bool restoring) {
 	_screen.fill(line, 0);
 	drawSaveList(list);
 	drawListArrow(_screen, w.arrowsX, w.list.y1, true);
-	drawListArrow(_screen, w.arrowsX, w.list.y2 - w.arrowHeight + 3, false);
+	drawListArrow(_screen, w.arrowsX, w.list.y2 - w.arrowHeight + w.arrowOverlap, false);
 	drawButton(w.buttons[0], programText(kOkButton));
 	drawButton(w.buttons[1], programText(kCancelButton));
 	drawButton(w.buttons[2], programText(kDeleteButton));
@@ -170,7 +193,7 @@ void MainScreen::drawSaveWindow(const SaveList &list, bool restoring) {
 
 void MainScreen::dragSaveList(SaveList &list, int y) {
 	const Layout::SaveWindow &w = _layout.saves;
-	const int height = w.arrowHeight - 3, top = w.list.y1 + height, range = w.list.y2 - w.list.y1 - 3 * height, offset = y - sliderY(list);
+	const int height = w.arrowHeight - w.arrowOverlap, top = w.list.y1 + height, range = w.list.y2 - w.list.y1 - 3 * height, offset = y - sliderY(list);
 	while (_buttons && !leaving()) {
 		pass(false);
 		const int place = std::max(0, std::min(range, _mouseY - offset - top)), row = place * list.count() / range;
@@ -191,7 +214,7 @@ void MainScreen::clickSaveList(SaveList &list, int x, int y) {
 		if (list.count() <= w.rows)
 			return;
 		const int slider = sliderY(list);
-		if (y >= slider && y < slider + w.arrowHeight - 3) {
+		if (y >= slider && y < slider + w.arrowHeight - w.arrowOverlap) {
 			dragSaveList(list, y);
 			return;
 		}
@@ -200,7 +223,7 @@ void MainScreen::clickSaveList(SaveList &list, int x, int y) {
 		waitForRelease();
 		return;
 	}
-	const int arrowY = up ? w.list.y1 : w.list.y2 - w.arrowHeight + 3;
+	const int arrowY = up ? w.list.y1 : w.list.y2 - w.arrowHeight + w.arrowOverlap;
 	drawListArrow(_screen, w.arrowsX, arrowY, up, true);
 	do {
 		list.select(list.current + (up ? -1 : 1), w.rows);

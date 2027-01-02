@@ -59,6 +59,7 @@ struct Layout {
 		Box buttons[3];                  // ok, cancel, delete
 		int rowsY, rows;
 		int arrowsX, arrowHeight;        // at the right end of the list, from its top and to its bottom
+		int arrowOverlap;                // rows that the buttons there share
 	} saves;
 	struct OptionsWindow {
 		Box window;
