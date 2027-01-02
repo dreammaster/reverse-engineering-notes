@@ -174,6 +174,30 @@ spectrum/level only; the OPL2 envelope/KSL constants are approximations).
   `Parser_parseWord`, `seg_D125C`). Compiling host.cpp / gw_run.cpp against the Gateway II output gives 8 + 9 errors, all of that kind: the next step is to move these
   constants into a per-game header chosen by a define.
 
+## Gateway II: first run into the game (2027-01-02)
+
+Build: `GW_DEFS=-DGW_GAME2 build_gen.sh <dir> --asm <gateway2>/homemain.asm --syms <gateway2>/ida_scripts --exclude reversing/excluded_functions_g2.txt`.
+
+How the original starts (what the port has to stand in for): `HOME.EXE` is loader and introduction in one. It shows the intro in 320x200 with 256 colours, sets video mode 12h
+(640x480, 16 colours; `MODE=VGA` in LEGEND.INI) and runs `HOMEMAIN.EXE 0 258 9 2 816 -1 5 544 C:\ C:\` (found by putting a stub HOMEMAIN.EXE that writes its command line
+into a copy of the game folder). HOMEMAIN itself never sets the video mode: bit 7 of its mode argument says it is already set.
+
+Differences from Gateway that mattered:
+
+* The compiler is older: arguments are removed with `pop bx` / `pop cx` (also shared between paths), and `mov sp, bp` may follow a call only after some register moves. Both
+  are handled in `gw_decomp_setup.py` / `gw_patches.py`; without the second, `sprintf` lost its last arguments (Gateway had one such call too, in `sub_48657`).
+* The C runtime is a different version. Several names BinDiff carried over are wrong (`_strcpy` is something else; `strcpy` is `sub_1A372`), so the runtime functions the
+  host replaces are registered under their real Gateway II addresses (`host.cpp` / `host_io.cpp`, `#ifdef GW_GAME2`).
+* The handle manager (seg036) works in 16-bit paragraphs and needs conventional memory; the host allocator replaces it, as for Gateway. The start-up memory check
+  (`sub_5FF5C`) is dropped from the generated code.
+* Everything that is neither generated nor hosted runs in the interpreter (Gateway II has no readable rewrites yet).
+* `SS == DS` in the original, and interpreted code takes near pointers to locals for data segment offsets: the port's stack is at the top of the data segment.
+* The hand-written assembly (video library, graphics library, picture decoder) has to be excluded from generation as whole address ranges; a generated function calls another
+  generated function directly, so forcing the interpreter at run time is not enough.
+* The flattening left the words that hold the overlays' data segments pointing at resident code or at empty segments (`kDataSegments` in `image.cpp`). The data of a module is
+  often at the end of its code segment.
+* Files are opened as `C:\NAME`; the host drops the folder.
+
 ## Extracting the data of the executable (2026-12-05)
 
 `src/tools/gw_extract.cpp` (`gw_extract <gatemain_decoded.exe> <ida_scripts/segments.tsv> <folder> [--all]`) loads the decoded executable the way the port does (relocations and

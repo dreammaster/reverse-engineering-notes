@@ -33,6 +33,29 @@ bool loadImage(const Common::Bytes &d) {
 		g_mem[at] = (byte)(v & 0xFF);
 		g_mem[at + 1] = (byte)(v >> 8);
 	}
+#ifdef GW_GAME2
+	// The same flattening problem as Gateway's (below): words of the data segment that name the data segment of an overlay hold a paragraph of the resident code area.
+	// Most overlays have their data in the segment that follows their code in the disassembly; some have it at the end of the code segment itself (found by the
+	// message ids stored there, which are those the overlay's code uses). Each word is named after its linear address.
+	static const struct { uint32_t at; uint16 paragraph; } kDataSegments[] = {
+		{0xAC384, 0x710B}, {0xAC386, 0x710B}, {0xAC392, 0x72DC}, {0xAC394, 0x72DC}, {0xAC39A, 0x7674}, {0xAC39C, 0x7B77}, {0xAC3AC, 0x81FB},
+		{0xAC3B4, 0x8521}, {0xAC3B6, 0x87C0}, {0xAC3B8, 0x89BF}, {0xAC3BE, 0x8C26}, {0xAC3C0, 0x8F9C}, {0xAC3C2, 0x8F9C}, {0xAC3C6, 0x8F9C},
+		{0xAC3CA, 0x90D7}, {0xAC3CC, 0x90D7}, {0xAC3CE, 0x90D7}, {0xAC3D0, 0x90D7}, {0xAC3D2, 0x90EB}, {0xAC3D6, 0x9417}, {0xAC3D8, 0x9417},
+		{0xAC3DE, 0x9700}, {0xAC3E0, 0x9700}, {0xAC3E2, 0x9974}, {0xAC3EE, 0x9D18}, {0xAC3F0, 0xA087}, {0xAC3F2, 0xA087}, {0xAC3F6, 0xA087},
+		{0xAC3FA, 0xA3FC}, {0xAC3FC, 0xA3FC}, {0xAC3FE, 0xA3FC}, {0xAC400, 0xA3FC}, {0xAC402, 0xA3FC}, {0xAC404, 0xA3FC}, {0xAC406, 0xA3FC},
+		{0xAC408, 0xA4F7},
+		// more of them point to empty segments: each module's data is where the tables its code reads are
+		{0xAC2F2, 0x5D60}, {0xAC2F6, 0x5D60}, {0xAC2F8, 0x5D60},          // Scene: directions, button rectangles, button labels (after the code of the module)
+		{0xAC312, 0x60E3},                                                  // HelpScreen_Show
+		{0xAC338, 0x653E}, {0xAC33A, 0x653E},                               // number words
+		{0xAC344, 0x6730}, {0xAC346, 0x6742}, {0xAC348, 0x6742},
+		{0xAC36C, 0x6997}, {0xAC36E, 0x6997}, {0xAC370, 0x6997}, {0xAC37C, 0x6C2C}
+	};
+	for (size_t i = 0; i < sizeof kDataSegments / sizeof kDataSegments[0]; i++) {
+		g_mem[kDataSegments[i].at] = (byte)(kDataSegments[i].paragraph & 0xFF);
+		g_mem[kDataSegments[i].at + 1] = (byte)(kDataSegments[i].paragraph >> 8);
+	}
+#else
 	// Known flattening problem: seg_D1286 (word at 0xD1286) refers to seg094 (0x4569), whose bytes are code; the number word table that sub_651B3 reads through it
 	// (27 records of word index, value, 0) is at 0x65D7C - 0x6C, so the paragraph of the table is 0x65D1.
 	g_mem[0xD1286] = 0xD1;
@@ -84,7 +107,8 @@ bool loadImage(const Common::Bytes &d) {
 		g_mem[kDataSegments[i].at] = (byte)(kDataSegments[i].paragraph & 0xFF);
 		g_mem[kDataSegments[i].at + 1] = (byte)(kDataSegments[i].paragraph >> 8);
 	}
-	g_sp = 0x7E00;   // top of the emulated stack segment (0x100..0x7FFF); the scratch buffer of seg098 follows at 0x8000, the message cache at 0x8800, the heap is 0xD8000..0x10FFE0
+#endif
+	g_sp = kStackTop;   // Gateway: top of the emulated stack segment (0x100..0x7FFF); the scratch buffer of seg098 follows at 0x8000, the message cache at 0x8800, the heap is 0xD8000..0x10FFE0
 	return true;
 }
 
@@ -120,7 +144,7 @@ bool loadImageFromFolder(const char *folder) {
 		loaded++;
 	}
 	fclose(manifest);
-	g_sp = 0x7E00;          // (as loadImage)
+	g_sp = kStackTop;          // (as loadImage)
 	return loaded != 0;
 }
 

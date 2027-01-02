@@ -337,9 +337,11 @@ int main(int argc, char **argv) {
 #endif
 	if (!strcmp(fn, "start") || !strcmp(fn, "run") || !strcmp(fn, "play")) {
 		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
-#ifdef GW_GAME2          // HOME.EXE starts HOMEMAIN.EXE with the settings of LEGEND.INI as arguments, the last one is the folder of the game data
-		const char *args[10] = {"HOMEMAIN", "0", "258", "9", "2", "816", "1", "7", "544", "C:\\"};
-		const int argc = 10;
+#ifdef GW_GAME2          // HOME.EXE sets the video mode (12h for MODE=VGA) and starts HOMEMAIN.EXE with these arguments, the last two the folders of the game data and saves
+		const char *args[11] = {"HOMEMAIN", "0", "258", "9", "2", "816", "-1", "5", "544", "C:\\", "C:\\"};
+		const int argc = 11;
+		GW::g_cpu.ax = 0x0012;
+		GW::hwInterrupt(GW::g_cpu, 0x10);
 #else
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
 		const int argc = 9;

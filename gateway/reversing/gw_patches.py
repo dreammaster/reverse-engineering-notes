@@ -146,3 +146,13 @@ DECOMP_DIRECT_NEW = """        return Op("mem", seg=seg, base=[], disp=d, sym=m.
         return Op("mem", seg=seg, base=[], disp=parse_int(s), sym=None, size=size)
     raise Unsupported("operand " + text)
 """
+
+# a call without `add sp` whose words `mov sp, bp` removes: the restore need not follow at once, moves into registers (the result being set up) may come between.
+# Without this a variadic call (Gateway II's sprintf with four conversions) got only the callee's declared number of arguments.
+EXEC_SPBP_OLD = """            if nx is not None and nx.mn == "mov" and nx.ops[0].strip() == "sp":
+"""
+EXEC_SPBP_NEW = """            _j = idx + 1
+            while _j < len(self.insns) and self.insns[_j].mn == "mov" and self.insns[_j].ops[0].strip() in ("ax", "dx", "bx", "cx"):
+                _j += 1
+            if _j < len(self.insns) and self.insns[_j].mn == "mov" and self.insns[_j].ops[0].strip() == "sp":
+"""

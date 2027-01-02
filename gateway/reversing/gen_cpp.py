@@ -170,6 +170,17 @@ MANUAL_FIXES = {
     # below any counter), but the byte local was compared unsigned (255), so the counter wrapped to 0 and the regions of the room reused the ids of the list boxes (white boxes)
     # the start-up check of the memory (sub_65927: "This game needs another N bytes of RAM memory", a key press to go on): not a concern of the port, which has all the memory it asks for
     "gatemain_start": [(r"\tsub_65927\(\);\r?\n", "")],
+    "sub_601C8": [(r"\tsub_5FF5C\(\);\r?\n", "")],          # the same in Gateway II (its start function and memory check)
+    # Gateway II: offsets into an overlay data segment that the disassembly names after an address of the wrong segment
+    # Gateway II's PictureDecoder_load: the same missing arguments (decoder seg128:976h, copy function seg038:23Eh/3CCh/124h/162h by format, read function seg038:106h)
+    "sub_25098": [(r"(word_ACC6C = word_ACC66 \* 4;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x23E, SEG(seg038), 0x106, SEG(seg038));"),
+                  (r"(L12:;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x3CC, SEG(seg038), 0x106, SEG(seg038));"),
+                  (r"(L18:;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x124, SEG(seg038), 0x106, SEG(seg038));"),
+                  (r"(word_ACC66 = word_AE14C \+ 1;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0x976, SEG(seg128), 0x162, SEG(seg038), 0x106, SEG(seg038));")],
+    "sub_909A6": [(r"\bword_4851A\b", "0x12A"), (r"\bword_4851C\b", "0x12C")],
+    "sub_76850": [(r"\bloc_4C1F0\b", "0")],
+    "sub_64DA4": [(r"\bbyte_449FA\b", "0xA")],
+    "sub_6943A": [(r"\bword_4381C\b", "0x42C"), (r"\bword_4381E\b", "0x42E")],
     "Windows_ReserveRegions": [(r"if \(\(int16\)var_6 < byte_C9710\)", "if ((int16)(int8)var_6 < byte_C9710)")],
     # sub_71756 (wait for a key, a click or the clock to reach a 32-bit time): the high word of the time is an argument that holds a 16-bit value in a wider variable, and the original compares it
     # signed as a word; the port must too, or a time whose high word is 0x8000 or more (the clock of the C library counts from a base that the port starts at 0) never arrives

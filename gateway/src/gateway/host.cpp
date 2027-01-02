@@ -221,7 +221,11 @@ const EmuFn *emuFind(uint32_t ea) {
 const EmuFn *emuFindName(const char *name) {
 	static std::map<std::string, const EmuFn *> index;
 	static const EmuFn kAliases[] = {
+#ifdef GW_GAME2
+	    {0x1FFEA, 0x1F34, "PictureDecoder_load2", true, false},      // the RTLink thunk of seg028:0CAA
+#else
 	    {0x2142A, 0x2078, "PictureDecoder_load2", true, false},      // `call j_PictureDecoder_load2`: the RTLink thunk of seg030:0CAA
+#endif
 	    {0, 0, 0, false, false}};
 	if (index.empty()) {
 		for (const EmuFn *e = kEmuTable; e->name; e++)
@@ -234,15 +238,9 @@ const EmuFn *emuFindName(const char *name) {
 }
 /** the graphics library (0x2A4E0..0x2D0FF) is hand written assembly with register conventions (results in the carry flag, es:di ...) and its routines share their
  *  frame with callees: interpreted code interprets it even where the decompiler produced a function */
-#ifdef GW_GAME2
-/** Gateway II: the picture decoder and its helpers, the file layer and the graphics library (0x25610..0x2F800), the C runtime (0x18372..0x1C000: printf, malloc ...) */
-static bool emuRangeG2(uint32_t ea) {
-	return (ea >= 0x18372 && ea < 0x1C080) || (ea >= 0x1F8E1 && ea < 0x20500) || (ea >= 0x208EB && ea < 0x2F800);
-}
-#endif
 bool emuForcedAt(uint32_t ea) {
 #ifdef GW_GAME2
-	return (ea >= 0x1F8E1 && ea < 0x20500) || (ea >= 0x25610 && ea < 0x2F800);
+	return (ea >= 0x1F8E1 && ea < 0x20500) || (ea >= 0x21AD0 && ea < 0x22EE3) /* the video library, seg033 */ || (ea >= 0x25610 && ea < 0x2F800);
 #endif
 	if (soundEnabled() && ((ea >= 0x1CAF6 && ea < 0x1CC00) || (ea >= 0x1CD72 && ea < 0x1D500)))      // the AdLib driver's register level code
 		return true;
@@ -274,7 +272,7 @@ static bool emuAllowed(const char *name) {
 		return true;
 	uint32_t ea = f->ea;
 #ifdef GW_GAME2
-	return emuRangeG2(ea);
+	return true;          // (Gateway II: whatever is neither generated nor provided by the host is run by the interpreter)
 #endif
 	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) || (ea >= 0x22600 && ea < 0x23500) || (ea >= 0x2A4E0 && ea < 0x2D100);
 }
@@ -966,6 +964,45 @@ static intptr_t host_near_malloc(const intptr_t *a, int) {
 	next += size;
 	return (intptr_t)(at - (uint32_t)kDataSeg * 16u);
 }
+#ifdef GW_GAME2
+/* The handle manager of Gateway II (seg036) has the same shape as Gateway's; its original code works in 16-bit paragraphs and needs conventional memory, so the host's allocator
+ * stands in for it too. Sizes are dwords here (two argument words). */
+static uint32_t argDword(const intptr_t *a, int at) {
+	return (uint32_t)(a[at] & 0xFFFF) | ((uint32_t)(a[at + 1] & 0xFFFF) << 16);
+}
+/** sub_242A4(size dword): a fixed block */
+static intptr_t host_g2_new_fixed(const intptr_t *a, int) {
+	uint32_t at = heapAlloc(argDword(a, 0));
+	return at ? farPtrFromLinear(at) : 0;
+}
+/** new_handle(size dword): a movable block, the handle is the address of its pointer */
+static intptr_t host_g2_new_handle(const intptr_t *a, int) {
+	uint32_t block = heapAlloc(argDword(a, 0)), slot = block ? heapAlloc(4) : 0;
+	if (!slot)
+		return 0;
+	const uint32_t p = (uint32_t)farPtrFromLinear(block);
+	for (int i = 0; i < 4; i++)
+		g_mem[slot + i] = (uint8_t)(p >> (8 * i));
+	return farPtrFromLinear(slot);
+}
+/** sub_2433A(pointer, size dword): the block is freed and one of the new size is returned with the old contents */
+static intptr_t host_g2_realloc(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	const intptr_t old = c.ptr();
+	const uint32_t size = c.dword();
+	std::vector<uint8_t> keep;
+	if (old) {
+		std::map<uint32_t, uint32_t>::iterator u = g_heapUsed.find(heapLinear(old));
+		if (u != g_heapUsed.end())
+			keep.assign(&g_mem[u->first], &g_mem[u->first] + std::min(u->second, size));
+		heapFree(heapLinear(old));
+	}
+	const uint32_t at = heapAlloc(size);
+	if (at && !keep.empty())
+		::memcpy(&g_mem[at], &keep[0], keep.size());
+	return at ? farPtrFromLinear(at) : 0;
+}
+#endif
 /** the memory is as it was at the start of the program (a second program is loaded over the first one: the introduction, then the game) */
 void resetHeap() {
 	g_heapNext = kHeapStart;
@@ -1142,6 +1179,7 @@ void installHost() {
 	registerHost("_vsprintf", host_vsprintf);
 	registerHost("printf", host_printf);
 	registerHost("get_max_memory", host_get_max_memory);
+#ifndef GW_GAME2          // (Gateway's handle manager is replaced by the host's allocator; Gateway II runs its original one in the interpreter)
 	registerHost("init_memory", host_return_zero);
 	registerHost("new_fixed_handle", host_new_fixed_handle);
 	registerHost("new_fixed_handle_", host_new_fixed_handle);
@@ -1149,6 +1187,7 @@ void installHost() {
 	registerHost("lock_handle", host_lock_handle);
 	registerHost("unlock_handle", host_return_zero);
 	registerHost("delete_handle", host_return_zero);
+#endif
 	// graphics, sound and hardware probes: the port is text only (see docs/playable-plan.md); they report "nothing there"
 	registerHost("Stream_selectHandler", host_return_zero);
 	registerHost("nullsub_2", host_return_zero);
@@ -1167,17 +1206,44 @@ void installHost() {
 	registerHost("rtlink_thunk", host_return_zero);
 	registerHost("sub_2AA24", host_return_zero);
 	registerHost("rtlink_check_filenames", host_return_zero);
+#ifndef GW_GAME2
 	registerHost("kill_handle", host_kill_handle);
 	registerHost("kill_pointer", host_kill_pointer);
+#endif
 	registerHost("sub_1AA0C", host_near_malloc);
+#ifndef GW_GAME2
 	registerHost("get_largest_free_block_1", host_free_block);
 	registerHost("get_largest_free_block_2", host_free_block);
 	registerHost("compact_memory", host_return_zero);
 	registerHost("memmgr_info", host_return_zero);
+#endif
+#ifdef GW_GAME2
+	registerHost("sub_1A5AE", host_sprintf);
+	registerHost("sub_1A664", host_vsprintf);
+	registerHost("_printf", host_printf);
+	registerHost("sub_232E6", host_return_zero);          // init_memory
+	registerHost("sub_2427E", host_new_fixed_handle);     // new_fixed_handle(word size)
+	registerHost("sub_242A4", host_g2_new_fixed);
+	registerHost("sub_2433A", host_g2_realloc);
+	registerHost("new_handle", host_g2_new_handle);
+	registerHost("lock_handle", host_lock_handle);
+	registerHost("unlock_handle", host_return_zero);
+	registerHost("delete_handle", host_return_zero);
+	registerHost("kill_handle", host_kill_handle);
+	registerHost("kill_pointer", host_kill_pointer);
+	registerHost("sub_24292", host_kill_pointer);
+	registerHost("compact_memory", host_return_zero);
+	registerHost("sub_24408", host_free_block);           // the largest free block, in paragraphs
+	registerHost("get_largest_free_block_2", host_free_block);
+#endif
 	registerHost("allocate_mem", host_allocate_mem);
+#ifndef GW_GAME2          // (hand written for Gateway; Gateway II runs its own)
 	registerHost("get_message", host_get_message);
+#endif
 	installIO();
+#ifndef GW_GAME2          // (hand written for Gateway; Gateway II runs its own)
 	registerHost("TextWindow_add", host_TextWindow_add);
+#endif
 #ifndef GW_GAME2
 	registerHost("Logic_call", host_Logic_call);
 	registerHost("sub_5FC4A", host_sub_5FC4A);

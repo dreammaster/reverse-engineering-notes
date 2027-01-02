@@ -30,6 +30,16 @@ void setGameFolder(const std::string &folder) {
 	g_files.setFolder(folder);
 }
 
+/** The name of a file of the game folder: Gateway II asks for "C:\NAME", the folder part means nothing here */
+static std::string gameName(const std::string &name) {
+#ifdef GW_GAME2
+	size_t at = name.find_last_of("\\/:");
+	return at == std::string::npos ? name : name.substr(at + 1);
+#else
+	return name;
+#endif
+}
+
 struct OpenFile {
 	bool used, writing;
 	Common::Bytes data;
@@ -70,7 +80,7 @@ static std::string cstr(intptr_t p) {
 
 static intptr_t io_fopen(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
-	std::string name = cstr(c.ptr()), mode = cstr(c.ptr());
+	std::string name = gameName(cstr(c.ptr())), mode = cstr(c.ptr());
 	if (getenv("GW_FILEDBG"))
 		fprintf(stderr, "[fopen] %s (%s)\n", name.c_str(), mode.c_str());
 	OpenFile f;
@@ -192,7 +202,7 @@ static intptr_t io_open(const intptr_t *a, int n) {
 	OpenFile f;
 	f.used = true;
 	f.pos = 0;
-	f.name = cstr(name);
+	f.name = gameName(cstr(name));
 	f.writing = (flags & 3) != 0;
 	if (getenv("GW_FILEDBG"))
 		fprintf(stderr, "[open] %s\n", f.name.c_str());
@@ -224,6 +234,13 @@ static intptr_t io_file_write(const intptr_t *a, int n) {
 static intptr_t io_file_close(const intptr_t *a, int n) {
 	return io_close(a, n);
 }
+#ifdef GW_GAME2
+/** "fseek" of Gateway II's disassembly is the DOS seek wrapper (handle, origin, offset low, offset high): 0, or -1 on error */
+static intptr_t io_dos_seek(const intptr_t *a, int) {
+	intptr_t b[4] = {a[0], a[2], a[3], a[1] & 0xFF};
+	return io_lseek(b, 4) < 0 ? 0xFFFF : 0;
+}
+#endif
 /** sub_21B54(handle): the current position as a 32 bit value (dx:ax), -1 on error */
 static intptr_t io_file_tell(const intptr_t *a, int) {
 	intptr_t b[4] = {a[0], 0, 0, 1};
@@ -348,7 +365,7 @@ static intptr_t io_splitpath(const intptr_t *a, int n) {
 /** remove(name): deletes the file of the game folder (any letter case); 0 = done, -1 = no such file */
 static intptr_t io_remove(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
-	std::string name = cstr(c.ptr());
+	std::string name = gameName(cstr(c.ptr()));
 	size_t cut = name.find_last_of("\\/:");
 	if (cut != std::string::npos)
 		name = name.substr(cut + 1);
@@ -1268,7 +1285,17 @@ void installIO() {
 #ifdef GW_GAME2          // the same routines under the names of Gateway II's disassembly (the runtime functions are not named there)
 	registerHost("sub_206E4", io_file_close);
 	registerHost("sub_20750", io_file_tell);
+	registerHost("fseek", io_dos_seek);          // (replaces the C library one registered above)
 	registerHost("sub_1AD98", io_bios_keybrd);
+	registerHost("sub_1A372", io_strcpy);
+	registerHost("sub_1A3AE", io_strlen);
+	registerHost("sub_1ABB6", io_strchr);
+	registerHost("sub_1C038", io_strlwr);
+	registerHost("sub_1C05C", io_strupr);
+	registerHost("sub_18988", io_fopen);
+	registerHost("sub_1BF29", io_findfirst);
+	registerHost("sub_1B4A8", io_fread);
+	registerHost("sub_1B61C", io_fwrite);
 #endif
 	registerHost("__makepath", io_makepath);
 	registerHost("__splitpath", io_splitpath);
@@ -1287,11 +1314,15 @@ void installIO() {
 	registerHost("_strrchr", io_strrchr);
 	registerHost("_stricmp", io_stricmp);
 	registerHost("_memcmp", io_memcmp);
+#ifndef GW_GAME2          // (in Gateway II's disassembly this library name is on a different routine)
 	registerHost("_strlwr", io_strlwr);
+#endif
 	registerHost("_strupr", io_strupr);
 	registerHost("_toupper", io_toupper);
 	registerHost("_abs", io_abs);
+#ifndef GW_GAME2          // (in Gateway II's disassembly this library name is on a different routine)
 	registerHost("_strcpy", io_strcpy);
+#endif
 	registerHost("_strcat", io_strcat);
 	registerHost("strcpy", io_strcpy);
 	registerHost("strcat", io_strcat);

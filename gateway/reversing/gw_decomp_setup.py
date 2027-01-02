@@ -21,7 +21,8 @@ import sys
 
 sys.dont_write_bytecode = True   # never leave .pyc files in the Xanth tree
 HERE = os.path.dirname(os.path.abspath(__file__))
-XANTH_SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "..", "xanth", "reversing", "scripts"))
+# (GW_XANTH_SCRIPTS: a snapshot of the scripts to build from, when Xanth's are being edited)
+XANTH_SCRIPTS = os.environ.get("GW_XANTH_SCRIPTS") or os.path.normpath(os.path.join(HERE, "..", "..", "xanth", "reversing", "scripts"))
 if XANTH_SCRIPTS not in sys.path:
     sys.path.insert(0, XANTH_SCRIPTS)
 import types
@@ -32,6 +33,8 @@ def _load_patched(name, replacements, append=""):
     path = os.path.join(XANTH_SCRIPTS, name + ".py")
     src = open(path, encoding="utf-8").read()
     for old, new in replacements:
+        if old not in src and new in src:          # the fix has since been made in Xanth's script itself
+            continue
         assert old in src, (name, old)
         src = src.replace(old, new)
     src += append
@@ -48,7 +51,7 @@ import gw_patches
 # a direct address with a segment override (`mov al, es:3AC8h`, the older compiler of Gateway II) is a memory operand without symbol or registers
 decomp = _load_patched("decomp", [(gw_patches.DECOMP_DIRECT_OLD, gw_patches.DECOMP_DIRECT_NEW)])
 import lift_handlers
-decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW), (gw_patches.EXEC_DIV_OLD, gw_patches.EXEC_DIV_NEW)])
+decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW), (gw_patches.EXEC_DIV_OLD, gw_patches.EXEC_DIV_NEW), (gw_patches.EXEC_SPBP_OLD, gw_patches.EXEC_SPBP_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
 decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW), (gw_patches.EMIT_RENDER_OLD, gw_patches.EMIT_RENDER_NEW), ("r[0] not in (\"res\", \"in\", \"undef\")", "r[0] not in (\"in\", \"undef\")")], gw_patches.EMIT_FLAT_METHOD)
@@ -112,6 +115,10 @@ def _step(self, st, stmts, x, i, blk, term, b):
     bit it shifts out, and `rcl` / `rcr` by one (the second half of a 32-bit shift) use it"""
     K, simp = decomp_exec.K, decomp_exec.simp
     mn = x.mn
+    # Gateway II's compiler cleans arguments with `pop bx` / `pop cx`, and shares such a pop between paths that jump to it: the call before it has already taken the pushed words, so
+    # there is nothing left to discard
+    if mn == "pop" and x.ops and x.ops[0].strip() in ("bx", "cx", "dx") and not st.stack:
+        return
     if mn in ("rcl", "rcr") and len(x.ops) == 2 and x.ops[1].strip() == "1":
         size = self.operand_size(x.ops[0])
         a = self.read(st, x.ops[0], blk, size)

@@ -9,6 +9,7 @@ OUT="$1"; shift
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/.."
 mkdir -p "$OUT"
+export PYTHONHASHSEED=0          # (the same generated code in every run: the decompiler numbers temporaries in set order)
 python "$SRC/../reversing/gen_cpp.py" "$OUT" "$@"
 if [ -z "$GW_DEFS" ] && [ -n "$GW_TRANS" ]; then
 	# GW_TRANS=1: the interpreted routines of the original (graphics library, picture decoder, sound driver) as C++, translated instruction by instruction by asm2cpp.py from the
@@ -21,7 +22,7 @@ if [ -z "$GW_DEFS" ] && [ -n "$GW_TRANS" ]; then
 	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
 else
 	# no translation: the readable rewrites (Gateway) or the interpreter (Gateway II) run the routines that are not generated; an empty table
-	printf '#include "gateway/cpu86_ops.h"%cnamespace GW { const TransEntry kTransTable[] = {{0, 0, 0}}; }%c' 10 10 > "$OUT/emu_trans.cpp"
+	printf '%s\n' '#include "gateway/cpu86_ops.h"' 'namespace GW { const TransEntry kTransTable[] = {{0, 0, 0}}; }' > "$OUT/emu_trans.cpp"
 	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
 fi
 INC="-I$OUT -I$SRC -I$SRC/gateway -I$SRC/../../xanth/src"

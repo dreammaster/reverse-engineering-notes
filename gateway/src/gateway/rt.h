@@ -19,10 +19,15 @@ enum {
 	kImageSize = 0x110000,           // image of the original program (< 0xD6000); the heap behind it; the emulated stack and a scratch area in the low memory
 #ifdef GW_GAME2
 	kDataSeg = 0xA510,               // paragraph of the default data segment (dseg) of Gateway II
+	// Gateway II's original has its stack inside the data segment (SS == DS), and code run by the interpreter relies on that (a near pointer to a local is used through DS):
+	// the stack is at the top of that segment, beyond the end of the image (which is below offset 0xC000 of it)
+	kStackBase = kDataSeg * 16,
+	kStackTop = 0xFF00
 #else
 	kDataSeg = 0xC7F2,               // paragraph of the default data segment (dseg) of Gateway
+	kStackBase = 0x00100,            // linear address of the emulated stack segment (0x100..0x80FF; the stack starts at offset 0x7E00)
+	kStackTop = 0x7E00
 #endif
-	kStackBase = 0x00100             // linear address of the emulated stack segment (0x100..0x80FF; the stack starts at offset 0x7E00)
 };
 static const intptr_t kStackTag = (intptr_t)1 << 40;
 
@@ -163,6 +168,13 @@ inline void *memcpy(intptr_t dst, intptr_t src, intptr_t n) { return ::memcpy(re
 inline void *memcpy(intptr_t dlo, intptr_t dhi, intptr_t slo, intptr_t shi, intptr_t n) { return ::memcpy(resolve(farPtr((uint16_t)dhi, dlo)), resolve(farPtr((uint16_t)shi, slo)), (size_t)n); }
 inline void *memset(intptr_t lo, intptr_t hi, int v, intptr_t n) { return ::memset(resolve(farPtr((uint16_t)hi, lo)), v, (size_t)n); }
 inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(dst), v, (size_t)n); }
+/* the inlined string routines the decompiler recognises (the older compiler of Gateway II): one value per pointer, unlike the library functions the host provides */
+using ::strlen;
+using ::strcpy;
+using ::strcat;
+inline intptr_t strlen(intptr_t p) { return (intptr_t)::strlen((const char *)resolve(p)); }
+inline intptr_t strcpy(intptr_t dst, intptr_t src) { ::strcpy((char *)resolve(dst), (const char *)resolve(src)); return dst; }
+inline intptr_t strcat(intptr_t dst, intptr_t src) { ::strcat((char *)resolve(dst), (const char *)resolve(src)); return dst; }
 
 /** the BIOS timer tick counter (18.2 Hz) as the generated code reads it: it advances with every few reads, so that delay loops end */
 uint16_t biosTicks();
