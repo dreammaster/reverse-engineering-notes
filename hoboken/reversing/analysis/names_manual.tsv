@@ -18,3 +18,17 @@ address	name
 0x50cfc	room_exit_mask
 0x52fae	move_direction
 0x51344	exec_word_handler
+0x578c8	conversation_flag_ptr
+0x5793c	conversation_set_enabled
+0x57890	conversation_text
+0x57972	conversation_show
+0x8c72a	msg_sprintf
+0x8c69e	msg_copy
+0x8c6e0	msg_append
+0x8cafc	msg_show_buffer
+0x8d8da	show_dialog
+0x128ee	object_is_in_list
+0x14a50	for_each_object
+0x52d7a	go_to_room
+0x138e4	random_party_member
+0x1395c	random_other_party_member

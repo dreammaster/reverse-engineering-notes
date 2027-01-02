@@ -1,0 +1,295 @@
+address	kind	saved	written_by	read_by
+0x416b0	word	0		objh_328
+0x417b6	word	0	objh_289,objh_290,objh_291,objh_292,objh_293,objh_295,objh_296,objh_298,objh_299,objh_302,objh_306,objh_309,objh_312,objh_320,objh_328	
+0x43bea	word	0		objh_437
+0x4864a	byte	0	objh_156,objh_164,objh_165,objh_208,objh_246	
+0x4da4f	byte	0		objh_001,objh_069,objh_072,verb_walk
+0x9e420	word	0		objh_001,objh_015,objh_060,objh_069,objh_072,objh_073,objh_077,objh_083
+0x9e5af	word	1		exit_fn_00,exit_fn_32,objh_399,verb_50,verb_rest
+0x9e5b1	byte	1	objh_450	conv_text_29,exit_fn_07,exit_fn_19,exit_fn_21,exit_fn_29,exit_fn_59,objh_014,objh_015,objh_037,objh_040,objh_043,objh_047,objh_074,objh_075,objh_078,objh_087,objh_088,objh_140,objh_141,objh_330,objh_331,objh_334,objh_344,objh_355,objh_356,objh_369,objh_381,verb_buy,verb_cure,verb_rest,verb_sell
+0x9e5b2	byte	1	objh_399	
+0x9e5b4	word	1	objh_262,verb_cure,verb_rest,verb_sell	verb_cure,verb_rest
+0x9e5b8	word	1	cmdOpen?	cmdOpen?,objh_183,verb_look_at
+0x9e5ba	byte	1	objh_183,verb_rest	objh_183
+0x9ff98	byte	1	objh_083	
+0x9ff99	byte	1	objh_083	
+0x9ff9a	byte	1	objh_083	
+0x9ff9b	byte	1	objh_083	
+0xa055e	word	0		cmdAnswer?
+0xa0560	word	0		cmdAnswer?
+0xa0600	byte	0	verb_look_at,verb_wait	
+0xa0612	word	0	objh_278	cmdTake?,verb_55,verb_pull,verb_put,verb_remove,verb_take_off
+0xa0614	word	1		objh_088
+0xa061e	word	1		objh_143,objh_148,objh_150,objh_152,objh_156,objh_158,objh_159,objh_160,objh_161,objh_162,objh_163,objh_164,objh_165,objh_167,objh_169,objh_171,objh_172,objh_173,objh_175,objh_176,objh_177,objh_179,objh_180,objh_181,objh_182,objh_183,objh_184,objh_185,objh_187,objh_189,objh_190,objh_192,objh_193,objh_199,objh_200,objh_201,objh_203,objh_208,objh_209,objh_210,objh_214,objh_215,objh_217,objh_218,objh_220,objh_221,objh_222,objh_223,objh_226,objh_227,objh_228,objh_229,objh_231,objh_232,objh_235,objh_236,objh_238,objh_239,objh_240,objh_242,objh_243,objh_244,objh_245,objh_246,objh_247,objh_250,objh_251,objh_252,objh_253,objh_254,objh_255,objh_256,objh_257,objh_258,objh_259,objh_260,objh_261,objh_262,objh_263,objh_264,objh_265,objh_267,objh_268,objh_269,objh_270,objh_271
+0xa0620	word	0	conv_cb_01,exit_fn_00,exit_fn_01,exit_fn_02,exit_fn_03,exit_fn_04,exit_fn_06,exit_fn_08,exit_fn_09,exit_fn_10,exit_fn_12,exit_fn_13,exit_fn_14,exit_fn_15,exit_fn_16,exit_fn_17,exit_fn_18,exit_fn_22,exit_fn_23,exit_fn_24,exit_fn_25,exit_fn_26,exit_fn_27,exit_fn_28,exit_fn_30,exit_fn_31,exit_fn_33,exit_fn_35,exit_fn_36,exit_fn_37,exit_fn_38,exit_fn_39,exit_fn_40,exit_fn_41,exit_fn_42,exit_fn_43,exit_fn_45,exit_fn_49,exit_fn_50,exit_fn_51,exit_fn_52,exit_fn_53,exit_fn_54,exit_fn_55,exit_fn_56,exit_fn_57,exit_fn_58,exit_fn_60,exit_fn_61,exit_fn_62,exit_fn_63,exit_fn_64,exit_fn_65,exit_fn_66,exit_fn_68,exit_fn_69,exit_fn_70,exit_fn_71,exit_fn_72,exit_fn_73,exit_fn_74,exit_fn_75,exit_fn_76,exit_fn_77,exit_fn_78,exit_fn_79,exit_fn_80,exit_fn_81,exit_fn_82,exit_fn_83,objh_001,objh_015,objh_139,objh_140,objh_161,objh_361,objh_362,objh_363,objh_448	objh_015
+0xa0622	word	0	conv_text_01,conv_text_04,conv_text_05,conv_text_15,conv_text_16,conv_text_18,conv_text_19,conv_text_29,conv_text_30,conv_text_31,conv_text_32	objh_177
+0xa0626	word	0		objh_014
+0xa099e	word	0		objh_183
+0xa09a0	word	0		objh_183
+0xa09a6	word	0	objh_275	objh_275
+0xa100a	byte	0	conv_cb_01	
+0xa1276	byte	1	verb_5e	objh_447,verb_5a,verb_5e
+0xa1277	byte	1	verb_5a	objh_447,verb_5a,verb_5e
+0xa1278	byte	0	verb_52	
+0xa1279	byte	1	verb_rest	verb_rest
+0xa127f	byte	1	cmdQuit?	
+0xa1281	byte	1		objh_001
+0xa1282	byte	1	verb_rest	verb_rest
+0xa1604	word	0		verb_54,verb_55,verb_56,verb_58
+0xa1608	word	0		verb_52
+0xa160a	word	0		verb_52,verb_56,verb_5c
+0xa160c	word	0	verb_5c	
+0xa161e	word	0	cmdAttach?	
+0xa1622	word	0		objh_289,objh_290,objh_291,objh_292,objh_293,objh_294,objh_295,objh_296,objh_298,objh_299,objh_301,objh_303,objh_304,objh_305,objh_306,objh_307,objh_308,objh_309,objh_310,objh_311,objh_312,objh_315,objh_316,objh_319,objh_320,objh_322,objh_324,objh_325,objh_326,objh_328
+0xa1624	word	0		objh_289,objh_290,objh_291,objh_292,objh_293,objh_294,objh_295,objh_296,objh_298,objh_299,objh_301,objh_303,objh_304,objh_305,objh_306,objh_307,objh_308,objh_309,objh_310,objh_311,objh_312,objh_315,objh_316,objh_319,objh_320,objh_322,objh_324,objh_325,objh_326,objh_328
+0xa1626	byte	0		verb_50,verb_52,verb_54,verb_55,verb_56,verb_58,verb_59,verb_5a,verb_5c,verb_5e,verb_rest
+0xa162c	word	0	objh_194,objh_201	objh_194,objh_201
+0xa1bd8	byte	1	objh_001	objh_001
+0xa1bd9	byte	1	objh_037,objh_141	objh_037
+0xa1bda	byte	1	objh_001	objh_001
+0xa1bdb	byte	1	objh_001	objh_001
+0xa1bdc	byte	1	objh_001	objh_001
+0xa1bdd	byte	1	objh_001	objh_001,objh_015
+0xa1bde	byte	1	objh_001	objh_001
+0xa1be0	word	1	objh_001	objh_001
+0xa1be2	byte	1	objh_141	objh_002
+0xa1c46	word	0	objh_001	objh_001
+0xa1c72	word	0		objh_265
+0xa1c74	word	0		objh_265
+0xa1c86	word	0		objh_159
+0xa1c88	word	0		objh_159
+0xa1ca0	word	0		objh_158
+0xa1ca2	word	0		objh_158
+0xa1ca4	word	0		objh_148
+0xa1ca6	word	0		objh_148
+0xa1cf6	byte	1	objh_352	exit_fn_29
+0xa1cf7	byte	1	conv_text_17	objh_345
+0xa1cf8	word	1	exit_fn_39,exit_fn_40,objh_023,objh_062,objh_064,objh_068,objh_069,objh_070,objh_071,objh_079,objh_080,objh_084,objh_092,objh_100,objh_102,objh_104,objh_106,objh_107,objh_116,objh_123,objh_155	
+0xa1cfa	byte	1	objh_001,objh_004,objh_007,objh_010,objh_014,objh_016,objh_017,objh_020,objh_023,objh_024,objh_027,objh_029,objh_032,objh_036,objh_037,objh_040,objh_043,objh_045,objh_049,objh_052,objh_057,objh_058,objh_059,objh_061,objh_062,objh_064,objh_066,objh_068,objh_069,objh_070,objh_071,objh_072,objh_073,objh_074,objh_075,objh_077,objh_079,objh_080,objh_081,objh_083,objh_084,objh_086,objh_087,objh_088,objh_092,objh_093,objh_097,objh_099,objh_100,objh_102,objh_104,objh_106,objh_107,objh_109,objh_111,objh_112,objh_113,objh_114,objh_115,objh_116,objh_117,objh_118,objh_123,objh_124,objh_128,objh_130,objh_134,objh_136,objh_137,objh_138,objh_155	
+0xa1cfb	byte	1	objh_001,objh_004,objh_007,objh_010,objh_014,objh_016,objh_017,objh_020,objh_023,objh_024,objh_027,objh_029,objh_032,objh_036,objh_037,objh_040,objh_043,objh_045,objh_049,objh_052,objh_057,objh_058,objh_059,objh_061,objh_062,objh_064,objh_066,objh_068,objh_069,objh_070,objh_071,objh_072,objh_073,objh_074,objh_075,objh_077,objh_079,objh_080,objh_081,objh_083,objh_084,objh_086,objh_087,objh_088,objh_092,objh_093,objh_097,objh_099,objh_100,objh_102,objh_104,objh_106,objh_107,objh_109,objh_111,objh_112,objh_113,objh_114,objh_115,objh_116,objh_117,objh_118,objh_123,objh_124,objh_128,objh_130,objh_134,objh_136,objh_137,objh_138,objh_155	
+0xa1cfe	word	0		objh_203
+0xa1d00	word	0		objh_203
+0xa1d02	word	0		objh_160
+0xa1d04	word	0		objh_160
+0xa1d06	word	0		objh_231
+0xa1d08	word	0		objh_231
+0xa1d20	byte	1	objh_263	objh_115,objh_194
+0xa1d21	byte	1	objh_194	objh_115,objh_194
+0xa1d22	byte	1	verb_rest	
+0xa1d24	byte	1		objh_344,objh_345
+0xa1d25	byte	1	objh_194	objh_115,objh_194
+0xa1d26	byte	1	objh_097,objh_229,objh_334,objh_347,objh_349,objh_437	objh_232
+0xa1d27	byte	1	objh_437	objh_437
+0xa1d28	byte	1	objh_178	objh_178
+0xa1d2c	word	0		objh_214
+0xa1d2e	word	0		objh_214
+0xa1dd0	word	0		objh_200
+0xa1dd2	word	0		objh_200
+0xa1dfa	word	0		objh_201
+0xa1dfc	word	0		objh_201
+0xa1e04	word	0		objh_177
+0xa1e06	word	0		objh_177
+0xa1e08	word	0		objh_180
+0xa1e0a	word	0		objh_180
+0xa1e0c	word	1	verb_5a	objh_078,objh_247,objh_450,verb_5a
+0xa1e0e	word	0		objh_247
+0xa1e10	word	0		objh_247
+0xa1e12	word	0	objh_442	
+0xa1e14	word	0		objh_236
+0xa1e16	word	0		objh_236
+0xa1e24	word	0		objh_235
+0xa1e26	word	0		objh_235
+0xa1e28	word	1	objh_353	objh_353
+0xa1e2a	word	1	verb_5a,verb_5e	
+0xa1e32	byte	1	objh_014	objh_014
+0xa1e33	byte	1	objh_088	objh_087,objh_088,objh_237
+0xa1e35	byte	1	objh_097	objh_097
+0xa1e36	byte	1	conv_text_30	objh_097,objh_098,objh_332,objh_392
+0xa1e37	byte	1	objh_044	
+0xa1e38	byte	1		objh_037,objh_043
+0xa1e39	byte	1	objh_161	objh_014,objh_154
+0xa1e3a	byte	1	objh_189	objh_189
+0xa1e3b	byte	1		objh_465
+0xa1e3c	byte	1	objh_114	objh_114
+0xa1e3d	byte	1	objh_198	exit_fn_19,objh_040,objh_041,objh_196,objh_197,objh_198
+0xa1e3e	byte	1	objh_229	
+0xa1e3f	byte	1	objh_115,objh_263,objh_264	objh_115,objh_263,objh_264
+0xa1e40	byte	1	objh_263,objh_264	objh_263,objh_264
+0xa1e41	byte	1	objh_043,objh_044	objh_043
+0xa1e4e	word	0		objh_187
+0xa1e50	word	0		objh_187
+0xa1e52	word	0		objh_221
+0xa1e54	word	0		objh_221
+0xa1e56	word	0		objh_220
+0xa1e58	word	0		objh_220
+0xa1e5a	word	0		objh_222
+0xa1e5c	word	0		objh_222
+0xa1e5e	word	0	objh_015	objh_015
+0xa1e62	word	0		objh_162
+0xa1e64	word	0		objh_162
+0xa1e66	word	0		objh_163
+0xa1e68	word	0		objh_163
+0xa1e6a	word	0		objh_161
+0xa1e6c	word	0		objh_161
+0xa1e80	word	0		objh_262
+0xa1e82	word	0		objh_262
+0xa1e84	word	0		objh_262
+0xa1e86	word	0		objh_262
+0xa1e88	word	0		objh_263
+0xa1e8a	word	0		objh_263
+0xa1e92	word	0		objh_264
+0xa1e94	word	0		objh_264
+0xa1ec8	word	0		objh_189
+0xa1eca	word	0		objh_189
+0xa1ecc	word	0		objh_189
+0xa1ece	word	0		objh_189
+0xa1ed0	word	0		objh_189
+0xa1ed2	word	0		objh_189
+0xa1ed4	word	0		objh_190
+0xa1ed6	word	0		objh_190
+0xa1edc	word	0		objh_171
+0xa1ede	word	0		objh_171
+0xa1ee0	word	0		objh_172
+0xa1ee2	word	0		objh_172
+0xa1ee4	word	0		objh_179
+0xa1ee6	word	0		objh_179
+0xa1ee8	word	0		objh_173
+0xa1eea	word	0		objh_173
+0xa1eec	word	0		objh_229
+0xa1eee	word	0		objh_229
+0xa1f4e	word	0		objh_199
+0xa1f50	word	0		objh_199
+0xa1f5e	word	0		objh_150
+0xa1f60	word	0		objh_150
+0xa1f62	word	0		objh_182
+0xa1f64	word	0		objh_182
+0xa1f9a	word	0		objh_268
+0xa1f9c	word	0		objh_268
+0xa1f9e	word	0		objh_269
+0xa1fa0	word	0		objh_269
+0xa1fa2	word	0		objh_270
+0xa1fa4	word	0		objh_270
+0xa1fa6	word	0		objh_267
+0xa1fa8	word	0		objh_267
+0xa1faa	byte	1	objh_450	
+0xa1fab	byte	0	objh_450	objh_450
+0xa1fac	byte	1	objh_167,objh_243,objh_352	objh_167,objh_243,objh_352
+0xa1fad	byte	1	objh_164	objh_164,objh_421
+0xa1fae	byte	1	objh_164	objh_164,objh_421
+0xa1faf	byte	1	objh_164	objh_164,objh_421
+0xa1fb0	byte	1	objh_340	exit_fn_32,objh_340
+0xa1fb1	byte	1	objh_029,objh_114,objh_194,objh_198	objh_193
+0xa1fb2	byte	1	objh_112	objh_112
+0xa1fb4	word	1	objh_249	objh_249
+0xa1fb6	word	1	conv_text_20	conv_text_20
+0xa1fe6	word	0	objh_067	objh_067
+0xa200a	word	0		objh_167
+0xa200c	word	0		objh_167
+0xa2042	word	0		objh_169
+0xa2044	word	0		objh_169
+0xa2046	word	0		objh_175
+0xa2048	word	0		objh_175
+0xa207e	word	0	objh_063	objh_063
+0xa209a	word	0		objh_193
+0xa209c	word	0		objh_193
+0xa20aa	word	0		objh_334,objh_347,objh_349
+0xa20ac	word	0	objh_112	objh_112,objh_140,objh_142,objh_143,objh_152,objh_155,objh_156,objh_161,objh_167,objh_172,objh_173,objh_175,objh_177,objh_179,objh_181,objh_182,objh_183,objh_185,objh_189,objh_191,objh_194,objh_200,objh_201,objh_203,objh_214,objh_215,objh_216,objh_220,objh_221,objh_222,objh_224,objh_230,objh_231,objh_238,objh_239,objh_240,objh_243,objh_247,objh_251,objh_256,objh_257,objh_262,objh_267,objh_268,objh_270,objh_272,objh_273,objh_274,objh_277,objh_278,objh_281,objh_333,objh_334,objh_335,objh_336,objh_344,objh_345,objh_356,objh_364,objh_367,objh_368,objh_372,objh_373,objh_380,objh_383,objh_387,objh_392,objh_413,objh_415,objh_419,objh_420,objh_428,objh_447,objh_451
+0xa20ae	word	0		objh_185
+0xa20b0	word	0		objh_185
+0xa20b2	word	0	objh_058	objh_058
+0xa211a	word	0		objh_218
+0xa211c	word	0		objh_218
+0xa21b2	word	0		objh_232
+0xa21b4	word	0		objh_232
+0xa21c4	word	0	objh_110	objh_110
+0xa21c6	word	0		objh_215
+0xa21c8	word	0		objh_215
+0xa21f0	word	0		objh_228
+0xa21f2	word	0		objh_228
+0xa2214	word	0		objh_243
+0xa2216	word	0		objh_243
+0xa223e	word	0		objh_242
+0xa2240	word	0		objh_242
+0xa2242	word	0		objh_245
+0xa2244	word	0		objh_245
+0xa2246	word	0		objh_244
+0xa2248	word	0		objh_244
+0xa224a	word	0	objh_078	objh_078
+0xa229a	word	0		objh_192
+0xa229c	word	0		objh_192
+0xa229e	word	0		objh_192
+0xa22a0	word	0		objh_192
+0xa2318	byte	1	objh_214	objh_214
+0xa231a	word	1	verb_practice	objh_434
+0xa2332	word	0		objh_217
+0xa2334	word	0		objh_217
+0xa23ac	word	0		objh_209
+0xa23ae	word	0		objh_209
+0xa23b0	word	0		objh_210
+0xa23b2	word	0		objh_210
+0xa23c8	word	0		objh_271
+0xa23ca	word	0		objh_271
+0xa240c	word	0		objh_227
+0xa240e	word	0		objh_227
+0xa2410	word	0		objh_226
+0xa2412	word	0		objh_226
+0xa2414	word	0	objh_076	objh_076
+0xa2424	word	0		objh_223
+0xa2426	word	0		objh_223
+0xa2432	byte	1	objh_088	objh_088
+0xa2434	word	1	objh_088	objh_088
+0xa2436	byte	1	conv_text_01	conv_text_00,conv_text_01
+0xa2437	byte	1	objh_029	
+0xa2438	word	1	conv_text_06,conv_text_21,conv_text_22,conv_text_24,conv_text_27,conv_text_28,objh_331,objh_334,objh_355,objh_356	conv_text_06,conv_text_29,objh_331,objh_334,objh_355,objh_356,objh_369,verb_buy,verb_cure,verb_rest,verb_sell
+0xa243a	word	1	objh_356	objh_356
+0xa243c	byte	0	conv_text_23,objh_334	objh_334
+0xa243d	byte	0	conv_text_26,objh_355	objh_355
+0xa243e	byte	0	conv_text_25,objh_355	objh_355
+0xa2440	word	0	conv_cb_01,conv_text_06	conv_cb_01,conv_text_06
+0xa2442	word	0	conv_cb_01,conv_text_06	conv_cb_01
+0xa2444	word	0	objh_019,objh_021,objh_025,objh_054,objh_089,objh_119,objh_133	
+0xa2458	word	0		objh_259
+0xa245a	word	0		objh_259
+0xa245c	word	0		objh_258
+0xa245e	word	0		objh_258
+0xa2460	word	0		objh_261
+0xa2462	word	0		objh_261
+0xa2464	word	0		objh_260
+0xa2466	word	0		objh_260
+0xa2496	word	0	conv_cb_04,objh_356	objh_356
+0xa24a0	word	0		objh_176
+0xa24a2	word	0		objh_176
+0xa24a4	word	0		objh_181
+0xa24a6	word	0		objh_181
+0xa24ac	word	0		objh_143
+0xa24ae	word	0		objh_143
+0xa24b0	word	0		objh_184
+0xa24b2	word	0		objh_184
+0xa24b4	word	0		objh_152
+0xa24b6	word	0		objh_152
+0xa24c6	word	0		objh_240
+0xa24c8	word	0		objh_240
+0xa24ca	word	0		objh_238
+0xa24cc	word	0		objh_238
+0xa24ce	word	0		objh_239
+0xa24d0	word	0		objh_239
+0xa26ae	byte	0	conv_text_31,conv_text_32,objh_177,objh_276,objh_277,objh_278,objh_279,objh_280,objh_281	objh_276,objh_277,objh_278,objh_279,objh_280,objh_281
+0xa26af	byte	0	conv_cb_06,conv_cb_07,conv_cb_10,conv_cb_12,conv_cb_13,conv_cb_15,conv_cb_16,objh_277,objh_278,objh_281,objh_283,objh_284,objh_286,objh_287	objh_277,objh_278,objh_281,objh_283,objh_284,objh_286,objh_287
+0xa26b4	word	0	conv_cb_05,conv_cb_06,conv_cb_07,conv_cb_08,conv_cb_09,conv_cb_10,conv_cb_11,conv_cb_12,conv_cb_13,conv_cb_14,conv_cb_15,conv_cb_16,conv_cb_17,objh_276,objh_277,objh_278,objh_279,objh_280,objh_281,objh_282,objh_283,objh_284,objh_285,objh_286,objh_287,objh_288	objh_276,objh_277,objh_278,objh_279,objh_280,objh_281,objh_282,objh_283,objh_284,objh_285,objh_286,objh_287,objh_288
+0xa27ac	word	0		objh_250
+0xa27ae	word	0		objh_250
+0xa27b0	word	0		objh_251
+0xa27b2	word	0		objh_251
+0xa27b4	word	0		objh_252
+0xa27b6	word	0		objh_252
+0xa27b8	word	0		objh_253
+0xa27ba	word	0		objh_253
+0xa27bc	word	0		objh_254
+0xa27be	word	0		objh_254
+0xa27c0	word	0		objh_255
+0xa27c2	word	0		objh_255
+0xa27c4	word	0		objh_256
+0xa27c6	word	0		objh_256
+0xa27c8	word	0		objh_257
+0xa27ca	word	0		objh_257
+0xa45ac	word	0		objh_143,objh_147

@@ -76,6 +76,45 @@ Directions are Xanth's: 1 north clockwise to 8 northwest, 9 up, 10 down (all 118
 
 No exit uses Xanth's door kind (2), and the movement routine (0x52FAE) refuses it.
 
+## Handler digest (`handler_digest.txt`)
+
+`extract_digest.py` walks 700 functions (object handlers, exit functions, default verbs, conversation functions) and prints what each
+does per phase and verb. Messages appear as `msg(block:index)`, ids into `HOBOSTR.DAT`; all of them are in range. `dobj`, `iobj` and
+`room` are the command's objects and the current room; `0x164` (356) is the player's own character. Six functions stop at 600 paths
+(`objh_001`, `objh_142`, `objh_399` and three verbs), so their entries are incomplete.
+
+The digest is a reading aid made by following the assembly symbolically. Loops, computed addresses and results that depend on earlier
+calls are shown only roughly; check the listing before relying on a detail.
+
+## Conversations (`conversations.tsv`, `conversation_functions.tsv`)
+
+183 single lines and 46 menus with 246 options, in one data segment (`conversation_show` = 0x57972):
+
+| Offset | What |
+|---|---|
+| 0x84 + id | line flags, bit 0 = enabled |
+| 0x13C + 4*id | line `{u16 text, u16 next}` |
+| 0x418 + option | option flags |
+| 0x50E + 4*option | option `{u16 text, u16 next}` |
+| 0x92A + menu | menu flags |
+| 0x958 + 6*menu | menu `{u8 count, u8, u16 first option, u16 callback}` |
+
+Ids from 0x8000 are menus; 0xFFFF ends. A text index below 0x8000 is a message id or a far pointer to a literal string in the
+executable, otherwise it selects one of 33 functions (`conv_text_NN`) that build the string. A menu's callback (`conv_cb_NN`) runs
+when an option is chosen.
+
+## Saved state (`save_regions.tsv`, `variables.tsv`)
+
+`serialize_state` (0x54972) writes a 32 byte header, every object record whole (16,512 bytes at the start of a game), 131 memory regions
+(6,329 bytes; table of `{far ptr, u16 size}`), four words, and the scheduled event list.
+
+`variables.tsv` lists the 294 globals the digest mentions, who writes and reads each, and whether a region covers it. 102 are written by
+the digested functions, 33 of those are not saved; most look like temporaries and screen state, but none has been checked.
+
+The conversation flags are **not** in any region. Handlers and text functions set them (`conversation_set_enabled`), often just before a
+conversation starts, so the game may simply recompute them. Whether an option that was switched off stays off after loading a saved
+game has not been tried.
+
 ## Checks against the name matcher
 
 The tables show that the matcher's guesses from Xanth can be wrong: thirteen object handlers had been named `event_fn_NN` or `cmdClose`

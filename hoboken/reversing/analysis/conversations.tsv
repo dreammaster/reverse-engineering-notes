@@ -1,0 +1,476 @@
+kind	id	option	flag	next	message	callback
+line	0		1	menu 0	8:0	
+line	1		1	end	8:2	
+line	2		1	end	fn 1	
+line	3		1	menu 1	8:3	
+line	4		1	menu 2	8:7	
+line	5		1	menu 3	8:10	
+line	6		1	end	8:11	
+line	7		1	menu 4	8:12	
+line	8		1	end	8:13	
+line	9		1	menu 5	8:14	
+line	10		1	end	8:19	
+line	11		1	menu 5	fn 4	
+line	12		1	menu 5	fn 5	
+line	13		1	menu 5	fn 6	
+line	14		1	menu 5	8:20	
+line	15		1	menu 6	8:14	
+line	16		1	end	8:19	
+line	17		1	menu 6	fn 9	
+line	18		1	menu 6	fn 10	
+line	19		1	menu 6	8:20	
+line	20		1	menu 7	8:14	
+line	21		1	end	8:19	
+line	22		1	menu 7	fn 13	
+line	23		1	menu 7	fn 14	
+line	24		1	menu 7	8:20	
+line	25		1	menu 8	fn 15	
+line	26		1	menu 9	8:25	
+line	27		1	menu 8	8:26	
+line	28		1	menu 10	fn 16	
+line	29		1	menu 11	8:29	
+line	30		1	menu 11	8:32	
+line	31		1	menu 11	8:33	
+line	32		1	menu 12	8:34	
+line	33		1	menu 12	8:37	
+line	34		1	menu 12	8:38	
+line	35		1	menu 13	8:39	
+line	36		1	menu 13	8:46	
+line	37		1	menu 13	8:47	
+line	38		1	menu 13	ds:2030	
+line	39		1	menu 13	8:48	
+line	40		1	menu 13	8:49	
+line	41		1	menu 14	8:50	
+line	42		1	menu 14	8:54	
+line	43		1	end	fn 17	
+line	44		1	end	ds:203c	
+line	45		1	menu 15	8:55	
+line	46		1	menu 15	8:61	
+line	47		1	menu 15	8:62	
+line	48		1	menu 15	8:63	
+line	49		1	menu 15	8:64	
+line	50		1	menu 15	8:65	
+line	51		1	menu 15	8:66	
+line	52		1	end	ds:2053	
+line	53		1	menu 16	8:67	
+line	54		1	menu 16	8:74	
+line	55		1	menu 16	fn 18	
+line	56		1	menu 16	8:75	
+line	57		1	menu 16	8:76	
+line	58		1	menu 17	8:77	
+line	59		1	menu 16	8:78	
+line	60		1	menu 16	8:81	
+line	61		1	menu 16	8:82	
+line	62		1	menu 18	8:83	
+line	63		1	menu 18	8:88	
+line	64		1	menu 18	8:89	
+line	65		1	menu 18	8:90	
+line	66		1	end	8:91	
+line	67		1	menu 19	8:92	
+line	68		1	menu 19	8:99	
+line	69		1	end	8:100	
+line	70		1	menu 19	fn 19	
+line	71		1	menu 19	8:101	
+line	72		1	menu 19	8:102	
+line	73		1	menu 20	8:103	
+line	74		1	menu 20	8:110	
+line	75		1	menu 20	8:111	
+line	76		1	menu 20	8:112	
+line	77		1	menu 20	8:113	
+line	78		1	menu 20	8:114	
+line	79		1	menu 20	8:115	
+line	80		1	end	ds:206d	
+line	81		1	menu 21	fn 20	
+line	82		1	menu 22	8:120	
+line	83		1	menu 22	8:127	
+line	84		1	menu 22	8:128	
+line	85		1	menu 22	8:129	
+line	86		1	menu 22	8:130	
+line	87		1	menu 22	8:131	
+line	88		1	end	8:132	
+line	89		1	menu 23	8:133	
+line	90		1	menu 23	8:141	
+line	91		1	menu 23	8:142	
+line	92		1	menu 23	8:143	
+line	93		1	menu 23	8:144	
+line	94		1	menu 23	8:145	
+line	95		1	menu 23	8:146	
+line	96		1	end	8:147	
+line	97		1	menu 24	8:148	
+line	98		1	menu 24	fn 21	
+line	99		1	menu 24	fn 22	
+line	100		1	menu 24	8:158	
+line	101		1	end	fn 23	
+line	102		1	menu 24	8:159	
+line	103		1	menu 24	8:160	
+line	104		1	menu 24	8:161	
+line	105		1	end	8:162	
+line	106		1	menu 24	8:163	
+line	107		1	menu 25	8:164	
+line	108		1	menu 26	fn 24	
+line	109		1	menu 27	8:174	
+line	110		1	menu 28	8:176	
+line	111		1	menu 29	8:178	
+line	112		1	menu 25	8:179	
+line	113		1	end	fn 25	
+line	114		1	end	fn 26	
+line	115		1	menu 25	8:180	
+line	116		1	menu 25	8:181	
+line	117		1	menu 25	8:182	
+line	118		1	menu 30	8:183	
+line	119		1	menu 30	fn 27	
+line	120		1	menu 30	8:190	
+line	121		1	menu 30	fn 28	
+line	122		1	menu 30	8:191	
+line	123		1	menu 30	8:192	
+line	124		1	menu 31	fn 29	
+line	125		1	menu 32	8:196	
+line	126		1	menu 32	8:201	
+line	127		1	end	fn 30	
+line	128		1	menu 32	8:202	
+line	129		1	end	fn 31	
+line	130		1	menu 33	8:203	
+line	131		1	menu 33	8:212	
+line	132		1	menu 33	8:213	
+line	133		1	end	8:214	
+line	134		1	menu 34	8:215	
+line	135		1	menu 34	8:219	
+line	136		1	menu 34	8:220	
+line	137		1	end	8:221	
+line	138		1	end	fn 32	
+line	139		1	menu 35	8:222	
+line	140		1	menu 35	8:226	
+line	141		1	menu 35	8:227	
+line	142		1	end	8:228	
+line	143		1	menu 36	8:229	
+line	144		1	menu 36	8:232	
+line	145		1	menu 36	8:233	
+line	146		1	end	8:234	
+line	147		1	menu 37	8:235	
+line	148		1	menu 37	8:238	
+line	149		1	menu 37	8:239	
+line	150		1	end	8:240	
+line	151		1	menu 38	8:241	
+line	152		1	menu 38	8:245	
+line	153		1	menu 38	8:246	
+line	154		1	end	8:247	
+line	155		1	menu 39	8:248	
+line	156		1	menu 39	8:250	
+line	157		1	menu 39	8:251	
+line	158		1	end	8:252	
+line	159		1	menu 40	8:253	
+line	160		1	menu 40	8:257	
+line	161		1	menu 40	8:258	
+line	162		1	end	8:259	
+line	163		1	menu 41	8:260	
+line	164		1	menu 41	8:264	
+line	165		1	menu 41	8:265	
+line	166		1	end	8:266	
+line	167		1	menu 42	8:267	
+line	168		1	menu 42	8:270	
+line	169		1	menu 42	8:271	
+line	170		1	end	8:272	
+line	171		1	menu 43	8:273	
+line	172		1	menu 43	8:277	
+line	173		1	menu 43	8:278	
+line	174		1	end	8:279	
+line	175		1	menu 44	ds:20fc	
+line	176		1	menu 44	8:283	
+line	177		1	menu 44	8:284	
+line	178		1	end	8:285	
+line	179		1	menu 45	8:286	
+line	180		1	menu 45	8:288	
+line	181		1	menu 45	8:289	
+line	182		1	end	8:290	
+menu	0		1			
+option	0	0	1	line 1	8:1	
+option	0	1	1	line 2	fn 0	
+menu	1		1			
+option	1	2	1	line 4	8:4	
+option	1	3	1	line 5	8:5	
+option	1	4	1	line 6	8:6	
+menu	2		1			
+option	2	5	1	line 7	8:8	
+option	2	6	1	line 8	8:9	
+menu	3		1			
+option	3	7	1	line 4	8:4	
+option	3	8	1	line 6	8:6	
+menu	4		1			
+option	4	9	1	line 5	8:5	
+option	4	10	1	line 6	8:6	
+menu	5		1			1
+option	5	11	1	line 10	8:15	
+option	5	12	1	line 13	8:16	
+option	5	13	1	line 14	8:17	
+option	5	14	1	line 11	fn 2	
+option	5	15	1	line 12	fn 3	
+option	5	16	1	end	8:18	
+menu	6		1			2
+option	6	17	1	line 16	8:15	
+option	6	18	1	line 19	8:17	
+option	6	19	1	line 17	fn 7	
+option	6	20	1	line 18	fn 8	
+option	6	21	1	end	8:18	
+menu	7		1			3
+option	7	22	1	line 21	8:15	
+option	7	23	1	line 24	8:17	
+option	7	24	1	line 22	fn 11	
+option	7	25	1	line 23	fn 12	
+option	7	26	1	end	8:18	
+menu	8		1			
+option	8	27	1	line 25	8:21	
+option	8	28	1	line 26	8:22	
+option	8	29	1	line 27	8:23	
+option	8	30	1	end	8:24	
+menu	9		1			
+option	9	31	1	line 28	8:27	
+option	9	32	1	end	8:24	
+menu	10		1			
+option	10	33	1	end	8:28	
+menu	11		1			
+option	11	34	1	line 30	8:30	
+option	11	35	1	line 31	8:17	
+option	11	36	1	end	8:31	
+menu	12		1			
+option	12	37	1	line 33	8:35	
+option	12	38	1	line 34	8:17	
+option	12	39	1	end	8:36	
+menu	13		1			
+option	13	40	1	line 36	8:40	
+option	13	41	1	line 37	8:41	
+option	13	42	1	line 38	8:42	
+option	13	43	1	line 39	8:43	
+option	13	44	1	line 40	8:44	
+option	13	45	1	end	8:45	
+menu	14		1			
+option	14	46	1	line 42	8:51	
+option	14	47	1	line 43	8:52	
+option	14	48	1	line 44	8:53	
+menu	15		1			
+option	15	49	1	line 46	ds:2046	
+option	15	50	1	line 47	8:56	
+option	15	51	1	line 48	8:57	
+option	15	52	1	line 49	8:58	
+option	15	53	1	line 50	8:59	
+option	15	54	1	line 51	8:42	
+option	15	55	1	line 52	8:60	
+menu	16		1			
+option	16	56	1	line 54	8:68	
+option	16	57	1	line 55	8:69	
+option	16	58	1	line 56	8:70	
+option	16	59	1	line 57	8:71	
+option	16	60	1	line 58	8:72	
+option	16	61	1	line 59	8:42	
+option	16	62	1	end	8:73	
+menu	17		1			
+option	17	63	1	line 60	8:79	
+option	17	64	1	line 61	8:80	
+menu	18		1			
+option	18	65	1	line 63	8:84	
+option	18	66	1	line 64	8:85	
+option	18	67	1	line 65	8:86	
+option	18	68	1	line 66	8:87	
+menu	19		1			
+option	19	69	1	line 68	8:93	
+option	19	70	1	line 72	8:94	
+option	19	71	1	line 69	8:95	
+option	19	72	1	line 70	8:96	
+option	19	73	1	line 71	8:97	
+option	19	74	1	end	8:98	
+menu	20		1			
+option	20	75	1	line 74	8:104	
+option	20	76	1	line 75	8:105	
+option	20	77	1	line 76	8:106	
+option	20	78	1	line 77	8:107	
+option	20	79	1	line 78	8:108	
+option	20	80	1	line 79	ds:2060	
+option	20	81	1	line 80	8:109	
+menu	21		1			
+option	21	82	1	line 81	8:116	
+option	21	83	1	line 81	8:117	
+option	21	84	1	line 81	8:118	
+option	21	85	0	line 81	8:119	
+option	21	86	1	end	ds:207a	
+menu	22		1			
+option	22	87	1	line 83	8:121	
+option	22	88	1	line 84	8:122	
+option	22	89	1	line 85	8:123	
+option	22	90	1	line 86	8:124	
+option	22	91	1	line 87	8:125	
+option	22	92	1	line 88	8:126	
+menu	23		1			
+option	23	93	1	line 90	8:134	
+option	23	94	1	line 91	8:135	
+option	23	95	1	line 92	8:136	
+option	23	96	1	line 93	8:137	
+option	23	97	1	line 94	8:138	
+option	23	98	1	line 95	8:139	
+option	23	99	1	line 96	8:140	
+menu	24		1			
+option	24	100	1	line 106	8:149	
+option	24	101	1	line 98	8:150	
+option	24	102	1	line 99	8:151	
+option	24	103	1	line 100	8:152	
+option	24	104	1	line 101	8:153	
+option	24	105	1	line 102	8:154	
+option	24	106	1	line 103	8:155	
+option	24	107	1	line 104	8:156	
+option	24	108	1	line 105	8:157	
+menu	25		1			
+option	25	109	1	line 108	8:165	
+option	25	110	1	line 112	8:166	
+option	25	111	1	line 117	8:167	
+option	25	112	1	line 113	8:168	
+option	25	113	1	line 114	8:169	
+option	25	114	1	line 115	8:170	
+option	25	115	1	line 116	8:171	
+option	25	116	1	end	8:172	
+menu	26		1			
+option	26	117	1	line 109	8:173	
+menu	27		1			
+option	27	118	1	line 110	8:175	
+menu	28		1			
+option	28	119	1	line 111	8:177	
+menu	29		1			
+option	29	120	1	menu 25	ds:2086	
+menu	30		1			
+option	30	121	1	line 119	8:184	
+option	30	122	1	line 120	8:185	
+option	30	123	1	line 121	8:186	
+option	30	124	1	line 122	8:187	
+option	30	125	1	line 123	8:188	
+option	30	126	1	line 124	8:189	
+option	30	127	1	end	ds:208a	
+menu	31		1			4
+option	31	128	1	end	ds:2099	
+option	31	129	1	end	ds:20a7	
+option	31	130	1	end	ds:20b3	
+option	31	131	1	end	ds:20bf	
+option	31	132	1	end	ds:20ca	
+option	31	133	1	end	ds:20d7	
+option	31	134	1	end	ds:20e1	
+option	31	135	1	end	8:193	
+option	31	136	1	end	8:194	
+option	31	137	1	end	8:195	
+menu	32		1			
+option	32	138	1	line 126	8:197	
+option	32	139	1	line 127	8:198	
+option	32	140	1	line 128	8:199	
+option	32	141	1	end	8:200	
+menu	33		1			5
+option	33	142	1	line 131	8:204	
+option	33	143	1	end	8:205	
+option	33	144	1	end	8:206	
+option	33	145	1	end	8:207	
+option	33	146	1	end	8:208	
+option	33	147	1	line 129	8:209	
+option	33	148	1	line 132	8:210	
+option	33	149	1	line 133	8:211	
+menu	34		1			6
+option	34	150	1	line 135	8:216	
+option	34	151	1	end	8:205	
+option	34	152	1	end	8:206	
+option	34	153	1	end	8:207	
+option	34	154	1	end	8:208	
+option	34	155	1	line 138	8:209	
+option	34	156	1	end	8:217	
+option	34	157	1	line 136	8:218	
+option	34	158	1	line 137	8:211	
+menu	35		1			7
+option	35	159	1	line 140	8:223	
+option	35	160	1	end	8:205	
+option	35	161	1	end	8:206	
+option	35	162	1	end	8:207	
+option	35	163	1	end	8:208	
+option	35	164	1	line 129	8:209	
+option	35	165	1	end	8:224	
+option	35	166	1	line 141	8:225	
+option	35	167	1	line 142	8:211	
+menu	36		1			8
+option	36	168	1	line 144	8:230	
+option	36	169	1	end	8:205	
+option	36	170	1	end	8:206	
+option	36	171	1	end	8:207	
+option	36	172	1	end	8:208	
+option	36	173	1	line 129	8:209	
+option	36	174	1	line 145	8:231	
+option	36	175	1	line 146	8:211	
+menu	37		1			9
+option	37	176	1	line 148	8:236	
+option	37	177	1	end	8:205	
+option	37	178	1	end	8:206	
+option	37	179	1	end	8:207	
+option	37	180	1	end	8:208	
+option	37	181	1	line 129	8:209	
+option	37	182	1	line 149	8:237	
+option	37	183	1	line 150	8:211	
+menu	38		1			10
+option	38	184	1	line 152	8:242	
+option	38	185	1	end	8:205	
+option	38	186	1	end	8:206	
+option	38	187	1	end	8:207	
+option	38	188	1	end	8:208	
+option	38	189	1	line 129	8:209	
+option	38	190	1	end	8:243	
+option	38	191	1	line 153	8:244	
+option	38	192	1	line 154	8:211	
+menu	39		1			11
+option	39	193	1	line 156	ds:20ee	
+option	39	194	1	end	8:205	
+option	39	195	1	end	8:206	
+option	39	196	1	end	8:207	
+option	39	197	1	end	8:208	
+option	39	198	1	line 157	8:249	
+option	39	199	1	line 158	8:211	
+menu	40		1			12
+option	40	200	1	line 160	8:254	
+option	40	201	1	end	8:205	
+option	40	202	1	end	8:206	
+option	40	203	1	end	8:207	
+option	40	204	1	end	8:208	
+option	40	205	1	end	8:255	
+option	40	206	1	line 161	8:256	
+option	40	207	1	line 162	8:211	
+menu	41		1			13
+option	41	208	1	line 164	8:261	
+option	41	209	1	end	8:205	
+option	41	210	1	end	8:206	
+option	41	211	1	end	8:207	
+option	41	212	1	end	8:208	
+option	41	213	1	end	8:262	
+option	41	214	1	line 165	8:263	
+option	41	215	1	line 166	8:211	
+menu	42		1			14
+option	42	216	1	line 168	8:268	
+option	42	217	1	end	8:205	
+option	42	218	1	end	8:206	
+option	42	219	1	end	8:207	
+option	42	220	1	end	8:208	
+option	42	221	1	line 169	8:269	
+option	42	222	1	line 170	8:211	
+menu	43		1			15
+option	43	223	1	line 172	8:274	
+option	43	224	1	end	8:205	
+option	43	225	1	end	8:206	
+option	43	226	1	end	8:207	
+option	43	227	1	end	8:208	
+option	43	228	1	end	8:275	
+option	43	229	1	line 173	8:276	
+option	43	230	1	line 174	8:211	
+menu	44		1			16
+option	44	231	1	line 176	8:280	
+option	44	232	1	end	8:205	
+option	44	233	1	end	8:206	
+option	44	234	1	end	8:207	
+option	44	235	1	end	8:208	
+option	44	236	1	end	8:281	
+option	44	237	1	line 177	8:282	
+option	44	238	1	line 178	8:211	
+menu	45		1			17
+option	45	239	1	line 180	ds:2104	
+option	45	240	1	end	8:205	
+option	45	241	1	end	8:206	
+option	45	242	1	end	8:207	
+option	45	243	1	end	8:208	
+option	45	244	1	line 181	8:287	
+option	45	245	1	line 182	8:211	

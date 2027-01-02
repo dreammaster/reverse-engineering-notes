@@ -13,7 +13,7 @@ The copy used is the CD version 1.1 as sold by GOG.
 | `reversing/scripts/` | tooling, each file documents its use |
 | `reversing/analysis/overlays.tsv`, `stubs.tsv` | where each overlay and overlay call stub is in the flat image |
 | `reversing/analysis/names_slh.tsv` | function names carried over from Xanth, with how each was found |
-| `reversing/analysis/tables.md` | objects, attributes, handlers, verbs and exits: layouts, and the TSV dumps that go with them |
+| `reversing/analysis/tables.md` | objects, attributes, handlers, verbs, exits, conversations and saved state: layouts, and the dumps that go with them |
 | `game/` | the game's files; git-ignored |
 
 ## Rebuilding the database
@@ -24,6 +24,9 @@ From `hoboken/` in Git Bash, IDA closed (a few minutes). It needs `rtlink_decode
 bash reversing/scripts/create_idb.sh
 bash reversing/scripts/name_functions.sh
 ```
+
+After a rebuild, the digest and variable list are refreshed with `extract_digest.py slh.asm reversing/analysis/handler_digest.txt`
+and then `dump_saved_state.py`.
 
 Later name tables can be applied with `bash reversing/scripts/apply_to_idb.sh slh.idb reversing/scripts/apply_names.py --export slh.asm`.
 
@@ -71,7 +74,7 @@ Xanth's `.RS` sound effect files and `.HLP` tutorial have no counterpart here.
 Following the order that worked for Xanth:
 
 1. ~~Find the object table, attribute descriptors, handler table, verbs and exits.~~ Done.
-2. Digest the handlers and conversations, and list the saved variables.
+2. ~~Digest the handlers and conversations, and list the saved variables.~~ Done.
 3. Decide how the engine is built: Hoboken is close enough to Xanth that extending `../xanth/src` (its shared `legend/` layer) is the
    likely route, with a copy of the original running on an emulated PC as the oracle, as in `../xanth/engine/host`.
 4. The parts Xanth does not have: the role-playing layer (party, combat, equipment), including the meaning of the hero and enemy fields.

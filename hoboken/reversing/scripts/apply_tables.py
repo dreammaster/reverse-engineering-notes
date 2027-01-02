@@ -1,6 +1,6 @@
 """
 Names what the table dumps found: object handlers (objh_NNN), exit functions
-(exit_fn_NN), default verb handlers (verb_<word>) and the object accessors
+(exit_fn_NN), conversation functions (conv_cb_NN, conv_text_NN), default verb handlers (verb_<word>) and the object accessors
 listed in reversing/analysis/names_manual.tsv. The manual names replace whatever
 is there; the others only replace sub_ names.
 
@@ -45,6 +45,33 @@ for index, stub, address, rooms in rows('exit_functions'):
 for verb, word, address in rows('verb_handlers'):
     suffix = re.sub(r'\W+', '_', word.lower()) if word else '%02x' % int(verb)
     name_function(int(address, 16), 'verb_' + suffix, 'default handler of verb %s %s' % (verb, word))
+# accessors the matcher could not name: <types>_<get|set>_<record offsets>
+KINDS = ('', 'room', 'item', 'weapon', 'scenery', 'character', 'hero', 'enemy', 'fixture')
+fields = {}
+for function, address, kind, index, op, field in rows('accessors'):
+    if function.startswith('sub_') and op != 'error':
+        entry = fields.setdefault(int(address, 16), {'op': op, 'kinds': []})
+        part = (KINDS[int(kind)], field.split('.')[0].split('/')[0].split(',')[0])
+        if part not in entry['kinds']:
+            entry['kinds'].append(part)
+for ea, entry in fields.items():
+    offsets = [o for _, o in entry['kinds']]
+    if len(entry['kinds']) > 2:
+        n = 'obj_%s_%s' % (entry['op'], offsets[0])
+    else:
+        n = '%s_%s_%s' % ('_'.join(k for k, _ in entry['kinds']), entry['op'], '_'.join(offsets))
+    if idc.get_name_ea_simple(n) not in (idc.BADADDR, ea):
+        n = '%s_%x' % (n, ea)
+    name_function(ea, n)
+
+named = set()
+for kind, index, stub, address, menus in rows('conversation_functions'):
+    if address in named:
+        continue  # several indices share a function
+    named.add(address)
+    n = ('conv_cb_%02d' if kind == 'callback' else 'conv_text_%02d') % int(index)
+    name_function(int(address, 16), n, ('callback of menus %s' % menus) if menus else None, force=True)
+    idc.set_name(int(stub, 16), n + '_stub', idc.SN_NOCHECK | idc.SN_NOWARN)
 for address, name in rows('names_manual'):
     name_function(int(address, 16), name, force=True)
 
