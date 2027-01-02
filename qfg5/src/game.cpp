@@ -394,6 +394,11 @@ void Game::spawnTrail(const double pos[3], const double vel[3], uint32_t ms, con
 	particles::trail(_particles, particleRandom(), pos, vel, 2.0 * ms, rgb, (int)ms);
 }
 
+void Game::emitParticles(int slot, const double *a, const double *b, const double *c, int n, double d, double frameMs) {
+	const particles::Emit e = {{a, b, c}, {d, 0, 0, 0}, n, frameMs};
+	particles::emit(_particles, particleRandom(), slot, e);
+}
+
 void Game::stepFragments(uint32_t dt) {
 	for (size_t i = 0; i < _fragments.size();) {
 		GameFragment &f = _fragments[i];

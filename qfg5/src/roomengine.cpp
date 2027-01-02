@@ -33,6 +33,8 @@ const VmHelper kHelpers[] = {
 };
 
 /* offsets in the QGGame object */
+const double kParticleFrameMs = 33.0;        // what the emitters that ask for the frame's time get from a room
+
 enum {
 	kGameBusy = 0x04, kGameLock = 0x08, kGameTrack = 0x0C, kGameMusic = 0x24, kGameApp = 0x54, kGameConfig = 0x58, kGameTalk = 0x5C, kGameInventory = 0x60, kGameNet = 0x64,
 	kGameParticles = 0x6C, kGameResMgr = 0x70, kGameHero = 0x80, kGameNavMgr = 0x84, kGameSys = 0x88, kGameFlags = 0x90,
@@ -2283,6 +2285,10 @@ uint32_t RoomEngine::engine(VmClassId cls, int slot, uint32_t self, const uint32
 		if (offset == 0xD8)
 			return make(kVmVoice, 0x100);
 		break;
+	case kVmParticles:
+		if (_world)
+			particleCall(offset, a);
+		return 0;
 	case kVmNavMgr:
 		if (offset == 0x18 || offset == 0x20) {   // the height of a region's ceiling or floor over a point
 			double height = 0;
@@ -2389,6 +2395,58 @@ void RoomEngine::initColours(uint32_t model) {
 	for (int v = 0; v < 3; v++)
 		for (int i = 0; i < 3; i++)
 			writeDouble(model + at[v] + 8 * i, initial[v]);
+}
+
+/* Each slot's arguments: v a pointer to a vector, d a double, n a number. */
+void RoomEngine::particleCall(int offset, const uint32_t *a) {
+	static const struct {
+		int slot;
+		const char *args;
+	} kEmitters[] = {
+		{0x00, "vn"}, {0x04, "vvn"}, {0x08, "vvdn"}, {0x0C, "vvdn"}, {0x10, "vn"}, {0x14, "vvn"}, {0x18, "vn"}, {0x1C, "vn"},
+		{0x20, "vnv"}, {0x24, "vvnn"}, {0x28, "vvnn"}, {0x2C, "vvnn"}, {0x30, "vvnn"}, {0x34, "vvnn"}, {0x38, "vvnn"}, {0x3C, "vvnn"},
+		{0x40, "vvnn"}, {0x44, "vvnn"}, {0x48, "vvvn"}, {0x4C, "vvn"}, {0x50, "vvvn"}, {0x54, "vvn"}, {0x58, "vvn"}, {0x5C, "vvn"},
+		{0x60, "vvn"}, {0x64, "vvdddd"}, {0x68, "vvv"}, {0x6C, "vn"}, {0x70, "vn"}, {0x74, "vvn"}, {0x78, "vv"}, {0x7C, "vv"},
+		{0x80, "v"}, {0x84, "vv"}, {0x88, "vvvn"}, {0x8C, "vvn"}, {0x90, "v"}
+	};
+	const char *kinds = 0;
+	for (size_t i = 0; i < sizeof kEmitters / sizeof kEmitters[0]; i++)
+		if (kEmitters[i].slot == offset)
+			kinds = kEmitters[i].args;
+	if (!kinds)
+		return;
+	double v[3][3] = {}, d[4] = {};
+	int number[2] = {}, vectors = 0, doubles = 0, numbers = 0;
+	for (const char *k = kinds; *k; k++) {
+		if (*k == 'v') {
+			const uint32_t at = *a++ + (offset == 0x84 && !vectors ? 0x40 : 0);      // +0x84 takes a character: its place
+			for (int i = 0; i < 3; i++)
+				v[vectors][i] = readDouble(at + 8 * i);
+			vectors++;
+		} else if (*k == 'd') {
+			memcpy(&d[doubles++], a, sizeof(double));
+			a += 2;
+		} else {
+			number[numbers++] = (int) * a++;
+		}
+	}
+	particles::Pool &pool = _world->particlePool();
+	const particles::Random random = _world->particleRandom();
+	if (offset == 0x00 || offset == 0x04) {
+		particles::burst(pool, random, v[0], offset ? v[1] : 0, number[0]);
+	} else if (offset == 0x4C || offset == 0x50) {
+		particles::trail(pool, random, v[0], v[1], kParticleFrameMs, offset == 0x50 ? v[2] : 0, number[0]);
+	} else if (offset >= 0x24 && offset <= 0x44) {   // no room pours a spell's; nobody's, so it burns nobody
+		static const int kSpell[] = {0x18C81, 0x18C81, 0x18D4E, 0x18D44, 0x18D47, 0x18C96, 0x18D48, 0x18D4C, 0x18D4D};
+		const int spell = kSpell[(offset - 0x24) / 4];
+		if (particles::isCone(spell))
+			particles::cone(pool, random, spell, v[0], v[1], number[0], number[1]);
+		else
+			particles::spray(pool, random, spell, v[0], v[1], number[0], number[1]);
+	} else {
+		const particles::Emit e = {{v[0], v[1], v[2]}, {d[0], d[1], d[2], d[3]}, number[0], kParticleFrameMs};
+		particles::emit(pool, random, offset, e);
+	}
 }
 
 void RoomEngine::copyVector(uint32_t to, uint32_t from) {

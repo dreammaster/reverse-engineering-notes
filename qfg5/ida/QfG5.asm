@@ -111197,8 +111197,9 @@ sub_447670      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (pos, ms, under water): the dust of a whirlwind
 
-sub_447690      proc near               ; CODE XREF: QGSpell_Execute+18B8↓p
+QGWhirlwind_ctor proc near              ; CODE XREF: QGSpell_Execute+18B8↓p
                                         ; QGSpell_Execute+193B↓p ...
 
 var_10          = dword ptr -10h
@@ -111239,10 +111240,10 @@ arg_8           = dword ptr  0Ch
                 jmp     short loc_4476ED
 ; ---------------------------------------------------------------------------
 
-loc_4476EA:                             ; CODE XREF: sub_447690+53↑j
+loc_4476EA:                             ; CODE XREF: QGWhirlwind_ctor+53↑j
                 call    dword ptr [edx+70h]
 
-loc_4476ED:                             ; CODE XREF: sub_447690+58↑j
+loc_4476ED:                             ; CODE XREF: QGWhirlwind_ctor+58↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -111257,10 +111258,10 @@ loc_4476ED:                             ; CODE XREF: sub_447690+58↑j
                 jmp     short loc_447716
 ; ---------------------------------------------------------------------------
 
-loc_447714:                             ; CODE XREF: sub_447690+72↑j
+loc_447714:                             ; CODE XREF: QGWhirlwind_ctor+72↑j
                 xor     eax, eax
 
-loc_447716:                             ; CODE XREF: sub_447690+82↑j
+loc_447716:                             ; CODE XREF: QGWhirlwind_ctor+82↑j
                 mov     edx, [eax]
                 push    0
                 push    0
@@ -111285,7 +111286,7 @@ loc_447716:                             ; CODE XREF: sub_447690+82↑j
                 add     esp, 10h
                 retn    0Ch
 ; } // starts at 447690
-sub_447690      endp
+QGWhirlwind_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -120041,8 +120042,9 @@ sub_44D4B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; one glow at the weapon
 
-sub_44D4E0      proc near               ; CODE XREF: QGSpell_Execute+1777↓p
+QGSpell_ZapFlash proc near              ; CODE XREF: QGSpell_Execute+1777↓p
                                         ; QGHero_OnStrike+B0↓p
 
 var_3C          = dword ptr -3Ch
@@ -120084,7 +120086,7 @@ arg_0           = dword ptr  4
                 jz      loc_44D679
                 add     ecx, 0FFFE75DCh
 
-loc_44D526:                             ; CODE XREF: sub_44D4E0+50↓j
+loc_44D526:                             ; CODE XREF: QGSpell_ZapFlash+50↓j
                 cmp     [eax+18h], ecx
                 jz      short loc_44D546
                 mov     eax, [eax+8]
@@ -120099,7 +120101,7 @@ loc_44D526:                             ; CODE XREF: sub_44D4E0+50↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_44D546:                             ; CODE XREF: sub_44D4E0+49↑j
+loc_44D546:                             ; CODE XREF: QGSpell_ZapFlash+49↑j
                 mov     [esp+48h+var_24], 0
                 mov     [esp+48h+var_20], 40280000h
                 mov     [esp+48h+var_1C], 0
@@ -120157,7 +120159,7 @@ loc_44D546:                             ; CODE XREF: sub_44D4E0+49↑j
                 mov     dword ptr [eax+0BCh], 3FB99999h
                 mov     [eax+6], bl
 
-loc_44D62C:                             ; CODE XREF: sub_44D4E0+C3↑j
+loc_44D62C:                             ; CODE XREF: QGSpell_ZapFlash+C3↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -120173,10 +120175,10 @@ loc_44D62C:                             ; CODE XREF: sub_44D4E0+C3↑j
                 jmp     short loc_44D655
 ; ---------------------------------------------------------------------------
 
-loc_44D653:                             ; CODE XREF: sub_44D4E0+160↑j
+loc_44D653:                             ; CODE XREF: QGSpell_ZapFlash+160↑j
                 xor     edi, edi
 
-loc_44D655:                             ; CODE XREF: sub_44D4E0+171↑j
+loc_44D655:                             ; CODE XREF: QGSpell_ZapFlash+171↑j
                 mov     ebx, [edi]
                 push    esi
                 push    esi
@@ -120193,8 +120195,8 @@ loc_44D655:                             ; CODE XREF: sub_44D4E0+171↑j
                 mov     ecx, edi
                 call    dword ptr [ebx+2Ch]
 
-loc_44D679:                             ; CODE XREF: sub_44D4E0+29↑j
-                                        ; sub_44D4E0+3A↑j
+loc_44D679:                             ; CODE XREF: QGSpell_ZapFlash+29↑j
+                                        ; QGSpell_ZapFlash+3A↑j
                 mov     ecx, [esp+48h+var_C]
                 pop     edi
                 pop     esi
@@ -120203,7 +120205,7 @@ loc_44D679:                             ; CODE XREF: sub_44D4E0+29↑j
                 add     esp, 3Ch
                 retn    4
 ; } // starts at 44D4E0
-sub_44D4E0      endp
+QGSpell_ZapFlash endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -122739,7 +122741,7 @@ loc_44F1C0:                             ; CODE XREF: QGSpell_Execute+1769↑j
 loc_44F1C2:                             ; CODE XREF: QGSpell_Execute+176E↑j
                 mov     ecx, [esp+5F4h+var_5E4]
                 push    eax
-                call    sub_44D4E0
+                call    QGSpell_ZapFlash
                 mov     [esp+5F4h+var_12C], 0
                 mov     [esp+5F4h+var_128], 0
                 mov     [esp+5F4h+var_124], 0
@@ -122807,7 +122809,7 @@ loc_44F255:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    ebx
                 push    edi
                 mov     ecx, eax
-                call    sub_447690
+                call    QGWhirlwind_ctor
                 jmp     short loc_44F311
 ; ---------------------------------------------------------------------------
 
@@ -122853,7 +122855,7 @@ loc_44F33F:                             ; CODE XREF: QGSpell_Execute+180A↑j
                 push    ebx
                 push    edi
                 mov     ecx, eax
-                call    sub_447690
+                call    QGWhirlwind_ctor
                 jmp     short loc_44F394
 ; ---------------------------------------------------------------------------
 
@@ -124505,7 +124507,7 @@ loc_45095F:                             ; CODE XREF: QGSpell_Execute+4D↑j
                 push    ebx
                 push    edi
                 mov     ecx, eax
-                call    sub_447690
+                call    QGWhirlwind_ctor
                 jmp     short loc_450A3D
 ; ---------------------------------------------------------------------------
 
@@ -124549,7 +124551,7 @@ loc_450A60:                             ; CODE XREF: QGSpell_Execute+2F50↑j
                 push    ebx
                 push    edi
                 mov     ecx, eax
-                call    sub_447690
+                call    QGWhirlwind_ctor
                 jmp     short loc_450AB4
 ; ---------------------------------------------------------------------------
 
@@ -255210,10 +255212,11 @@ Particles_BurstColour endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x08 (pos, rgb, double s, n): dots every way, falling
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_4A2AA0(int, int, double, int)
-sub_4A2AA0      proc near               ; DATA XREF: .rdata:0050E608↓o
+; int __stdcall Particles_Sparks(int, int, double, int)
+Particles_Sparks proc near              ; DATA XREF: .rdata:0050E608↓o
 
 var_2C          = qword ptr -2Ch
 var_20          = qword ptr -20h
@@ -255252,7 +255255,7 @@ arg_10          = dword ptr  18h
                 jle     loc_4A2C7E
                 mov     edi, [ebp+arg_0]
 
-loc_4A2AF7:                             ; CODE XREF: sub_4A2AA0+1D8↓j
+loc_4A2AF7:                             ; CODE XREF: Particles_Sparks+1D8↓j
                 push    0
                 mov     ecx, ebx
                 call    Particles_Alloc
@@ -255365,25 +255368,26 @@ loc_4A2AF7:                             ; CODE XREF: sub_4A2AA0+1D8↓j
                 fstp    qword ptr [esi+10h]
                 jl      loc_4A2AF7
 
-loc_4A2C7E:                             ; CODE XREF: sub_4A2AA0+4E↑j
-                                        ; sub_4A2AA0+64↑j
+loc_4A2C7E:                             ; CODE XREF: Particles_Sparks+4E↑j
+                                        ; Particles_Sparks+64↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    14h
-sub_4A2AA0      endp
+Particles_Sparks endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C: the same without the fall
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_4A2C90(int, int, double, int)
-sub_4A2C90      proc near               ; DATA XREF: .rdata:0050E60C↓o
+; int __stdcall Particles_SparksAfloat(int, int, double, int)
+Particles_SparksAfloat proc near        ; DATA XREF: .rdata:0050E60C↓o
 
 var_24          = qword ptr -24h
 var_18          = qword ptr -18h
@@ -255417,7 +255421,7 @@ arg_10          = dword ptr  18h
                 jle     loc_4A2E59
                 mov     edi, [ebp+arg_0]
 
-loc_4A2CDA:                             ; CODE XREF: sub_4A2C90+1C3↓j
+loc_4A2CDA:                             ; CODE XREF: Particles_SparksAfloat+1C3↓j
                 push    0
                 mov     ecx, ebx
                 call    Particles_Alloc
@@ -255528,24 +255532,25 @@ loc_4A2CDA:                             ; CODE XREF: sub_4A2C90+1C3↓j
                 fstp    qword ptr [esi+10h]
                 jl      loc_4A2CDA
 
-loc_4A2E59:                             ; CODE XREF: sub_4A2C90+41↑j
-                                        ; sub_4A2C90+57↑j
+loc_4A2E59:                             ; CODE XREF: Particles_SparksAfloat+41↑j
+                                        ; Particles_SparksAfloat+57↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    14h
-sub_4A2C90      endp
+Particles_SparksAfloat endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10 (pos, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A2E70      proc near               ; DATA XREF: .rdata:0050E610↓o
+Particles_Sand  proc near               ; DATA XREF: .rdata:0050E610↓o
 
 var_1C          = qword ptr -1Ch
 var_14          = dword ptr -14h
@@ -255568,7 +255573,7 @@ arg_4           = dword ptr  0Ch
                 jle     loc_4A2FB9
                 mov     edi, [ebp+arg_0]
 
-loc_4A2E94:                             ; CODE XREF: sub_4A2E70+143↓j
+loc_4A2E94:                             ; CODE XREF: Particles_Sand+143↓j
                 push    0
                 mov     ecx, ebx
                 call    Particles_Alloc
@@ -255645,24 +255650,25 @@ loc_4A2E94:                             ; CODE XREF: sub_4A2E70+143↓j
                 mov     dword ptr [esp+28h+var_1C+4], eax
                 jl      loc_4A2E94
 
-loc_4A2FB9:                             ; CODE XREF: sub_4A2E70+1B↑j
-                                        ; sub_4A2E70+31↑j
+loc_4A2FB9:                             ; CODE XREF: Particles_Sand+1B↑j
+                                        ; Particles_Sand+31↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    8
-sub_4A2E70      endp
+Particles_Sand  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x14 (pos, vel, n): delayed rings, dragged
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A2FD0      proc near               ; DATA XREF: .rdata:0050E614↓o
+Particles_Bubbles proc near             ; DATA XREF: .rdata:0050E614↓o
 
 var_4C          = dword ptr -4Ch
 var_48          = byte ptr -48h
@@ -255699,7 +255705,7 @@ arg_8           = dword ptr  10h
                 mov     [esp+5Ch+var_4C], ecx
                 jle     loc_4A31A9
 
-loc_4A3004:                             ; CODE XREF: sub_4A2FD0+1D3↓j
+loc_4A3004:                             ; CODE XREF: Particles_Bubbles+1D3↓j
                 mov     ecx, [esp+5Ch+var_4C]
                 push    3
                 call    Particles_Alloc
@@ -255811,8 +255817,8 @@ loc_4A3004:                             ; CODE XREF: sub_4A2FD0+1D3↓j
                 fstp    qword ptr [esi+0B8h]
                 jl      loc_4A3004
 
-loc_4A31A9:                             ; CODE XREF: sub_4A2FD0+2E↑j
-                                        ; sub_4A2FD0+43↑j
+loc_4A31A9:                             ; CODE XREF: Particles_Bubbles+2E↑j
+                                        ; Particles_Bubbles+43↑j
                 mov     ecx, [esp+5Ch+var_C]
                 pop     edi
                 pop     esi
@@ -255822,16 +255828,17 @@ loc_4A31A9:                             ; CODE XREF: sub_4A2FD0+2E↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A2FD0
-sub_4A2FD0      endp
+Particles_Bubbles endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18 (pos, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A31C0      proc near               ; DATA XREF: .rdata:0050E618↓o
+Particles_Motes proc near               ; DATA XREF: .rdata:0050E618↓o
 
 var_48          = dword ptr -48h
 var_44          = qword ptr -44h
@@ -255867,7 +255874,7 @@ arg_4           = dword ptr  0Ch
                 mov     [esp+54h+var_48], edi
                 jle     loc_4A3326
 
-loc_4A31F6:                             ; CODE XREF: sub_4A31C0+160↓j
+loc_4A31F6:                             ; CODE XREF: Particles_Motes+160↓j
                 mov     ecx, dword ptr [esp+54h+var_44]
                 push    edi
                 call    Particles_Alloc
@@ -255954,8 +255961,8 @@ loc_4A31F6:                             ; CODE XREF: sub_4A31C0+160↓j
                 mov     [esp+54h+var_48], eax
                 jl      loc_4A31F6
 
-loc_4A3326:                             ; CODE XREF: sub_4A31C0+30↑j
-                                        ; sub_4A31C0+44↑j
+loc_4A3326:                             ; CODE XREF: Particles_Motes+30↑j
+                                        ; Particles_Motes+44↑j
                 mov     ecx, [esp+54h+var_C]
                 pop     edi
                 pop     esi
@@ -255965,16 +255972,17 @@ loc_4A3326:                             ; CODE XREF: sub_4A31C0+30↑j
                 pop     ebp
                 retn    8
 ; } // starts at 4A31C0
-sub_4A31C0      endp
+Particles_Motes endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x1C (pos, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A3340      proc near               ; DATA XREF: .rdata:0050E61C↓o
+Particles_Froth proc near               ; DATA XREF: .rdata:0050E61C↓o
 
 var_54          = dword ptr -54h
 var_50          = dword ptr -50h
@@ -256011,7 +256019,7 @@ arg_4           = dword ptr  0Ch
                 mov     [esp+64h+var_54], edi
                 jle     loc_4A3566
 
-loc_4A3374:                             ; CODE XREF: sub_4A3340+220↓j
+loc_4A3374:                             ; CODE XREF: Particles_Froth+220↓j
                 push    3
                 mov     ecx, ebx
                 call    Particles_Alloc
@@ -256140,8 +256148,8 @@ loc_4A3374:                             ; CODE XREF: sub_4A3340+220↓j
                 fstp    qword ptr [esi+0B8h]
                 jl      loc_4A3374
 
-loc_4A3566:                             ; CODE XREF: sub_4A3340+2E↑j
-                                        ; sub_4A3340+41↑j
+loc_4A3566:                             ; CODE XREF: Particles_Froth+2E↑j
+                                        ; Particles_Froth+41↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -256151,16 +256159,17 @@ loc_4A3566:                             ; CODE XREF: sub_4A3340+2E↑j
                 pop     ebp
                 retn    8
 ; } // starts at 4A3340
-sub_4A3340      endp
+Particles_Froth endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x20 (pos, n, rgb)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A3580      proc near               ; DATA XREF: .rdata:0050E620↓o
+Particles_Shower proc near              ; DATA XREF: .rdata:0050E620↓o
 
 var_14          = qword ptr -14h
 var_C           = dword ptr -0Ch
@@ -256186,7 +256195,7 @@ arg_8           = dword ptr  10h
                 mov     edi, [ebp+arg_8]
                 mov     ebx, [ebp+arg_0]
 
-loc_4A35AE:                             ; CODE XREF: sub_4A3580+27E↓j
+loc_4A35AE:                             ; CODE XREF: Particles_Shower+27E↓j
                 mov     ecx, dword ptr [esp+20h+var_14]
                 push    0
                 call    Particles_Alloc
@@ -256349,15 +256358,15 @@ loc_4A35AE:                             ; CODE XREF: sub_4A3580+27E↓j
                 cmp     eax, ecx
                 jl      loc_4A35AE
 
-loc_4A3804:                             ; CODE XREF: sub_4A3580+22↑j
-                                        ; sub_4A3580+3D↑j ...
+loc_4A3804:                             ; CODE XREF: Particles_Shower+22↑j
+                                        ; Particles_Shower+3D↑j ...
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    0Ch
-sub_4A3580      endp
+Particles_Shower endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -260905,9 +260914,10 @@ Particles_Spray4D endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x48 (pos, vel, rgb, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A7350      proc near               ; DATA XREF: .rdata:0050E648↓o
+Particles_Wake  proc near               ; DATA XREF: .rdata:0050E648↓o
 
 var_B0          = qword ptr -0B0h
 var_98          = dword ptr -98h
@@ -260950,7 +260960,7 @@ arg_C           = dword ptr  14h
                 jle     loc_4A7584
                 mov     edi, [ebp+arg_8]
 
-loc_4A738C:                             ; CODE XREF: sub_4A7350+22E↓j
+loc_4A738C:                             ; CODE XREF: Particles_Wake+22E↓j
                 mov     ecx, dword ptr [esp+0A4h+var_88]
                 push    2
                 call    Particles_Alloc
@@ -261089,8 +261099,8 @@ loc_4A738C:                             ; CODE XREF: sub_4A7350+22E↓j
                 cmp     eax, ecx
                 jl      loc_4A738C
 
-loc_4A7584:                             ; CODE XREF: sub_4A7350+33↑j
-                                        ; sub_4A7350+4B↑j
+loc_4A7584:                             ; CODE XREF: Particles_Wake+33↑j
+                                        ; Particles_Wake+4B↑j
                 mov     ecx, [esp+0A4h+var_C]
                 pop     edi
                 pop     esi
@@ -261100,7 +261110,7 @@ loc_4A7584:                             ; CODE XREF: sub_4A7350+33↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4A7350
-sub_4A7350      endp
+Particles_Wake  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -261744,9 +261754,10 @@ Particles_TrailColour endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x54 (pos, vel, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A7D90      proc near               ; DATA XREF: .rdata:0050E654↓o
+Particles_Smoke proc near               ; DATA XREF: .rdata:0050E654↓o
 
 var_128         = qword ptr -128h
 var_110         = dword ptr -110h
@@ -261796,7 +261807,7 @@ arg_8           = dword ptr  10h
                 mov     [esp+11Ch+var_100], eax
                 jle     loc_4A8150
 
-loc_4A7DCD:                             ; CODE XREF: sub_4A7D90+3BA↓j
+loc_4A7DCD:                             ; CODE XREF: Particles_Smoke+3BA↓j
                 mov     ecx, dword ptr [esp+11Ch+var_108+4]
                 push    2
                 call    Particles_Alloc
@@ -262034,8 +262045,8 @@ loc_4A7DCD:                             ; CODE XREF: sub_4A7D90+3BA↓j
                 mov     [esi+24h], ecx
                 jl      loc_4A7DCD
 
-loc_4A8150:                             ; CODE XREF: sub_4A7D90+37↑j
-                                        ; sub_4A7D90+4C↑j ...
+loc_4A8150:                             ; CODE XREF: Particles_Smoke+37↑j
+                                        ; Particles_Smoke+4C↑j ...
                 mov     ecx, [esp+11Ch+var_C]
                 pop     edi
                 pop     esi
@@ -262045,16 +262056,17 @@ loc_4A8150:                             ; CODE XREF: sub_4A7D90+37↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A7D90
-sub_4A7D90      endp
+Particles_Smoke endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x58 (pos, dir, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A8170      proc near               ; DATA XREF: .rdata:0050E658↓o
+Particles_CoilYellow proc near          ; DATA XREF: .rdata:0050E658↓o
 
 var_11C         = qword ptr -11Ch
 var_104         = dword ptr -104h
@@ -262170,7 +262182,7 @@ arg_8           = dword ptr  10h
                 mov     [esp+114h+var_A0], eax
                 jle     loc_4A8463
 
-loc_4A8286:                             ; CODE XREF: sub_4A8170+2ED↓j
+loc_4A8286:                             ; CODE XREF: Particles_CoilYellow+2ED↓j
                 mov     ecx, [esp+114h+var_100]
                 push    edi
                 call    Particles_Alloc
@@ -262301,8 +262313,8 @@ loc_4A8286:                             ; CODE XREF: sub_4A8170+2ED↓j
                 mov     dword ptr [esp+114h+var_E4], eax
                 jl      loc_4A8286
 
-loc_4A8463:                             ; CODE XREF: sub_4A8170+110↑j
-                                        ; sub_4A8170+124↑j
+loc_4A8463:                             ; CODE XREF: Particles_CoilYellow+110↑j
+                                        ; Particles_CoilYellow+124↑j
                 mov     ecx, [esp+114h+var_C]
                 pop     edi
                 pop     esi
@@ -262312,16 +262324,17 @@ loc_4A8463:                             ; CODE XREF: sub_4A8170+110↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A8170
-sub_4A8170      endp
+Particles_CoilYellow endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x5C (pos, dir, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A8480      proc near               ; DATA XREF: .rdata:0050E65C↓o
+Particles_CoilBlue proc near            ; DATA XREF: .rdata:0050E65C↓o
 
 var_11C         = qword ptr -11Ch
 var_104         = dword ptr -104h
@@ -262437,7 +262450,7 @@ arg_8           = dword ptr  10h
                 mov     [esp+114h+var_A0], eax
                 jle     loc_4A87CA
 
-loc_4A8596:                             ; CODE XREF: sub_4A8480+344↓j
+loc_4A8596:                             ; CODE XREF: Particles_CoilBlue+344↓j
                 mov     ecx, [esp+114h+var_100]
                 push    ebx
                 call    Particles_Alloc
@@ -262591,8 +262604,8 @@ loc_4A8596:                             ; CODE XREF: sub_4A8480+344↓j
                 fstp    qword ptr [esi+18h]
                 jl      loc_4A8596
 
-loc_4A87CA:                             ; CODE XREF: sub_4A8480+110↑j
-                                        ; sub_4A8480+124↑j
+loc_4A87CA:                             ; CODE XREF: Particles_CoilBlue+110↑j
+                                        ; Particles_CoilBlue+124↑j
                 mov     ecx, [esp+114h+var_C]
                 pop     edi
                 pop     esi
@@ -262602,16 +262615,17 @@ loc_4A87CA:                             ; CODE XREF: sub_4A8480+110↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A8480
-sub_4A8480      endp
+Particles_CoilBlue endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x60 (pos, vel, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A87F0      proc near               ; DATA XREF: .rdata:0050E660↓o
+Particles_BubbleWake proc near          ; DATA XREF: .rdata:0050E660↓o
 
 var_128         = qword ptr -128h
 var_110         = dword ptr -110h
@@ -262661,7 +262675,7 @@ arg_8           = dword ptr  10h
                 mov     dword ptr [esp+11Ch+var_100], eax
                 jle     loc_4A8BED
 
-loc_4A882D:                             ; CODE XREF: sub_4A87F0+3F7↓j
+loc_4A882D:                             ; CODE XREF: Particles_BubbleWake+3F7↓j
                 mov     ecx, dword ptr [esp+11Ch+var_108+4]
                 push    3
                 call    Particles_Alloc
@@ -262911,8 +262925,8 @@ loc_4A882D:                             ; CODE XREF: sub_4A87F0+3F7↓j
                 mov     dword ptr [esi+24h], 3FF00000h
                 jl      loc_4A882D
 
-loc_4A8BED:                             ; CODE XREF: sub_4A87F0+37↑j
-                                        ; sub_4A87F0+4C↑j ...
+loc_4A8BED:                             ; CODE XREF: Particles_BubbleWake+37↑j
+                                        ; Particles_BubbleWake+4C↑j ...
                 mov     ecx, [esp+11Ch+var_C]
                 pop     edi
                 pop     esi
@@ -262922,17 +262936,18 @@ loc_4A8BED:                             ; CODE XREF: sub_4A87F0+37↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A87F0
-sub_4A87F0      endp
+Particles_BubbleWake endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x64 (pos, dir, four doubles): 64 dots turning about dir
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_4A8C10(int, int, double, double, double, double)
-sub_4A8C10      proc near               ; DATA XREF: .rdata:0050E664↓o
+; int __stdcall Particles_Vortex(int, int, double, double, double, double)
+Particles_Vortex proc near              ; DATA XREF: .rdata:0050E664↓o
 
 var_1B4         = qword ptr -1B4h
 var_1A0         = qword ptr -1A0h
@@ -263058,7 +263073,7 @@ arg_20          = qword ptr  28h
                 mov     [esp+1ACh+var_14C], edx
                 mov     [esp+1ACh+var_148], eax
 
-loc_4A8D25:                             ; CODE XREF: sub_4A8C10+45B↓j
+loc_4A8D25:                             ; CODE XREF: Particles_Vortex+45B↓j
                 push    0
                 mov     ecx, edi
                 call    Particles_Alloc
@@ -263278,7 +263293,7 @@ loc_4A8D25:                             ; CODE XREF: sub_4A8C10+45B↓j
                 mov     [esp+1ACh+var_178], eax
                 jl      loc_4A8D25
 
-loc_4A9071:                             ; CODE XREF: sub_4A8C10+122↑j
+loc_4A9071:                             ; CODE XREF: Particles_Vortex+122↑j
                 mov     ecx, [esp+1ACh+var_C]
                 pop     edi
                 pop     esi
@@ -263288,16 +263303,17 @@ loc_4A9071:                             ; CODE XREF: sub_4A8C10+122↑j
                 pop     ebp
                 retn    28h ; '('
 ; } // starts at 4A8C10
-sub_4A8C10      endp
+Particles_Vortex endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x68 (pos, dir, rgb)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A9090      proc near               ; DATA XREF: .rdata:0050E668↓o
+Particles_Splash proc near              ; DATA XREF: .rdata:0050E668↓o
 
 var_3C          = dword ptr -3Ch
 var_38          = qword ptr -38h
@@ -263364,7 +263380,7 @@ arg_8           = dword ptr  10h
                 fstp    [esp+4Ch+var_1C]
                 fstp    [esp+4Ch+var_14]
 
-loc_4A9138:                             ; CODE XREF: sub_4A9090+297↓j
+loc_4A9138:                             ; CODE XREF: Particles_Splash+297↓j
                 mov     ecx, [esp+4Ch+var_3C]
                 push    1
                 call    Particles_Alloc
@@ -263506,15 +263522,15 @@ loc_4A9138:                             ; CODE XREF: sub_4A9090+297↓j
                 mov     edx, [edi+14h]
                 mov     [esi+24h], edx
 
-loc_4A931B:                             ; CODE XREF: sub_4A9090+19D↑j
+loc_4A931B:                             ; CODE XREF: Particles_Splash+19D↑j
                 mov     eax, dword ptr [esp+4Ch+var_38+4]
                 inc     eax
                 cmp     eax, 50h ; 'P'
                 mov     dword ptr [esp+4Ch+var_38+4], eax
                 jl      loc_4A9138
 
-loc_4A932D:                             ; CODE XREF: sub_4A9090+B7↑j
-                                        ; sub_4A9090+1B2↑j
+loc_4A932D:                             ; CODE XREF: Particles_Splash+B7↑j
+                                        ; Particles_Splash+1B2↑j
                 mov     ecx, [esp+4Ch+var_C]
                 pop     edi
                 pop     esi
@@ -263524,16 +263540,17 @@ loc_4A932D:                             ; CODE XREF: sub_4A9090+B7↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A9090
-sub_4A9090      endp
+Particles_Splash endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x6C (pos, ms)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A9350      proc near               ; DATA XREF: .rdata:0050E66C↓o
+Particles_Whirlwind proc near           ; DATA XREF: .rdata:0050E66C↓o
 
 var_24          = qword ptr -24h
 var_1C          = dword ptr -1Ch
@@ -263555,7 +263572,7 @@ arg_4           = dword ptr  0Ch
                 mov     dword ptr [esp+30h+var_24+4], ecx
                 mov     [esp+30h+var_1C], ebx
 
-loc_4A9369:                             ; CODE XREF: sub_4A9350+1C2↓j
+loc_4A9369:                             ; CODE XREF: Particles_Whirlwind+1C2↓j
                 mov     ecx, dword ptr [esp+30h+var_24+4]
                 push    1
                 call    Particles_Alloc
@@ -263668,23 +263685,24 @@ loc_4A9369:                             ; CODE XREF: sub_4A9350+1C2↓j
                 mov     [esp+30h+var_1C], eax
                 jl      loc_4A9369
 
-loc_4A9518:                             ; CODE XREF: sub_4A9350+28↑j
+loc_4A9518:                             ; CODE XREF: Particles_Whirlwind+28↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    8
-sub_4A9350      endp
+Particles_Whirlwind endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x70 (pos, ms)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A9530      proc near               ; DATA XREF: .rdata:0050E670↓o
+Particles_WhirlwindUnder proc near      ; DATA XREF: .rdata:0050E670↓o
 
 var_1C          = qword ptr -1Ch
 var_14          = qword ptr -14h
@@ -263704,7 +263722,7 @@ arg_4           = dword ptr  0Ch
                 mov     dword ptr [esp+28h+var_1C], ecx
                 mov     dword ptr [esp+28h+var_14], edi
 
-loc_4A9549:                             ; CODE XREF: sub_4A9530+354↓j
+loc_4A9549:                             ; CODE XREF: Particles_WhirlwindUnder+354↓j
                 mov     ecx, dword ptr [esp+28h+var_1C]
                 push    3
                 call    Particles_Alloc
@@ -263911,24 +263929,25 @@ loc_4A9549:                             ; CODE XREF: sub_4A9530+354↓j
                 mov     dword ptr [esp+28h+var_14], eax
                 jl      loc_4A9549
 
-loc_4A988A:                             ; CODE XREF: sub_4A9530+28↑j
-                                        ; sub_4A9530+1D2↑j
+loc_4A988A:                             ; CODE XREF: Particles_WhirlwindUnder+28↑j
+                                        ; Particles_WhirlwindUnder+1D2↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    8
-sub_4A9530      endp
+Particles_WhirlwindUnder endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x74 (pos, vel, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A98A0      proc near               ; DATA XREF: .rdata:0050E674↓o
+Particles_Embers proc near              ; DATA XREF: .rdata:0050E674↓o
 
 var_54          = qword ptr -54h
 var_4C          = dword ptr -4Ch
@@ -264002,14 +264021,14 @@ __cfltcvt_init_8:
                 call    _atexit
                 add     esp, 4
 
-loc_4A99DC:                             ; CODE XREF: sub_4A98A0+2F↑j
+loc_4A99DC:                             ; CODE XREF: Particles_Embers+2F↑j
                 mov     eax, [ebp+arg_8]
                 mov     dword ptr [esp+64h+var_54+4], 0
                 test    eax, eax
                 jle     loc_4A9B83
                 mov     edi, [ebp+arg_4]
 
-loc_4A99F2:                             ; CODE XREF: sub_4A98A0+2DD↓j
+loc_4A99F2:                             ; CODE XREF: Particles_Embers+2DD↓j
                 mov     ecx, dword ptr [esp+64h+var_54]
                 push    0
                 call    Particles_Alloc
@@ -264121,8 +264140,8 @@ loc_4A99F2:                             ; CODE XREF: sub_4A98A0+2DD↓j
                 cmp     ecx, eax
                 jl      loc_4A99F2
 
-loc_4A9B83:                             ; CODE XREF: sub_4A98A0+149↑j
-                                        ; sub_4A98A0+161↑j
+loc_4A9B83:                             ; CODE XREF: Particles_Embers+149↑j
+                                        ; Particles_Embers+161↑j
                 mov     ecx, [esp+64h+var_C]
                 pop     edi
                 pop     esi
@@ -264132,7 +264151,7 @@ loc_4A9B83:                             ; CODE XREF: sub_4A98A0+149↑j
                 pop     ebp
                 retn    0Ch
 ; } // starts at 4A98A0
-sub_4A98A0      endp
+Particles_Embers endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -264141,7 +264160,7 @@ sub_4A98A0      endp
 
 
 ; void __cdecl sub_4A9BA0()
-sub_4A9BA0      proc near               ; DATA XREF: sub_4A98A0+37↑o
+sub_4A9BA0      proc near               ; DATA XREF: Particles_Embers+37↑o
                 push    offset nullsub_3 ; void (__thiscall *)(void *)
                 push    4               ; int
                 push    18h             ; unsigned int
@@ -264155,9 +264174,10 @@ sub_4A9BA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x78 (pos, rgb)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4A9BC0      proc near               ; DATA XREF: .rdata:0050E678↓o
+Particles_MagicBurst proc near          ; DATA XREF: .rdata:0050E678↓o
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -264184,10 +264204,10 @@ arg_4           = dword ptr  0Ch
                 jmp     short loc_4A9BE9
 ; ---------------------------------------------------------------------------
 
-loc_4A9BE5:                             ; CODE XREF: sub_4A9BC0+48C↓j
+loc_4A9BE5:                             ; CODE XREF: Particles_MagicBurst+48C↓j
                 mov     ecx, [esp+30h+var_24]
 
-loc_4A9BE9:                             ; CODE XREF: sub_4A9BC0+23↑j
+loc_4A9BE9:                             ; CODE XREF: Particles_MagicBurst+23↑j
                 push    1
                 call    Particles_Alloc
                 mov     esi, eax
@@ -264480,7 +264500,7 @@ loc_4A9BE9:                             ; CODE XREF: sub_4A9BC0+23↑j
                 mov     byte ptr [esi+6], 1
                 mov     dword ptr [esi+0BCh], 3FC99999h
 
-loc_4AA030:                             ; CODE XREF: sub_4A9BC0+331↑j
+loc_4AA030:                             ; CODE XREF: Particles_MagicBurst+331↑j
                 mov     eax, [esp+30h+var_20]
                 mov     edx, dword ptr [esp+30h+var_1C]
                 inc     eax
@@ -264490,24 +264510,25 @@ loc_4AA030:                             ; CODE XREF: sub_4A9BC0+331↑j
                 mov     dword ptr [esp+30h+var_1C], edx
                 jl      loc_4A9BE5
 
-loc_4AA052:                             ; CODE XREF: sub_4A9BC0+34↑j
-                                        ; sub_4A9BC0+1EE↑j ...
+loc_4AA052:                             ; CODE XREF: Particles_MagicBurst+34↑j
+                                        ; Particles_MagicBurst+1EE↑j ...
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    8
-sub_4A9BC0      endp
+Particles_MagicBurst endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x7C (pos, rgb)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AA060      proc near               ; DATA XREF: .rdata:0050E67C↓o
+Particles_Implosion proc near           ; DATA XREF: .rdata:0050E67C↓o
 
 var_88          = dword ptr -88h
 var_84          = dword ptr -84h
@@ -264543,7 +264564,7 @@ arg_4           = dword ptr  0Ch
                 mov     edi, ecx
                 mov     [esp+94h+var_88], ebx
 
-loc_4AA089:                             ; CODE XREF: sub_4AA060+225↓j
+loc_4AA089:                             ; CODE XREF: Particles_Implosion+225↓j
                 mov     ecx, [esp+94h+var_88]
                 xor     eax, eax
                 cmp     ecx, 20h ; ' '
@@ -264682,7 +264703,7 @@ loc_4AA089:                             ; CODE XREF: sub_4AA060+225↓j
                 mov     [esp+94h+var_88], eax
                 jl      loc_4AA089
 
-loc_4AA28B:                             ; CODE XREF: sub_4AA060+45↑j
+loc_4AA28B:                             ; CODE XREF: Particles_Implosion+45↑j
                 mov     ecx, [esp+94h+var_C]
                 pop     edi
                 pop     esi
@@ -264692,16 +264713,17 @@ loc_4AA28B:                             ; CODE XREF: sub_4AA060+45↑j
                 pop     ebp
                 retn    8
 ; } // starts at 4AA060
-sub_4AA060      endp
+Particles_Implosion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x80 (pos)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AA2B0      proc near               ; DATA XREF: .rdata:0050E680↓o
+Particles_Glitter proc near             ; DATA XREF: .rdata:0050E680↓o
 
 var_94          = qword ptr -94h
 var_80          = qword ptr -80h
@@ -264735,7 +264757,7 @@ arg_0           = dword ptr  8
                 mov     edi, ecx
                 mov     dword ptr [esp+8Ch+var_80], ebx
 
-loc_4AA2D9:                             ; CODE XREF: sub_4AA2B0+204↓j
+loc_4AA2D9:                             ; CODE XREF: Particles_Glitter+204↓j
                 push    ebx
                 mov     ecx, edi
                 call    Particles_Alloc
@@ -264863,7 +264885,7 @@ loc_4AA2D9:                             ; CODE XREF: sub_4AA2B0+204↓j
                 fstp    qword ptr [esi+0C0h]
                 jl      loc_4AA2D9
 
-loc_4AA4BA:                             ; CODE XREF: sub_4AA2B0+35↑j
+loc_4AA4BA:                             ; CODE XREF: Particles_Glitter+35↑j
                 mov     ecx, [esp+8Ch+var_C]
                 pop     edi
                 pop     esi
@@ -264873,16 +264895,17 @@ loc_4AA4BA:                             ; CODE XREF: sub_4AA2B0+35↑j
                 pop     ebp
                 retn    4
 ; } // starts at 4AA2B0
-sub_4AA2B0      endp
+Particles_Glitter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x84 (actor, rgb)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AA4E0      proc near               ; DATA XREF: .rdata:0050E684↓o
+Particles_Shimmer proc near             ; DATA XREF: .rdata:0050E684↓o
 
 var_E8          = qword ptr -0E8h
 var_D4          = qword ptr -0D4h
@@ -264923,7 +264946,7 @@ arg_4           = dword ptr  0Ch
                 mov     dword ptr [esp+0DCh+var_C8], ecx
                 mov     dword ptr [esp+0DCh+var_C8+4], ebx
 
-loc_4AA511:                             ; CODE XREF: sub_4AA4E0+435↓j
+loc_4AA511:                             ; CODE XREF: Particles_Shimmer+435↓j
                 mov     ecx, dword ptr [esp+0DCh+var_C8]
                 push    ebx
                 call    Particles_Alloc
@@ -265197,8 +265220,8 @@ loc_4AA511:                             ; CODE XREF: sub_4AA4E0+435↓j
                 fstp    qword ptr [esi+0C0h]
                 jl      loc_4AA511
 
-loc_4AA91B:                             ; CODE XREF: sub_4AA4E0+3F↑j
-                                        ; sub_4AA4E0+225↑j
+loc_4AA91B:                             ; CODE XREF: Particles_Shimmer+3F↑j
+                                        ; Particles_Shimmer+225↑j
                 mov     ecx, [esp+0DCh+var_C]
                 pop     edi
                 pop     esi
@@ -265208,16 +265231,17 @@ loc_4AA91B:                             ; CODE XREF: sub_4AA4E0+3F↑j
                 pop     ebp
                 retn    8
 ; } // starts at 4AA4E0
-sub_4AA4E0      endp
+Particles_Shimmer endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x88 (from, to, unused, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AA940      proc near               ; DATA XREF: .rdata:0050E688↓o
+Particles_Beam  proc near               ; DATA XREF: .rdata:0050E688↓o
 
 var_104         = qword ptr -104h
 var_F0          = dword ptr -0F0h
@@ -265304,7 +265328,7 @@ __cfltcvt_init_12:
                 call    _atexit
                 add     esp, 4
 
-loc_4AAA81:                             ; CODE XREF: sub_4AA940+34↑j
+loc_4AAA81:                             ; CODE XREF: Particles_Beam+34↑j
                 mov     ecx, [ebp+arg_0]
                 lea     eax, [esp+0FCh+var_F0]
                 push    ecx
@@ -265402,7 +265426,7 @@ loc_4AAA81:                             ; CODE XREF: sub_4AA940+34↑j
                 mov     [esp+0FCh+var_88], edx
                 jle     loc_4AAD94
 
-loc_4AABC0:                             ; CODE XREF: sub_4AA940+44E↓j
+loc_4AABC0:                             ; CODE XREF: Particles_Beam+44E↓j
                 mov     ecx, dword ptr [esp+0FCh+var_CC]
                 push    0
                 call    Particles_Alloc
@@ -265534,8 +265558,8 @@ loc_4AABC0:                             ; CODE XREF: sub_4AA940+44E↓j
                 cmp     ebx, eax
                 jl      loc_4AABC0
 
-loc_4AAD94:                             ; CODE XREF: sub_4AA940+27A↑j
-                                        ; sub_4AA940+28F↑j
+loc_4AAD94:                             ; CODE XREF: Particles_Beam+27A↑j
+                                        ; Particles_Beam+28F↑j
                 mov     ecx, [esp+0FCh+var_C]
                 pop     edi
                 pop     esi
@@ -265545,7 +265569,7 @@ loc_4AAD94:                             ; CODE XREF: sub_4AA940+27A↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 4AA940
-sub_4AA940      endp
+Particles_Beam  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -265554,7 +265578,7 @@ sub_4AA940      endp
 
 
 ; void __cdecl sub_4AADB0()
-sub_4AADB0      proc near               ; DATA XREF: sub_4AA940+3C↑o
+sub_4AADB0      proc near               ; DATA XREF: Particles_Beam+3C↑o
                 push    offset nullsub_3 ; void (__thiscall *)(void *)
                 push    4               ; int
                 push    18h             ; unsigned int
@@ -265568,9 +265592,10 @@ sub_4AADB0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x8C (pos, rgb, n)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AADD0      proc near               ; DATA XREF: .rdata:0050E68C↓o
+Particles_Drip  proc near               ; DATA XREF: .rdata:0050E68C↓o
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -265594,7 +265619,7 @@ arg_8           = dword ptr  10h
                 mov     edi, [ebp+arg_4]
                 mov     ebx, [ebp+arg_0]
 
-loc_4AADF9:                             ; CODE XREF: sub_4AADD0+115↓j
+loc_4AADF9:                             ; CODE XREF: Particles_Drip+115↓j
                 mov     ecx, [esp+18h+var_8]
                 push    2
                 call    Particles_Alloc
@@ -265664,24 +265689,25 @@ loc_4AADF9:                             ; CODE XREF: sub_4AADD0+115↓j
                 fstp    qword ptr [esi+0B8h]
                 jl      loc_4AADF9
 
-loc_4AAEEB:                             ; CODE XREF: sub_4AADD0+1D↑j
-                                        ; sub_4AADD0+38↑j
+loc_4AAEEB:                             ; CODE XREF: Particles_Drip+1D↑j
+                                        ; Particles_Drip+38↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    0Ch
-sub_4AADD0      endp
+Particles_Drip  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x90 (pos)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4AAF00      proc near               ; DATA XREF: .rdata:0050E690↓o
+Particles_Explosion proc near           ; DATA XREF: .rdata:0050E690↓o
 
 var_14          = qword ptr -14h
 var_C           = dword ptr -0Ch
@@ -265700,7 +265726,7 @@ arg_0           = dword ptr  8
                 mov     dword ptr [esp+20h+var_14], ecx
                 mov     [esp+20h+var_C], ebx
 
-loc_4AAF19:                             ; CODE XREF: sub_4AAF00+362↓j
+loc_4AAF19:                             ; CODE XREF: Particles_Explosion+362↓j
                 mov     ecx, dword ptr [esp+20h+var_14]
                 push    ebx
                 call    Particles_Alloc
@@ -265916,15 +265942,15 @@ loc_4AAF19:                             ; CODE XREF: sub_4AAF00+362↓j
                 mov     [esi+24h], ebx
                 jl      loc_4AAF19
 
-loc_4AB268:                             ; CODE XREF: sub_4AAF00+27↑j
-                                        ; sub_4AAF00+127↑j ...
+loc_4AB268:                             ; CODE XREF: Particles_Explosion+27↑j
+                                        ; Particles_Explosion+127↑j ...
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    4
-sub_4AAF00      endp
+Particles_Explosion endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -273109,7 +273135,7 @@ loc_4B05C7:                             ; CODE XREF: QGHero_OnStrike+A0↑j
 loc_4B05C9:                             ; CODE XREF: QGHero_OnStrike+A5↑j
                 mov     ecx, g_resMgr
                 push    eax
-                call    sub_44D4E0
+                call    QGSpell_ZapFlash
 
 loc_4B05D5:                             ; CODE XREF: QGHero_OnStrike+95↑j
                                         ; QGHero_OnStrike+9C↑j
@@ -273734,8 +273760,8 @@ sub_4B0B70      endp
 
 ; adds region gravity * dt to the vertical speed
 
-Physics_Step    proc near               ; CODE XREF: sub_4B12F0+10F↓p
-                                        ; sub_4B1F50+10D↓p ...
+Physics_Step    proc near               ; CODE XREF: ForceBolt_Tick+10F↓p
+                                        ; FlameDart_Tick+10D↓p ...
 
 var_B8          = qword ptr -0B8h
 var_9C          = qword ptr -9Ch
@@ -274483,8 +274509,9 @@ sub_4B1230      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; flies, winding a blue coil (Particles_CoilBlue)
 
-sub_4B12F0      proc near               ; DATA XREF: .rdata:0050EDC0↓o
+ForceBolt_Tick  proc near               ; DATA XREF: .rdata:0050EDC0↓o
 
 var_CC          = qword ptr -0CCh
 var_B4          = byte ptr -0B4h
@@ -274526,11 +274553,11 @@ var_4           = dword ptr -4
                 mov     ecx, edi
                 call    dword ptr [esi]
 
-loc_4B1352:                             ; CODE XREF: sub_4B12F0+5A↑j
-                                        ; sub_4B12F0+116↓j
+loc_4B1352:                             ; CODE XREF: ForceBolt_Tick+5A↑j
+                                        ; ForceBolt_Tick+116↓j
                 xor     al, al
 
-loc_4B1354:                             ; CODE XREF: sub_4B12F0+15E↓j
+loc_4B1354:                             ; CODE XREF: ForceBolt_Tick+15E↓j
                 mov     ecx, dword ptr [esp+0C4h+var_C]
                 pop     edi
                 pop     esi
@@ -274541,10 +274568,10 @@ loc_4B1354:                             ; CODE XREF: sub_4B12F0+15E↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4B136D:                             ; CODE XREF: sub_4B12F0+4F↑j
+loc_4B136D:                             ; CODE XREF: ForceBolt_Tick+4F↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
 
-loc_4B1372:                             ; CODE XREF: sub_4B12F0+3F↑j
+loc_4B1372:                             ; CODE XREF: ForceBolt_Tick+3F↑j
                 fld     qword ptr [eax+118h]
                 fmul    ds:dbl_50EC88
                 sub     esp, 8
@@ -274617,15 +274644,16 @@ loc_4B1372:                             ; CODE XREF: sub_4B12F0+3F↑j
                 mov     al, 1
                 jmp     loc_4B1354
 ; } // starts at 4B12F0
-sub_4B12F0      endp
+ForceBolt_Tick  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; splash where it hits
 
-sub_4B1460      proc near               ; CODE XREF: sub_4B1530+59↓p
+ForceBolt_Hit   proc near               ; CODE XREF: sub_4B1530+59↓p
 
 var_28          = dword ptr -28h
 var_24          = dword ptr -24h
@@ -274665,7 +274693,7 @@ var_4           = dword ptr -4
                 call    QGSound_ctor
                 mov     esi, eax
 
-loc_4B14A5:                             ; CODE XREF: sub_4B1460+34↑j
+loc_4B14A5:                             ; CODE XREF: ForceBolt_Hit+34↑j
                 mov     edi, [esi]
                 push    0
                 lea     ebx, [ebp+30h]
@@ -274701,7 +274729,7 @@ loc_4B14A5:                             ; CODE XREF: sub_4B1460+34↑j
                 add     esp, 28h
                 retn
 ; } // starts at 4B1460
-sub_4B1460      endp
+ForceBolt_Hit   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -274753,7 +274781,7 @@ arg_0           = dword ptr  8
                 cmp     eax, 3
                 jle     short loc_4B15AB
                 mov     ecx, esi
-                call    sub_4B1460
+                call    ForceBolt_Hit
                 mov     dword ptr [esi+0B0h], 1
                 mov     ecx, [ebp+var_C]
                 mov     large fs:0, ecx
@@ -274852,9 +274880,10 @@ sub_4B1530      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; 16 blue glows when its time runs out
 ; Attributes: fuzzy-sp
 
-sub_4B1670      proc near               ; DATA XREF: .rdata:0050EDDC↓o
+ForceBolt_Fizzle proc near              ; DATA XREF: .rdata:0050EDDC↓o
 
 var_C           = dword ptr -0Ch
 var_8           = qword ptr -8
@@ -274871,7 +274900,7 @@ var_8           = qword ptr -8
                 mov     edi, ecx
                 mov     [esp+20h+var_C], ebp
 
-loc_4B1685:                             ; CODE XREF: sub_4B1670+11D↓j
+loc_4B1685:                             ; CODE XREF: ForceBolt_Fizzle+11D↓j
                 mov     ecx, g_sys_5687A0
                 push    2
                 call    Particles_Alloc
@@ -274940,7 +274969,7 @@ loc_4B1685:                             ; CODE XREF: sub_4B1670+11D↓j
                 mov     [esp+20h+var_C], eax
                 jl      loc_4B1685
 
-loc_4B1793:                             ; CODE XREF: sub_4B1670+26↑j
+loc_4B1793:                             ; CODE XREF: ForceBolt_Fizzle+26↑j
                 mov     dword ptr [edi+0B0h], 1
                 pop     edi
                 pop     esi
@@ -274949,7 +274978,7 @@ loc_4B1793:                             ; CODE XREF: sub_4B1670+26↑j
                 mov     esp, ebp
                 pop     ebp
                 retn
-sub_4B1670      endp
+ForceBolt_Fizzle endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -275692,8 +275721,9 @@ sub_4B1EE0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; flies, smoking
 
-sub_4B1F50      proc near               ; DATA XREF: .rdata:0050EE20↓o
+FlameDart_Tick  proc near               ; DATA XREF: .rdata:0050EE20↓o
 
 var_C8          = qword ptr -0C8h
 var_B4          = byte ptr -0B4h
@@ -275733,11 +275763,11 @@ var_4           = dword ptr -4
                 mov     ecx, esi
                 call    dword ptr [edi]
 
-loc_4B1FA6:                             ; CODE XREF: sub_4B1F50+4E↑j
-                                        ; sub_4B1F50+114↓j
+loc_4B1FA6:                             ; CODE XREF: FlameDart_Tick+4E↑j
+                                        ; FlameDart_Tick+114↓j
                 xor     al, al
 
-loc_4B1FA8:                             ; CODE XREF: sub_4B1F50+1C1↓j
+loc_4B1FA8:                             ; CODE XREF: FlameDart_Tick+1C1↓j
                 mov     ecx, dword ptr [esp+0C0h+var_C]
                 pop     edi
                 pop     esi
@@ -275747,10 +275777,10 @@ loc_4B1FA8:                             ; CODE XREF: sub_4B1F50+1C1↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4B1FC0:                             ; CODE XREF: sub_4B1F50+43↑j
+loc_4B1FC0:                             ; CODE XREF: FlameDart_Tick+43↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
 
-loc_4B1FC5:                             ; CODE XREF: sub_4B1F50+33↑j
+loc_4B1FC5:                             ; CODE XREF: FlameDart_Tick+33↑j
                 fld     qword ptr [eax+118h]
                 fmul    ds:dbl_50EC88
                 sub     esp, 8
@@ -275855,15 +275885,16 @@ loc_4B1FC5:                             ; CODE XREF: sub_4B1F50+33↑j
                 mov     al, 1
                 jmp     loc_4B1FA8
 ; } // starts at 4B1F50
-sub_4B1F50      endp
+FlameDart_Tick  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; splash where it hits
 
-sub_4B2120      proc near               ; CODE XREF: sub_4B21F0+3↓p
+FlameDart_Hit   proc near               ; CODE XREF: sub_4B21F0+3↓p
                                         ; sub_4B2210+D↓p ...
 
 var_28          = dword ptr -28h
@@ -275904,7 +275935,7 @@ var_4           = dword ptr -4
                 call    QGSound_ctor
                 mov     esi, eax
 
-loc_4B2165:                             ; CODE XREF: sub_4B2120+34↑j
+loc_4B2165:                             ; CODE XREF: FlameDart_Hit+34↑j
                 mov     edi, [esi]
                 push    0
                 lea     ebx, [ebp+30h]
@@ -275940,7 +275971,7 @@ loc_4B2165:                             ; CODE XREF: sub_4B2120+34↑j
                 add     esp, 28h
                 retn
 ; } // starts at 4B2120
-sub_4B2120      endp
+FlameDart_Hit   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -275952,7 +275983,7 @@ sub_4B21F0      proc near               ; DATA XREF: .rdata:0050EE40↓o
                                         ; .rdata:0050EE48↓o
                 push    esi
                 mov     esi, ecx
-                call    sub_4B2120
+                call    FlameDart_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    8
@@ -275972,7 +276003,7 @@ arg_8           = dword ptr  0Ch
                 push    esi
                 mov     esi, ecx
                 mov     [esi+0A8h], eax
-                call    sub_4B2120
+                call    FlameDart_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    0Ch
@@ -276232,7 +276263,7 @@ loc_4B24D1:                             ; CODE XREF: sub_4B2230+44↑j
 
 loc_4B24EA:                             ; CODE XREF: sub_4B2230+2A5↑j
                 mov     ecx, esi
-                call    sub_4B2120
+                call    FlameDart_Hit
                 mov     ecx, [esp+38h+var_C]
                 mov     dword ptr [esi+0B0h], 1
                 pop     edi
@@ -276253,7 +276284,7 @@ sub_4B2230      endp
 sub_4B2510      proc near               ; DATA XREF: .rdata:0050EE50↓o
                 push    esi
                 mov     esi, ecx
-                call    sub_4B2120
+                call    FlameDart_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    4
@@ -277044,8 +277075,9 @@ sub_4B2B60      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; 200 sparks (known by its colour)
 
-sub_4B2E30      proc near               ; CODE XREF: sub_4B2F00+3↓p
+LightningBall_Hit proc near             ; CODE XREF: sub_4B2F00+3↓p
                                         ; sub_4B2F20+D↓p ...
 
 var_28          = dword ptr -28h
@@ -277086,10 +277118,10 @@ var_4           = dword ptr -4
                 jmp     short loc_4B2E7B
 ; ---------------------------------------------------------------------------
 
-loc_4B2E79:                             ; CODE XREF: sub_4B2E30+35↑j
+loc_4B2E79:                             ; CODE XREF: LightningBall_Hit+35↑j
                 xor     esi, esi
 
-loc_4B2E7B:                             ; CODE XREF: sub_4B2E30+47↑j
+loc_4B2E7B:                             ; CODE XREF: LightningBall_Hit+47↑j
                 mov     edi, [esi]
                 push    0
                 add     ebx, 30h ; '0'
@@ -277125,7 +277157,7 @@ loc_4B2E7B:                             ; CODE XREF: sub_4B2E30+47↑j
                 add     esp, 28h
                 retn
 ; } // starts at 4B2E30
-sub_4B2E30      endp
+LightningBall_Hit endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -277135,7 +277167,7 @@ sub_4B2F00      proc near               ; DATA XREF: .rdata:0050EEA0↓o
                                         ; .rdata:0050EEA8↓o
                 push    esi
                 mov     esi, ecx
-                call    sub_4B2E30
+                call    LightningBall_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    8
@@ -277155,7 +277187,7 @@ arg_8           = dword ptr  0Ch
                 push    esi
                 mov     esi, ecx
                 mov     [esi+0A8h], eax
-                call    sub_4B2E30
+                call    LightningBall_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    0Ch
@@ -277350,7 +277382,7 @@ loc_4B3103:                             ; CODE XREF: sub_4B2F40+44↑j
 
 loc_4B311C:                             ; CODE XREF: sub_4B2F40+1C7↑j
                 mov     ecx, edi
-                call    sub_4B2E30
+                call    LightningBall_Hit
                 mov     ecx, [esp+34h+var_C]
                 mov     dword ptr [edi+0B0h], 1
                 pop     edi
@@ -277371,7 +277403,7 @@ sub_4B2F40      endp
 sub_4B3150      proc near               ; DATA XREF: .rdata:0050EEB0↓o
                 push    esi
                 mov     esi, ecx
-                call    sub_4B2E30
+                call    LightningBall_Hit
                 mov     dword ptr [esi+0B0h], 1
                 pop     esi
                 retn    4
@@ -399945,7 +399977,7 @@ SEH_447440:                             ; DATA XREF: QGDragonFire2_Tick+8↑o
 ; END OF FUNCTION CHUNK FOR QGDragonFire2_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_447690
+; START OF FUNCTION CHUNK FOR QGWhirlwind_ctor
 
 loc_4F9540:                             ; DATA XREF: .rdata:stru_515F18↓o
 ; __unwind { // SEH_447690
@@ -399961,11 +399993,11 @@ loc_4F9548:                             ; DATA XREF: .rdata:00515F20↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_447690:                             ; DATA XREF: sub_447690+2↑o
+SEH_447690:                             ; DATA XREF: QGWhirlwind_ctor+2↑o
                 mov     eax, offset stru_515EF8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9540
-; END OF FUNCTION CHUNK FOR sub_447690
+; END OF FUNCTION CHUNK FOR QGWhirlwind_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_447790
@@ -401410,7 +401442,7 @@ SEH_44D380:                             ; DATA XREF: sub_44D380+2↑o
 ; } // starts at 4F9F40
 ; END OF FUNCTION CHUNK FOR sub_44D380
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_44D4E0
+; START OF FUNCTION CHUNK FOR QGSpell_ZapFlash
 
 loc_4F9F60:                             ; DATA XREF: .rdata:stru_5169C0↓o
 ; __unwind { // SEH_44D4E0              ; void *
@@ -401432,11 +401464,11 @@ loc_4F9F70:                             ; DATA XREF: .rdata:005169D8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_44D4E0:                             ; DATA XREF: sub_44D4E0+8↑o
+SEH_44D4E0:                             ; DATA XREF: QGSpell_ZapFlash+8↑o
                 mov     eax, offset stru_5169A0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9F60
-; END OF FUNCTION CHUNK FOR sub_44D4E0
+; END OF FUNCTION CHUNK FOR QGSpell_ZapFlash
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_44D690
@@ -419533,7 +419565,7 @@ SEH_49FED0:                             ; DATA XREF: Particles_Update+8↑o
 ; END OF FUNCTION CHUNK FOR Particles_Update
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A2FD0
+; START OF FUNCTION CHUNK FOR Particles_Bubbles
 
 loc_502370:                             ; DATA XREF: .rdata:stru_51D7B8↓o
 ; __unwind { // SEH_4A2FD0              ; void *
@@ -419541,14 +419573,14 @@ loc_502370:                             ; DATA XREF: .rdata:stru_51D7B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A2FD0:                             ; DATA XREF: sub_4A2FD0+8↑o
+SEH_4A2FD0:                             ; DATA XREF: Particles_Bubbles+8↑o
                 mov     eax, offset stru_51D798
                 jmp     ___CxxFrameHandler
 ; } // starts at 502370
-; END OF FUNCTION CHUNK FOR sub_4A2FD0
+; END OF FUNCTION CHUNK FOR Particles_Bubbles
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A31C0
+; START OF FUNCTION CHUNK FOR Particles_Motes
 
 loc_502390:                             ; DATA XREF: .rdata:stru_51D7E0↓o
 ; __unwind { // SEH_4A31C0              ; void *
@@ -419556,14 +419588,14 @@ loc_502390:                             ; DATA XREF: .rdata:stru_51D7E0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A31C0:                             ; DATA XREF: sub_4A31C0+8↑o
+SEH_4A31C0:                             ; DATA XREF: Particles_Motes+8↑o
                 mov     eax, offset stru_51D7C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 502390
-; END OF FUNCTION CHUNK FOR sub_4A31C0
+; END OF FUNCTION CHUNK FOR Particles_Motes
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A3340
+; START OF FUNCTION CHUNK FOR Particles_Froth
 
 loc_5023B0:                             ; DATA XREF: .rdata:stru_51D808↓o
 ; __unwind { // SEH_4A3340              ; void *
@@ -419571,11 +419603,11 @@ loc_5023B0:                             ; DATA XREF: .rdata:stru_51D808↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A3340:                             ; DATA XREF: sub_4A3340+8↑o
+SEH_4A3340:                             ; DATA XREF: Particles_Froth+8↑o
                 mov     eax, offset stru_51D7E8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5023B0
-; END OF FUNCTION CHUNK FOR sub_4A3340
+; END OF FUNCTION CHUNK FOR Particles_Froth
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR Particles_Frost
@@ -420191,7 +420223,7 @@ SEH_4A6BA0:                             ; DATA XREF: Particles_Spray4D+8↑o
 ; END OF FUNCTION CHUNK FOR Particles_Spray4D
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A7350
+; START OF FUNCTION CHUNK FOR Particles_Wake
 
 loc_502880:                             ; DATA XREF: .rdata:stru_51DD08↓o
 ; __unwind { // SEH_4A7350              ; void *
@@ -420214,11 +420246,11 @@ loc_50289B:                             ; DATA XREF: .rdata:0051DD20↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A7350:                             ; DATA XREF: sub_4A7350+8↑o
+SEH_4A7350:                             ; DATA XREF: Particles_Wake+8↑o
                 mov     eax, offset stru_51DCE8
                 jmp     ___CxxFrameHandler
 ; } // starts at 502880
-; END OF FUNCTION CHUNK FOR sub_4A7350
+; END OF FUNCTION CHUNK FOR Particles_Wake
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR Particles_Trail
@@ -420321,7 +420353,7 @@ SEH_4A7970:                             ; DATA XREF: Particles_TrailColour+8↑o
 ; END OF FUNCTION CHUNK FOR Particles_TrailColour
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A7D90
+; START OF FUNCTION CHUNK FOR Particles_Smoke
 
 loc_502970:                             ; DATA XREF: .rdata:stru_51DE08↓o
 ; __unwind { // SEH_4A7D90              ; void *
@@ -420364,14 +420396,14 @@ loc_5029BA:                             ; DATA XREF: .rdata:0051DE40↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A7D90:                             ; DATA XREF: sub_4A7D90+8↑o
+SEH_4A7D90:                             ; DATA XREF: Particles_Smoke+8↑o
                 mov     eax, offset stru_51DDE8
                 jmp     ___CxxFrameHandler
 ; } // starts at 502970
-; END OF FUNCTION CHUNK FOR sub_4A7D90
+; END OF FUNCTION CHUNK FOR Particles_Smoke
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A8170
+; START OF FUNCTION CHUNK FOR Particles_CoilYellow
 
 loc_5029D0:                             ; DATA XREF: .rdata:stru_51DE68↓o
 ; __unwind { // SEH_4A8170              ; void *
@@ -420414,14 +420446,14 @@ loc_502A17:                             ; DATA XREF: .rdata:0051DEA0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A8170:                             ; DATA XREF: sub_4A8170+8↑o
+SEH_4A8170:                             ; DATA XREF: Particles_CoilYellow+8↑o
                 mov     eax, offset stru_51DE48
                 jmp     ___CxxFrameHandler
 ; } // starts at 5029D0
-; END OF FUNCTION CHUNK FOR sub_4A8170
+; END OF FUNCTION CHUNK FOR Particles_CoilYellow
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A8480
+; START OF FUNCTION CHUNK FOR Particles_CoilBlue
 
 loc_502A30:                             ; DATA XREF: .rdata:stru_51DEC8↓o
 ; __unwind { // SEH_4A8480              ; void *
@@ -420459,14 +420491,14 @@ loc_502A6C:                             ; DATA XREF: .rdata:0051DEF8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A8480:                             ; DATA XREF: sub_4A8480+8↑o
+SEH_4A8480:                             ; DATA XREF: Particles_CoilBlue+8↑o
                 mov     eax, offset stru_51DEA8
                 jmp     ___CxxFrameHandler
 ; } // starts at 502A30
-; END OF FUNCTION CHUNK FOR sub_4A8480
+; END OF FUNCTION CHUNK FOR Particles_CoilBlue
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A87F0
+; START OF FUNCTION CHUNK FOR Particles_BubbleWake
 
 loc_502A80:                             ; DATA XREF: .rdata:stru_51DF20↓o
 ; __unwind { // SEH_4A87F0              ; void *
@@ -420509,14 +420541,14 @@ loc_502ACA:                             ; DATA XREF: .rdata:0051DF58↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A87F0:                             ; DATA XREF: sub_4A87F0+8↑o
+SEH_4A87F0:                             ; DATA XREF: Particles_BubbleWake+8↑o
                 mov     eax, offset stru_51DF00
                 jmp     ___CxxFrameHandler
 ; } // starts at 502A80
-; END OF FUNCTION CHUNK FOR sub_4A87F0
+; END OF FUNCTION CHUNK FOR Particles_BubbleWake
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A8C10
+; START OF FUNCTION CHUNK FOR Particles_Vortex
 
 loc_502AE0:                             ; DATA XREF: .rdata:stru_51DF80↓o
 ; __unwind { // SEH_4A8C10              ; void *
@@ -420591,14 +420623,14 @@ loc_502B69:                             ; DATA XREF: .rdata:0051DFF8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A8C10:                             ; DATA XREF: sub_4A8C10+8↑o
+SEH_4A8C10:                             ; DATA XREF: Particles_Vortex+8↑o
                 mov     eax, offset stru_51DF60
                 jmp     ___CxxFrameHandler
 ; } // starts at 502AE0
-; END OF FUNCTION CHUNK FOR sub_4A8C10
+; END OF FUNCTION CHUNK FOR Particles_Vortex
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A9090
+; START OF FUNCTION CHUNK FOR Particles_Splash
 
 unknown_libname_159:                    ; DATA XREF: .rdata:stru_51E020↓o
 ; __unwind { // SEH_4A9090              ; Microsoft VisualC 2-14/net runtime
@@ -420611,14 +420643,14 @@ loc_502B88:                             ; DATA XREF: .rdata:0051E028↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A9090:                             ; DATA XREF: sub_4A9090+8↑o
+SEH_4A9090:                             ; DATA XREF: Particles_Splash+8↑o
                 mov     eax, offset stru_51E000
                 jmp     ___CxxFrameHandler
 ; } // starts at 502B80
-; END OF FUNCTION CHUNK FOR sub_4A9090
+; END OF FUNCTION CHUNK FOR Particles_Splash
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4A98A0
+; START OF FUNCTION CHUNK FOR Particles_Embers
 
 loc_502BA0:                             ; DATA XREF: .rdata:stru_51E050↓o
 ; __unwind { // SEH_4A98A0              ; void *
@@ -420626,14 +420658,14 @@ loc_502BA0:                             ; DATA XREF: .rdata:stru_51E050↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4A98A0:                             ; DATA XREF: sub_4A98A0+8↑o
+SEH_4A98A0:                             ; DATA XREF: Particles_Embers+8↑o
                 mov     eax, offset stru_51E030
                 jmp     ___CxxFrameHandler
 ; } // starts at 502BA0
-; END OF FUNCTION CHUNK FOR sub_4A98A0
+; END OF FUNCTION CHUNK FOR Particles_Embers
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4AA060
+; START OF FUNCTION CHUNK FOR Particles_Implosion
 
 loc_502BC0:                             ; DATA XREF: .rdata:stru_51E078↓o
 ; __unwind { // SEH_4AA060              ; void *
@@ -420646,14 +420678,14 @@ loc_502BC8:                             ; DATA XREF: .rdata:0051E080↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4AA060:                             ; DATA XREF: sub_4AA060+8↑o
+SEH_4AA060:                             ; DATA XREF: Particles_Implosion+8↑o
                 mov     eax, offset stru_51E058
                 jmp     ___CxxFrameHandler
 ; } // starts at 502BC0
-; END OF FUNCTION CHUNK FOR sub_4AA060
+; END OF FUNCTION CHUNK FOR Particles_Implosion
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4AA2B0
+; START OF FUNCTION CHUNK FOR Particles_Glitter
 
 loc_502BE0:                             ; DATA XREF: .rdata:stru_51E0A8↓o
 ; __unwind { // SEH_4AA2B0              ; void *
@@ -420671,14 +420703,14 @@ loc_502BF0:                             ; DATA XREF: .rdata:0051E0B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4AA2B0:                             ; DATA XREF: sub_4AA2B0+8↑o
+SEH_4AA2B0:                             ; DATA XREF: Particles_Glitter+8↑o
                 mov     eax, offset stru_51E088
                 jmp     ___CxxFrameHandler
 ; } // starts at 502BE0
-; END OF FUNCTION CHUNK FOR sub_4AA2B0
+; END OF FUNCTION CHUNK FOR Particles_Glitter
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4AA4E0
+; START OF FUNCTION CHUNK FOR Particles_Shimmer
 
 loc_502C10:                             ; DATA XREF: .rdata:stru_51E0E0↓o
 ; __unwind { // SEH_4AA4E0              ; void *
@@ -420706,14 +420738,14 @@ loc_502C36:                             ; DATA XREF: .rdata:0051E100↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4AA4E0:                             ; DATA XREF: sub_4AA4E0+8↑o
+SEH_4AA4E0:                             ; DATA XREF: Particles_Shimmer+8↑o
                 mov     eax, offset stru_51E0C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 502C10
-; END OF FUNCTION CHUNK FOR sub_4AA4E0
+; END OF FUNCTION CHUNK FOR Particles_Shimmer
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4AA940
+; START OF FUNCTION CHUNK FOR Particles_Beam
 
 loc_502C50:                             ; DATA XREF: .rdata:stru_51E128↓o
 ; __unwind { // SEH_4AA940              ; void *
@@ -420746,11 +420778,11 @@ loc_502C84:                             ; DATA XREF: .rdata:0051E150↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4AA940:                             ; DATA XREF: sub_4AA940+8↑o
+SEH_4AA940:                             ; DATA XREF: Particles_Beam+8↑o
                 mov     eax, offset stru_51E108
                 jmp     ___CxxFrameHandler
 ; } // starts at 502C50
-; END OF FUNCTION CHUNK FOR sub_4AA940
+; END OF FUNCTION CHUNK FOR Particles_Beam
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4AB280
@@ -422343,7 +422375,7 @@ SEH_4B1230:                             ; DATA XREF: sub_4B1230+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4B1230
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B12F0
+; START OF FUNCTION CHUNK FOR ForceBolt_Tick
 
 loc_5038A0:                             ; DATA XREF: .rdata:stru_51EA70↓o
 ; __unwind { // SEH_4B12F0              ; void *
@@ -422356,14 +422388,14 @@ loc_5038AB:                             ; DATA XREF: .rdata:0051EA78↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B12F0:                             ; DATA XREF: sub_4B12F0+2↑o
+SEH_4B12F0:                             ; DATA XREF: ForceBolt_Tick+2↑o
                 mov     eax, offset stru_51EA50
                 jmp     ___CxxFrameHandler
 ; } // starts at 5038A0
-; END OF FUNCTION CHUNK FOR sub_4B12F0
+; END OF FUNCTION CHUNK FOR ForceBolt_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B1460
+; START OF FUNCTION CHUNK FOR ForceBolt_Hit
 
 loc_5038C0:                             ; DATA XREF: .rdata:stru_51EAA0↓o
 ; __unwind { // SEH_4B1460
@@ -422379,11 +422411,11 @@ loc_5038CB:                             ; DATA XREF: .rdata:0051EAA8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B1460:                             ; DATA XREF: sub_4B1460+2↑o
+SEH_4B1460:                             ; DATA XREF: ForceBolt_Hit+2↑o
                 mov     eax, offset stru_51EA80
                 jmp     ___CxxFrameHandler
 ; } // starts at 5038C0
-; END OF FUNCTION CHUNK FOR sub_4B1460
+; END OF FUNCTION CHUNK FOR ForceBolt_Hit
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B1530
@@ -422528,7 +422560,7 @@ SEH_4B1DD0:                             ; DATA XREF: sub_4B1DD0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4B1DD0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B1F50
+; START OF FUNCTION CHUNK FOR FlameDart_Tick
 
 loc_5039D0:                             ; DATA XREF: .rdata:stru_51EBE8↓o
 ; __unwind { // SEH_4B1F50              ; void *
@@ -422541,14 +422573,14 @@ loc_5039DB:                             ; DATA XREF: .rdata:0051EBF0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B1F50:                             ; DATA XREF: sub_4B1F50+8↑o
+SEH_4B1F50:                             ; DATA XREF: FlameDart_Tick+8↑o
                 mov     eax, offset stru_51EBC8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5039D0
-; END OF FUNCTION CHUNK FOR sub_4B1F50
+; END OF FUNCTION CHUNK FOR FlameDart_Tick
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B2120
+; START OF FUNCTION CHUNK FOR FlameDart_Hit
 
 loc_5039F0:                             ; DATA XREF: .rdata:stru_51EC18↓o
 ; __unwind { // SEH_4B2120
@@ -422564,11 +422596,11 @@ loc_5039FB:                             ; DATA XREF: .rdata:0051EC20↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B2120:                             ; DATA XREF: sub_4B2120+2↑o
+SEH_4B2120:                             ; DATA XREF: FlameDart_Hit+2↑o
                 mov     eax, offset stru_51EBF8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5039F0
-; END OF FUNCTION CHUNK FOR sub_4B2120
+; END OF FUNCTION CHUNK FOR FlameDart_Hit
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B2230
@@ -422764,7 +422796,7 @@ SEH_4B2B60:                             ; DATA XREF: sub_4B2B60+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4B2B60
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4B2E30
+; START OF FUNCTION CHUNK FOR LightningBall_Hit
 
 loc_503B70:                             ; DATA XREF: .rdata:stru_51ED58↓o
 ; __unwind { // SEH_4B2E30
@@ -422780,11 +422812,11 @@ loc_503B7B:                             ; DATA XREF: .rdata:0051ED60↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4B2E30:                             ; DATA XREF: sub_4B2E30+2↑o
+SEH_4B2E30:                             ; DATA XREF: LightningBall_Hit+2↑o
                 mov     eax, offset stru_51ED38
                 jmp     ___CxxFrameHandler
 ; } // starts at 503B70
-; END OF FUNCTION CHUNK FOR sub_4B2E30
+; END OF FUNCTION CHUNK FOR LightningBall_Hit
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4B2F40
@@ -432029,10 +432061,10 @@ off_509C60      dd offset loc_447390    ; DATA XREF: QGDragonFire2_ctor+43↑o
                 dd offset G2Node_Unlink
                 dd offset QGDragonFire2_Tick
                 dd offset sub_447670
-off_509C70      dd offset loc_452060    ; DATA XREF: sub_447690+35↑o
+off_509C70      dd offset loc_452060    ; DATA XREF: QGWhirlwind_ctor+35↑o
                                         ; sub_447790+23↑o
                 align 8
-off_509C78      dd offset loc_447760    ; DATA XREF: sub_447690+2F↑o
+off_509C78      dd offset loc_447760    ; DATA XREF: QGWhirlwind_ctor+2F↑o
                                         ; sub_447790+1D↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
@@ -434006,7 +434038,8 @@ off_50E378      dd offset sub_49FCB0    ; DATA XREF: QGRoom_ctor+37↑o
                                         ; QGRoom_dtor+1BB↑o ...
 off_50E37C      dd offset loc_49FC70    ; DATA XREF: QGRoom_ctor+27↑o
                                         ; QGRoom_dtor+1DE↑o ...
-dword_50E380    dd 66666666h, 3FD66666h, 0 ; DATA XREF: sub_4A9350+18C↑o
+dword_50E380    dd 66666666h, 3FD66666h, 0
+                                        ; DATA XREF: Particles_Whirlwind+18C↑o
                 dd 3FD00000h, 9999999Ah, 3FB99999h, 2 dup(0)
                 dd 33333333h, 3FD33333h, 33333333h, 3FD33333h, 33333333h
                 dd 3FD33333h, 2 dup(0)
@@ -434018,13 +434051,13 @@ dbl_50E400      dq 0.0078125            ; DATA XREF: Particles_Create+A8↑r
 dbl_50E408      dq 1.0                  ; DATA XREF: Particles_Create+CC↑r
                                         ; Particles_Create+105↑r ...
 dbl_50E410      dq -100.0               ; DATA XREF: Particles_Create+E3↑r
-                                        ; sub_4A2AA0+2B↑r ...
+                                        ; Particles_Sparks+2B↑r ...
 dbl_50E418      dq -10.0                ; DATA XREF: Particles_Create+FF↑r
 dbl_50E420      dq 0.005                ; DATA XREF: Particles_Update+124↑r
                                         ; Particles_Update+188↑r ...
 dbl_50E428      dq -0.256               ; DATA XREF: Particles_Update+13B↑r
 dbl_50E430      dq -0.025               ; DATA XREF: Particles_Update+198↑r
-                                        ; sub_4A8480+31B↑r
+                                        ; Particles_CoilBlue+31B↑r
 dbl_50E438      dq 5.0                  ; DATA XREF: Particles_Update+38E↑r
                                         ; Particles_Update+490↑r ...
 dbl_50E440      dq 100.0                ; DATA XREF: Particles_Update+3C0↑r
@@ -434055,25 +434088,26 @@ dbl_50E4A8      dq 0.08                 ; DATA XREF: Particles_Burst+33C↑r
                                         ; Particles_BurstColour+369↑r ...
                 dd 0
                 dd 3FD80000h
-dbl_50E4B8      dq 0.000046875          ; DATA XREF: sub_4A2AA0+C↑r
-                                        ; sub_4A2C90+C↑r ...
-dbl_50E4C0      dq -0.00001             ; DATA XREF: sub_4A2AA0+1E↑r
-dbl_50E4C8      dq -0.03                ; DATA XREF: sub_4A2AA0+155↑r
-                                        ; sub_4A2AA0+17E↑r ...
-dbl_50E4D0      dq 0.75                 ; DATA XREF: sub_4A2AA0+15D↑r
-                                        ; sub_4A2AA0+184↑r ...
-dbl_50E4D8      dq 0.05                 ; DATA XREF: sub_4A2FD0+99↑r
-                                        ; sub_4A2FD0+AB↑r ...
-dbl_50E4E0      dq 0.003                ; DATA XREF: sub_4A2FD0+B9↑r
-                                        ; sub_4A3340+B3↑r ...
-dbl_50E4E8      dq -0.00003             ; DATA XREF: sub_4A2FD0+12C↑r
-                                        ; sub_4A31C0+107↑r ...
-dbl_50E4F0      dq 0.0009               ; DATA XREF: sub_4A2FD0+132↑r
-                                        ; sub_4A31C0+10D↑r ...
-dbl_50E4F8      dq 0.02                 ; DATA XREF: sub_4A2FD0+1BD↑r
-                                        ; sub_4A31C0+88↑r ...
-dbl_50E500      dq 0.00008000000000000001 ; DATA XREF: sub_4A3580+9F↑r
-                                        ; sub_4A3580+E1↑r ...
+dbl_50E4B8      dq 0.000046875          ; DATA XREF: Particles_Sparks+C↑r
+                                        ; Particles_SparksAfloat+C↑r ...
+dbl_50E4C0      dq -0.00001             ; DATA XREF: Particles_Sparks+1E↑r
+dbl_50E4C8      dq -0.03                ; DATA XREF: Particles_Sparks+155↑r
+                                        ; Particles_Sparks+17E↑r ...
+dbl_50E4D0      dq 0.75                 ; DATA XREF: Particles_Sparks+15D↑r
+                                        ; Particles_Sparks+184↑r ...
+dbl_50E4D8      dq 0.05                 ; DATA XREF: Particles_Bubbles+99↑r
+                                        ; Particles_Bubbles+AB↑r ...
+dbl_50E4E0      dq 0.003                ; DATA XREF: Particles_Bubbles+B9↑r
+                                        ; Particles_Froth+B3↑r ...
+dbl_50E4E8      dq -0.00003             ; DATA XREF: Particles_Bubbles+12C↑r
+                                        ; Particles_Motes+107↑r ...
+dbl_50E4F0      dq 0.0009               ; DATA XREF: Particles_Bubbles+132↑r
+                                        ; Particles_Motes+10D↑r ...
+dbl_50E4F8      dq 0.02                 ; DATA XREF: Particles_Bubbles+1BD↑r
+                                        ; Particles_Motes+88↑r ...
+dbl_50E500      dq 0.00008000000000000001
+                                        ; DATA XREF: Particles_Shower+9F↑r
+                                        ; Particles_Shower+E1↑r ...
 dbl_50E508      dq 0.001                ; DATA XREF: Particles_Frost+176↑r
                                         ; Particles_Frost+382↑r ...
 dbl_50E510      dq 0.03                 ; DATA XREF: Particles_Spray44+60↑r
@@ -434084,54 +434118,56 @@ dbl_50E520      dq 0.1                  ; DATA XREF: Particles_Spray44+3D5↑r
                                         ; Particles_Breath+56C↑r ...
 dbl_50E528      dq 0.00003              ; DATA XREF: Particles_Breath+170↑r
                                         ; Particles_Breath+182↑r ...
-dbl_50E530      dq -0.0000025           ; DATA XREF: sub_4A7350+1AC↑r
-dbl_50E538      dq -0.02                ; DATA XREF: sub_4A7350+1F4↑r
-dbl_50E540      dq -0.04                ; DATA XREF: sub_4A7D90+1FB↑r
-dbl_50E548      dq 0.003921568627       ; DATA XREF: sub_4A8170+194↑r
-                                        ; sub_4A8480+194↑r
-dbl_50E550      dq 0.01                 ; DATA XREF: sub_4A8480+2B2↑r
-                                        ; sub_4A8480+2BD↑r ...
-dbl_50E558      dq 0.25                 ; DATA XREF: sub_4A8480+32C↑r
-dbl_50E560      dq -0.0078125           ; DATA XREF: sub_4A8480+335↑r
-dbl_50E568      dq 0.00390625           ; DATA XREF: sub_4A8C10+179↑r
-dbl_50E570      dq -24.0                ; DATA XREF: sub_4A9090+116↑r
-dbl_50E578      dq 0.0003               ; DATA XREF: sub_4A9090+11C↑r
-dbl_50E580      dq 0.0005999999999999999 ; DATA XREF: sub_4A9090+211↑r
-dbl_50E588      dq 0.025                ; DATA XREF: sub_4A9350+67↑r
-                                        ; sub_4A9530+67↑r ...
-dbl_50E590      dq -0.000082            ; DATA XREF: sub_4A9350+91↑r
-                                        ; sub_4A9530+91↑r ...
-dbl_50E598      dq 1.2                  ; DATA XREF: sub_4A9350+97↑r
-                                        ; sub_4A9530+97↑r ...
-dbl_50E5A0      dq 0.00156              ; DATA XREF: sub_4A98A0+19E↑r
-dbl_50E5A8      dq 0.0009700000000000001 ; DATA XREF: sub_4A98A0+1D2↑r
-dbl_50E5B0      dq 0.000001             ; DATA XREF: sub_4A98A0+25A↑r
-dbl_50E5B8      dq -0.1                 ; DATA XREF: sub_4A9BC0+73↑r
-dbl_50E5C0      dq -2.5                 ; DATA XREF: sub_4A9BC0+80↑r
-                                        ; sub_4A9BC0+90↑r
-dbl_50E5C8      dq 0.024                ; DATA XREF: sub_4A9BC0+37E↑r
-                                        ; sub_4A9BC0+386↑r
-dbl_50E5D0      dq 0.015                ; DATA XREF: sub_4AA2B0+136↑r
-                                        ; sub_4AA4E0+15A↑r ...
-dbl_50E5D8      dq 0.0000625            ; DATA XREF: sub_4AA2B0+166↑r
-                                        ; sub_4AA4E0+18A↑r ...
-dbl_50E5E0      dq -7.0                 ; DATA XREF: sub_4AA4E0+13C↑r
-                                        ; sub_4AA4E0+318↑r
-dbl_50E5E8      dq 0.04                 ; DATA XREF: sub_4AA4E0+3F7↑r
-                                        ; sub_4AADD0+109↑r
-dbl_50E5F0      dq 0.00001525878906     ; DATA XREF: sub_4AA940+209↑r
-dbl_50E5F8      dq 0.000008             ; DATA XREF: sub_4AA940+2DF↑r
+dbl_50E530      dq -0.0000025           ; DATA XREF: Particles_Wake+1AC↑r
+dbl_50E538      dq -0.02                ; DATA XREF: Particles_Wake+1F4↑r
+dbl_50E540      dq -0.04                ; DATA XREF: Particles_Smoke+1FB↑r
+dbl_50E548      dq 0.003921568627       ; DATA XREF: Particles_CoilYellow+194↑r
+                                        ; Particles_CoilBlue+194↑r
+dbl_50E550      dq 0.01                 ; DATA XREF: Particles_CoilBlue+2B2↑r
+                                        ; Particles_CoilBlue+2BD↑r ...
+dbl_50E558      dq 0.25                 ; DATA XREF: Particles_CoilBlue+32C↑r
+dbl_50E560      dq -0.0078125           ; DATA XREF: Particles_CoilBlue+335↑r
+dbl_50E568      dq 0.00390625           ; DATA XREF: Particles_Vortex+179↑r
+dbl_50E570      dq -24.0                ; DATA XREF: Particles_Splash+116↑r
+dbl_50E578      dq 0.0003               ; DATA XREF: Particles_Splash+11C↑r
+dbl_50E580      dq 0.0005999999999999999
+                                        ; DATA XREF: Particles_Splash+211↑r
+dbl_50E588      dq 0.025                ; DATA XREF: Particles_Whirlwind+67↑r
+                                        ; Particles_WhirlwindUnder+67↑r ...
+dbl_50E590      dq -0.000082            ; DATA XREF: Particles_Whirlwind+91↑r
+                                        ; Particles_WhirlwindUnder+91↑r ...
+dbl_50E598      dq 1.2                  ; DATA XREF: Particles_Whirlwind+97↑r
+                                        ; Particles_WhirlwindUnder+97↑r ...
+dbl_50E5A0      dq 0.00156              ; DATA XREF: Particles_Embers+19E↑r
+dbl_50E5A8      dq 0.0009700000000000001
+                                        ; DATA XREF: Particles_Embers+1D2↑r
+dbl_50E5B0      dq 0.000001             ; DATA XREF: Particles_Embers+25A↑r
+dbl_50E5B8      dq -0.1                 ; DATA XREF: Particles_MagicBurst+73↑r
+dbl_50E5C0      dq -2.5                 ; DATA XREF: Particles_MagicBurst+80↑r
+                                        ; Particles_MagicBurst+90↑r
+dbl_50E5C8      dq 0.024                ; DATA XREF: Particles_MagicBurst+37E↑r
+                                        ; Particles_MagicBurst+386↑r
+dbl_50E5D0      dq 0.015                ; DATA XREF: Particles_Glitter+136↑r
+                                        ; Particles_Shimmer+15A↑r ...
+dbl_50E5D8      dq 0.0000625            ; DATA XREF: Particles_Glitter+166↑r
+                                        ; Particles_Shimmer+18A↑r ...
+dbl_50E5E0      dq -7.0                 ; DATA XREF: Particles_Shimmer+13C↑r
+                                        ; Particles_Shimmer+318↑r
+dbl_50E5E8      dq 0.04                 ; DATA XREF: Particles_Shimmer+3F7↑r
+                                        ; Particles_Drip+109↑r
+dbl_50E5F0      dq 0.00001525878906     ; DATA XREF: Particles_Beam+209↑r
+dbl_50E5F8      dq 0.000008             ; DATA XREF: Particles_Beam+2DF↑r
 off_50E600      dd offset Particles_Burst
                                         ; DATA XREF: Particles_Create+27↑o
                                         ; sub_49FE30+3↑o
                 dd offset Particles_BurstColour
-                dd offset sub_4A2AA0
-                dd offset sub_4A2C90
-                dd offset sub_4A2E70
-                dd offset sub_4A2FD0
-                dd offset sub_4A31C0
-                dd offset sub_4A3340
-                dd offset sub_4A3580
+                dd offset Particles_Sparks
+                dd offset Particles_SparksAfloat
+                dd offset Particles_Sand
+                dd offset Particles_Bubbles
+                dd offset Particles_Motes
+                dd offset Particles_Froth
+                dd offset Particles_Shower
                 dd offset Particles_Frost
                 dd offset Particles_Frost2
                 dd offset Particles_FireCone
@@ -434141,25 +434177,25 @@ off_50E600      dd offset Particles_Burst
                 dd offset Particles_DragonFire2
                 dd offset Particles_Spray4C
                 dd offset Particles_Spray4D
-                dd offset sub_4A7350
+                dd offset Particles_Wake
                 dd offset Particles_Trail
                 dd offset Particles_TrailColour
-                dd offset sub_4A7D90
-                dd offset sub_4A8170
-                dd offset sub_4A8480
-                dd offset sub_4A87F0
-                dd offset sub_4A8C10
-                dd offset sub_4A9090
-                dd offset sub_4A9350
-                dd offset sub_4A9530
-                dd offset sub_4A98A0
-                dd offset sub_4A9BC0
-                dd offset sub_4AA060
-                dd offset sub_4AA2B0
-                dd offset sub_4AA4E0
-                dd offset sub_4AA940
-                dd offset sub_4AADD0
-                dd offset sub_4AAF00
+                dd offset Particles_Smoke
+                dd offset Particles_CoilYellow
+                dd offset Particles_CoilBlue
+                dd offset Particles_BubbleWake
+                dd offset Particles_Vortex
+                dd offset Particles_Splash
+                dd offset Particles_Whirlwind
+                dd offset Particles_WhirlwindUnder
+                dd offset Particles_Embers
+                dd offset Particles_MagicBurst
+                dd offset Particles_Implosion
+                dd offset Particles_Glitter
+                dd offset Particles_Shimmer
+                dd offset Particles_Beam
+                dd offset Particles_Drip
+                dd offset Particles_Explosion
                 align 8
 byte_50E698     db 0                    ; DATA XREF: sub_4AFD80:loc_4AFFD7↑r
                 db 2 dup(1), 0
@@ -434486,13 +434522,13 @@ dbl_50EC68      dq 1.0                  ; DATA XREF: Physics_Step+14C↑r
 dbl_50EC70      dq 0.000001             ; DATA XREF: Physics_Step+390↑r
                 dd 33333333h, 3FE33333h, 0
                 dd 40000000h
-dbl_50EC88      dq 0.02                 ; DATA XREF: sub_4B12F0+88↑r
-                                        ; sub_4B1F50+7B↑r ...
+dbl_50EC88      dq 0.02                 ; DATA XREF: ForceBolt_Tick+88↑r
+                                        ; FlameDart_Tick+7B↑r ...
 dbl_50EC90      dq 0.25                 ; DATA XREF: sub_4B2B60+2B1↑r
                 dd 9999999Ah, 3FD99999h, 0
                 dd 3FE00000h
-dbl_50ECA8      dq 0.01                 ; DATA XREF: sub_4B1670+7E↑r
-                                        ; sub_4B1670+8F↑r ...
+dbl_50ECA8      dq 0.01                 ; DATA XREF: ForceBolt_Fizzle+7E↑r
+                                        ; ForceBolt_Fizzle+8F↑r ...
                 dd 0
                 dd 3FF80000h, 33333333h, 3FD33333h, 9999999Ah, 3FC99999h
                 dd 9999999Ah, 3FE99999h
@@ -434546,14 +434582,14 @@ off_50ED98      dd offset loc_4B1210    ; DATA XREF: sub_4B1070+57↑o
                 dd offset sub_4B33F0
                 dd offset sub_4B0B60
                 dd offset sub_4B0B70
-                dd offset sub_4B12F0
+                dd offset ForceBolt_Tick
                 dd offset sub_4B1000
                 dd offset j_j_nullsub_2
                 dd offset sub_4D73D0
                 dd offset QGActorNode_SetMessageTree
                 dd offset sub_42B560
                 dd offset sub_42B570
-                dd offset sub_4B1670
+                dd offset ForceBolt_Fizzle
                 dd offset sub_4B17B0
                 dd offset sub_4B17C0
                 dd offset sub_4B17B0
@@ -434572,7 +434608,7 @@ off_50EDF8      dd offset loc_4B1DB0    ; DATA XREF: sub_4B1A00+69↑o
                 dd offset sub_4B1EE0
                 dd offset sub_4B0B60
                 dd offset sub_4B0B70
-                dd offset sub_4B1F50
+                dd offset FlameDart_Tick
                 dd offset sub_4B1000
                 dd offset j_j_nullsub_2
                 dd offset sub_4D73D0
@@ -438292,7 +438328,7 @@ stru_515ED8     UnwindMapEntry <-1, offset loc_4F9510>
                 UnwindMapEntry <1, offset loc_4F9520>
                 UnwindMapEntry <0, offset loc_4F9520>
 stru_515EF8     FuncInfoV1 <19930520h, 2, offset stru_515F18, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_447690:SEH_447690↑o
+                                        ; DATA XREF: QGWhirlwind_ctor:SEH_447690↑o
                 align 8
 stru_515F18     UnwindMapEntry <-1, offset loc_4F9540>
                                         ; DATA XREF: .rdata:stru_515EF8↑o
@@ -438636,7 +438672,7 @@ stru_516990     UnwindMapEntry <-1, offset loc_4F9F40>
                                         ; DATA XREF: .rdata:stru_516970↑o
                 UnwindMapEntry <0, offset loc_4F9F4B>
 stru_5169A0     FuncInfoV1 <19930520h, 4, offset stru_5169C0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_44D4E0:SEH_44D4E0↑o
+                                        ; DATA XREF: QGSpell_ZapFlash:SEH_44D4E0↑o
                 align 10h
 stru_5169C0     UnwindMapEntry <-1, offset loc_4F9F60>
                                         ; DATA XREF: .rdata:stru_5169A0↑o
@@ -442254,17 +442290,17 @@ stru_51D730     UnwindMapEntry <-1, offset loc_5022E0>
                 UnwindMapEntry <0, offset loc_502348>
                 UnwindMapEntry <11, offset loc_502353>
 stru_51D798     FuncInfoV1 <19930520h, 1, offset stru_51D7B8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A2FD0:SEH_4A2FD0↑o
+                                        ; DATA XREF: Particles_Bubbles:SEH_4A2FD0↑o
                 align 8
 stru_51D7B8     UnwindMapEntry <-1, offset loc_502370>
                                         ; DATA XREF: .rdata:stru_51D798↑o
 stru_51D7C0     FuncInfoV1 <19930520h, 1, offset stru_51D7E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A31C0:SEH_4A31C0↑o
+                                        ; DATA XREF: Particles_Motes:SEH_4A31C0↑o
                 align 10h
 stru_51D7E0     UnwindMapEntry <-1, offset loc_502390>
                                         ; DATA XREF: .rdata:stru_51D7C0↑o
 stru_51D7E8     FuncInfoV1 <19930520h, 1, offset stru_51D808, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A3340:SEH_4A3340↑o
+                                        ; DATA XREF: Particles_Froth:SEH_4A3340↑o
                 align 8
 stru_51D808     UnwindMapEntry <-1, offset loc_5023B0>
                                         ; DATA XREF: .rdata:stru_51D7E8↑o
@@ -442424,7 +442460,7 @@ stru_51DCA0     UnwindMapEntry <-1, offset loc_502810>
                 UnwindMapEntry <0, offset loc_50285D>
                 UnwindMapEntry <0, offset loc_502868>
 stru_51DCE8     FuncInfoV1 <19930520h, 4, offset stru_51DD08, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A7350:SEH_4A7350↑o
+                                        ; DATA XREF: Particles_Wake:SEH_4A7350↑o
                 align 8
 stru_51DD08     UnwindMapEntry <-1, offset loc_502880>
                                         ; DATA XREF: .rdata:stru_51DCE8↑o
@@ -442456,7 +442492,7 @@ stru_51DDA8     UnwindMapEntry <-1, offset loc_502910>
                 UnwindMapEntry <5, offset loc_50294F>
                 UnwindMapEntry <6, offset loc_50295A>
 stru_51DDE8     FuncInfoV1 <19930520h, 8, offset stru_51DE08, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A7D90:SEH_4A7D90↑o
+                                        ; DATA XREF: Particles_Smoke:SEH_4A7D90↑o
                 align 8
 stru_51DE08     UnwindMapEntry <-1, offset loc_502970>
                                         ; DATA XREF: .rdata:stru_51DDE8↑o
@@ -442468,7 +442504,7 @@ stru_51DE08     UnwindMapEntry <-1, offset loc_502970>
                 UnwindMapEntry <5, offset loc_5029AF>
                 UnwindMapEntry <6, offset loc_5029BA>
 stru_51DE48     FuncInfoV1 <19930520h, 8, offset stru_51DE68, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A8170:SEH_4A8170↑o
+                                        ; DATA XREF: Particles_CoilYellow:SEH_4A8170↑o
                 align 8
 stru_51DE68     UnwindMapEntry <-1, offset loc_5029D0>
                                         ; DATA XREF: .rdata:stru_51DE48↑o
@@ -442480,7 +442516,7 @@ stru_51DE68     UnwindMapEntry <-1, offset loc_5029D0>
                 UnwindMapEntry <5, offset loc_502A0F>
                 UnwindMapEntry <6, offset loc_502A17>
 stru_51DEA8     FuncInfoV1 <19930520h, 7, offset stru_51DEC8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A8480:SEH_4A8480↑o
+                                        ; DATA XREF: Particles_CoilBlue:SEH_4A8480↑o
                 align 8
 stru_51DEC8     UnwindMapEntry <-1, offset loc_502A30>
                                         ; DATA XREF: .rdata:stru_51DEA8↑o
@@ -442491,7 +442527,7 @@ stru_51DEC8     UnwindMapEntry <-1, offset loc_502A30>
                 UnwindMapEntry <2, offset loc_502A64>
                 UnwindMapEntry <5, offset loc_502A6C>
 stru_51DF00     FuncInfoV1 <19930520h, 8, offset stru_51DF20, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A87F0:SEH_4A87F0↑o
+                                        ; DATA XREF: Particles_BubbleWake:SEH_4A87F0↑o
                 align 10h
 stru_51DF20     UnwindMapEntry <-1, offset loc_502A80>
                                         ; DATA XREF: .rdata:stru_51DF00↑o
@@ -442503,7 +442539,7 @@ stru_51DF20     UnwindMapEntry <-1, offset loc_502A80>
                 UnwindMapEntry <5, offset loc_502ABF>
                 UnwindMapEntry <6, offset loc_502ACA>
 stru_51DF60     FuncInfoV1 <19930520h, 16, offset stru_51DF80, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A8C10:SEH_4A8C10↑o
+                                        ; DATA XREF: Particles_Vortex:SEH_4A8C10↑o
                 align 10h
 stru_51DF80     UnwindMapEntry <-1, offset loc_502AE0>
                                         ; DATA XREF: .rdata:stru_51DF60↑o
@@ -442523,32 +442559,32 @@ stru_51DF80     UnwindMapEntry <-1, offset loc_502AE0>
                 UnwindMapEntry <13, offset loc_502B5E>
                 UnwindMapEntry <14, offset loc_502B69>
 stru_51E000     FuncInfoV1 <19930520h, 2, offset stru_51E020, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A9090:SEH_4A9090↑o
+                                        ; DATA XREF: Particles_Splash:SEH_4A9090↑o
                 align 10h
 stru_51E020     UnwindMapEntry <-1, offset unknown_libname_159>
                                         ; DATA XREF: .rdata:stru_51E000↑o
                                         ; Microsoft VisualC 2-14/net runtime
                 UnwindMapEntry <0, offset loc_502B88>
 stru_51E030     FuncInfoV1 <19930520h, 1, offset stru_51E050, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4A98A0:SEH_4A98A0↑o
+                                        ; DATA XREF: Particles_Embers:SEH_4A98A0↑o
                 align 10h
 stru_51E050     UnwindMapEntry <-1, offset loc_502BA0>
                                         ; DATA XREF: .rdata:stru_51E030↑o
 stru_51E058     FuncInfoV1 <19930520h, 2, offset stru_51E078, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4AA060:SEH_4AA060↑o
+                                        ; DATA XREF: Particles_Implosion:SEH_4AA060↑o
                 align 8
 stru_51E078     UnwindMapEntry <-1, offset loc_502BC0>
                                         ; DATA XREF: .rdata:stru_51E058↑o
                 UnwindMapEntry <0, offset loc_502BC8>
 stru_51E088     FuncInfoV1 <19930520h, 3, offset stru_51E0A8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4AA2B0:SEH_4AA2B0↑o
+                                        ; DATA XREF: Particles_Glitter:SEH_4AA2B0↑o
                 align 8
 stru_51E0A8     UnwindMapEntry <-1, offset loc_502BE0>
                                         ; DATA XREF: .rdata:stru_51E088↑o
                 UnwindMapEntry <0, offset loc_502BE8>
                 UnwindMapEntry <1, offset loc_502BF0>
 stru_51E0C0     FuncInfoV1 <19930520h, 5, offset stru_51E0E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4AA4E0:SEH_4AA4E0↑o
+                                        ; DATA XREF: Particles_Shimmer:SEH_4AA4E0↑o
                 align 10h
 stru_51E0E0     UnwindMapEntry <-1, offset loc_502C10>
                                         ; DATA XREF: .rdata:stru_51E0C0↑o
@@ -442557,7 +442593,7 @@ stru_51E0E0     UnwindMapEntry <-1, offset loc_502C10>
                 UnwindMapEntry <0, offset loc_502C2B>
                 UnwindMapEntry <3, offset loc_502C36>
 stru_51E108     FuncInfoV1 <19930520h, 6, offset stru_51E128, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4AA940:SEH_4AA940↑o
+                                        ; DATA XREF: Particles_Beam:SEH_4AA940↑o
                 align 8
 stru_51E128     UnwindMapEntry <-1, offset loc_502C50>
                                         ; DATA XREF: .rdata:stru_51E108↑o
@@ -442855,13 +442891,13 @@ stru_51EA28     FuncInfoV1 <19930520h, 1, offset stru_51EA48, 0, 0, 0, 0>
 stru_51EA48     UnwindMapEntry <-1, offset loc_503880>
                                         ; DATA XREF: .rdata:stru_51EA28↑o
 stru_51EA50     FuncInfoV1 <19930520h, 2, offset stru_51EA70, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B12F0:SEH_4B12F0↑o
+                                        ; DATA XREF: ForceBolt_Tick:SEH_4B12F0↑o
                 align 10h
 stru_51EA70     UnwindMapEntry <-1, offset loc_5038A0>
                                         ; DATA XREF: .rdata:stru_51EA50↑o
                 UnwindMapEntry <0, offset loc_5038AB>
 stru_51EA80     FuncInfoV1 <19930520h, 2, offset stru_51EAA0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B1460:SEH_4B1460↑o
+                                        ; DATA XREF: ForceBolt_Hit:SEH_4B1460↑o
                 align 10h
 stru_51EAA0     UnwindMapEntry <-1, offset loc_5038C0>
                                         ; DATA XREF: .rdata:stru_51EA80↑o
@@ -442903,13 +442939,13 @@ stru_51EBB8     UnwindMapEntry <-1, offset loc_503990>
                                         ; DATA XREF: .rdata:stru_51EB98↑o
                 UnwindMapEntry <0, offset loc_503998>
 stru_51EBC8     FuncInfoV1 <19930520h, 2, offset stru_51EBE8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B1F50:SEH_4B1F50↑o
+                                        ; DATA XREF: FlameDart_Tick:SEH_4B1F50↑o
                 align 8
 stru_51EBE8     UnwindMapEntry <-1, offset loc_5039D0>
                                         ; DATA XREF: .rdata:stru_51EBC8↑o
                 UnwindMapEntry <0, offset loc_5039DB>
 stru_51EBF8     FuncInfoV1 <19930520h, 2, offset stru_51EC18, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B2120:SEH_4B2120↑o
+                                        ; DATA XREF: FlameDart_Hit:SEH_4B2120↑o
                 align 8
 stru_51EC18     UnwindMapEntry <-1, offset loc_5039F0>
                                         ; DATA XREF: .rdata:stru_51EBF8↑o
@@ -442949,7 +442985,7 @@ stru_51ED18     UnwindMapEntry <-1, offset loc_503B30>
                 UnwindMapEntry <0, offset loc_503B46>
                 UnwindMapEntry <2, offset loc_503B4E>
 stru_51ED38     FuncInfoV1 <19930520h, 2, offset stru_51ED58, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4B2E30:SEH_4B2E30↑o
+                                        ; DATA XREF: LightningBall_Hit:SEH_4B2E30↑o
                 align 8
 stru_51ED58     UnwindMapEntry <-1, offset loc_503B70>
                                         ; DATA XREF: .rdata:stru_51ED38↑o
@@ -461992,62 +462028,62 @@ dword_5684C8    dd 80h dup(?)           ; DATA XREF: sub_41F240+59↑o
 byte_5686C8     db ?                    ; DATA XREF: QGPanorama_ctor+A7↑r
                                         ; QGPanorama_ctor+C0↑w
                 align 10h
-byte_5686D0     db ?                    ; DATA XREF: sub_4AA940+21↑r
-                                        ; sub_4AA940+4D↑w
+byte_5686D0     db ?                    ; DATA XREF: Particles_Beam+21↑r
+                                        ; Particles_Beam+4D↑w
                 align 8
-dword_5686D8    dd ?                    ; DATA XREF: sub_4AA940+43↑w
-                                        ; sub_4AA940+41A↑r ...
-dword_5686DC    dd ?                    ; DATA XREF: sub_4AA940:__cfltcvt_init_9↑w
-dword_5686E0    dd ?                    ; DATA XREF: sub_4AA940+5D↑w
-dword_5686E4    dd ?                    ; DATA XREF: sub_4AA940+67↑w
-dword_5686E8    dd ?                    ; DATA XREF: sub_4AA940+71↑w
-dword_5686EC    dd ?                    ; DATA XREF: sub_4AA940+7B↑w
-dword_5686F0    dd ?                    ; DATA XREF: sub_4AA940+85↑w
-dword_5686F4    dd ?                    ; DATA XREF: sub_4AA940:__cfltcvt_init_10↑w
-dword_5686F8    dd ?                    ; DATA XREF: sub_4AA940+99↑w
-dword_5686FC    dd ?                    ; DATA XREF: sub_4AA940+A3↑w
-dword_568700    dd ?                    ; DATA XREF: sub_4AA940+AD↑w
-dword_568704    dd ?                    ; DATA XREF: sub_4AA940+B7↑w
-dword_568708    dd ?                    ; DATA XREF: sub_4AA940+C1↑w
-dword_56870C    dd ?                    ; DATA XREF: sub_4AA940:__cfltcvt_init_11↑w
-dword_568710    dd ?                    ; DATA XREF: sub_4AA940+D5↑w
-dword_568714    dd ?                    ; DATA XREF: sub_4AA940+DF↑w
-dword_568718    dd ?                    ; DATA XREF: sub_4AA940+E9↑w
-dword_56871C    dd ?                    ; DATA XREF: sub_4AA940+F3↑w
-dword_568720    dd ?                    ; DATA XREF: sub_4AA940+FD↑w
-dword_568724    dd ?                    ; DATA XREF: sub_4AA940:__cfltcvt_init_12↑w
-dword_568728    dd ?                    ; DATA XREF: sub_4AA940+111↑w
-dword_56872C    dd ?                    ; DATA XREF: sub_4AA940+11B↑w
-dword_568730    dd ?                    ; DATA XREF: sub_4AA940+125↑w
-dword_568734    dd ?                    ; DATA XREF: sub_4AA940+12F↑w
-byte_568738     db ?                    ; DATA XREF: sub_4A98A0+24↑r
-                                        ; sub_4A98A0+48↑w
+dword_5686D8    dd ?                    ; DATA XREF: Particles_Beam+43↑w
+                                        ; Particles_Beam+41A↑r ...
+dword_5686DC    dd ?                    ; DATA XREF: Particles_Beam:__cfltcvt_init_9↑w
+dword_5686E0    dd ?                    ; DATA XREF: Particles_Beam+5D↑w
+dword_5686E4    dd ?                    ; DATA XREF: Particles_Beam+67↑w
+dword_5686E8    dd ?                    ; DATA XREF: Particles_Beam+71↑w
+dword_5686EC    dd ?                    ; DATA XREF: Particles_Beam+7B↑w
+dword_5686F0    dd ?                    ; DATA XREF: Particles_Beam+85↑w
+dword_5686F4    dd ?                    ; DATA XREF: Particles_Beam:__cfltcvt_init_10↑w
+dword_5686F8    dd ?                    ; DATA XREF: Particles_Beam+99↑w
+dword_5686FC    dd ?                    ; DATA XREF: Particles_Beam+A3↑w
+dword_568700    dd ?                    ; DATA XREF: Particles_Beam+AD↑w
+dword_568704    dd ?                    ; DATA XREF: Particles_Beam+B7↑w
+dword_568708    dd ?                    ; DATA XREF: Particles_Beam+C1↑w
+dword_56870C    dd ?                    ; DATA XREF: Particles_Beam:__cfltcvt_init_11↑w
+dword_568710    dd ?                    ; DATA XREF: Particles_Beam+D5↑w
+dword_568714    dd ?                    ; DATA XREF: Particles_Beam+DF↑w
+dword_568718    dd ?                    ; DATA XREF: Particles_Beam+E9↑w
+dword_56871C    dd ?                    ; DATA XREF: Particles_Beam+F3↑w
+dword_568720    dd ?                    ; DATA XREF: Particles_Beam+FD↑w
+dword_568724    dd ?                    ; DATA XREF: Particles_Beam:__cfltcvt_init_12↑w
+dword_568728    dd ?                    ; DATA XREF: Particles_Beam+111↑w
+dword_56872C    dd ?                    ; DATA XREF: Particles_Beam+11B↑w
+dword_568730    dd ?                    ; DATA XREF: Particles_Beam+125↑w
+dword_568734    dd ?                    ; DATA XREF: Particles_Beam+12F↑w
+byte_568738     db ?                    ; DATA XREF: Particles_Embers+24↑r
+                                        ; Particles_Embers+48↑w
                 align 10h
-dword_568740    dd ?                    ; DATA XREF: sub_4A98A0+3E↑w
-                                        ; sub_4A98A0+2A9↑r ...
-dword_568744    dd ?                    ; DATA XREF: sub_4A98A0:__cfltcvt_init_5↑w
-dword_568748    dd ?                    ; DATA XREF: sub_4A98A0+58↑w
-dword_56874C    dd ?                    ; DATA XREF: sub_4A98A0+62↑w
-dword_568750    dd ?                    ; DATA XREF: sub_4A98A0+6C↑w
-dword_568754    dd ?                    ; DATA XREF: sub_4A98A0+76↑w
-dword_568758    dd ?                    ; DATA XREF: sub_4A98A0+80↑w
-dword_56875C    dd ?                    ; DATA XREF: sub_4A98A0:__cfltcvt_init_6↑w
-dword_568760    dd ?                    ; DATA XREF: sub_4A98A0+94↑w
-dword_568764    dd ?                    ; DATA XREF: sub_4A98A0+9E↑w
-dword_568768    dd ?                    ; DATA XREF: sub_4A98A0+A8↑w
-dword_56876C    dd ?                    ; DATA XREF: sub_4A98A0+B2↑w
-dword_568770    dd ?                    ; DATA XREF: sub_4A98A0+BC↑w
-dword_568774    dd ?                    ; DATA XREF: sub_4A98A0:__cfltcvt_init_7↑w
-dword_568778    dd ?                    ; DATA XREF: sub_4A98A0+D0↑w
-dword_56877C    dd ?                    ; DATA XREF: sub_4A98A0+DA↑w
-dword_568780    dd ?                    ; DATA XREF: sub_4A98A0+E4↑w
-dword_568784    dd ?                    ; DATA XREF: sub_4A98A0+EE↑w
-dword_568788    dd ?                    ; DATA XREF: sub_4A98A0+F8↑w
-dword_56878C    dd ?                    ; DATA XREF: sub_4A98A0:__cfltcvt_init_8↑w
-dword_568790    dd ?                    ; DATA XREF: sub_4A98A0+10C↑w
-dword_568794    dd ?                    ; DATA XREF: sub_4A98A0+116↑w
-dword_568798    dd ?                    ; DATA XREF: sub_4A98A0+120↑w
-dword_56879C    dd ?                    ; DATA XREF: sub_4A98A0+12A↑w
+dword_568740    dd ?                    ; DATA XREF: Particles_Embers+3E↑w
+                                        ; Particles_Embers+2A9↑r ...
+dword_568744    dd ?                    ; DATA XREF: Particles_Embers:__cfltcvt_init_5↑w
+dword_568748    dd ?                    ; DATA XREF: Particles_Embers+58↑w
+dword_56874C    dd ?                    ; DATA XREF: Particles_Embers+62↑w
+dword_568750    dd ?                    ; DATA XREF: Particles_Embers+6C↑w
+dword_568754    dd ?                    ; DATA XREF: Particles_Embers+76↑w
+dword_568758    dd ?                    ; DATA XREF: Particles_Embers+80↑w
+dword_56875C    dd ?                    ; DATA XREF: Particles_Embers:__cfltcvt_init_6↑w
+dword_568760    dd ?                    ; DATA XREF: Particles_Embers+94↑w
+dword_568764    dd ?                    ; DATA XREF: Particles_Embers+9E↑w
+dword_568768    dd ?                    ; DATA XREF: Particles_Embers+A8↑w
+dword_56876C    dd ?                    ; DATA XREF: Particles_Embers+B2↑w
+dword_568770    dd ?                    ; DATA XREF: Particles_Embers+BC↑w
+dword_568774    dd ?                    ; DATA XREF: Particles_Embers:__cfltcvt_init_7↑w
+dword_568778    dd ?                    ; DATA XREF: Particles_Embers+D0↑w
+dword_56877C    dd ?                    ; DATA XREF: Particles_Embers+DA↑w
+dword_568780    dd ?                    ; DATA XREF: Particles_Embers+E4↑w
+dword_568784    dd ?                    ; DATA XREF: Particles_Embers+EE↑w
+dword_568788    dd ?                    ; DATA XREF: Particles_Embers+F8↑w
+dword_56878C    dd ?                    ; DATA XREF: Particles_Embers:__cfltcvt_init_8↑w
+dword_568790    dd ?                    ; DATA XREF: Particles_Embers+10C↑w
+dword_568794    dd ?                    ; DATA XREF: Particles_Embers+116↑w
+dword_568798    dd ?                    ; DATA XREF: Particles_Embers+120↑w
+dword_56879C    dd ?                    ; DATA XREF: Particles_Embers+12A↑w
 g_sys_5687A0    dd ?                    ; DATA XREF: QGApp_Run+27B↑w
                                         ; QGApp_PostRun:loc_41F482↑r ...
                                         ; 0x1810 byte object built by sub_49FCF0 (37 virtual slots), QGGame+0x6C

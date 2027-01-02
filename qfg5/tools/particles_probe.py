@@ -7,7 +7,7 @@ The random numbers come from a fixed generator, so that both sides can draw the 
 
 Usage: python tools/particles_probe.py SLOT SEED ARG...
   SLOT  offset in the vtable, e.g. 0x24
-  ARG   an integer, or three numbers "x,y,z" passed as a pointer to a vector
+  ARG   an integer, three numbers "x,y,z" passed as a pointer to a vector, or "d:1.5" passed as a double
 (QFG5_EXE names the executable.)
 """
 import math, os, struct, sys
@@ -69,6 +69,15 @@ for i in range(256):                      # the circle's cosines and sines, as t
     a = i * math.pi / 128
     mu.mem_write(system + 0x10 + 8 * i, struct.pack("<d", math.cos(a)))
     mu.mem_write(system + 0x810 + 8 * i, struct.pack("<d", math.sin(a)))
+    mu.mem_write(system + 0x1010 + 8 * i, struct.pack("<d", 1 + 10 * math.exp(-100 * (i / 128 - 1) ** 2)))
+
+ATEXIT = 0x4EC260                        # the CRT's, for the emitters with tables of colours of their own
+def on_atexit(uc, addr, size, user):
+    esp = uc.reg_read(UC_X86_REG_ESP)
+    uc.reg_write(UC_X86_REG_EAX, 0)
+    uc.reg_write(UC_X86_REG_ESP, esp + 4)
+    uc.reg_write(UC_X86_REG_EIP, rd32(esp))
+mu.hook_add(UC_HOOK_CODE, on_atexit, None, ATEXIT, ATEXIT)
 
 def run(slot, seed, args):
     state[0] = seed
@@ -77,9 +86,13 @@ def run(slot, seed, args):
     words = []
     for a in args:
         if "," in a:
-            mu.mem_write(at, struct.pack("<3d", *map(float, a.split(","))))
+            # slot +0x84 takes an actor, whose place is at +0x30
+            off = 0x30 if slot == 0x84 and not words else 0
+            mu.mem_write(at + off, struct.pack("<3d", *map(float, a.split(","))))
             words.append(at)
-            at += 0x20
+            at += 0x80
+        elif a.startswith("d:"):
+            words += struct.unpack("<2I", struct.pack("<d", float(a[2:])))
         else:
             words.append(int(a, 0))
     esp = STACK + 0xF0000
@@ -91,6 +104,21 @@ def run(slot, seed, args):
     mu.reg_write(UC_X86_REG_ESP, esp)
     mu.reg_write(UC_X86_REG_ECX, system)
     mu.emu_start(rd32(VTABLE + slot), STOP)
+    return bytes(mu.mem_read(pool, RECORD * COUNT))
+
+UPDATE = 0x49FED0                        # Particles_Update, which reads the frame time from QGApp and the camera
+def update(frames, ms=33):
+    nothing = HEAP + 0x180000
+    wr32(app + 0xBC, nothing)
+    wr32(nothing + 0x24, nothing + 0x1000)
+    wr32(app + 0x114, ms)
+    mu.mem_write(app + 0x118, struct.pack("<d", float(ms)))
+    for _ in range(frames):
+        esp = STACK + 0xF0000 - 4
+        wr32(esp, STOP)
+        mu.reg_write(UC_X86_REG_ESP, esp)
+        mu.reg_write(UC_X86_REG_ECX, system)
+        mu.emu_start(UPDATE, STOP)
     return bytes(mu.mem_read(pool, RECORD * COUNT))
 
 def dump(data):

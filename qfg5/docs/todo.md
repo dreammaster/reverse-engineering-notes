@@ -10,8 +10,9 @@ What is known to be missing from the port. The documents named hold the details.
   Erana and Katrina's part (with no story flags only Toro and Gort stand with the hero in room 735, and none of their menus offers one; room 735
   sets flag 428 for a sacrifice in four places, one of them a choice offered with flag 286); and what room 240 does after it with the story
   flags of a real game (with none set it holds the audience from the start of the Rites; with flag 142, the crowning).
-* Particle effects not ported: the bolts' own (the port draws trails and bursts in their colours), the spells' flashes and rooms' emitters
-  (`Particles` slots +0x08 to +0x20, +0x48, +0x54 to +0x90; shapes 3 and 4, the turning and dragging motions).
+* Particle effects: every emitter is ported, but the effect objects that call some over time are not (Fascination, Juggling Lights, Fetch's
+  line, Lightning Ball's arcs and others; the list is under **Spells made of particles** in docs/combat.md). The new ones have been looked at
+  from a test command, not each in the scene that calls it.
 
 ## Rooms
 
@@ -30,7 +31,7 @@ What is known to be missing from the port. The documents named hold the details.
 * `QGGame` +0xFC puts an item in the room, once in room 720 (item 0x18B4D, then 0x22A and 10; what the second is was not worked out: it is no
   entry point of that room). +0x5C and +0x140 clear the conversation or close its page. +0x40, +0xC8, +0xD0, +0x190, +0x1B4 and +0x1B8 have not
   been worked out.
-* `QGGraphic` +0x0C, `QGPanorama` +0x0C to +0x14, the emitter at `Particles` +0x20 (rooms 210 and 760 to 762), `QGModel` +0x04 and +0x08 on
+* `QGGraphic` +0x0C, `QGPanorama` +0x0C to +0x14, `QGModel` +0x04 and +0x08 on
   things that are no character, and `QGVoice` +0x0C.
 
 ## The patcher's features (docs/options.md)

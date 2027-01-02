@@ -170,6 +170,7 @@ struct ThrownThing {
 	int strength;          ///< what the animation gave the blow
 	double from[3], to[3];
 	uint32_t startMs, hitMs;
+	uint32_t trailMs;      ///< when it last left a wake
 };
 
 /// The open conversation menu.
@@ -794,6 +795,12 @@ private:
 	void dissolve(RoomPerson &p, bool away, double clear, uint32_t ms);
 	double _heroSpin = 0;                    ///< radians a second a script is turning the hero's view
 	bool modelCall(int offset, uint32_t model, const uint32_t *a);
+	/// A room's call of a particle emitter (the object at QGGame +0x6C), `offset` its vtable slot and `a` its arguments.
+	void particleCall(int offset, const uint32_t *a);
+	/// What a bolt does to the air where it lands, `vel` the way it was going.
+	void boltBursts(int spell, const double at[3], const double vel[3]);
+	/// The flash of a spell cast or landing `up` feet above `pos`.
+	void spellFlash(int spell, const double pos[3], double up);
 	uint32_t _deadMs = 0;                    ///< how long the hero has lain dead, while that is short
 	void openMenu(int tree, int noun, int verb, int cond, uint32_t fn);
 	uint32_t askMenu(uint32_t fn, int tree, int noun, int verb, int cond, int phase);

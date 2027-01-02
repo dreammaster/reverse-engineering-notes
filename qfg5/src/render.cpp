@@ -239,13 +239,17 @@ void Renderer::drawParticle(const Particle &p) {
 	if (!_cam.project(p.pos, sx, sy, depth) || depth < kNearest)
 		return;
 	const float ow = (float)(1.0 / depth);
+	// its colour at its strength, which a flash takes far past it: what is added then goes to white
+	const double colour[3] = {p.colour[0] *p.alpha, p.colour[1] *p.alpha, p.colour[2] *p.alpha};
+	if (p.delayMs >= 0)
+		return;
 	if (p.shape == Particle::kDot) {
 		const int x = (int)sx, y = (int)sy;
 		if (x < 0 || y < 0 || x >= _w || y >= _h || ow <= _invDepth[(size_t)y * _w + x])
 			return;
 		uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
 		for (int k = 0; k < 3; k++)
-			o[k] = (uint8_t)(fmax(0.0, fmin(1.0, p.colour[k])) * 255.0);
+			o[k] = (uint8_t)(fmax(0.0, fmin(1.0, colour[k])) * 255.0);
 	} else if (p.shape == Particle::kGlow) {
 		// brightest where the eye's ray goes through its middle, gone a radius from there
 		const double r = p.size * _cam.focalX() / depth;
@@ -255,7 +259,20 @@ void Renderer::drawParticle(const Particle &p) {
 			for (int x = (int)floor(sx - r); x <= (int)ceil(sx + r); x++) {
 				const double dx = x + 0.5 - sx, dy = y + 0.5 - sy, far = (dx * dx + dy * dy) / (r * r);
 				if (far < 1)
-					glow(x, y, ow, p.colour, 1 - far);
+					glow(x, y, ow, colour, 1 - far);
+			}
+	} else if (p.shape == Particle::kRing || p.shape == Particle::kTallRing) {
+		// a hollow shell, by how near its middle the line of sight passes
+		const double r = p.size * _cam.focalX() / depth, reach = r * particles::ringReach(p.phase);
+		const double wide = p.shape == Particle::kTallRing ? 2.0 : 1.0;
+		if (r <= 0)
+			return;
+		for (int y = (int)floor(sy - reach); y <= (int)ceil(sy + reach); y++)
+			for (int x = (int)floor(sx - reach / wide); x <= (int)ceil(sx + reach / wide); x++) {
+				const double dx = (x + 0.5 - sx) * wide, dy = y + 0.5 - sy;
+				const double weight = particles::ringWeight((dx * dx + dy * dy) / (r * r), p.phase);
+				if (weight > 0)
+					glow(x, y, ow, colour, weight);
 			}
 	} else {
 		double lx, ly, before;
@@ -271,7 +288,7 @@ void Renderer::drawParticle(const Particle &p) {
 			for (int v = (int)floor(mid) - 2; v <= (int)floor(mid) + 3; v++) {
 				const double weight = 1.25 - fabs(v + 0.5 - mid) / steep;
 				if (weight > 0)
-					glow(across ? u : v, across ? v : u, ow, p.colour, weight);
+					glow(across ? u : v, across ? v : u, ow, colour, weight);
 			}
 		}
 	}

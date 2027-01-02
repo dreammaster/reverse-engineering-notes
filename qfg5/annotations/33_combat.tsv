@@ -93,3 +93,35 @@
 4B8C60	QGScript_AddNewCharacterD4	-	QGScript slot +0x17C: step 0x49, (time, delay, out, id, name, entry, callback): game +0xD4 later, into *out
 4B8CC0	QGScript_AddNewCharacter	-	QGScript slot +0x180: step 0x4A, (time, delay, out, model, name, entry, callback): game +0xDC later, into *out
 444AF0	QGEffect_SetLife	-	slot +0x10 of the effect QGGame +0x21C makes: milliseconds it has left (-1 for ever)
+4A2AA0	Particles_Sparks	-	slot +0x08 (pos, rgb, double s, n): dots every way, falling
+4A2C90	Particles_SparksAfloat	-	slot +0x0C: the same without the fall
+4A2E70	Particles_Sand	-	slot +0x10 (pos, n)
+4A2FD0	Particles_Bubbles	-	slot +0x14 (pos, vel, n): delayed rings, dragged
+4A31C0	Particles_Motes	-	slot +0x18 (pos, n)
+4A3340	Particles_Froth	-	slot +0x1C (pos, n)
+4A3580	Particles_Shower	-	slot +0x20 (pos, n, rgb)
+4A7350	Particles_Wake	-	slot +0x48 (pos, vel, rgb, n)
+4A7D90	Particles_Smoke	-	slot +0x54 (pos, vel, n)
+4A8170	Particles_CoilYellow	-	slot +0x58 (pos, dir, n)
+4A8480	Particles_CoilBlue	-	slot +0x5C (pos, dir, n)
+4A87F0	Particles_BubbleWake	-	slot +0x60 (pos, vel, n)
+4A8C10	Particles_Vortex	-	slot +0x64 (pos, dir, four doubles): 64 dots turning about dir
+4A9090	Particles_Splash	-	slot +0x68 (pos, dir, rgb)
+4A9350	Particles_Whirlwind	-	slot +0x6C (pos, ms)
+4A9530	Particles_WhirlwindUnder	-	slot +0x70 (pos, ms)
+4A98A0	Particles_Embers	-	slot +0x74 (pos, vel, n)
+4A9BC0	Particles_MagicBurst	-	slot +0x78 (pos, rgb)
+4AA060	Particles_Implosion	-	slot +0x7C (pos, rgb)
+4AA2B0	Particles_Glitter	-	slot +0x80 (pos)
+4AA4E0	Particles_Shimmer	-	slot +0x84 (actor, rgb)
+4AA940	Particles_Beam	-	slot +0x88 (from, to, unused, n)
+4AADD0	Particles_Drip	-	slot +0x8C (pos, rgb, n)
+4AAF00	Particles_Explosion	-	slot +0x90 (pos)
+4B12F0	ForceBolt_Tick	-	flies, winding a blue coil (Particles_CoilBlue)
+4B1460	ForceBolt_Hit	-	splash where it hits
+4B1670	ForceBolt_Fizzle	-	16 blue glows when its time runs out
+4B1F50	FlameDart_Tick	-	flies, smoking
+4B2120	FlameDart_Hit	-	splash where it hits
+4B2E30	LightningBall_Hit	-	200 sparks (known by its colour)
+447690	QGWhirlwind_ctor	-	(pos, ms, under water): the dust of a whirlwind
+44D4E0	QGSpell_ZapFlash	-	one glow at the weapon

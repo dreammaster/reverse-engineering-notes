@@ -529,6 +529,12 @@ bool RoomEngine::useOnSelf(int item, bool quiet) {
 			return false;
 		}
 		heroSound(kSoundMana);
+		{
+			static const double kBlue[3] = {0.0, 0.3, 1.0};
+			double at[3];
+			heroPosition(at);
+			_world->emitParticles(0x84, at, kBlue);
+		}
 		setHeroStat(kStatMana, _mana + (verb == 89 ? 1000 : 100));
 		break;
 	case 85:                    // poison cure: it cures what is there, and guards against more for a while

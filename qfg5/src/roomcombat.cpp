@@ -74,6 +74,8 @@ const uint32_t kWatchEveryMs = 200, kDodgeWithinMs = 350;
 const double kThrowSpeed = 0.1;                 // feet per ms, what is thrown or shot (0x50EF78, +0xE8)
 const double kThrowSpin = 0.02;                 // radians per ms it turns over (0x50EC88); an arrow does not
 const int kArrow = 0x18C93, kArrowModel = 712, kItemModels = 0x18A24;
+const int kFirstBomb = 0x18B1A, kLastBomb = 0x18B1F;      // thrown, they burst
+const int kDustDevil = 0x18D4B;                           // the monsters' whirlwind
 
 /// Daggers, stones and the like turn over as they fly; spears and arrows go point first.
 bool spins(int item) {
@@ -617,12 +619,23 @@ void RoomEngine::releaseSpell() {
 		}
 	}
 
+	double own[3];
+	heroPosition(own);
+	// those that show where the hero stands: above their head, or at the middle of them
+	if (spell == combat::kHonorShield)
+		spellFlash(spell, own, 3.5);
+	else if (spell == combat::kReversal || spell == combat::kZap)
+		spellFlash(spell, own, kAimAtHero);
+
 	switch (spell) {
 	case combat::kFirstAid:
-	case combat::kHeal:
+	case combat::kHeal: {
+		static const double kAid[3] = {1.0, 0.5, 0.5}, kHealing[3] = {1.0, 0.5, 1.0};
+		_world->emitParticles(0x84, own, spell == combat::kHeal ? kHealing : kAid);
 		hurtHero(-s.value);
 		_combatLog.push_back("you feel better");
 		return;
+	}
 	case combat::kZap:
 		_heroCharge = s.value;
 		_combatLog.push_back("your weapon crackles");
@@ -691,6 +704,8 @@ void RoomEngine::releaseSpell() {
 	heroPosition(hero);
 	if (spell == combat::kWhirlwind && !_world->actorPlace(aimed->actor, centre, &yaw))
 		return;
+	if (spell == combat::kWhirlwind)        // a whirlwind of dust as long as the spell (sub_447690)
+		_world->emitParticles(0x6C, centre, 0, 0, s.durationMs);
 	for (Foe &f : _foes) {
 		if (f.dead || !_world->actors()[f.actor - 1].present || (f.monster.side && !f.fighting) || !_world->actorPlace(f.actor, at, &yaw))
 			continue;
@@ -789,6 +804,9 @@ void RoomEngine::rout(Foe &f) {
 
 /* A spell of the hero's reaching a creature (QGCharacter_UseItemOn and the monster's override sub_4CB050). */
 void RoomEngine::spellOnFoe(Foe &f, int spell, const combat::SpellStrength &s) {
+	double pos[3], yaw;
+	if ((spell == combat::kCalm || spell == combat::kDazzle) && _world->actorPlace(f.actor, pos, &yaw))
+		spellFlash(spell, pos, spell == combat::kCalm ? 3.5 : kAimAt);
 	switch (spell) {
 	case combat::kCalm:
 	case combat::kPeace:
@@ -930,6 +948,11 @@ void RoomEngine::spellOnHero(Foe &f, int spell, const combat::SpellStrength &s) 
 		return;
 	}
 	showHero();
+	if (spell == kDustDevil) {
+		double at[3];
+		heroPosition(at);
+		_world->emitParticles(0x6C, at, 0, 0, s.durationMs);
+	}
 	const int damage = wardOff(blow);
 	heroHurtBy(damage, blow.kind);
 	combatMessage(f, "magic from %s hits you for %d, %d left", damage, _health);
@@ -1214,10 +1237,13 @@ void RoomEngine::launchThrown(int item, uint32_t thrower, uint32_t target, int s
 	t.to[2] += kBoltHeight;
 	const double gap = hypot(along(t.from, t.to), t.to[2] - t.from[2]);
 	t.hitMs = _clock + std::max(1u, (uint32_t)(gap / kThrowSpeed));
+	t.trailMs = _clock;
 	_thrown.push_back(t);
 }
 
 void RoomEngine::landThrown(const ThrownThing &t) {
+	if (t.item >= kFirstBomb && t.item <= kLastBomb)
+		_world->emitParticles(0x90, t.to);
 	Foe *to = t.target ? foeOf(t.target) : 0;
 	if (t.target && (!to || to->dead))
 		return;
@@ -1256,7 +1282,7 @@ void RoomEngine::updateThrown() {
 	std::vector<ThrownThing> arrived;
 	_world->flyers.clear();
 	for (size_t i = 0; i < _thrown.size();) {
-		const ThrownThing &t = _thrown[i];
+		ThrownThing &t = _thrown[i];
 		if (_clock >= t.hitMs) {
 			arrived.push_back(t);
 			_thrown.erase(_thrown.begin() + i);
@@ -1272,11 +1298,58 @@ void RoomEngine::updateThrown() {
 		f.frame = ~0u;
 		f.unitsPerFoot = 12;
 		_world->flyers.push_back(f);
+		if (t.item == kArrow && _clock > t.trailMs) {   // an arrow burns behind it (QGThrown_Tick)
+			static const double kOrange[3] = {1.0, 0.6, 0.0};
+			const uint32_t ms = _clock - t.trailMs;
+			double vel[3], from[3];
+			for (int k = 0; k < 3; k++) {
+				vel[k] = (t.to[k] - t.from[k]) / (t.hitMs - t.startMs);
+				from[k] = f.pos[k] + (k == 2 ? 0.4 : 0.0);
+			}
+			_world->emitParticles(0x48, from, vel, kOrange, (int)(ms >> 2), 0, ms);
+			t.trailMs = _clock;
+		}
 		i++;
 	}
 	// what they do may change the room, and with it the list
 	for (const ThrownThing &t : arrived)
 		landThrown(t);
+}
+
+/* Force Bolt and Flame Dart splash where they hit (sub_4B1460, sub_4B2120), Lightning Ball throws sparks (sub_4B2E30). */
+void RoomEngine::boltBursts(int spell, const double at[3], const double vel[3]) {
+	if (spell == combat::kForceBolt || spell == combat::kFlameDart)
+		_world->emitParticles(0x68, at, vel, boltColour(spell));
+	else if (spell == combat::kLightningBall) {
+		static const double kSpark[3] = {0.2, 0.8, 1.0};
+		_world->emitParticles(0x08, at, kSpark, 0, 200, 3.0);
+	} else
+		_world->spawnBurst(at, boltColour(spell), 200);
+}
+
+/// The one particle a spell shows where it is cast or lands (QGSpell_Execute), `up` feet above someone's place.
+void RoomEngine::spellFlash(int spell, const double pos[3], double up) {
+	const double at[3] = {pos[0], pos[1], pos[2] + up};
+	particles::Pool &pool = _world->particlePool();
+	switch (spell) {
+	case combat::kHonorShield:
+		particles::flash(pool, Particle::kGlow, at, 1, 1, 0, 0.1, 1, 400);
+		break;
+	case combat::kCalm:
+		particles::flash(pool, Particle::kGlow, at, 0.6, 0.2, 1.0, 0.1, 1, 350);
+		break;
+	case combat::kDazzle:
+		particles::flash(pool, Particle::kRing, at, 0.8, 0.8, 0.8, 0.5, 8, 1100, 750);
+		break;
+	case combat::kReversal:
+		particles::flash(pool, Particle::kRing, at, 0.8, 0.8, 0.8, 0.5, 8, 400);
+		break;
+	case combat::kZap:
+		particles::flash(pool, Particle::kGlow, at, 1, 1, 1, 0.1, 1, 200);
+		break;
+	default:
+		break;
+	}
 }
 
 void RoomEngine::updateBolts() {
@@ -1289,8 +1362,16 @@ void RoomEngine::updateBolts() {
 			vel[k] = (b.to[k] - b.from[k]) / (b.hitMs - b.startMs);
 			pos[k] = b.from[k] + vel[k] * (now - b.startMs);
 		}
-		if (now > b.trailMs)
-			_world->spawnTrail(pos, vel, (now - b.trailMs + 1) / 2, boltColour(b.spell));    // it takes half the frame time
+		if (now > b.trailMs) {
+			// each bolt leaves its own: a blue coil, smoke, or else the plain trail, which takes half the frame time
+			const uint32_t ms = now - b.trailMs;
+			if (b.spell == combat::kForceBolt)
+				_world->emitParticles(0x5C, pos, vel, 0, (int)ms, 0, ms);
+			else if (b.spell == combat::kFlameDart)
+				_world->emitParticles(0x54, pos, vel, 0, (int)(ms >> 2), 0, ms);
+			else
+				_world->spawnTrail(pos, vel, (ms + 1) / 2, boltColour(b.spell));
+		}
 		b.trailMs = now;
 		if (_clock >= b.hitMs) {
 			arrived.push_back(b);
@@ -1300,11 +1381,14 @@ void RoomEngine::updateBolts() {
 	}
 	// what they do may change the room, and with it the list
 	for (const SpellBolt &b : arrived) {
+		double vel[3];
+		for (int k = 0; k < 3; k++)
+			vel[k] = (b.to[k] - b.from[k]) / (b.hitMs - b.startMs);
 		if (b.target) {
 			Foe *f = foeOf(b.target);
 			if (!f || f->dead || f->action == kStateStepLeft || f->action == kStateStepRight)
 				continue;
-			_world->spawnBurst(b.to, boltColour(b.spell), 200);
+			boltBursts(b.spell, b.to, vel);
 			if (const Foe *from = b.caster ? foeOf(b.caster) : 0) {     // one creature's at another
 				engage(*f);
 				damageFoe(*f, combat::spellBlow(b.spell, b.strength.value), "%s is hit for %d, %d left", from);
@@ -1319,7 +1403,7 @@ void RoomEngine::updateBolts() {
 				combatMessage(*f, "you step out of the way of %s", 0, 0);
 				continue;
 			}
-			_world->spawnBurst(b.to, boltColour(b.spell), 200);
+			boltBursts(b.spell, b.to, vel);
 			spellOnHero(*f, b.spell, b.strength);
 		}
 	}

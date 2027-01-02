@@ -233,6 +233,8 @@ public:
 	/* The particles (particles.h): the bursts of blood and spell flashes, what trails behind flying things, and the spells that pour them. */
 	void spawnBurst(const double pos[3], const double *rgb, int count);                      /* effect 0xC8 uses count 200 */
 	void spawnTrail(const double pos[3], const double vel[3], uint32_t ms, const double *rgb);   /* ms = half the frame time, as the caller passes it */
+	/// The other emitters, by vtable slot (particles::emit); `frameMs` is the last frame's time where the emitter asks for it.
+	void emitParticles(int slot, const double *a, const double *b = 0, const double *c = 0, int n = 0, double d = 0, double frameMs = 33);
 	const particles::Pool &particles() const {
 		return _particles;
 	}

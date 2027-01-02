@@ -390,9 +390,49 @@ tested against the depth map, and none is drawn within 5 ft of the eye.
 **The emitters** draw their numbers from `QGApp` slot +0x0C (0 to n inclusive). All the spells' start up to 1.275 of the direction ahead and live
 1 to 1.5 s; one particle in 32 rounds carries the damage. A cone is a white (+0x2C: yellow) dot and a glow a round, at 0.03 (dir + spread) ft/ms;
 +0x34 to +0x44 a dot, a line and two glows at 30 ft/s the way of the direction, scattered by 3e-5 ft/ms a part; +0x30 a green dot and glow that
-also fall (5e-5 ft/ms²). `src/particles.cpp` has them, the bursts (+0x00, +0x04) and the trails (+0x4C, +0x50), and `tools/particles_check.py`
-compares them number for number with the original's, run under the unicorn emulator by `tools/particles_probe.py`. Not ported: rings, the turning
-and dragging motions, the fades, and the emitters of the spells' own flashes.
+also fall (5e-5 ft/ms²).
+
+**The other emitters** (vtable slots; p a place, v a velocity or direction):
+
+| slot | (arguments) | what | used by |
+|---|---|---|---|
+| +0x00, +0x04 | (p, [rgb], n) | a burst of dots and glows | blows, effect 0xC8 |
+| +0x08, +0x0C | (p, rgb, double, n) | sparks every way; +0x08's fall | Lightning Ball's hit; rooms, effects |
+| +0x10 | (p, n) | sand | |
+| +0x14, +0x1C | (p, [v], n) | bubbles: rising and dragged; every way | animations |
+| +0x18 | (p, n) | motes drifting up | |
+| +0x20 | (p, n, rgb) | a shower of sparks | rooms 210, 760 to 762 |
+| +0x48 | (p, v, rgb, n) | a wake of glows that go out | a thrown 0x18C93, in orange |
+| +0x4C, +0x50 | (p, v, [rgb], n) | a trail | fragments |
+| +0x54 | (p, v, n) | smoke | Flame Dart |
+| +0x58, +0x5C | (p, v, n) | a coil about a flight, yellow or blue | Force Bolt (+0x5C) |
+| +0x60 | (p, v, n) | bubbles in a wake | |
+| +0x64 | (p, v, 4 doubles) | 64 dots winding about a line | |
+| +0x68 | (p, v, rgb) | streaks round a ring across a flight | Force Bolt's and Flame Dart's hits |
+| +0x6C, +0x70 | (p, ms) | a whirlwind of dust, or of bubbles | Whirlwind (0x18C90, 0x18D4B) |
+| +0x74 | (p, v, n) | falling drops | |
+| +0x78, +0x7C | (p, rgb) | a burst of magic; an implosion | |
+| +0x80 | (p) | twinkles | |
+| +0x84 | (actor, rgb) | a shower of twinkles over someone | First Aid (1, .5, .5), Heal (1, .5, 1), a mana potion (0, .3, 1) |
+| +0x88 | (from, to, -, n) | dots along a line | Fetch |
+| +0x8C | (p, rgb, n) | falling glows | |
+| +0x90 | (p) | an explosion | thrown 0x18B1A to 0x18B1F |
+
+Some spells show a single particle, still and growing as it goes out, made in `QGSpell_Execute`: Calm and Honor Shield a glow 3.5 ft above
+their subject, Dazzle (after 750 ms) and Reversal a grey ring, Zap (`sub_44D4E0`) a white glow at the weapon.
+
+**Update.** A particle waits out its delay (+0xC), unmoved and undrawn. Fade 1 takes its strength (+0xB0) down over the last 200 ms, 2 reads
+it from a table at a place (+0xC0) that runs 0.256 a millisecond (1, up to 11 around 128: a twinkle), 3 is 1 with the size growing 0.025 ft a
+millisecond. Motion 1 turns place and velocity about an axis (+0x70, +0x88) at +0xA0 radians a millisecond, 2 slows the velocity across the
+ground by +0xA8 parts a millisecond. A ring (shape 3) adds `1 - |d²/size² - 1/2| * phase` where that is positive, `d` being how near the line of
+sight passes its middle; shape 4 is the same half as wide.
+
+`src/particles.cpp` has every emitter, and `tools/particles_check.py` compares them, as made and after some frames, number for number with the
+original's, run under the unicorn emulator by `tools/particles_probe.py`. Rooms call them through `QGGame` +0x6C (`particleCall`).
+
+Not wired into the port (the emitters are there; the effect objects that call them over time were not worked out): the sparks of Fascination,
+Juggling Lights and 0x18D49, Fetch's line, the splash of a thrown thing in water or lava, the fizzle of a Force Bolt that hits nothing, and
+whatever else calls them from the spells' and monsters' own effect objects.
 
 The dragon Dragon Fire calls up (`QGDragonFire_Tick`, 0x446F70; `QGDragonFire2_Tick`) is model 694, the head and neck of one, at 0.03 ft a unit,
 20 ft short of the target's aim point on the caster's side and 8 ft above it. It appears over 250 ms, fading in to half see-through, draws back
@@ -438,5 +478,5 @@ scene. Saved games keep the choice (save version 6).
 * A dead monster is back when the room is entered again, unless the room's own flags keep it away.
 * Force Bolt, Flame Dart and Lightning Ball fly, at the original's 60 feet a second (0x5098C8) from 4.45 feet above the caster's feet, and
   take effect when they arrive. A creature decides whether to step aside as the bolt leaves; the hero avoids one by being in a side step when
-  it lands. They are drawn with the port's trail and burst particles in the colour the original bursts each in where it lands; the original's
-  own emitters (the projectile classes at vtables 0x50ED98 and 0x50EDF8) are not reproduced.
+  it lands. Force Bolt winds a blue coil as it goes and Flame Dart smokes, and both splash where they hit; Lightning Ball, whose arcs the port
+  does not draw, has the port's plain trail and ends in the original's sparks.
