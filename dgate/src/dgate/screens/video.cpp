@@ -3,10 +3,13 @@
 #include <algorithm>
 
 #include "dgate/datafiles.h"
+#include "legend/flic.h"
 
 namespace DGate {
 
 enum { kFirstLarge = 100, kFirstOther = 200, kCueSize = 16, kTop = 103, kFastestSlow = 7, kFramesPerSecond = 10, kLastLevel = 63 };
+/** In the VGA version the videos are FLI files that fill the screen, and have two speeds. */
+enum { kFastFlic = 71, kSlowFlic = 100 };
 /** The lists of cues. */
 enum : uint32 { kIntro1 = 0x99188, kIntro2 = 0x99228, kIntro3 = 0x99278, kIntro4 = 0x992F8, kIntro5 = 0x99348, kIntro6 = 0x993C8, kIntro7 = 0x99428,
 	kFlight1 = 0x994A8, kFlight2 = 0x994F8, kEnd1 = 0x995E8, kEnd2 = 0x99658, kEnd3 = 0x99698, kEnd4 = 0x997E8, kEnd5 = 0x99978 };
@@ -32,7 +35,7 @@ void VideoScreen::begin() {
 void VideoScreen::clear() {
 	memset(_colors, 0, sizeof(_colors));
 	showPalette(0, 1);
-	_screen.fill({0, 0, Screen::kWidth - 1, Screen::kHeight - 1}, 0);
+	_screen.fill(Screen::kWhole, 0);
 }
 
 void VideoScreen::showPalette(int level, int of) {
@@ -99,6 +102,8 @@ void VideoScreen::play(uint32 address, int count) {
 	if (bytes.size() < (size_t)(count * kCueSize))
 		return;
 	Q3File video;
+	Legend::FlicPlayer flic;
+	byte flicColors[768];
 	Common::Bytes picture;
 	bool open = false, setColors = false;
 	int slower = 1, period = 0, frame = 0;
@@ -106,19 +111,27 @@ void VideoScreen::play(uint32 address, int count) {
 	_fade.step = 0;
 	for (int i = 0; i < count && !isInterrupted() && !leaving();) {
 		if (open) {
-			if (!video.decode((size_t)frame, picture))
+			if (isVga() ? !flic.nextFrame() : !video.decode((size_t)frame, picture))
 				break;
+			// a new palette in the file is seen from the next time the colors are set
+			if (isVga() && memcmp(flicColors, flic.palette(), sizeof(flicColors))) {
+				memcpy(flicColors, flic.palette(), sizeof(flicColors));
+				memcpy(_colors, flicColors, sizeof(_colors));
+			}
 			fadeWithFrames();
 			if ((int32)(due - time()) > 0)
 				waitUntil(due);
 			if (setColors)
 				showPalette(1, 1);
 			setColors = false;
-			memcpy(_screen.surface().pixels() + kTop * Screen::kWidth, &picture[0], picture.size());
+			if (isVga())
+				memcpy(_screen.surface().pixels(), flic.pixels(), kWidth * kHeight);
+			else
+				memcpy(_screen.surface().pixels() + kTop * Screen::kWidth, &picture[0], picture.size());
 			_screen.touch();
 			due = time() + (uint32)period;
 			fadeWithFrames();
-			if (++frame >= (int)video.frameCount())
+			if (++frame >= (isVga() ? flic.frameCount() : (int)video.frameCount()))
 				break;
 			// always seen, also if the next cues follow at once
 			pass();
@@ -130,19 +143,34 @@ void VideoScreen::play(uint32 address, int count) {
 		switch (cue.what) {
 		case kOpen:
 		case kOpenOther: {
-			// there are two of some, the second is shorter
-			const int first = cue.what == kOpen ? kFirstLarge : kFirstOther, second = kFirstLarge + kFirstOther - first;
-			Common::Bytes data;
-			if (!(_main._files.load(dataFileName(first + cue.id, "Q"), data) || _main._files.load(dataFileName(second + cue.id, "Q"), data)) || !video.load(data) || video.width() != Screen::kWidth
-					|| video.height() > Screen::kHeight - kTop) {
-				clear();
-				return;
+			if (isVga()) {
+				Common::Bytes data;
+				if (!_main._files.load(dataFileName(cue.id, "Q"), data) || !flic.load(data) || flic.width() != kWidth || flic.height() != kHeight) {
+					clear();
+					return;
+				}
+				// its first frame has the colors; it is decoded again with the others
+				flic.nextFrame();
+				memcpy(flicColors, flic.palette(), sizeof(flicColors));
+				memcpy(_colors, flicColors, sizeof(_colors));
+				flic.load(data);
+				slower = 1;
+				period = flic.frameDelay() == kFastFlic ? kFastFlic : kSlowFlic;
+			} else {
+				// there are two of some, the second is shorter
+				const int first = cue.what == kOpen ? kFirstLarge : kFirstOther, second = kFirstLarge + kFirstOther - first;
+				Common::Bytes data;
+				if (!(_main._files.load(dataFileName(first + cue.id, "Q"), data) || _main._files.load(dataFileName(second + cue.id, "Q"), data)) || !video.load(data) || video.width() != Screen::kWidth
+						|| video.height() > Screen::kHeight - kTop) {
+					clear();
+					return;
+				}
+				const int fps = video.framesPerSecond();
+				slower = fps == 5 || fps == kFastestSlow ? 2 : 1;
+				period = 1000 / (slower == 2 ? fps : (int)kFramesPerSecond);
+				memcpy(_colors, video.palette(), sizeof(_colors));
+				picture.assign((size_t)(video.width() * video.height()), 0);
 			}
-			const int fps = video.framesPerSecond();
-			slower = fps == 5 || fps == kFastestSlow ? 2 : 1;
-			period = 1000 / (slower == 2 ? fps : (int)kFramesPerSecond);
-			memcpy(_colors, video.palette(), sizeof(_colors));
-			picture.assign((size_t)(video.width() * video.height()), 0);
 			frame = 0;
 			open = true;
 			break;
@@ -288,16 +316,17 @@ void VideoScreen::setWhite(int level) {
 }
 
 void VideoScreen::showEpilogue() {
-	enum { kTexts = 3, kLeft = 64, kRight = Screen::kWidth - 1 - kLeft };
+	enum { kTexts = 3 };
+	const int left = isVga() ? 32 : 64, right = _screen.width() - 1 - left;
 	_main.playMusic(kIntroMusic, 0);
 	const std::vector<int> texts = programNumbers(kEpilogue, kTexts);
 	for (size_t i = 0; i < texts.size() && !leaving(); i++) {
 		clear();
 		const std::string text = programText(kProgramData + (uint32)texts[i]);
 		const Legend::Font &f = font(kCreditFont);
-		const int height = _main.textHeight(f, text, kRight - kLeft), top = (Screen::kHeight - 1 - height) / 2;
+		const int height = _main.textHeight(f, text, right - left), top = (_screen.height() - 1 - height) / 2;
 		Legend::TextWindow window;
-		window.setup(kLeft, top, kRight, top + height, &f, Screen::kWhite, -1);
+		window.setup(left, top, right, top + height, &f, Screen::kWhite, -1);
 		window.setMargins(f.xCenter(), f.yCenter());
 		window.print(_screen.surface(), text);
 		_screen.touch();
@@ -331,7 +360,7 @@ void VideoScreen::showCredits(bool atEnd) {
 	_main.playMusic(atEnd ? kEndMusic : kIntroMusic, 0);
 	const std::string table = programBytes(kCredits, kCreditLines * kEntry);
 	const Legend::Font &f = font(kCreditFont);
-	const int middle = Screen::kWidth / 2, unit = 2 * f.xCenter();
+	const int middle = _screen.width() / 2, unit = 2 * f.xCenter();
 	const auto kind = [&](int i) { return (int)(byte)table[(size_t)(i * kEntry)] | (byte)table[(size_t)(i * kEntry + 1)] << 8; };
 	const auto value = [&](int i) {
 		const byte *p = (const byte *)&table[(size_t)(i * kEntry + kNumber)];
@@ -365,15 +394,15 @@ void VideoScreen::showCredits(bool atEnd) {
 			if (!load((int)value(i), picture))
 				return;
 			x = middle;
-			y = (Screen::kHeight - f.lineHeight() * lines) / 2;
-			const int top = (Screen::kHeight - picture.height) / 2;
+			y = (_screen.height() - f.lineHeight() * lines) / 2;
+			const int top = (_screen.height() - picture.height) / 2;
 			if (kind(i) == kPicture) {
 				x = std::max(x, (int)picture.width);
 				_screen.draw(picture, x - picture.width, top);
 				x += unit;
 			} else {
 				if (x - unit < picture.width)
-					x = Screen::kWidth - picture.width - unit;
+					x = _screen.width() - picture.width - unit;
 				_screen.draw(picture, x + unit, top);
 				x -= widest;
 			}
@@ -394,7 +423,7 @@ void VideoScreen::showCredits(bool atEnd) {
 			if (colon != std::string::npos) {
 				right = left.substr(colon + 1);
 				left.erase(colon);
-				rightX = (x < middle ? middle : (int)Screen::kWidth) - width(right);
+				rightX = (x < middle ? middle : _screen.width()) - width(right);
 			}
 		}
 		const auto draw = [&](int color) {
