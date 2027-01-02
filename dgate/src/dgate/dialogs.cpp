@@ -323,9 +323,9 @@ void MainScreen::showHelpPage(const std::string &page) {
 		return;
 	const std::string text = page.substr(std::min(page.size(), at + 1));
 	// The numbers are for 320 x 200
-	int x1 = numbers[0] * 2, y1 = numbers[1] * 12 / 5, width = numbers[2] * 2;
+	int x1 = _pictures.toScreenX(numbers[0]), y1 = _pictures.toScreenY(numbers[1]), width = _pictures.toScreenX(numbers[2]);
 	width = std::min(width, Screen::textWidth(_helpFont, text, false) + 2 * _helpFont.xCenter());
-	const int height = textHeight(_helpFont, text, width) + 1, right = Screen::kWidth - 1, bottom = Screen::kHeight - 1;
+	const int height = textHeight(_helpFont, text, width) + 1, right = _layout.width - 1, bottom = _layout.height - 1;
 	if (x1 <= 0)
 		x1 = x1 ? right + x1 - width : (right - width) / 2;
 	if (y1 <= 0)
@@ -418,8 +418,8 @@ void MainScreen::tutorialGoesOn() {
 		if (what & kClicked) {
 			const std::string click = programText(kClickText);
 			const int width = Screen::textWidth(_textFont, click, true), height = _textFont.lineHeight();
-			const int left = x + width + 10 < Screen::kWidth - 1 ? x + 5 : x - width - 2;
-			const int top = y < 6 ? y + 2 : y + height < Screen::kHeight - 1 ? y - 4 : y - height;
+			const int left = x + width + 10 < _layout.width - 1 ? x + 5 : x - width - 2;
+			const int top = y < 6 ? y + 2 : y + height < _layout.height - 1 ? y - 4 : y - height;
 			const Box box = {left, top, left + width, top + height};
 			const Picture under = _screen.grab(box);
 			_screen.drawText(_textFont, left, top, click, Screen::kLight, 0);
