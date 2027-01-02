@@ -1,7 +1,7 @@
 /* A turn: who is asked about a command, and moving between rooms.
  *
- * Translated from run_command, execute_command, move_direction, room_exit_mask and go_to_room. What is not translated yet (object handlers, exit functions,
- * the other default verbs, everything drawn or said by name) is asked of a TurnHost.
+ * Translated from run_command, execute_command, move_direction, room_exit_mask and go_to_room. Its variables are the original's, in memory, where the
+ * handlers read and change them. Who is asked - the handlers, exit functions and default verbs - is a TurnHost: Game (game.h) in the game.
  */
 #ifndef HOBOKEN_TURN_H
 #define HOBOKEN_TURN_H
@@ -41,15 +41,17 @@ public:
 
 	int room() const;
 	/** The selected hero. */
-	int actor() const { return _actor; }
-	void setActor(int actor) { _actor = _actingAs = actor; }
+	int actor() const;
+	void setActor(int actor);
 	/** Who carries out the command: the selected hero, until a verb hands it to another. */
-	void setActingAs(int hero) { _actingAs = hero; }
+	int actingAs() const;
+	void setActingAs(int hero);
 	/** The direction of the last move tried, 1 north clockwise to 8 northwest, 9 up, 10 down. */
-	int direction() const { return _direction; }
-	int verb() const { return _verb; }
-	int directObject() const { return _direct; }
-	int indirectObject() const { return _indirect; }
+	int direction() const;
+	/** The command being carried out. */
+	int verb() const;
+	int directObject() const;
+	int indirectObject() const;
 
 	/** A whole command given by the player, with what happens at the end of every turn. */
 	void execute(int verb, int direct, int indirect);
@@ -68,6 +70,7 @@ public:
 
 private:
 	int askCommand();
+	int typeOf(int object) const;
 	void bringParty();
 	void sayVehicle();
 
@@ -76,7 +79,6 @@ private:
 	const GameText &_text;
 	TurnHost &_host;
 	Describer _describer;
-	int _actor, _actingAs, _verb, _direct, _indirect, _direction, _previousRoom, _timeStep, _depth, _repeats;
 };
 
 } // namespace Hoboken

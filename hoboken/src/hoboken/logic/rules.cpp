@@ -3,6 +3,89 @@
 
 namespace Hoboken {
 
+// sub_591E4
+int32 sub_591E4(Logic &g) {
+	uint16 v4 = 0, v4_2 = 0;
+	v4 = o_word_489BA;
+	v4_2 = W(seg_A5E7A);
+	if (g.object_parent_is(0x164, M16(W(seg_A5E7A), o_word_489BA))) {
+		g.Font_WriteMessage(MSG(27, 25), (g.object_has_attr(M16(v4_2, v4), 0x30) ? 0 : 6) + 0x69, FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		M8(W(seg_A5E8A), o_byte_A0600) = 1;
+		return 1;
+	}
+	if (sub_12926(g, M16(v4_2, v4), 0x164)) {
+		g.Font_WriteMessage(MSG(27, 26), FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		M8(W(seg_A5E8A), o_byte_A0600) = 1;
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// sub_59952
+int32 sub_59952(Logic &g) {
+	uint16 v4 = 0, v4_2 = 0;
+	v4 = o_word_489BA;
+	v4_2 = W(seg_A5E7A);
+	if (!(sub_12926(g, M16(W(seg_A5E7A), o_word_489BA), 0x164))) {
+		g.Font_WriteMessage(MSG(27, 44), FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		return 1;
+	}
+	if (g.object_is_in_list(M16(v4_2, v4), 0x164, 1)) {
+		g.Font_WriteMessage(MSG(27, 45), FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// sub_5A21C
+int32 sub_5A21C(Logic &g) {
+	uint16 v4 = 0, v4_2 = 0;
+	v4 = o_word_489BA;
+	v4_2 = W(seg_A5E7A);
+	if (!(sub_12926(g, M16(W(seg_A5E7A), o_word_489BA), 0x164))) {
+		g.Font_WriteMessage(MSG(27, 44), FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		return 1;
+	}
+	if (g.object_parent_is(M16(v4_2, v4), M16(W(seg_A5E84), o_word_489B8))) {
+		g.Font_WriteMessage(MSG(27, 70), FARPTR(g.print_obj(0x52, M16(v4_2, v4), o_text_A1187, DS)), FARPTR(g.print_obj(2, M16(W(seg_A5E84), o_word_489B8))));
+		return 1;
+	}
+	if (g.object_is_in_list(M16(v4_2, v4), 0x164, 1)) {
+		g.Font_WriteMessage(MSG(27, 45), FARPTR(g.print_obj(2, M16(v4_2, v4))));
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
+// sub_12926
+int32 sub_12926(Logic &g, uint16 arg0, uint16 arg1) {
+	uint16 di = 0, si = 0;
+	si = g.object_get_location(arg0);
+	si = si | si;
+	if (si != 0) {
+		di = arg1;
+		while (si != di) {
+			si = g.object_get_location(si);
+			si = si | si;
+			if (si == 0) {
+				return 0;
+			} else {
+				continue;
+			}
+		}
+		return 1;
+	} else {
+		return 0;
+	}
+	return 0;
+}
+
 // sub_530D2
 int32 sub_530D2(Logic &g, uint16 arg0) {
 	uint16 si = 0;
@@ -263,29 +346,6 @@ int32 sub_4E810(Logic &g, uint16 arg0, uint16 arg1) {
 		return arg0;
 	} else {
 		return arg0;
-	}
-	return 0;
-}
-
-// sub_12926
-int32 sub_12926(Logic &g, uint16 arg0, uint16 arg1) {
-	uint16 di = 0, si = 0;
-	si = g.object_get_location(arg0);
-	si = si | si;
-	if (si != 0) {
-		di = arg1;
-		while (si != di) {
-			si = g.object_get_location(si);
-			si = si | si;
-			if (si == 0) {
-				return 0;
-			} else {
-				continue;
-			}
-		}
-		return 1;
-	} else {
-		return 0;
 	}
 	return 0;
 }

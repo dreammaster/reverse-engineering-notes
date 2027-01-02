@@ -1,4 +1,4 @@
-// The translated handlers driven by text commands, for host/test_logic.py to compare with the original.
+// The translated handlers and whole turns driven by text commands, for host/test_logic.py and test_play.py to compare with the original.
 //
 //     hoboken_logic <game folder> <state file>        commands on stdin, one per line
 //
@@ -6,6 +6,8 @@
 //   poke ADDRESS VALUE       sets a word of memory
 //   handler OBJECT PHASE     runs the object's handler
 //   exit NUMBER PHASE        runs an exit function
+//   move OBJECT PLACE        puts an object somewhere (before a run)
+//   turn VERB DIRECT INDIRECT    a whole turn of the game, the handlers calling on the turn code
 //
 // Output, for each run: "e name words..." for each screen or input routine reached, "u name" for something not translated, "t hex" (the text
 // printed), "m hex" (the message buffer), "d offset:value ..." (the bytes of the saved state the run changed) and "= result".
@@ -14,7 +16,7 @@
 
 #include "common/files.h"
 
-#include "hoboken/logic/logic.h"
+#include "hoboken/game.h"
 
 class Recorder : public Hoboken::LogicHost {
 public:
@@ -61,23 +63,29 @@ int main(int argc, char **argv) {
 	}
 	Recorder host;
 	Hoboken::Logic logic(state, text, host);
+	Hoboken::Game game(state, text, host);
+	Hoboken::ObjectModel objects(state);
 	Common::Bytes before;
 	state.save(before);
 	char line[256];
 	while (fgets(line, sizeof(line), stdin)) {
 		char command[16] = "";
-		long a = 0, b = 0;
-		sscanf(line, "%15s %li %li", command, &a, &b);
+		long a = 0, b = 0, c = 0;
+		sscanf(line, "%15s %li %li %li", command, &a, &b, &c);
 		if (!strcmp(command, "reset")) {
 			state.loadProgram(exe);
 			state.load(data);
 			logic.stackTop = 0xFF00;
 		} else if (!strcmp(command, "poke")) {
 			state.setWord((uint32)a, (uint16)b);
-		} else if (!strcmp(command, "handler") || !strcmp(command, "exit")) {
+		} else if (!strcmp(command, "move")) {
+			objects.move((int)a, (int)b, 0);
+		} else if (!strcmp(command, "handler") || !strcmp(command, "exit") || !strcmp(command, "turn")) {
 			host.text.clear();
-			int result;
-			if (command[0] == 'h')
+			int result = 0;
+			if (command[0] == 't')
+				game.execute((int)a, (int)b, (int)c);
+			else if (command[0] == 'h')
 				result = logic.handler((int)a, (int)b);
 			else
 				result = (int)logic.call_exit_function((int)a, (int)b);

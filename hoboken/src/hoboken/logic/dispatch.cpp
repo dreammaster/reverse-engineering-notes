@@ -1273,4 +1273,183 @@ extern const LogicFn kConversationTexts[] = {
 };
 extern const unsigned kConversationTextsCount = 33;
 
+static int32 t_cmdLookAt(Logic &g) { return cmdLookAt(g); }
+static int32 t_cmdOpen(Logic &g) { return cmdOpen(g); }
+static int32 t_cmdQuit(Logic &g) { return cmdQuit(g); }
+static int32 t_cmdSpread(Logic &g) { return cmdSpread(g); }
+static int32 t_cmdTake(Logic &g) { return cmdTake(g); }
+static int32 t_verb_50(Logic &g) { return verb_50(g); }
+static int32 t_verb_51(Logic &g) { return verb_51(g); }
+static int32 t_verb_52(Logic &g) { return verb_52(g); }
+static int32 t_verb_53(Logic &g) { return verb_53(g); }
+static int32 t_verb_54(Logic &g) { return verb_54(g); }
+static int32 t_verb_55(Logic &g) { return verb_55(g); }
+static int32 t_verb_56(Logic &g) { return verb_56(g); }
+static int32 t_verb_57(Logic &g) { return verb_57(g); }
+static int32 t_verb_58(Logic &g) { return verb_58(g); }
+static int32 t_verb_59(Logic &g) { return verb_59(g); }
+static int32 t_verb_5a(Logic &g) { return verb_5a(g); }
+static int32 t_verb_5b(Logic &g) { return verb_5b(g); }
+static int32 t_verb_5c(Logic &g) { return verb_5c(g); }
+static int32 t_verb_5d(Logic &g) { return verb_5d(g); }
+static int32 t_verb_5e(Logic &g) { return verb_5e(g); }
+static int32 t_verb_blow(Logic &g) { return verb_blow(g); }
+static int32 t_verb_break(Logic &g) { return verb_break(g); }
+static int32 t_verb_buy(Logic &g) { return verb_buy(g); }
+static int32 t_verb_clean(Logic &g) { return verb_clean(g); }
+static int32 t_verb_climb(Logic &g) { return verb_climb(g); }
+static int32 t_verb_climb_over(Logic &g) { return verb_climb_over(g); }
+static int32 t_verb_close(Logic &g) { return verb_close(g); }
+static int32 t_verb_count(Logic &g) { return verb_count(g); }
+static int32 t_verb_cure(Logic &g) { return verb_cure(g); }
+static int32 t_verb_cut(Logic &g) { return verb_cut(g); }
+static int32 t_verb_descend(Logic &g) { return verb_descend(g); }
+static int32 t_verb_drink(Logic &g) { return verb_drink(g); }
+static int32 t_verb_eat(Logic &g) { return verb_eat(g); }
+static int32 t_verb_empty(Logic &g) { return verb_empty(g); }
+static int32 t_verb_enter(Logic &g) { return verb_enter(g); }
+static int32 t_verb_fix(Logic &g) { return verb_fix(g); }
+static int32 t_verb_fold(Logic &g) { return verb_fold(g); }
+static int32 t_verb_get_out_of(Logic &g) { return verb_get_out_of(g); }
+static int32 t_verb_give(Logic &g) { return verb_give(g); }
+static int32 t_verb_hide_under(Logic &g) { return verb_hide_under(g); }
+static int32 t_verb_inflate(Logic &g) { return verb_inflate(g); }
+static int32 t_verb_kill(Logic &g) { return verb_kill(g); }
+static int32 t_verb_leave(Logic &g) { return verb_leave(g); }
+static int32 t_verb_listen_to(Logic &g) { return verb_listen_to(g); }
+static int32 t_verb_look(Logic &g) { return verb_look(g); }
+static int32 t_verb_look_at(Logic &g) { return verb_look_at(g); }
+static int32 t_verb_look_in(Logic &g) { return verb_look_in(g); }
+static int32 t_verb_move(Logic &g) { return verb_move(g); }
+static int32 t_verb_peel(Logic &g) { return verb_peel(g); }
+static int32 t_verb_play(Logic &g) { return verb_play(g); }
+static int32 t_verb_pour(Logic &g) { return verb_pour(g); }
+static int32 t_verb_practice(Logic &g) { return verb_practice(g); }
+static int32 t_verb_pull(Logic &g) { return verb_pull(g); }
+static int32 t_verb_push(Logic &g) { return verb_push(g); }
+static int32 t_verb_put(Logic &g) { return verb_put(g); }
+static int32 t_verb_read(Logic &g) { return verb_read(g); }
+static int32 t_verb_remove(Logic &g) { return verb_remove(g); }
+static int32 t_verb_rest(Logic &g) { return verb_rest(g); }
+static int32 t_verb_ride(Logic &g) { return verb_ride(g); }
+static int32 t_verb_sell(Logic &g) { return verb_sell(g); }
+static int32 t_verb_shake(Logic &g) { return verb_shake(g); }
+static int32 t_verb_shoot(Logic &g) { return verb_shoot(g); }
+static int32 t_verb_sit_on(Logic &g) { return verb_sit_on(g); }
+static int32 t_verb_smell(Logic &g) { return verb_smell(g); }
+static int32 t_verb_spray(Logic &g) { return verb_spray(g); }
+static int32 t_verb_stand_on(Logic &g) { return verb_stand_on(g); }
+static int32 t_verb_take_off(Logic &g) { return verb_take_off(g); }
+static int32 t_verb_talk_to(Logic &g) { return verb_talk_to(g); }
+static int32 t_verb_throw(Logic &g) { return verb_throw(g); }
+static int32 t_verb_touch(Logic &g) { return verb_touch(g); }
+static int32 t_verb_turn(Logic &g) { return verb_turn(g); }
+static int32 t_verb_turn_off(Logic &g) { return verb_turn_off(g); }
+static int32 t_verb_turn_on(Logic &g) { return verb_turn_on(g); }
+static int32 t_verb_unlock(Logic &g) { return verb_unlock(g); }
+static int32 t_verb_unplug(Logic &g) { return verb_unplug(g); }
+static int32 t_verb_use(Logic &g) { return verb_use(g); }
+static int32 t_verb_wait(Logic &g) { return verb_wait(g); }
+static int32 t_verb_walk(Logic &g) { return verb_walk(g); }
+static int32 t_verb_wear(Logic &g) { return verb_wear(g); }
+
+extern const VerbFn kVerbHandlers[] = {
+	nullptr,
+	t_verb_blow,
+	t_verb_break,
+	t_verb_buy,
+	t_verb_clean,
+	t_verb_climb,
+	t_verb_descend,
+	t_verb_climb_over,
+	t_verb_close,
+	t_verb_count,
+	nullptr,
+	t_verb_cure,
+	t_verb_cut,
+	t_verb_drink,
+	nullptr,
+	nullptr,
+	t_verb_eat,
+	t_verb_empty,
+	t_verb_enter,
+	t_verb_look_at,
+	t_verb_get_out_of,
+	nullptr,
+	t_verb_fix,
+	t_verb_fold,
+	t_verb_get_out_of,
+	t_verb_enter,
+	t_verb_give,
+	nullptr,
+	t_verb_hide_under,
+	t_verb_inflate,
+	t_verb_kill,
+	t_verb_leave,
+	t_verb_listen_to,
+	t_verb_look,
+	t_verb_look_in,
+	t_verb_move,
+	t_verb_turn_off,
+	t_verb_turn_on,
+	t_cmdOpen,
+	t_verb_peel,
+	t_verb_play,
+	nullptr,
+	t_verb_pour,
+	nullptr,
+	t_verb_practice,
+	t_verb_pull,
+	t_verb_push,
+	t_verb_put,
+	t_cmdQuit,
+	t_cmdSpread,
+	t_verb_read,
+	t_verb_remove,
+	t_verb_rest,
+	t_verb_ride,
+	nullptr,
+	t_cmdLookAt,
+	t_verb_sell,
+	t_verb_shake,
+	t_verb_shoot,
+	t_verb_sit_on,
+	t_verb_enter,
+	t_verb_smell,
+	nullptr,
+	nullptr,
+	t_verb_spray,
+	t_verb_stand_on,
+	t_cmdTake,
+	t_verb_take_off,
+	t_verb_talk_to,
+	nullptr,
+	t_verb_throw,
+	t_verb_touch,
+	t_verb_turn,
+	t_verb_unlock,
+	t_verb_unplug,
+	t_verb_use,
+	t_verb_use,
+	t_verb_wait,
+	t_verb_walk,
+	t_verb_wear,
+	t_verb_50,
+	t_verb_51,
+	t_verb_52,
+	t_verb_53,
+	t_verb_54,
+	t_verb_55,
+	t_verb_56,
+	t_verb_57,
+	t_verb_58,
+	t_verb_59,
+	t_verb_5a,
+	t_verb_5b,
+	t_verb_5c,
+	t_verb_5d,
+	t_verb_5e,
+};
+extern const unsigned kVerbHandlersCount = 95;
+
 } // namespace Hoboken

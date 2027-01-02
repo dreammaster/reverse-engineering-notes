@@ -55,6 +55,9 @@ WRITTEN = {
 }
 
 
+SPECIAL_VERBS = ('sub_591E4', 'sub_59952', 'sub_5A21C')
+
+
 def clean(name):
     name = name.rstrip('?')
     return name[2:] if name.startswith('j_') else name
@@ -271,6 +274,8 @@ def main():
             CALLSIG.setdefault(target, set()).update(CALLSIG[stub])
 
     todo = sorted(n for n in ctx.procs if FAMILY.match(n) and n not in stubs)
+    # the verbs with a step of their own before the objects are asked
+    todo += [n for n in SPECIAL_VERBS if n in ctx.procs]
     seen = {cpp(n) for n in todo}
     queue = list(todo)
     while queue:
@@ -375,6 +380,19 @@ def write(names, generated, texts, failed):
         table.append('\nextern const LogicFn %s[] = {\n' % label)
         table.append(''.join('\t%s,\n' % ('t_' + numbers[i] if i in numbers else 'nullptr') for i in range(top)))
         table.append('};\nextern const unsigned %sCount = %d;\n\n' % (label, top))
+    # the default handler of each verb
+    by_address = {names.symbols.address.get(original): c for c, (original, _, _) in generated.items()}
+    verbs = {}
+    with open(os.path.join(ROOT, 'reversing', 'analysis', 'verb_handlers.tsv'), encoding='utf-8') as f:
+        for line in list(f)[1:]:
+            number, _, address = line.rstrip('\n').split('\t')
+            verbs[int(number)] = by_address[int(address, 16)]
+    for c in sorted(set(verbs.values())):
+        table.append('static int32 t_%s(Logic &g) { return %s(g%s); }\n' % (c, c, ', 0' * generated[c][1]))
+    top = max(verbs) + 1
+    table.append('\nextern const VerbFn kVerbHandlers[] = {\n')
+    table.append(''.join('\t%s,\n' % ('t_' + verbs[i] if i in verbs else 'nullptr') for i in range(top)))
+    table.append('};\nextern const unsigned kVerbHandlersCount = %d;\n\n' % top)
     emit(os.path.join(out, 'dispatch.cpp'), ''.join(table) + '} // namespace Hoboken\n')
 
     emit(os.path.join(out, 'failed.txt'), ''.join('%s\t%s\n' % kv for kv in sorted(failed.items())))

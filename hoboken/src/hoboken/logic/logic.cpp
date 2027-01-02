@@ -246,9 +246,11 @@ int32 Logic::x_object_is_in_list(const Words &args) {
 }
 
 int32 Logic::x_object_is_within(const Words &args) {
-	for (int id = args[0], n = 0; _objects.valid(id) && n < 1000; id = _objects.location(id), n++)
-		if (_objects.location(id) == args[1])
-			return 1;
+	// (place, object): 2 if the object is in the place, however deep
+	int place = args[0], id = _objects.valid(args[1]) ? _objects.location(args[1]) : 0;
+	for (int n = 0; id && _objects.valid(id) && n < 1000; id = _objects.location(id), n++)
+		if (id == place)
+			return 2;
 	return 0;
 }
 

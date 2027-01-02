@@ -33,6 +33,7 @@ add_library(hoboken_engine STATIC
 	hoboken/gamestate.cpp
 	hoboken/objects.cpp
 	hoboken/turn.cpp
+	hoboken/game.cpp
 	hoboken/text.cpp
 	hoboken/describe.cpp
 	${HOBOKEN_LOGIC}

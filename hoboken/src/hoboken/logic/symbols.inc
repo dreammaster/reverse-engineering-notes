@@ -144,6 +144,7 @@ static const uint32 o_text_A115D = 0x2D3D;
 static const uint32 o_text_A1164 = 0x2D44;
 static const uint32 o_text_A116F = 0x2D4F;
 static const uint32 o_text_A1182 = 0x2D62;
+static const uint32 o_text_A1187 = 0x2D67;
 static const uint32 o_text_A118B = 0x2D6B;
 static const uint32 o_text_A11A7 = 0x2D87;
 static const uint32 o_text_A11B4 = 0x2D94;

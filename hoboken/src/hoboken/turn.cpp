@@ -7,6 +7,17 @@ namespace Hoboken {
 // variables of the saved state, by their address in the analysis database
 static const uint32 kRoomVar = 0xA0610;
 static const uint32 kTurnCount = 0xA0614;
+static const uint32 kActingVar = 0xA0612;     // who carries out the command
+static const uint32 kSelectedVar = 0xA0618;   // the selected hero
+static const uint32 kTimeStep = 0xA0616;      // how much time the turn takes
+static const uint32 kNesting = 0xA0606;       // commands given by handlers while carrying out a command
+static const uint32 kRepeats = 0xA0608;
+static const uint32 kPromptFlag = 0xA0600;
+// the command being carried out, where the handlers read it
+static const uint32 kVerbVar = 0x489BC, kDirectVar = 0x489BA, kIndirectVar = 0x489B8, kDirectType = 0x489B4, kIndirectType = 0x489B6;
+static const uint32 kDirectionVar = 0x4DA4F;
+static const uint32 kEnteredRoom = 0x489C2, kLeftRoom = 0x489C4;
+static const uint32 kEntryFlag = 0x9E5B6;
 static const uint32 kSilentLeave = 0xA1016;   // set: leaving a place is not announced
 static const uint32 kTakeAlong = 0xA1017;     // set: where the player is (a vehicle) moves, not the player
 static const uint32 kShortEntry = 0xA1280;    // set: a room is not described in full
@@ -32,12 +43,48 @@ enum {
 };
 
 Turn::Turn(GameState &state, const GameText &text, TurnHost &host)
-	: _state(state), _objects(state), _text(text), _host(host), _describer(state, text, host), _actor(kPlayer), _actingAs(0), _verb(0), _direct(0), _indirect(0), _direction(0),
-	  _previousRoom(0), _timeStep(1), _depth(0), _repeats(0) {
+	: _state(state), _objects(state), _text(text), _host(host), _describer(state, text, host) {
 }
 
 int Turn::room() const {
 	return _state.getWord(kRoomVar);
+}
+
+int Turn::actor() const {
+	return _state.getWord(kSelectedVar);
+}
+
+void Turn::setActor(int actor) {
+	_state.setWord(kSelectedVar, (uint16)actor);
+	_state.setWord(kActingVar, (uint16)actor);
+}
+
+int Turn::actingAs() const {
+	return _state.getWord(kActingVar);
+}
+
+void Turn::setActingAs(int hero) {
+	_state.setWord(kActingVar, (uint16)hero);
+}
+
+int Turn::direction() const {
+	return _state.getByte(kDirectionVar);
+}
+
+int Turn::verb() const {
+	return _state.getWord(kVerbVar);
+}
+
+int Turn::directObject() const {
+	return _state.getWord(kDirectVar);
+}
+
+int Turn::indirectObject() const {
+	return _state.getWord(kIndirectVar);
+}
+
+int Turn::typeOf(int object) const {
+	return _objects.valid(object) ? _objects.type(object) : 0;
 }
 
 uint32 Turn::plainVerbMessage(int verb) {
@@ -48,39 +95,50 @@ uint32 Turn::plainVerbMessage(int verb) {
 }
 
 void Turn::execute(int verb, int direct, int indirect) {
-	_actingAs = _actor;
+	setActingAs(actor());
+	_state.setByte(kPromptFlag, 0);
 	if (verb == kVerbWalk) {
-		_direction = direct & 0xFF;
+		_state.setByte(kDirectionVar, (byte)direct);
 		direct = 0;
 	}
-	_depth = 0;
+	_state.setWord(kVerbVar, (uint16)verb);
+	_state.setWord(kDirectVar, (uint16)direct);
+	_state.setWord(kIndirectVar, (uint16)indirect);
+	_state.setWord(kDirectType, (uint16)typeOf(direct));
+	_state.setWord(kIndirectType, (uint16)typeOf(indirect));
+	_state.setWord(kNesting, 0);
 	runCommand(verb, direct, indirect);
-	_host.objectHandler(_actor, kPhaseTurnEnd);
+	_host.objectHandler(actor(), kPhaseTurnEnd);
 	_host.objectHandler(room(), kPhaseTurnEnd);
-	_host.advanceTime(0, _timeStep);
-	_timeStep = 1;
+	_host.advanceTime(0, _state.getWord(kTimeStep));
+	_state.setWord(kTimeStep, 1);
 	_state.setWord(kTurnCount, (uint16)(_state.getWord(kTurnCount) + 1));
+	_state.setByte(kPromptFlag, 0);
 }
 
 int Turn::runCommand(int verb, int direct, int indirect) {
-	_depth++;
-	if (_depth > 1 && verb == _verb && direct == _direct && indirect == _indirect) {
-		if (++_repeats > 4) {
+	int depth = (int16)(_state.getWord(kNesting) + 1);
+	_state.setWord(kNesting, (uint16)depth);
+	if (depth > 1 && verb == this->verb() && direct == directObject() && indirect == indirectObject()) {
+		_state.setWord(kRepeats, (uint16)(_state.getWord(kRepeats) + 1));
+		if ((int16)_state.getWord(kRepeats) > 4) {
 			_host.repeatedCommand();
 			return 2;
 		}
 	} else {
-		_repeats = 0;
+		_state.setWord(kRepeats, 0);
 	}
-	int oldVerb = _verb, oldDirect = _direct, oldIndirect = _indirect;
-	_verb = verb;
-	_direct = direct;
-	_indirect = indirect;
+	int oldVerb = this->verb(), oldDirect = directObject(), oldIndirect = indirectObject();
+	_state.setWord(kVerbVar, (uint16)verb);
+	_state.setWord(kDirectVar, (uint16)direct);
+	_state.setWord(kDirectType, (uint16)typeOf(direct));
+	_state.setWord(kIndirectVar, (uint16)indirect);
+	_state.setWord(kIndirectType, (uint16)typeOf(indirect));
 	int result = askCommand();
-	_verb = oldVerb;
-	_direct = oldDirect;
-	_indirect = oldIndirect;
-	_depth--;
+	_state.setWord(kVerbVar, (uint16)oldVerb);
+	_state.setWord(kDirectVar, (uint16)oldDirect);
+	_state.setWord(kIndirectVar, (uint16)oldIndirect);
+	_state.setWord(kNesting, (uint16)(_state.getWord(kNesting) - 1));
 	return result;
 }
 
@@ -89,30 +147,30 @@ int Turn::askCommand() {
 	int r = _host.objectHandler(room(), kPhaseRoom);
 	if (r)
 		return r;
-	if (_actor != _actingAs && (r = _host.objectHandler(_actor, kPhaseRoom)) != 0)
+	if (actor() != actingAs() && (r = _host.objectHandler(actor(), kPhaseRoom)) != 0)
 		return r;
-	int place = _objects.location(_actingAs);
+	int place = _objects.location(actingAs());
 	if (place != room() && (r = _host.objectHandler(place, kPhaseRoom)) != 0)
 		return r;
-	if ((r = _host.objectHandler(_actingAs, kPhaseActor)) != 0)
+	if ((r = _host.objectHandler(actingAs(), kPhaseActor)) != 0)
 		return r;
-	if ((_verb == 0x12 || _verb == 0x1A || _verb == 0x2F) && (r = _host.specialVerb(_verb)) != 0)
+	if ((verb() == 0x12 || verb() == 0x1A || verb() == 0x2F) && (r = _host.specialVerb(verb())) != 0)
 		return r;
-	if (_indirect) {
-		place = _objects.location(_indirect);
+	if (indirectObject()) {
+		place = _objects.location(indirectObject());
 		if (place && (r = _host.objectHandler(place, kPhaseIndirectPlace)) != 0)
 			return r;
-		if ((r = _host.objectHandler(_indirect, kPhaseIndirect)) != 0)
+		if ((r = _host.objectHandler(indirectObject(), kPhaseIndirect)) != 0)
 			return r;
 	}
-	if (_direct) {
-		place = _objects.location(_direct);
+	if (directObject()) {
+		place = _objects.location(directObject());
 		if (place && (r = _host.objectHandler(place, kPhaseDirectPlace)) != 0)
 			return r;
-		if ((r = _host.objectHandler(_direct, kPhaseDirect)) != 0)
+		if ((r = _host.objectHandler(directObject(), kPhaseDirect)) != 0)
 			return r;
 	}
-	return _host.defaultVerb(_verb);
+	return _host.defaultVerb(verb());
 }
 
 // replaces "%c" and "%s" in turn with the arguments
@@ -151,7 +209,7 @@ int Turn::moveDirection(int direction, int phase) {
 	for (int i = 0; i < count; i++, exit += 3) {
 		if (exit[0] != direction)
 			continue;
-		_direction = direction;
+		_state.setByte(kDirectionVar, (byte)direction);
 		if (exit[1] == 1) {
 			target = exit[2];
 		} else if (exit[1] == 4) {
@@ -176,10 +234,10 @@ int Turn::exitMask() {
 		if (exit[1] == 1 || exit[1] == 3) {
 			mask |= bit;
 		} else if (exit[1] == 4) {
-			int old = _direction;
-			_direction = exit[0];
+			int old = this->direction();
+			_state.setByte(kDirectionVar, (byte)exit[0]);
 			int r = exit[2] < kExitFunctionCount ? _host.exitFunction(exit[2], 1) : 0;
-			_direction = old;
+			_state.setByte(kDirectionVar, (byte)old);
 			if (r && r <= _objects.count())
 				mask |= bit;
 		}
@@ -190,18 +248,20 @@ int Turn::exitMask() {
 bool Turn::goToRoom(int target) {
 	if (!_objects.valid(target))
 		return false;
+	_state.setWord(kEnteredRoom, (uint16)target);
 	if (_host.objectHandler(room(), kPhaseLeave))
 		return false;
-	_describer.setActor(_actor);
+	_describer.setActor(actor());
 	int place = _objects.location(kPlayer);
 	if (!_state.getByte(kSilentLeave) && place != room()) {
 		std::string name = _describer.describe(kTheName, place);
 		std::string off = _text.get(_objects.hasAttribute(place, kOnAttribute) ? kOff : kOutOf);
 		_host.print(format(_text.get(kLeaving), 0, off, name));
 	}
-	_previousRoom = room();
+	int previous = room();
+	_state.setWord(kLeftRoom, (uint16)previous);
 	_state.setWord(kRoomVar, (uint16)target);
-	if (_previousRoom == place || !_state.getByte(kTakeAlong))
+	if (previous == place || !_state.getByte(kTakeAlong))
 		_objects.move(kPlayer, target, 0);
 	else
 		_objects.move(place, target, 0);
@@ -225,6 +285,7 @@ bool Turn::goToRoom(int target) {
 	_host.objectHandler(room(), kPhaseEntered);
 	if (!_objects.hasAttribute(room(), kAttribute6) && _objects.hasAttribute(room(), kAttribute12))
 		_objects.setAttribute(room(), kAttribute6);
+	_state.setByte(kEntryFlag, 0);
 	_objects.setAttribute(room(), kVisited);
 	return true;
 }

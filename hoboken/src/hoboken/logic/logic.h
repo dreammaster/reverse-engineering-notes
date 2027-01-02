@@ -186,8 +186,13 @@ private:
 
 typedef int32 (*LogicFn)(Logic &g, uint16 arg);
 
+typedef int32 (*VerbFn)(Logic &g);
+
 extern const LogicFn kObjectHandlers[], kExitFunctions[];
 extern const unsigned kObjectHandlersCount, kExitFunctionsCount;
+/** The default handler of each verb. */
+extern const VerbFn kVerbHandlers[];
+extern const unsigned kVerbHandlersCount;
 
 // ---- the names the generated code uses ----
 #define B(a) (g.b(a))

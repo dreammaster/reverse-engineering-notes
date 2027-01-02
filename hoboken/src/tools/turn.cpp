@@ -56,11 +56,12 @@ static bool readFile(const char *path, Common::Bytes &out) {
 }
 
 int main(int argc, char **argv) {
-	Common::Bytes data;
+	Common::Bytes data, exe;
 	Hoboken::GameState state;
 	Common::GameFiles files;
 	Hoboken::GameText text;
-	if (argc != 3 || !files.setFolder(argv[1]) || !text.load(files) || !readFile(argv[2], data) || !state.load(data)) {
+	if (argc != 3 || !files.setFolder(argv[1]) || !text.load(files) || !files.load("SLH.EXE", exe) || !readFile(argv[2], data) ||
+	    !state.loadProgram(exe) || !state.load(data)) {
 		fprintf(stderr, "usage: hoboken_turn <game folder> <state file>\n");
 		return 1;
 	}

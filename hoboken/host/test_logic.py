@@ -92,7 +92,8 @@ def symbols():
 class Original:
     """the running game, with the routines the engine passes on to its host stubbed"""
 
-    def __init__(self):
+    def __init__(self, kept=(), extra=()):
+        """kept: services to leave in place, which the engine handles itself"""
         game = self.game = boot()
         m = game.m
         self.objects, self.regions = layout(game)
@@ -101,8 +102,8 @@ class Original:
         names = symbols()
         with open(os.path.join(ROOT, 'src', 'hoboken', 'logic', 'services.inc'), encoding='utf-8') as f:
             services = re.findall(r'_host\.service\("(\w+)"', f.read())
-        for name in services:
-            if name not in INTERNAL:
+        for name in services + list(extra):
+            if name not in INTERNAL and name not in kept:
                 self.stub(name, names)
         self.start = game.snapshot()
         self.state = state_of(game, self.objects, self.regions)
