@@ -354,4 +354,13 @@ int32 objectCallback(Logic &g, uint16 offset, uint16 object, uint16 depth, uint1
 	return g.untranslated("callIndirect");
 }
 
+bool Logic::pictureCondition(uint32 routine, uint16 object) {
+	uint32 address = linear((uint16)(routine >> 16), (uint16)routine);
+	for (unsigned i = 0; i < kLayerConditionsCount; i++)
+		if (kLayerConditions[i].address == address)
+			return (uint16)kLayerConditions[i].routine(*this, object) != 0;
+	untranslated("picture condition");
+	return false;
+}
+
 } // namespace Hoboken

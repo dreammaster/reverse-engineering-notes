@@ -1,6 +1,7 @@
 #include "hoboken/game.h"
 
 #include "hoboken/conversation.h"
+#include "hoboken/scene.h"
 
 #include <cstring>
 
@@ -56,6 +57,10 @@ void Game::advanceTime(int hours, int amount) {
 
 // the routines the logic calls that are the turn code's
 int32 Game::service(const char *name, const Words &args) {
+	if (!strcmp(name, "setup_pic_regions")) {
+		_host.showPictures(roomPictures(_logic, args[0], args[1], (int16)args[2]));
+		return 1;
+	}
 	if (!strcmp(name, "conversation_show")) {
 		runConversation(_logic, args[0], args[1]);
 		return 0;

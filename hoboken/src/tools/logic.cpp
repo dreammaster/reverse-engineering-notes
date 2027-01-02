@@ -19,6 +19,7 @@
 #include "common/files.h"
 
 #include "hoboken/conversation.h"
+#include "hoboken/scene.h"
 #include "hoboken/game.h"
 
 class Recorder : public Hoboken::LogicHost {
@@ -37,7 +38,16 @@ public:
 		int n = choices[chosen++];
 		return n < (int)options.size() ? n : (int)options.size() - 1;
 	}
+	Hoboken::Logic *logic = nullptr;
 	int32 service(const char *name, const Hoboken::Words &args) {
+		// the pictures of the room, as they would be composed
+		if (logic && !strcmp(name, "setup_pic_regions")) {
+			std::vector<uint16> pictures = Hoboken::roomPictures(*logic, args[0], args[1], (int16)args[2]);
+			printf("p");
+			for (size_t i = 0; i < pictures.size(); i++)
+				printf(" %u", pictures[i]);
+			printf("\n");
+		}
 		printf("e %s", name);
 		for (size_t i = 0; i < args.size(); i++)
 			printf(" %u", args[i]);
@@ -100,6 +110,7 @@ int main(int argc, char **argv) {
 	}
 	Recorder host;
 	Hoboken::Logic logic(state, text, host);
+	host.logic = &logic;
 	Hoboken::Game game(state, text, host);
 	Hoboken::ObjectModel objects(state);
 	Common::Bytes before;

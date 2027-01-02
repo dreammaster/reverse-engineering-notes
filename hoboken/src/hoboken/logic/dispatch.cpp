@@ -1273,6 +1273,288 @@ extern const LogicFn kConversationTexts[] = {
 };
 extern const unsigned kConversationTextsCount = 33;
 
+// by the address the layer tables hold
+static int32 l_sub_67388(Logic &g, uint16 a) { (void)a; return sub_67388(g); }
+static int32 l_sub_6739A(Logic &g, uint16 a) { (void)a; return sub_6739A(g); }
+static int32 l_sub_68340(Logic &g, uint16 a) { (void)a; return sub_68340(g); }
+static int32 l_sub_68352(Logic &g, uint16 a) { (void)a; return sub_68352(g); }
+static int32 l_sub_69642(Logic &g, uint16 a) { (void)a; return sub_69642(g); }
+static int32 l_sub_6964C(Logic &g, uint16 a) { (void)a; return sub_6964C(g); }
+static int32 l_sub_69652(Logic &g, uint16 a) { (void)a; return sub_69652(g); }
+static int32 l_sub_6A160(Logic &g, uint16 a) { (void)a; return sub_6A160(g); }
+static int32 l_sub_6A176(Logic &g, uint16 a) { (void)a; return sub_6A176(g); }
+static int32 l_sub_6A4FC(Logic &g, uint16 a) { (void)a; return sub_6A4FC(g); }
+static int32 l_sub_6A50C(Logic &g, uint16 a) { (void)a; return sub_6A50C(g); }
+static int32 l_sub_6A51E(Logic &g, uint16 a) { (void)a; return sub_6A51E(g); }
+static int32 l_sub_6A530(Logic &g, uint16 a) { (void)a; return sub_6A530(g); }
+static int32 l_sub_6A856(Logic &g, uint16 a) { (void)a; return sub_6A856(g); }
+static int32 l_sub_6A886(Logic &g, uint16 a) { (void)a; return sub_6A886(g); }
+static int32 l_sub_6A8AA(Logic &g, uint16 a) { (void)a; return sub_6A8AA(g); }
+static int32 l_sub_6A8E2(Logic &g, uint16 a) { (void)a; return sub_6A8E2(g); }
+static int32 l_sub_6A91A(Logic &g, uint16 a) { (void)a; return sub_6A91A(g); }
+static int32 l_sub_6A966(Logic &g, uint16 a) { (void)a; return sub_6A966(g); }
+static int32 l_sub_6A97E(Logic &g, uint16 a) { (void)a; return sub_6A97E(g); }
+static int32 l_sub_6A990(Logic &g, uint16 a) { (void)a; return sub_6A990(g); }
+static int32 l_sub_6A9C6(Logic &g, uint16 a) { (void)a; return sub_6A9C6(g); }
+static int32 l_sub_6B234(Logic &g, uint16 a) { (void)a; return sub_6B234(g); }
+static int32 l_sub_6B256(Logic &g, uint16 a) { (void)a; return sub_6B256(g); }
+static int32 l_sub_6B278(Logic &g, uint16 a) { (void)a; return sub_6B278(g); }
+static int32 l_sub_6B284(Logic &g, uint16 a) { (void)a; return sub_6B284(g); }
+static int32 l_sub_6B2A6(Logic &g, uint16 a) { (void)a; return sub_6B2A6(g); }
+static int32 l_sub_6B6EA(Logic &g, uint16 a) { (void)a; return sub_6B6EA(g); }
+static int32 l_sub_6B700(Logic &g, uint16 a) { (void)a; return sub_6B700(g); }
+static int32 l_sub_6B716(Logic &g, uint16 a) { (void)a; return sub_6B716(g); }
+static int32 l_sub_6B740(Logic &g, uint16 a) { (void)a; return sub_6B740(g); }
+static int32 l_sub_6B756(Logic &g, uint16 a) { (void)a; return sub_6B756(g); }
+static int32 l_sub_6B76C(Logic &g, uint16 a) { (void)a; return sub_6B76C(g); }
+static int32 l_sub_6B7AA(Logic &g, uint16 a) { (void)a; return sub_6B7AA(g); }
+static int32 l_sub_6B7C8(Logic &g, uint16 a) { (void)a; return sub_6B7C8(g); }
+static int32 l_sub_6B800(Logic &g, uint16 a) { (void)a; return sub_6B800(g); }
+static int32 l_sub_6B826(Logic &g, uint16 a) { (void)a; return sub_6B826(g); }
+static int32 l_sub_6B8B0(Logic &g, uint16 a) { (void)a; return sub_6B8B0(g); }
+static int32 l_sub_6B8C6(Logic &g, uint16 a) { (void)a; return sub_6B8C6(g); }
+static int32 l_sub_6B8EE(Logic &g, uint16 a) { (void)a; return sub_6B8EE(g); }
+static int32 l_sub_6B9C8(Logic &g, uint16 a) { (void)a; return sub_6B9C8(g); }
+static int32 l_sub_6C0FC(Logic &g, uint16 a) { (void)a; return sub_6C0FC(g); }
+static int32 l_sub_6C10E(Logic &g, uint16 a) { (void)a; return sub_6C10E(g); }
+static int32 l_sub_6D08C(Logic &g, uint16 a) { (void)a; return sub_6D08C(g); }
+static int32 l_sub_6D122(Logic &g, uint16 a) { (void)a; return sub_6D122(g); }
+static int32 l_sub_6DC22(Logic &g, uint16 a) { (void)a; return sub_6DC22(g); }
+static int32 l_sub_6DC32(Logic &g, uint16 a) { (void)a; return sub_6DC32(g); }
+static int32 l_sub_6DC36(Logic &g, uint16 a) { (void)a; return sub_6DC36(g); }
+static int32 l_sub_6DC46(Logic &g, uint16 a) { (void)a; return sub_6DC46(g); }
+static int32 l_sub_6DFA0(Logic &g, uint16 a) { (void)a; return sub_6DFA0(g); }
+static int32 l_sub_6DFA4(Logic &g, uint16 a) { (void)a; return sub_6DFA4(g); }
+static int32 l_sub_6DFC8(Logic &g, uint16 a) { (void)a; return sub_6DFC8(g); }
+static int32 l_sub_6EC00(Logic &g, uint16 a) { (void)a; return sub_6EC00(g); }
+static int32 l_sub_6EC18(Logic &g, uint16 a) { (void)a; return sub_6EC18(g); }
+static int32 l_sub_6EC22(Logic &g, uint16 a) { (void)a; return sub_6EC22(g); }
+static int32 l_sub_6EC3A(Logic &g, uint16 a) { (void)a; return sub_6EC3A(g); }
+static int32 l_sub_6EC40(Logic &g, uint16 a) { (void)a; return sub_6EC40(g); }
+static int32 l_sub_6F946(Logic &g, uint16 a) { (void)a; return sub_6F946(g); }
+static int32 l_sub_6F950(Logic &g, uint16 a) { (void)a; return sub_6F950(g); }
+static int32 l_sub_6F960(Logic &g, uint16 a) { (void)a; return sub_6F960(g); }
+static int32 l_sub_6F970(Logic &g, uint16 a) { (void)a; return sub_6F970(g); }
+static int32 l_sub_701CA(Logic &g, uint16 a) { (void)a; return sub_701CA(g); }
+static int32 l_sub_701DC(Logic &g, uint16 a) { (void)a; return sub_701DC(g); }
+static int32 l_sub_7020E(Logic &g, uint16 a) { (void)a; return sub_7020E(g); }
+static int32 l_sub_70240(Logic &g, uint16 a) { (void)a; return sub_70240(g); }
+static int32 l_sub_70272(Logic &g, uint16 a) { (void)a; return sub_70272(g); }
+static int32 l_sub_70A00(Logic &g, uint16 a) { (void)a; return sub_70A00(g); }
+static int32 l_sub_70A12(Logic &g, uint16 a) { (void)a; return sub_70A12(g); }
+static int32 l_sub_70A24(Logic &g, uint16 a) { (void)a; return sub_70A24(g); }
+static int32 l_sub_70A36(Logic &g, uint16 a) { (void)a; return sub_70A36(g); }
+static int32 l_sub_70A4C(Logic &g, uint16 a) { (void)a; return sub_70A4C(g); }
+static int32 l_sub_70A8A(Logic &g, uint16 a) { (void)a; return sub_70A8A(g); }
+static int32 l_sub_70AA0(Logic &g, uint16 a) { (void)a; return sub_70AA0(g); }
+static int32 l_sub_730DE(Logic &g, uint16 a) { (void)a; return sub_730DE(g); }
+static int32 l_sub_740CE(Logic &g, uint16 a) { (void)a; return sub_740CE(g); }
+static int32 l_sub_740DE(Logic &g, uint16 a) { (void)a; return sub_740DE(g); }
+static int32 l_sub_740EE(Logic &g, uint16 a) { (void)a; return sub_740EE(g); }
+static int32 l_sub_740FE(Logic &g, uint16 a) { (void)a; return sub_740FE(g); }
+static int32 l_sub_7410E(Logic &g, uint16 a) { (void)a; return sub_7410E(g); }
+static int32 l_sub_7411E(Logic &g, uint16 a) { (void)a; return sub_7411E(g); }
+static int32 l_sub_7412E(Logic &g, uint16 a) { (void)a; return sub_7412E(g); }
+static int32 l_sub_7413E(Logic &g, uint16 a) { (void)a; return sub_7413E(g); }
+static int32 l_sub_7414E(Logic &g, uint16 a) { (void)a; return sub_7414E(g); }
+static int32 l_sub_7415E(Logic &g, uint16 a) { (void)a; return sub_7415E(g); }
+static int32 l_sub_7416E(Logic &g, uint16 a) { (void)a; return sub_7416E(g); }
+static int32 l_sub_7417E(Logic &g, uint16 a) { (void)a; return sub_7417E(g); }
+static int32 l_sub_7418E(Logic &g, uint16 a) { (void)a; return sub_7418E(g); }
+static int32 l_sub_7419E(Logic &g, uint16 a) { (void)a; return sub_7419E(g); }
+static int32 l_sub_741AE(Logic &g, uint16 a) { (void)a; return sub_741AE(g); }
+static int32 l_sub_741BE(Logic &g, uint16 a) { (void)a; return sub_741BE(g); }
+static int32 l_sub_75654(Logic &g, uint16 a) { (void)a; return sub_75654(g); }
+static int32 l_sub_7566C(Logic &g, uint16 a) { (void)a; return sub_7566C(g); }
+static int32 l_sub_75684(Logic &g, uint16 a) { (void)a; return sub_75684(g); }
+static int32 l_sub_7569A(Logic &g, uint16 a) { (void)a; return sub_7569A(g); }
+static int32 l_sub_756B0(Logic &g, uint16 a) { (void)a; return sub_756B0(g); }
+static int32 l_sub_756C6(Logic &g, uint16 a) { (void)a; return sub_756C6(g); }
+static int32 l_sub_75BDE(Logic &g, uint16 a) { (void)a; return sub_75BDE(g); }
+static int32 l_sub_75BFC(Logic &g, uint16 a) { (void)a; return sub_75BFC(g); }
+static int32 l_sub_75C1A(Logic &g, uint16 a) { (void)a; return sub_75C1A(g); }
+static int32 l_sub_75C38(Logic &g, uint16 a) { (void)a; return sub_75C38(g); }
+static int32 l_sub_75C56(Logic &g, uint16 a) { (void)a; return sub_75C56(g); }
+static int32 l_sub_75C74(Logic &g, uint16 a) { (void)a; return sub_75C74(g); }
+static int32 l_sub_75C92(Logic &g, uint16 a) { (void)a; return sub_75C92(g); }
+static int32 l_sub_75CB0(Logic &g, uint16 a) { (void)a; return sub_75CB0(g); }
+static int32 l_sub_75CCE(Logic &g, uint16 a) { (void)a; return sub_75CCE(g); }
+static int32 l_sub_75CEC(Logic &g, uint16 a) { (void)a; return sub_75CEC(g); }
+static int32 l_sub_75D0A(Logic &g, uint16 a) { (void)a; return sub_75D0A(g); }
+static int32 l_sub_75D20(Logic &g, uint16 a) { (void)a; return sub_75D20(g); }
+static int32 l_sub_75D36(Logic &g, uint16 a) { (void)a; return sub_75D36(g); }
+static int32 l_sub_75D6C(Logic &g, uint16 a) { (void)a; return sub_75D6C(g); }
+static int32 l_sub_770A0(Logic &g, uint16 a) { (void)a; return sub_770A0(g); }
+static int32 l_sub_78786(Logic &g, uint16 a) { (void)a; return sub_78786(g); }
+static int32 l_sub_78CC0(Logic &g, uint16 a) { (void)a; return sub_78CC0(g); }
+static int32 l_sub_78CD6(Logic &g, uint16 a) { (void)a; return sub_78CD6(g); }
+static int32 l_sub_78CEC(Logic &g, uint16 a) { (void)a; return sub_78CEC(g); }
+static int32 l_sub_78D02(Logic &g, uint16 a) { (void)a; return sub_78D02(g); }
+static int32 l_sub_78D18(Logic &g, uint16 a) { (void)a; return sub_78D18(g); }
+static int32 l_sub_78D2E(Logic &g, uint16 a) { (void)a; return sub_78D2E(g); }
+static int32 l_sub_78D44(Logic &g, uint16 a) { (void)a; return sub_78D44(g); }
+static int32 l_sub_78D5A(Logic &g, uint16 a) { (void)a; return sub_78D5A(g); }
+static int32 l_sub_78D70(Logic &g, uint16 a) { (void)a; return sub_78D70(g); }
+static int32 l_sub_78D86(Logic &g, uint16 a) { (void)a; return sub_78D86(g); }
+static int32 l_sub_78D9C(Logic &g, uint16 a) { (void)a; return sub_78D9C(g); }
+static int32 l_sub_78DB2(Logic &g, uint16 a) { (void)a; return sub_78DB2(g); }
+static int32 l_sub_78DC8(Logic &g, uint16 a) { (void)a; return sub_78DC8(g); }
+static int32 l_sub_78DDE(Logic &g, uint16 a) { (void)a; return sub_78DDE(g); }
+static int32 l_sub_78DF4(Logic &g, uint16 a) { (void)a; return sub_78DF4(g); }
+static int32 l_sub_78E0A(Logic &g, uint16 a) { (void)a; return sub_78E0A(g); }
+static int32 l_sub_78E20(Logic &g, uint16 a) { (void)a; return sub_78E20(g); }
+static int32 l_sub_78E36(Logic &g, uint16 a) { (void)a; return sub_78E36(g); }
+static int32 l_sub_78E4C(Logic &g, uint16 a) { (void)a; return sub_78E4C(g); }
+static int32 l_sub_78E62(Logic &g, uint16 a) { (void)a; return sub_78E62(g); }
+static int32 l_sub_78E78(Logic &g, uint16 a) { (void)a; return sub_78E78(g); }
+static int32 l_sub_78E8E(Logic &g, uint16 a) { (void)a; return sub_78E8E(g); }
+static int32 l_sub_78ECE(Logic &g, uint16 a) { (void)a; return sub_78ECE(g); }
+static int32 l_sub_78F3E(Logic &g, uint16 a) { (void)a; return sub_78F3E(g); }
+static int32 l_sub_78FC2(Logic &g, uint16 a) { (void)a; return sub_78FC2(g); }
+static int32 l_sub_78FD8(Logic &g, uint16 a) { (void)a; return sub_78FD8(g); }
+
+extern const LayerCondition kLayerConditions[] = {
+	{0x33974, l_sub_6739A},
+	{0x33980, l_sub_67388},
+	{0x339C8, l_sub_6A176},
+	{0x339D4, l_sub_6A8AA},
+	{0x339E0, l_sub_6A8E2},
+	{0x339EC, l_sub_68340},
+	{0x339F8, l_sub_6A91A},
+	{0x33A04, l_sub_68352},
+	{0x33A10, l_sub_6A966},
+	{0x33A1C, l_sub_6B234},
+	{0x33A28, l_sub_6A97E},
+	{0x33A34, l_sub_6B256},
+	{0x33A40, l_sub_6A990},
+	{0x33A4C, l_sub_6B278},
+	{0x33A58, l_sub_69642},
+	{0x33A64, l_sub_6A9C6},
+	{0x33A70, l_sub_6B284},
+	{0x33A7C, l_sub_6964C},
+	{0x33A88, l_sub_6B2A6},
+	{0x33A94, l_sub_69652},
+	{0x33AA0, l_sub_6A4FC},
+	{0x33AAC, l_sub_6A50C},
+	{0x33AB8, l_sub_6A51E},
+	{0x33AC4, l_sub_6A530},
+	{0x33AD0, l_sub_6A856},
+	{0x33ADC, l_sub_6A160},
+	{0x33AE8, l_sub_6A886},
+	{0x33B00, l_sub_6D122},
+	{0x33B0C, l_sub_6B9C8},
+	{0x33B18, l_sub_6B7AA},
+	{0x33B24, l_sub_701CA},
+	{0x33B30, l_sub_6B7C8},
+	{0x33B3C, l_sub_6F946},
+	{0x33B48, l_sub_701DC},
+	{0x33B54, l_sub_6B800},
+	{0x33B60, l_sub_6F950},
+	{0x33B6C, l_sub_6EC00},
+	{0x33B78, l_sub_7020E},
+	{0x33B84, l_sub_6B826},
+	{0x33B90, l_sub_6F960},
+	{0x33B9C, l_sub_6EC18},
+	{0x33BA8, l_sub_70240},
+	{0x33BB4, l_sub_6F970},
+	{0x33BC0, l_sub_6EC22},
+	{0x33BCC, l_sub_70272},
+	{0x33BD8, l_sub_6DFA0},
+	{0x33BE4, l_sub_6B8B0},
+	{0x33BF0, l_sub_6EC3A},
+	{0x33BFC, l_sub_6DFA4},
+	{0x33C08, l_sub_6B8C6},
+	{0x33C14, l_sub_6C0FC},
+	{0x33C20, l_sub_6B6EA},
+	{0x33C2C, l_sub_6DFC8},
+	{0x33C38, l_sub_6B8EE},
+	{0x33C44, l_sub_6EC40},
+	{0x33C50, l_sub_6C10E},
+	{0x33C5C, l_sub_6B700},
+	{0x33C68, l_sub_6B716},
+	{0x33C74, l_sub_6D08C},
+	{0x33C80, l_sub_6DC22},
+	{0x33C8C, l_sub_6B740},
+	{0x33C98, l_sub_6DC32},
+	{0x33CA4, l_sub_6B756},
+	{0x33CB0, l_sub_6DC36},
+	{0x33CBC, l_sub_6DC46},
+	{0x33CC8, l_sub_6B76C},
+	{0x33D1C, l_sub_740FE},
+	{0x33D28, l_sub_7410E},
+	{0x33D34, l_sub_7411E},
+	{0x33D40, l_sub_70A00},
+	{0x33D4C, l_sub_7412E},
+	{0x33D58, l_sub_70A12},
+	{0x33D64, l_sub_7413E},
+	{0x33D70, l_sub_70A24},
+	{0x33D7C, l_sub_7414E},
+	{0x33D88, l_sub_70A36},
+	{0x33D94, l_sub_730DE},
+	{0x33DA0, l_sub_7415E},
+	{0x33DAC, l_sub_70A4C},
+	{0x33DB8, l_sub_7416E},
+	{0x33DC4, l_sub_7417E},
+	{0x33DD0, l_sub_7418E},
+	{0x33DE8, l_sub_70A8A},
+	{0x33DF4, l_sub_75654},
+	{0x33E00, l_sub_7419E},
+	{0x33E18, l_sub_70AA0},
+	{0x33E24, l_sub_7566C},
+	{0x33E30, l_sub_741AE},
+	{0x33E3C, l_sub_75684},
+	{0x33E48, l_sub_741BE},
+	{0x33E54, l_sub_7569A},
+	{0x33E60, l_sub_740CE},
+	{0x33E6C, l_sub_756B0},
+	{0x33E78, l_sub_740DE},
+	{0x33E84, l_sub_756C6},
+	{0x33E90, l_sub_740EE},
+	{0x33E9C, l_sub_75D6C},
+	{0x33EA8, l_sub_75BDE},
+	{0x33EB4, l_sub_75BFC},
+	{0x33EC0, l_sub_75C1A},
+	{0x33ECC, l_sub_75C38},
+	{0x33ED8, l_sub_75C56},
+	{0x33EE4, l_sub_75C74},
+	{0x33EF0, l_sub_75C92},
+	{0x33EFC, l_sub_75CB0},
+	{0x33F08, l_sub_75CCE},
+	{0x33F14, l_sub_75CEC},
+	{0x33F20, l_sub_75D0A},
+	{0x33F2C, l_sub_75D20},
+	{0x33F38, l_sub_75D36},
+	{0x33F68, l_sub_770A0},
+	{0x33F74, l_sub_78786},
+	{0x33F80, l_sub_78DB2},
+	{0x33F8C, l_sub_78FD8},
+	{0x33F98, l_sub_78DC8},
+	{0x33FA4, l_sub_78DDE},
+	{0x33FB0, l_sub_78DF4},
+	{0x33FBC, l_sub_78E0A},
+	{0x33FC8, l_sub_78E4C},
+	{0x33FD4, l_sub_78CC0},
+	{0x33FE0, l_sub_78E20},
+	{0x33FEC, l_sub_78E62},
+	{0x33FF8, l_sub_78CD6},
+	{0x34004, l_sub_78E36},
+	{0x34010, l_sub_78E78},
+	{0x3401C, l_sub_78CEC},
+	{0x34028, l_sub_78E8E},
+	{0x34034, l_sub_78D02},
+	{0x34040, l_sub_78D18},
+	{0x3404C, l_sub_78ECE},
+	{0x34058, l_sub_78D2E},
+	{0x34064, l_sub_78F3E},
+	{0x34070, l_sub_78D44},
+	{0x3407C, l_sub_78D5A},
+	{0x34088, l_sub_78D70},
+	{0x34094, l_sub_78D86},
+	{0x340A0, l_sub_78D9C},
+	{0x340AC, l_sub_78FC2},
+};
+extern const unsigned kLayerConditionsCount = 138;
+
 static int32 t_cmdLookAt(Logic &g) { return cmdLookAt(g); }
 static int32 t_cmdOpen(Logic &g) { return cmdOpen(g); }
 static int32 t_cmdQuit(Logic &g) { return cmdQuit(g); }

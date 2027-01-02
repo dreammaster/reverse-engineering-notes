@@ -59,6 +59,25 @@ WRITTEN = {
 CALLBACKS = ('update_room_light?',)
 # what a timed event runs, by event number from 1: the table sub_29432 goes through
 EVENTS = ('sub_791D6', 'sub_6ED88', 'sub_829B8', 'sub_6E09E', 'sub_686C8', 'sub_6FAB0', 'sub_68E0C', 'sub_83380')
+# the segments that hold the layer tables of room pictures; some layers name a routine that decides whether to show them
+LAYER_SEGMENTS = ('dseg',) + tuple('seg%03d' % n for n in range(93, 101))
+
+
+def layer_conditions():
+    """the names of the routines the picture layer tables point to (through their resident stubs)"""
+    segment, found = None, set()
+    with open(os.path.join(ROOT, 'slh.asm'), encoding='utf-8', errors='replace') as f:
+        for line in f:
+            m = re.match(r'^(\w+)\s+(segment|ends)\b', line)
+            if m:
+                segment = m.group(1) if m.group(2) == 'segment' else None
+            elif segment in LAYER_SEGMENTS:
+                m = re.search(r'\bdd\s+thunk_(sub_[0-9A-F]+)\b', line)
+                if m:
+                    found.add(m.group(1))
+    return sorted(found)
+
+
 SPECIAL_VERBS = ('sub_591E4', 'sub_59952', 'sub_5A21C')
 
 
@@ -288,6 +307,8 @@ def main():
     todo = sorted(n for n in ctx.procs if FAMILY.match(n) and n not in stubs)
     # the verbs with a step of their own before the objects are asked
     todo += [n for n in SPECIAL_VERBS if n in ctx.procs]
+    conditions = [n for n in layer_conditions() if n in ctx.procs]
+    todo += [n for n in conditions if n not in todo]
     # routines that are only ever passed by address
     todo += [n for n in CALLBACKS + EVENTS + ('advance_time?',) if n in ctx.procs and n not in todo]
     seen = {cpp(n) for n in todo}
@@ -407,6 +428,20 @@ def write(names, generated, texts, failed):
         table.append('\nextern const %s %s[] = {\n' % (kind, label))
         table.append(''.join('\t%s,\n' % ('t_' + numbers[i] if i in numbers else 'nullptr') for i in range(top)))
         table.append('};\nextern const unsigned %sCount = %d;\n\n' % (label, top))
+    # the routines of picture layers, by the address of their resident stubs
+    table.append('// by the address the layer tables hold\n')
+    stubs = []
+    for n in layer_conditions():
+        c = cpp(n)
+        if c not in generated:
+            continue
+        address = names.symbols.address.get('thunk_' + n)
+        args = ''.join(', a' if k == 0 else ', 0' for k in range(generated[c][1]))
+        table.append('static int32 l_%s(Logic &g, uint16 a) { (void)a; return %s(g%s); }\n' % (c, c, args))
+        stubs.append((address, c))
+    table.append('\nextern const LayerCondition kLayerConditions[] = {\n')
+    table.append(''.join('\t{0x%X, l_%s},\n' % s for s in sorted(stubs)))
+    table.append('};\nextern const unsigned kLayerConditionsCount = %d;\n\n' % len(stubs))
     # the default handler of each verb
     verbs = {}
     with open(os.path.join(ROOT, 'reversing', 'analysis', 'verb_handlers.tsv'), encoding='utf-8') as f:

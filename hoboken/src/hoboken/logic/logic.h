@@ -106,6 +106,8 @@ public:
 	virtual ~LogicHost() {}
 	/** Text for the text window. */
 	virtual void print(const std::string &text) { (void)text; }
+	/** The room's picture: these, bottom first (file * 256 + entry). */
+	virtual void showPictures(const std::vector<uint16> &pictures) { (void)pictures; }
 	/** A conversation opens against a picture, and closes. */
 	virtual void conversationBegins(int picture) { (void)picture; }
 	virtual void conversationEnds() {}
@@ -160,6 +162,9 @@ public:
 
 	GameState &state() { return _state; }
 	LogicHost &host() { return _host; }
+
+	/** Runs the condition of a picture layer, given the far pointer to it. */
+	bool pictureCondition(uint32 routine, uint16 object);
 
 	/** Collects what is printed in a string instead of showing it (0 to show it again); what it was before. */
 	std::string *capture(std::string *into) {
@@ -218,6 +223,14 @@ typedef int32 (*VerbFn)(Logic &g);
 
 /** A menu's routine: the menu and the option chosen. */
 typedef int32 (*CallbackFn)(Logic &g, uint16 menu, uint16 option);
+
+/** The routine that says whether a layer of a room's picture is shown. */
+struct LayerCondition {
+	uint32 address;
+	LogicFn routine;
+};
+extern const LayerCondition kLayerConditions[];
+extern const unsigned kLayerConditionsCount;
 
 extern const LogicFn kObjectHandlers[], kExitFunctions[], kConversationTexts[];
 extern const CallbackFn kConversationCallbacks[];

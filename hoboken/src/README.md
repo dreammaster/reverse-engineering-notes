@@ -31,6 +31,8 @@ python host/test_names.py <build>
 python host/test_graphics.py <build>
 python host/test_logic.py <build> 30
 python host/test_play.py <build> 2000
+python host/test_conversation.py <build>
+python host/test_scene.py <build>
 ```
 
 `test_logic.py` needs the analysis database's symbols, and so does regenerating the logic:
@@ -92,6 +94,12 @@ functions and the menus' routines. The front end shows the lines and asks for ch
 `test_conversation.py` starts every line and menu with random choices in both, typing them to the original as cursor keys: 1,374 conversations
 showed the same options and lines and left the same saved state. Where a text function writes its line itself, the original then writes the end
 of it a second time from a stale pointer; the engine does not.
+
+### Room pictures
+
+A room's picture is a table of layers, each with the conditions for showing it: the object's parent or attribute, or a small routine (these are
+translated with the rest). `hoboken/scene.cpp` picks the layers, and `test_scene.py` compares them with the ones the original loads: 846 room
+pictures in worlds with objects moved about, 91 of them of several layers. Drawing them, and the rest of the screen, is next.
 
 ## Not done
 
